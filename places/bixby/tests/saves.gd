@@ -126,8 +126,10 @@ func run() -> void:
 	check(scene.keep.trouble == Keep.SHUT and FileAccess.get_file_as_bytes(missing.file("auto")) == original, "An absent native stretch cannot overwrite the road save with the opening town")
 	scene.free()
 
-	# Finding 4: a save on a real road.json stretch ("plaskett") absent from a 3-stretch local checkout
-	# must NOT silently fall back to point_sur or overwrite the save; must protect save with Keep.SHUT and tell player.
+	# Finding 4 + Point C: a save on a real road.json stretch ("plaskett") absent from a 3-stretch local checkout
+	# must NOT silently fall back to point_sur or overwrite the save; must set aside the original via Keep.aside(),
+	# tell the player in plain words (no stretch id, no quotes), keep .auto untouched until deliberate travel,
+	# and resume autosaving as soon as the player deliberately travels on successfully.
 	var missing_plaskett := Keep.new(base.path_join("missing-plaskett"), 2)
 	var plaskett_save := v1_body.duplicate(true)
 	plaskett_save.journey.active_scene = "big_sur"
@@ -138,8 +140,21 @@ func run() -> void:
 	scene = _open_story(base.path_join("missing-plaskett"))
 	scene._save_now()
 	check(scene.road == null and scene._mounted_scene == "sm", "Finding 4: restore of missing stretch plaskett must stay on safe town, not fall back to point_sur (got scene=%s stretch=%s)" % [scene._mounted_scene, scene.road.here.id if (scene.road and scene.road.here) else "none"])
-	check(scene.keep.trouble == Keep.SHUT and FileAccess.get_file_as_bytes(missing_plaskett.file("auto")) == orig_plaskett, "Finding 4: missing stretch restore must protect save via Keep.SHUT without overwriting")
-	check(scene.hud._notice != "", "Finding 4: missing stretch restore must tell the player why")
+	check(scene.keep.trouble != "" and FileAccess.get_file_as_bytes(missing_plaskett.file("auto")) == orig_plaskett, "Finding 4: missing stretch restore must protect save without overwriting while idle")
+	check(scene.hud._notice != "" and not scene.hud._notice.contains("plaskett") and not scene.hud._notice.contains("'"), "Point C: notice must be in plain words with no stretch id or quotes (got: %s)" % scene.hud._notice)
+	var aside_files := Array(DirAccess.get_files_at(base)).filter(func(n): return String(n).begins_with("missing-plaskett.auto.") and String(n).ends_with(".aside"))
+	check(aside_files.size() == 1 and FileAccess.get_file_as_bytes(base.path_join(str(aside_files[0]))) == orig_plaskett, "Point C: original save preserved via Keep.aside() (%s)" % [aside_files])
+	# Now deliberately travel on -> autosave resumes, writes new progress, and .aside copy stays intact!
+	scene.journey.preview_stamps["bixby"] = true
+	check(scene.start_at_stop("bixby"), "Point C: deliberate travel to bixby starts")
+	await _curtain(scene)
+	check(scene.road != null and scene.road.here != null and scene.road.here.id == "bixby", "Point C: deliberate travel reached bixby")
+	scene._save_now()
+	check(scene.keep.trouble == "", "Point C: autosave resumed after deliberate travel (trouble='%s')" % scene.keep.trouble)
+	var reloaded_after := Keep.new(base.path_join("missing-plaskett"), 2).read("auto")
+	check(str(reloaded_after.get("stretch", "")) == "bixby", "Point C: new progress written to auto slot after deliberate travel (got stretch='%s')" % str(reloaded_after.get("stretch", "")))
+	if aside_files.size() == 1:
+		check(FileAccess.file_exists(base.path_join(str(aside_files[0]))) and FileAccess.get_file_as_bytes(base.path_join(str(aside_files[0]))) == orig_plaskett, "Point C: .aside copy of original save never deleted or modified")
 	scene.free()
 
 	# 2. Malibu ATUMKEEP v1 envelope imports read-only WITHOUT changing a single source byte.

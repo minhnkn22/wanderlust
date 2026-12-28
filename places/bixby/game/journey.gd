@@ -195,8 +195,17 @@ func service_cost(stop: Dictionary, need_id: String) -> int:
 	var r_need := str(trip.rules.rest.get("restroom_need", "comfort"))
 	if need_id == pid or need_id == r_need:
 		return 0
+	var prices: Dictionary = stop.get("prices", {})
 	if need_id == "energy":
-		return trip.room_rate(trip.sleep_length())
+		var hrs := trip.sleep_length()
+		var long_h := float(trip.rules.rest.get("long_hours", 8.0))
+		if hrs >= long_h and prices.has("rest_long"):
+			return int(prices.rest_long)
+		if hrs < long_h and prices.has("rest_short"):
+			return int(prices.rest_short)
+		return trip.room_rate(hrs)
+	if prices.has(need_id):
+		return int(prices[need_id])
 	var item_key := _service_item_for(stop, need_id)
 	if item_key != "":
 		return int(trip.rules.get("items", {}).get(item_key, {}).get("price", 0))
@@ -205,6 +214,16 @@ func service_cost(stop: Dictionary, need_id: String) -> int:
 
 func can_afford_service(stop: Dictionary, need_id: String) -> bool:
 	return cash_cents >= service_cost(stop, need_id)
+
+
+## Finds the first urgent need (ordered by Trip.urgent_needs) that has a reachable stop ahead.
+## Returns `{"need": String, "stop": Dictionary}` or `{}` when no urgent need has a stop ahead.
+func pick_best_service_stop(stretch_id: String, car_pos: Vector3, heading: Vector3, refused := {}, extra_stretches := []) -> Dictionary:
+	for need in trip.urgent_needs():
+		var cand := pick_service_stop(stretch_id, car_pos, heading, need, refused, extra_stretches)
+		if not cand.is_empty():
+			return {"need": need, "stop": cand}
+	return {}
 
 
 func service_reason_text(need_id: String) -> String:
@@ -340,7 +359,7 @@ func use_service(stop: Dictionary, need_id := "") -> Dictionary:
 		if item_key == "":
 			return {"ok": false, "reason": "unsupported", "gained": false}
 		var spec: Dictionary = trip.rules.get("items", {}).get(item_key, {})
-		var price := int(spec.get("price", 0))
+		var price := service_cost(stop, target)
 		var item_name := str(spec.get("name", item_key))
 		if cash_cents < price:
 			var no_msg := "Not enough cash for %s (%s)" % [item_name, money_text(price)]
@@ -350,7 +369,7 @@ func use_service(stop: Dictionary, need_id := "") -> Dictionary:
 		trip.consume(item_key)
 		var after_v := float(trip.needs.get(target, 100.0))
 		var gained := after_v > before_v + 0.01
-		var ok_msg := "%s · %s" % [item_name, money_text(price)]
+		var ok_msg := ("%s · Free" % item_name) if price == 0 else ("%s · %s" % [item_name, money_text(price)])
 		last_notice = ok_msg
 		return {"ok": gained, "gained": gained, "action": target, "item": item_key, "cost": price, "message": ok_msg}
 	if target == "energy":
@@ -358,7 +377,7 @@ func use_service(stop: Dictionary, need_id := "") -> Dictionary:
 		if before_e >= 99.9:
 			return {"ok": false, "reason": "full", "gained": false}
 		var hrs := trip.sleep_length()
-		var price := trip.room_rate(hrs)
+		var price := service_cost(stop, "energy")
 		if cash_cents < price:
 			var no_msg := "Not enough cash to rest (%s)" % money_text(price)
 			last_notice = no_msg

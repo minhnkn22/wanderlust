@@ -126,17 +126,24 @@ func run() -> void:
 	var has_charge := false
 	var has_fuel := false
 	var has_restroom := false
+	var has_food := false
+	var has_water := false
+	var has_lodging := false
 	var real_brand_found := false
 	for sv in j.service_stops:
 		var nm := str(sv.get("name", "")).to_lower()
-		for forbidden in ["tesla", "shell", "chevron", "valero"]:
-			if nm.contains(forbidden):
+		for forbidden in ["tesla", "shell", "chevron", "valero", "nepenthe", "deetjen", "ventana", "post ranch", "fernwood", "river inn", "ripplewood", "maiden", "cafe kev"]:
+			if nm.contains(forbidden) and not nm.begins_with("ventana ridge"):
 				real_brand_found = true
 		var kinds: Array = sv.get("services", [])
 		if kinds.has("charge"): has_charge = true
 		if kinds.has("fuel"): has_fuel = true
 		if kinds.has("restroom"): has_restroom = true
+		if kinds.has("food") or kinds.has("cafe") or kinds.has("market"): has_food = true
+		if kinds.has("water"): has_water = true
+		if kinds.has("lodging"): has_lodging = true
 	check(has_charge and has_fuel and has_restroom, "services.json covers charging, fuel, and restrooms")
+	check(has_food and has_water and has_lodging, "Point F: shipped services.json must cover food, water, and lodging stops along Highway 1")
 	check(not real_brand_found, "services.json uses invented names (zero real commercial brands)")
 	# Proximity match at Ventana Ridge EV charger (`nepenthe`) -> Charge here -> charges to 100%.
 	var charger := j.nearest_service("nepenthe", Vector3(-1326.38, 0.0, -1644.05))
@@ -201,6 +208,18 @@ func run() -> void:
 	j.food = 100.0
 	var full_eat: Dictionary = j.use_service(cafe_stop, "food")
 	check(not full_eat.get("ok", false) and j.cash_cents == 2000, "Finding 6: full food gauge does not charge or claim success")
+
+	# Point F next-need fallback: if most urgent need (energy) has no reachable stop ahead, fall through to next urgent need (food).
+	j.battery = 90.0
+	j.energy = 8.0   # 8 / 34 = 0.235 (most urgent)
+	j.food = 12.0    # 12 / 22 = 0.545 (second urgent)
+	j.water = 90.0
+	j.comfort = 90.0
+	var saved_stops := j.service_stops.duplicate(true)
+	j.set_service_stops([cafe_stop])
+	var best_fall: Dictionary = j.pick_best_service_stop("nepenthe", Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.0, -1.0))
+	check(str(best_fall.get("need", "")) == "food" and str(best_fall.get("stop", {}).get("id", "")) == "test_cafe", "Point F: when most urgent need (energy) has no stop ahead, falls through to next need (food) (got %s)" % [best_fall])
+	j.set_service_stops(saved_stops)
 
 	# 7c. Driven distance + N leg distance never double-count; proximity arrival stamps road stops and resets leg_driven_m.
 	var jd := Journey.new()

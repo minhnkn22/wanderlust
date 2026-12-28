@@ -89,6 +89,9 @@ var _staging := {}
 var _stage_gen := {}
 var _stage_failed := {}
 var _evict_wait := 0
+# Positions (e.g. walker and car) whose owning stretch must never be evicted while occupied.
+var _keep_points: Array[Vector3] = []
+var _last_body := Vector3.INF
 # Of all seas, or waves would break off at the line between two.
 var _clock := 0.0
 
@@ -198,8 +201,66 @@ func cancel_bring(id := "") -> void:
 		_cancel_reader()
 
 
+## Records world positions (e.g. walker and car) whose owning stretch(es) must never be evicted.
+func occupy(points: Array) -> void:
+	_keep_points.clear()
+	for p in points:
+		if p is Vector3 and p.is_finite():
+			_keep_points.append(p)
+
+
+func _occupied_stretches(points: Array = []) -> Dictionary:
+	var pts: Array = points
+	if pts.is_empty():
+		pts = _keep_points if not _keep_points.is_empty() else ([_last_body] if _last_body.is_finite() else [])
+	var out := {}
+	for p in pts:
+		if not (p is Vector3 and p.is_finite()): continue
+		var one := whose(p)
+		if one != null: out[one] = true
+	return out
+
+
+func _enter_stretch(one: Stretch, body: Vector3) -> void:
+	if _hidden.has(one.id):
+		if incremental: one.fill_near(body, 64.0)
+		else: one.fill(body)
+		_hidden.erase(one.id)
+		_show(one)
+	var by := Vector3(origin.x - one.at.x, 0, origin.y - one.at.y)
+	here = one
+	_move_to(one.at)
+	for i in _keep_points.size():
+		_keep_points[i] += by
+	if _last_body.is_finite():
+		_last_body += by
+	moved.emit(by)
+
+
+func _promote_occupied(occupied: Dictionary, focus: Vector3) -> void:
+	if here != null and not occupied.has(here) and occupied.size() == 1:
+		var target: Stretch = occupied.keys()[0]
+		_enter_stretch(target, focus)
+
+
+## Releases non-current neighbour stretches and cancels pending staging/remote readers,
+## keeping the stretch(es) currently occupied by the player/car intact.
+func trim_to_current(keep_at: Array = []) -> void:
+	cancel_bring()
+	var occupied := _occupied_stretches(keep_at)
+	var focus := Vector3.ZERO
+	if not keep_at.is_empty() and keep_at[0] is Vector3: focus = keep_at[0]
+	elif not _keep_points.is_empty(): focus = _keep_points[0]
+	elif _last_body.is_finite(): focus = _last_body
+	_promote_occupied(occupied, focus)
+	for sid in stretches.keys():
+		var one: Stretch = stretches[sid]
+		if one == here or occupied.has(one): continue
+		_leave(sid)
+
+
 ## Begin fetching remote stretch `id` into a disposable staging dir via `later` (no-op if local or already staged).
-func bring(id: String, away := 0.0) -> void:
+func bring(id: String, away := 0.0, keep_at: Array = []) -> void:
 	_stage_failed.erase(id)
 	# A jump can supersede the neighbour that follow() was streaming or staging. Cancel it before checking/staging
 	# so later.ask() callbacks on the shared path are never blocked by a paused remote _reader.
@@ -211,21 +272,27 @@ func bring(id: String, away := 0.0) -> void:
 		_stage_failed[id] = true
 		return
 	if not _staging.is_empty(): _cancel_stage(str(_staging.id))
-	# Stay within max_stretches during explicit jumps: release non-current neighbours before fetching destination,
-	# keeping `here` intact until the destination succeeds in start().
+	# Stay within max_stretches during explicit jumps: release non-occupied neighbours before fetching destination,
+	# keeping the stretch under the player/car intact until the destination succeeds in start().
 	if max_stretches > 0 and not stretches.has(id):
+		var occupied := _occupied_stretches(keep_at)
+		var focus := Vector3.ZERO
+		if not keep_at.is_empty() and keep_at[0] is Vector3: focus = keep_at[0]
+		elif not _keep_points.is_empty(): focus = _keep_points[0]
+		elif _last_body.is_finite(): focus = _last_body
+		_promote_occupied(occupied, focus)
 		while stretches.size() >= max_stretches:
-			var victim := _farthest_other(Vector3.ZERO, id)
+			var victim := _farthest_other(focus, id, occupied)
 			if victim == null: break
 			_leave(victim.id)
 	_begin_stage(one, away)
 
 
-func _farthest_other(at: Vector3, keep_id := "") -> Stretch:
+func _farthest_other(at: Vector3, keep_id := "", occupied := {}) -> Stretch:
 	var farthest: Stretch = null
 	var far_away := -1.0
 	for one: Stretch in stretches.values():
-		if one == here or (not keep_id.is_empty() and one.id == keep_id): continue
+		if one == here or occupied.has(one) or (not keep_id.is_empty() and one.id == keep_id): continue
 		var d := one.away(at)
 		if d > far_away:
 			far_away = d
@@ -378,10 +445,11 @@ func follow(dt: float, eye: Vector3) -> void:
 			_reader = null
 		elif _reader.step():
 			_finish_reader()
+	var occupied := _occupied_stretches()
 	for id in stretches.keys():
 		var one: Stretch = stretches[id]
 		if one.sea: one.sea.clock = _clock
-		if one != here and one.away(eye) > drop: _leave(id)
+		if one != here and not occupied.has(one) and one.away(eye) > drop: _leave(id)
 		else: one.follow(dt, eye)
 	for id in _hidden.keys():
 		if _hidden[id].complete(eye):
@@ -408,20 +476,12 @@ func _coming_away(eye: Vector3) -> float:
 
 ## Whether somebody has gone over an end by now, into the next stretch. If so, everything has moved, and `moved` has told by how much.
 func cross(body: Vector3) -> bool:
+	_last_body = body
 	if here == null or here.away(body) < PAST: return false
 	for go in 2:
 		for one: Stretch in stretches.values():
 			if one == here or one.away(body) > 0.0: continue
-			# Somebody was faster than the threads. On web build only the ground underfoot so crossing never freezes for seconds.
-			if _hidden.has(one.id):
-				if incremental: one.fill_near(body, 64.0)
-				else: one.fill(body)
-				_hidden.erase(one.id)
-				_show(one)
-			var by := Vector3(origin.x - one.at.x, 0, origin.y - one.at.y)
-			here = one
-			_move_to(one.at)
-			moved.emit(by)
+			_enter_stretch(one, body)
 			return true
 		if _task < 0 and (_reader == null or _reader.is_remote()): break
 		_wait()
@@ -553,17 +613,12 @@ func _next(eye: Vector3, near := fetch, local_only := false) -> bool:
 			best_away = away
 			best = one
 	if best.is_empty(): return false
-	# Never hold more than max_stretches: drop the farthest stretch behind BEFORE fetching/reading the one ahead.
+	# Never hold more than max_stretches: drop the farthest non-occupied stretch behind BEFORE fetching/reading the one ahead.
 	if max_stretches > 0 and stretches.size() >= max_stretches:
-		var farthest: Stretch = null
-		var far_away := -1.0
-		for one: Stretch in stretches.values():
-			if one == here: continue
-			var d := one.away(eye)
-			if d > far_away:
-				far_away = d
-				farthest = one
-		if farthest == null or far_away <= best_away: return false
+		var occupied := _occupied_stretches()
+		_promote_occupied(occupied, eye)
+		var farthest := _farthest_other(eye, "", occupied)
+		if farthest == null or farthest.away(eye) <= best_away: return false
 		_leave(farthest.id)
 		return false
 	var id: String = best.id
@@ -679,7 +734,8 @@ func _leave(id: String) -> void:
 	if _staged.has(id):
 		Later.clear_dir(str(_staged[id]))
 		_staged.erase(id)
-	_evict_wait = 2
+	if incremental or max_stretches > 0:
+		_evict_wait = 2
 	_share_out()
 	for thicket in _planted: thicket.forget(box)
 	left.emit(id)

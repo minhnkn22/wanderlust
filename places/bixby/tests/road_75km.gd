@@ -92,7 +92,50 @@ func run() -> void:
 	check(scene.journey.preview_stamps.get("julia-pfeiffer", false), "julia-pfeiffer stamped")
 	check(scene.journey.active_pin().id == "bixby" and scene.journey.active_pin().stretch == "bixby", "Next stop is bixby on bixby")
 
-	# 2. N jumps to bixby via road.start.
+	# 2. Point F real food-stop run: hungry (food=15%) with healthy battery (90%) on molera,
+	#    G drives to a shipped food stop from services.json, food rises, cash drops ONCE (even if E pressed while parked), and car rejoins.
+	check(scene.road.start("molera", Vector3(1958.6, 53.4, 1218.2), 1200.0) and scene.road.here.id == "molera", "Point F: started in molera for real food stop test")
+	scene._on_road_moved(Vector3.ZERO)
+	scene._place_on_road(Vector3(1958.6, 53.4, 1218.2))
+	scene.ride.enter(scene.camera)
+	scene.journey.battery = 90.0
+	scene.journey.food = 15.0
+	scene.journey.water = 90.0
+	scene.journey.comfort = 90.0
+	scene.journey.energy = 90.0
+	scene.journey.cash_cents = 5000
+	scene._refused_stops.clear()
+	_press(scene, "auto")
+	check(scene.ride.driver.driving_itself(), "Point F: G autopilot engaged on molera while hungry")
+	var food_stop_id := ""
+	var pulled_food := false
+	var tried_e_while_parked := false
+	var rejoined_food := false
+	var cash_after_eat := -1
+	var sim_t := 0.0
+	while sim_t < 120.0:
+		var ps: String = scene.ride.driver.parking_state()
+		var dt := 0.05 if ps in ["", "approach"] else (1.0 / 30.0)
+		scene._process(dt)
+		sim_t += dt
+		if not scene._auto_stop.is_empty() and food_stop_id == "":
+			food_stop_id = str(scene._auto_stop.get("id", ""))
+		if ps == "parked" and scene.journey.food > 40.0:
+			pulled_food = true
+			if not tried_e_while_parked:
+				tried_e_while_parked = true
+				cash_after_eat = scene.journey.cash_cents
+				scene.act("use") # Point E guard during real food stop: must NOT double-charge!
+		if pulled_food and ps == "" and scene.ride.driver.driving_itself() and scene.ride.driver.speed() > 3.0:
+			rejoined_food = true
+			break
+	check(pulled_food and food_stop_id != "", "Point F: G pulled into real shipped food stop (stop=%s food=%.1f cash=%d pstate=%s notice=%s)" % [food_stop_id, scene.journey.food, scene.journey.cash_cents, scene.ride.driver.parking_state(), scene.hud._notice])
+	check(scene.journey.food > 40.0, "Point F: food gauge rose at shipped food stop (got %.1f)" % scene.journey.food)
+	check(scene.journey.cash_cents == cash_after_eat and cash_after_eat < 5000 and cash_after_eat >= 4000, "Point F+E: money went down ONCE (%d -> %d, after E=%d)" % [5000, cash_after_eat, scene.journey.cash_cents])
+	check(rejoined_food, "Point F: car rejoined Highway 1 after food stop")
+	print("REAL FOOD STOP: stop=%s food=%.1f cash=%d->%d rejoined=%s" % [food_stop_id, scene.journey.food, 5000, scene.journey.cash_cents, rejoined_food])
+
+	# 3. N jumps to bixby via road.start.
 	_press(scene, "advance")
 	await _curtain(scene)
 	check(scene.road.here.id == "bixby" and scene.journey.preview_stamps.get("bixby", false), "N jumps to bixby and stamps it")

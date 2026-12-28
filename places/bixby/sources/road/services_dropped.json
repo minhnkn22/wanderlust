@@ -1,0 +1,126 @@
+{
+  "dropped": [
+    {
+      "at": [
+        2294.01,
+        1450.09
+      ],
+      "id": "point_sur_restroom_3",
+      "lane_dist_m": 168.5,
+      "name": "Point Sur Restroom 3",
+      "osm": [
+        "way/263316166"
+      ],
+      "reason": "off_road_169m",
+      "services": [
+        "restroom"
+      ],
+      "stretch": "point_sur"
+    },
+    {
+      "at": [
+        2404.11,
+        1480.67
+      ],
+      "id": "point_sur_camp_1",
+      "lane_dist_m": 204.4,
+      "name": "Point Sur · Pine Camp",
+      "osm": [
+        "way/45676457"
+      ],
+      "reason": "off_road_204m",
+      "services": [
+        "lodging"
+      ],
+      "stretch": "point_sur"
+    },
+    {
+      "at": [
+        -2240.51,
+        -1956.08
+      ],
+      "id": "nepenthe_food_1",
+      "lane_dist_m": 180.7,
+      "name": "Ventana Ridge · Coastline Kitchen",
+      "osm": [
+        "way/165566997"
+      ],
+      "reason": "off_road_181m",
+      "services": [
+        "food",
+        "water"
+      ],
+      "stretch": "nepenthe"
+    },
+    {
+      "at": [
+        -1127.42,
+        -1946.87
+      ],
+      "id": "partington_camp_1",
+      "lane_dist_m": 551.6,
+      "name": "Partington Cove · Pine Camp",
+      "osm": [
+        "node/8796733508"
+      ],
+      "reason": "off_road_552m",
+      "services": [
+        "lodging"
+      ],
+      "stretch": "partington"
+    },
+    {
+      "at": [
+        469.68,
+        -1828.3
+      ],
+      "id": "kirk_creek_camp_1",
+      "lane_dist_m": 1469.4,
+      "name": "Kirk Creek · Pine Camp",
+      "osm": [
+        "node/3164155348"
+      ],
+      "reason": "off_road_1469m",
+      "services": [
+        "lodging"
+      ],
+      "stretch": "kirk_creek"
+    },
+    {
+      "at": [
+        2618.12,
+        711.25
+      ],
+      "id": "kirk_creek_camp_2",
+      "lane_dist_m": 513.1,
+      "name": "Kirk Creek · Pine Camp 2",
+      "osm": [
+        "node/5880163785"
+      ],
+      "reason": "off_road_513m",
+      "services": [
+        "lodging"
+      ],
+      "stretch": "kirk_creek"
+    },
+    {
+      "at": [
+        2438.97,
+        890.04
+      ],
+      "id": "kirk_creek_camp_4",
+      "lane_dist_m": 501.3,
+      "name": "Kirk Creek · Pine Camp 4",
+      "osm": [
+        "node/5885568192"
+      ],
+      "reason": "off_road_501m",
+      "services": [
+        "lodging"
+      ],
+      "stretch": "kirk_creek"
+    }
+  ],
+  "dropped_count": 7,
+  "kept_count": 61
+}

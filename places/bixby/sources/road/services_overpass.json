@@ -1,0 +1,3245 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.3.7",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-28T03:08:39Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 413744766,
+  "lat": 36.3078740,
+  "lon": -121.4799410,
+  "tags": {
+    "created_by": "GPSBabel-1.3.6",
+    "name": "Piney Creek",
+    "note": "31-MAY-04 1:32:51PM",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 549642498,
+  "lat": 36.2124551,
+  "lon": -121.6800755,
+  "tags": {
+    "ANSICODE": "00270541",
+    "addr:county": "Monterey",
+    "addr:state": "CA",
+    "name": "Cold Spring Camp",
+    "source": "Tiger2009",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 549642675,
+  "lat": 36.2475931,
+  "lon": -121.6534958,
+  "tags": {
+    "ANSICODE": "00270466",
+    "addr:county": "Monterey",
+    "addr:state": "CA",
+    "name": "Cienega Camp",
+    "source": "Tiger2009",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 549642753,
+  "lat": 36.2830171,
+  "lon": -121.6443899,
+  "tags": {
+    "name": "Historic Bear Basin Camp",
+    "source": "Tiger2009",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 549643150,
+  "lat": 36.3726396,
+  "lon": -121.7990027,
+  "tags": {
+    "ANSICODE": "01655249",
+    "COUNTYFP": "053",
+    "STATEFP": "06",
+    "name": "Apple Tree Rustic Campsite",
+    "source": "Tiger2009",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 549643230,
+  "lat": 36.3633520,
+  "lon": -121.7703763,
+  "tags": {
+    "name": "Comings Rustic Campsite",
+    "source": "Tiger2009",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 549643232,
+  "lat": 36.3705201,
+  "lon": -121.7507849,
+  "tags": {
+    "ANSICODE": "01655242",
+    "addr:county": "Monterey",
+    "addr:state": "CA",
+    "name": "Big Pines Rustic Campsite",
+    "source": "Tiger2009",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 549643233,
+  "lat": 36.3327400,
+  "lon": -121.6730020,
+  "tags": {
+    "ANSICODE": "00239781",
+    "addr:county": "Monterey",
+    "addr:state": "CA",
+    "name": "Buckskin Flat Camp",
+    "source": "Tiger2009",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 549643250,
+  "lat": 36.3518643,
+  "lon": -121.6504012,
+  "tags": {
+    "ANSICODE": "00240249",
+    "addr:county": "Monterey",
+    "addr:state": "CA",
+    "name": "Carmel River Camp",
+    "source": "Tiger2009",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 549651090,
+  "lat": 35.9857991,
+  "lon": -121.4674420,
+  "tags": {
+    "ANSICODE": "00275480",
+    "addr:county": "Monterey",
+    "addr:state": "CA",
+    "name": "Alms Campground",
+    "source": "Tiger2009",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 549653784,
+  "lat": 36.1357950,
+  "lon": -121.5849420,
+  "tags": {
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 549658943,
+  "lat": 36.2905243,
+  "lon": -121.6181616,
+  "tags": {
+    "name": "Divide Camp",
+    "source": "Tiger2009",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 549659437,
+  "lat": 36.2960721,
+  "lon": -121.5677191,
+  "tags": {
+    "drinking_water": "no",
+    "name": "China Camp Campground",
+    "operator": "Los Padres National Forest",
+    "source": "Tiger2009",
+    "tourism": "camp_site",
+    "website": "https://www.fs.usda.gov/recarea/lpnf/recarea/?recid=10908"
+  }
+},
+{
+  "type": "node",
+  "id": 549660238,
+  "lat": 36.3432950,
+  "lon": -121.6302220,
+  "tags": {
+    "ANSICODE": "00240714",
+    "addr:county": "Monterey",
+    "addr:state": "CA",
+    "name": "Clover Basin Camp",
+    "source": "Tiger2009",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 676204342,
+  "lat": 36.3023092,
+  "lon": -121.6361684,
+  "tags": {
+    "name": "Pine Valley",
+    "source": "local_knowledge",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 713921822,
+  "lat": 36.1568268,
+  "lon": -121.6718088,
+  "tags": {
+    "noexit": "yes",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 973617725,
+  "lat": 36.2359309,
+  "lon": -121.7691120,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q110716465",
+    "name": "Shell",
+    "operator": "Shell"
+  }
+},
+{
+  "type": "node",
+  "id": 1183479128,
+  "lat": 36.2658169,
+  "lon": -121.8041889,
+  "tags": {
+    "access": "customers",
+    "addr:city": "Big Sur",
+    "addr:housenumber": "47020",
+    "addr:postcode": "93920",
+    "addr:state": "CA",
+    "addr:street": "Cabrillo Highway",
+    "camp_site": "deluxe",
+    "caravans": "yes",
+    "ele": "60",
+    "name": "Riverside Campground & Cabins",
+    "phone": "+1-831-667-2414",
+    "source": "collected by Volker Bartheld, converted and imported by malenki",
+    "static_caravans": "yes",
+    "tents": "yes",
+    "tourism": "camp_site",
+    "website": "https://www.riversidecampground.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 1183479641,
+  "lat": 36.2644609,
+  "lon": -121.8010183,
+  "tags": {
+    "addr:city": "Big Sur",
+    "addr:housenumber": "47080",
+    "addr:postcode": "93920",
+    "addr:state": "CA",
+    "addr:street": "Cabrillo Highway",
+    "ele": "73",
+    "internet_access": "wlan",
+    "name": "Glen Oaks Motel",
+    "phone": "+1-831-667-2105",
+    "source": "collected by Volker Bartheld, converted and imported by malenki",
+    "tourism": "motel"
+  }
+},
+{
+  "type": "node",
+  "id": 1362592945,
+  "lat": 36.2218116,
+  "lon": -121.7596565,
+  "tags": {
+    "addr:city": "Big Sur",
+    "addr:county": "Monterey",
+    "addr:housenumber": "48510",
+    "addr:postcode": "93920-9549",
+    "addr:state": "CA",
+    "addr:street": "Highway 1",
+    "amenity": "restaurant",
+    "contact:email": "lpotter@nepenthebigsur.com",
+    "contact:fax": "+1-831-667-2394",
+    "contact:phone": "+1-831-667-2345",
+    "name": "Nepenthe",
+    "website": "http://www.nepenthebigsur.com",
+    "wikidata": "Q48977195",
+    "wikipedia": "en:Nepenthe (restaurant)"
+  }
+},
+{
+  "type": "node",
+  "id": 1407416207,
+  "lat": 36.3584729,
+  "lon": -121.8115189,
+  "tags": {
+    "amenity": "drinking_water",
+    "name": "Mill Creek Water Source",
+    "note": "You must boil this water before drinking it"
+  }
+},
+{
+  "type": "node",
+  "id": 1407416235,
+  "lat": 36.3544228,
+  "lon": -121.8137223,
+  "tags": {
+    "amenity": "toilets",
+    "drinking_water": "no",
+    "fee": "no",
+    "toilets:disposal": "pitlatrine"
+  }
+},
+{
+  "type": "node",
+  "id": 1752073325,
+  "lat": 36.2019255,
+  "lon": -121.7254052,
+  "tags": {
+    "amenity": "cafe",
+    "name": "Coast Gallery Café"
+  }
+},
+{
+  "type": "node",
+  "id": 1857478531,
+  "lat": 36.2703203,
+  "lon": -121.8083670,
+  "tags": {
+    "check_date": "2026-11-23",
+    "name": "Big Sur River Inn General Store",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 1897193416,
+  "lat": 36.3405584,
+  "lon": -121.8072978,
+  "tags": {
+    "name": "Little Sur Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 1897269171,
+  "lat": 36.3784968,
+  "lon": -121.8113253,
+  "tags": {
+    "name": "Turner Creek Rustic Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 1897362213,
+  "lat": 36.3829052,
+  "lon": -121.7718853,
+  "tags": {
+    "name": "Pine Creek Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 1897383215,
+  "lat": 36.3259657,
+  "lon": -121.7849203,
+  "tags": {
+    "name": "Jackson Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 1897383216,
+  "lat": 36.3099515,
+  "lon": -121.7899227,
+  "tags": {
+    "name": "Launtz Creek Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 1897383217,
+  "lat": 36.3068950,
+  "lon": -121.8039639,
+  "tags": {
+    "name": "Pico Blanco Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 1897383218,
+  "lat": 36.3393831,
+  "lon": -121.8034981,
+  "tags": {
+    "access": "private",
+    "name": "Pioneer Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 1897383219,
+  "lat": 36.3588849,
+  "lon": -121.7859956,
+  "tags": {
+    "name": "Skinner Creek Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 1897383220,
+  "lat": 36.2891086,
+  "lon": -121.7595869,
+  "tags": {
+    "name": "Tin House Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 1897383221,
+  "lat": 36.3012391,
+  "lon": -121.7856000,
+  "tags": {
+    "name": "Vado Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 1898915965,
+  "lat": 36.3328812,
+  "lon": -121.7975337,
+  "tags": {
+    "access": "private",
+    "name": "Pico Blanco Boy Scout Camp",
+    "tourism": "camp_site",
+    "wikidata": "Q7191005",
+    "wikipedia": "en:Camp Pico Blanco"
+  }
+},
+{
+  "type": "node",
+  "id": 1898915972,
+  "lat": 36.3327725,
+  "lon": -121.7966100,
+  "tags": {
+    "amenity": "toilets"
+  }
+},
+{
+  "type": "node",
+  "id": 1977518126,
+  "lat": 36.2418536,
+  "lon": -121.7313897,
+  "tags": {
+    "name": "Outlaw Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 1977518127,
+  "lat": 36.2464506,
+  "lon": -121.7297961,
+  "tags": {
+    "name": "Terrace Creek Campsite",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032610469,
+  "lat": 36.2859479,
+  "lon": -121.6424729,
+  "tags": {
+    "name": "Bear Basin Camp",
+    "source": "Tiger2009",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032610481,
+  "lat": 36.2040501,
+  "lon": -121.5809736,
+  "tags": {
+    "ele": "843",
+    "name": "Camp Creek Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032610504,
+  "lat": 36.2738236,
+  "lon": -121.6504165,
+  "tags": {
+    "name": "Pine Ridge Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032610513,
+  "lat": 36.3009861,
+  "lon": -121.6353403,
+  "tags": {
+    "name": "Pine Valley Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032610523,
+  "lat": 36.2222723,
+  "lon": -121.6553295,
+  "tags": {
+    "name": "Rainbow Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032610530,
+  "lat": 36.2562325,
+  "lon": -121.6696367,
+  "tags": {
+    "name": "Redwood Creek Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032610537,
+  "lat": 36.2606527,
+  "lon": -121.6468214,
+  "tags": {
+    "name": "Ringtail Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032610545,
+  "lat": 36.2103283,
+  "lon": -121.6344832,
+  "tags": {
+    "name": "South Fork Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032610551,
+  "lat": 36.2038187,
+  "lon": -121.6016629,
+  "tags": {
+    "ele": "866",
+    "name": "Strawberry Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032610555,
+  "lat": 36.2492195,
+  "lon": -121.6871793,
+  "tags": {
+    "name": "Sykes Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032610562,
+  "lat": 36.1967196,
+  "lon": -121.5996065,
+  "tags": {
+    "ele": "815",
+    "name": "Tan Oak Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032610589,
+  "lat": 36.2334606,
+  "lon": -121.7174396,
+  "tags": {
+    "name": "Thorpe Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032610597,
+  "lat": 36.1935963,
+  "lon": -121.5770028,
+  "tags": {
+    "name": "Zigzag Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032612527,
+  "lat": 36.3035412,
+  "lon": -121.6377514,
+  "tags": {
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032612664,
+  "lat": 36.3074310,
+  "lon": -121.5720356,
+  "tags": {
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032999136,
+  "lat": 36.3278356,
+  "lon": -121.5582540,
+  "tags": {
+    "name": "Cahoon Spring Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032999145,
+  "lat": 36.2729762,
+  "lon": -121.4884491,
+  "tags": {
+    "name": "Jerky Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032999149,
+  "lat": 36.2832416,
+  "lon": -121.4700449,
+  "tags": {
+    "name": "Lower Piney Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2032999151,
+  "lat": 36.2864200,
+  "lon": -121.4772339,
+  "tags": {
+    "drinking_water": "seasonal",
+    "name": "Upper Piney Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2156986263,
+  "lat": 36.3193142,
+  "lon": -121.6850464,
+  "tags": {
+    "fee": "no",
+    "name": "Hiding Canyon Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2156986267,
+  "lat": 36.3631956,
+  "lon": -121.7451796,
+  "tags": {
+    "fee": "no",
+    "name": "Pat Springs Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2156986269,
+  "lat": 36.2471445,
+  "lon": -121.5048658,
+  "tags": {
+    "name": "Rocky Creek Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2156986270,
+  "lat": 36.3473954,
+  "lon": -121.6626127,
+  "tags": {
+    "name": "Sulphur Springs Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2261970558,
+  "lat": 36.1565598,
+  "lon": -121.6715168,
+  "tags": {
+    "amenity": "toilets"
+  }
+},
+{
+  "type": "node",
+  "id": 2261970596,
+  "lat": 36.1598198,
+  "lon": -121.6689410,
+  "tags": {
+    "amenity": "toilets",
+    "toilets:disposal": "flush",
+    "toilets:position": "seated",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 2277504533,
+  "lat": 36.2469081,
+  "lon": -121.7134621,
+  "tags": {
+    "name": "Barlow Flat Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2277504540,
+  "lat": 36.1791357,
+  "lon": -121.6046816,
+  "tags": {
+    "ele": "872",
+    "name": "Higgins Cabin Camp",
+    "source": "USGS",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2277504551,
+  "lat": 36.3528255,
+  "lon": -121.7241707,
+  "tags": {
+    "name": "Little Pines Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2277504555,
+  "lat": 36.3214012,
+  "lon": -121.7174025,
+  "tags": {
+    "name": "Lone Pine Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2277504559,
+  "lat": 36.3094866,
+  "lon": -121.6774756,
+  "tags": {
+    "name": "Round Rock Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2277504565,
+  "lat": 36.2596386,
+  "lon": -121.7429407,
+  "tags": {
+    "name": "Ventana Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2277505002,
+  "lat": 36.1809469,
+  "lon": -121.6224055,
+  "tags": {
+    "ele": "860",
+    "source": "USGS",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2296513390,
+  "lat": 36.2408318,
+  "lon": -121.5414289,
+  "tags": {
+    "name": "Horse Pasture Camp",
+    "source": "USGS",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2296513391,
+  "lat": 36.2067088,
+  "lon": -121.5608211,
+  "tags": {
+    "alt_name": "Willow Creek Camp",
+    "ele": "575",
+    "name": "Willow Springs Campground",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2298850906,
+  "lat": 36.2178124,
+  "lon": -121.5160373,
+  "tags": {
+    "name": "Horse Pasture (Adobe) Primitive Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2298850907,
+  "lat": 36.1756690,
+  "lon": -121.6188393,
+  "tags": {
+    "name": "Camp MC",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2298850908,
+  "lat": 36.1685592,
+  "lon": -121.4953916,
+  "tags": {
+    "name": "Hanging Valley Campground",
+    "operator": "Los Padres National Forest",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2298850909,
+  "lat": 36.1749372,
+  "lon": -121.6157118,
+  "tags": {
+    "name": "Indian Valley Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2298850911,
+  "lat": 36.2149667,
+  "lon": -121.5289522,
+  "tags": {
+    "name": "Tassajara Creek Campground",
+    "operator": "Los Padres National Forest",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2298850912,
+  "lat": 36.1722952,
+  "lon": -121.6054676,
+  "tags": {
+    "name": "Upper Higgins Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2298850915,
+  "lat": 36.1677256,
+  "lon": -121.4966911,
+  "tags": {
+    "amenity": "drinking_water",
+    "note": "There may be a spring here, or you may be able to get drinking water from the creek.  Be sure to purify or boil!"
+  }
+},
+{
+  "type": "node",
+  "id": 2298851087,
+  "lat": 36.2217857,
+  "lon": -121.5156389,
+  "tags": {
+    "amenity": "drinking_water",
+    "note": "Blackberry Creek is perrenial.  You MAY be able to get water here.  Be sure to purify or boil!"
+  }
+},
+{
+  "type": "node",
+  "id": 2313963915,
+  "lat": 36.2336884,
+  "lon": -121.4870525,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 2314039508,
+  "lat": 36.2316988,
+  "lon": -121.4847494,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 2314039524,
+  "lat": 36.2318065,
+  "lon": -121.4832099,
+  "tags": {
+    "amenity": "toilets"
+  }
+},
+{
+  "type": "node",
+  "id": 2314039556,
+  "lat": 36.2320030,
+  "lon": -121.4830503,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 2314039589,
+  "lat": 36.2330525,
+  "lon": -121.4850553,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 2314039635,
+  "lat": 36.2334965,
+  "lon": -121.4848579,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 2314741581,
+  "lat": 36.2086731,
+  "lon": -121.5557346,
+  "tags": {
+    "name": "Tony Trail Primitive Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2315397614,
+  "lat": 36.2552441,
+  "lon": -121.5549306,
+  "tags": {
+    "name": "Wildcat Campground",
+    "operator": "Los Padres National Forest",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2330796916,
+  "lat": 35.9899297,
+  "lon": -121.4957090,
+  "tags": {
+    "amenity": "toilets",
+    "toilets:disposal": "pitlatrine",
+    "toilets:handwashing": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 2330797150,
+  "lat": 36.2871652,
+  "lon": -121.8434403,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 2332691301,
+  "lat": 36.0260819,
+  "lon": -121.5359018,
+  "tags": {
+    "amenity": "toilets"
+  }
+},
+{
+  "type": "node",
+  "id": 2449837397,
+  "lat": 36.0582549,
+  "lon": -121.5024122,
+  "tags": {
+    "name": "Trail Spring Camp",
+    "source": "USGS",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2600925799,
+  "lat": 36.1412089,
+  "lon": -121.4944747,
+  "tags": {
+    "amenity": "toilets"
+  }
+},
+{
+  "type": "node",
+  "id": 2602832930,
+  "lat": 36.1419613,
+  "lon": -121.5408285,
+  "tags": {
+    "name": "Fish Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2602832966,
+  "lat": 36.1511676,
+  "lon": -121.5570700,
+  "tags": {
+    "name": "Lost Valley Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2602832996,
+  "lat": 36.1178843,
+  "lon": -121.4658822,
+  "tags": {
+    "amenity": "toilets"
+  }
+},
+{
+  "type": "node",
+  "id": 2602837778,
+  "lat": 36.1498658,
+  "lon": -121.5551073,
+  "tags": {
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2611711835,
+  "lat": 35.9216668,
+  "lon": -121.4665023,
+  "tags": {
+    "amenity": "toilets"
+  }
+},
+{
+  "type": "node",
+  "id": 2618477620,
+  "lat": 36.2640165,
+  "lon": -121.8008144,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Big Sur Roadhouse",
+    "opening_hours": "Mo-Su 08:00-14:30",
+    "source": "survey",
+    "website": "https://glenoaksbigsur.com/big-sur-roadhouse/"
+  }
+},
+{
+  "type": "node",
+  "id": 2618477621,
+  "lat": 36.2646974,
+  "lon": -121.8014366,
+  "tags": {
+    "amenity": "fuel",
+    "name": "Chevron",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 2618477622,
+  "lat": 36.2645920,
+  "lon": -121.8011570,
+  "tags": {
+    "addr:city": "Big Sur",
+    "addr:housenumber": "47047",
+    "addr:postcode": "93920",
+    "addr:state": "CA",
+    "addr:street": "Cabrillo Highway",
+    "amenity": "cafe",
+    "cuisine": "regional;mexican;american",
+    "internet_access": "wlan",
+    "internet_access:fee": "no",
+    "name": "Ripplewood Cafe",
+    "opening_hours": "Mo-Su 08:00-20:00",
+    "outdoor_seating": "yes",
+    "phone": "+1-831-667-2242"
+  }
+},
+{
+  "type": "node",
+  "id": 2618506352,
+  "lat": 36.2607637,
+  "lon": -121.7931790,
+  "tags": {
+    "addr:city": "Big Sur",
+    "addr:housenumber": "47200",
+    "addr:postcode": "93920",
+    "addr:state": "CA",
+    "addr:street": "Cabrillo Highway",
+    "amenity": "restaurant",
+    "cuisine": "regional;pizza;burger",
+    "name": "Fernwood Grill",
+    "opening_hours": "Mo-Su 12:00-22:00",
+    "phone": "+1-831-667-2422",
+    "website": "https://www.fernwoodbigsur.com/restaurant.html"
+  }
+},
+{
+  "type": "node",
+  "id": 2618506395,
+  "lat": 36.2608609,
+  "lon": -121.7933176,
+  "tags": {
+    "opening_hours": "Mo-Su 08:00-22:00",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 2618588435,
+  "lat": 36.2460919,
+  "lon": -121.7805735,
+  "tags": {
+    "amenity": "toilets",
+    "source": "local_knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 2618588515,
+  "lat": 36.2505268,
+  "lon": -121.7859871,
+  "tags": {
+    "amenity": "restaurant",
+    "source": "local_knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 2618588520,
+  "lat": 36.2506557,
+  "lon": -121.7862201,
+  "tags": {
+    "shop": "convenience",
+    "source": "local_knowledge"
+  }
+},
+{
+  "type": "node",
+  "id": 2626220295,
+  "lat": 36.1231539,
+  "lon": -121.5837461,
+  "tags": {
+    "name": "Lower Bee Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2676600853,
+  "lat": 36.2460495,
+  "lon": -121.7296510,
+  "tags": {
+    "amenity": "toilets",
+    "description": "Rustic Toilet"
+  }
+},
+{
+  "type": "node",
+  "id": 2676601975,
+  "lat": 36.2461226,
+  "lon": -121.7799042,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 2689337722,
+  "lat": 36.3260798,
+  "lon": -121.7877748,
+  "tags": {
+    "name": "Fish Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2689337723,
+  "lat": 36.3261497,
+  "lon": -121.7685981,
+  "tags": {
+    "name": "Fox Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 2710018859,
+  "lat": 35.9159057,
+  "lon": -121.4674841,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 2710018860,
+  "lat": 35.9159415,
+  "lon": -121.4674051,
+  "tags": {
+    "amenity": "toilets"
+  }
+},
+{
+  "type": "node",
+  "id": 2710018880,
+  "lat": 35.9176778,
+  "lon": -121.4675508,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 2710018892,
+  "lat": 35.9183825,
+  "lon": -121.4658328,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 2838846743,
+  "lat": 36.2385168,
+  "lon": -121.8132775,
+  "tags": {
+    "access": "yes",
+    "amenity": "toilets",
+    "check_date": "2026-11-23",
+    "drinking_water": "no",
+    "fee": "no",
+    "gender_segregated": "no",
+    "level": "0",
+    "lit": "no",
+    "portable": "no",
+    "supervised": "no",
+    "toilets:disposal": "pitlatrine",
+    "toilets:handwashing": "no",
+    "toilets:paper_supplied": "yes",
+    "toilets:position": "seated",
+    "toilets:wash": "no",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 3164155348,
+  "lat": 36.0157094,
+  "lon": -121.4984759,
+  "tags": {
+    "name": "Espinosa Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 3164155349,
+  "lat": 36.0504484,
+  "lon": -121.5233697,
+  "tags": {
+    "name": "Goat Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 3164163675,
+  "lat": 36.0301387,
+  "lon": -121.4882858,
+  "tags": {
+    "name": "Vicente Flat Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 3216479551,
+  "lat": 36.0625902,
+  "lon": -121.5715757,
+  "tags": {
+    "name": "Highlands Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 3216479552,
+  "lat": 36.0770324,
+  "lon": -121.5917867,
+  "tags": {
+    "name": "Redwood Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 3275024628,
+  "lat": 36.2872511,
+  "lon": -121.8434683,
+  "tags": {
+    "amenity": "toilets",
+    "description": "Two individual huts containing restrooms.",
+    "unisex": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 3331478999,
+  "lat": 36.0783444,
+  "lon": -121.4617385,
+  "tags": {
+    "backcountry": "yes",
+    "camp_site": "basic",
+    "name": "Carrizo Creek",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 3703476507,
+  "lat": 36.2342576,
+  "lon": -121.4851199,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 4076978645,
+  "lat": 36.0722936,
+  "lon": -121.5968448,
+  "tags": {
+    "access": "yes",
+    "amenity": "toilets",
+    "name": "Big Creek Reserve Gate Cabin",
+    "unisex": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4076979204,
+  "lat": 36.0723240,
+  "lon": -121.5964049,
+  "tags": {
+    "access": "yes",
+    "amenity": "toilets",
+    "name": "Big Creek Reserve Whalers Point Lower Cabin",
+    "unisex": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4472174391,
+  "lat": 36.2359105,
+  "lon": -121.7693643,
+  "tags": {
+    "addr:housenumber": "47540",
+    "addr:postcode": "93920",
+    "addr:street": "Cabrillo Highway",
+    "name": "Big Sur Bakery",
+    "opening_hours": "Mo-Su 08:00-21:00",
+    "phone": "+1 831 667 0520",
+    "shop": "bakery",
+    "website": "https://www.bigsurbakery.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 4581447538,
+  "lat": 36.0105260,
+  "lon": -121.5184931,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 5769233293,
+  "lat": 36.3064948,
+  "lon": -121.8970850,
+  "tags": {
+    "access": "yes",
+    "amenity": "toilets",
+    "changing_table": "no",
+    "fee": "no",
+    "toilets:disposal": "pitlatrine",
+    "unisex": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5816648354,
+  "lat": 36.2218705,
+  "lon": -121.7592544,
+  "tags": {
+    "amenity": "cafe",
+    "name": "Kevah"
+  }
+},
+{
+  "type": "node",
+  "id": 5876993987,
+  "lat": 36.0405939,
+  "lon": -121.4780515,
+  "tags": {
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 5880163785,
+  "lat": 35.9928221,
+  "lon": -121.4746480,
+  "tags": {
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 5883278086,
+  "lat": 35.9874494,
+  "lon": -121.4836473,
+  "tags": {
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 5885568192,
+  "lat": 35.9912108,
+  "lon": -121.4766349,
+  "tags": {
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 6483303077,
+  "lat": 36.2268800,
+  "lon": -121.7615100,
+  "tags": {
+    "access": "customers",
+    "addr:city": "Big Sur",
+    "addr:housenumber": "48123",
+    "addr:postcode": "93920",
+    "addr:state": "CA",
+    "addr:street": "CA Highway 1",
+    "amenity": "charging_station",
+    "authentication:app": "yes",
+    "bicycle": "no",
+    "brand": "Tesla Supercharger",
+    "brand:en": "Tesla Supercharger",
+    "brand:website": "https://www.tesla.com/supercharger",
+    "brand:wikidata": "Q17089620",
+    "bus": "no",
+    "capacity": "8",
+    "charging_station:output": "72 kW",
+    "ele": "324",
+    "fee": "yes",
+    "frequency": "0",
+    "hgv": "no",
+    "maxstay": "no",
+    "motorcar": "designated",
+    "name": "Tesla Supercharger",
+    "network": "Supercharger",
+    "network:website": "https://www.tesla.com/supercharger",
+    "network:wikidata": "Q17089620",
+    "note": "This Tesla Supercharger was edited or added by the June 2025 import from supercharge.info... if you have any questions, comments, or concerns, please reach out to the US Slack / Forum",
+    "opening_hours": "24/7",
+    "operator": "Tesla, Inc.",
+    "operator:wikidata": "Q478214",
+    "operator:wikipedia": "en:Tesla, Inc.",
+    "payment:app:tesla": "yes",
+    "ref:supercharge_info": "1725",
+    "ref:tesla": "bigsurcasupercharger",
+    "reservation": "no",
+    "scooter": "no",
+    "socket:nacs": "8",
+    "socket:nacs:output": "72",
+    "source": "https://supercharge.info",
+    "start_date": "2019-05-24",
+    "website": "https://www.tesla.com/findus/location/supercharger/bigsurcasupercharger"
+  }
+},
+{
+  "type": "node",
+  "id": 6532816796,
+  "lat": 35.9173589,
+  "lon": -121.4671294,
+  "tags": {
+    "amenity": "toilets",
+    "opening_hours": "24/7",
+    "operator": "Plasket Creek Campground"
+  }
+},
+{
+  "type": "node",
+  "id": 6532837187,
+  "lat": 36.2494907,
+  "lon": -121.7817415,
+  "tags": {
+    "addr:street": "Pfeiffer Big Sur",
+    "name": "Hike & Bike. Pfeiffer Big Sur Campground",
+    "opening_hours": "24/7",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 6532837188,
+  "lat": 36.2494719,
+  "lon": -121.7813596,
+  "tags": {
+    "amenity": "toilets",
+    "opening_hours": "24/7",
+    "operator": "Pfeiffer"
+  }
+},
+{
+  "type": "node",
+  "id": 6532838285,
+  "lat": 36.0559519,
+  "lon": -121.5895184,
+  "tags": {
+    "addr:street": "Cabrillo Highway",
+    "name": "Free Camping. Sunset - Sunrise",
+    "opening_hours": "24/7",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 6532838286,
+  "lat": 35.9187756,
+  "lon": -121.4667939,
+  "tags": {
+    "addr:street": "Cabrillo Highway",
+    "name": "Hike & Bike. Plaskett Creek Campground",
+    "opening_hours": "24/7",
+    "phone": "+1-805-434-1996",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 6532838485,
+  "lat": 35.9185649,
+  "lon": -121.4663227,
+  "tags": {
+    "amenity": "toilets",
+    "opening_hours": "24/7",
+    "operator": "Plasket Creek"
+  }
+},
+{
+  "type": "node",
+  "id": 6702474171,
+  "lat": 36.2473037,
+  "lon": -121.7773885,
+  "tags": {
+    "amenity": "toilets"
+  }
+},
+{
+  "type": "node",
+  "id": 7233941615,
+  "lat": 36.2698127,
+  "lon": -121.8079909,
+  "tags": {
+    "addr:city": "Big Sur",
+    "addr:housenumber": "46840",
+    "addr:postcode": "93920",
+    "addr:state": "CA",
+    "addr:street": "Cabrillo Highway",
+    "amenity": "cafe",
+    "name": "The Village",
+    "website": "https://www.thevillagebigsur.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 7234348552,
+  "lat": 35.9833802,
+  "lon": -121.4917713,
+  "tags": {
+    "amenity": "toilets",
+    "toilets:disposal": "pitlatrine",
+    "unisex": "yes",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 8716059301,
+  "lat": 36.3056540,
+  "lon": -121.8856314,
+  "tags": {
+    "amenity": "toilets"
+  }
+},
+{
+  "type": "node",
+  "id": 8722655854,
+  "lat": 36.3759331,
+  "lon": -121.6846871,
+  "tags": {
+    "backcountry": "yes",
+    "name": "Danish Creek Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 8796698714,
+  "lat": 36.3135815,
+  "lon": -121.8399816,
+  "tags": {
+    "backcountry": "yes",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 8796733508,
+  "lat": 36.2036544,
+  "lon": -121.7165963,
+  "tags": {
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 8805468943,
+  "lat": 36.0602913,
+  "lon": -121.5225245,
+  "tags": {
+    "name": "Ojito Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 9195989680,
+  "lat": 36.2504217,
+  "lon": -121.7828542,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 9196009189,
+  "lat": 36.2503001,
+  "lon": -121.7849535,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 9214978761,
+  "lat": 36.2463391,
+  "lon": -121.7301529,
+  "tags": {
+    "amenity": "toilets"
+  }
+},
+{
+  "type": "node",
+  "id": 9409131653,
+  "lat": 36.1806013,
+  "lon": -121.4689006,
+  "tags": {
+    "backcountry": "yes",
+    "camp_site": "basic",
+    "name": "Bluff",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 9409131654,
+  "lat": 36.1921170,
+  "lon": -121.4730553,
+  "tags": {
+    "backcountry": "yes",
+    "camp_site": "basic",
+    "impromptu": "yes",
+    "name": "Last Chance",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 9409131655,
+  "lat": 36.1983610,
+  "lon": -121.4765399,
+  "tags": {
+    "backcountry": "yes",
+    "camp_site": "basic",
+    "impromptu": "yes",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 9409131656,
+  "lat": 36.1998466,
+  "lon": -121.4785116,
+  "tags": {
+    "backcountry": "yes",
+    "camp_site": "basic",
+    "impromptu": "yes",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 9409131657,
+  "lat": 36.2194605,
+  "lon": -121.4823478,
+  "tags": {
+    "backcountry": "yes",
+    "camp_site": "basic",
+    "impromptu": "yes",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 9454049965,
+  "lat": 35.9908429,
+  "lon": -121.4961243,
+  "tags": {
+    "amenity": "toilets"
+  }
+},
+{
+  "type": "node",
+  "id": 9454049966,
+  "lat": 36.0105896,
+  "lon": -121.5185408,
+  "tags": {
+    "amenity": "toilets"
+  }
+},
+{
+  "type": "node",
+  "id": 9454049967,
+  "lat": 35.9834957,
+  "lon": -121.4919097,
+  "tags": {
+    "amenity": "toilets",
+    "toilets:disposal": "pitlatrine"
+  }
+},
+{
+  "type": "node",
+  "id": 9681044567,
+  "lat": 36.2290296,
+  "lon": -121.7607205,
+  "tags": {
+    "addr:city": "Big Sur",
+    "addr:housenumber": "48123",
+    "addr:postcode": "93920",
+    "addr:state": "CA",
+    "addr:street": "Highway One",
+    "brand": "Alila",
+    "brand:wikidata": "Q25109816",
+    "name": "Alila Ventana Big Sur",
+    "tourism": "hotel",
+    "website": "https://www.alilahotels.com/ventana"
+  }
+},
+{
+  "type": "node",
+  "id": 10902819187,
+  "lat": 36.1597953,
+  "lon": -121.6688978,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 11006434521,
+  "lat": 36.1086127,
+  "lon": -121.4919468,
+  "tags": {
+    "backcountry": "yes",
+    "camp_site": "basic",
+    "name": "Forks",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 11100513528,
+  "lat": 36.1605077,
+  "lon": -121.4521837,
+  "tags": {
+    "backcountry": "yes",
+    "camp_site": "basic",
+    "name": "Ant",
+    "note": "coordinates not precise +/- 100 m along the canyon",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 11333692369,
+  "lat": 35.9328832,
+  "lon": -121.4682384,
+  "tags": {
+    "amenity": "drinking_water"
+  }
+},
+{
+  "type": "node",
+  "id": 11377945897,
+  "lat": 36.2308612,
+  "lon": -121.7627614,
+  "tags": {
+    "access": "customers",
+    "amenity": "toilets",
+    "toilets:disposal": "flush",
+    "unisex": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 12362743734,
+  "lat": 36.2710276,
+  "lon": -121.8086774,
+  "tags": {
+    "amenity": "fuel",
+    "check_date": "2026-11-23",
+    "name": "Valero"
+  }
+},
+{
+  "type": "node",
+  "id": 12791013406,
+  "lat": 36.2122304,
+  "lon": -121.6809936,
+  "tags": {
+    "access": "yes",
+    "informal": "no",
+    "operator": "Los Padres National Forest",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 12900615061,
+  "lat": 36.2944793,
+  "lon": -121.5913713,
+  "tags": {
+    "access": "yes",
+    "backcountry": "yes",
+    "camp_site": "basic",
+    "informal": "yes",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 12900615062,
+  "lat": 36.2865198,
+  "lon": -121.6049588,
+  "tags": {
+    "access": "yes",
+    "backcountry": "yes",
+    "camp_site": "basic",
+    "informal": "yes",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "node",
+  "id": 12947478413,
+  "lat": 36.2477944,
+  "lon": -121.7811223,
+  "tags": {
+    "amenity": "toilets"
+  }
+},
+{
+  "type": "node",
+  "id": 14411223749,
+  "lat": 36.2705574,
+  "lon": -121.8084905,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Big Sur River Inn Country Dining"
+  }
+},
+{
+  "type": "way",
+  "id": 45676457,
+  "center": {
+    "lat": 36.2869652,
+    "lon": -121.8503279
+  },
+  "nodes": [
+    582090880,
+    582090861,
+    582090862,
+    1266252260,
+    582090863,
+    582090857,
+    582090858,
+    582090859,
+    582090864,
+    1770980386,
+    582090865,
+    12104540279,
+    12104540247,
+    582090866,
+    582090881,
+    582090882,
+    582090883,
+    582090880
+  ],
+  "tags": {
+    "name": "Trail Camp",
+    "operator": "Andrew Molera State Park",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "way",
+  "id": 121811029,
+  "center": {
+    "lat": 36.0200311,
+    "lon": -121.5512137
+  },
+  "nodes": [
+    1362723788,
+    1362723761,
+    1362723776,
+    1362723797,
+    1362723782,
+    1362723787,
+    1362723793,
+    1362723767,
+    1362723772,
+    1362723790,
+    1362723778,
+    1362723774,
+    1362723783,
+    1362723773,
+    3539800519,
+    1362723762,
+    1362723769,
+    1362723795,
+    1362723788
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Lucia Lodge",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 165566997,
+  "center": {
+    "lat": 36.2296920,
+    "lon": -121.7716759
+  },
+  "nodes": [
+    1771068923,
+    1771068914,
+    1771068912,
+    1771068919,
+    1771068923
+  ],
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Sierra Mar"
+  }
+},
+{
+  "type": "way",
+  "id": 179367997,
+  "center": {
+    "lat": 36.3542252,
+    "lon": -121.8137731
+  },
+  "nodes": [
+    1897193599,
+    1897193572,
+    1897193552,
+    1897193534,
+    1897193537,
+    1897193558,
+    1897193601,
+    1897193684,
+    1897193690,
+    1897193693,
+    1897193687,
+    1897193603,
+    1897193599
+  ],
+  "tags": {
+    "name": "Bottcher's Gap Campground",
+    "operator": "United States Department of Agriculture",
+    "tourism": "camp_site",
+    "website": "https://www.fs.usda.gov/recarea/lpnf/recreation/recarea/?recid=10907"
+  }
+},
+{
+  "type": "way",
+  "id": 186995231,
+  "center": {
+    "lat": 36.2528522,
+    "lon": -121.7856806
+  },
+  "nodes": [
+    1977520050,
+    1977520048,
+    1977520044,
+    1977520045,
+    1977520040,
+    1977520041,
+    1977520046,
+    1977520047,
+    1977520051,
+    1977520049,
+    1977520053,
+    1977520052,
+    1977520050
+  ],
+  "tags": {
+    "addr:city": "Big Sur",
+    "addr:housenumber": "47225",
+    "addr:postcode": "93920",
+    "addr:state": "CA",
+    "addr:street": "Cabrillo Highway",
+    "name": "Big Sur Lodge",
+    "phone": "+1-855-238-6950",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 186995240,
+  "center": {
+    "lat": 36.2504956,
+    "lon": -121.7858815
+  },
+  "nodes": [
+    1977520025,
+    1977520028,
+    1977520023,
+    1977520022,
+    1977520025
+  ],
+  "tags": {
+    "building": "yes",
+    "tourism": "motel"
+  }
+},
+{
+  "type": "way",
+  "id": 186995359,
+  "center": {
+    "lat": 36.2269101,
+    "lon": -121.7594766
+  },
+  "nodes": [
+    1977518180,
+    1977518174,
+    1977518171,
+    2448495222,
+    2448495221,
+    2448495220,
+    1977518151,
+    2448495215,
+    1977518154,
+    2448495216,
+    2448495217,
+    2448495219,
+    2448495218,
+    1977518162,
+    1977518160,
+    1977518167,
+    1977518175,
+    1977518180
+  ],
+  "tags": {
+    "amenity": "restaurant",
+    "name": "The Sur House Restaurant",
+    "operator": "Ventana Inn",
+    "website": "http://www.ventanainn.com/#/dining"
+  }
+},
+{
+  "type": "way",
+  "id": 192722704,
+  "center": {
+    "lat": 36.3254497,
+    "lon": -121.5743717
+  },
+  "nodes": [
+    2032612712,
+    2032612709,
+    2032612702,
+    2032612693,
+    2032612690,
+    2032612696,
+    2032612699,
+    2032612705,
+    2032612707,
+    2032612715,
+    2032612712
+  ],
+  "tags": {
+    "name": "WhiteOak",
+    "note": "30-MAY-09 12:49:07PM",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "way",
+  "id": 222425871,
+  "center": {
+    "lat": 36.2330866,
+    "lon": -121.4854369
+  },
+  "nodes": [
+    2313963881,
+    2313963883,
+    2313963882,
+    2313963879,
+    2313963881
+  ],
+  "tags": {
+    "amenity": "toilets",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 222425872,
+  "center": {
+    "lat": 36.2346709,
+    "lon": -121.4850942
+  },
+  "nodes": [
+    2313963984,
+    2313963986,
+    2313963988,
+    2313963987,
+    2313963984
+  ],
+  "tags": {
+    "amenity": "toilets",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 222433130,
+  "center": {
+    "lat": 36.2338207,
+    "lon": -121.4849109
+  },
+  "nodes": [
+    2314039636,
+    2314039597,
+    2314039586,
+    2314039582,
+    2314039581,
+    2314039580,
+    2314039583,
+    2314039592,
+    2314039638,
+    2314039648,
+    2314039658,
+    2314039681,
+    2314039699,
+    2314039775,
+    2314039781,
+    2314039782,
+    2314039790,
+    2314039788,
+    2314039786,
+    2314039784,
+    2314039695,
+    2314039679,
+    2314039662,
+    2314039646,
+    2314039636
+  ],
+  "tags": {
+    "charge": "$20",
+    "fee": "yes",
+    "maxstay": "14 days",
+    "name": "Arroyo Seco Family Campground",
+    "operator": "Rocky Mountain Recreation Company",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "way",
+  "id": 222433131,
+  "center": {
+    "lat": 36.2316477,
+    "lon": -121.4850357
+  },
+  "nodes": [
+    2314039529,
+    2314039497,
+    2314039488,
+    2314039484,
+    2314039482,
+    2314039495,
+    2314039501,
+    2314039541,
+    2314039552,
+    2314039555,
+    2314039546,
+    2314039529
+  ],
+  "tags": {
+    "charge": "$75",
+    "fee": "yes",
+    "group_only": "yes",
+    "maxstay": "14 days",
+    "name": "Arroyo Seco Group Camp",
+    "operator": "Rocky Mountain Recreation Company",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "way",
+  "id": 222433132,
+  "center": {
+    "lat": 36.2321204,
+    "lon": -121.4826010
+  },
+  "nodes": [
+    2314039577,
+    2314039564,
+    2314039535,
+    2314039516,
+    2314039510,
+    2314039506,
+    2314039509,
+    2314039519,
+    2314039522,
+    2314039521,
+    2314039511,
+    2314039499,
+    2314039498,
+    2314039500,
+    2314039525,
+    2314039548,
+    2314039569,
+    2314039574,
+    2314039578,
+    2314039577
+  ],
+  "tags": {
+    "charge": "$18",
+    "fee": "yes",
+    "maxstay": "14 days",
+    "name": "Arroyo Seco Primitive Camp",
+    "operator": "Rocky Mountain Recreation Company",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "way",
+  "id": 222433133,
+  "center": {
+    "lat": 36.2316741,
+    "lon": -121.4855424
+  },
+  "nodes": [
+    2314039503,
+    2314039505,
+    2314039504,
+    2314039502,
+    2314039503
+  ],
+  "tags": {
+    "amenity": "toilets",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 222433134,
+  "center": {
+    "lat": 36.2318584,
+    "lon": -121.4825936
+  },
+  "nodes": [
+    2314039537,
+    2314039539,
+    2314039540,
+    2314039538,
+    2314039537
+  ],
+  "tags": {
+    "amenity": "toilets",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 222433135,
+  "center": {
+    "lat": 36.2318455,
+    "lon": -121.4854895
+  },
+  "nodes": [
+    2314039531,
+    2314039533,
+    2314039530,
+    2314039527,
+    2314039531
+  ],
+  "tags": {
+    "amenity": "toilets",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 222438818,
+  "center": {
+    "lat": 35.9901559,
+    "lon": -121.4959264
+  },
+  "nodes": [
+    2314096404,
+    2314096407,
+    2314096409,
+    2330796982,
+    2330796985,
+    2330796988,
+    2314096408,
+    2314096406,
+    2314096405,
+    2314096402,
+    2314096399,
+    2330796796,
+    2330796799,
+    2314096400,
+    2314096401,
+    2314096403,
+    2314096404
+  ],
+  "tags": {
+    "capacity": "33",
+    "charge": "$35",
+    "contact:website": "http://www.recreation.gov/campgroundDetails.do?contractCode=NRSO&parkId=71993",
+    "drinking_water": "no",
+    "ele": "59",
+    "fee": "yes",
+    "group_only": "no",
+    "internet_access": "no",
+    "maxstay": "14 days",
+    "name": "Kirk Creek Campground",
+    "note": "Since January 2013 this campground has been a dry facility with no potable or non-potable water available.",
+    "openfire": "yes",
+    "operator": "U.S. Forest Service",
+    "source": "collected by Volker Bartheld, converted and imported by malenki",
+    "tents": "yes",
+    "toilets": "yes",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "way",
+  "id": 222438819,
+  "center": {
+    "lat": 36.0100233,
+    "lon": -121.5180946
+  },
+  "nodes": [
+    2314096441,
+    2314096447,
+    2314096461,
+    2314096463,
+    3164163111,
+    3164163106,
+    2314096451,
+    3539800509,
+    2314096436,
+    3539800506,
+    2314096418,
+    2314096413,
+    2314096410,
+    2314096416,
+    2314096419,
+    2314096423,
+    2314096434,
+    2314096439,
+    2314096441
+  ],
+  "tags": {
+    "fee": "yes",
+    "name": "Limekiln State Park Campground",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "way",
+  "id": 237314510,
+  "center": {
+    "lat": 36.2454682,
+    "lon": -121.7773220
+  },
+  "nodes": [
+    2452350784,
+    2452350777,
+    2452350774,
+    2452350773,
+    2452350778,
+    2452350780,
+    2452350786,
+    2452350787,
+    2452350788,
+    2452350789,
+    2452350791,
+    2452350795,
+    2452350796,
+    2452350798,
+    2452350799,
+    2452350803,
+    3911767341,
+    2452350804,
+    2452350800,
+    2452350797,
+    2452350790,
+    2452350784
+  ],
+  "tags": {
+    "name": "Pfeiffer Big Sur",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "way",
+  "id": 254305530,
+  "center": {
+    "lat": 36.1414628,
+    "lon": -121.4945280
+  },
+  "nodes": [
+    2600925803,
+    2600925808,
+    2600925809,
+    2600925885,
+    2600925902,
+    2600925888,
+    2600925807,
+    2600925788,
+    2600925801,
+    2600925792,
+    2600925794,
+    2600925803
+  ],
+  "tags": {
+    "fee": "no",
+    "name": "Escondido Campground",
+    "operator": "Los Padres National Forest",
+    "tourism": "camp_site",
+    "website": "https://www.fs.usda.gov/recarea/lpnf/recarea/?recid=10909"
+  }
+},
+{
+  "type": "way",
+  "id": 255485280,
+  "center": {
+    "lat": 35.9178797,
+    "lon": -121.4664213
+  },
+  "nodes": [
+    2611711825,
+    2611711828,
+    2710018921,
+    2710018920,
+    2611711827,
+    2710018914,
+    2710018907,
+    2710018906,
+    2710018905,
+    2611711823,
+    2611711818,
+    2611711816,
+    2611711814,
+    2611711812,
+    2611711813,
+    2611711815,
+    2611711817,
+    2611711825
+  ],
+  "tags": {
+    "addr:city": "Templeton",
+    "name": "Plaskett Creek Campground",
+    "phone": "+1-805-434-1996",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "way",
+  "id": 255485281,
+  "center": {
+    "lat": 35.9709897,
+    "lon": -121.4509496
+  },
+  "nodes": [
+    2611712300,
+    2611712291,
+    2611712261,
+    2611712255,
+    2611712260,
+    2611712283,
+    2611712290,
+    2611712297,
+    2611712298,
+    2611712301,
+    2611712303,
+    2611712302,
+    2611712300
+  ],
+  "tags": {
+    "name": "Prewitt Ridge Campground",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "way",
+  "id": 256157649,
+  "center": {
+    "lat": 36.2646659,
+    "lon": -121.8011853
+  },
+  "nodes": [
+    2618477670,
+    2618477672,
+    2618477674,
+    2618477689,
+    2618477686,
+    2618477688,
+    2618477679,
+    2618477669,
+    2618477667,
+    2618477663,
+    2618477665,
+    2618477670
+  ],
+  "tags": {
+    "addr:city": "Big Sur",
+    "addr:housenumber": "47047",
+    "addr:postcode": "93920",
+    "addr:state": "CA",
+    "addr:street": "Highway 1",
+    "building": "yes",
+    "internet_access": "wlan",
+    "internet_access:fee": "no",
+    "name": "Ripplewood Resort",
+    "rooms": "17",
+    "source": "bing",
+    "tourism": "motel"
+  }
+},
+{
+  "type": "way",
+  "id": 256157664,
+  "center": {
+    "lat": 36.2646365,
+    "lon": -121.8009772
+  },
+  "nodes": [
+    2618477661,
+    2618477660,
+    2618477682,
+    2618477683,
+    2618477661
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Glen Oaks Big Sur",
+    "source": "bing",
+    "tourism": "motel"
+  }
+},
+{
+  "type": "way",
+  "id": 256296540,
+  "center": {
+    "lat": 36.2173052,
+    "lon": -121.7502559
+  },
+  "nodes": [
+    2619661772,
+    9845331518,
+    9839551076,
+    9845331519,
+    9845331520,
+    9839551077,
+    9845331521,
+    9839551111,
+    9839551078,
+    9845331522,
+    9839551075,
+    9845331524,
+    9839551074,
+    9845331523,
+    9845331525,
+    2619661776,
+    9839551098,
+    9839551097,
+    9839551096,
+    9845331526,
+    9839551095,
+    9845331527,
+    9839551099,
+    9845331528,
+    2619661771,
+    9845331529,
+    9840018429,
+    9845331530,
+    2619661767,
+    9839551110,
+    9845331531,
+    9845331517,
+    2619661772
+  ],
+  "tags": {
+    "internet_access": "no",
+    "layer": "1",
+    "name": "Deetjen's Big Sur Inn",
+    "source": "Bing",
+    "tourism": "hotel",
+    "website": "https://www.deetjens.com/",
+    "wikidata": "Q5251015",
+    "wikipedia": "en:Deetjen's Big Sur Inn"
+  }
+},
+{
+  "type": "way",
+  "id": 256296546,
+  "center": {
+    "lat": 36.2174878,
+    "lon": -121.7508628
+  },
+  "nodes": [
+    2619661765,
+    2619661766,
+    2619661775,
+    2619661774,
+    2619661778,
+    2619661777,
+    2619661770,
+    2619661769,
+    2619661765
+  ],
+  "tags": {
+    "amenity": "restaurant",
+    "building": "commercial",
+    "layer": "2",
+    "name": "Deetjen's Restaurant",
+    "opening_hours": "08:00-12:00; 18:00-21:00",
+    "source": "Bing",
+    "website": "https://www.deetjens.com/restaurant.html"
+  }
+},
+{
+  "type": "way",
+  "id": 262005540,
+  "center": {
+    "lat": 36.2602920,
+    "lon": -121.7934587
+  },
+  "nodes": [
+    2676602026,
+    2676602029,
+    2676602115,
+    2676602275,
+    2676602305,
+    2676602311,
+    2676602313,
+    2676602353,
+    2676602360,
+    2676602370,
+    2676602379,
+    2676602497,
+    2676602374,
+    2676602363,
+    2676602356,
+    2676602308,
+    2676602288,
+    2676602110,
+    2676602026
+  ],
+  "tags": {
+    "access": "private",
+    "name": "Fernwood Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "way",
+  "id": 262005547,
+  "center": {
+    "lat": 36.2163183,
+    "lon": -121.7130801
+  },
+  "nodes": [
+    2676601416,
+    2676601439,
+    2676601443,
+    2676601451,
+    2676601449,
+    2676601441,
+    2676601424,
+    2676601417,
+    2676601384,
+    2676601383,
+    2676601381,
+    2676601382,
+    2676601389,
+    2676601411,
+    2676601416
+  ],
+  "tags": {
+    "name": "Timber Top Camp",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "way",
+  "id": 262005558,
+  "center": {
+    "lat": 36.2595894,
+    "lon": -121.7929256
+  },
+  "nodes": [
+    2676602199,
+    2676602196,
+    2676602204,
+    2676602210,
+    2676602199
+  ],
+  "tags": {
+    "amenity": "toilets",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 262005560,
+  "center": {
+    "lat": 36.2605270,
+    "lon": -121.7936834
+  },
+  "nodes": [
+    2676602327,
+    2676602330,
+    2676602320,
+    2676602316,
+    2676602327
+  ],
+  "tags": {
+    "amenity": "toilets",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 263316161,
+  "center": {
+    "lat": 36.2875941,
+    "lon": -121.8498823
+  },
+  "nodes": [
+    2689409769,
+    2689409771,
+    2689409772,
+    2689409770,
+    2689409769
+  ],
+  "tags": {
+    "amenity": "toilets",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 263316166,
+  "center": {
+    "lat": 36.2872408,
+    "lon": -121.8515536
+  },
+  "nodes": [
+    2689409764,
+    2689409765,
+    2689409767,
+    2689409766,
+    2689409764
+  ],
+  "tags": {
+    "amenity": "toilets",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 265336158,
+  "center": {
+    "lat": 35.9164277,
+    "lon": -121.4673570
+  },
+  "nodes": [
+    2611711814,
+    2710018863,
+    2710018851,
+    2710018852,
+    2710018855,
+    2710018865,
+    2710018870,
+    2710018874,
+    2611711817,
+    2611711815,
+    2611711813,
+    2611711812,
+    2611711814
+  ],
+  "tags": {
+    "name": "Plaskett Creek Group Campground",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "way",
+  "id": 326493742,
+  "center": {
+    "lat": 36.1181887,
+    "lon": -121.4661129
+  },
+  "nodes": [
+    3331478939,
+    3331478944,
+    3331478945,
+    3331478947,
+    3331478948,
+    3331478949,
+    3331478950,
+    3331478946,
+    3331478943,
+    3331478941,
+    3331478940,
+    3331478939
+  ],
+  "tags": {
+    "ele": "631",
+    "gnis:feature_id": "273554",
+    "name": "Santa Lucia Memorial Park Campground",
+    "tourism": "camp_site"
+  }
+},
+{
+  "type": "way",
+  "id": 462802397,
+  "center": {
+    "lat": 36.0105634,
+    "lon": -121.5185144
+  },
+  "nodes": [
+    4581447531,
+    4581447532,
+    4581447537,
+    4581447533,
+    4581447534,
+    9454049966,
+    4581447531
+  ],
+  "tags": {
+    "amenity": "toilets",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 629354099,
+  "center": {
+    "lat": 36.3876206,
+    "lon": -121.5498985
+  },
+  "nodes": [
+    5941826365,
+    5941826366,
+    5941826367,
+    5941826368,
+    5941826365
+  ],
+  "tags": {
+    "amenity": "toilets",
+    "building": "yes",
+    "unisex": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 731899573,
+  "center": {
+    "lat": 36.2665332,
+    "lon": -121.8061240
+  },
+  "nodes": [
+    6853617641,
+    6853617655,
+    6853617642,
+    6853617643,
+    6853617644,
+    6853617645,
+    6853617646,
+    6853617647,
+    6853617648,
+    6853617649,
+    6853617650,
+    9235189735,
+    6853617651,
+    6853617652,
+    6853617657,
+    6853617653,
+    6853617654,
+    6853617658,
+    6853617641
+  ],
+  "tags": {
+    "access": "yes",
+    "addr:city": "Big Sur",
+    "addr:country": "US",
+    "addr:housenumber": "47000",
+    "addr:postcode": "93920",
+    "addr:state": "CA",
+    "addr:street": "Highway 1",
+    "cabins": "yes",
+    "capacity": "100",
+    "caravans": "yes",
+    "fee": "yes",
+    "name": "Big Sur Campground & Cabins",
+    "nudism": "no",
+    "payment:cash": "yes",
+    "payment:visa": "yes",
+    "phone": "+1 831-667-2322",
+    "reservation": "yes",
+    "sanitary_dump_station": "yes",
+    "tents": "yes",
+    "tourism": "camp_site",
+    "website": "https://www.bigsurcamp.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 796353595,
+  "center": {
+    "lat": 36.0092762,
+    "lon": -121.5188050
+  },
+  "nodes": [
+    7447771170,
+    7447771169,
+    7447771168,
+    7447771167,
+    7447771170
+  ],
+  "tags": {
+    "amenity": "toilets",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 810636210,
+  "center": {
+    "lat": 36.2507589,
+    "lon": -121.7826633
+  },
+  "nodes": [
+    7579293590,
+    7579293591,
+    7579293592,
+    7579293593,
+    7579293590
+  ],
+  "tags": {
+    "amenity": "toilets",
+    "building": "yes",
+    "toilets:disposal": "pitlatrine"
+  }
+},
+{
+  "type": "way",
+  "id": 810636211,
+  "center": {
+    "lat": 36.2505599,
+    "lon": -121.7817547
+  },
+  "nodes": [
+    7579293594,
+    7579293595,
+    7579293596,
+    7579293597,
+    7579293594
+  ],
+  "tags": {
+    "amenity": "toilets",
+    "building": "yes",
+    "toilets:disposal": "pitlatrine"
+  }
+},
+{
+  "type": "way",
+  "id": 924117310,
+  "center": {
+    "lat": 36.2706284,
+    "lon": -121.8085140
+  },
+  "nodes": [
+    8578357460,
+    8578357461,
+    12362697555,
+    12362697561,
+    12362697562,
+    12362697564,
+    12362697565,
+    12362697563,
+    8578357462,
+    12362697566,
+    12362697567,
+    12362697568,
+    8578357463,
+    12362697558,
+    12362697559,
+    12362697560,
+    8578357464,
+    8578357465,
+    12362697557,
+    12362697556,
+    8578357460
+  ],
+  "tags": {
+    "addr:city": "Big Sur",
+    "addr:housenumber": "46800",
+    "addr:postcode": "93920",
+    "addr:state": "CA",
+    "addr:street": "Cabrillo Highway",
+    "building": "yes",
+    "ele": "48",
+    "name": "Big Sur River Inn",
+    "phone": "+1 831-667-2700",
+    "roof:shape": "gabled",
+    "source": "collected by Volker Bartheld, converted and imported by malenki",
+    "tourism": "hotel",
+    "website": "https://www.bigsurriverinn.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 924795113,
+  "center": {
+    "lat": 36.2291149,
+    "lon": -121.7643441
+  },
+  "nodes": [
+    8582776034,
+    8582776035,
+    8582776036,
+    8582776037,
+    8582776038,
+    8582776039,
+    8582776034
+  ],
+  "tags": {
+    "addr:city": "Big Sur",
+    "addr:country": "US",
+    "addr:housenumber": "48123",
+    "addr:postcode": "93920",
+    "addr:state": "CA",
+    "addr:street": "Cabrillo Highway",
+    "internet_access": "yes",
+    "name": "Ventana Inn & Spa",
+    "rooms": "0",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 935707882,
+  "center": {
+    "lat": 36.2609393,
+    "lon": -121.7931499
+  },
+  "nodes": [
+    8670946376,
+    8670946377,
+    8670946378,
+    8670946379,
+    2676602325,
+    9596031890,
+    8670946380,
+    9197939246,
+    9197939245,
+    8670946376
+  ],
+  "tags": {
+    "addr:city": "Big Sur",
+    "addr:housenumber": "47200",
+    "addr:postcode": "93920",
+    "addr:state": "CA",
+    "addr:street": "Highway 1",
+    "contact:facebook": "https://www.facebook.com/FernwoodResort",
+    "internet_access": "yes",
+    "name": "Fernwood Resort",
+    "phone": "+1-831-667-2422",
+    "tourism": "motel",
+    "website": "https://www.fernwoodbigsur.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 1226974145,
+  "center": {
+    "lat": 36.2313924,
+    "lon": -121.7599887
+  },
+  "nodes": [
+    11377946188,
+    11377946187,
+    5313870421,
+    11377946186,
+    11377946185,
+    11377946184,
+    11377946183,
+    11377946182,
+    11377946181,
+    11377946180,
+    11377946179,
+    11377946178,
+    11377946177,
+    11377946176,
+    11377946175,
+    11377946174,
+    11377946173,
+    11377946172,
+    11377946171,
+    11377946170,
+    11377946169,
+    11377946168,
+    11377946167,
+    11377946166,
+    11377946165,
+    11377946164,
+    11377946163,
+    11377946162,
+    11377946161,
+    11377946160,
+    11377946159,
+    11377946158,
+    11377946157,
+    11377946156,
+    11377946155,
+    11377946154,
+    11377946153,
+    11377946152,
+    11377946151,
+    11377946150,
+    11377946188
+  ],
+  "tags": {
+    "addr:city": "Big Sur",
+    "addr:housenumber": "48123",
+    "addr:postcode": "93920",
+    "addr:street": "Cabrillo Highway",
+    "cabins": "no",
+    "caravans": "no",
+    "name": "Ventana Campground",
+    "phone": "+1-855-391-8683",
+    "tents": "yes",
+    "tourism": "camp_site",
+    "website": "https://www.ventanacamping.com/"
+  }
+}
+
+  ]
+}
