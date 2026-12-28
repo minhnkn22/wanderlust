@@ -12,6 +12,7 @@ gl_compatibility without threads, exports to OUT/page, strips renderViaOffscreen
 copies Atum World web scripts, and Brotli-packs with pack.mjs.
 """
 import argparse
+import hashlib
 import json
 import lzma
 import math
@@ -20,6 +21,7 @@ import re
 import shutil
 import subprocess
 import sys
+import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -31,7 +33,7 @@ ENGINE = Path(os.environ["ATUM"]).expanduser().resolve() if "ATUM" in os.environ
 
 # Those that data/story/*/block.json parks in a street.
 PARKED = {car["car"] for block in (BIXBY_GAME / "data/story").glob("*/block.json") for car in json.loads(block.read_text()).get("cars", [])}
-ROAD_STRETCHES = ("bixby", "little_sur", "point_sur")
+STRETCH_CACHE_VERSION = "v2"
 # Individual scan channels needed on Highway 1:
 #   surface scans (diff, nor_gl, arm), ground-only scans (diff, nor_gl), house scans (diff, nor_gl, keep_raw for Fronts Texture2DArray).
 ROAD_SCANS_SURFACE = (
@@ -78,7 +80,260 @@ def run(*words, **more):
     return said
 
 
-def required_parts(src: Path, scans_dir: Path | None) -> Path:
+def resolve_stretches(src: Path, stretches_dir: Path | None, only: list[str] | None = None) -> list[tuple[dict, Path]]:
+    """Resolve all stretches listed in data/road.json (in road.json order) from --stretches, src, or ~/wanderlust."""
+    road_path = src / "data/road.json"
+    if not road_path.is_file():
+        return []
+    road_rows = json.loads(road_path.read_text())
+    candidates = []
+    if stretches_dir is not None:
+        candidates.append(stretches_dir.expanduser().resolve())
+    else:
+        candidates.append(src / "data/stretches")
+        main_checkout = Path.home() / "wanderlust/places/bixby/game/data/stretches"
+        if main_checkout.resolve() != (src / "data/stretches").resolve():
+            candidates.append(main_checkout)
+    only_set = set(only) if only else None
+    found: list[tuple[dict, Path]] = []
+    for row in road_rows:
+        sid = row["id"]
+        if only_set is not None and sid not in only_set:
+            continue
+        sdir = None
+        for root in candidates:
+            if (root / sid / "town/town.json").is_file():
+                sdir = root / sid
+                break
+        if sdir is None:
+            if only_set is not None:
+                sys.exit(f"Requested stretch not found: {sid} (searched {', '.join(str(c) for c in candidates)})")
+            # road.gd stops at the first missing stretch in road.json order, so keep only the contiguous prefix.
+            break
+        found.append((row, sdir))
+    if not found:
+        sys.exit(f"No Highway 1 stretches found (searched {', '.join(str(c) for c in candidates)})")
+    return found
+
+
+def _effective_own(row: dict, town_plan: dict, is_last: bool) -> tuple[float, float, float, float]:
+    """Effective own rectangle matching road.gd (list[-1].open) + stretch.gd (_beyond)."""
+    ox0, oz0, ox1, oz1 = [float(v) for v in row["own"]]
+    ends = row.get("ends", [])
+    if is_last and len(ends) > 1:
+        open_side = int(ends[-1])
+        land = town_plan.get("land", {})
+        if land:
+            lx, lz = float(land["x"]), float(land["z"])
+            cell = float(land["cell"])
+            lx1 = lx + (int(land["columns"]) - 1) * cell
+            lz1 = lz + (int(land["rows"]) - 1) * cell
+            if open_side == 0:
+                ox0 = min(ox0, lx)
+            elif open_side == 1:
+                oz0 = min(oz0, lz)
+            elif open_side == 2:
+                ox1 = max(ox1, lx1)
+            elif open_side == 3:
+                oz1 = max(oz1, lz1)
+    return ox0, oz0, ox1, oz1
+
+
+def _skip_stretch_file(rel: Path) -> bool:
+    name = rel.name
+    if rel.parts[0].startswith("town2") or rel.suffix in (".import", ".uid"):
+        return True
+    # Browser story has no plants (growth.bin) and road.gd never reads stretch far.* from staged remote dirs.
+    if name in (".DS_Store", "growth.bin", "far.webp", "far.bin", "far.json"):
+        return True
+    return False
+
+
+def _stretch_input_hash(sdir: Path, row: dict, ground_format: str, is_last: bool) -> tuple[str, int]:
+    h = hashlib.sha256()
+    h.update(f"{STRETCH_CACHE_VERSION}|{ground_format}|{row['id']}|{row['own']}|{row.get('ends', [])}|{is_last}\n".encode())
+    raw_bytes = 0
+    for path in sorted(sdir.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(sdir)
+        st = path.stat()
+        raw_bytes += st.st_size
+        if _skip_stretch_file(rel):
+            continue
+        h.update(rel.as_posix().encode() + b"\0")
+        with path.open("rb") as f:
+            while chunk := f.read(1 << 20):
+                h.update(chunk)
+    return h.hexdigest()[:16], raw_bytes
+
+
+def _link_or_copy(src: Path, dst: Path) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if dst.exists():
+        dst.unlink()
+    try:
+        os.link(src, dst)
+    except OSError:
+        shutil.copy2(src, dst)
+
+
+def _brotli_dir(folder: Path) -> None:
+    """Create matching-mtime .br copies beside every file in folder (same quality=9/lgwin=24 as pack.mjs)."""
+    script = """
+import { readdirSync, readFileSync, statSync, utimesSync, writeFileSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { brotliCompress, constants as z } from 'node:zlib'
+import { promisify } from 'node:util'
+const squeeze = promisify(brotliCompress)
+const root = process.argv[1]
+const files = readdirSync(root, { recursive: true, withFileTypes: true })
+  .filter((f) => f.isFile() && !f.name.endsWith('.br') && f.name !== '_meta.json')
+  .map((f) => join(f.parentPath, f.name))
+const one = async (file) => {
+  const { size, mtime } = statSync(file)
+  const to = file + '.br'
+  if (!existsSync(to) || statSync(to).mtimeMs !== mtime.getTime()) {
+    const out = await squeeze(readFileSync(file), { params: { [z.BROTLI_PARAM_QUALITY]: 9, [z.BROTLI_PARAM_LGWIN]: 24, [z.BROTLI_PARAM_SIZE_HINT]: size } })
+    writeFileSync(to, out)
+    utimesSync(to, mtime, mtime)
+  }
+}
+await Promise.all([0, 1, 2].map(async () => { while (files.length) await one(files.pop()) }))
+"""
+    run("node", "--input-type=module", "-e", script, folder.resolve())
+
+
+def pack_stretch_cached(row: dict, sdir: Path, cache_root: Path, ground_format: str, is_last: bool, brotli: bool = True) -> tuple[Path, dict]:
+    """Pack one stretch into cache_root/<sid>-<hash16>/ (or reuse cache hit). Returns (cache_dir, meta)."""
+    sid = row["id"]
+    key, raw_bytes = _stretch_input_hash(sdir, row, ground_format, is_last)
+    cdir = cache_root / f"{sid}-{key}"
+    meta_path = cdir / "_meta.json"
+    if meta_path.is_file():
+        if brotli and not (cdir / "town/town.json.br").is_file():
+            _brotli_dir(cdir)
+        meta = json.loads(meta_path.read_text())
+        meta["cached"] = True
+        return cdir, meta
+
+    # Clean stale caches for the same stretch id to keep disk usage bounded.
+    cache_root.mkdir(parents=True, exist_ok=True)
+    for old in cache_root.glob(f"{sid}-*"):
+        if old != cdir and old.is_dir():
+            shutil.rmtree(old, ignore_errors=True)
+    tmp = cache_root / f".half-{sid}-{key}"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+
+    sys.path.insert(0, str(ENGINE / "tools/play"))
+    from slim import slim
+
+    town_plan = json.loads((sdir / "town/town.json").read_text())
+    ox0, oz0, ox1, oz1 = _effective_own(row, town_plan, is_last)
+    was_packed = bool(town_plan.get("packed", False))
+    kept_sections = []
+    kept_ids = set()
+    dropped_glbs = 0
+    for sec in town_plan.get("sections", []):
+        ax, az = sec["at"]
+        if ox0 <= ax < ox1 and oz0 <= az < oz1:
+            kept_sections.append(sec)
+            kept_ids.add(sec["id"])
+        else:
+            dropped_glbs += 1
+
+    core_files: list[str] = []
+    ground_targets: list[Path] = []
+    for path in sorted(sdir.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(sdir)
+        if _skip_stretch_file(rel):
+            continue
+        is_town_glb = len(rel.parts) == 2 and rel.parts[0] == "town" and path.name.endswith(".glb.bin")
+        if is_town_glb:
+            sec_id = path.name[:-len(".glb.bin")]
+            if sec_id not in kept_ids:
+                continue
+            out = tmp / rel
+            out.parent.mkdir(parents=True, exist_ok=True)
+            data = path.read_bytes()
+            if was_packed:
+                data = zlib.decompress(data)
+            if data[:4] == b"glTF":
+                data = slim(data)
+            out.write_bytes(data)
+            continue
+        out = tmp / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        if rel.as_posix() == "town/town.json":
+            trimmed = dict(town_plan)
+            trimmed["sections"] = kept_sections
+            trimmed["packed"] = False
+            out.write_text(json.dumps(trimmed, separators=(",", ":")))
+        else:
+            shutil.copy2(path, out)
+        if rel.as_posix() in ("ground.webp", "floor.webp"):
+            ground_targets.append(out)
+        core_files.append(rel.as_posix())
+
+    if ground_targets and ground_format in ("s3tc", "bptc"):
+        pack_opts = ["--pad4", "--raw"]
+        if ground_format == "bptc":
+            pack_opts += ["--bptc", "--out-ext", ".atex"]
+        pack_script = BIXBY_GAME / "addons/anka_world/pictures_pack.gd"
+        run(os.environ["GODOT"], "--headless", "--script", pack_script.resolve(), "--", *pack_opts, *[p.resolve() for p in ground_targets])
+        if ground_format == "bptc":
+            for p in ground_targets:
+                atex = p.with_suffix(".atex")
+                if atex.is_file():
+                    core_files.append(atex.name)
+
+    if brotli:
+        _brotli_dir(tmp)
+
+    core_set = set(core_files)
+    wire_bytes = core_wire = glb_wire = ground_wire = land_wire = 0
+    for f in tmp.rglob("*"):
+        if not f.is_file() or f.name.endswith(".br") or f.name == "_meta.json":
+            continue
+        rel_s = f.relative_to(tmp).as_posix()
+        br = f.with_name(f.name + ".br")
+        sz = min(f.stat().st_size, br.stat().st_size) if br.is_file() else f.stat().st_size
+        wire_bytes += sz
+        if rel_s in core_set:
+            core_wire += sz
+        elif rel_s.startswith("town/") and rel_s.endswith(".glb.bin"):
+            glb_wire += sz
+        if rel_s in ("ground.webp", "ground.atex", "floor.webp", "floor.atex"):
+            ground_wire += sz
+        elif rel_s == "town/land.bin":
+            land_wire += sz
+
+    meta = {
+        "id": sid,
+        "hash": key,
+        "ground_format": ground_format,
+        "core_files": core_files,
+        "raw_bytes": raw_bytes,
+        "wire_bytes": wire_bytes,
+        "core_wire": core_wire,
+        "glb_wire": glb_wire,
+        "ground_wire": ground_wire,
+        "land_wire": land_wire,
+        "glb_kept": len(kept_ids),
+        "glb_dropped": dropped_glbs,
+        "cached": False,
+    }
+    (tmp / "_meta.json").write_text(json.dumps(meta, indent=1) + "\n")
+    if cdir.exists():
+        shutil.rmtree(cdir, ignore_errors=True)
+    tmp.rename(cdir)
+    return cdir, meta
+
+
+def required_parts(src: Path, scans_dir: Path | None, resolved_stretches: list[tuple[dict, Path]]) -> Path:
     # Later retries missing files forever. Reject incomplete exports before replacing a working page.
     if not (src / "assets/cars/model_y/sheet.json").is_file():
         sys.exit("Missing player car. Use --no-car only for the room check.")
@@ -100,7 +355,7 @@ def required_parts(src: Path, scans_dir: Path | None) -> Path:
     for folder in ("people/lookout", "story/sm_bubueys/plants", "story/sm_bubueys/guests", "story/sm_bubueys/scans", "sounds/cafe"):
         if not (src / "assets" / folder).is_dir():
             sys.exit(f"Missing café parcel: {folder}")
-    for town in [src / "data/story/sm", *(src / "data/stretches" / sid / "town" for sid in ROAD_STRETCHES)]:
+    for town in [src / "data/story/sm", *(sdir / "town" for _, sdir in resolved_stretches)]:
         for file in ("town.json", "levels.bin", "network.json", *(("land.bin", "../ground.webp") if town.name == "town" else ())):
             if not (town / file).is_file():
                 sys.exit(f"Missing town file: {town / file}")
@@ -111,8 +366,20 @@ def required_parts(src: Path, scans_dir: Path | None) -> Path:
     return scan_source
 
 
-def stage_game(src: Path, dst: Path, parts: Path, include_car: bool, scans_dir: Path | None = None, ground_format: str = "s3tc") -> None:
-    scan_source = required_parts(src, scans_dir) if include_car else scans_dir
+def stage_game(
+    src: Path,
+    dst: Path,
+    parts: Path,
+    include_car: bool,
+    scans_dir: Path | None = None,
+    ground_format: str = "s3tc",
+    stretches_dir: Path | None = None,
+    cache_dir: Path | None = None,
+    only_stretches: list[str] | None = None,
+    brotli: bool = True,
+) -> None:
+    resolved_stretches = resolve_stretches(src, stretches_dir, only_stretches)
+    scan_source = required_parts(src, scans_dir, resolved_stretches) if include_car else scans_dir
     if dst.exists():
         shutil.rmtree(dst)
     if parts.exists():
@@ -192,48 +459,35 @@ def stage_game(src: Path, dst: Path, parts: Path, include_car: bool, scans_dir: 
 
     # Parcel Bubuey's scans, plants, guests, and the café crowd into parts/ (3.7 km from start).
 
-    # Stage the 3 neighbouring Big Sur stretches into parts/data/stretches/ and write a tiny manifest.json for index.pck.
+    # Stage all resolved Highway 1 stretches into parts/data/stretches/ via content-hashed cache (hard-linked, zero re-pack on cache hit).
     manifest = {}
-    stretches_src = src / "data/stretches"
     zstd_bin = shutil.which("zstd")
     zstd_args = ["--zstd", zstd_bin] if zstd_bin else []
-    ground_targets = []
-    for sid in ROAD_STRETCHES:
-        sdir = stretches_src / sid
-        if not (sdir / "town/town.json").is_file():
-            continue
+    stretch_cache = (cache_dir.expanduser().resolve() if cache_dir is not None else (dst.parent / "stretch_cache"))
+    stats_rows = []
+    for idx, (row, sdir) in enumerate(resolved_stretches):
+        sid = row["id"]
+        is_last = (idx == len(resolved_stretches) - 1)
+        cdir, meta = pack_stretch_cached(row, sdir, stretch_cache, ground_format, is_last, brotli=brotli)
         pdir = parts / "data/stretches" / sid
-        core_files = []
-        for path in sorted(sdir.rglob("*")):
-            if not path.is_file():
+        for f in sorted(cdir.rglob("*")):
+            if not f.is_file() or f.name == "_meta.json":
                 continue
-            rel = path.relative_to(sdir)
-            if rel.parts[0].startswith("town2") or path.suffix in (".import", ".uid") or path.name in (".DS_Store", "growth.bin"):
-                continue
-            out = pdir / rel
-            out.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(path, out)
-            if rel.as_posix() in ("ground.webp", "floor.webp"):
-                ground_targets.append((sid, out))
-            # Town section .glb.bin files stream on demand via town.later; everything else is in the stretch manifest.
-            if not (rel.parts[0] == "town" and path.name.endswith(".glb.bin")):
-                core_files.append(rel.as_posix())
-        manifest[sid] = core_files
-    if ground_targets and ground_format in ("s3tc", "bptc"):
-        # Store raw GPU-compressed blocks inside ATEX so HTTP .br handles wire compression and WASM avoids holding zstd+raw simultaneously.
-        pack_opts = ["--pad4", "--raw"]
-        if ground_format == "bptc":
-            pack_opts += ["--bptc", "--out-ext", ".atex"]
-        print(run(os.environ["GODOT"], "--headless", "--script", dst / "addons/anka_world/pictures_pack.gd", "--", *pack_opts, *[p.resolve() for _, p in ground_targets]).strip().splitlines()[-1])
-        if ground_format == "bptc":
-            for sid, p in ground_targets:
-                atex = p.with_suffix(".atex")
-                if atex.is_file():
-                    manifest[sid].append(atex.name)
+            rel = f.relative_to(cdir)
+            _link_or_copy(f, pdir / rel)
+        manifest[sid] = meta["core_files"]
+        stats_rows.append(meta)
     if manifest:
         (dst / "data/stretches").mkdir(parents=True, exist_ok=True)
         (dst / "data/stretches/manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
-        print(f"Big Sur stretches staged to parts/ ({ground_format}): {', '.join(f'{k} ({len(v)} core files)' for k, v in manifest.items())}")
+        tot_raw = sum(r["raw_bytes"] for r in stats_rows)
+        tot_wire = sum(r["wire_bytes"] for r in stats_rows)
+        print(f"Big Sur stretches staged to parts/ ({ground_format}, {len(stats_rows)} stretches):")
+        print("  stretch           rawMB  wireMB (core  glbs | ground  land)  glbs(drop)  cache")
+        for r in stats_rows:
+            m = lambda b: f"{b / 1048576:6.1f}"
+            print(f"  {r['id']:15s} {m(r['raw_bytes'])} {m(r['wire_bytes'])} ({m(r['core_wire'])} {m(r['glb_wire'])} | {m(r['ground_wire'])} {m(r['land_wire'])})  {r['glb_kept']:4d}({r['glb_dropped']:3d})   {'hit' if r['cached'] else 'new'}")
+        print(f"  {'TOTAL':15s} {tot_raw / 1048576:6.1f} {tot_wire / 1048576:6.1f} (avg {tot_wire / len(stats_rows) / 1048576:.1f} MB/stretch)")
 
     # Copy polyhaven.json into game/assets/scans so native/fallback open works; parcel the 11 Big Sur scans into parts/assets/road_scans.pck.
     (dst / "assets/scans").mkdir(parents=True, exist_ok=True)
@@ -285,6 +539,12 @@ def stage_game(src: Path, dst: Path, parts: Path, include_car: bool, scans_dir: 
                 from slim import slim
                 body = stage / "body.glb.bin"
                 body.write_bytes(slim(body.read_bytes()))
+            # Pictures of stones, plants and walls that are read at run time, packed for the graphics card: a quarter of the memory or less.
+            # The picture of far plants at half its size, which nobody sees and which is 8 MB.
+            raw = [stage] if rel.startswith(("assets/stones/", "assets/plants/")) else sorted(stage.rglob("*.jpg.bin"))
+            if raw and not car:
+                halved = ["--resize", "far.bin:768:1280", "--resize", "far_n.bin:768:1280"] if rel == "assets/plants/big_sur" else []
+                print(run(os.environ["GODOT"], "--headless", "--script", dst / "addons/anka_world/pictures_pack.gd", "--", "--pad4", *halved, *zstd_args, *[p.resolve() for p in raw]).strip().splitlines()[-1])
             out_pck = parts / (rel + ".pck")
             out_pck.parent.mkdir(parents=True, exist_ok=True)
             print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", stage.resolve(), at, out_pck.resolve()).strip().splitlines()[-1])
@@ -362,7 +622,7 @@ def stage_game(src: Path, dst: Path, parts: Path, include_car: bool, scans_dir: 
     proj.write_text(text)
 
 
-def export_web(game: Path, page: Path, parts_stage: Path, template: Path, programs: Path | None = None, no_programs: bool = False) -> None:
+def export_web(game: Path, page: Path, parts_stage: Path, template: Path, programs: Path | None = None, no_programs: bool = False, brotli: bool = True) -> None:
     if page.exists():
         shutil.rmtree(page)
     page.mkdir(parents=True)
@@ -400,31 +660,73 @@ def export_web(game: Path, page: Path, parts_stage: Path, template: Path, progra
     else:
         shutil.copy2(src_programs, page / "programs.json")
 
-    print(run("node", ENGINE / "tools/play/web/pack.mjs", page).strip())
+    if brotli:
+        print(run("node", ENGINE / "tools/play/web/pack.mjs", page).strip())
+    else:
+        (page / "pieces.js").write_text("window.atumPieces = {}\n")
+        worklet = page / "index.audio.worklet.js"
+        if worklet.is_file():
+            bridge = (ENGINE / "tools/play/web/bridge.js").read_text()
+            own = worklet.read_text()
+            if not own.startswith(bridge):
+                worklet.write_text(bridge + own)
+        print("Skipped Brotli pack (--no-pack; local test page only)")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--template", type=Path, required=True)
+    parser.add_argument("--template", type=Path, help="Web export template zip (required unless --pack-stretch is used)")
     parser.add_argument("--no-car", action="store_true", help="Exclude player car for room-only first proof")
     parser.add_argument("--programs", type=Path, help="Pre-recorded programs.json (.json or .json.xz)")
     parser.add_argument("--no-programs", action="store_true", help="Write an empty programs.json (for fresh recording)")
     parser.add_argument("--scans", type=Path, help="Folder of Poly Haven scans for Big Sur road scans")
+    parser.add_argument("--stretches", type=Path, help="Folder of Highway 1 stretches (default: game/data/stretches, then ~/wanderlust/...)")
+    parser.add_argument("--cache", type=Path, help="Persistent hash cache for packed stretches (default: OUT/stretch_cache)")
+    parser.add_argument("--only-stretches", type=str, help="Comma-separated subset of stretch IDs to include")
+    parser.add_argument("--pack-stretch", type=str, help="Pack one stretch into --cache (S3TC + Brotli) and exit")
+    parser.add_argument("--no-pack", action="store_true", help="Skip Brotli .br compression (local profiling only, halves scratch disk)")
     parser.add_argument("--ground-format", choices=("s3tc", "bptc", "raw"), default="s3tc", help="GPU texture packing for Big Sur ground/floor (default: s3tc)")
     args = parser.parse_args()
 
     if "GODOT" not in os.environ:
         sys.exit("GODOT is not set. Source ~/Wanderlust-native/tools/build-1480c48.env first.")
-    if not args.template.is_file():
-        sys.exit(f"Missing web export template: {args.template}")
 
     out = args.out.expanduser().resolve()
+    cache_dir = args.cache.expanduser().resolve() if args.cache else (out / "stretch_cache")
+
+    if args.pack_stretch:
+        all_resolved = resolve_stretches(BIXBY_GAME, args.stretches)
+        match = [(i, row, sdir) for i, (row, sdir) in enumerate(all_resolved) if row["id"] == args.pack_stretch]
+        if not match:
+            sys.exit(f"Stretch not found in resolved road.json list: {args.pack_stretch}")
+        idx, row, sdir = match[0]
+        is_last = (idx == len(all_resolved) - 1)
+        _, meta = pack_stretch_cached(row, sdir, cache_dir, args.ground_format, is_last, brotli=not args.no_pack)
+        m = lambda b: f"{b / 1048576:.1f}"
+        print(f"STRETCH {meta['id']}: raw={m(meta['raw_bytes'])}MB wire={m(meta['wire_bytes'])}MB (core={m(meta['core_wire'])}MB glbs={m(meta['glb_wire'])}MB | ground={m(meta['ground_wire'])}MB land={m(meta['land_wire'])}MB) glbs={meta['glb_kept']} dropped={meta['glb_dropped']} cache={'hit' if meta['cached'] else 'new'}")
+        return
+
+    if args.template is None or not args.template.is_file():
+        sys.exit(f"Missing web export template: {args.template}")
+
+    only = [s.strip() for s in args.only_stretches.split(",") if s.strip()] if args.only_stretches else None
     game = out / "game"
     parts_stage = out / "_parts_stage"
     page = out / "page"
-    stage_game(BIXBY_GAME, game, parts_stage, include_car=not args.no_car, scans_dir=args.scans, ground_format=args.ground_format)
-    export_web(game, page, parts_stage, args.template, programs=args.programs, no_programs=args.no_programs)
+    stage_game(
+        BIXBY_GAME,
+        game,
+        parts_stage,
+        include_car=not args.no_car,
+        scans_dir=args.scans,
+        ground_format=args.ground_format,
+        stretches_dir=args.stretches,
+        cache_dir=cache_dir,
+        only_stretches=only,
+        brotli=not args.no_pack,
+    )
+    export_web(game, page, parts_stage, args.template, programs=args.programs, no_programs=args.no_programs, brotli=not args.no_pack)
 
 
 if __name__ == "__main__":

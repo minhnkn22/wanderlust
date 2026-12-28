@@ -3,6 +3,8 @@ extends Node3D
 ## data/story/sf_fort: the Golden Gate Bridge from its sheet of measures, its floodlights and the fort. Mounted like any
 ## other place ("extras" in journey.json) at the middle of the stretch, or by anybody who has a rig and no story.
 const Suspension := preload("res://addons/anka_world/streets/suspension.gd")
+const Stones := preload("res://addons/anka_world/stones/stones.gd")
+const Pictures := preload("res://addons/anka_world/pictures.gd")
 const HERE := "res://data/story/sf_fort/"
 
 ## Whole, for the curtain of a journey.
@@ -12,6 +14,9 @@ var bridge: Suspension
 var floods: Array[SpotLight3D] = []
 var bounce: Array[OmniLight3D] = []
 var fort: Node3D
+var stones: Stones
+## The layer of what the towers' lights leave out.
+const APART := 1 << 4
 var _paint: StandardMaterial3D
 var _rig: Node
 var _lit := Vector3.INF
@@ -41,6 +46,7 @@ func _ready() -> void:
 			flood.spot_attenuation = 0.4
 			flood.light_color = Color(1.0, 0.86, 0.66)
 			flood.shadow_enabled = false
+			flood.light_cull_mask = 0xFFFFF ^ APART
 			bridge.add_child(flood)
 			flood.look_at_from_position(along(tower + off, 0.0, 77.0), along(tower, 0.0, 150.0))
 			floods.append(flood)
@@ -52,6 +58,7 @@ func _ready() -> void:
 		glow.omni_attenuation = 0.6
 		glow.light_color = Color(1.0, 0.72, 0.5)
 		glow.shadow_enabled = false
+		glow.light_cull_mask = 0xFFFFF ^ APART
 		glow.light_specular = 0.0
 		bridge.add_child(glow)
 		glow.position = Vector3(at.y, at.z, -at.x)
@@ -85,69 +92,42 @@ func _raise_fort() -> void:
 	if not read is Dictionary: return
 	var brick := StandardMaterial3D.new()
 	brick.roughness = 0.9
-	var picture := Image.new()
-	if picture.load_jpg_from_buffer(FileAccess.get_file_as_bytes(HERE + "fort/" + str(read.brick.picture))) == OK:
-		picture.generate_mipmaps()
-		brick.albedo_texture = ImageTexture.create_from_image(picture)
+	# As a plain picture or packed for the graphics card, as a page for a browser has it.
+	var picture := Pictures.load_texture(HERE + "fort/" + str(read.brick.picture))
+	if picture:
+		brick.albedo_texture = picture
 		brick.uv1_scale = Vector3.ONE / float(read.brick.metres)
 		brick.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	fort = _built(HERE + "fort/" + str(read.file), {"brick": brick})
 
 
-## The posts and their chain at the road's edge, and the boulders below it: every stone a copy of one of four shapes, where shore.py laid it.
+## The posts and their chain at the road's edge, and the boulders below it.
 func _lay_shore() -> void:
 	var read = JSON.parse_string(FileAccess.get_file_as_string(HERE + "shore/shore.json"))
 	if not read is Dictionary: return
 	_built(HERE + "shore/" + str(read.file))
-	var rows: Array = read.get("stones_at", [])
-	var rock := StandardMaterial3D.new()
-	rock.vertex_color_use_as_albedo = true
-	rock.albedo_color = Color(str(read.get("tone", "#6a6860")))
-	rock.roughness = 0.8
-	var shapes := 4
-	var random := RandomNumberGenerator.new()
-	random.seed = 1937
-	for shape in shapes:
-		var mine := rows.filter(func(row): return int(absf(row[0] * 7.0 + row[2] * 13.0)) % shapes == shape)
-		if mine.is_empty(): continue
-		var many := MultiMesh.new()
-		many.transform_format = MultiMesh.TRANSFORM_3D
-		many.use_colors = true
-		many.mesh = _stone(random)
-		many.instance_count = mine.size()
-		for i in mine.size():
-			var row: Array = mine[i]
-			many.set_instance_transform(i, Transform3D(Basis(Vector3.UP, row[6]).scaled(Vector3(row[3], row[4], row[5])), Vector3(row[0], row[1], row[2])))
-			many.set_instance_color(i, Color(row[7], row[7], row[7]))
-		var stones := MultiMeshInstance3D.new()
-		stones.multimesh = many
-		stones.material_override = rock
-		add_child(stones)
+	# Scanned boulders where shore.py laid them. In the water they stand on the bed, or hang half out of it where that lies deep.
+	var story := get_parent()
+	if not ("road" in story) or story.road == null: return
+	var road: Node = story.road
+	var level := float(place.sea.level)
+	stones = Stones.new()
+	add_child(stones)
+	if not stones.open(str(read.get("pack", "res://assets/stones/boulders"))):
+		stones.queue_free()
+		stones = null
+		return
+	stones.lay(read.get("stones_at", []), func(x: float, z: float) -> float: return maxf(road.height_at(x, z), level - 0.45),
+		{"tones": read.get("tones", []).map(func(tone): return Color(str(tone))), "tide": float(read.get("tide", level + 0.75)), "reach": 320.0, "cell": 48.0})
+	# The towers' lights do not reach down here, and in a browser every light is a second drawing of all it may touch:
+	# the stones stand on a layer of their own that those lights leave out.
+	stones.child_entered_tree.connect(_apart)
+	_apart(stones)
 
 
-## A broken stone a metre across: a ball of twelve corners, each pushed in or out, with flat faces.
-static func _stone(random: RandomNumberGenerator) -> ArrayMesh:
-	var t := (1.0 + sqrt(5.0)) / 2.0
-	var corners: Array[Vector3] = []
-	for c: Vector3 in [Vector3(-1, t, 0), Vector3(1, t, 0), Vector3(-1, -t, 0), Vector3(1, -t, 0), Vector3(0, -1, t), Vector3(0, 1, t), Vector3(0, -1, -t), Vector3(0, 1, -t), Vector3(t, 0, -1), Vector3(t, 0, 1), Vector3(-t, 0, -1), Vector3(-t, 0, 1)]:
-		corners.append(c.normalized() * 0.5 * random.randf_range(0.72, 1.18))
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for f: Array in [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]:
-		var a := corners[f[0]]
-		var b := corners[f[2]]
-		var c := corners[f[1]]
-		var normal := (c - a).cross(b - a).normalized()
-		if normal.dot(a + b + c) < 0.0:
-			var swap := b
-			b = c
-			c = swap
-			normal = -normal
-		for p: Vector3 in [a, b, c]:
-			tool.set_normal(normal)
-			tool.set_color(Color.WHITE)
-			tool.add_vertex(p)
-	return tool.commit()
+func _apart(node: Node) -> void:
+	if node is VisualInstance3D: node.layers = APART
+	for child in node.get_children(): _apart(child)
 
 
 ## A point of the bridge in the world: metres along it from the south tower, across to the east, and up.
@@ -160,6 +140,9 @@ func set_hour(_hour: float) -> void:
 
 
 func lit_by(rig: Node) -> void:
+	# The stones stand in the same air as the ground they lie on.
+	if stones and rig != _rig and rig.has_method("bind"):
+		for mat in stones.materials: rig.bind(mat)
 	_rig = rig
 	_lit = Vector3.INF
 

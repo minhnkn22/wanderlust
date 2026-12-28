@@ -4,15 +4,22 @@
 
 The local review branch keeps older city saves playable on Long Avenue and lets a road shed its landmarks, parcel and materials on departure. The web export avoids sending the three Bush Street cars' light copies twice. See [the review notes](docs/story-slice.md#fort-point-transition-review--28-december-2026). These changes still need the coordinating release's browser check.
 
-## The way to breakfast is furnished, and the bridge is real · 28 December 2026
+## All of Highway 1 that is built, and Fort Point's second pass · 28 December 2026
 
-Branch `feat/to-the-bridge`, with Atum World #99. The streets from Dewey Street to Bubuey's have their poles and wires, lamps, signals, signs, 212 parked cars and the bridge of the I-10, from the laser survey and the map. The last stop before the hotel is Fort Point below the Golden Gate Bridge: the road down Long Avenue, the fort, the sea wall and the bridge from the laser survey, where a model street stood. One arrives facing the bridge, and at Bubuey's the car faces the café.
+Branch `feat/the-coast-alive`, with Atum World #100. All 15 stretches of Highway 1, 75 km from Plaskett Creek to Bixby Creek, are in the page, at most two of them in memory at a time. The car on autopilot (`G`) pulls in by itself to charge, eat, drink or rest at 61 real places out of OpenStreetMap, and drives on. Fort Point has scanned rocks, the sea wall with its chain, trees and parked cars. A page can be laid with its packed files alone (`publish.mjs --lean`), a third of the room, and what did not change is not sent again.
+
+Measured in Chrome on the M2 mini (page of 28 December, 11:26): 29 story and 31 Highway 1 checks, no errors, no shader missed. 16.7 ms a frame, one of 117 ms at 46 m on Dewey Street; Fort Point at most 67 ms, Bush Street 550 ms behind the curtain. Footprint of tab and graphics 1,023 + 970 MB in the story, 885 + 924 MB on Highway 1. 63 MB before one can play, 833 MB in all. Not measured: the MacBook, Safari, Firefox. In the pictures the hills of Highway 1 are still bare and partly orange: that is Fable's next batch.
+
+Astra reviewed the batch twice: seven faults, then six more, all mended with tests that failed before (a jump that froze the browser for good, one that stayed 45 s behind the curtain, a save set down in the wrong place, ground taken away under the player, needs that no stop could serve).
 
 | At work | Who | Where |
 | --- | --- | --- |
 | Berkeley Street to Ocean Avenue, the California Incline and the coast to Malibu Pier (22.3 km) | Opus | feat/dewey |
-| All 15 built stretches of Highway 1, 75 km, in the page | Neon | feat/one-trip |
-| Second pass at Fort Point: scanned rocks, sea wall, trees, the bridge's paint | Fable | feat/golden-gate |
+| Highway 1 alive: scrub, trees, verge, rails, then the colour of green, sea and banks by photographs; Bixby first, then 14 stretches | Fable | feat/highway-alive |
+
+## The way to breakfast is furnished, and the bridge is real · 28 December 2026
+
+Branch `feat/to-the-bridge`, with Atum World #99. The streets from Dewey Street to Bubuey's have their poles and wires, lamps, signals, signs, 212 parked cars and the bridge of the I-10, from the laser survey and the map. The last stop before the hotel is Fort Point below the Golden Gate Bridge: the road down Long Avenue, the fort, the sea wall and the bridge from the laser survey, where a model street stood. One arrives facing the bridge, and at Bubuey's the car faces the café.
 
 ## The trip is alive · 28 December 2026
 
@@ -31,7 +38,7 @@ In main (PR #104): one wakes in the guest room on Dewey Street, drives 3.7 km of
 | At work | Who | Where |
 | --- | --- | --- |
 | Poles, wires, lamps, signs and parked cars on the way to breakfast, then the I-10 bridge | Opus | feat/dewey |
-| The car pulls off the road into a stop (done, comes with the next version); then all 15 built stretches of Highway 1, 75 km, in the page | Neon | feat/one-trip |
+| The car pulls off the road into a stop and all 15 built stretches of Highway 1, 75 km, in the page (done, Chrome 75 km measured) | Neon | feat/one-trip |
 | Golden Gate Bridge and Fort Point | Fable | feat/golden-gate |
 
 Next in [the plan](docs/end-to-end.md): the Incline and the coast to Malibu (5, 9), the Golden Gate Bridge with Fort Point (11).

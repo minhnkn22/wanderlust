@@ -152,7 +152,11 @@ func all(slots: Array) -> Array:
 ## One of `all` that the game cannot go on with, such as a trip to a place that is not there today. A copy of it stays under a name of its own, `auto.1a2b3c4d.aside`, and saving goes on.
 func aside(save: Dictionary) -> bool:
 	var to := "%s.%s.aside" % [file(save.slot), FileAccess.get_sha256(save.file).left(8)]
-	return FileAccess.file_exists(to) or DirAccess.copy_absolute(save.file, to) == OK
+	var ok := FileAccess.file_exists(to) or DirAccess.copy_absolute(save.file, to) == OK
+	if ok:
+		_shut.erase(save.slot)
+		trouble = ""
+	return ok
 
 
 func has(slot: String) -> bool:

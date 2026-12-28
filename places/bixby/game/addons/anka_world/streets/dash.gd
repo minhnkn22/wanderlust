@@ -23,6 +23,7 @@ var _dark := false
 # All lanes, laid once in metres round `_middle`: the edge of the streets, and the streets. Drawn line by line they cost a slow frame every half metre.
 var _streets: Array[ArrayMesh] = []
 var _middle := Vector2.ZERO
+var _lay_net: RefCounted = null
 var _lay_lines: Array[PackedVector2Array] = []
 var _lay_pass := 2
 var _lay_idx := 0
@@ -40,20 +41,14 @@ func setup(ride) -> void:
 	# A car without a screen keeps it, and nothing is drawn.
 	(ride.car.screen if visible else ride).add_child(self)
 	if not visible: return
-	var lines: Array[PackedVector2Array] = []
-	for id in ride.traffic.net.at.size():
-		var line := PackedVector2Array()
-		for p: Vector3 in ride.traffic.net.at[id]:
-			var at := Vector2(p.x, p.z)
-			if line.is_empty() or line[-1].distance_squared_to(at) > 0.0001: line.append(at)
-		if line.size() > 1: lines.append(line)
-	if lines.is_empty(): return
-	_middle = lines[0][0]
+	if ride.traffic.net.at.is_empty(): return
 	var metre := _scale()
-	_lay_lines = lines
+	_lay_net = ride.traffic.net
+	_lay_lines = []
 	_lay_widths = [6.5 / metre, 4.5 / metre]
 	_lay_soft = 1.0 / metre
-	_lay_pass = 0
+	# Pass -1 extracts & simplifies 2D polylines from the 3D lane network within the frame budget.
+	_lay_pass = -1
 	_lay_idx = 0
 	_lay_built = []
 	_lay_pts = PackedVector2Array()
@@ -75,8 +70,48 @@ func _process(_dt: float) -> void:
 func _scale() -> float: return (_ride.car.screen.size.y - 58.0) * 0.68 / reach
 
 
+# Drop 2D collinear points introduced only by 3D elevation slopes (< 0.05 m chord error, ~0.12 px on screen).
+static func _simplify_2d(pts3: PackedVector3Array, eps := 0.05) -> PackedVector2Array:
+	var n := pts3.size()
+	var line := PackedVector2Array()
+	if n == 0: return line
+	var first := Vector2(pts3[0].x, pts3[0].z)
+	line.append(first)
+	if n == 1: return line
+	var last_kept := first
+	for i in range(1, n - 1):
+		var cur := Vector2(pts3[i].x, pts3[i].z)
+		if last_kept.distance_squared_to(cur) <= 0.0001: continue
+		var nxt := Vector2(pts3[i + 1].x, pts3[i + 1].z)
+		var seg := nxt - last_kept
+		var seg_len := seg.length()
+		if seg_len < 1e-6: continue
+		var dist := absf((cur.x - last_kept.x) * seg.y - (cur.y - last_kept.y) * seg.x) / seg_len
+		if dist > eps:
+			line.append(cur)
+			last_kept = cur
+	var end_pt := Vector2(pts3[n - 1].x, pts3[n - 1].z)
+	if last_kept.distance_squared_to(end_pt) > 0.0001: line.append(end_pt)
+	return line
+
+
 func _step_lay(budget_usec: int) -> void:
 	var began := Time.get_ticks_usec()
+	if _lay_pass == -1:
+		var net_at: Array[PackedVector3Array] = _lay_net.at
+		while _lay_idx < net_at.size():
+			var line := _simplify_2d(net_at[_lay_idx])
+			if line.size() > 1: _lay_lines.append(line)
+			_lay_idx += 1
+			if budget_usec > 0 and Time.get_ticks_usec() - began >= budget_usec: return
+		_lay_net = null
+		if _lay_lines.is_empty():
+			_lay_pass = 2
+			return
+		_middle = _lay_lines[0][0]
+		_lay_idx = 0
+		_lay_pass = 0
+		if budget_usec > 0 and Time.get_ticks_usec() - began >= budget_usec: return
 	while _lay_pass < 2:
 		var half := _lay_widths[_lay_pass]
 		var soft := _lay_soft

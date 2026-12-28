@@ -49,7 +49,7 @@ laptop. It suits somebody who is to look at a build today, without a package to 
 | `web/ahead.js` | Shaders made while the files travel, from a list that a run of the game wrote |
 | `web/renderer.js` | Five faults of the simple renderer, mended |
 | `web/pack.mjs`, `web/serve.mjs` | Brotli copies, and a small server that hands them out |
-| `web/publish.mjs` | A page laid out by version, so that an update never mixes with a game that is being played |
+| `web/publish.mjs` | A page laid out by version, so that an update never mixes with a game that is being played; `--lean` keeps only the packed copy, for a place that is far away or nearly full |
 | `web/steady.js` | The game itself in pieces of 16 MB (`pack.mjs` cuts them), each asked for again until it is whole. Without it one break of the line while loading ends in no game |
 | `web/bridge.js` | Laid before Godot's audio worklet by `pack.mjs`: when a picture comes late there is no sound to play, and instead of breaking off, the last moment goes on |
 | `clicks.py` | Where a recording of a game breaks off, comes back or jumps |

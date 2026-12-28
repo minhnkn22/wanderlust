@@ -12,11 +12,12 @@
 
 import { createServer } from 'node:http'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { brotliDecompressSync } from 'node:zlib'
 
 const pwPaths = [
   join(process.cwd(), 'node_modules/playwright/index.js'),
@@ -203,9 +204,103 @@ const assert = (ok, msg) => {
 }
 
 if (mode === 'road') {
-  // Drive all 3 neighbouring Big Sur stretches (point_sur -> little_sur -> bixby) inside the story,
-  // sampling frame times (median/p95/worst), tab + GPU footprint, and transfer bytes after each stretch.
+  // Visit all Highway 1 stretches in the page (all 15 on the full page, or 3 on a short checkout) south->north,
+  // looking at McWay Falls, bridges, and houses wherever a stretch has them so shader recording is complete (< 3 min).
   const shoot = async (name) => { if (shotDir) await page.screenshot({ path: `${shotDir}/${name}.png` }) }
+  const readJsonMaybeBr = (p) => {
+    if (existsSync(p)) return JSON.parse(readFileSync(p, 'utf8'))
+    if (existsSync(p + '.br')) return JSON.parse(brotliDecompressSync(readFileSync(p + '.br')).toString('utf8'))
+    return null
+  }
+  const roadJsonCandidates = [
+    join(process.cwd(), 'places/bixby/game/data/road.json'),
+    join(process.env.HOME, 'wanderlust/places/bixby/game/data/road.json'),
+  ]
+  const roadJsonPath = roadJsonCandidates.find((p) => existsSync(p))
+  const roadRows = roadJsonPath ? JSON.parse(readFileSync(roadJsonPath, 'utf8')) : []
+  const stretchRoots = [
+    join(pageDir, 'parts/data/stretches'),
+    join(process.cwd(), 'places/bixby/game/data/stretches'),
+    join(process.env.HOME, 'wanderlust/places/bixby/game/data/stretches'),
+  ]
+  const pageStretchesDir = join(pageDir, 'parts/data/stretches')
+  const availableRows = roadRows.filter((r) => existsSync(join(pageStretchesDir, r.id)))
+  const orderedRows = (availableRows.length ? availableRows : roadRows.slice(0, 3)).slice().reverse() // south -> north (plaskett -> bixby)
+  const firstStretchId = orderedRows[0]?.id ?? 'plaskett'
+
+  const stretchTargets = (row) => {
+    const sid = row.id
+    const own = row.own ?? [-1500, -1500, 1500, 1500]
+    const dir = stretchRoots.map((r) => join(r, sid)).find((d) => existsSync(d))
+    const out = { start: [0, 0], looks: [] }
+    if (!dir) return out
+    const net = readJsonMaybeBr(join(dir, 'town/network.json'))
+    if (net?.lanes?.length) {
+      // Pick a point near the middle of a primary Highway 1 lane inside own.
+      let pick = null
+      for (const ln of net.lanes) {
+        const pts = ln.points ?? []
+        if (pts.length < 6) continue
+        const mid = (Math.floor(pts.length / 6)) * 3
+        const x = pts[mid], z = pts[mid + 2]
+        if (x >= own[0] + 100 && x <= own[2] - 100 && z >= own[1] + 100 && z <= own[3] - 100) {
+          if (ln.kind === 'primary' || !pick) {
+            pick = [x, z]
+            if (ln.kind === 'primary') break
+          }
+        }
+      }
+      if (pick) out.start = pick
+    }
+    const falls = readJsonMaybeBr(join(dir, 'falls.json'))
+    const fList = Array.isArray(falls) ? falls : (falls?.falls ?? [])
+    for (const f of fList) {
+      const p0 = f?.path?.[0]
+      if (p0?.length >= 3) {
+        out.looks.push({ kind: 'falls', name: f.id ?? 'falls', x: p0[0], z: p0[2], dist: 55, height: 22, ms: 900 })
+      }
+    }
+    const bdir = join(dir, 'bridges')
+    if (existsSync(bdir)) {
+      const names = readdirSync(bdir).filter((n) => !n.startsWith('.') && existsSync(join(bdir, n))).sort()
+      // Look at every named landmark bridge (non-"way_") plus up to 1 generic "way_" bridge per stretch.
+      let genericSeen = 0
+      for (const bn of names) {
+        const isGeneric = bn.startsWith('way_')
+        if (isGeneric && genericSeen >= 1) continue
+        const bj = readJsonMaybeBr(join(bdir, bn, 'bridge.json'))
+        const walls = bj?.walls ?? []
+        if (!walls.length) continue
+        let sx = 0, sz = 0, cnt = 0
+        for (const w of walls) {
+          if (w.length >= 4) { sx += (w[0] + w[2]) * 0.5; sz += (w[1] + w[3]) * 0.5; cnt++ }
+        }
+        if (cnt > 0) {
+          if (isGeneric) genericSeen++
+          out.looks.push({ kind: 'bridge', name: bn, x: sx / cnt, z: sz / cnt, dist: 65, height: 26, ms: 550 })
+        }
+      }
+    }
+    const houses = readJsonMaybeBr(join(dir, 'houses/houses.json'))
+    const hList = Array.isArray(houses) ? houses : (houses?.houses ?? [])
+    if (hList.length) {
+      // Pick the house closest to the stretch's Highway 1 start point inside own.
+      let best = null, bestD = Infinity
+      for (const h of hList) {
+        const at = h?.at
+        if (!at || at.length < 2) continue
+        if (at[0] < own[0] || at[0] > own[2] || at[1] < own[1] || at[1] > own[3]) continue
+        const d = Math.hypot(at[0] - out.start[0], at[1] - out.start[1])
+        if (d < bestD) { bestD = d; best = at }
+      }
+      if (best) out.looks.push({ kind: 'house', name: 'house', x: best[0], z: best[1], dist: 38, height: 14, ms: 500 })
+    }
+    if (sid === 'bixby') {
+      out.looks.push({ kind: 'overlook', name: 'bixby_overlook', x: -66.0, z: -166.0, dist: 32, height: 12, ms: 600 })
+    }
+    return out
+  }
+
   const sampleFrames = () => page.evaluate(() => {
     const f = window.__frames.splice(0).sort((a, b) => a - b)
     if (!f.length) return { count: 0, medianMs: 0, p95Ms: 0, maxMs: 0, over100: 0 }
@@ -222,7 +317,7 @@ if (mode === 'road') {
     while (Date.now() < end) {
       const st = await getState()
       if (pred(st)) return st
-      await sleep(250)
+      await sleep(200)
     }
     return await getState()
   }
@@ -233,12 +328,10 @@ if (mode === 'road') {
   let s = await getState()
   assert(s.insides === true, `Camera renders insides layer after warm-up (insides=${s.insides})`)
 
-  // Bug (b): block point_sur fetch with short timeout -> player stays playable in Santa Monica with plain notice.
   if (!recordOut) {
     const blockRoad = (route) => route.abort()
     heldBack = true
-    await page.route('**/parts/data/stretches/point_sur/**', blockRoad)
-    // No short limit here: a player without a line is told after eight seconds, not after a minute.
+    await page.route('**/parts/data/stretches/**', blockRoad)
     await page.evaluate(() => window.storyDebug?.jumpScene('big_sur'))
     await waitIdle((st) => st?.changing, 5000)
     const dark = Date.now()
@@ -246,12 +339,12 @@ if (mode === 'road') {
     assert(!s.changing && Date.now() - dark < 14000, `Without a line the player is told soon (${Date.now() - dark} ms)`)
     assert(s.activeScene === 'sm' && s.drawn?.includes('sm/dewey'), `Offline road failure kept player in sm with room drawn (scene=${s.activeScene}, drawn=${s.drawn})`)
     assert(String(s.notice || '').includes('Could not load Highway 1'), `Offline road failure showed plain notice (${s.notice})`)
-    await page.unroute('**/parts/data/stretches/point_sur/**', blockRoad)
+    await page.unroute('**/parts/data/stretches/**', blockRoad)
     heldBack = false
   }
   await page.evaluate(() => { window.storyDebug?.jumpScene('big_sur') })
-  s = await waitIdle((st) => st?.activeScene === 'big_sur' && !st.changing && st.stretch === 'point_sur', 60000)
-  assert(s.activeScene === 'big_sur' && s.stretch === 'point_sur', `Retry into Big Sur succeeded on point_sur (scene=${s.activeScene}, stretch=${s.stretch})`)
+  s = await waitIdle((st) => st?.activeScene === 'big_sur' && !st.changing && st.stretch === firstStretchId, 60000)
+  assert(s.activeScene === 'big_sur' && s.stretch === firstStretchId, `Retry into Big Sur succeeded on ${firstStretchId} (scene=${s.activeScene}, stretch=${s.stretch})`)
   assert(s.earsPlaces === 0 && s.earsRooms === 0, `ears.settle() left no stale places/rooms on Highway 1 (places=${s.earsPlaces}, rooms=${s.earsRooms})`)
   if (!s.seated) {
     await page.keyboard.press('KeyF')
@@ -260,73 +353,89 @@ if (mode === 'road') {
   }
   assert(s.seated === true, `Seated in Model Y on Highway 1 (seated=${s.seated})`)
 
-  // Stretch 1 (point_sur): drive with autopilot for 8 s, measure steady frame times, sound (Bug d), and memory.
+  // Stretch 1: short autopilot drive to verify road sound and movement.
   await page.evaluate(() => { window.__heard?.splice(0) })
   await page.keyboard.press('KeyG')
-  await sleep(1000)
+  await sleep(600)
   await sampleFrames()
-  await sleep(8000)
+  const driveDeadline = Date.now() + (recordOut ? 8000 : 10000)
+  while (Date.now() < driveDeadline) {
+    await sleep(500)
+    s = await getState()
+    if (s.drivenMetres > 20) break
+  }
   s = await getState()
   const roadHeard = await page.evaluate(() => {
     const f = window.__heard?.splice(0) ?? []
     return f.length ? Number((f.reduce((a, v) => a + v, 0) / f.length).toFixed(5)) : 0
   })
   assert(roadHeard > 0.0005, `Car is heard on Highway 1 (rms=${roadHeard})`)
-  const f1 = await sampleFrames()
-  const m1 = sampleChromeMemoryMb(profileDir)
-  roadSamples.push({ stage: 'stretch_1_point_sur', stretch: s.stretch, stretches: s.stretches, drivenMetres: Number(s.drivenMetres.toFixed(1)), transferBytes, roadHeard, frames: f1, memory: m1 })
-  await shoot('road-point-sur')
-  assert(s.drivenMetres > 30, `Drove on point_sur (${s.drivenMetres.toFixed(1)} m)`)
+  assert(s.drivenMetres > 15, `Drove on ${firstStretchId} (${s.drivenMetres.toFixed(1)} m)`)
+  // Release autopilot before touring all stretches.
+  if (s.itself) { await page.keyboard.press('KeyG'); await sleep(200) }
 
-  // Approach north border of point_sur -> wait for little_sur to stream in, then drive across seamlessly.
-  await page.evaluate(() => window.storyDebug?.goPoint(-1386.4, -2120.0, 0))
-  await sleep(1500)
-  // Wait for little_sur to finish incremental streaming before crossing so crossing itself is hitch-free.
-  s = await waitIdle((st) => st.visibleStretches?.includes('little_sur'), 35000)
-  assert(s.visibleStretches?.includes('little_sur'), `little_sur streamed in ahead of crossing (${s.stretches})`)
-  await sampleFrames()
-  if (!s.itself) await page.keyboard.press('KeyG')
-  s = await waitIdle((st) => st.stretch === 'little_sur', 30000)
-  assert(s.stretch === 'little_sur', `Crossed seamlessly into little_sur (stretch=${s.stretch}, x=${s.x?.toFixed(1)}, z=${s.z?.toFixed(1)})`)
-  await sleep(6000)
-  s = await getState()
-  const f2 = await sampleFrames()
-  const m2 = sampleChromeMemoryMb(profileDir)
-  roadSamples.push({ stage: 'stretch_2_little_sur', stretch: s.stretch, stretches: s.stretches, drivenMetres: Number(s.drivenMetres.toFixed(1)), transferBytes, frames: f2, memory: m2 })
-  await shoot('road-little-sur')
+  // Tour every stretch south -> north, looking at falls, bridges, and houses wherever present.
+  const visitedStretches = []
+  let lookedFalls = 0, lookedBridges = 0, lookedHouses = 0
+  for (const row of orderedRows) {
+    const sid = row.id
+    const tgt = stretchTargets(row)
+    if (s.stretch !== sid) {
+      await page.evaluate(([id, x, z]) => window.storyDebug?.goStretch(id, x, z), [sid, tgt.start[0], tgt.start[1]])
+      await waitIdle((st) => st?.changing, 2500)
+      s = await waitIdle((st) => st && !st.changing && st.stretch === sid && st.visibleStretches?.includes(sid), 45000)
+    }
+    assert(s.stretch === sid, `Loaded stretch ${sid} (got ${s.stretch})`)
+    visitedStretches.push(sid)
+    for (const lk of tgt.looks) {
+      await page.evaluate(([x, z, d, h]) => window.storyDebug?.lookAt(x, z, d, h), [lk.x, lk.z, lk.dist, lk.height])
+      await sleep(lk.ms)
+      if (lk.kind === 'falls') { lookedFalls++; await shoot('road-mcway-falls') }
+      else if (lk.kind === 'bridge') lookedBridges++
+      else if (lk.kind === 'house') lookedHouses++
+    }
+    await page.evaluate(() => window.storyDebug?.look())
+    await sleep(150)
+    if (sid === 'point_sur' || sid === 'little_sur' || sid === 'bixby') {
+      await shoot(`road-${sid.replace(/_/g, '-')}`)
+    }
+    // Sample memory/frames on first, middle (mcway), and final (bixby) stretches.
+    if (sid === firstStretchId || sid === 'mcway' || sid === 'bixby') {
+      const f = await sampleFrames()
+      const m = sampleChromeMemoryMb(profileDir)
+      roadSamples.push({ stage: `stretch_${sid}`, stretch: s.stretch, stretches: s.stretches, drivenMetres: Number(s.drivenMetres.toFixed(1)), transferBytes, frames: f, memory: m })
+    }
+  }
+  assert(visitedStretches.length === orderedRows.length, `Visited all ${orderedRows.length} stretches (${visitedStretches.length})`)
+  if (orderedRows.some((r) => r.id === 'mcway')) {
+    assert(lookedFalls >= 1, `Looked at McWay Falls (${lookedFalls})`)
+  }
+  assert(lookedBridges >= 1 && lookedHouses >= 1, `Looked at bridges (${lookedBridges}) and houses (${lookedHouses})`)
 
-  // Approach north border of little_sur -> wait for bixby to stream in, then drive across seamlessly.
-  await page.evaluate(() => window.storyDebug?.goPoint(-848.0, -1740.0, 0))
-  await sleep(1500)
-  s = await waitIdle((st) => st.visibleStretches?.includes('bixby'), 35000)
-  assert(s.visibleStretches?.includes('bixby'), `bixby streamed in ahead of crossing (${s.stretches})`)
-  await sampleFrames()
-  if (!s.itself) await page.keyboard.press('KeyG')
-  s = await waitIdle((st) => st.stretch === 'bixby', 30000)
-  assert(s.stretch === 'bixby', `Crossed seamlessly into bixby (stretch=${s.stretch}, x=${s.x?.toFixed(1)}, z=${s.z?.toFixed(1)})`)
-  await sleep(5000)
-  s = await getState()
-  const f3 = await sampleFrames()
-  const m3 = sampleChromeMemoryMb(profileDir)
-  roadSamples.push({ stage: 'stretch_3_bixby_after_cross', stretch: s.stretch, stretches: s.stretches, drivenMetres: Number(s.drivenMetres.toFixed(1)), transferBytes, frames: f3, memory: m3 })
-  assert(!s.stretches?.includes('point_sur'), `point_sur evicted after crossing into bixby (${s.stretches})`)
-  await shoot('road-bixby')
+  // Seamless crossing check from little_sur -> bixby + eviction check (and reload restore when not recording).
+  if (orderedRows.some((r) => r.id === 'little_sur') && orderedRows.some((r) => r.id === 'bixby')) {
+    await page.evaluate(() => window.storyDebug?.goStretch('little_sur', -848.0, -1740.0))
+    await waitIdle((st) => st?.changing, 2500)
+    s = await waitIdle((st) => st && !st.changing && st.stretch === 'little_sur', 45000)
+    s = await waitIdle((st) => st.visibleStretches?.includes('bixby'), 35000)
+    assert(s.visibleStretches?.includes('bixby'), `bixby streamed in ahead of crossing (${s.stretches})`)
+    await sampleFrames()
+    if (!s.itself) await page.keyboard.press('KeyG')
+    s = await waitIdle((st) => st.stretch === 'bixby', 30000)
+    assert(s.stretch === 'bixby', `Crossed seamlessly into bixby (stretch=${s.stretch}, x=${s.x?.toFixed(1)}, z=${s.z?.toFixed(1)})`)
+    await sleep(3000)
+    const fc = await sampleFrames()
+    const mc = sampleChromeMemoryMb(profileDir)
+    roadSamples.push({ stage: 'cross_little_sur_to_bixby', stretch: s.stretch, stretches: s.stretches, drivenMetres: Number(s.drivenMetres.toFixed(1)), transferBytes, frames: fc, memory: mc })
+    if (s.itself) { await page.keyboard.press('KeyG'); await sleep(200) }
+    await page.evaluate(() => window.storyDebug?.goPoint(187.3, -1660.0, 0))
+    s = await waitIdle((st) => st.stretches?.length === 1 && st.stretches[0] === 'bixby', 15000)
+    assert(s.stretches?.length === 1 && s.stretches[0] === 'bixby', `Only bixby remains after eviction (${s.stretches})`)
+  }
 
-  // Advance north of Bixby Creek Bridge (z=-1660) so little_sur also exceeds drop radius (3400 m) -> 1 stretch left.
-  await page.evaluate(() => window.storyDebug?.goPoint(-66.0, -166.0, 0))
-  await sleep(1000)
-  await page.evaluate(() => window.storyDebug?.goPoint(187.3, -1660.0, 0))
-  s = await waitIdle((st) => st.stretches?.length === 1 && st.stretches[0] === 'bixby', 15000)
-  await sleep(2500)
-  const f4 = await sampleFrames()
-  const m4 = sampleChromeMemoryMb(profileDir)
-  roadSamples.push({ stage: 'stretch_3_bixby_evicted', stretch: s.stretch, stretches: s.stretches, drivenMetres: Number(s.drivenMetres.toFixed(1)), transferBytes, frames: f4, memory: m4 })
-  assert(s.stretches?.length === 1 && s.stretches[0] === 'bixby', `Only bixby remains after eviction (${s.stretches})`)
-
-  // Bug (a): reload page while on Highway 1 (bixby) -> restores behind curtain without standing in nowhere.
   if (!recordOut) {
     await page.evaluate(() => { sessionStorage.setItem('storyKeepSave', '1'); window.storyDebug?.saveNow?.() })
-    await sleep(1500)
+    await sleep(1200)
     await page.reload({ waitUntil: 'commit' })
     await page.waitForFunction(() => window.curtain === 'open' && window.storyState?.ready === true, null, { timeout: 90000 })
     const reloaded = await getState()
@@ -437,6 +546,7 @@ if (mode === 'road') {
     await page.evaluate(() => window.storyDebug.view())
     await sleep(300)
   }
+  await sleep(1500)   // Four times a second one hears how loud it is: a round without pictures left no time for one.
   await listen('café')
   assert(loud.steps > 0.0003 && loud.drive > 0.0005 && loud['café'] > 0.0001, `One hears it (${JSON.stringify(loud)})`)
   const light = await page.evaluate(() => window.atumRenderer)
@@ -468,7 +578,7 @@ if (mode === 'road') {
     await sleep(250)
   }
   s = await getState()
-  assert(reached.has('point_sur') && reached.has('bixby'), `The story entered Highway 1 and reached Bixby (${[...reached]})`)
+  assert((reached.has('plaskett') || reached.has('point_sur')) && reached.has('bixby'), `The story entered Highway 1 and reached Bixby (${[...reached]})`)
   assert(s.activeScene === 'sf', `Arrived in SF scene (${s.activeScene})`)
   assert(s.previewCount === 16, `Reached Fort Point with 16 preview stamps (${s.previewCount})`)
   // Skipping ahead is the same trip: Santa Monica to Fort Point is about 720 km, and every ten miles pay six dollars, once.
@@ -555,6 +665,7 @@ const report = {
   url,
   dpr,
   readyMs,
+  elapsedSec: Math.round((Date.now() - tStart) / 1000),
   bytesBeforeMove: firstMoveBytes,
   totalTransferBytes: transferBytes,
   ahead: aheadStats,

@@ -17,17 +17,28 @@ func open(folder: String, footing: Object = null) -> bool:
 	if not read is Dictionary or read.get("version") != 1.0:
 		push_error("No bridge of version 1 in " + folder)
 		return false
+	var pieces_bytes := {}
+	for name: String in read.pieces:
+		pieces_bytes[name] = FileAccess.get_file_as_bytes(folder.path_join(name))
+	return open_parsed(read, pieces_bytes, footing)
+
+
+## Open from an already-parsed bridge.json and map of piece_name -> glb bytes (avoids MEMFS on web).
+func open_parsed(read: Dictionary, pieces_bytes: Dictionary, footing: Object = null) -> bool:
+	if read.get("version") != 1.0: return false
 	_plain.albedo_color = Color(0.42, 0.4, 0.36)
 	var all := AABB()
+	var compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	for name: String in read.pieces:
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
-		if doc.append_from_buffer(FileAccess.get_file_as_bytes(folder.path_join(name)), "", state) != OK:
+		var buf: PackedByteArray = pieces_bytes.get(name, PackedByteArray())
+		if buf.is_empty() or doc.append_from_buffer(buf, "", state) != OK:
 			push_error("Unreadable piece " + name)
 			return false
 		# As they were read and not back from the graphics card, which would wait for a frame: this also runs on other threads.
 		for one: GLTFMesh in state.meshes:
-			var node := _lighter(one.mesh)
+			var node := _lighter(one.mesh, compat)
 			all = node.mesh.get_aabb() if get_child_count() == 0 else all.merge(node.mesh.get_aabb())
 			add_child(node)
 	middle = Vector2(all.get_center().x, all.get_center().z)
@@ -35,14 +46,14 @@ func open(folder: String, footing: Object = null) -> bool:
 	return true
 
 
-# The same mesh with fewer triangles for far away, which the engine picks by itself.
-func _lighter(from: ImporterMesh) -> MeshInstance3D:
+# The same mesh with fewer triangles for far away, which the engine picks by itself (skipped in Compatibility which does not use mesh LODs).
+func _lighter(from: ImporterMesh, compat := false) -> MeshInstance3D:
 	var to := ImporterMesh.new()
 	var names := []
 	for i in from.get_surface_count():
 		to.add_surface(Mesh.PRIMITIVE_TRIANGLES, from.get_surface_arrays(i))
 		names.append(from.get_surface_material(i).resource_name)
-	to.generate_lods(25.0, 60.0, [])
+	if not compat: to.generate_lods(25.0, 60.0, [])
 	var node := MeshInstance3D.new()
 	node.mesh = to.get_mesh()
 	for i in names.size(): node.set_surface_override_material(i, materials.get(names[i], _plain))

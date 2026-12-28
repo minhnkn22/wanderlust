@@ -249,7 +249,7 @@ func run() -> void:
 	var dup: Dictionary = scene.journey.pay_order("sm/bubueys")
 	check(not dup.ok and dup.get("already_paid", false) and scene.journey.cash_cents == cash_before - 2013, "No duplicate charge via pay_order")
 
-	# 5. Labelled advances through 13 legs, one named stop per action. Two of them can be driven, and N may still skip them; 11 are unbuilt.
+	# 5. Labelled advances through 13 legs, one named stop per action. In Santa Monica two of them can be driven from the café, and N may still skip them.
 	var driven_stops := ["incline", "pch"]
 	var expected_cuts := [
 		"incline", "pch", "cross-creek", "santa-barbara", "pismo", "piedras-blancas",
@@ -260,11 +260,11 @@ func run() -> void:
 	var hour_before_cuts: float = scene.journey.hour
 	for cp_id in expected_cuts:
 		var next_pin: Dictionary = scene.journey.active_pin()
-		check(next_pin.id == cp_id and next_pin.allow_cut and next_pin.cut == (cp_id not in driven_stops), "Next is %s, which is %s, got %s" % [cp_id, "driven" if cp_id in driven_stops else "a cut", next_pin])
-		if cp_id == "julia-pfeiffer":
-			var spec: Dictionary = scene.journey.scene_spec(next_pin.scene)
-			var start: String = spec.start_stretch
-			spec.start_stretch = "missing"
+		check(next_pin.id == cp_id and next_pin.allow_cut and not (cp_id in driven_stops and next_pin.cut), "Next is %s, got %s" % [cp_id, next_pin])
+		if cp_id == "gorda":
+			var cp_row: Dictionary = scene.journey.next_unearned()
+			var saved_stretch_id: String = str(cp_row.get("stretch", ""))
+			cp_row["stretch"] = "missing"
 			var driven_pre_fail: float = scene.journey.driven_metres
 			var cash_pre_fail: int = scene.journey.cash_cents
 			var batt_pre_fail: float = scene.journey.battery
@@ -274,7 +274,7 @@ func run() -> void:
 			check(scene.journey.active_pin().id == cp_id and scene.road == null and scene.shells.has("sm/bubueys") and scene.ears.places.size() == 3, "A failed download leaves the café and the next cut intact")
 			check(absf(scene.journey.driven_metres - driven_pre_fail) < 0.001 and scene.journey.cash_cents == cash_pre_fail and absf(scene.journey.battery - batt_pre_fail) < 0.001, "A failed download applies zero driving updates, road pay, or battery drain")
 			check(scene.keep.read("auto").journey.active_scene == "sm", "The autosave stays in town until a road opens")
-			spec.start_stretch = start
+			cp_row["stretch"] = saved_stretch_id
 			scene.keep.every = 12.0
 			if not ok:
 				scene.free()
@@ -282,9 +282,11 @@ func run() -> void:
 				return
 		_press(scene, "advance")
 		await _curtain(scene)
-		if cp_id == "julia-pfeiffer":
-			check(scene.road.here.id == "point_sur" and scene.ears.places.is_empty(), "The road takes over from the café")
-			check(scene._waiting_for_ground(Vector3(-1460, 0, -2250)), "The overlapping physics strip cannot be entered before the next ground is drawn")
+		if cp_id == "gorda":
+			var expected_start := "plaskett" if FileAccess.file_exists("res://data/stretches/plaskett/town/town.json") else "point_sur"
+			check(scene.road != null and scene.road.here.id == expected_start and scene.ears.places.is_empty(), "The road takes over from the café on %s (got %s)" % [expected_start, scene.road.here.id if (scene.road and scene.road.here) else "none"])
+			if expected_start == "point_sur":
+				check(scene._waiting_for_ground(Vector3(-1460, 0, -2250)), "The overlapping physics strip cannot be entered before the next ground is drawn")
 			# As on the page, the stretch came from Later. Async road restore now handles reload on Highway 1, so saves record the active stretch.
 			scene.road.later = scene.later
 			scene.keep.every = 0.0
@@ -292,7 +294,7 @@ func run() -> void:
 			scene._save_now()
 			await process_frame
 			var road_saved: Dictionary = scene.keep.read("auto")
-			check(road_saved.get("stretch", "") == "point_sur" and road_saved.get("journey", {}).get("active_scene", "") == "big_sur", "Streamed road saves active_scene and stretch for async reload restore")
+			check(road_saved.get("stretch", "") == expected_start and road_saved.get("journey", {}).get("active_scene", "") == "big_sur", "Streamed road saves active_scene and stretch for async reload restore")
 			scene.road.later = null
 			scene.keep.every = 12.0
 		if cp_id in driven_stops:

@@ -126,17 +126,24 @@ func run() -> void:
 	var has_charge := false
 	var has_fuel := false
 	var has_restroom := false
+	var has_food := false
+	var has_water := false
+	var has_lodging := false
 	var real_brand_found := false
 	for sv in j.service_stops:
 		var nm := str(sv.get("name", "")).to_lower()
-		for forbidden in ["tesla", "shell", "chevron", "valero"]:
-			if nm.contains(forbidden):
+		for forbidden in ["tesla", "shell", "chevron", "valero", "nepenthe", "deetjen", "ventana", "post ranch", "fernwood", "river inn", "ripplewood", "maiden", "cafe kev"]:
+			if nm.contains(forbidden) and not nm.begins_with("ventana ridge"):
 				real_brand_found = true
 		var kinds: Array = sv.get("services", [])
 		if kinds.has("charge"): has_charge = true
 		if kinds.has("fuel"): has_fuel = true
 		if kinds.has("restroom"): has_restroom = true
+		if kinds.has("food") or kinds.has("cafe") or kinds.has("market"): has_food = true
+		if kinds.has("water"): has_water = true
+		if kinds.has("lodging"): has_lodging = true
 	check(has_charge and has_fuel and has_restroom, "services.json covers charging, fuel, and restrooms")
+	check(has_food and has_water and has_lodging, "Point F: shipped services.json must cover food, water, and lodging stops along Highway 1")
 	check(not real_brand_found, "services.json uses invented names (zero real commercial brands)")
 	# Proximity match at Ventana Ridge EV charger (`nepenthe`) -> Charge here -> charges to 100%.
 	var charger := j.nearest_service("nepenthe", Vector3(-1326.38, 0.0, -1644.05))
@@ -153,6 +160,90 @@ func run() -> void:
 	j.comfort = 24.0
 	var rr_res := j.use_service(rr_stop)
 	check(rr_res.ok and absf(j.comfort - 100.0) < 1e-3, "Restroom restores comfort to 100")
+
+	# 7b. Cross-stretch service lookahead: driving north in partington with low battery finds the real charger in nepenthe.
+	j.battery = 18.0
+	var nepenthe_offset := Vector2(14016.0 - 17856.0, 17664.0 - 20544.0)
+	var picked_ahead := j.pick_service_stop("partington", Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.0, -1.0), "battery", {}, [{"id": "nepenthe", "offset": nepenthe_offset}])
+	check(str(picked_ahead.get("id", "")) == "nepenthe_charge_1" and str(picked_ahead.get("stretch", "")) == "nepenthe", "Cross-stretch lookahead picks real Nepenthe charger from Partington (got %s)" % [picked_ahead.get("id", "")])
+
+	# 7b2. Finding 6: autopilot food, water, and rest stops must match ONLY capable stops, use Trip consume/sleep,
+	# charge cash, decline when out of money, and never accept charge/fuel for hunger/thirst/rest.
+	check(not j.service_matches_need(charger, "food"), "Finding 6: charger must NOT match food")
+	check(not j.service_matches_need(charger, "water"), "Finding 6: charger must NOT match water")
+	check(not j.service_matches_need(charger, "energy"), "Finding 6: charger must NOT match energy")
+	var fuel_stop := {"id": "f1", "name": "Gas", "stretch": "molera", "at": [0.0, -200.0], "services": ["fuel"]}
+	check(not j.service_matches_need(fuel_stop, "food") and not j.service_matches_need(fuel_stop, "water") and not j.service_matches_need(fuel_stop, "energy"), "Finding 6: fuel stop must NOT match food/water/energy")
+	var cafe_stop := {"id": "test_cafe", "name": "Coast Cafe", "stretch": "nepenthe", "at": [0.0, -200.0], "services": ["food", "cafe", "water"]}
+	var inn_stop := {"id": "test_inn", "name": "Coast Inn", "stretch": "nepenthe", "at": [0.0, -400.0], "services": ["lodging"]}
+	check(j.service_matches_need(cafe_stop, "food") and j.service_matches_need(cafe_stop, "water") and not j.service_matches_need(cafe_stop, "energy"), "Finding 6: cafe matches food/water, not lodging")
+	check(j.service_matches_need(inn_stop, "energy") and not j.service_matches_need(inn_stop, "food"), "Finding 6: lodging matches energy, not food")
+	# Eating at cafe uses Trip.consume, spends cash, and raises food.
+	j.cash_cents = 2000
+	j.food = 15.0
+	var eat_res: Dictionary = j.use_service(cafe_stop, "food")
+	check(eat_res.get("ok", false) and j.food > 40.0 and j.cash_cents < 2000, "Finding 6: food service uses Trip.consume, spends cash, and raises food (ok=%s food=%.1f cash=%d)" % [eat_res.get("ok", false), j.food, j.cash_cents])
+	# Drinking at cafe uses Trip.consume, spends cash, and raises water.
+	var cash_pre_water := j.cash_cents
+	j.water = 15.0
+	var drink_res: Dictionary = j.use_service(cafe_stop, "water")
+	check(drink_res.get("ok", false) and j.water > 45.0 and j.cash_cents < cash_pre_water, "Finding 6: water service uses Trip.consume, spends cash, and raises water (ok=%s water=%.1f cash=%d)" % [drink_res.get("ok", false), j.water, j.cash_cents])
+	# No cash -> declines cleanly without raising gauge or going negative.
+	j.cash_cents = 0
+	j.food = 15.0
+	var broke_res: Dictionary = j.use_service(cafe_stop, "food")
+	check(not broke_res.get("ok", false) and str(broke_res.get("reason", "")) == "no_cash" and absf(j.food - 15.0) < 0.01 and j.cash_cents == 0, "Finding 6: food service declines when out of cash (res=%s food=%.1f)" % [broke_res, j.food])
+	# Resting at lodging uses Trip.sleep + room_rate, spends cash, and raises energy.
+	j.cash_cents = 6000
+	j.energy = 15.0
+	var rest_res: Dictionary = j.use_service(inn_stop, "energy")
+	check(rest_res.get("ok", false) and j.energy > 60.0 and j.cash_cents < 6000, "Finding 6: lodging service uses Trip.sleep, spends room_rate, and raises energy (ok=%s energy=%.1f cash=%d)" % [rest_res.get("ok", false), j.energy, j.cash_cents])
+	# Lodging with insufficient cash declines.
+	j.cash_cents = 500
+	j.energy = 15.0
+	var broke_rest: Dictionary = j.use_service(inn_stop, "energy")
+	check(not broke_rest.get("ok", false) and str(broke_rest.get("reason", "")) == "no_cash" and absf(j.energy - 15.0) < 0.01 and j.cash_cents == 500, "Finding 6: lodging declines when cash < room_rate")
+	# Full gauge -> does not spend cash or report ok.
+	j.cash_cents = 2000
+	j.food = 100.0
+	var full_eat: Dictionary = j.use_service(cafe_stop, "food")
+	check(not full_eat.get("ok", false) and j.cash_cents == 2000, "Finding 6: full food gauge does not charge or claim success")
+
+	# Point F next-need fallback: if most urgent need (energy) has no reachable stop ahead, fall through to next urgent need (food).
+	j.battery = 90.0
+	j.energy = 8.0   # 8 / 34 = 0.235 (most urgent)
+	j.food = 12.0    # 12 / 22 = 0.545 (second urgent)
+	j.water = 90.0
+	j.comfort = 90.0
+	var saved_stops := j.service_stops.duplicate(true)
+	j.set_service_stops([cafe_stop])
+	var best_fall: Dictionary = j.pick_best_service_stop("nepenthe", Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.0, -1.0))
+	check(str(best_fall.get("need", "")) == "food" and str(best_fall.get("stop", {}).get("id", "")) == "test_cafe", "Point F: when most urgent need (energy) has no stop ahead, falls through to next need (food) (got %s)" % [best_fall])
+	j.set_service_stops(saved_stops)
+
+	# 7c. Driven distance + N leg distance never double-count; proximity arrival stamps road stops and resets leg_driven_m.
+	var jd := Journey.new()
+	check(jd.open("res://data/journey.json"), "Fresh journey opens for double-count test")
+	while jd.card_open(): jd.advance_opening()
+	jd.pay_order("sm/bubueys")
+	for _s in 8: # incline .. gorda (arrives on plaskett)
+		jd.advance_cut()
+	check(jd.active_pin().id == "julia-pfeiffer" and jd.active_pin().stretch == "mcway" and not jd.active_pin().cut and jd.active_pin().allow_cut, "After gorda, next stop is julia-pfeiffer on mcway")
+	var dist_at_plaskett := jd.driven_metres
+	# Simulate driving 15,000 m north toward Julia Pfeiffer Burns, save/restore mid-leg, then press N.
+	jd.add_driven_metres(15000.0)
+	var snap_mid := jd.snapshot()
+	var jd_reloaded := Journey.new()
+	jd_reloaded.open("res://data/journey.json")
+	jd_reloaded.restore(snap_mid)
+	check(absf(jd_reloaded.leg_driven_m - 15000.0) < 0.1, "leg_driven_m persists across snapshot/restore")
+	var cut_jp := jd_reloaded.advance_cut()
+	check(cut_jp.ok and cut_jp.id == "julia-pfeiffer", "N advances to julia-pfeiffer")
+	check(absf((jd_reloaded.driven_metres - dist_at_plaskett) - 43229.0) < 1.0, "Driving 15 km + N adds exact 43,229 m total, never double-counting (got %.1f)" % (jd_reloaded.driven_metres - dist_at_plaskett))
+	check(absf(jd_reloaded.leg_driven_m) < 0.01, "leg_driven_m resets after checkpoint earned")
+	# Driving into Bixby viewpoint radius stamps bixby by proximity without N and prevents later N re-count.
+	var arr_bix := jd_reloaded.check_proximity(Vector3(-66.0, 87.0, -166.0), "bixby")
+	check(arr_bix.get("ok", false) and arr_bix.id == "bixby" and jd_reloaded.applied_legs.get("cut:bixby", false), "Driving to Bixby viewpoint stamps bixby and marks leg applied")
 
 	# 8. Verify live story scene moves gauges & allows free driving even at 0% battery.
 	var save_dir := OS.get_cache_dir().path_join("wanderlust-trip-test-%d" % OS.get_process_id())
