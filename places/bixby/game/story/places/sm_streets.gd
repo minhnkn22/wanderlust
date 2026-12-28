@@ -171,7 +171,6 @@ class Part extends RefCounted:
 	var _cycles := {}
 	var _walled := false
 	var _asked := false
-	var _wanted_parked := false
 	# It was there, and somebody drove on. Then it is not fetched again before they turn back.
 	var _left := false
 	## What came was not whole: until then, in ms of the clock, it is not tried again.
@@ -182,9 +181,11 @@ class Part extends RefCounted:
 
 	func folder(what: String) -> String: return STORY + what + word
 
+	func _own_folders() -> Array: return brings.map(folder) + ([BLUFF] if word == "_shore" else [])
+
 	func folders() -> Array:
-		var out := brings.map(folder) + ([BLUFF] if word == "_shore" else [])
-		if "sm_street" in brings and word != "" and (_wanted_parked or of._needs_parked_parcel()): out.append(PARKED_PARCEL)
+		var out := _own_folders()
+		if "sm_street" in brings and word != "" and of._needs_parked_parcel(): out.append(PARKED_PARCEL)
 		return out
 
 	static func _proof(one: String) -> String: return "ready" if one == PARKED_PARCEL else ""
@@ -196,15 +197,12 @@ class Part extends RefCounted:
 		if not _asked or begun: return
 		for one in folders(): of.later.leave(one)
 		_asked = false
-		_wanted_parked = false
 
 	## Asks for its files, if this is a page that has not got them.
 	func ask(far: float) -> void:
 		if _asked or (_left and far > maxf(goes - 60.0, comes)): return
 		_asked = true
-		var need := folders()
-		if PARKED_PARCEL in need: _wanted_parked = true
-		for one in need:
+		for one in folders():
 			if not Later.whole(one, _proof(one)): of.later.bring(one, func(): pass, far, _proof(one))
 
 	func away(eye: Vector3) -> float:
@@ -255,11 +253,9 @@ class Part extends RefCounted:
 		rests = Time.get_ticks_msec() + mini(1000 << mini(_tries, 4), 15000)
 
 	# All of it is in memory. What came as a parcel goes, and comes again out of what the browser keeps.
+	# Shared sm_parked.pck stays mounted across _mid/_olympic/_shore and is dropped when sm_streets leaves Santa Monica.
 	func _drop() -> void:
-		for one in folders(): Later.drop_pack(one)
-		if _wanted_parked:
-			Later.drop_pack(PARKED_PARCEL)
-			_wanted_parked = false
+		for one in _own_folders(): Later.drop_pack(one)
 
 	func _put_away() -> void:
 		_walled = true
@@ -315,7 +311,8 @@ class Part extends RefCounted:
 		if _block.is_empty() or _block.cars.is_empty(): return
 		for row in _block.cars:
 			var car := "res://assets/cars/" + String(row.car)
-			if not of.models.has(car) and not FileAccess.file_exists(car + "/far.glb.bin"):
+			if (not of.models.has(car) and not FileAccess.file_exists(car + "/far.glb.bin")) or not FileAccess.file_exists(car + "/sheet.json"):
+				Later.drop_pack(PARKED_PARCEL)
 				_fail("sm_street")
 				return
 		parked = LotCars.new()
@@ -414,7 +411,9 @@ class Soil extends RefCounted:
 
 
 func _needs_parked_parcel() -> bool:
-	return later != null and not models.has("res://assets/cars/vw_t1") and not FileAccess.file_exists("res://assets/cars/vw_t1/far.glb.bin")
+	if later == null: return false
+	if Later.whole(PARKED_PARCEL, "ready"): return false
+	return not FileAccess.file_exists("res://assets/cars/vw_t1/far.glb.bin") or Later._dropped.has(PARKED_PARCEL)
 
 
 func plants_resting() -> bool: return Time.get_ticks_msec() < _plants_rests
@@ -706,6 +705,8 @@ func _exit_tree() -> void:
 		later.leave(plants_folder.trim_suffix("/"))
 		_plants_asked = false
 	Later.drop_pack(plants_folder.trim_suffix("/"))
+	if is_instance_valid(later): later.leave(PARKED_PARCEL)
+	Later.drop_pack(PARKED_PARCEL)
 	for part in parts:
 		part.bits.drop()
 		if is_instance_valid(later): part.forget()
@@ -718,6 +719,8 @@ func _notification(what: int) -> void:
 		if _plants_asked and not _plants_begun and is_instance_valid(later):
 			later.leave(plants_folder.trim_suffix("/"))
 		Later.drop_pack(plants_folder.trim_suffix("/"))
+		if is_instance_valid(later): later.leave(PARKED_PARCEL)
+		Later.drop_pack(PARKED_PARCEL)
 		for part in parts:
 			if part.begun: part.shut()
 			else:

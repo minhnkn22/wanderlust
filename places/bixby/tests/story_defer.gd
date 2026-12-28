@@ -152,7 +152,7 @@ func run() -> void:
 	mid_part.grow(INF)
 	check(mid_part.whole() and mid_part.things != null and mid_part.houses != null, "Fixed _mid part builds whole")
 
-	# 3b. Half-built "_mid" parcel left when streets is freed deletes all its packs (sm_street_mid, sm_houses_mid, sm_parked).
+	# 3b. Finishing _mid keeps shared sm_parked.pck alive for _olympic/_shore, while leaving Santa Monica drops all three packs.
 	mid_part.shut()
 	mid_part._left = false
 	mid_part.rests = 0
@@ -167,17 +167,24 @@ func run() -> void:
 	Later._packs[f_hs] = {"": p_hs}
 	Later._packs[f_pk] = {"ready": p_pk}
 	mid_part.overrides = {"sm_street": "res://data/story/sm_street", "sm_houses": "res://data/story/sm_houses"}
-	mid_part._wanted_parked = true
 	st_mid.parts.append(mid_part)
 	mid_part.grow(0.0)
 	check(mid_part.begun and not mid_part.whole(), "_mid is half-built before leaving")
-	# Also verify folders() drop works on the real _mid folder names when overrides are cleared before free.
+	# Simulate _mid finishing its own drop: shared sm_parked must stay mounted for _olympic/_shore.
 	mid_part.overrides = {}
+	mid_part._drop()
+	check(FileAccess.file_exists(p_pk) and Later._packs.has(f_pk), "Single-part _drop() keeps shared sm_parked.pck mounted for later street parts")
+	# Re-seed mid packs and leave town -> all three packs are dropped.
+	for p in [p_st, p_hs]: FileAccess.open(p, FileAccess.WRITE).store_string("parcel")
+	Later._packs[f_st] = {"": p_st}
+	Later._packs[f_hs] = {"": p_hs}
 	st_mid.free()
 	check(not FileAccess.file_exists(p_st) and not Later.whole(f_st), "Half-built sm_street_mid pack dropped on leave")
 	check(not FileAccess.file_exists(p_hs) and not Later.whole(f_hs), "Half-built sm_houses_mid pack dropped on leave")
-	check(not FileAccess.file_exists(p_pk) and not Later.whole(f_pk, "ready"), "Half-built sm_parked pack dropped on leave")
-	for f in [f_st, f_hs, f_pk]: Later._packs.erase(f)
+	check(not FileAccess.file_exists(p_pk) and not Later._packs.has(f_pk), "Shared sm_parked pack dropped when leaving Santa Monica")
+	for f in [f_st, f_hs, f_pk]:
+		Later._packs.erase(f)
+		Later._dropped.erase(f)
 
 	# 3c. Broken sm_plants rests and retries, then builds whole once fixed (without double-rooting).
 	var bad_plants := tmp_dir.path_join("bad_plants")

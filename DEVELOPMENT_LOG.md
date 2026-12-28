@@ -1,5 +1,20 @@
 # Wanderlust development log
 
+## Merged `origin/feat/lighter` (`da310a3e`, Atum World `257baa32`) onto `feat/textures-smaller` · 28 December 2026
+
+Merged `origin/feat/lighter` (`da310a3e` / Atum World `6c098fa8`) into `feat/textures-smaller` in both repos (keeping `feat/lighter`'s `PROJECT_STATE.md`, `story_programs.json.xz`, `sm_homes`, `sm_homes_2`, `Turf`, and `shell._leave()` tree-exit intact) and aligned Step A's `"_mid"`, `sm_parked`, and `sm_plants` parcels with `feat/lighter`'s resilience and tree-exit invariants:
+
+- **Atum World (`257baa32`)**: hardened `Thicket.begin_bits()` (`_gen`, `_exited`, `failed`) and `Grove._open_kind()` so synchronous `remove_child(root)` before `footing.release_memory()` cancels queued `begin_bits` steps and prevents `follow()`/`fill()` from touching exited nodes or freed ground, and missing/corrupt plant assets mark `failed` cleanly (covered by `tests/anka_planting.gd`). Verified `node tests/page.mjs`, `python3 tests/circles.py`, `anka_browser.gd`, and full `sh tests/run.sh country` (`193 s`, `0` skips, `0` errors, including `ANKA PLANTING OK`, `ANKA ONWARD OK`, `ANKA ROAD ENDS OK`).
+- **Wanderlust (`feat/textures-smaller`)**: aligned `sm_streets.gd` so broken `"_mid"` (`sm_street`, `sm_houses`, `sm_parked`) and `sm_plants` parcels rest and retry with exponential backoff (`_fail`, `_fail_plants`, `plants_resting()`), half-built parcels drop packs cleanly on `_exit_tree()` / `NOTIFICATION_PREDELETE`, and shared `sm_parked.pck` stays mounted across `_mid`/`_olympic`/`_shore` and drops on leaving Santa Monica (caught live by `story_browser_check --mode story` and covered by `tests/story_defer.gd`, 29 checks).
+- **Headless verification**: `engine.py` (`257baa32`), `story_parcels.py`, `homes_once.py`, `story_defer.gd` (29), `story.gd` (175), `saves.gd` (58), `trip.gd` (53), `traveller.gd`, `start.gd`, `fort_point.gd`, `sf_hotel.gd`, `road_charger.gd` (7), `pull_in.gd` (22), `streets_solid.gd` (100,213 walls) all PASS.
+- **Chrome verification (1 built BC7 page, default policy, then deleted)**:
+  - `story_browser_check.mjs --mode story`: **43/43 PASS, `0` errors**, `ready 4.42 s`, footprint **`1,002 + 883 = 1,885 MB`** (vs `feat/lighter` `2,001 MB`, **`-116 MB`**).
+  - `story_browser_check.mjs --mode road` (15 stretches): **31/31 PASS, `0` errors**, `ready 4.07 s`, `ahead.missed=0`, footprint **`875 + 938 = 1,813 MB`** (vs `feat/lighter` `1,901 MB`, **`-88 MB`**).
+  - `footprint_bench.mjs` (`firstWire = 56.42 MB` vs `feat/lighter` `72 MB`, `0` parts before curtain; `deweyFrames max 16.8 ms / 0 over 50 ms` at `dpr=1` and `dpr=2`):
+    - `dpr=1` (`0` errors): Room `709 + 884 = 1,593 MB` (`ready 3.60 s`, WASM `188.9/146.6`), Bubuey's `865 + 988 = 1,853 MB`, End `17/17` `1,050 + 918 = 1,968 MB` (WASM `320.7/272.3`).
+    - `dpr=2` (`0` errors): Room `700 + 1,021 = 1,721 MB` (`ready 3.72 s`, WASM `196.9/151.3`), Bubuey's `851 + 1,222 = 2,073 MB`, End `17/17` `1,018 + 1,150 = 2,168 MB` (WASM `297.9/281.7`).
+  - `check_step_a_extras.mjs`: PASS (`beforeReadyParts=0`, `sm_plants`/`_mid`/`sm_parked`/`7` clips fetched post-curtain, `pf→pm→pf` switch, `bubDrawn=true`, `inclineStood=true`, `0` errors).
+
 ## Step A deferrals, WASM heap step (`heap.mjs`), and approved BC7 textures (`feat/textures-smaller`, Atum World `3cfb28cb`) · 28 December 2026
 
 Implemented and verified the narrower Emscripten WASM heap growth step, Step A post-curtain `index.pck` deferrals (keeping `sm_homes` untouched), and the lead's approved BC7 texture policy (`PROJECT_STATE.md` and `story_programs.json.xz` untouched):
