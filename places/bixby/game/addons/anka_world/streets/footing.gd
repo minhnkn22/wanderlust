@@ -527,33 +527,49 @@ func slide(from: Vector3, change: Vector3, radius: float, step: float) -> Vector
 ## Whether a body, half as wide and long as `half`, stands clear of houses, water, the edge of the map and `blocks`.
 func body_clear(pose: Transform3D, half: Vector2) -> bool:
 	var back := pose.affine_inverse()
+	var ox := pose.origin.x
+	var oy := pose.origin.y
+	var oz := pose.origin.z
 	# Whoever drives in the plane does not say how high.
-	var high := base(pose.origin.x, pose.origin.z)
+	var high := base(ox, oz)
+	var reach := half.length()
 	for x in [-1, 0, 1]:
 		for z in [-1, 0, 1]:
 			var p := pose * Vector3(x * half.x, 0, z * half.y)
 			var what := kind(p.x, p.z)
 			if what == NOTHING and beyond:
 				# A wheel that leaves the road finds ground, or it stays on the road.
-				if not absf(beyond.floor_at(p.x, p.z) - high) < 0.35 * half.length(): return false
+				if not absf(beyond.floor_at(p.x, p.z) - high) < 0.35 * reach: return false
 			elif what in [NOTHING, HOUSE, WET]: return false
-	var reach := half.length()
 	var seen := {}
-	for i in range(floori((pose.origin.x - reach) / BLOCK), floori((pose.origin.x + reach) / BLOCK) + 1):
-		for j in range(floori((pose.origin.z - reach) / BLOCK), floori((pose.origin.z + reach) / BLOCK) + 1):
-			for n in _near.get(Vector2i(i, j), PackedInt32Array()):
+	var has_breaches := not breaches.is_empty()
+	for i in range(floori((ox - reach) / BLOCK), floori((ox + reach) / BLOCK) + 1):
+		for j in range(floori((oz - reach) / BLOCK), floori((oz + reach) / BLOCK) + 1):
+			for n: int in _near.get(Vector2i(i, j), PackedInt32Array()):
 				if seen.has(n): continue
 				seen[n] = true
 				# Under a railing overhead, or a branch, one drives through.
 				if _feet[n] > high + HEAD: continue
-				for w in _stretches(n):
-					var a := back * Vector3(w[0].x, pose.origin.y, w[0].y)
-					var b := back * Vector3(w[1].x, pose.origin.y, w[1].y)
+				if not has_breaches or not breaches.has(n):
+					var k: int = n * 5
+					var a := back * Vector3(_walls[k], oy, _walls[k + 1])
+					var b := back * Vector3(_walls[k + 2], oy, _walls[k + 3])
 					if _crosses(Vector2(a.x, a.z), Vector2(b.x, b.z), half): return false
+				else:
+					for w in _stretches(n):
+						var a := back * Vector3(w[0].x, oy, w[0].y)
+						var b := back * Vector3(w[1].x, oy, w[1].y)
+						if _crosses(Vector2(a.x, a.z), Vector2(b.x, b.z), half): return false
 	for b in blocks.values():
 		var size_: Vector3 = b.size
-		if Vector2(b.at.x - pose.origin.x, b.at.z - pose.origin.z).length() > reach + Vector2(size_.x, size_.z).length() * 0.5: continue
-		if Contact.overlap(pose, Transform3D(Basis(Vector3.UP, b.get("rotation", 0.0)), b.at), half, Vector2(size_.x, size_.z) * 0.5).depth > 0.0: return false
+		var bat: Vector3 = b.at
+		var dx := bat.x - ox
+		var dz := bat.z - oz
+		var bound := reach + (size_.x + size_.z) * 0.5
+		if absf(dx) > bound or absf(dz) > bound: continue
+		var rad := reach + sqrt(size_.x * size_.x + size_.z * size_.z) * 0.5
+		if dx * dx + dz * dz > rad * rad: continue
+		if Contact.overlap(pose, Transform3D(Basis(Vector3.UP, b.get("rotation", 0.0)), bat), half, Vector2(size_.x, size_.z) * 0.5).depth > 0.0: return false
 	return true
 
 

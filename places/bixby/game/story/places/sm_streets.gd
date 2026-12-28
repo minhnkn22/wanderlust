@@ -435,6 +435,9 @@ func _change(dt: float) -> void:
 		for part in parts:
 			if part.parked and part.whole(): bodies.append_array(part.parked.bodies())
 		story.ride.traffic.stand(bodies)
+		# Which lanes are wide enough for this car: asked now, and not in the picture in which it is to drive itself.
+		if story.ride.traffic.net and not story.ride.traffic.net.lanes.is_empty():
+			story.ride.traffic.fits(0, story.ride.driver.kind)
 		_told = there
 
 
