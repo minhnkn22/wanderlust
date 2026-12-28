@@ -55,6 +55,9 @@ func run(only: PackedStringArray) -> void:
 	var walls: int = town.footing._walls.size() / 5
 	check(walls > 5000 and town.footing.blocks.is_empty(), "%d walls, %d blocks" % [walls, town.footing.blocks.size()])
 	check(whole.parked.cars.size() > 150, "only %d cars stand at the kerb" % whole.parked.cars.size())
+	for part in streets.parts:
+		var told: int = JSON.parse_string(FileAccess.get_file_as_string(part.folder("sm_street") + "/block.json")).cars.size()
+		check(part.parked.cars.size() == told, "%d cars of %d at the kerb of sm_street%s" % [part.parked.cars.size(), told, part.word])
 	var sheet := Car.sheet_of("res://assets/cars/model_y")
 	var traffic := Traffic.new()
 	traffic.setup(town.network(), 1)

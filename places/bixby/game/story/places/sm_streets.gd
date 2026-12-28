@@ -14,6 +14,8 @@ const Rehearsal := preload("res://addons/anka_world/display/rehearsal.gd")
 const Bank := preload("res://addons/anka_world/streets/bank.gd")
 const Coast := preload("res://story/places/sm_coast.gd")
 const Later := preload("res://addons/anka_world/onward/later.gd")
+const Bits := preload("res://addons/anka_world/display/bits.gd")
+const Distant := preload("res://addons/anka_world/vehicles/distant.gd")
 const DEWEY := "res://data/story/sm_dewey/"
 const BLUFF := "res://data/story/sm_bluff"
 const HERE := "res://data/story/sm_streets/"
@@ -24,6 +26,8 @@ const COMES := 430.0
 const GOES := 700.0
 ## From where on a page fetches its files. At 40 miles an hour that is 25 s before they are wanted.
 const ASKS := 900.0
+## Milliseconds of a frame that go into a stretch that is coming.
+const PACE := 4.0
 
 var sheet: Sheet
 ## The stretches of the way, each with its houses and all that stands at its kerbs. See Part.
@@ -41,6 +45,10 @@ var hedges: Hedges
 var whole_cars := 1
 ## Without it no poles, signals, parked cars and bridge, to measure what they cost.
 var furnished := true
+## Frames in which building took longer than twice PACE: what was built and the milliseconds, for tests/streets_drive.gd.
+var took := []
+## The light copies of all parked cars. Every stretch has the same models, so they stay once they are read.
+var models := {}
 var _footing
 var _shows := 0.0
 var _told := -1
@@ -68,6 +76,8 @@ func _ready() -> void:
 
 ## For anybody who has a town and no story.
 func dress(town) -> void:
+	# Whoever adds it to something with a town has it dressed already: see _ready().
+	if sheet: return
 	sheet = Sheet.new()
 	# Between two directions the line is yellow in this country.
 	sheet.tints = {"line_centre": Sheet.TINTS.line_yellow}
@@ -105,13 +115,16 @@ class Part extends RefCounted:
 	var signals: Signals
 	var parked: LotCars
 	var bank: Bank
-	## How much of it is there: one step in a frame, so that nobody who drives notices.
-	var done := 0
-	var _steps: Array[Callable] = [_put_bank, _put_things, _put_signals, _put_cars, _put_houses, _put_boxes]
+	## What is left to do until all of it is there. A few milliseconds in a frame, so that nobody who drives notices.
+	var bits := Bits.new()
+	var begun := false
+	var doing := ""
 	var _block := {}
 	var _cycles := {}
 	var _walled := false
 	var _asked := false
+	# It was there, and somebody drove on. Then it is not fetched again before they turn back.
+	var _left := false
 
 	func folder(what: String) -> String: return STORY + what + word
 
@@ -121,7 +134,7 @@ class Part extends RefCounted:
 
 	## Asks for its files, if this is a page that has not got them.
 	func ask(far: float) -> void:
-		if _asked: return
+		if _asked or (_left and far > GOES - 60.0): return
 		_asked = true
 		for one in folders():
 			if not Later.whole(one): of.later.bring(one, func(): pass, far)
@@ -131,14 +144,21 @@ class Part extends RefCounted:
 		for p in way: out = minf(out, p.distance_squared_to(Vector2(eye.x, eye.z)))
 		return sqrt(out)
 
-	func whole() -> bool: return done >= _steps.size()
+	func whole() -> bool: return begun and bits.empty()
 
-	## One more step towards all of it.
-	func grow() -> void:
+	## Some more towards all of it, or all at once behind a curtain.
+	func grow(ms := PACE) -> void:
 		if whole(): return
-		_steps[done].call()
-		done += 1
-		if whole(): of.shine(self)
+		var t := Time.get_ticks_usec()
+		if not begun:
+			begun = true
+			for step: Callable in [_put_bank, _put_things, _put_signals, _put_cars, _put_houses, _put_boxes, _put_away]: bits.add(func():
+				doing = word + step.get_method()
+				step.call())
+		if ms == INF: bits.all()
+		else: bits.more(ms)
+		var spent := (Time.get_ticks_usec() - t) / 1000.0
+		if spent > PACE * 2.0: of.took.append([doing, spent])
 
 	func shut() -> void:
 		for one in [houses, things, signals, parked, bank]:
@@ -150,25 +170,35 @@ class Part extends RefCounted:
 		parked = null
 		_block = {}
 		_cycles = {}
-		done = 0
-		# What came as a parcel goes with it, and comes again out of what the browser keeps.
+		bits = Bits.new()
+		begun = false
+		_drop()
+		_asked = false
+		_left = true
+
+	# All of it is in memory. What came as a parcel goes, and comes again out of what the browser keeps.
+	func _drop() -> void:
 		if of.later:
 			for one in folders(): Later.drop_pack(one)
-		_asked = false
+
+	func _put_away() -> void:
+		_walled = true
+		_drop()
+		of.shine(self)
 
 	# The bluff belongs to the stretch along the sea.
 	func _put_bank() -> void:
 		if word != "_shore" or of._bluff == null: return
 		bank = Bank.new()
 		of.add_child(bank)
-		bank.open(BLUFF, null if _walled else of._footing, {"grain": load(DEWEY + "grit.jpg"), "mean": .176})
+		bank.begin(BLUFF, null if _walled else of._footing, {"grain": load(DEWEY + "grit.jpg"), "mean": .176}, bits, of._bluff)
 
 	func _put_things() -> void:
 		if not of.furnished or not FileAccess.file_exists(folder("sm_street") + "/street.json"): return
 		things = Street.new()
 		things.reach = 300.0
 		of.add_child(things)
-		things.open(folder("sm_street"), null if _walled else of._footing)
+		things.begin(folder("sm_street"), null if _walled else of._footing, bits)
 		_block = JSON.parse_string(FileAccess.get_file_as_string(folder("sm_street") + "/block.json"))
 
 	func _put_signals() -> void:
@@ -184,13 +214,12 @@ class Part extends RefCounted:
 			var foot := Vector3(one.at[0], footing.base(one.at[0], one.at[1]) + footing.kerb, one.at[1])
 			rows.append({"at": Transform3D(Basis(Vector3.UP, atan2(-one.to[0], -one.to[1])), foot), "id": "%s/%d" % [one.id, one.group], "arm": one.arm, "lamp": one.lamp, "heads": heads, "beside": [0.0], "walk": [0.0], "button": 90.0})
 			if not _cycles.has(one.id): _cycles[one.id] = Cycle.new([Cycle.turn(15.6, 17.0, 26.0), Cycle.turn(11.2, 21.0, 14.0)], 17.0 * _cycles.size())
-		signals.setup(rows)
+		signals.begin(rows, bits)
 		if _walled: return
-		_walled = true
-		footing.add_posts(signals.posts.map(func(post): return [post[0].x, post[0].z, post[1] * 2.0]))
-		var walls := []
-		for w in _block.walls: walls.append([w[0], w[1], w[2], w[3], of.soil_at(footing, w[0], w[1]) + w[4], of.soil_at(footing, w[0], w[1]) - 1.0])
-		footing.add_walls(walls)
+		bits.add(func(): footing.add_posts(signals.posts.map(func(post): return [post[0].x, post[0].z, post[1] * 2.0])))
+		bits.each(_block.walls, 60, func(some): footing.add_walls(some.map(func(w):
+			var soil: float = of.soil_at(footing, w[0], w[1])
+			return [w[0], w[1], w[2], w[3], soil + w[4], soil - 1.0])))
 
 	func _put_cars() -> void:
 		if _block.is_empty() or _block.cars.is_empty(): return
@@ -201,7 +230,12 @@ class Part extends RefCounted:
 		parked.reach = 170.0
 		parked.cast = 45.0
 		of.add_child(parked)
-		parked.beside(_block.cars, "res://assets/cars", of._footing)
+		for row in _block.cars:
+			var car := "res://assets/cars/" + String(row.car)
+			if of.models.has(car) or not FileAccess.file_exists(car + "/far.glb.bin"): continue
+			of.models[car] = []
+			bits.add(func(): of.models[car] = Distant.kept(car))
+		bits.add(func(): parked.begin_beside(_block.cars, "res://assets/cars", of._footing, bits))
 
 	func _put_houses() -> void:
 		if not FileAccess.file_exists(folder("sm_houses") + "/index.json"): return
@@ -211,17 +245,19 @@ class Part extends RefCounted:
 		houses.shade = 45.0
 		houses.plain = true
 		of.add_child(houses)
-		if houses.setup(JSON.parse_string(FileAccess.get_file_as_string(folder("sm_houses") + "/styles.json")), folder("sm_houses"), Scans.new() if DisplayServer.get_name() != "headless" else null): return
+		if houses.begin(JSON.parse_string(FileAccess.get_file_as_string(folder("sm_houses") + "/styles.json")), folder("sm_houses"), Scans.new() if DisplayServer.get_name() != "headless" else null, bits):
+			bits.add(func(): of.shine(self))
+			return
 		houses.queue_free()
 		houses = null
 
 	func _put_boxes() -> void:
 		if houses == null: return
-		houses.boxes()
+		houses.begin_boxes(bits)
 		houses.lie()
 
 	func change(at: float) -> void:
-		if signals == null: return
+		if signals == null or not whole(): return
 		for id in _cycles:
 			var now: Array = _cycles[id].at(at)
 			for k in now.size(): signals.show_as("%s/%d" % [id, k], now[k].lamp, now[k].walk, now[k].hand, now[k].left)
@@ -318,11 +354,11 @@ func arrive() -> void:
 	if coast: coast.arrive(eye)
 	for part in parts:
 		if part.away(eye) > COMES:
-			if part.done and part.away(eye) > GOES: part.shut()
+			if part.begun and part.away(eye) > GOES: part.shut()
 			continue
 		# On a page it stands as soon as its files are there: see _tend().
 		if not part.here(): continue
-		while not part.whole(): part.grow()
+		part.grow(INF)
 		if part.parked:
 			part.parked.near = 0.0
 			part.parked.sync(eye)
@@ -337,13 +373,13 @@ func arrive() -> void:
 	_rehearsed = true
 
 
-# Stretches come and go with the eye, one step of one of them in a frame.
+# Stretches come and go with the eye, some milliseconds of one of them in a frame.
 func _tend(eye: Vector3) -> void:
 	for part in parts:
 		var far := part.away(eye)
-		if part.done and far > GOES: part.shut()
-		elif part.done == 0 and far < ASKS and not part.here(): part.ask(far)
-		elif not part.whole() and (part.done or far < COMES):
+		if part.begun and far > GOES: part.shut()
+		elif not part.begun and far < ASKS and not part.here(): part.ask(far)
+		elif not part.whole() and (part.begun or far < COMES):
 			part.grow()
 			return
 
@@ -356,13 +392,13 @@ func _change(dt: float) -> void:
 	# Whoever lets the car drive itself is led round those that stand in the lane.
 	var there := 0
 	for i in parts.size():
-		if parts[i].parked: there |= 1 << i
+		if parts[i].parked and parts[i].whole(): there |= 1 << i
 	if _told == there: return
 	var story := get_parent()
 	if "ride" in story and story.ride and "town" in story and story.ride.town == story.town:
 		var bodies := []
 		for part in parts:
-			if part.parked: bodies.append_array(part.parked.bodies())
+			if part.parked and part.whole(): bodies.append_array(part.parked.bodies())
 		story.ride.traffic.stand(bodies)
 		_told = there
 

@@ -76,6 +76,9 @@
    "ease": 40
   }
  ],
+ "banks": [
+  "bluff.json"
+ ],
  "streets": [
   {
    "about": "A grid of 8 m carries the banks beside a street into its asphalt",

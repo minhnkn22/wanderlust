@@ -3,7 +3,7 @@
     python3 bluff.py ATUM WORK        # half a minute. WORK as in plants.py. Then tools.streets.build, and python3 -m tools.streets.bank bluff.json TOWN .../sm_bluff
 
 Writes bluff.npz (bare ground every metre and NAIP 2022's colours, both public domain), bluff.json (rings and walls) and the same rings as `holes` into changes.json, so that the town leaves them empty.
-Measured: the ground, where the slope begins and ends, the retaining wall to the right of the Incline (1.7 m) and the edge of its shelf to the left. The kerbs are those of trace_sea.py.
+Measured: the ground, where plants stand on it, where the slope begins and ends, the retaining wall to the right of the Incline (1.7 m) and the edge of its shelf to the left. The kerbs are those of trace_sea.py.
 """
 import json
 import sys
@@ -56,8 +56,16 @@ def colours():
     out = np.stack([ndimage.gaussian_filter(out[..., k], 1.6) for k in range(3)], -1) * [1.09, 1.0, 1.06]
     # An aerial photograph sees a cliff from its edge, through haze: of its own it keeps how light a place is and how green. What bare earth looks like there, buff and grey-brown, is common knowledge and no measurement.
     bright = np.clip((out.mean(-1) - 88) / 52, 0, 1)[..., None]
+    with np.load(HERE / "shore/high.npz") as d:
+        high, at = d["height"] * float(d["unit"]) > .4, np.rint(d["at"] - CORNER).astype(int)
+    cover = np.zeros((DEEP, WIDE))
+    a, b = np.maximum(at, 0), np.minimum(at + high.shape[::-1], (WIDE, DEEP))
+    cover[a[1]:b[1], a[0]:b[0]] = high[a[1] - at[1]:b[1] - at[1], a[0] - at[0]:b[0] - at[0]]
+    cover = ndimage.gaussian_filter(cover, 1.6)[..., None] * .8
     green = np.clip((out[..., 1] / np.maximum(out.sum(-1), 1) - .338) / .022, 0, 1)[..., None] * .75
-    earth = np.array([112, 97, 74]) * (1 - bright) + np.array([205, 184, 146]) * bright
+    earth = np.array([112, 101, 83]) * (1 - bright) + np.array([201, 187, 158]) * bright
+    # Where the laser saw plants, dry leaves lie under them, and from afar the plants themselves are not drawn.
+    earth = earth * (1 - cover) + np.array([104, 101, 72]) * (.75 + .4 * bright) * cover
     return earth * (1 - green) + np.array([98, 104, 64]) * (.75 + .5 * bright) * green
 
 
@@ -106,10 +114,15 @@ if __name__ == "__main__":
     gx, gz = np.meshgrid(CORNER[0] + .5 + np.arange(WIDE), CORNER[1] + .5 + np.arange(DEEP))
     behind = np.array([down.at([s], -(d - right["incline"](s)))[0] for s in np.arange(90, 478, .5) for d in (0., .5, 1., 1.5, 2.)])
     head = np.array([ndimage.map_coordinates(h, [[q[1] - CORNER[1] - .5], [q[0] - CORNER[0] - .5]], order=1)[0] for s in np.arange(90, 478, .5) for q in [down.at([s], right["incline"](s) - 2.8)[0]]])
-    head = np.repeat(ndimage.maximum_filter1d(head, 5), 5)
+    # No higher than the wall is there: 1.7 m over the lanes, by the points.
+    lanes = np.array([ndimage.map_coordinates(h, [[q[1] - CORNER[1] - .5], [q[0] - CORNER[0] - .5]], order=1)[0] for s in np.arange(90, 478, .5) for q in [down.at([s], right["incline"](s) + 1.5)[0]]])
+    lanes = ndimage.gaussian_filter1d(ndimage.median_filter(lanes, 25), 12)
+    head = np.repeat(np.minimum(ndimage.gaussian_filter1d(ndimage.maximum_filter1d(head, 5), 4), lanes + 1.7), 5)
+    fresh = np.full(h.shape, -np.inf)
     i, j = np.rint(behind[:, 0] - CORNER[0] - .5).astype(int), np.rint(behind[:, 1] - CORNER[1] - .5).astype(int)
     print("behind the wall it rises by up to", round(float((head - h[j, i]).max()), 1), "m")
-    np.maximum.at(h, (j, i), head)
+    np.maximum.at(fresh, (j, i), head)
+    h = np.where(np.isfinite(fresh), fresh, h)
     np.savez_compressed(HERE / "bluff.npz", height=np.rint(h * 100).astype("i2"), at=CORNER + .5, step=1.0, unit=.01, colour=colours().clip(0, 255).astype("u1"))
     plan = {"about": __doc__.split("\n")[0], "survey": "bluff.npz", "step": 1.5, "meets": 3.0, "wall": "#aaa498", "tones": ["#38381f", "#d6c29c"], "outline": [r.round(2).tolist() for r in rings], "sheer": [l.tolist() for l in sheer]}
     (HERE / "bluff.json").write_text(json.dumps(plan, separators=(",", ":")) + "\n")

@@ -1,6 +1,6 @@
 extends Node
 ## The drive from Dewey Street to Berkeley Street in a real browser at 40 miles an hour, with nothing of the story: milliseconds a frame, the worst of them and where, the graphics card's memory, and pictures. As the main scene of a web
-## export it posts what it finds to the server that it came from: /log and /shot/NAME. The page may say which stretch: ?from=0&to=600 in metres, ?speed=17.9 in metres a second, ?way=sea for the one from Berkeley Street to the Pacific Coast Highway, ?views=500,1000 for pictures alone, ?plants=0 for the way without its trees, hedges and shrubs, ?things=0 without poles, signals, cars and the bridge, and ?whole=0 without a whole parked car, whose model the story has for its player.
+## export it posts what it finds to the server that it came from: /log and /shot/NAME. The page may say which stretch: ?from=0&to=600 in metres, ?speed=17.9 in metres a second, ?way=sea for the one from Berkeley Street to the Pacific Coast Highway, ?views=500,1000 for pictures alone, ?plants=0 for the way without its trees, hedges and shrubs, ?things=0 without poles, signals, cars and the bridge, ?record=1 to write the page's list of shaders (tools/play/web/ahead.js) to the server under /list, and ?whole=0 without a whole parked car, whose model the story has for its player.
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
@@ -114,6 +114,7 @@ func _ready() -> void:
 	if asked("views", ""):
 		await get_tree().create_timer(1.0).timeout
 		return tell("log", "END")
+	if web: JavaScriptBridge.eval("atumAhead.seen()")
 	for i in 40: await get_tree().process_frame
 	var spans := PackedFloat32Array()
 	var worst := []
@@ -145,9 +146,11 @@ func _ready() -> void:
 		Array(spans).filter(func(x): return x > 33.4).size(), Array(spans).filter(func(x): return x > 50.0).size(), Array(spans).filter(func(x): return x > 100.0).size(), memory()])
 	tell("log", "at the most %d draws, %d triangles" % most)
 	tell("log", "the longest (ms, where, sections, and before and after them houses, trees, hedges, draws): " + str(worst.slice(0, 12)))
+	tell("log", "steps (ms): " + str(streets.took.map(func(one): return "%s %.0f" % one)))
 	for part in parts:
 		parts[part].sort()
 		tell("log", "from %d m: half within %.1f, 95 of 100 within %.1f, worst %.0f ms" % [part, parts[part][parts[part].size() / 2], parts[part][int(parts[part].size() * .95)], parts[part][-1]])
+	if asked("record", ""): JavaScriptBridge.eval("Promise.resolve(atumAhead.list()).then(l => fetch('/list', {method: 'POST', body: typeof l === 'string' ? l : JSON.stringify(l)}))")
 	# What is told arrives in any order, and the server goes home at the last word.
 	await get_tree().create_timer(1.0).timeout
 	tell("log", "END")

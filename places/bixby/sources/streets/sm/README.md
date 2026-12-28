@@ -95,8 +95,8 @@ only the road's own surface, paint and kerbs were taken. The town has 949 sectio
 | `sea.py`, `pier.json` | Santa Monica Bay, the beach, the mountains to Point Dume, Palos Verdes and the pier |
 
 ```sh
+python3 bluff.py ATUM WORK                                                 # first, if the bluff changed: the ground, the town and the plants all go by its outline
 python3 trace_sea.py                                                       # after trace.py. Then ground.py, build and coloured as above, with concrete_road=0.29,0.285,0.27
-python3 bluff.py ATUM WORK                                                 # before the build, if the bluff changed
 for leg in olympic shore; do for step in city high hedges grow lanes; do python3 plants.py ATUM WORK $step $leg; done; done; python3 plants.py ATUM WORK place
 python3 street.py ATUM WORK olympic; python3 street.py ATUM WORK shore     # then tools.kerbside.street for each, into sm_street_olympic and sm_street_shore
 (cd ATUM; python3 -m tools.streets.bank .../bluff.json .../game/data/story/sm .../game/data/story/sm_bluff)      # and bank.json and bank.bin of it into sm_streets, for the feet of the trees
@@ -107,8 +107,8 @@ python3 sea.py ATUM WORK fetch && python3 sea.py ATUM WORK
 | --- | --- | --- | --- |
 | The Incline | line, kerbs, slope, the edge of its shelf, the retaining wall to its right | the barrier between lanes and footway, 0.81 m; the size of the slabs | |
 | Its arch rail, 390 m | where it stands and that it is 1.37 m high | the pitch of its posts | the form of the openings |
-| The bluff | the ground, how light and how green a place is | the paler ground at its foot | its buff and grey-brown, the runnels and layers |
-| Two footbridges over the highway | line, height and ramps | columns and depth of the deck | the rails |
+| The bluff | the ground, how light and how green a place is, where and how high its scrub stands: on 65 % of the slope beside the Incline and half of the one below it | the paler ground at its foot | its buff and grey-brown, the runnels and layers; which shrubs they are |
+| Three footbridges, two of them over the highway | line, height and ramps | columns and depth of the deck, the last flight of the one at the foot of the Incline | the rails |
 | The light-rail viaduct over Olympic Boulevard | line, height, breadth, both ramps, four columns | three columns beside and between the lanes, the girder, the parapet | |
 | 71 masts of signals, 52 lamps, 41 poles | as on the first part | | |
 | 83 parked cars | 62 on Ocean Avenue and Santa Monica Boulevard as NAIP 2022 has them, 21 of the laser's, which flew over empty kerbs early in the morning | | model; paint where the laser saw them |
@@ -119,5 +119,9 @@ python3 sea.py ATUM WORK fetch && python3 sea.py ATUM WORK
 
 **Sources and licences.** Laser points: USGS 3DEP, Los Angeles 2023, public domain. Photographs: NAIP 2022 (USDA) and NOAA emergency imagery of 28 January 2025, both public domain. Seabed and beach: USGS CoNED topobathymetric model, Southern California, 2016, public domain. Mountains: USGS 3DEP 1 arc-second, public domain. Streets, houses, pier, railway: OpenStreetMap
 contributors, ODbL. Street trees: City of Santa Monica, open data, ODC-BY. Nothing from Google or from any picture without a free licence. No names, plates, faces or brands.
+
+**The bay's colour** is chosen, between the clear water off Big Sur and that below the Golden Gate.
+
+**How it comes and goes.** `game/story/places/sm_streets.gd` asks for the parcels of a stretch 900 m before it, builds it from 430 m on, 4 ms in each frame (ATUM `display/bits.gd`), and lets it go at 700 m. `sm_coast.gd` does the same with the bay, by how far west one is. [What it costs](../../../STATE.md), [each 500 m beside the photograph](../../../docs/to_the_sea.webp).
 
 **Not there:** people, moving traffic, trains, the lifeguard towers, the Ferris wheel's motion, shop signs, lowered kerbs. Crossing stripes on Stewart Street at Olympic Boulevard are a few decimetres off.

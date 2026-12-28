@@ -214,7 +214,11 @@ def grow():
     gx, gz = np.meshgrid(CORNER[0] + np.arange(WIDE), CORNER[1] + np.arange(DEEP))
     ok = (h > 0.45) & (h < 2.6) & (green > 0.28)
     for shape in (hedge, WAY.buffer(42)): shapely.prepare(shape)
-    ok &= shapely.contains_xy(WAY.buffer(42), gx.ravel(), gz.ravel()).reshape(h.shape) & ~shapely.contains_xy(hedge, gx.ravel(), gz.ravel()).reshape(h.shape)
+    ok &= shapely.contains_xy(WAY.buffer(42), gx.ravel(), gz.ravel()).reshape(h.shape)
+    # On the bluff all that the laser saw standing is scrub, dry and grey more often than green. No higher than what growth.py takes for a crown.
+    for ring in json.loads((HERE / "bluff.json").read_text())["outline"]: ok |= shapely.contains_xy(shapely.Polygon(ring), gx, gz) & (h > 0.4)
+    h = np.minimum(h, 2.5)
+    ok &= ~shapely.contains_xy(hedge, gx.ravel(), gz.ravel()).reshape(h.shape)
     cells = lambda a: a.reshape(DEEP // 2, 2, WIDE // 2, 2).sum((1, 3))
     n = cells(ok)
     np.savez_compressed(name("low.npz"), height=np.where(n >= 2, cells(h * ok) / np.maximum(n, 1), 0).astype("f4"), at=np.array(CORNER) + 0.5, step=2.0)

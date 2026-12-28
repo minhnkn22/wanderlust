@@ -1,5 +1,19 @@
 # Wanderlust development log
 
+## From Bubuey's down the California Incline to the sea · 28 December 2026
+
+Branch feat/dewey, with main of #109. The town of Santa Monica goes on for six kilometres: Stewart Street, Olympic Boulevard, Lincoln and Santa Monica Boulevards, Ocean Avenue, the California Incline and the first 500 m of the Pacific Coast Highway, before the fires of January 2025. One drives there from Bubuey's without a cut, also with G. [What is measured, inferred and invented](places/bixby/sources/streets/sm/README.md#from-berkeley-street-down-to-the-sea) · [beside the photograph](places/bixby/docs/to_the_sea.webp) · [what it costs](places/bixby/STATE.md).
+
+**Decisions.** The bluff is a mesh of its own out of the laser, in a hole of the town, whose ground every eight metres would have flattened it. New stretches travel as parcels and leave again with everything they brought. What is built while somebody drives is built 4 ms a frame.
+
+**Found on the way.** The page that measures the drive had dressed the streets twice since it was written, so its numbers for the way to breakfast were too high. A browser without threads stood still for up to 0.86 s where the sea came, for 0.1 to 0.25 where a stretch did. A stretch that had just been left was fetched again at once.
+
+**Went upstream** to Atum World, `feat/guest-room`: banks and bluffs, streets on a shelf, lanes of concrete, balustrades, footbridges and viaducts, traced surfaces, faster cutting of large towns, and work done bit by bit for streets, signals, parked cars, fronts and the sea, each with a test in two settings.
+
+**Checks.** The engine's parts `streets` and `things`, `tests/streets_solid.gd` (way, sea, things), `tests/story.gd`, and Chrome over the whole way.
+
+**Open.** The story's list of shaders has to be recorded anew. No people, traffic, trains or lifeguard towers. Not measured: a MacBook Air, Safari, the whole story on this drive. The coast to Malibu Pier.
+
 ## Fort Point transition review · 28 December 2026
 
 A model street save left its walker off the new map. A headless trip now checks entry, the drive to the fort, exit on foot, a current save, returning from Dewey Street and T jumps without extra pay. Weak references caught a retained road material. A second fixture puts an extra on Bixby and leaves it for Point Sur. A miniature export fixture caught duplicate parked car files. [The handoff](docs/story-slice.md#fort-point-transition-review--28-december-2026) records the scan lifetime and limits of this local review.
