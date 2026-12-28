@@ -14,6 +14,11 @@ Metres, x east, z south. Everything is optional:
   bins     {"at"}
   hydrants {"at"}
   decks    see `deck`
+  rails    {"line": [[x, z] or [x, z, y], ...], "style": "arches" a balustrade of concrete with a row of round-headed openings, "wall" a low barrier that is broader at its foot, or "bars" of steel,
+           "high" 1.07, "thick" 0.3, "every" 3 metres a post}. Without heights they stand on the ground
+  footbridges  {"line": [[x, z, y], ...] the middle of the path and its height, "wide" 2.4, "deep" 0.55, "rail" 1.1, "columns": [[x, z], ...], "column": how thick}. Ramps may wind
+  viaducts     the same for trains and cars, heavier: "wide" 10, "deep" 2, "column" 1.8, and "parapet" .9 metres of concrete in place of the rail. Between "filled": [[s, s], ...], metres along the line,
+           it is a ramp of earth between two walls
   colours  {finish: "#rrggbb"} instead of those below
 """
 import json
@@ -23,7 +28,7 @@ from pathlib import Path
 import numpy as np
 
 from tools.streets.ground import Slope
-from . import things
+from . import rails, things
 from .mesh import Mesh, plain, unit, write
 
 COLOURS = {"pole.wood": "#6b5a4a", "pole.iron": "#5c5f60", "pole.glass": "#3f5a55", "lamp.steel": "#9a9fa0", "post.foot": "#8c8f90", "meter.post": "#8d9191", "stop.red": "#a8161c", "stop.white": "#e6e6e2",
@@ -240,6 +245,11 @@ def build(plan, town, out):
             stand(x, z, thick)
     for p in plan.get("decks", []):
         posts, walls = deck(put, p, lambda x, z: base(x, z))
+        made["posts"] += posts
+        made["walls"] += walls
+    for p in plan.get("rails", []): made["walls"] += rails.rail(put, p, height)
+    for p in [*plan.get("footbridges", []), *({"under": "deck.deep", "wide": 10.0, "deep": 2.0, "column": 1.8, "parapet": .9, "every": 6.0, **p} for p in plan.get("viaducts", []))]:
+        posts, walls = rails.footbridge(put, p, height)
         made["posts"] += posts
         made["walls"] += walls
     colours, groups, total = {**COLOURS, **plan.get("colours", {})}, {}, 0

@@ -13,6 +13,8 @@ const Simple := preload("../display/simple.gd")
 const Wire := preload("wire.gdshader")
 const Glass := preload("../props/lamp_glass.gdshader")
 const Rehearsal := preload("../display/rehearsal.gd")
+const Bits := preload("../display/bits.gd")
+const Glb := preload("../display/glb_meshes.gd")
 
 ## Metres from which on a square is not drawn, and how far one sees its wires. Set them before open().
 var reach := 420.0
@@ -35,31 +37,38 @@ func _init() -> void:
 
 
 func open(folder: String, footing: Object = null) -> bool:
+	var bits := Bits.new()
+	var fine := begin(folder, footing, bits)
+	bits.all()
+	return fine
+
+
+## The same a bit at a time, a square of the town in each.
+func begin(folder: String, footing: Object, bits: Bits) -> bool:
 	var read = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("street.json")))
 	if not read is Dictionary or read.get("version") != 1.0:
 		push_error("Nothing of version 1 to stand beside a street in " + folder)
 		return false
-	var doc := GLTFDocument.new()
-	var state := GLTFState.new()
-	if doc.append_from_buffer(FileAccess.get_file_as_bytes(folder.path_join("street.glb.bin")), "", state) != OK:
+	var file := Glb.open(folder.path_join("street.glb.bin"))
+	if file == null:
 		push_error("Unreadable: " + folder.path_join("street.glb.bin"))
 		return false
-	for one: GLTFMesh in state.meshes: _square(one.mesh)
 	for at in read.lamps: lamps.append(Vector3(at[0], at[1], at[2]))
+	for i in file.count: bits.add(func(): _square(file.surfaces(i)))
 	if footing:
-		footing.add_posts(read.posts)
-		footing.add_walls(read.walls)
+		bits.each(read.posts, 60, footing.add_posts)
+		bits.each(read.walls, 120, footing.add_walls)
 	return true
 
 
 # Wires are another node, for they are gone long before the poles are.
-func _square(from: ImporterMesh) -> void:
+func _square(surfaces: Array) -> void:
 	var solid := ArrayMesh.new()
 	var thin := ArrayMesh.new()
-	for i in from.get_surface_count():
-		var name: String = from.get_surface_material(i).resource_name
+	for part in surfaces:
+		var name: String = part[0]
 		var into := thin if name == "wire" else solid
-		into.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, from.get_surface_arrays(i))
+		into.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part[1])
 		into.surface_set_material(into.get_surface_count() - 1, _wire if name == "wire" else glass if name == "lamp.glass" else paint)
 	for mesh: ArrayMesh in [solid, thin]:
 		if mesh.get_surface_count() == 0: continue

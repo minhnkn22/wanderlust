@@ -1,0 +1,15 @@
+{
+ "about": "A part of the way from Stewart Street to the sea: metres along the third route of map.json, and the corner, breadth and depth of its rasters",
+ "way": [
+  2970,
+  6060
+ ],
+ "area": [
+  [
+   -4736,
+   -576
+  ],
+  2560,
+  1472
+ ]
+}

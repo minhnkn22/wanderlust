@@ -8,6 +8,7 @@ Inferred: a wire between two poles whose cross-arms look at each other; how many
 """
 import glob
 import json
+import os
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -17,18 +18,24 @@ import shapely
 from scipy import ndimage
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Point
+from shapely.ops import substring
 
 HERE = Path(__file__).resolve().parent
-GAME = HERE.parents[2] / "game/data/story"
+GAME = Path(os.environ.get("GAME", HERE.parents[2] / "game/data/story"))
 ATUM, WORK = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
+# A stretch of the way has a folder of its own beside this file, with leg.json and stands.json. Without one it is the first, whose files lie here.
+OWN = HERE / sys.argv[3] if len(sys.argv) > 3 else HERE
+LEG = json.loads((OWN / "leg.json").read_text()) if OWN != HERE else {}
+READ = json.loads((OWN / "stands.json").read_text())
 sys.path.insert(0, str(ATUM))
-from kerb import aside, edges
+from kerb import aside, edges, survey
 from tools.measuring import canopy
 from tools.streets.town import Plane
 
 town = json.loads((GAME / "sm/town.json").read_text())
 plane = Plane(town["latitude"], town["longitude"])
-WAYS = [LineString([plane.metres(*p) for p in r]) for r in json.loads((HERE / "map.json").read_text())["strip"]["route"]]
+ROUTES = [LineString([plane.metres(*p) for p in r]) for r in json.loads((HERE / "map.json").read_text())["strip"]["route"]]
+WAYS = [substring(ROUTES[2], *LEG["way"])] if LEG else ROUTES[:2]
 WAY = shapely.union_all(WAYS)
 SQUARE = shapely.box(436.6 - 77, 1229.86 - 77, 436.6 + 77, 1229.86 + 77)        # round the guest room, which has things of its own
 
@@ -48,6 +55,8 @@ LAMPS = [(16.9, 547.1, 15.8, 544.9, 10.2), (227.2, 401.9, 225.6, 399.5, 10.0), (
 NOT_LAMPS = [(-39, -506), (-386, -1008), (-197, -1227), (246, 398)]
 # Poles with too many wires about them to be found alone: along Nebraska Avenue, fitted to the points of their wires.
 NEBRASKA = {"through": (-379.4, -1040.7), "way": (.7158, -.6983), "at": {-142: 21.0, -104: 21.5, -50: 21.0, -33: 13.5, 3.7: 21.5, 62.5: 21.0, 110.5: 21.0}}
+# Those of another stretch were read off in the same way, and are in its stands.json.
+if LEG: MASTS, LAMPS, NOT_LAMPS, NEBRASKA = READ["masts"], READ["lamps"], READ["not_lamps"], None
 
 
 def points():
@@ -56,7 +65,8 @@ def points():
     for f in sorted(glob.glob(str(WORK / "laser/*.npz"))):
         i, j = map(int, Path(f).stem.split("_"))
         if shapely.box(i * 128, j * 128, i * 128 + 128, j * 128 + 128).distance(WAY) > 95: continue
-        with np.load(f) as d: x, z, y, k = (d[q] for q in ("x", "z", "y", "kind"))
+        d = survey(f)
+        x, z, y, k = (d[q] for q in ("x", "z", "y", "kind"))
         g, at = k == 2, (i * 128 - 4, j * 128 - 4)
         if g.sum() < 50: continue
         low = canopy.surface(*(v[g].astype("f8") for v in (x, z, y)), at, 1.0, (137, 137))
@@ -109,12 +119,12 @@ def poles(p):
         m, u, a, w = laid(q[v, :2])
         long = np.percentile(a, 98) - np.percentile(a, 2)
         far = len(tree.query_ball_point(m, 4.)) - len(v)
-        if not 1.9 < long < 4.6 or np.percentile(w, 80) > .42 or far > .4 * len(v) or np.hypot(*(np.array(near) - m).T).min() < 9 or SQUARE.contains(Point(m)): continue
+        if not 1.9 < long < 4.6 or np.percentile(w, 80) > .42 or far > .4 * len(v) or (near and np.hypot(*(np.array(near) - m).T).min() < 9) or SQUARE.contains(Point(m)): continue
         rows = levels(q[v, 2], a, 3.6)
         if rows: found.append({"at": m, "arm": u, "arms": rows, "high": float(np.percentile(q[v, 2], 99.5))})
-    c, d = np.array(NEBRASKA["through"]), np.array(NEBRASKA["way"])
-    found = [f for f in found if not (abs((f["at"] - c) @ [-d[1], d[0]]) < 5 and -30 < (f["at"] - c) @ d < 270)]
-    for s, high in NEBRASKA["at"].items():
+    c, d = (np.array(NEBRASKA[k]) for k in ("through", "way")) if NEBRASKA else (np.zeros(2), np.ones(2))
+    if NEBRASKA: found = [f for f in found if not (abs((f["at"] - c) @ [-d[1], d[0]]) < 5 and -30 < (f["at"] - c) @ d < 270)]
+    for s, high in NEBRASKA["at"].items() if NEBRASKA else ():
         rows = [(high - .5, 3.4), (high - 3.0, 3.4), (high - 5.0, 3.4), (12.8, 2.6)] if high > 15 else [(12.8, 2.6)]
         found.append({"at": c + d * (s + 150), "arm": np.array([-d[1], d[0]]), "arms": rows, "high": high, "row": "nebraska"})
     # A wire runs square to the arms that carry it, to the next pole whose arms look back.
@@ -141,7 +151,7 @@ def poles(p):
 def lamps(p, edge):
     q = p[p[:, 2] > 4.4]
     tree, h = cKDTree(q[:, :2]), q[(q[:, 2] > 6.8) & (q[:, 2] < 13.5)]
-    masts = np.array([m[:2] for r in MASTS.values() for m in r])
+    masts = np.array([m[:2] for r in MASTS.values() for m in r] or [[1e9, 1e9]])
     out = [{"at": list(r[:2]), "to": list(r[2:4]), "high": r[4]} for r in LAMPS]
     for v in lumps(h, .4, 4, 90):
         w = h[v]
@@ -219,7 +229,7 @@ def choose(rows, rng):
         kinds = HIGH if r.pop("top") > 1.78 else LOW
         for key, of in (("car", kinds), ("paint", PAINT)):
             w = np.array([v for _, v in of], float)
-            r[key] = of[rng.choice(len(of), p=w / w.sum())][0]
+            if key not in r: r[key] = of[rng.choice(len(of), p=w / w.sum())][0]
     return rows
 
 
@@ -282,7 +292,7 @@ BRIDGE = {"zero": [-167.0, -605.75], "way": [.95578, -.29409], "edge": [-21.4, 2
 
 
 if __name__ == "__main__":
-    p, edge = points(), edges(WORK / "pw/lanes.npz")
+    p, edge = points(), edges(WORK / (f"{OWN.name}_lanes.npz" if LEG else "pw/lanes.npz"))
     rows, pairs = poles(p)
     lights = lamps(p, edge)
     moved = []
@@ -290,7 +300,12 @@ if __name__ == "__main__":
         to = aside(r["at"], edge).round(2).tolist()
         if to != r["at"]: moved.append(float(np.hypot(to[0] - r["at"][0], to[1] - r["at"][1])))
         r["at"] = to
-    stand = choose(cars(p, edge), np.random.default_rng(1965))
+    # Where the survey flew over empty kerbs early in the morning, stands.json has those of a photograph at noon, with the paint they have there.
+    # Whoever drove down the Incline while the plane passed does not stand there.
+    ends = READ.get("no_parking")
+    rows_ = [r for r in cars(p, edge) if not ends or not ends[0] < WAY.project(Point(r["at"])) < ends[1]]
+    seen = [{"top": 1.5, **r} for r in READ.get("cars", [])]
+    stand = choose([r for r in rows_ if not any(np.hypot(*np.subtract(r["at"], q["at"])) < 5.5 for q in seen)] + seen, np.random.default_rng(1965))
     signs, stops = mapped(edge)
     masts = []
     for name, some in MASTS.items():
@@ -299,11 +314,17 @@ if __name__ == "__main__":
             at = aside([x, z], edge).round(2).tolist()
             if at != [x, z]: moved.append(float(np.hypot(at[0] - x, at[1] - z)))
             masts.append({"id": name, "at": at, "to": [a, b], "arm": arm, "lamp": lamp, "group": int(abs(a * main[2] + b * main[3]) < .7)})
-    plan = {"about": __doc__.split("\n")[0], "tile": 64, "poles": rows, "wires": pairs, "lamps": lights, "stops": signs, "buses": stops, "signals": masts, "cars": stand, "decks": [BRIDGE]}
+    plan = {"about": __doc__.split("\n")[0], "tile": 64, "poles": rows, "wires": pairs, "lamps": lights, "stops": signs, "buses": stops, "signals": masts, "cars": stand, "decks": READ.get("decks", []) if LEG else [BRIDGE], "rails": READ.get("rails", []), "footbridges": READ.get("footbridges", []), "viaducts": READ.get("viaducts", [])}
     text = json.dumps(plan, separators=(",", ":")).replace('],"', '],\n"').replace("},{", "},\n{")
-    (HERE / "street.json").write_text(text + "\n")
+    (OWN / "street.json").write_text(text + "\n")
     # What the engine's other parts set up in the game: lights, cars, and what stops whoever leaves the road. tools/story_web.py brings the cars that a block.json names.
-    walls = [[*w["from"], *w["to"], w["high"]] for w in json.loads((HERE / "edges.json").read_text())["edges"]]
-    (GAME / "sm_street").mkdir(exist_ok=True)
-    (GAME / "sm_street/block.json").write_text(json.dumps({"cars": stand, "signals": masts, "walls": walls}, separators=(",", ":")) + "\n")
+    walls = [[*w["from"], *w["to"], w["high"]] for w in json.loads((OWN / "edges.json").read_text())["edges"]]
+    into = GAME / ("sm_street" + (f"_{OWN.name}" if LEG else ""))
+    into.mkdir(exist_ok=True)
+    (into / "block.json").write_text(json.dumps({"cars": stand, "signals": masts, "walls": walls}, separators=(",", ":")) + "\n")
+    # Where this stretch runs, a point every 50 m: the game opens and closes it by how far away that is.
+    ways = GAME / "sm_streets/ways.json"
+    every = json.loads(ways.read_text()) if ways.exists() else {}
+    every["_" + OWN.name if LEG else ""] = [[round(v) for v in line.interpolate(s).coords[0]] for line in WAYS for s in np.arange(0, line.length + 49, 50)]
+    ways.write_text(json.dumps({k: every[k] for k in ("", "_olympic", "_shore") if k in every}, separators=(",", ":")) + "\n")
     print(len(rows), "poles", len(pairs), "spans", len(lights), "lamps", len(signs), "stop signs", len(stops), "bus stops", len(masts), "masts", len(stand), "cars;", len(moved), "stood on drawn asphalt and moved by up to", round(max(moved, default=0), 1), "m")

@@ -15,6 +15,47 @@ Merged `origin/feat/the-coast-alive` (`3e1adb8e`) and engine `origin/main` (`f9c
   - Headless suites green: `engine.py`, `story_parcels.py`, `trip.gd`, `streets_solid.gd`, `fort_point.gd`, `saves.gd`, `story.gd` (132 checks); engine `circles.py`, `shader_pictures.py`, `page.mjs`, `anka_contact.gd`, `anka_hedges.gd`, `tests/run.sh streets`.
 - **Start-of-story footprint breakdown (`dpr=1`, Dewey room before driving, measurement only)**: `526 MB` Tab + `894 MB` GPU = **`1,420 MB`** (`glTex 191.7 MB` across 144 textures, `glBuf 80.4 MB` across 4,468 buffers, `glRb 28.1 MB` 4× MSAA, `203` pre-compiled programs, `92.0 MB` `index.pck` in MEMFS; see `docs/story-slice.md` for the top-10 table).
 
+## To the sea, assembled with the views · 28 December 2026
+
+`feat/to-the-sea`: `feat/dewey` at `ad7ffe60` (Berkeley Street to Ocean Avenue, the California Incline, Pacific Coast Highway) on top of `feat/views-and-you`, with Atum World `b939999a` (`feat/to-the-sea` there: `feat/guest-room` at `d5b97245` on main).
+
+Mended while assembling: `N` and "Start here" on the Incline and the highway set the car across the road facing north, and the streets were built while one watched. In the same town a jump now goes through the curtain (`_jump_in_town`), into the nearest lane that leads to the next stop (`_move_to_lane`, `_way_on`), and the curtain waits until the sections of the town, the stretches of street and the bay stand (`sm_streets.gd` `around`). The story test asks for the lane, the heading and that everything stands.
+
+## Astra's review of the views: six faults mended · 28 December 2026
+
+Reviewed at `1cc71769` ("fix first"); each was seen to fail in a test before it was mended. Atum World `1f1c927e` (its #102).
+
+- A jump by `T` or `N` while somebody walked to the car, got in or got out left them on their way to the old door: the figure stayed up to 2 km behind, or they were taken into the seat six seconds later. `story.gd` `_let_go()` ends the way, the crossing and the camera's easing wherever somebody is set down; `ride.set_down()` shuts the door.
+- The camera came flying from the old place when the shoulder view was chosen after a jump. Same cause; a change of view ends the easing too.
+- The eye went into the parked car on ground above sea level, and through a shut door at their back. Mended in the engine.
+- `V`, `8`, `F` and `N` worked under the open list of stops. The list has the keys to itself now.
+- Tests did not see any of it. New `tests/traveller_breaks.gd` (31 checks, 10 s) goes through all of these and a save half through the door; the check in Chrome asks that somebody is seen getting in.
+
+Found by that test: after a jump to a place not yet built one stood at height 0 and rose out of the ground for half a second. The place now comes before whoever stands in it. `tests/story_parcels.py` knows the players' folder.
+
+## Views and the player's figure, assembled and on the link · 28 December 2026
+
+`feat/views-and-you` with Atum World #101 (`89d1b69e`, merged as `34ffba4a`). Reused: the older game's distances, the engine's boom, the two Rocketbox figures Astra prepared, the engine's walker and ride. The first page (12:32) had nobody in it because `tools/story_web.py` did not name the new folder; 60 checks passed all the same, and only the pictures told. Checks now ask for the figure, for both travellers and all four views. 649 shader programs recorded anew. Second page: 34 + 31 checks, no errors, pictures looked at one by one (room, forecourt, both travellers, boarding, four views, the first bends). Frames and memory are in [the project state](PROJECT_STATE.md).
+
+## Two figures beside the story · 28 December 2026
+
+Pinned Atum World `145d8c1c` on feat/the-traveller. The [traveller test](places/bixby/tests/traveller.gd) sets each player on a 12 cm kerb. The engine tests cover planted feet, turns, the wheel and a cut during boarding. The [lab note](docs/traveller.md) records the fixed views, the ankle scale fix and the remaining checks.
+## From Bubuey's down the California Incline to the sea · 28 December 2026
+
+Branch feat/dewey, with main of #109. The town of Santa Monica goes on for six kilometres: Stewart Street, Olympic Boulevard, Lincoln and Santa Monica Boulevards, Ocean Avenue, the California Incline and the first 500 m of the Pacific Coast Highway, before the fires of January 2025. One drives there from Bubuey's without a cut, also with G. [What is measured, inferred and invented](places/bixby/sources/streets/sm/README.md#from-berkeley-street-down-to-the-sea) · [beside the photograph](places/bixby/docs/to_the_sea.webp) · [what it costs](places/bixby/STATE.md).
+
+**Decisions.** The bluff is a mesh of its own out of the laser, in a hole of the town, whose ground every eight metres would have flattened it. New stretches travel as parcels and leave again with everything they brought. What is built while somebody drives is built 4 ms a frame.
+
+**Found on the way.** The page that measures the drive had dressed the streets twice since it was written, so its numbers for the way to breakfast were too high. A browser without threads stood still for up to 0.86 s where the sea came, for 0.1 to 0.25 where a stretch did. A stretch that had just been left was fetched again at once. A stretch left while it was still being built stayed in memory for good, because its waiting work held it; `Bits.drop()` lets go of it.
+
+**Went upstream** to Atum World, `feat/guest-room`: banks and bluffs, streets on a shelf, lanes of concrete, balustrades, footbridges and viaducts, traced surfaces, faster cutting of large towns, and work done bit by bit for streets, signals, parked cars, fronts and the sea, each with a test in two settings.
+
+**Checks.** The engine's parts `streets` and `things`, `tests/streets_solid.gd` (way, sea, things: 30,603 walls), `tests/story.gd` (138 checks), `tests/saves.gd`, `tests/trip.gd`, `tests/start.gd`, and Chrome over the whole way, with no frame over 38 ms in three drives.
+
+**A wrong claim put right.** This entry named `tests/story.gd` as passed when it was first committed (3f80eb90). It was not: a log from before this work had been read. The test, and `tests/saves.gd`, still held the Incline and the highway for unbuilt cuts. They say now that one drives to both, that N and "Start here" set one down on the road there, and that a stop still unbuilt has no such button.
+
+**Open.** The story's list of shaders has to be recorded anew. No people, traffic, trains or lifeguard towers. Not measured: a MacBook Air, Safari, the whole story on this drive. The coast to Malibu Pier.
+
 ## 75 km of Highway 1 and Fort Point's second pass, assembled · 28 December 2026
 
 `feat/the-coast-alive`, with Atum World #100 (`ae806ce2`). Neon's 15 stretches and pull-ins, Fable's second pass at Fort Point, 583 shaders recorded anew. Two reviews by Astra, thirteen faults mended (entries below). Found while assembling: Fort Point and Bush Street share a parked car whose parcel was thrown away on leaving the first (`_detach_road(next_road, next)`); the page's check listened to the café for a third of a second; the engine's suites `streets` and `country` say SKIP and pass where `npm ci --prefix tools/streets` was not run, and `country` was in fact red. Stops carry no numbers in their names. Chrome: 29 story and 31 Highway 1 checks, no errors; numbers in PROJECT_STATE.md.

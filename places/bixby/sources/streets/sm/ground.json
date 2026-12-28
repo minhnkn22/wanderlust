@@ -20,13 +20,13 @@
  },
  "grid": {
   "at": [
-   -664,
+   -4904,
    -1424
   ],
   "step": 8,
   "size": [
-   167,
-   357
+   698,
+   358
   ]
  },
  "level": [
@@ -76,13 +76,78 @@
    "ease": 40
   }
  ],
+ "banks": [
+  "bluff.json"
+ ],
  "streets": [
   {
    "about": "A grid of 8 m carries the banks beside a street into its asphalt",
    "lines": "traced.json",
    "half": 11,
    "ease": 10,
-   "even": 12
+   "even": 12,
+   "only": [
+    "23rd",
+    "ocean",
+    "28th",
+    "stewart",
+    "nebraska",
+    "smb"
+   ]
+  },
+  {
+   "about": "A grid of 8 m carries the banks beside a street into its asphalt",
+   "lines": "traced.json",
+   "half": 17,
+   "ease": 10,
+   "even": 12,
+   "only": [
+    "olympic"
+   ]
+  },
+  {
+   "about": "A grid of 8 m carries the banks beside a street into its asphalt",
+   "lines": "traced.json",
+   "half": 13,
+   "ease": 10,
+   "even": 12,
+   "only": [
+    "lincoln"
+   ]
+  },
+  {
+   "about": "A grid of 8 m carries the banks beside a street into its asphalt",
+   "lines": "traced.json",
+   "half": 24,
+   "edge": 12,
+   "ease": 10,
+   "even": 12,
+   "only": [
+    "ocean_avenue"
+   ]
+  },
+  {
+   "about": "Between the bluff and the beach. The bank itself is bluff.npz, not this grid",
+   "lines": "traced.json",
+   "half": 26,
+   "edge": 13,
+   "ease": 10,
+   "even": 12,
+   "only": [
+    "pch"
+   ]
+  },
+  {
+   "about": "A shelf of 16 m in the bluff",
+   "lines": "traced.json",
+   "half": 20,
+   "edge": 7.5,
+   "ease": 6,
+   "even": 12,
+   "only": [
+    "incline"
+   ]
   }
- ]
+ ],
+ "apart": 9
 }

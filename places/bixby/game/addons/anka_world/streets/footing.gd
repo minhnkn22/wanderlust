@@ -442,6 +442,42 @@ func hit(from: Vector3, to: Vector3, radius: float) -> int:
 	return best
 
 
+## What stops the eye, for camera/sight.gd: the walls as high as they are, but for their openings, and the cars round whoever walks.
+func sight(into, at: Vector3, far: float) -> void:
+	super(into, at, far)
+	for id in bodies:
+		var b: Dictionary = bodies[id]
+		if at.distance_to(b.at) < far + b.size.z: into.add(b.at + Vector3.UP * b.size.y * 0.5, b.size, b.rotation)
+	var here := Vector2(at.x, at.z)
+	var seen := {}
+	for x in range(floori((at.x - far) / BLOCK), floori((at.x + far) / BLOCK) + 1):
+		for z in range(floori((at.z - far) / BLOCK), floori((at.z + far) / BLOCK) + 1):
+			for i in _near.get(Vector2i(x, z), PackedInt32Array()):
+				if seen.has(i): continue
+				seen[i] = true
+				for w in _stretches(i):
+					if Geometry2D.get_closest_point_to_segment(here, w[0], w[1]).distance_to(here) > far: continue
+					for part in _past_gaps(w): into.add_wall(part[0], part[1], _feet[i], _walls[i * 5 + 4])
+
+
+# A wall in pieces, without the doors in it.
+func _past_gaps(w: Array) -> Array:
+	var long: float = w[0].distance_to(w[1])
+	if gaps.is_empty() or long < 0.01: return [w]
+	var out := []
+	var cuts := []
+	for g in gaps:
+		var p := Vector2(g.at.x, g.at.z)
+		var on := Geometry2D.get_closest_point_to_segment(p, w[0], w[1])
+		if on.distance_to(p) < g.width * 0.5: cuts.append(Vector2(w[0].distance_to(on) - g.width * 0.5, w[0].distance_to(on) + g.width * 0.5))
+	cuts.sort()
+	var from := 0.0
+	for c in cuts + [Vector2(long, long)]:
+		if c.x - from > 0.01: out.append([w[0].lerp(w[1], from / long), w[0].lerp(w[1], minf(c.x, long) / long)])
+		from = maxf(from, c.y)
+	return out
+
+
 func opens(from: Vector3, to: Vector3, radius: float, step: float, without := []) -> bool:
 	return hit(from, to, radius) < 0 and super(from, to, radius, step, without) and passes(_beside(from), from, to, radius, without)
 

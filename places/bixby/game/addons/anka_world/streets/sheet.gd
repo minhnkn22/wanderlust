@@ -9,7 +9,7 @@ extends RefCounted
 const SHADER := preload("sheet.gdshader")
 ## By finish: what sheet.gdshader makes of it, and its colour in linear light.
 const TINTS := {
-	"road": [0, Color(0.13, 0.127, 0.12)], "concrete_road": [1, Color(0.33, 0.31, 0.27)], "dirt": [3, Color(0.25, 0.19, 0.13)], "pavement": [1, Color(0.36, 0.34, 0.29)], "path": [1, Color(0.34, 0.31, 0.26)],
+	"road": [0, Color(0.13, 0.127, 0.12)], "concrete_road": [6, Color(0.33, 0.31, 0.27)], "dirt": [3, Color(0.25, 0.19, 0.13)], "pavement": [1, Color(0.36, 0.34, 0.29)], "path": [1, Color(0.34, 0.31, 0.26)],
 	"kerb": [2, Color(0.40, 0.38, 0.34)], "ground": [3, Color(0.21, 0.18, 0.125)], "grass": [3, Color(0.10, 0.13, 0.045)], "wood": [3, Color(0.07, 0.09, 0.035)], "sand": [3, Color(0.48, 0.39, 0.25)],
 	"line_centre": [4, Color(0.70, 0.68, 0.62)], "line_lane": [4, Color(0.70, 0.68, 0.62)], "line_edge": [4, Color(0.70, 0.68, 0.62)], "line_stop": [4, Color(0.70, 0.68, 0.62)], "zebra": [4, Color(0.70, 0.68, 0.62)],
 	"line_white": [4, Color(0.70, 0.68, 0.62)], "line_yellow": [4, Color(0.60, 0.34, 0.04)], "zebra_yellow": [4, Color(0.60, 0.36, 0.05)], "bike_green": [4, Color(0.085, 0.24, 0.11)], "rail": [5, Color(0.28, 0.25, 0.22)]}
