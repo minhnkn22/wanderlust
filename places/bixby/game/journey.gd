@@ -5,11 +5,14 @@ extends RefCounted
 ## No place name or array-index special cases: a second location works with data files alone.
 
 const Trip := preload("res://addons/anka_world/journey/trip.gd")
+const Line := preload("res://addons/anka_world/journey/line.gd")
 
 const TIPS := [0, 10, 15, 20]
 const METRES_PER_MILE := 1609.344
 
 var trip := Trip.new()
+var line := Line.new()
+var world_ask: Callable
 var data := {}
 var venues := {}
 var checkpoints := []
@@ -438,6 +441,95 @@ func reset() -> void:
 	_build_opening_cards()
 	card_index = 0 if not opening_cards.is_empty() else -1
 	_earn_home_checkpoints()
+	_reset_line()
+
+
+func _reset_line() -> void:
+	line.configure({"stops": data.get("stops", []), "lessons": data.get("lessons", [])})
+	line.ask = _ask_line
+	if not line.stop_done.is_connected(_on_line_stop_done):
+		line.stop_done.connect(_on_line_stop_done)
+
+
+func _on_line_stop_done(stop: Dictionary) -> void:
+	var cp_id := str(stop.get("checkpoint", stop.get("id", "")))
+	if preview_stamps.has(cp_id):
+		preview_stamps[cp_id] = true
+
+
+func _ask_line(words: PackedStringArray) -> bool:
+	if words.is_empty():
+		return false
+	match words[0]:
+		"paid":
+			return words.size() >= 2 and paid_venues.has(words[1])
+		"ordered":
+			return words.size() >= 2 and (paid_venues.has(words[1]) or line.has_fact("ordered." + words[1]))
+		"checked_in":
+			return words.size() >= 2 and checked_in_venues.has(words[1])
+		"stamped":
+			return words.size() >= 2 and bool(preview_stamps.get(words[1], false))
+		"at_scene":
+			return words.size() >= 2 and active_scene == words[1]
+		"charging":
+			return trip.is_charging()
+		"photo_at":
+			return words.size() >= 2 and line.has_fact("photo_at." + words[1])
+	if world_ask.is_valid():
+		return bool(world_ask.call(words))
+	return false
+
+
+func step_line(dt: float) -> void:
+	if card_open():
+		return
+	line.tick(dt)
+
+
+func set_lessons_enabled(on: bool) -> void:
+	line.set_lessons_enabled(on)
+
+
+func _complete_dormant_before(stop_id: String) -> void:
+	for s: Dictionary in line.stops:
+		var sid := str(s.id)
+		if sid == stop_id:
+			return
+		if not bool(s.get("playable", true)) and str(s.get("checkpoint", "")) == "":
+			line.complete_stop(sid, false)
+
+
+func _complete_trailing_dormant(after_id: String) -> void:
+	var passed := false
+	for s: Dictionary in line.stops:
+		var sid := str(s.id)
+		if not passed:
+			if sid == after_id:
+				passed = true
+			continue
+		if not bool(s.get("playable", true)) and str(s.get("checkpoint", "")) == "":
+			line.complete_stop(sid, false)
+		else:
+			return
+
+
+func _reconcile_line_from_stamps() -> void:
+	var any_after_origin := active_scene != str(data.get("start", {}).get("scene", "sm"))
+	for cp in checkpoints:
+		var cid := str(cp.id)
+		if cid != "dewey" and bool(preview_stamps.get(cid, false)):
+			any_after_origin = true
+			break
+	for s: Dictionary in line.stops:
+		var sid := str(s.id)
+		var cp_id := str(s.get("checkpoint", ""))
+		if cp_id == "dewey":
+			if any_after_origin:
+				line.complete_stop(sid, false)
+		elif cp_id != "" and bool(preview_stamps.get(cp_id, false)):
+			_complete_dormant_before(sid)
+			line.complete_stop(sid, false)
+			_complete_trailing_dormant(sid)
 
 
 func _build_opening_cards() -> void:
@@ -614,6 +706,9 @@ func advance_cut() -> Dictionary:
 	leg_driven_m = 0.0
 	if not visit:
 		preview_stamps[cp_id] = true
+		_complete_dormant_before(cp_id)
+		line.complete_stop(cp_id, false)
+		_complete_trailing_dormant(cp_id)
 	if next_scene != "":
 		active_scene = next_scene
 	var msg := ""
@@ -671,6 +766,8 @@ func check_proximity(pos: Vector3, stretch_id := "") -> Dictionary:
 			preview_stamps[cp_id] = true
 			applied_legs["cut:" + cp_id] = true
 			leg_driven_m = 0.0
+			_complete_dormant_before(cp_id)
+			line.look()
 			var msg := _arrival_text(cp)
 			last_notice = msg
 			return {"ok": true, "id": cp_id, "name": str(cp.get("name", cp_id)), "message": msg}
@@ -753,6 +850,8 @@ func pay_order(venue_id: String, item_ids := [], tip_percent := -1) -> Dictionar
 		str(venues[venue_id].get("name", venue_id)),
 		", ".join(receipt.names),
 	]
+	line.set_fact("ordered." + venue_id, true)
+	line.look()
 	last_notice = msg
 	return {
 		"ok": true,
@@ -778,6 +877,7 @@ func check_in(venue_id: String) -> Dictionary:
 			leg_driven_m = 0.0
 	if not already and not free_roam and earned_id != "":
 		end_card_open = true
+	line.look()
 	var msg := str(v.get("welcome", "Checked in."))
 	last_notice = msg
 	return {
@@ -830,9 +930,60 @@ func add_driven_metres(metres: float) -> void:
 		trip._apply_road_pay(prev, trip.distance_m)
 
 
-func take_photo() -> int:
+func take_photo(stop_ids := []) -> int:
 	photos += 1
+	line.did("photo_taken")
+	for sid in stop_ids:
+		line.set_fact("photo_at." + str(sid), true)
+	line.look()
 	return photos
+
+
+func pin_for_stop(stop: Dictionary) -> Dictionary:
+	if stop.is_empty():
+		return {}
+	var cp_id := str(stop.get("checkpoint", stop.id))
+	var cp := {}
+	for row in checkpoints:
+		if str(row.id) == cp_id:
+			cp = row
+			break
+	var out := {
+		"id": str(stop.id),
+		"name": str(stop.get("name", stop.id)),
+		"scene": str(stop.get("scene", cp.get("scene", active_scene))),
+		"stretch": str(stop.get("stretch", cp.get("stretch", ""))),
+		"cut": not bool(stop.get("playable", true)) or bool(cp.get("cut", false)),
+		"letter": str(cp.get("letter", "")),
+		"venue": str(stop.get("venue", cp.get("venue", ""))),
+		"at": _vec3(cp.get("at", [])),
+		"radius": float(cp.get("radius", 45.0)),
+	}
+	if out.venue != "" and venues.has(out.venue):
+		var v: Dictionary = venues[out.venue]
+		out.letter = str(v.get("letter", out.letter))
+		out.kind = str(v.get("kind", ""))
+		out.scene = str(v.get("scene", out.scene))
+		out.at = _vec3(v.get("door", v.get("at", [])))
+	out.elsewhere = out.scene != active_scene
+	if out.elsewhere:
+		out.at = Vector3.INF
+	return out
+
+
+func next_stop_info() -> Dictionary:
+	var stop := line.current_stop()
+	if stop.is_empty():
+		return {}
+	return {
+		"stop": stop,
+		"step": line.current_step(str(stop.id)),
+		"lesson": line.current_lesson(),
+		"pin": pin_for_stop(stop),
+		"done_count": line.done_stop_count(),
+		"total_count": line.stops.size(),
+		"playable": bool(stop.get("playable", true)),
+	}
 
 
 func driven_miles() -> float:
@@ -948,6 +1099,7 @@ func hud_state() -> Dictionary:
 		"story": {} if stage.size() < 3 or free_roam else {"kicker": "%s  ·  %d / %d" % [str(stage[1]).to_upper(), earned_preview_count(), checkpoints.size()], "title": str(stage[0]), "story": str(stage[2])},
 		"street": scene_label,
 		"gauges": trip.gauges(),
+		"next_stop": next_stop_info(),
 	}
 
 
@@ -977,6 +1129,7 @@ func snapshot() -> Dictionary:
 		"card_index": card_index,
 		"end_card_open": end_card_open,
 		"free_roam": free_roam,
+		"line": line.snapshot(),
 	}
 
 
@@ -1022,6 +1175,11 @@ func restore(from: Dictionary) -> void:
 	card_index = int(from.get("card_index", card_index))
 	end_card_open = bool(from.get("end_card_open", end_card_open))
 	free_roam = bool(from.get("free_roam", free_roam))
+	if from.get("line") is Dictionary:
+		line.restore(from.line)
+	else:
+		_reset_line()
+		_reconcile_line_from_stamps()
 
 
 static func _fmt(tmpl: String, vars: Dictionary) -> String:

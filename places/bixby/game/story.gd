@@ -142,6 +142,14 @@ var _debug_route_stretch := ""
 var _debug_route_idx := 0
 var _debug_route_s := 0.0
 var _debug_waited_ground := false
+var _lamps := 0
+var _line_turned := 0.0
+var _line_walked := 0.0
+var _line_drove := 0.0
+var _line_last_yaw := 0.0
+var _line_last_pitch := 0.0
+var _line_last_pos := Vector3.INF
+var _line_hands := {}
 
 
 func _ready() -> void:
@@ -200,6 +208,7 @@ func _ready() -> void:
 	hud = StoryHud.new()
 	add_child(hud)
 	hud.setup(self)
+	_setup_line()
 
 	add_child(ears)
 	ears.setup(self)
@@ -1227,6 +1236,7 @@ func act(id: String) -> void:
 			pitch = 0.0
 		"advance":
 			if not journey.can_advance_cut(): return
+			journey.line.did("skipped_stop")
 			var pin := journey.active_pin()
 			if pin.elsewhere or pin.stretch != "":
 				_travel(pin.scene, pin.stretch, _vec3(journey.next_unearned().get("at", [])), true)
@@ -1263,6 +1273,7 @@ func act(id: String) -> void:
 				var to := _road_target()
 				if to.is_finite() and ride.go(to):
 					_road_on = true
+					journey.line.did("autopilot")
 					hud.say("Autopilot north on Highway 1. Steer or brake to take over", 4.0)
 				else:
 					hud.say("No road leads there yet", 3.0)
@@ -1270,7 +1281,9 @@ func act(id: String) -> void:
 			var pin: Dictionary = journey.active_pin()
 			var to := venue_anchor(str(pin.get("venue", "")), "bay")
 			if not to.is_finite(): to = pin.get("at", Vector3.INF)
-			if to.is_finite() and ride.go(to): hud.say("Autopilot to %s. Steer or brake to take over" % pin.name, 4.0)
+			if to.is_finite() and ride.go(to):
+				journey.line.did("autopilot")
+				hud.say("Autopilot to %s. Steer or brake to take over" % pin.name, 4.0)
 			else: hud.say("No road leads there yet", 3.0)
 		"view":
 			if ride and ride.seated: hud.say(VIEW_NAMES[ride.next_view()], 1.8)
@@ -1280,6 +1293,7 @@ func act(id: String) -> void:
 				shoulder.reset()
 				hud.say("Over the shoulder" if over_shoulder else "Through your eyes", 1.8)
 			else: return
+			journey.line.did("changed_view")
 			if ride and ride.seated: yaw = 0.0
 			pitch = 0.0
 		"who":
@@ -1294,8 +1308,10 @@ func act(id: String) -> void:
 					_save_now()
 				else:
 					hud.curtain.across(ride.rescue)
+		"lights":
+			_toggle_lights()
 		"photo":
-			var n := journey.take_photo()
+			var n := journey.take_photo(_photo_stop_ids())
 			hud.say("Photo %d saved" % n, 2.5)
 
 
@@ -1674,7 +1690,7 @@ func _process(dt: float) -> void:
 		for sh: Shell in shells.values():
 			if sh.outside and sh.outside.has_method("carry"): sh.outside.carry(ride.car, rig.sun)
 		dash.show_now({"hour": clock.hour})
-		ride.show_at(dt, camera, {"daylight": rig.day, "rain": 0.0, "page": dash.page()})
+		ride.show_at(dt, camera, {"daylight": rig.day, "rain": 0.0, "page": dash.page(), "lamps": _lamps})
 		ride.car.light(rig)
 	ears.hear(dt)
 	# Behind the curtain of a jump the car still rolls on. Where it gets to does not count: the jump goes to a stop itself.
@@ -1688,6 +1704,7 @@ func _process(dt: float) -> void:
 			if next_to.is_finite():
 				ride.go(next_to)
 	_check_venue_cues()
+	_step_line(dt)
 	_tend_figure()
 	_ahead_step()
 	hud.show_now(dt)
@@ -2152,6 +2169,8 @@ func _publish_web_state() -> void:
 		"hour": journey.hour,
 		"previewCount": journey.earned_preview_count(),
 		"productionCount": journey.earned_production_count(),
+		"nextStop": str(journey.line.current_stop().get("id", "")),
+		"nextStep": journey.line.current_step_key(),
 	}
 	JavaScriptBridge.eval("window.storyState = " + JSON.stringify(payload) + ";")
 
@@ -2575,3 +2594,122 @@ func _step_debug_cruise(dt: float) -> void:
 	var pt: Vector3 = net.point(lid, _debug_route_s)
 	var way: Vector3 = net.way(lid, _debug_route_s)
 	ride.set_down(Transform3D(Basis.looking_at(way), pt))
+
+
+# ------------------------------------------------------------ Next stop line
+
+func _setup_line() -> void:
+	journey.world_ask = _ask_line
+	if not journey.line.noted.is_connected(_on_line_note):
+		journey.line.noted.connect(_on_line_note)
+	_line_last_yaw = yaw
+	_line_last_pitch = pitch
+	_line_last_pos = walker.body
+
+
+func _on_line_note(text: String) -> void:
+	hud.say(text, 4.5)
+
+
+func _toggle_lights() -> void:
+	if not ride or not ride.seated:
+		return
+	_lamps = 1 if _lamps != 1 else 2
+	journey.line.did("lights")
+	if _lamps == 1:
+		journey.line.did("lights_on")
+	hud.say("Headlights on" if _lamps == 1 else "Headlights off", 2.0)
+
+
+func _photo_stop_ids() -> Array:
+	var out := []
+	var cur_id := str(journey.line.current_stop().get("id", ""))
+	for s: Dictionary in journey.line.stops:
+		var sid := str(s.id)
+		if str(s.get("scene", "")) != journey.active_scene:
+			continue
+		var st_stretch := str(s.get("stretch", ""))
+		if st_stretch != "":
+			if road != null and road.here != null and (road.here.id == st_stretch or sid == cur_id):
+				out.append(sid)
+		elif _ask_line(PackedStringArray(["near_stop", sid])) or (sid == cur_id and bool(journey.preview_stamps.get(str(s.get("checkpoint", sid)), false))):
+			out.append(sid)
+	return out
+
+
+## Registers a hand capability (`can <action>`) or completed hand word (e.g. `sipped`, `ate`, `sat`, `window_down`, `arm_out`).
+func report_hand(word: String, on := true) -> void:
+	if on:
+		_line_hands[word] = true
+		journey.line.did(word)
+	else:
+		_line_hands.erase(word)
+
+
+func _step_line(dt: float) -> void:
+	if journey.card_open() or hud.curtain.busy:
+		_line_last_yaw = yaw
+		_line_last_pitch = pitch
+		_line_last_pos = walker.body
+		return
+	_line_turned += absf(wrapf(yaw - _line_last_yaw, -PI, PI)) + absf(pitch - _line_last_pitch)
+	if _line_last_pos.is_finite():
+		var moved := Vector2(walker.body.x - _line_last_pos.x, walker.body.z - _line_last_pos.z).length()
+		if moved < 8.0:
+			if state() == "car":
+				_line_drove += moved
+			else:
+				_line_walked += moved
+	_line_last_yaw = yaw
+	_line_last_pitch = pitch
+	_line_last_pos = walker.body
+	journey.step_line(minf(dt, 0.1))
+
+
+func _ask_line(words: PackedStringArray) -> bool:
+	if words.is_empty():
+		return false
+	match words[0]:
+		"looked": return _line_turned > 0.3
+		"walked": return _line_walked > 1.5
+		"drove": return _line_drove > 8.0
+		"in_car": return state() == "car"
+		"on_foot": return state() == "foot"
+		"near_car": return ride != null and ride.near(walker.body)
+		"lights_on": return _lamps == 1
+		"autopilot": return ride != null and ride.driver.driving_itself()
+		"door_open":
+			return words.size() >= 2 and shells.has(words[1]) and shells[words[1]].door_open()
+		"outside":
+			if words.size() < 2 or not shells.has(words[1]):
+				return false
+			var vid := words[1]
+			if ears != null and not ears._rooms.is_empty():
+				return ears.room(walker.body).get("id", "") != vid
+			var sp := venue_anchor(vid, "spawn")
+			return shells[vid].door_open() and sp.is_finite() and walker.body.distance_to(sp) > 3.2
+		"near":
+			if words.size() < 4:
+				return false
+			var anchor := venue_anchor(words[1], words[2])
+			return anchor.is_finite() and walker.body.distance_to(anchor) <= float(words[3])
+		"near_stop":
+			if words.size() < 2:
+				return false
+			for cp in journey.checkpoints:
+				if str(cp.id) != words[1]:
+					continue
+				if str(cp.get("scene", journey.active_scene)) != journey.active_scene:
+					return false
+				if cp.has("stretch") and (road == null or road.here == null or road.here.id != str(cp.stretch)):
+					return false
+				var pt := _vec3(cp.get("at", []))
+				if not pt.is_finite():
+					return false
+				return Vector2(walker.body.x - pt.x, walker.body.z - pt.z).length() <= float(cp.get("radius", 60.0))
+			return false
+		"at_stretch":
+			return words.size() >= 2 and road != null and road.here != null and road.here.id == words[1]
+		"can":
+			return words.size() >= 2 and bool(_line_hands.get("can." + words[1], false))
+	return bool(_line_hands.get(words[0], false))

@@ -23,7 +23,7 @@ Light, weather, sound, picture, finish, measure, keys and feet, for whatever sta
 | [environment](environment/README.md) | How much sky each spot sees, bounced light and lamps in rooms and under roofs, an eye that adapts, scanned surfaces |
 | [interface](interface/README.md) | Keys and their hints, marks, saves, photographs |
 | [interior](interior/README.md) | Light that comes in through glass, and furnished rooms out of a file |
-| [journey](journey/README.md) | Needs, scaled clock, wallet, range, rest and notices for any trip, driven by data |
+| [journey](journey/README.md) | Needs, scaled clock, wallet, range, rest, notices, and a data-driven line of stops, steps, and contextual lessons |
 | lab | Records of a camera, a picture, the time and the memory that a frame takes |
 | [lighting](lighting/README.md) | Sun, sky, air and exposure from one model |
 | [measuring](measuring/README.md) | What a finger points at, a tape between two points, and whether furniture fits |

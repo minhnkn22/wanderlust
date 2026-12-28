@@ -531,5 +531,565 @@
       "leg_metres": 5500.0,
       "stage": 13
     }
+  ],
+  "stops": [
+    {
+      "id": "dewey",
+      "name": "Dewey Street",
+      "checkpoint": "dewey",
+      "scene": "sm",
+      "venue": "sm/dewey",
+      "playable": true,
+      "when": ["at_scene sm"],
+      "steps": [
+        {
+          "id": "look",
+          "text": "Look round the room",
+          "done": ["looked"]
+        },
+        {
+          "id": "door",
+          "text": "Open the door and step outside",
+          "action": "use",
+          "any": [["outside sm/dewey"], ["in_car"]]
+        },
+        {
+          "id": "car",
+          "text": "Get into the car",
+          "action": "enter",
+          "done": ["in_car"]
+        }
+      ]
+    },
+    {
+      "id": "berkeley",
+      "name": "Bubuey's",
+      "checkpoint": "berkeley",
+      "scene": "sm",
+      "venue": "sm/bubueys",
+      "playable": true,
+      "when": ["at_scene sm"],
+      "steps": [
+        {
+          "id": "arrive",
+          "text": "Drive to Bubuey's and park",
+          "any": [["near sm/bubueys bay 28"], ["near sm/bubueys door 20"], ["paid sm/bubueys"]]
+        },
+        {
+          "id": "order",
+          "text": "Order breakfast at the counter",
+          "action": "order",
+          "any": [["paid sm/bubueys"], ["ordered sm/bubueys"]]
+        },
+        {
+          "id": "sit",
+          "text": "Take a seat in the court",
+          "action": "sit",
+          "requires": ["can sit"],
+          "done": ["sat"]
+        },
+        {
+          "id": "eat",
+          "text": "Have a bite and a sip",
+          "action": "eat",
+          "requires": ["can eat", "can sip"],
+          "done": ["ate", "sipped"]
+        }
+      ]
+    },
+    {
+      "id": "incline",
+      "name": "California Incline",
+      "checkpoint": "incline",
+      "scene": "sm",
+      "playable": true,
+      "when": ["at_scene sm"],
+      "steps": [
+        {
+          "id": "reach",
+          "text": "Head down the California Incline",
+          "any": [["near_stop incline"], ["stamped incline"]]
+        },
+        {
+          "id": "window",
+          "text": "Roll the window down",
+          "action": "window",
+          "requires": ["can window"],
+          "done": ["window_down"]
+        }
+      ]
+    },
+    {
+      "id": "pch",
+      "name": "Pacific Coast Highway",
+      "checkpoint": "pch",
+      "scene": "sm",
+      "playable": true,
+      "when": ["at_scene sm"],
+      "steps": [
+        {
+          "id": "reach",
+          "text": "Join Pacific Coast Highway by the sea",
+          "any": [["near_stop pch"], ["stamped pch"]]
+        },
+        {
+          "id": "arm",
+          "text": "Rest your arm on the sill",
+          "action": "arm",
+          "requires": ["can arm"],
+          "done": ["arm_out"]
+        },
+        {
+          "id": "photo",
+          "text": "Take a photograph of the sea",
+          "action": "photo",
+          "done": ["photo_at pch"]
+        }
+      ]
+    },
+    {
+      "id": "cross-creek",
+      "name": "Malibu",
+      "checkpoint": "cross-creek",
+      "playable": false,
+      "steps": [
+        {
+          "id": "water",
+          "text": "Walk across the sand to the water",
+          "done": ["near_spot malibu_water 12"]
+        },
+        {
+          "id": "pier",
+          "text": "Walk out onto Malibu Pier",
+          "done": ["near_spot malibu_pier 15"]
+        },
+        {
+          "id": "brew",
+          "text": "Get a cold brew and sit by the sea",
+          "action": "order",
+          "done": ["sipped", "sat"]
+        }
+      ]
+    },
+    {
+      "id": "santa-barbara",
+      "name": "Santa Barbara",
+      "checkpoint": "santa-barbara",
+      "playable": false,
+      "steps": [
+        {
+          "id": "table",
+          "text": "Find a table in Santa Barbara",
+          "action": "sit",
+          "done": ["sat"]
+        },
+        {
+          "id": "drink",
+          "text": "Have a drink and a bite",
+          "action": "sip",
+          "done": ["sipped"]
+        },
+        {
+          "id": "rest",
+          "text": "Take a short rest",
+          "done": ["rested"]
+        }
+      ]
+    },
+    {
+      "id": "pismo",
+      "name": "Pismo Beach",
+      "checkpoint": "pismo",
+      "playable": false,
+      "steps": [
+        {
+          "id": "arrive",
+          "text": "Pull over by Pismo Beach",
+          "done": ["near_stop pismo"]
+        },
+        {
+          "id": "surf",
+          "text": "Listen to the surf at sunset",
+          "done": ["at_sunset", "near_stop pismo"]
+        }
+      ]
+    },
+    {
+      "id": "piedras-blancas",
+      "name": "Piedras Blancas",
+      "checkpoint": "piedras-blancas",
+      "playable": false,
+      "steps": [
+        {
+          "id": "seals",
+          "text": "Walk to the elephant seal lookout",
+          "done": ["near_spot piedras_lookout 15"]
+        },
+        {
+          "id": "nora",
+          "text": "Ask Nora about the rookery",
+          "action": "use",
+          "done": ["talked nora"]
+        }
+      ]
+    },
+    {
+      "id": "ragged-point",
+      "name": "Ragged Point",
+      "checkpoint": "ragged-point",
+      "playable": false,
+      "steps": [
+        {
+          "id": "bluff",
+          "text": "Walk the bluff trail at last light",
+          "done": ["near_spot ragged_bluff 15"]
+        },
+        {
+          "id": "lodge",
+          "text": "Check in and sleep at the lodge",
+          "action": "use",
+          "done": ["slept ragged_lodge"]
+        }
+      ]
+    },
+    {
+      "id": "gorda",
+      "name": "Gorda",
+      "checkpoint": "gorda",
+      "playable": false,
+      "steps": [
+        {
+          "id": "morning",
+          "text": "Step out into the morning light at Gorda",
+          "done": ["near_stop gorda"]
+        },
+        {
+          "id": "supply",
+          "text": "Top up for the road ahead",
+          "action": "use",
+          "done": ["serviced gorda"]
+        }
+      ]
+    },
+    {
+      "id": "king-city",
+      "name": "King City Supercharger",
+      "playable": false,
+      "steps": [
+        {
+          "id": "hub",
+          "text": "Head inland to King City Supercharger",
+          "done": ["near_stop king-city"]
+        },
+        {
+          "id": "plug",
+          "text": "Plug the car in at a post",
+          "action": "use",
+          "done": ["charging"]
+        },
+        {
+          "id": "eat",
+          "text": "Have something to eat while it charges",
+          "action": "eat",
+          "done": ["ate"]
+        }
+      ]
+    },
+    {
+      "id": "julia-pfeiffer",
+      "name": "Julia Pfeiffer Burns",
+      "checkpoint": "julia-pfeiffer",
+      "scene": "big_sur",
+      "stretch": "mcway",
+      "playable": true,
+      "when": ["at_scene big_sur"],
+      "steps": [
+        {
+          "id": "arrive",
+          "text": "Reach Julia Pfeiffer Burns Vista Point",
+          "any": [["near_stop julia-pfeiffer"], ["stamped julia-pfeiffer"]]
+        },
+        {
+          "id": "photo",
+          "text": "Photograph McWay Falls",
+          "action": "photo",
+          "done": ["photo_at julia-pfeiffer"]
+        }
+      ]
+    },
+    {
+      "id": "bixby",
+      "name": "Bixby Bridge",
+      "checkpoint": "bixby",
+      "scene": "big_sur",
+      "stretch": "bixby",
+      "playable": true,
+      "when": ["at_scene big_sur"],
+      "steps": [
+        {
+          "id": "arrive",
+          "text": "Pull up at Bixby Creek Bridge",
+          "any": [["near_stop bixby"], ["stamped bixby"]]
+        },
+        {
+          "id": "out",
+          "text": "Step out for a clear view of the car and bridge",
+          "action": "leave",
+          "done": ["at_stretch bixby", "on_foot"]
+        },
+        {
+          "id": "photo",
+          "text": "Photograph your car before the bridge",
+          "action": "photo",
+          "done": ["photo_at bixby"]
+        }
+      ]
+    },
+    {
+      "id": "point-lobos",
+      "name": "Point Lobos",
+      "checkpoint": "point-lobos",
+      "playable": false,
+      "steps": [
+        {
+          "id": "cypress",
+          "text": "Walk under the cypresses",
+          "done": ["near_spot point_lobos_trail 15"]
+        },
+        {
+          "id": "lee",
+          "text": "Ask Lee where to go next",
+          "action": "use",
+          "done": ["talked lee"]
+        }
+      ]
+    },
+    {
+      "id": "santa-cruz",
+      "name": "Santa Cruz",
+      "checkpoint": "santa-cruz",
+      "playable": false,
+      "steps": [
+        {
+          "id": "cliff",
+          "text": "Pull over along West Cliff",
+          "done": ["near_stop santa-cruz"]
+        },
+        {
+          "id": "sea",
+          "text": "Take one last long look at the sea",
+          "done": ["near_stop santa-cruz", "looked"]
+        }
+      ]
+    },
+    {
+      "id": "fort-point",
+      "name": "Fort Point",
+      "checkpoint": "fort-point",
+      "scene": "sf",
+      "stretch": "fort_point",
+      "playable": true,
+      "when": ["at_scene sf"],
+      "steps": [
+        {
+          "id": "arrive",
+          "text": "Reach Fort Point below the bridge",
+          "any": [["near_stop fort-point"], ["stamped fort-point"]]
+        },
+        {
+          "id": "lights",
+          "text": "Switch on the headlights at dusk",
+          "action": "lights",
+          "done": ["at_scene sf", "lights_on"]
+        },
+        {
+          "id": "photo",
+          "text": "Photograph the bridge and bay",
+          "action": "photo",
+          "done": ["photo_at fort-point"]
+        }
+      ]
+    },
+    {
+      "id": "bush",
+      "name": "Golden Gate Hotel",
+      "checkpoint": "bush",
+      "scene": "sf_bush",
+      "venue": "sf/golden-gate",
+      "playable": true,
+      "when": ["at_scene sf_bush"],
+      "steps": [
+        {
+          "id": "checkin",
+          "text": "Check in at the front desk",
+          "action": "use",
+          "done": ["checked_in sf/golden-gate"]
+        },
+        {
+          "id": "upstairs",
+          "text": "Take your key upstairs to the room",
+          "done": ["near sf/golden-gate room 4.0"]
+        },
+        {
+          "id": "view",
+          "text": "Look out over Bush Street",
+          "done": ["near sf/golden-gate window 3.0"]
+        }
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "look",
+      "at": ["dewey/look"],
+      "text": "Look round with the mouse or arrow keys.",
+      "done": ["looked"]
+    },
+    {
+      "id": "walk",
+      "after": "look",
+      "at": ["dewey/door"],
+      "action": "move",
+      "text": "Walk with {move}. Hold {run} to hurry.",
+      "done": ["walked"]
+    },
+    {
+      "id": "door",
+      "after": "look",
+      "now": ["near sm/dewey door 2.8", "!door_open sm/dewey"],
+      "while": true,
+      "priority": 5,
+      "action": "use",
+      "text": "Press {use} to open the door.",
+      "done": ["door_open sm/dewey"]
+    },
+    {
+      "id": "enter",
+      "now": ["on_foot", "near_car"],
+      "while": true,
+      "priority": 6,
+      "action": "enter",
+      "text": "Press {enter} to get into the car.",
+      "done": ["in_car"]
+    },
+    {
+      "id": "drive",
+      "at": ["berkeley/arrive"],
+      "now": ["in_car"],
+      "while": true,
+      "action": "move",
+      "text": "Drive with {move}. Press {brake} to stop.",
+      "done": ["drove"]
+    },
+    {
+      "id": "view",
+      "after": "drive",
+      "now": ["in_car"],
+      "action": "view",
+      "text": "Press {view} to change view.",
+      "done": ["changed_view"],
+      "secs": 10.0
+    },
+    {
+      "id": "auto",
+      "after": "view",
+      "now": ["in_car"],
+      "action": "auto",
+      "text": "Press {auto} to let the car drive.",
+      "done": ["autopilot"],
+      "secs": 10.0
+    },
+    {
+      "id": "leave",
+      "at": ["berkeley/order", "bixby/out"],
+      "now": ["in_car"],
+      "while": true,
+      "priority": 5,
+      "action": "leave",
+      "text": "Stop and press {leave} to step out.",
+      "done": ["on_foot"]
+    },
+    {
+      "id": "order",
+      "at": ["berkeley/order"],
+      "now": ["on_foot", "near sm/bubueys counter 3.0"],
+      "while": true,
+      "priority": 6,
+      "action": "order",
+      "text": "Press {order} to order breakfast.",
+      "done": ["paid sm/bubueys", "ordered sm/bubueys"]
+    },
+    {
+      "id": "sit",
+      "when": ["can sit"],
+      "at": ["berkeley/sit"],
+      "now": ["on_foot"],
+      "while": true,
+      "priority": 5,
+      "action": "sit",
+      "text": "Press {sit} to sit at a table.",
+      "done": ["sat"]
+    },
+    {
+      "id": "eat_sip",
+      "when": ["can eat", "can sip"],
+      "at": ["berkeley/eat"],
+      "now": ["sat"],
+      "while": true,
+      "priority": 5,
+      "action": "eat",
+      "text": "Press {eat} to eat and {sip} to sip.",
+      "done": ["sipped"]
+    },
+    {
+      "id": "window",
+      "when": ["can window"],
+      "at": ["incline/window"],
+      "now": ["in_car"],
+      "while": true,
+      "priority": 5,
+      "action": "window",
+      "text": "Press {window} to roll the window down.",
+      "done": ["window_down"]
+    },
+    {
+      "id": "arm",
+      "when": ["can arm"],
+      "at": ["pch/arm"],
+      "now": ["in_car", "window_down"],
+      "while": true,
+      "priority": 5,
+      "action": "arm",
+      "text": "Press {arm} to rest your arm on the sill.",
+      "done": ["arm_out"]
+    },
+    {
+      "id": "photo",
+      "at": ["pch/photo", "julia-pfeiffer/photo", "bixby/photo", "fort-point/photo"],
+      "priority": 4,
+      "action": "photo",
+      "text": "Press {photo} to take a photograph.",
+      "done": ["photo_taken"],
+      "secs": 12.0
+    },
+    {
+      "id": "lights",
+      "at": ["fort-point/lights"],
+      "now": ["in_car"],
+      "while": true,
+      "priority": 5,
+      "action": "lights",
+      "text": "Press {lights} for headlights.",
+      "done": ["lights_on"]
+    },
+    {
+      "id": "stops_menu",
+      "after": "drive",
+      "when": ["done berkeley"],
+      "action": "stops",
+      "text": "Press {stops} for your stops, or {advance} to ride ahead.",
+      "done": ["opened_stops", "skipped_stop"],
+      "secs": 10.0
+    }
   ]
 }

@@ -2,6 +2,7 @@ extends CanvasLayer
 ## The screen of the story, out of Atum World's panels: the hour and how one is, what comes next, a map of the streets, a card about the place, the speed, and film titles at the beginning and the end.
 
 const Keys := preload("res://addons/anka_world/interface/keys.gd")
+const Line := preload("res://addons/anka_world/journey/line.gd")
 const Legend := preload("res://addons/anka_world/interface/legend.gd")
 const Curtain := preload("res://addons/anka_world/interface/curtain.gd")
 const Look := preload("res://addons/anka_world/interface/look.gd")
@@ -27,6 +28,7 @@ var keys := Keys.new([
 	{"id": "auto", "keys": [KEY_G], "shows": "G", "says": "Autopilot", "in": ["car"], "group": "Car", "hint": true},
 	{"id": "view", "keys": [KEY_C, KEY_V], "shows": "C", "says": "View", "in": ["car", "foot"], "group": "Move", "hint": true},
 	{"id": "rescue", "keys": [KEY_R], "shows": "R", "says": "Back on the road", "in": ["car"], "group": "Car"},
+	{"id": "lights", "keys": [KEY_L], "shows": "L", "says": "Lights", "in": ["car"], "group": "Car"},
 	{"id": "photo", "keys": [KEY_7], "shows": "7", "says": "Photo", "group": "Story"},
 	{"id": "who", "keys": [KEY_8], "shows": "8", "says": "Change character", "group": "Story"},
 	{"id": "guide", "keys": [KEY_H], "shows": "H", "says": "All keys", "group": "Story", "hint": true},
@@ -141,6 +143,8 @@ func stops_open() -> bool:
 func set_stops_open(open: bool) -> void:
 	stops_panel.visible = open
 	if open:
+		if game and game.journey:
+			game.journey.line.did("opened_stops")
 		refresh_stops()
 
 
@@ -179,6 +183,20 @@ func refresh_stops() -> void:
 		stops_rows.add_child(line)
 
 
+# Maps an action name to its keyboard cap; keeps upcoming hand actions readable before their keys are bound.
+func action_cap(action_id: String) -> String:
+	for row in keys.rows:
+		if str(row.id) == action_id:
+			return keys.cap(action_id)
+	match action_id:
+		"order", "sit": return keys.cap("use")
+		"eat": return "3"
+		"sip": return "4"
+		"window": return "J"
+		"arm": return "K"
+	return action_id
+
+
 # Miles as on the signs there, and feet when it is near.
 static func far(metres: float) -> String:
 	return "%d ft" % roundi(snappedf(metres / 0.3048, 10.0)) if metres < 160.0 else "%.1f mi" % (metres / 1609.344)
@@ -199,11 +217,29 @@ func show_now(dt: float) -> void:
 	for row in info.gauges: level[row.id] = row.value / 100.0
 	stats.show_state(info.clock, [["food", level.food], ["water", level.water], ["comfort", level.comfort], ["rest", level.energy], ["battery", level.battery]], info.purse)
 	var pin: Dictionary = info.pin
-	if pin.is_empty(): cue.show_cue("")
-	elif pin.elsewhere: cue.show_cue("straight", "", pin.name, "No road there yet · N goes there")
-	elif pin.cut and not pin.at.is_finite(): cue.show_cue("straight", "", pin.name, "Not built yet · N goes there")
+	var ns: Dictionary = info.get("next_stop", {})
+	if not ns.is_empty():
+		var stop: Dictionary = ns.stop
+		var step: Dictionary = ns.step
+		var ns_pin: Dictionary = ns.pin
+		var step_text := Line.format_actions(str(step.get("text", "")), action_cap)
+		if ns_pin.get("elsewhere", false):
+			cue.show_cue("straight", "Next stop", str(stop.name), "No road there yet · N goes there")
+		elif not bool(ns.get("playable", true)):
+			cue.show_cue("straight", "Next stop", str(stop.name), "Not built yet · N goes there")
+		elif str(ns_pin.get("stretch", "")) != "" and (game.road == null or game.road.here == null or game.road.here.id != str(ns_pin.stretch)):
+			cue.show_cue("straight", "Next stop", str(stop.name), step_text if step_text != "" else "Highway 1 North · G drives on")
+		else:
+			var left: float = Vector2(game.walker.body.x - ns_pin.at.x, game.walker.body.z - ns_pin.at.z).length() if ns_pin.at.is_finite() else 0.0
+			if ns_pin.at.is_finite() and left >= 160.0:
+				cue.show_cue("straight", "Next stop", "%s · %s" % [str(stop.name), far(left)], step_text if step_text != "" else info.area)
+			else:
+				cue.show_cue("arrive", "Next stop", str(stop.name), step_text if step_text != "" else info.area)
+	elif pin.is_empty(): cue.show_cue("")
+	elif pin.elsewhere: cue.show_cue("straight", "Next stop", pin.name, "No road there yet · N goes there")
+	elif pin.cut and not pin.at.is_finite(): cue.show_cue("straight", "Next stop", pin.name, "Not built yet · N goes there")
 	elif pin.get("stretch", "") != "" and (game.road == null or game.road.here == null or game.road.here.id != str(pin.stretch)):
-		cue.show_cue("straight", "", pin.name, "Highway 1 North · G drives on")
+		cue.show_cue("straight", "Next stop", pin.name, "Highway 1 North · G drives on")
 	else:
 		var left: float = Vector2(game.walker.body.x - pin.at.x, game.walker.body.z - pin.at.z).length()
 		cue.show_cue("arrive" if left < 160.0 else "straight", far(left), pin.name, info.area)
@@ -228,7 +264,14 @@ func show_now(dt: float) -> void:
 		pace.show_pace(roundi(absf(speed) / MPH), "mph", "R" if speed < -0.1 else "D", absf(speed) / MPH / 155.0, "Model Y")
 	card.show_card(info.story)
 	source.text = info.credit
-	var rows: Array = [info.extra_hints] if info.extra_hints else []
+	var rows: Array = []
+	var les: Dictionary = ns.get("lesson", {})
+	if not les.is_empty():
+		var ltext := Line.format_actions(str(les.get("text", "")), action_cap)
+		var lact := str(les.get("action", ""))
+		rows.append([[action_cap(lact) if lact != "" else "", ltext, 1.0]])
+	if info.extra_hints:
+		rows.append(info.extra_hints)
 	rows.append_array(keys.hint(game.state()))
 	hint.show_rows(rows)
 	notice.show_rows([[["", _notice, 1.0]]] if _notice_left > 0.0 else [])
