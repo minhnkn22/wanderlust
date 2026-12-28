@@ -6,6 +6,8 @@
 
 With it Neon's `feat/textures-smaller` (`9d4b80b4`, Atum World `b5f59c6c`): houses, people, plants and sounds that nobody needs in the first seconds come after the start, larger pictures are compressed for the graphics card, the memory of the page grows in smaller steps. Astra's review found six faults (a saved traveller overwritten, cars of Bush Street deleted with those of Santa Monica, a cancelled parcel that never came again, invisible obstacles of a part that failed, a missing van, a first sound that was silent); all mended, each with a test that failed first.
 
+Checked together: all headless tests of the story; shaders recorded anew, 728; 43 + 31 checks in Chrome without an error; 55 MB before one can play instead of 70; footprint 1,949 MB after the story and 1,962 on Highway 1; on the way to Bubuey's no picture over 50 ms on Dewey Street, two over 100 at the start in the room (worst 533), for a returning visitor on the mini. On the way one fault of an older batch: a place that was left stood without a tree until the end of the frame while its plants were still being laid; it is freed at once now (`shell.gd`, `tests/pull_in.gd`).
+
 ## Codex Astra P1–P2 fixes (`a`–`f`) and `origin/main` (`feat/the-town-3`) merge on `feat/textures-smaller` · 28 December 2026
 
 Fixed all six Codex Astra findings from `e8f56dfe` / `257baa32` (each proved RED first on real objects, real overlapping PCKs, and real `Later` queues in `tests/story_defer.gd` [38 checks] and `tests/story_parcels.py`), merged `origin/main` (`c1ca2c73`, `feat/the-town-3` with `sm_homes_3` and `tools/streets/carry.py` / Atum World `771eb1c1` → pinned `b5f59c6c`), and kept `PROJECT_STATE.md` and `story_programs.json.xz` identical to `origin/main`:
