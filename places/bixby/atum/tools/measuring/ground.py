@@ -23,7 +23,8 @@ plan.json, all in the place's own metres, z to the south:
           height it is the mean of what lies in the ring, and is printed. A ring wants one step of the grid more than the place itself
           Instead of a height, `"heights": "its.npz"` beside the plan has a better survey of that place, as this tool saves it, in the metres of the same frame. It must cover the ring
   banks   ["bluff.json", ...]: plans of tools/streets/bank.py beside this one, whose `outline` that tool draws and this ground leaves open. Inside them the ground goes on as it is outside, level with the nearest
-          point there. Without it the first cells beside a cliff already lean down it, and hang over its edge as teeth
+          point there. Without it the first cells beside a cliff already lean down it, and hang over its edge as teeth. A street close below needs a bank as wide as its bed and one and a half steps of the
+          grid more, or one point of the grid is asked for both heights
   else    the height where no model knows any, such as 0 for plants. Without it, such a place is refused
   under   metres: a hole no wider than this is what a survey leaves below a large roof, and is filled smoothly from the ground around it. In a town no second model knows better
   even    metres, about a cell of a coarse model: evens out its steps and creases, which on a street are bumps that no street has. Of a survey fine enough to show the street itself, leave it out.
@@ -230,14 +231,15 @@ def flat(height, x, z, frame, places):
     return out
 
 
-def bedded(height, x, z, frame, streets):
-    """The ground with these streets lying in it as beds, level across."""
+def bedded(height, x, z, frame, streets, banks=()):
+    """The ground with these streets lying in it as beds, level across. None reaches through a bank to the ground above or below it."""
     import shapely
     from scipy.interpolate import RegularGridInterpolator
     out, step = np.array(height, float), x[1] - x[0]
     (lon, lat), (x0, z0), (east, north) = frame["at"], frame["is"], frame["metres"]
     read = RegularGridInterpolator((z, x), out, bounds_error=False, fill_value=None)
     above, total = np.zeros_like(out), np.zeros_like(out)
+    bank = shapely.union_all([shapely.Polygon(ring).buffer(0) for ring in banks]) if len(banks) else None
     # Of those with an `edge`: how far off the nearest one is, and what it asks for.
     nearest, theirs, share = np.full_like(out, np.inf), np.zeros_like(out), np.zeros_like(out)
     for one in streets:
@@ -255,6 +257,12 @@ def bedded(height, x, z, frame, streets):
         far = shapely.distance(line, spots)
         t = np.clip((far - half) / max(ease, 1e-6), 0, 1)
         t = 1 - t * t * (3 - 2 * t)
+        if bank is not None:
+            # In the bank nobody sees this ground, so the bed goes on whole as far as it is wide and then stops. On the other side of it the ground is that of somebody else.
+            some = np.nonzero(t > 0)
+            within = shapely.covers(bank, spots[some])
+            through = shapely.length(shapely.intersection(shapely.shortest_line(line, spots[some]), bank)) > step / 4
+            t[some] = np.where(within, far[some] <= half, np.where(through, 0, t[some]))
         lift = t * (np.interp(shapely.line_locate_point(line, spots), along, own) - out[j0:j1, i0:i1])
         if "edge" in one:
             here = far - one["edge"] < nearest[j0:j1, i0:i1]
@@ -353,7 +361,7 @@ def ground(plan):
     if plan.get("moved"): fine = dug(fine, *at, plan["frame"], plan["moved"])
     # Before the streets: a shelf in a bank is as wide as its bed says, and not as wide as the bank leaves it.
     if plan.get("banks"): fine = beside(fine, *at, plan["banks"])
-    if plan.get("streets"): fine = bedded(fine, *at, plan["frame"], plan["streets"])
+    if plan.get("streets"): fine = bedded(fine, *at, plan["frame"], plan["streets"], plan.get("banks", ()))
     if plan.get("level"): fine = flat(fine, *at, plan["frame"], plan["level"])
     for one in told:
         print("model {model} fills {filled:.1%}, at most {seam:.2f} m off at the seam".format(**one))

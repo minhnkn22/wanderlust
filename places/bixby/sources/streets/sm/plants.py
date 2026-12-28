@@ -37,7 +37,8 @@ ATUM, WORK, STEP = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), sys
 OWN = HERE / sys.argv[4] if len(sys.argv) > 4 else HERE
 LEG = json.loads((OWN / "leg.json").read_text()) if OWN != HERE else {}
 sys.path.insert(0, str(ATUM))
-from kerb import aside, edges, survey
+from kerb import Beside, aside, edges, outlines, survey
+from solid import thick
 from tools.houses import bounds
 from tools.measuring import canopy
 from tools.streets import coloured
@@ -146,13 +147,6 @@ def high():
     print(f"{(h > 3).sum()} square metres are higher than 3 m")
 
 
-def outlines(one, more=0.0):
-    c, s = np.cos(one["yaw"]), np.sin(one["yaw"])
-    for p in one["parts"]:
-        a, b, e, g = np.array(p["box"]) + (-more, -more, more, more)
-        yield p, [(one["at"][0] + u * c + v * s, one["at"][1] - u * s + v * c) for u, v in ((a, b), (e, b), (e, g), (a, g))]
-
-
 def hedges():
     houses = [ring for one in json.loads((OWN / "houses_measured.json").read_text())["houses"] for _, ring in outlines(one)]
     tree = shapely.STRtree([Polygon(h) for h in houses])
@@ -216,7 +210,9 @@ def grow():
     for shape in (hedge, WAY.buffer(42)): shapely.prepare(shape)
     ok &= shapely.contains_xy(WAY.buffer(42), gx.ravel(), gz.ravel()).reshape(h.shape)
     # On the bluff all that the laser saw standing is scrub, dry and grey more often than green. No higher than what growth.py takes for a crown.
-    for ring in json.loads((HERE / "bluff.json").read_text())["outline"]: ok |= shapely.contains_xy(shapely.Polygon(ring), gx, gz) & (h > 0.4)
+    # So it is on slopes where nobody gardens.
+    for file, least in (("bluff.json", 0.4), ("slopes.json", 0.3)):
+        for ring in json.loads((HERE / file).read_text())["outline"]: ok |= shapely.contains_xy(shapely.Polygon(ring), gx, gz) & (h > least) & (h < (99 if file == "bluff.json" else 3.4))
     h = np.minimum(h, 2.5)
     ok &= ~shapely.contains_xy(hedge, gx.ravel(), gz.ravel()).reshape(h.shape)
     cells = lambda a: a.reshape(DEEP // 2, 2, WIDE // 2, 2).sum((1, 3))
@@ -234,6 +230,7 @@ def place():
     out = GAME / "sm_plants"
     parts = [(HERE, "", shapely.union_all(ROUTES[:2]), 60)] + [(HERE / n, n + "_", substring(ROUTES[2], *json.loads((HERE / n / "leg.json").read_text())["way"]), 62) for n in LEGS]
     room = shapely.box(*(SQUARE[0] - HALF, SQUARE[1] - HALF, SQUARE[0] + HALF, SQUARE[1] + HALF))
+    beside = Beside()
     before, books, lows, every, hedges_, singles, kinds = room, [], [], [], [], 0, None
     for own, word, way, wide in parts:
         shapely.prepare(before)
@@ -245,6 +242,8 @@ def place():
         for kind, (least, most, usual) in HEADS.items():
             its = trees[:, 4] == kinds.index(kind)
             trees[its, 3] = np.where(trees[its, 3] > 0, trees[its, 3].clip(least, most), usual)
+            # A young one that hardly stands over the ground has a smaller head.
+            trees[its, 3] = np.minimum(trees[its, 3], trees[its, 2] * (1.35 if kind == "fan_palm" else 1.6))
         found = [g for g in json.loads((own / "edges.json").read_text())["hedges"] if free(*np.mean(g["line"], 0))]
         alone = []
         for g in filter(single, found):
@@ -260,6 +259,14 @@ def place():
         # Where no kerb is near, the crown was that of something else, or an island is not drawn: no tree in the lanes.
         gone = inside[edge(trees[inside, :2]) > .2]
         trees = np.delete(trees, gone, 0)
+        # And where a car cuts a corner, or a street was moved, out of its way. A tree that finds no place there is none.
+        stems, none = thick(trees)[:, 2], []
+        for i in np.flatnonzero(beside.way.far(trees[:, :2]) < .975 + stems / 2 + .1):
+            to = beside(trees[i, :2], stems[i])
+            if to is None: none.append(i)
+            else: trees[i, :2] = to
+        trees = np.delete(trees, none, 0)
+        print(own.name, beside.told())
         print(own.name, len(trees), "trees;", len(inside), "trunks stood on drawn asphalt and stepped back,", len(gone), "of them left out")
         every.append(trees)
         singles += len(alone)

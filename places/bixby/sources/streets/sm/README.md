@@ -6,7 +6,7 @@ built from this folder. Zero is 34.0207775 N, 118.461037 W, x to the east, z to 
 | File | What it is |
 | --- | --- |
 | `map.osm`, `map.json` | OpenStreetMap of 27 December 2026, cut to 160 m of streets and 80 m of houses beside the way there and the way back (`tools/streets/ways.py`, `strip.py`). The route is in `map.json` |
-| `changes.json` | The names of the traces, streets moved and widths measured where they meet the square round the guest room, Berkeley Street moved to where the photograph has it, the two buildings that Bubuey's draws itself taken out, its yard flush with the street, and the four carriageways of the I-10 ended 14 m before the bridge over Stewart Street |
+| `changes.json` | The names of the traces, streets moved and widths measured where they meet the square round the guest room, Berkeley Street moved to where the photograph has it, the two buildings that Bubuey's draws itself taken out, its yard flush with the street, the four carriageways of the I-10 ended 14 m before the bridge over Stewart Street, and the houses and alleys within 370 m of the first 2,300 m of the way set 0.73 m east and 0.81 m south (`frame`, `roads`) |
 | `dewey.npz` | The bend of Dewey Street from its laser survey, 1 m, for the ground of the town round it. The square itself is a hole in the town: `sm_dewey_block.gd` draws it |
 | `laser.py`, `laser.tif` | Bare ground every 2 m within 60 m of the way, from the points that the laser survey of 2023 calls ground. A quarter of it lies under houses, cars and trees and is closed from the rim |
 | `under.py` | Mends `laser.tif` below the bridge of the I-10, after `laser.py`: closed from the rim, Stewart Street wore a hump of 1.7 to 2.8 m there, for half of the rim was the freeway's. It is closed along the street alone. Twice does no harm |
@@ -20,14 +20,19 @@ built from this folder. Zero is 34.0207775 N, 118.461037 W, x to the east, z to 
 | `edges.json` | 117 garden walls and 333 hedges or shrubs within 7 to 20 m of the way, from the same points (`tools/houses/bounds.py`) |
 | `trees.json`, `plants.json` | What `tools/landscape/growth.py` is told, and the fifteen kinds that `tools/planting/grow.py` grows, each street tree slender and broad |
 | `street.py`, `street.json` | What stands beside the way: poles and wires, lamps, signs, bus stops, the masts of the signals, cars at the kerb, the bridge. The plan of `tools/kerbside/street.py`, and `sm_street/block.json` for the game |
-| `kerb.py` | How far a place is inside the drawn asphalt, and where somebody steps back to who stands in it |
+| `kerb.py` | How far a place is inside the drawn asphalt, where somebody steps back to who stands in it, and where a trunk, a post or a parked car is in no car's way (`Beside`) |
+| `solid.py`, `solid.npz` | Everything solid beside the lanes, 84,000 short walls, as the game tells it to the ground, and which lanes were tight already. `rules.json` names it (`stands`): a build of the town after which a lane has less room for a car than before ends with an error that names the tree. `tests/solids.gd` and `tests/envelope.py` hold it against the running game |
+| `homes_fetch.py`, `homes.py` | The way to Berkeley Street whole, in stretches of some 430 m: fetches the laser's points and three aerial photographs, measures roofs and ground, draws houses and gardens. What is measured, inferred and invented stands in the head of `homes.py` and below |
+| `homes/N/`: `homes.json`, `yards.webp`, `verges.webp`, `yards.json` | What was measured in stretch N, 3,715 slopes of 552 houses in all six, with their colours and chimneys; the ground in cells of a quarter of a metre, red a lawn, green a bed, blue paved, clear where a tree hid it; and in the same colours the strip between kerb and pavement |
+| `homes/drawn.json` | Written by `homes.py draw`, read by the build of the town (`rules.json`, `drawn`): where the houses stand that are drawn, and which outlines of OpenStreetMap nobody draws any more. The ground is solid there and nowhere else. Outlines only, numbered from 0 |
+| `slopes.json` | Slopes where nobody gardens: all that the laser saw standing there is scrub (`plants.py grow`) |
 | `styles.py`, `houses_styles.json` | The kinds of houses, their windows, doors, garages and paint: inferred or invented, none of them looked at one by one |
 
 ```sh
 cd places/bixby/atum          # or a checkout of Atum World, with npm ci --prefix tools/streets once
 python3 tools/measuring/ground.py ../sources/streets/sm/ground.json ../sources/streets/sm/heights.npz      # only if the plan changed
 python3 -m tools.streets.build ../sources/streets/sm ../game/data/story/sm ../sources/streets/sm/rules.json ../sources/streets/sm/changes.json     # one minute
-python3 -m tools.streets.coloured ../game/data/story/sm PHOTOS --pixels 128 --known road=0.113,0.122,0.125 pavement=0.33 kerb=0.33 path=0.3      # PHOTOS: NAIP 2022, one I_J.webp for each section
+python3 -m tools.streets.coloured ../game/data/story/sm PHOTOS --pixels 128 --known road=0.113,0.122,0.125 concrete_road=0.34,0.335,0.32 pavement=0.325,0.295,0.25 kerb=0.31,0.29,0.255 path=0.3      # PHOTOS: NAIP 2022, one I_J.webp for each section
 python3 -m tools.streets.cracks ../game/data/story/sm_streets/cracks.png
 python3 -m tools.houses.scattered ../sources/streets/sm/houses.json ../build/sm/houses        # one minute. index.json, styles.json and the three .bin of it go to game/data/story/sm_houses
 cd ../sources/streets/sm                                                                      # trees, hedges, shrubs. ATUM: the engine. WORK: see the head of plants.py
@@ -40,6 +45,7 @@ $GODOT --headless --path ATUM --script res://addons/anka_world/pictures_pack.gd 
 python3 under.py                                                                              # see its head. Then ground.py, build and coloured as above
 python3 plants.py ATUM WORK lanes && python3 plants.py ATUM WORK place                       # after each build of the town: where its asphalt is
 python3 street.py ATUM WORK                                                                   # one minute. WORK/laser and WORK/pw/lanes.npz
+python3 homes.py ATUM WORK draw 1 2 && python3 solid.py ATUM                                  # last, for the shrubs in the beds go behind the trees. Fails if a lane has less room for a car than it had
 (cd ATUM; python3 -m tools.kerbside.street .../sources/streets/sm/street.json .../game/data/story/sm .../game/data/story/sm_street)
 ```
 
@@ -82,6 +88,37 @@ driver's seat and from above.
 
 **What it costs.** With both mains of 28 December and the engine's `feat/guest-room` the whole story passes (`tests/story.gd`, 131 checks). `tests/streets_drive.gd` drives the way in Chrome at 40 miles an hour, 1280 by 720 on an M2 Mac mini without threads: see [STATE.md](../../../STATE.md). The last drive over the whole way, with everything in it, had no frame over 25 ms. It must be exported with `renderer.js` of the engine, as `tools/story_web.py` does, or all that is white burns out.
 
+## Houses and gardens, whole
+
+```sh
+python3 homes_fetch.py ATUM WORK/s1 0 420 75   # 20 s for each stretch: s2 420 850, s3 850 1280, s4 1280 1710, s5 1710 2140, s6 2140 2560
+python3 homes.py ATUM WORK measure 1 2 3 4 5 6 # 30 s each. homes/N
+python3 homes.py ATUM WORK draw 1 2           # 30 s each, those that SHOWS names. game/data/story/sm_homes, sm_homes_2 ..., sm_streets/yards.* and homes.json, shrubs behind the trees in sm_plants, and WORK/houses_left.json
+# homes/drawn.json has changed with it: build the town and its colours as above, then `draw` once more, for the gardens look at the ground of the town
+(cd ATUM; python3 -m tools.houses.dress WORK/houses_left.json .../sm/houses_styles.json OUT)      # the plain houses that are left: OUT goes to game/data/story/sm_houses
+```
+
+`plants.py place` writes the trees without these shrubs, so `draw` comes after it.
+
+- **Measured** (USGS laser survey of 2023, public domain): each slope of each roof, its eaves, ridges, hips and valleys, chimneys, how high every part stands. In the middle 94 % of a house's survey lies within 15 cm of what is drawn. (NAIP of 2020, 2022 and 2024, public
+  domain): the colours of roofs, lawns, beds and paving where no tree hides them.
+- **Inferred**: where a wall stands below its eaves, which side is the front (the nearest street that is no alley), a garage where a paved strip ends at a wall, and the kind of house, by its size, height, form and roof. The kinds are those of Sunset Park: bungalow, cottage,
+  low ranch house, white Spanish house with tiles, box of the last years, garage or shed behind.
+- **Invented**: windows, doors, paint, sills, gutters, vents, meters, lamps, and which shrub stands in a bed. No house was looked at one by one. No address, parcel, name or tax row was asked for or kept, and nothing here shows how somebody lives.
+- The square round the guest room keeps the houses of `sm_dewey_block.gd`.
+- **The map lies a metre aside.** 247 houses that the laser saw stand 0.73 m east and 0.81 m south of their outlines in OpenStreetMap (median; half of them within 0.2 m of that), and on the photograph the asphalt of the alleys lies as far south-east of their lines. Houses that were measured then stood in alleys that were not. `frame` in `changes.json` moves all outlines there, `roads` 28 alleys and yards and 19 drives and ways through car parks between moved houses, 17 of these without the joint at the street (a third number, 0), and the plain houses of `sm_houses` go along. 27th Court goes 0.9 m further north-east: there the photograph shows the asphalt that far from the building.
+  The build refuses houses that take a lane its room (ATUM `tools/streets`). Before and after, in metres between houses: Hill Place North 2.67, 1.18 with the measured houses, 3.35 now; the alley south of it 2.77, 1.04, 3.20. With all six stretches drawn no lane or turn of the town falls below 2.2 m that had it, and no middle of a lane leads through a house that it ran beside on the map.
+- **What stands beside the lanes** steps out of a car's way: `Beside` in `kerb.py` for trunks, shrubs, poles, lamps, signs and masts, and parked cars go over to the kerb by 0.6 m at the most where the asphalt reaches. 16 trunks and poles stepped aside for that, by 2.4 m at the most, beside the 286 trunks and 80 poles, lamps and masts that stood on drawn asphalt; 39 parked cars moved over; shrubs whose stem a car would touch are left out. Of 5,576 lanes and turns a car touches something on 115 (147 before).
+- **Each wall once.** The town has the outlines, bays included, from the first moment; `homes.json` of a parcel holds only walls that the town lacks, at present none. `python3 tests/homes_once.py ATUM` checks that, and that manifest, journey and `SHOWS` name the same stretches.
+- **Where it does not fit:** `fits()` in `homes.py` leaves out what the map calls a shop, an office, a school or a hall, and anything without a word that covers more than 620 m². Those stay as they were in `sm_houses`, with fronts by `styles.py`. What the map calls apartments and covers more than 150 m² is drawn as flats.
+- **Parcels:** stretch 1 comes with the first download, each of the others (`sm_homes_2` ...) on the way (`on_the_way` in `journey.json`). `sm_streets.gd` brings one from 400 m on and lets it go at 440 m, so there are two or three at a time.
+  A parcel of houses alone has no parked cars, signals or things: `tests/streets_solid.gd` asks only the stretches of kerb for them. `tests/streets_drive.gd` with `?late=40` lets the parcels come during the drive and tells the longest frame meanwhile, with `?late=99999` never, to compare the memory.
+- **Beds** are planted as far as one sees into a garden from the street, 24 m from its middle: low shrubs in drifts of one kind, 5,727 with those along the walls. Where a bed is comes from the photographs and the laser, what grows in it is invented.
+- **Not there yet:** trees and houses farther than some 90 m from the way, where the extract of the map and the tree survey end. One sees it from above and at the end of a side street, not from the way. Blades on the lawns.
+
+[Pictures](../../../docs/sunset_park.webp), from above, left then right: a house of this kind (photograph "North of Montana Santa Monica CA5" by Sunsetwatcher, Wikimedia Commons, 2012, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), cropped; another street, for the manner only) and one in the game;
+the chase view at 23rd Street and the driver's seat; two views in Chrome; the aerial photograph of 2022 (NAIP, USDA, public domain) and the game from 170 m. The sheet as a whole is under CC BY-SA 3.0 because of the first. It is not shipped with the game.
+
 ## From Berkeley Street down to the sea
 
 Six more kilometres in the same town: Stewart Street, Olympic Boulevard, Lincoln Boulevard, Santa Monica Boulevard, Ocean Avenue, the California Incline and the first 500 m of the Pacific Coast Highway. They stand as they were before the fires of January 2025. Of the photograph of that month
@@ -91,6 +128,7 @@ only the road's own surface, paint and kerbs were taken. The town has 949 sectio
 | --- | --- |
 | `kerbs_sea.json`, `trace_sea.py` | Both kerbs of the six streets out of the laser's points of 2023 (ATUM `tools/streets/kerbs.py`), and the paint, crossings and medians read off two photographs. Which photograph counts where stands at its head. It writes into the same `traced.json` |
 | `olympic/`, `shore/` | What the folder above has for the first part of the way, for metres 380 to 3010 and 2970 to 6060: `leg.json`, the plan and measures of the houses, `edges.json`, `trees_known.json`, `high.npz`, `stands.json`, `street.json`. The scripts take the name as their last word |
+| `park.tif` | Bare ground of the bluff and of Palisades Park every 2 m, by `bluff.py`, for `ground.json`: the coarse model beyond `laser.tif` lifts the edge of the park by four metres |
 | `bluff.py`, `bluff.npz`, `bluff.json` | The bluff beside the Incline and the highway every metre, from the laser, and what ATUM `tools/streets/bank.py` is told. The town leaves a hole for it (`holes` in `changes.json`) |
 | `sea.py`, `pier.json` | Santa Monica Bay, the beach, the mountains to Point Dume, Palos Verdes and the pier |
 

@@ -3,8 +3,10 @@ extends Node3D
 ## town beside it. The ground and the outlines of the houses stay with the town; trunks, hedges, posts, parked cars and garden walls are told to it here, once, as walls.
 const Sheet := preload("res://addons/anka_world/streets/sheet.gd")
 const Fronts := preload("res://addons/anka_world/fronts/fronts.gd")
+const Homes := preload("res://addons/anka_world/architecture/homes.gd")
 const Thicket := preload("res://addons/anka_world/planting/thicket.gd")
 const Hedges := preload("res://addons/anka_world/planting/hedges.gd")
+const Turf := preload("res://addons/anka_world/planting/turf.gd")
 const Growth := preload("res://addons/anka_world/planting/growth.gd")
 const Street := preload("res://addons/anka_world/kerbside/street.gd")
 const Signals := preload("res://addons/anka_world/streets/signals.gd")
@@ -26,6 +28,10 @@ const COMES := 430.0
 const GOES := 700.0
 ## From where on a page fetches its files. At 40 miles an hour that is 25 s before they are wanted.
 const ASKS := 900.0
+## Houses that are drawn whole are seen so far, and are there for as little longer as leaves time to build them: 30 MB of meshes for 430 m of street, two or three of these at a time.
+const SEEN := 340.0
+const HOMES_COME := 400.0
+const HOMES_GO := 440.0
 ## Milliseconds of a frame that go into a stretch that is coming.
 const PACE := 4.0
 
@@ -41,6 +47,8 @@ var _bluff: Bank.Heights
 var trees: Thicket
 var shrubs: Thicket
 var hedges: Hedges
+## Blades on the lawns and verges near the eye.
+var turf: Turf
 ## How many parked cars are whole near the eye. The only whole model is the one that the player drives, so in the story it is there anyway.
 var whole_cars := 1
 ## Without it no poles, signals, parked cars and bridge, to measure what they cost.
@@ -79,6 +87,8 @@ func dress(town) -> void:
 	# Whoever adds it to something with a town has it dressed already: see _ready().
 	if sheet: return
 	sheet = Sheet.new()
+	# Lawns, beds, drives and paths, as far as sources/streets/sm/homes.py has drawn them.
+	sheet.gardens = HERE
 	# Between two directions the line is yellow in this country.
 	sheet.tints = {"line_centre": Sheet.TINTS.line_yellow}
 	# The scans are those of the block round the guest room, so that nobody sees where one ground ends and the other begins.
@@ -91,6 +101,10 @@ func dress(town) -> void:
 	if FileAccess.file_exists(HERE + "bank.json"): _bluff = Bank.Heights.read(HERE)
 	_plant(town.footing)
 	_footing = town.footing
+	turf = Turf.new()
+	add_child(turf)
+	# In the light of the day: the colours that sheet.gdshader gives the same grass from above.
+	turf.setup(sheet.yard, town.plan.section, 1.0, func(x, z): return soil_at(_footing, x, z), {"low": Color(.205, .285, .11), "high": Color(.43, .52, .23)})
 	coast = Coast.new()
 	coast.later = later
 	add_child(coast)
@@ -101,6 +115,18 @@ func dress(town) -> void:
 		part.word = name
 		for p in ways[name]: part.way.append(Vector2(p[0], p[1]))
 		parts.append(part)
+	# Houses that are drawn whole come in shorter stretches than what stands at the kerbs. The first of them, sm_homes, travels with the first download.
+	if not FileAccess.file_exists(HERE + "homes.json"): return
+	ways = JSON.parse_string(FileAccess.get_file_as_string(HERE + "homes.json"))
+	for name in ways:
+		var part := Part.new()
+		part.of = self
+		part.word = name
+		part.brings = ["sm_homes"]
+		part.comes = HOMES_COME
+		part.goes = HOMES_GO
+		for p in ways[name]: part.way.append(Vector2(p[0], p[1]))
+		parts.append(part)
 
 
 ## One stretch of the way, there while somebody is near it. What it told the ground about walls and posts stays with the ground.
@@ -109,7 +135,13 @@ class Part extends RefCounted:
 	## What its folders are called after: sm_houses and sm_street, sm_houses_olympic and sm_street_olympic.
 	var word := ""
 	var way := PackedVector2Array()
+	## What it has: the beginnings of the names of its folders.
+	var brings := ["sm_street", "sm_houses"]
+	var comes := COMES
+	var goes := GOES
 	var houses: Fronts
+	## The houses that are drawn whole, on the roofs that the laser saw. The others are in `houses`.
+	var homes: Homes
 	## Poles, wires, lamps, signs, bridges. The lights at the crossings. The cars at the kerb.
 	var things: Street
 	var signals: Signals
@@ -125,16 +157,27 @@ class Part extends RefCounted:
 	var _asked := false
 	# It was there, and somebody drove on. Then it is not fetched again before they turn back.
 	var _left := false
+	## What came was not whole: until then, in ms of the clock, it is not tried again.
+	var rests := 0
+	var _tries := 0
+
+	func resting() -> bool: return Time.get_ticks_msec() < rests
 
 	func folder(what: String) -> String: return STORY + what + word
 
-	func folders() -> Array: return [folder("sm_street"), folder("sm_houses")] + ([BLUFF] if word == "_shore" else [])
+	func folders() -> Array: return brings.map(folder) + ([BLUFF] if word == "_shore" else [])
 
 	func here() -> bool: return of.later == null or folders().all(func(one): return Later.whole(one))
 
+	## Somebody turned back before they got here.
+	func forget() -> void:
+		if not _asked or begun: return
+		for one in folders(): of.later.leave(one)
+		_asked = false
+
 	## Asks for its files, if this is a page that has not got them.
 	func ask(far: float) -> void:
-		if _asked or (_left and far > GOES - 60.0): return
+		if _asked or (_left and far > maxf(goes - 60.0, comes)): return
 		_asked = true
 		for one in folders():
 			if not Later.whole(one): of.later.bring(one, func(): pass, far)
@@ -148,11 +191,11 @@ class Part extends RefCounted:
 
 	## Some more towards all of it, or all at once behind a curtain.
 	func grow(ms := PACE) -> void:
-		if whole(): return
+		if whole() or resting(): return
 		var t := Time.get_ticks_usec()
 		if not begun:
 			begun = true
-			for step: Callable in [_put_bank, _put_things, _put_signals, _put_cars, _put_houses, _put_boxes, _put_away]: bits.add(func():
+			for step: Callable in [_put_bank, _put_things, _put_signals, _put_cars, _put_homes, _put_houses, _put_boxes, _put_away]: bits.add(func():
 				doing = word + step.get_method()
 				step.call())
 		if ms == INF: bits.all()
@@ -161,8 +204,9 @@ class Part extends RefCounted:
 		if spent > PACE * 2.0: of.took.append([doing, spent])
 
 	func shut() -> void:
-		for one in [houses, things, signals, parked, bank]:
+		for one in [houses, homes, things, signals, parked, bank]:
 			if one: one.queue_free()
+		homes = null
 		bank = null
 		houses = null
 		things = null
@@ -176,10 +220,17 @@ class Part extends RefCounted:
 		_asked = false
 		_left = true
 
+	# What came is not what it should be: away with it, and once more in a while. Until then the street is not whole.
+	func _fail(what: String) -> void:
+		push_warning("%s is not whole" % folder(what))
+		shut()
+		_left = false
+		_tries += 1
+		rests = Time.get_ticks_msec() + mini(1000 << mini(_tries, 4), 15000)
+
 	# All of it is in memory. What came as a parcel goes, and comes again out of what the browser keeps.
 	func _drop() -> void:
-		if of.later:
-			for one in folders(): Later.drop_pack(one)
+		for one in folders(): Later.drop_pack(one)
 
 	func _put_away() -> void:
 		_walled = true
@@ -194,7 +245,7 @@ class Part extends RefCounted:
 		bank.begin(BLUFF, null if _walled else of._footing, {"grain": load(DEWEY + "grit.jpg"), "mean": .176}, bits, of._bluff)
 
 	func _put_things() -> void:
-		if not of.furnished or not FileAccess.file_exists(folder("sm_street") + "/street.json"): return
+		if not of.furnished or "sm_street" not in brings or not FileAccess.file_exists(folder("sm_street") + "/street.json"): return
 		things = Street.new()
 		things.reach = 300.0
 		of.add_child(things)
@@ -237,8 +288,16 @@ class Part extends RefCounted:
 			bits.add(func(): of.models[car] = Distant.kept(car))
 		bits.add(func(): parked.begin_beside(_block.cars, "res://assets/cars", of._footing, bits))
 
+	func _put_homes() -> void:
+		if "sm_homes" not in brings: return
+		homes = Homes.new()
+		homes.reach = SEEN
+		homes.stucco(load("res://story/places/sm_dewey/stucco.jpg"), load("res://story/places/sm_dewey/stucco_n.png"), 1.7, Color(.934, .934, .934))
+		of.add_child(homes)
+		if not homes.begin(folder("sm_homes"), bits, null if _walled else of._footing): _fail("sm_homes")
+
 	func _put_houses() -> void:
-		if not FileAccess.file_exists(folder("sm_houses") + "/index.json"): return
+		if "sm_houses" not in brings or not FileAccess.file_exists(folder("sm_houses") + "/index.json"): return
 		houses = Fronts.new()
 		houses.together = true
 		houses.near = 60.0
@@ -248,8 +307,7 @@ class Part extends RefCounted:
 		if houses.begin(JSON.parse_string(FileAccess.get_file_as_string(folder("sm_houses") + "/styles.json")), folder("sm_houses"), Scans.new() if DisplayServer.get_name() != "headless" else null, bits):
 			bits.add(func(): of.shine(self))
 			return
-		houses.queue_free()
-		houses = null
+		_fail("sm_houses")
 
 	func _put_boxes() -> void:
 		if houses == null: return
@@ -349,7 +407,7 @@ var around: bool:
 		if camera == null: return true
 		var eye := to_local(camera.global_position)
 		for part in parts:
-			if part.away(eye) < COMES and not part.whole(): return false
+			if part.away(eye) < part.comes and not part.whole(): return false
 		return coast == null or eye.x >= coast.COMES or coast.visible
 
 
@@ -362,20 +420,21 @@ func arrive() -> void:
 		if one: one.fill(eye)
 		# The square round the guest room has plants of its own: the first of these stands 75 m on.
 		if one and not _rehearsed: one.rehearse(eye)
+	if turf: turf.fill(eye)
 	if coast: coast.arrive(eye)
 	for part in parts:
-		if part.away(eye) > COMES:
-			if part.begun and part.away(eye) > GOES: part.shut()
+		if part.away(eye) > part.comes:
+			if part.begun and part.away(eye) > part.goes: part.shut()
 			continue
 		# On a page it stands as soon as its files are there: see _tend().
-		if not part.here(): continue
+		if not part.here() or part.resting(): continue
 		part.grow(INF)
 		if part.parked:
 			part.parked.near = 0.0
 			part.parked.sync(eye)
 			part.parked.near = 13.0
 		if not _rehearsed:
-			for one in [part.things, part.parked]:
+			for one in [part.things, part.parked, part.homes]:
 				if one: one.rehearse(camera.global_position)
 			if part.signals: Rehearsal.of(part.signals, camera.global_position)
 		if part.houses:
@@ -387,10 +446,13 @@ func arrive() -> void:
 # Stretches come and go with the eye, some milliseconds of one of them in a frame.
 func _tend(eye: Vector3) -> void:
 	for part in parts:
+		if part._asked and not part.begun and part.away(eye) > ASKS + 150.0: part.forget()
+	for part in parts:
+		if part.resting(): continue
 		var far := part.away(eye)
-		if part.begun and far > GOES: part.shut()
+		if part.begun and far > part.goes: part.shut()
 		elif not part.begun and far < ASKS and not part.here(): part.ask(far)
-		elif not part.whole() and (part.begun or far < COMES):
+		elif not part.whole() and (part.begun or far < part.comes):
 			part.grow()
 			return
 
@@ -411,6 +473,9 @@ func _change(dt: float) -> void:
 		for part in parts:
 			if part.parked and part.whole(): bodies.append_array(part.parked.bodies())
 		story.ride.traffic.stand(bodies)
+		# Which lanes are wide enough for this car: asked now, and not in the picture in which it is to drive itself.
+		if story.ride.traffic.net and not story.ride.traffic.net.lanes.is_empty():
+			story.ride.traffic.fits(0, story.ride.driver.kind)
 		_told = there
 
 
@@ -419,6 +484,11 @@ func shine(part: Part) -> void:
 	if _rig == null or not _lit.is_finite(): return
 	var dark: float = 1.0 - smoothstep(-.08, .03, _lit.y)
 	if part.things: part.things.night(dark)
+	if part.homes:
+		var day: float = smoothstep(-.06, .12, _lit.y)
+		var above: Vector3 = _rig.sky_light()
+		var level := above.lerp(_rig.sun_light(), .3)
+		part.homes.light(Color(above.x, above.y, above.z) * 1.15, Color(level.x, level.y, level.z), day, 1.0 - day)
 	if part.signals: part.signals.power = lerpf(3.0, 1.6, dark)
 	if part.houses: part.houses.light(_rig.sky_light() + _rig.sun_light() * .25, _lit, .55 * (1.0 - smoothstep(-.06, .12, _lit.y)) + .04, 1.0 - smoothstep(-.06, .04, _lit.y))
 
@@ -426,7 +496,11 @@ func shine(part: Part) -> void:
 # Whoever leaves the town while a part of it is being built.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		for part in parts: part.bits.drop()
+		for part in parts:
+			part.bits.drop()
+			# What has come goes too, also when whoever fetched it went first.
+			part._drop()
+			if is_instance_valid(later): part.forget()
 
 
 func _process(_dt: float) -> void:
@@ -436,6 +510,7 @@ func _process(_dt: float) -> void:
 		if trees: trees.follow(eye)
 		if shrubs: shrubs.follow(eye)
 		if hedges: hedges.follow(eye)
+		if turf: turf.follow(eye)
 		_tend(eye)
 		if coast: coast.follow(eye, camera, _dt)
 		for part in parts:

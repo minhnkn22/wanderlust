@@ -193,7 +193,7 @@
       "shadows": true,
       "venues": ["sm/dewey", "sm/bubueys"],
       "extras": [{"id": "sm/streets", "shell": "res://story/places/sm_streets.tscn", "at": [0, 0, 0]}],
-      "on_the_way": ["res://data/story/sm_houses_olympic", "res://data/story/sm_street_olympic", "res://data/story/sm_houses_shore", "res://data/story/sm_street_shore", "res://data/story/sm_bluff", "res://data/story/sm_sea"]
+      "on_the_way": ["res://data/story/sm_homes_2", "res://data/story/sm_houses_olympic", "res://data/story/sm_street_olympic", "res://data/story/sm_houses_shore", "res://data/story/sm_street_shore", "res://data/story/sm_bluff", "res://data/story/sm_sea"]
     },
     "big_sur": {
       "label": "Highway 1 · Big Sur",
@@ -373,7 +373,7 @@
       "at": [-3975.1, 0.0, 229.9],
       "cut": false,
       "allow_cut": true,
-      "leg_metres": 3500.0,
+      "leg_metres": 5246.0,
       "stage": 0
     },
     {
@@ -385,7 +385,7 @@
       "at": [-4451.7, 0.0, -168.3],
       "cut": false,
       "allow_cut": true,
-      "leg_metres": 2500.0,
+      "leg_metres": 627.0,
       "stage": 1
     },
     {

@@ -10,6 +10,16 @@ extends SceneTree
 const Journey := preload("res://journey.gd")
 const DT := 1.0 / 60.0
 
+const Later := preload("res://addons/anka_world/onward/later.gd")
+
+
+# A stretch whose files lie elsewhere.
+class Parcel extends "res://story/places/sm_streets.gd".Part:
+	var lies := ""
+
+	func folder(what: String) -> String: return lies if lies else super(what)
+
+
 var ok := true
 var checks := 0
 
@@ -67,6 +77,135 @@ func _curtain(scene) -> void:
 	await process_frame
 	while scene.hud.curtain.busy: await process_frame
 	await process_frame
+
+
+# Going to and fro on the way to the sea: what an independent review found there.
+func _the_sea(save_dir: String) -> void:
+	var scene := _open_story(save_dir.path_join("sea"))
+	await process_frame
+	while scene.journey.card_open(): _press(scene, "skip")
+	scene.journey.pay_order("sm/bubueys")
+	var stops := {}
+	for cp in scene.journey.checkpoints: stops[cp.id] = scene._vec3(cp.get("at", []))
+	var level := func(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length()
+
+	# Whoever presses N just before a stop gets that stop, and not the next one with it.
+	scene._move_to_lane(Vector3(-3905.0, 0.0, 330.0))
+	check(not scene.journey.preview_stamps.get("incline", false), "Not there yet")
+	_press(scene, "advance")
+	scene._move_to_lane(stops.incline)
+	await _curtain(scene)
+	check(scene.journey.preview_stamps.get("incline", false) and not scene.journey.preview_stamps.get("pch", false), "One press is one stop, wherever the car rolls to behind the curtain")
+	check(level.call(scene.walker.body, stops.incline) < 60.0 and scene._stood, "and one stands there, with all there is to see")
+	check(scene.camera.far > 50000.0, "One sees across the bay")
+
+	# The houses of the first streets stop feet and wheels: out of the street and at one of them.
+	scene._jump_in_town("", Vector3(153.865, 0, 1039.765), func() -> String: return "")
+	await _curtain(scene)
+	var ground = scene.town.footing
+	var way := Vector3(.619, 0, .785).normalized()
+	var p := Vector3(153.865, 0, 1039.765) - way * 1.0
+	p.y = ground.base(p.x, p.z)
+	var from := p
+	for i in 120:
+		if ground.hit(p, p + way * .05, .184) < 0: p += way * .05
+	check(level.call(from, p) < 3.0, "A house of the first street stops whoever walks into it (%.2f m)" % level.call(from, p))
+
+	# To and fro a few times: the ground does not grow.
+	var walls := []
+	for i in 3:
+		for at in [stops.incline, Vector3(0, 0, 60)]:
+			scene._jump_in_town("", at, func() -> String: return "")
+			await _curtain(scene)
+		walls.append(scene.town.footing._walls.size())
+	check(walls[0] > 0 and walls[1] == walls[0] and walls[2] == walls[0], "Coming back adds no walls (%s)" % [walls])
+	check(scene.camera.far < 3000.0, "At home the eye is short again")
+
+	# A download that nobody comes for any more is let go, and asked for again when they do.
+	var streets: Node3D = scene.extra_shells["sm/streets"].root
+	var asked := Asked.new()
+	var had = streets.later
+	streets.later = asked
+	streets.coast.later = asked
+	var shore = streets.parts.filter(func(p): return p.word == "_shore")[0]
+	check(not shore.begun, "Nobody is at the sea")
+	for part in [shore, streets.coast]: part._asked = true
+	streets._tend(Vector3(0, 0, 60))
+	streets.coast.follow(Vector3(0, 0, 60), scene.camera, .016)
+	check(asked.left.size() == shore.folders().size() + 1 and not shore._asked and not streets.coast._asked, "Whoever turns back lets go of the shore and the bay (%s)" % [asked.left])
+	streets.later = had
+	streets.coast.later = had
+
+	# A trip saved by the sea opens there again, behind the curtain until its streets stand.
+	scene._jump_in_town("", stops.pch, func() -> String: return "")
+	await _curtain(scene)
+	var trip: Dictionary = scene.snapshot()
+	var there: Vector3 = scene.walker.body
+	check(trip.at.distance_to(scene._entry(scene.journey.scene_spec("sm"))) > scene.AFAR, "A page opens it like a journey")
+	# From there straight into another town, and back to a stop that has no house.
+	scene._travel("sf_bush")
+	await _curtain(scene)
+	check(scene._mounted_scene == "sf_bush" and scene.camera.far < 3000.0, "In the city the eye is short again (%.0f m)" % scene.camera.far)
+	scene.journey.preview_stamps["pch"] = true
+	check(scene.start_at_stop("pch"), "Back from the city to the highway")
+	await _curtain(scene)
+	check(scene._mounted_scene == "sm" and level.call(scene.walker.body, stops.pch) < 60.0, "One stands at the highway and not at the guest room (%s)" % scene.walker.body)
+
+	# A parcel of houses that arrived broken is no street: it is built again when it comes whole.
+	streets = scene.extra_shells["sm/streets"].root
+	var broken := Parcel.new()
+	broken.of = streets
+	broken.word = "_2"
+	broken.brings = ["sm_homes"]
+	broken.lies = save_dir.path_join("broken")
+	DirAccess.make_dir_recursive_absolute(broken.lies)
+	DirAccess.copy_absolute("res://data/story/sm_homes_2/homes.json", broken.lies + "/homes.json")
+	FileAccess.open(broken.lies + "/homes.glb.bin", FileAccess.WRITE).store_string("glTF?")
+	broken.grow(INF)
+	check(not broken.whole() and broken.homes == null, "Broken houses are not taken for a street")
+	broken.grow(INF)
+	check(not broken.whole() and broken.resting(), "nor tried again in every picture")
+	broken.lies = ""
+	broken.rests = 0
+	broken.grow(INF)
+	check(broken.whole() and broken.homes and broken.homes.get_child_count() > 10, "and stand when they have come whole")
+	broken.shut()
+	for f in ["homes.json", "homes.glb.bin"]: DirAccess.remove_absolute(save_dir.path_join("broken").path_join(f))
+	DirAccess.remove_absolute(save_dir.path_join("broken"))
+
+	# Whoever leaves the town while a parcel is being built leaves none of its files in memory.
+	var two = streets.parts.filter(func(p): return p.word == "_2")[0]
+	var folder: String = two.folder("sm_homes")
+	var pack := save_dir.path_join("two.pck")
+	FileAccess.open(pack, FileAccess.WRITE).store_string("a parcel")
+	Later._packs[folder] = {"": pack}
+	streets.later = Later.new()
+	scene.add_child(streets.later)
+	two.grow(0.0)
+	check(two.begun and not two.whole(), "It is half built")
+	scene.free()
+	check(not FileAccess.file_exists(pack) and not Later.whole(folder), "What came of it is gone, and will be fetched again")
+	Later._packs.erase(folder)
+
+	scene = _open_story(save_dir.path_join("sea-page"))
+	await process_frame
+	scene.kept = trip
+	scene.journey.restore(trip.journey)
+	scene._restoring_road = true
+	scene._stood = false
+	await scene._restore_road_async(trip, "sm", "", trip.at)
+	check(scene._stood and scene._places_whole(), "A trip saved by the sea opens when its streets stand")
+	check(scene.walker.body.distance_to(there) < 2.0 and scene._can_save(), "where it was left (%s)" % scene.walker.body)
+	scene.free()
+
+
+# Stands in for what fetches files.
+class Asked extends Node:
+	var left := []
+
+	func leave(folder: String) -> void: left.append(folder)
+
+	func bring(_folder: String, _then: Callable, _far := 0.0) -> void: pass
 
 
 func _open_story(save_prefix: String) -> Node3D:
@@ -493,6 +632,8 @@ func run() -> void:
 	check(scene._can_save() and scene.road != null and scene.road.here.id == trip.stretch and scene.walker.body.distance_to(trip.at) < 2.0, "Retry reopens the saved stretch and position")
 	check(scene.journey.preview_stamps == trip.journey.preview_stamps and scene.journey.cash_cents == trip.journey.cash_cents, "Retry does not advance a cut or change the wallet")
 	scene.free()
+
+	await _the_sea(save_dir)
 
 	# Clean up test save folder.
 	if DirAccess.dir_exists_absolute(save_dir):

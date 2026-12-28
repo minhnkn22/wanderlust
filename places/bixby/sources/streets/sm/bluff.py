@@ -2,7 +2,7 @@
 
     python3 bluff.py ATUM WORK        # half a minute. WORK as in plants.py. Then tools.streets.build, and python3 -m tools.streets.bank bluff.json TOWN .../sm_bluff
 
-Writes bluff.npz (bare ground every metre and NAIP 2022's colours, both public domain), bluff.json (rings and walls) and the same rings as `holes` into changes.json, so that the town leaves them empty.
+Writes park.tif (bare ground every 2 m, for ground.json), bluff.npz (bare ground every metre and NAIP 2022's colours, both public domain), bluff.json (rings and walls) and the same rings as `holes` into changes.json, so that the town leaves them empty.
 Measured: the ground, where plants stand on it, where the slope begins and ends, the retaining wall to the right of the Incline (1.7 m) and the edge of its shelf to the left. The kerbs are those of trace_sea.py.
 """
 import json
@@ -27,7 +27,7 @@ FRAME = json.loads((HERE / "ground.json").read_text())["frame"]
 plane = Plane(FRAME["at"][1], FRAME["at"][0])
 MEASURED = json.loads((HERE / "kerbs_sea.json").read_text())
 EDGE = 9.2           # metres left of the middle where the shelf of the Incline ends
-CORNER, WIDE, DEEP = np.array([-4750, -240]), 1010, 960
+CORNER, WIDE, DEEP = np.array([-4750, -400]), 1010, 1120
 
 
 def raster():
@@ -82,6 +82,46 @@ def ends(h, line, s, side, first, most=70):
     return ndimage.gaussian_filter1d(wide, 2, mode="nearest") + 3
 
 
+def gullies(h, ring, reach=44, steep=.5, least=60):
+    """The upper rim with what climbs on behind it: gullies that eat into the park farther than a line beside the road can follow."""
+    from shapely import box
+    y = ndimage.gaussian_filter(h, 1.2)
+    slope = np.hypot(*np.gradient(y)) > steep
+    slope = ndimage.binary_closing(slope, iterations=2)
+    gx, gz = np.meshgrid(CORNER[0] + np.arange(WIDE) + .5, CORNER[1] + np.arange(DEEP) + .5)
+    shapely.prepare(ring)
+    inside = shapely.contains_xy(ring, gx.ravel(), gz.ravel()).reshape(h.shape)
+    far = ndimage.distance_transform_edt(~inside)
+    # Above the road's own side: what lies lower than the rim next to it belongs to the beach.
+    rim = ndimage.maximum_filter(np.where(inside, y, -99), 2 * reach + 1)
+    lab, n = ndimage.label((slope & (far < reach) & (y > rim - 26) & (y > 12)) | inside)
+    keep = lab == np.bincount(lab[inside]).argmax()
+    more = keep & ~inside
+    lab, n = ndimage.label(more)
+    out = [ring]
+    for k, where in enumerate(ndimage.find_objects(lab), 1):
+        jj, ii = np.nonzero(lab[where] == k)
+        if len(jj) < least or far[where][jj, ii].max() < 4: continue
+        j0, i0 = where[0].start, where[1].start
+        out.append(shapely.union_all([box(CORNER[0] + i0 + i, CORNER[1] + j0 + j, CORNER[0] + i0 + i + 1, CORNER[1] + j0 + j + 1) for j, i in zip(jj, ii)]).buffer(3.5).simplify(1.0))
+        print("a gully of", len(jj), "square metres at", (gx[where][jj, ii].mean().round(), gz[where][jj, ii].mean().round()), "goes", far[where][jj, ii].max().round(), "m back")
+    return shapely.union_all(out).buffer(2).buffer(-2)
+
+
+def park(h, known, line, reach=135):
+    """The ground on top and below as far as the points go, every 2 m, for ground.json: the coarse model beyond laser.tif smears the cliff four metres up the park."""
+    import rasterio
+    from rasterio.transform import from_origin
+    gx, gz = np.meshgrid(CORNER[0] + 1 + 2 * np.arange(WIDE // 2), CORNER[1] + 1 + 2 * np.arange(DEEP // 2))
+    near = ndimage.distance_transform_edt(~known)[::2, ::2] < 5
+    keep = near & (shapely.distance(line, shapely.points(gx, gz)) < reach)
+    y = np.where(keep, h.reshape(DEEP // 2, 2, WIDE // 2, 2).mean((1, 3)), np.nan)
+    with rasterio.open(HERE / "park.tif", "w", driver="GTiff", width=WIDE // 2, height=DEEP // 2, count=1, dtype="float32", crs="EPSG:4326", nodata=float("nan"), compress="deflate", predictor=3, tiled=True,
+                       transform=from_origin(FRAME["at"][0] + CORNER[0] / plane.east, FRAME["at"][1] - CORNER[1] / plane.north, 2 / plane.east, 2 / plane.north)) as d:
+        d.write(np.round(y, 2).astype("f4"), 1)
+        d.set_band_unit(1, "metre")
+
+
 def side(row): return lambda s: np.interp(s, *zip(*row))
 
 
@@ -98,8 +138,16 @@ if __name__ == "__main__":
     corner = down.at([486, 494, 502, 510, 516], [-9.6, -10.6, -12.2, -14.8, -18.2])
     toe = coast.at(b, right["pch"](b) - 1.4)
     high = coast.at(b, -ends(h, coast, b, -1, 14))
-    top = down.at(a, -ends(h, down, a, -1, 8))
+    # The town's ground has a point every 8 m. Those within 20 m of the middle are the road's, so the next one that is the park's needs 12 m more.
+    top = down.at(a, -np.maximum(ends(h, down, a, -1, 8), 32.5))
     upper = Polygon(np.concatenate([wall, corner, toe, high[::-1]])).buffer(0).union(Polygon(np.concatenate([wall, corner[:1], top[::-1]])).buffer(0)).buffer(1).buffer(-1)
+    wider = gullies(h, upper)
+    # Only on top: along the roads the rim stays where the kerbs have it.
+    roads = shapely.union_all([LineString(down.at(np.arange(0, down.length, 4.0), 0 * np.arange(0, down.length, 4.0))).buffer(13), LineString(coast.at(np.arange(0, coast.length, 4.0), 0 * np.arange(0, coast.length, 4.0))).buffer(17)])
+    more = wider.difference(upper).difference(roads)
+    line = LineString(coast.at(np.arange(0, coast.length, 4.0), 0 * np.arange(0, coast.length, 4.0)))
+    upper = shapely.union_all([upper, *[q for q in getattr(more, "geoms", [more]) if q.area > 40 and line.project(q.centroid) < end - 3]]).buffer(.5).buffer(-.5)
+    park(h, known, line)
     # To the left: from the edge of the shelf down to the Highway's other half.
     c = np.arange(80, 468, 4.0)
     edge = down.at(c, EDGE)

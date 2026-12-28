@@ -18,7 +18,11 @@ const TINTS := {
 var tints := {}
 ## Of the photograph's colours: how bright they are to be, for one that was taken in thin or strong light.
 var bright := 1.0
+## A folder with yards.bin and yards.json of tools/streets/gardens.py: lawns, beds, drives and paths on the open ground. Set it before dress().
+var gardens := ""
 var _town
+var _yards := {}
+var _yard_pixels: FileAccess
 var _rows := {}
 var _pixels: FileAccess
 var _folder := ""
@@ -42,14 +46,21 @@ func _open() -> void:
 	if told is Dictionary:
 		_rows = told.sections
 		_pixels = FileAccess.open(_folder.path_join("colours.bin"), FileAccess.READ)
+	_yards = {}
+	if gardens != "" and FileAccess.file_exists(gardens.path_join("yards.json")):
+		var laid = JSON.parse_string(FileAccess.get_file_as_string(gardens.path_join("yards.json")))
+		if laid is Dictionary and laid.get("version") == 1.0 and laid.section == _town.plan.section:
+			_yards = laid.sections
+			_yard_pixels = FileAccess.open(gardens.path_join("yards.bin"), FileAccess.READ)
+			_looks["yard_reach"] = laid.reach
 	_base = ShaderMaterial.new()
 	_base.shader = SHADER
 	for key in _looks: _base.set_shader_parameter(key, _looks[key])
 	var kinds := PackedInt32Array()
 	var colours := PackedVector3Array()
-	var light := PackedFloat32Array()
+	var light := PackedVector3Array()
 	light.resize(32)
-	light.fill(bright)
+	light.fill(Vector3.ONE * bright)
 	kinds.resize(32)
 	colours.resize(32)
 	var i := 0
@@ -57,7 +68,9 @@ func _open() -> void:
 		var one: Array = tints.get(finish, TINTS.get(finish, [3, Color(0.2, 0.2, 0.2)]))
 		kinds[i] = one[0]
 		colours[i] = Vector3(one[1].r, one[1].g, one[1].b)
-		if told is Dictionary: light[i] = bright*float(told.get("light", {}).get("road" if one[0] == 4 else finish, 1.0))
+		if told is Dictionary:
+			var much = told.get("light", {}).get("road" if one[0] == 4 else finish, 1.0)
+			light[i] = bright * (Vector3(much[0], much[1], much[2]) if much is Array else Vector3.ONE * float(much))
 		i += 1
 	_base.set_shader_parameter("kinds", kinds)
 	_base.set_shader_parameter("tints", colours)
@@ -65,11 +78,18 @@ func _open() -> void:
 
 
 ## The colours of a section as a picture, or null.
-func picture(id: String) -> Image:
-	if _pixels == null or not _rows.has(id): return null
-	_pixels.seek(int(_rows[id][0]))
+func picture(id: String) -> Image: return _read(_pixels, _rows, id)
+
+
+## Its lawns, beds and paved ground, or null.
+func yard(id: String) -> Image: return _read(_yard_pixels, _yards, id)
+
+
+static func _read(file: FileAccess, rows: Dictionary, id: String) -> Image:
+	if file == null or not rows.has(id): return null
+	file.seek(int(rows[id][0]))
 	var image := Image.new()
-	if image.load_webp_from_buffer(_pixels.get_buffer(int(_rows[id][1]))) != OK: return null
+	if image.load_webp_from_buffer(file.get_buffer(int(rows[id][1]))) != OK: return null
 	return image
 
 
@@ -89,4 +109,10 @@ func _came(id: String, node: Node3D) -> void:
 				mat.set_shader_parameter("photographed", true)
 				mat.set_shader_parameter("place", Vector3(int(at[1]) * size, int(at[2]) * size, size))
 				mat.set_shader_parameter("along", Vector2(cos(deg_to_rad(row[2])), -sin(deg_to_rad(row[2]))))
+			var laid := yard(id)
+			if laid:
+				laid.generate_mipmaps()
+				mat.set_shader_parameter("yards", ImageTexture.create_from_image(laid))
+				mat.set_shader_parameter("gardened", true)
+				if image == null: mat.set_shader_parameter("place", Vector3(int(id.split("_")[1]) * _town.plan.section, int(id.split("_")[2]) * _town.plan.section, _town.plan.section))
 			mesh.set_surface_override_material(i, mat)

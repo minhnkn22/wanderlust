@@ -1,6 +1,6 @@
 extends Node
 ## The drive from Dewey Street to Berkeley Street in a real browser at 40 miles an hour, with nothing of the story: milliseconds a frame, the worst of them and where, the graphics card's memory, and pictures. As the main scene of a web
-## export it posts what it finds to the server that it came from: /log and /shot/NAME. The page may say which stretch: ?from=0&to=600 in metres, ?speed=17.9 in metres a second, ?way=sea for the one from Berkeley Street to the Pacific Coast Highway, ?views=500,1000 for pictures alone, ?plants=0 for the way without its trees, hedges and shrubs, ?things=0 without poles, signals, cars and the bridge, ?record=1 to write the page's list of shaders (tools/play/web/ahead.js) to the server under /list, and ?whole=0 without a whole parked car, whose model the story has for its player.
+## export it posts what it finds to the server that it came from: /log and /shot/NAME. The page may say which stretch: ?from=0&to=600 in metres, ?speed=17.9 in metres a second, ?way=sea for the one from Berkeley Street to the Pacific Coast Highway, ?views=500,1000c for pictures alone, those with a c from behind the car, ?plants=0 for the way without its trees, hedges and shrubs, ?things=0 without poles, signals, cars and the bridge, ?record=1 to write the page's list of shaders (tools/play/web/ahead.js) to the server under /list, ?air=.2,.5 for another depth of aerosol and haze, ?late=40 to let the parcels of houses come only when the car has gone so far (?late=99999: never) and to be told the longest frame while each is fetched and built, and ?whole=0 without a whole parked car, whose model the story has for its player.
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
@@ -50,7 +50,7 @@ func settle() -> void:
 		town.follow(camera.position)
 		streets._tend(camera.position)
 		await get_tree().process_frame
-		if not web or (town.complete(camera.position) and streets.parts.all(func(part): return part.whole() or part.away(camera.position) > streets.COMES)): break
+		if not web or (town.complete(camera.position) and streets.parts.all(func(part): return part.whole() or part.away(camera.position) > part.comes)): break
 	town.fill(camera.position)
 	streets.arrive()
 	if streets.coast: streets.coast.arrive(camera.position)
@@ -66,7 +66,9 @@ func _ready() -> void:
 	for i in range(0, numbers.size(), 2): route.append(Vector2(numbers[i], numbers[i + 1]))
 	var rig := Rig.new()
 	add_child(rig)
-	rig.setup({"atmosphere": {"aerosol_depth": .06}})
+	var air: PackedFloat64Array = asked("air", ".06,0").split_floats(",")
+	rig.setup({"atmosphere": {"aerosol_depth": air[0]}})
+	rig.haze = air[1]
 	rig.sun.shadow_enabled = true
 	var world := WorldEnvironment.new()
 	world.environment = rig.environment
@@ -99,6 +101,13 @@ func _ready() -> void:
 	camera.fov = 58.0
 	add_child(camera)
 	camera.make_current()
+	# Parcels of houses that are kept away for now: [part, its way].
+	var kept := []
+	if asked("late", ""):
+		for part in streets.parts:
+			if part.brings != ["sm_homes"] or part.word == "": continue
+			kept.append([part, part.way])
+			part.way = PackedVector2Array([Vector2(1e6, 1e6)])
 	var from := float(asked("from", "0"))
 	var to := float(asked("to", "600"))
 	stand(from)
@@ -107,9 +116,13 @@ func _ready() -> void:
 	tell("log", "town open %d ms, dressed %d, sections within reach %d, houses %d" % [opened, dressed, filled, Time.get_ticks_msec() - t])
 	for s in asked("views", "").split(",", false):
 		stand(float(s))
+		if s.ends_with("c"):
+			# From behind the car, as the story has it.
+			var before := camera.global_transform
+			camera.look_at_from_position(before.origin + before.basis.z * 7.6 + Vector3.UP * 1.65, before.origin - before.basis.z * 6.0 + Vector3.DOWN * .1)
 		await settle()
 		for i in 6: await get_tree().process_frame
-		await shot("%04d" % int(s))
+		await shot("%04d" % int(s) + ("c" if s.ends_with("c") else ""))
 		tell("log", "%s: %s" % [s, memory()])
 	if asked("views", ""):
 		await get_tree().create_timer(1.0).timeout
@@ -124,6 +137,8 @@ func _ready() -> void:
 	var last := Time.get_ticks_usec()
 	var had := there()
 	var most := [0, 0]
+	# How each parcel of houses came: where it was asked for, begun and whole, and the longest frame meanwhile.
+	var comes := {}
 	while s < to:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
@@ -136,6 +151,18 @@ func _ready() -> void:
 		if span > 25.0: worst.append([span, int(s), town.shown.size(), had, there()])
 		had = there()
 		most = [maxi(most[0], had[3]), maxi(most[1], int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)))]
+		if kept and s >= float(asked("late", "0")):
+			for one in kept: one[0].way = one[1]
+			kept.clear()
+		for parcel in streets.parts:
+			if parcel.brings != ["sm_homes"] or not (parcel._asked or parcel.begun): continue
+			if not comes.has(parcel.word):
+				if parcel.whole(): continue
+				comes[parcel.word] = {"asked": int(s), "longest": 0.0}
+			var its: Dictionary = comes[parcel.word]
+			if parcel.begun and not its.has("begun"): its.begun = int(s)
+			if not its.has("whole"): its.longest = maxf(its.longest, snappedf(span, .1))
+			if parcel.whole() and not its.has("whole"): its.whole = int(s)
 		s += float(asked("speed", str(SPEED))) * minf(span / 1000.0, .25)
 		stand(s)
 		town.follow(camera.position)
@@ -146,6 +173,7 @@ func _ready() -> void:
 		Array(spans).filter(func(x): return x > 33.4).size(), Array(spans).filter(func(x): return x > 50.0).size(), Array(spans).filter(func(x): return x > 100.0).size(), memory()])
 	tell("log", "at the most %d draws, %d triangles" % most)
 	tell("log", "the longest (ms, where, sections, and before and after them houses, trees, hedges, draws): " + str(worst.slice(0, 12)))
+	tell("log", "parcels, metres and ms: " + str(comes))
 	tell("log", "steps (ms): " + str(streets.took.map(func(one): return "%s %.0f" % one)))
 	for part in parts:
 		parts[part].sort()

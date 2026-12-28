@@ -92,9 +92,9 @@ func run() -> void:
 	j2.preview_stamps["berkeley"] = true
 	var d_before := j2.driven_metres
 	var cash_before := j2.cash_cents
-	var cut1 := j2.advance_cut() # incline: 3500 m
-	check(cut1.ok and cut1.id == "incline" and absf(j2.driven_metres - (d_before + 3500.0)) < 1.0, "N applied incline leg distance (3500 m)")
-	var cut2 := j2.advance_cut() # pch: 2500 m
+	var cut1 := j2.advance_cut() # incline: 5246 m
+	check(cut1.ok and cut1.id == "incline" and absf(j2.driven_metres - (d_before + 5246.0)) < 1.0, "N applied incline leg distance (5246 m)")
+	var cut2 := j2.advance_cut() # pch: 627 m
 	var cut3 := j2.advance_cut() # cross-creek: 15000 m -> total 21,000 m (> 10 miles) -> +$6.00 road pay!
 	check(cut2.ok and cut3.ok and j2.cash_cents == cash_before + 600, "Three N cuts (21 km) earned $6.00 road pay")
 	# Simulate snapshot/reload and verify applied_legs blocks any re-application even if stamp were cleared.

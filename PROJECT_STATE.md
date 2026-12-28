@@ -1,8 +1,38 @@
 # Wanderlust · Project state
 
+## Houses from 420 to 850 m · 28 December 2026
+
+Branch `feat/the-town-2` (PR #114, Atum World #105). 114 more houses out of the laser survey as a parcel of its own that is fetched on the way, and the first 66 again with porches, window groups, blades on the lawns, planted strips and drives of two wheel tracks. A parcel that arrives broken is fetched again, one that is left half-way is given back. 43 + 31 checks in Chrome, no errors; the figures are in [the log](DEVELOPMENT_LOG.md).
+
+Known: 71.4 MB before one can play, 1.4 over the limit; from 850 m to Bubuey's still plain houses.
+
+| At work | Who | Where |
+| --- | --- | --- |
+| Trees and posts in moved lanes, plain houses over measured ones; then 850 m to Bubuey's, one stretch after the other | Opus | feat/dewey |
+| Highway 1: plants, rails and verge within 50 ms and 60 MB, then its colours | Fable | feat/highway-alive |
+| Memory: files not held twice (measured, reviewed, waits for the houses); then smaller textures | Neon | feat/one-trip |
+
+## The first 300 m of town · 28 December 2026
+
+Branch `feat/the-town` (PR #113, Atum World #104). From Dewey Street along 23rd Street stand 66 houses out of the laser survey, with roofs as they are, gardens, hedges, drives and trees, and they stop feet and wheels. The car that drives itself leaves the drive the short way. 41 + 31 checks in Chrome, no errors; no picture over 33 ms on Dewey Street, three of up to 583 ms at the start in the room; 70 MB before one can play, which is the limit; footprint 2.0 GB after the story, still too much.
+
+Known: pavements and pale walls too white, walls with few windows, lawns without blades; invisible remains of the old houses in gardens; from there to Bubuey's still plain houses.
+
+| At work | Who | Where |
+| --- | --- | --- |
+| Whites, walls and lawns of these 300 m, then the houses to Bubuey's | Opus | feat/dewey |
+| Highway 1: plants, rails and verge within 50 ms and 60 MB, then its colours | Fable | feat/highway-alive |
+| Memory: packed files that are not held twice, measured before and after | Neon | feat/one-trip |
+
+## From breakfast to the sea · 28 December 2026
+
+On the owner's links and in main (PR #112, Atum World #103). Bubuey's leads on over real streets: Olympic Boulevard, 14th Street, Santa Monica Boulevard, Ocean Avenue with Palisades Park, down the California Incline to Pacific Coast Highway with the bay, the pier and the mountains. One can drive all of it or let the car drive; `N` and "Start here" set the car into its lane. 40 + 31 checks in Chrome, 16.7 ms a frame; footprint 2.07 GB after the story, which is still too much. Figures in [the log](DEVELOPMENT_LOG.md).
+
+Known: plain box houses, no people or trains, squashed short fan palms and dark ground at the rim of the park, stripes at two crossings some decimetres off, no lowered kerbs. After the highway's first kilometre the way to Malibu is still a jump.
+
 ## Four views and somebody to be · 28 December 2026
 
-On the mini link (page `v-bc28ceaaaaae`), branch `feat/views-and-you`, with Atum World #101 (merged). `C` or `V` goes through chase, wide, hood and driver's seat in the car, over the shoulder or one's own eyes on foot; the key stands on the screen. The traveller is seen in the room, on the way, at the car's door and at the wheel; `8` changes to the other one. The save keeps views and traveller. [How it works](docs/views.md), [the figures](docs/traveller.md).
+In main (PR #111, Atum World #101 and #102). `C` or `V` goes through chase, wide, hood and driver's seat in the car, over the shoulder or one's own eyes on foot; the key stands on the screen. The traveller is seen in the room, on the way, at the car's door and at the wheel; `8` changes to the other one. The save keeps views and traveller. [How it works](docs/views.md), [the figures](docs/traveller.md).
 
 Measured in Chrome on the M2 mini: 34 story and 31 Highway 1 checks, no errors; 16.7 ms a frame, 95% 16.8; three pictures of 117 ms between the room and 46 m, at most 67 ms at Fort Point, 100 ms on Bush Street after 500 ms of curtain. Footprint of tab and graphics 985 + 985 MB in the story, 933 + 901 MB on Highway 1. 66 MB before one can play, 835 MB in all. Seven shader programs of the story were not made beforehand. Headless: story 142, saves 55, trip 53, pull_in 22. Not measured: the MacBook, Safari, Firefox.
 

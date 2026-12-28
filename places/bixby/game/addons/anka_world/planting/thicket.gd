@@ -19,6 +19,8 @@ extends "grove.gd"
 const Threads := preload("../threads.gd")
 const Simple := preload("../display/simple.gd")
 const ROW := 8
+## How much of a colour a plant takes, and how much lighter it gets.
+const TAKES := [0.65, 1.2]
 # "shade": metres to which plants throw shade, more than `near` and `mid` at most, whichever form is drawn there. None beyond, and so no "far_shadows".
 # Without it each form throws its own as far as it is drawn.
 const SCRUB := {"near": 24.0, "mid": 80.0, "far": 420.0, "band": 6.0, "tile": 48.0, "step": 4.0, "breeze": 0.06, "tasks": 6, "level": 0.62}
@@ -171,7 +173,8 @@ func _begin() -> void:
 					if image.is_compressed(): image.decompress()
 				one = _mean(image, int(v.far))
 			mean += one / book.plants[kind].variants.size()
-		_shapes.append({"variants": variants, "mean": mean})
+		var takes: Array = book.plants[kind].get("takes", TAKES)
+		_shapes.append({"variants": variants, "mean": mean, "takes": Vector2(takes[0], takes[1])})
 		for many in _kinds[kind].forms + _kinds[kind].shades:
 			many.multimesh.use_custom_data = true
 			many.multimesh.custom_aabb = AABB(-Vector3.ONE * profile.mid * 2.0, Vector3.ONE * profile.mid * 4.0)
@@ -346,7 +349,7 @@ static func _grow(square: Rect2, from: Object, what: StringName, shapes: Array, 
 		var variant: Array = shape.variants[_variant(rows, i, shape.variants)]
 		_pose(out, n, rows, i, variant)
 		if climbs: _lean(out, n, climbs[i / ROW * 2], climbs[i / ROW * 2 + 1])
-		var tint := _tint(rows[i + 7], shape.mean)
+		var tint := _tint(rows[i + 7], shape.mean, shape.takes)
 		out[n + 12] = variant[0]
 		out[n + 13] = variant[1]
 		out[n + 14] = across
@@ -417,12 +420,12 @@ static func _lean(out: PackedFloat32Array, n: int, east: float, south: float) ->
 	out[n + 6] = east * out[n + 2] + south * out[n + 10]
 
 
-# A plant keeps some of its own green: a photograph has the ground between its leaves as well.
-static func _tint(tone: float, mean: Vector3) -> Vector3:
+# A plant keeps some of its own green: a photograph has the ground between its leaves as well. `takes` in the sheet says how much of a colour it takes and how much lighter than itself it may get, at most 1.9: for shrubs of many kinds and for blossom, whose colours somebody chose.
+static func _tint(tone: float, mean: Vector3, takes := Vector2(TAKES[0], TAKES[1])) -> Vector3:
 	if tone < 0.0: return Vector3.ONE
 	var all := int(tone)
 	var c := Color8(all >> 16, (all >> 8) & 255, all & 255).srgb_to_linear()
-	return Vector3.ONE.lerp(Vector3(c.r, c.g, c.b) / mean, 0.65).clamp(Vector3.ONE * 0.45, Vector3.ONE * 1.2)
+	return Vector3.ONE.lerp(Vector3(c.r, c.g, c.b) / mean, takes.x).clamp(Vector3.ONE * 0.45, Vector3.ONE * minf(takes.y, 1.9))
 
 
 func _show() -> void:
@@ -478,7 +481,7 @@ static func _gather(tiles: Array, eye: Vector3, how: Dictionary, shapes: Array) 
 			row[3] += base.x
 			row[7] += base.y
 			row[11] += base.z
-			var tint := _tint(rows[i + 7], shape.mean)
+			var tint := _tint(rows[i + 7], shape.mean, shape.takes)
 			row[12] = tint.x
 			row[13] = tint.y
 			row[14] = tint.z

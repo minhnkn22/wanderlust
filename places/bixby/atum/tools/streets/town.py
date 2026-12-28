@@ -119,11 +119,32 @@ class Map:
                 elif same[1] and k < len(new) and new[k] not in joins: new[k] = n
                 else: new.insert(k, n)
             self.ways[name] = [nodes[0], *new, nodes[-1]]
+        # Whole roads that go so many metres east and south, for lines that were drawn over a picture lying beside the ground. Their joints come along: one in the middle of a street that stays slides along it,
+        # or stays as well where a third number says 0: a drive bends to its gate then, and the crossing beside it keeps its shape.
+        roads, step, slide = self.changes.get("roads", {}), {}, {}
+        for name, by in roads.items():
+            if "highway" not in self.tags.get(name, {}) or name not in self.ways: raise SystemExit("The map has no road " + name)
+            for n in self.ways[name]:
+                step.setdefault(n, []).append(by[:2])
+                slide.setdefault(n, []).append(by[2] if len(by) > 2 else 1.0)
+        still = {n: (nodes[k - 1], nodes[k + 1]) for name, nodes in self.ways.items() if name not in roads and "highway" in self.tags.get(name, {}) for k, n in enumerate(nodes) if n in step and 0 < k < len(nodes) - 1}
+        others, gone_ = {n for name, nodes in self.ways.items() if name not in roads and "highway" in self.tags.get(name, {}) for n in nodes}, {}
+        for n in step.keys() & self.nodes.keys():
+            lon, lat = self.nodes[n]
+            near = Plane(lat, lon)
+            p = Point(np.mean(step[n], 0) * (np.mean(slide[n]) if n in others else 1.0))
+            beside = [near.metres(*self.nodes[m]) for m in still.get(n, ()) if m in self.nodes]
+            if len(beside) == 2:
+                line = LineString([beside[0], (0, 0), beside[1]])
+                p = line.interpolate(line.project(p))
+            gone_[n] = (lon + p.x / near.east, lat - p.y / near.north)
+        self.nodes.update(gone_)
         # Streets that somebody traced over a photograph take their ways along.
         self.traced = traced.read(Path(path).parent, self.changes)
         if self.traced:
             lon, lat = np.mean([p for one in self.traced for p in one["line"]], axis=0)
             traced.settle(self.traced, Plane(lat, lon), self.nodes, self.ways)
+            last = max(last, *map(int, self.nodes))   # It brought points of its own
             # What runs beside the lanes is part of the trace, so that `middle` is the middle of the lanes alone.
             for name in (w for one in self.traced for w, middle in one.get("instead", {}).items() if middle is not None):
                 self.tags[name] = {k: v for k, v in self.tags[name].items() if k.split(":")[0] not in ("cycleway", "parking", "shoulder")}
@@ -141,9 +162,18 @@ class Map:
         # corners of its own, so that a neighbour or a fence that had one with it stays as it is, and two that go the same way stay joined. They go from where the map draws them: what `move` says of a corner is about the road there, or an older
         # way of saying `aside`. A road has no outline, and its joints would come apart.
         both, own, self.by = [self.changes.get(k, {}) for k in ("shift", "aside")], {}, {}
+        # A `frame` is that for all outlines of buildings inside a ring that have no correction of their own: whoever drew them had a picture that lay so much aside.
+        for one in self.changes.get("frame", []):
+            ring = Polygon(one["ring"])
+            shapely.prepare(ring)
+            parts = {what for name, more in self.relations.items() if "building" in self.tags.get(name, {}) for what, _ in more}
+            for name, nodes in self.ways.items():
+                if "building" not in self.tags.get(name, {}) and name not in parts or any(name in self.changes.get(k, {}) for k in ("shift", "aside", "outlines")): continue
+                at = [self.nodes[n] for n in nodes if n in self.nodes]
+                if at and shapely.contains_xy(ring, at).all(): both[0] = {**both[0], name: one["by"]}
         for name in {**both[0], **both[1]}:
             if name not in self.ways: raise SystemExit("The map has no " + name)
-            if "highway" in self.tags.get(name, {}): raise SystemExit(name + " is a road. `shift` and `aside` are for outlines")
+            if "highway" in self.tags.get(name, {}): raise SystemExit(name + " is a road. `shift` and `aside` are for outlines, `roads` is for it")
             by = tuple(round(sum(one.get(name, (0, 0))[k] for one in both), 3) for k in (0, 1))
             for n in self.ways[name]:
                 if (n, by) in own: continue
@@ -621,14 +651,12 @@ BODY, AXLES = 2.375, 1.445
 CAR = 2.25
 
 
-def swept(before, points, after, houses):
-    """How wide a car may be that goes along there: its body cuts a corner that the line itself goes round."""
-    if houses is None: return 9.0
+def bodies(before, points, after):
+    """The middle line of a car's body every quarter of a metre of the way along there, from its first touch to its last where the lanes beside it are longer than the car."""
     whole = np.concatenate([before, points, after])
     whole = whole[np.r_[True, np.hypot(*np.diff(whole, axis=0).T) > 1e-6]]
     line, inner = LineString(whole), LineString(points)
     start = LineString(np.concatenate([before, points[:1]])).length if len(before) else 0.0
-    # Where the lanes beside it are longer than the car, it is measured from its first touch to its last.
     middle = np.arange(max(start - BODY, 0.0), min(start + inner.length + BODY, line.length) + 0.25, 0.25)
     def at(s):
         out = shapely.get_coordinates(shapely.line_interpolate_point(line, np.clip(s, 0, line.length)))
@@ -637,8 +665,13 @@ def swept(before, points, after, houses):
     front, back = at(middle + AXLES), at(middle - AXLES)
     way = (front - back) / np.maximum(np.hypot(*(front - back).T), 1e-6)[:, None]
     centre = (front + back) / 2
-    bodies = shapely.linestrings(np.stack([centre - way * BODY, centre + way * BODY], axis=1))
-    near = houses.query_nearest(bodies, max_distance=4.5, return_distance=True, all_matches=False)[1]
+    return shapely.linestrings(np.stack([centre - way * BODY, centre + way * BODY], axis=1))
+
+
+def swept(before, points, after, houses):
+    """How wide a car may be that goes along there: its body cuts a corner that the line itself goes round."""
+    if houses is None: return 9.0
+    near = houses.query_nearest(bodies(before, points, after), max_distance=4.5, return_distance=True, all_matches=False)[1]
     return round(min(near.min() if len(near) else 4.5, 4.5) * 2, 2)
 
 

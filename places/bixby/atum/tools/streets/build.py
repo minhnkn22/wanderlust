@@ -13,13 +13,17 @@ from pathlib import Path
 
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import nearest_points
 from shapely.strtree import STRtree
 
 from tools.solids.glb import save
+from . import envelope
 from .ground import Mesh, Slope, compose, kerbs, paint, picture
 from .town import HERE, Map, buildings, cut, join, lanes, less, narrow, network, polygons, pull_back
 
 VERSION = 1
+# Metres between houses that a car wants.
+ROOM = 2.2
 MADE = "atum-world tools/streets"
 
 
@@ -47,6 +51,40 @@ def cropped(of, box):
 
 def merged(base, more):
     return {**base, **{k: merged(base[k], v) if isinstance(v, dict) and isinstance(base.get(k), dict) else v for k, v in more.items()}}
+
+
+def redrawn(houses, told, plane):
+    """The houses of the map with those of somebody who knows better in their place. `told`: {"gone": ids of the map that nobody draws any more, "houses": [{"id", "rings": [[[longitude, latitude], ...]], "height"}]}.
+    An old outline that lies under a new house for the most part goes as well, and what a neighbour has in common with a new one belongs to the new one."""
+    missing = set(told.get("gone", [])) - {h["id"] for h in houses}
+    if missing: raise SystemExit("The map has no houses " + ", ".join(sorted(missing)[:9]))
+    new = [dict(id=one["id"], name="", use="house", shape=join([Polygon([plane.metres(*p) for p in ring]).buffer(0) for ring in one["rings"]]), height=round(one["height"], 2), known="survey") for one in told["houses"]]
+    over, out = join([h["shape"] for h in new]), []
+    for h in houses:
+        if h["id"] in told.get("gone", []): continue
+        if h["shape"].intersects(over):
+            rest = join([p for p in polygons(less(h["shape"], over)) if p.area > 1])
+            if rest.area < h["shape"].area / 2: continue
+            h = {**h, "shape": rest}
+        out.append(h)
+    return sorted(out + new, key=lambda h: h["id"])
+
+
+def lost(rows, before, houses):
+    """Refuses houses that stand where a car could drive before, or over the middle of a lane that ran beside them: too narrow for a car it may have been, but no way leads through a wall. One of the two is
+    wrong, and a photograph tells which: the wall, or the line that the map draws for the lane. `before` are the lanes between the houses of the map as it came, without `frame` and `roads`."""
+    said, tree = [], STRtree([h["shape"] for h in houses])
+    for now, k in zip(rows, envelope.twins(envelope.marks(rows), envelope.marks(before)) if rows and before else ()):
+        if k < 0: continue
+        was, line = before[k], LineString(now["points"])
+        if now["swept"] < ROOM <= was["swept"]:
+            near = min((houses[k] for k in tree.query(line, predicate="dwithin", distance=ROOM)), key=lambda h: h["shape"].distance(line), default=None)
+            at = near and [round(v, 1) for v in nearest_points(line, near["shape"])[0].coords[0]]
+            said.append(f"{envelope.name(now)} had {was['swept']} m and has {now['swept']}" + (f", beside {near['id']} at {at}" if near else ""))
+        elif was["clear"] > 0 and now["clear"] == 0:
+            inside = [(h, line.intersection(h["shape"])) for h in (houses[k] for k in tree.query(line, predicate="intersects"))]
+            said += [f"{envelope.name(now)} ran beside the houses and runs {part.length:.2f} m through {h['id']} at {[round(v, 1) for v in part.centroid.coords[0]]}" for h, part in inside if part.length > 0.1]
+    if said: raise SystemExit(f"{len(said)} lanes lose their room to houses:\n  " + "\n  ".join(said))
 
 
 def fronts(houses, streets):
@@ -116,12 +154,15 @@ def build(folder, out, more=None, changes=None):
     if rules["above"]:
         if not (folder / rules["above"]).is_file(): raise SystemExit(f"There is no {rules['above']} beside the map, and the rules name it for the heights of houses")
         with np.load(folder / rules["above"]) as got: laser = {k: got[k] for k in ("height", "at", "step")}
-    houses = buildings(town, rules, laser)
+    houses = mapped = buildings(town, rules, laser)
+    if rules["drawn"]:
+        if not (folder / rules["drawn"]).is_file(): raise SystemExit(f"There is no {rules['drawn']} beside the map, and the rules name it for houses that somebody draws")
+        houses = redrawn(houses, json.loads((folder / rules["drawn"]).read_text()), town.plane)
     # Where a place brings its own ground and houses, nothing is drawn. Cars know the way through all the same.
     own, tree_area = town.own, town.box
     if town.changes.get("holes"):
         hole = join([Polygon([town.plane.metres(*p) for p in ring]) for ring in town.changes["holes"]])
-        houses = [h for h in houses if h["shape"].intersection(hole).area < h["shape"].area / 2]
+        houses, mapped = ([h for h in some if h["shape"].intersection(hole).area < h["shape"].area / 2] for some in (houses, mapped))
         town.own = less(own, hole)
         tree_area = less(tree_area, hole)
     ground = compose(town, made, houses, rules)
@@ -130,6 +171,20 @@ def build(folder, out, more=None, changes=None):
     for _ in range(4):
         if not pull_back(made, rows): break
         rows = network(town, made, rules, ground["solid"])
+    if rules["drawn"] or town.changes.get("frame") or town.changes.get("roads"):
+        # The map as it came: what of it was moved since, streets or houses, may have run into the other.
+        raw, asis = town, {k: v for k, v in town.changes.items() if k not in ("frame", "roads")}
+        if len(asis) < len(town.changes):
+            raw = Map(folder / "map.osm", asis)
+            raw.place(source["box"], source.get("strip"))
+        there = buildings(raw, rules, laser) if raw is not town else mapped
+        if raw is not town and raw.changes.get("holes"): there = [h for h in there if h["shape"].intersection(hole).area < h["shape"].area / 2]
+        lost(rows, network(raw, lanes(raw, rules) if raw is not town else made, rules, join([h["shape"] for h in there])), houses)
+    in_the_way = []
+    if rules["stands"]:
+        if not (folder / rules["stands"]).is_file(): raise SystemExit(f"There is no {rules['stands']} beside the map, and the rules name it for what stands in the town")
+        walls_, what, known = envelope.read(folder / rules["stands"])
+        in_the_way = envelope.sentences(rows, walls_, what, envelope.blocked(rows, walls_, known))
     for row in rows: row.pop("on", None)
     overlap = narrow(rows)
     lines = paint(town, made, rules, ground["road"])
@@ -225,9 +280,9 @@ def build(folder, out, more=None, changes=None):
         # The extract lacks a part of these.
         broken=sorted(town.broken),
         # A car cannot pass here. Either the outline or the width is wrong, or it is an alley.
-        tight=[dict(lane=r["id"], name=r["name"], way=made["roads"][r["road"]].ways, clear=r["clear"]) for r in drive if r["clear"] < 2.2],
+        tight=[dict(lane=r["id"], name=r["name"], way=made["roads"][r["road"]].ways, clear=r["clear"]) for r in drive if r["clear"] < ROOM],
         # Nor round this corner, though the streets on both sides of it are wide enough.
-        corners=[dict(turn=r["id"], names=[rows[r["from"]]["name"], rows[r["next"][0]]["name"]], clear=r["swept"]) for r in rows if "junction" in r and r["swept"] < 2.2 <= min(rows[r["from"]]["swept"], rows[r["next"][0]]["swept"])],
+        corners=[dict(turn=r["id"], names=[rows[r["from"]]["name"], rows[r["next"][0]]["name"]], clear=r["swept"]) for r in rows if "junction" in r and r["swept"] < ROOM <= min(rows[r["from"]]["swept"], rows[r["next"][0]]["swept"])],
         # The map draws two streets side by side with less between them than their lanes are wide.
         overlap=overlap,
         stuck=[r["id"] for r in drive if not r["next"] and not r["leave"]])
@@ -242,6 +297,8 @@ def build(folder, out, more=None, changes=None):
     if any((target / new.name).exists() and target / new.name not in old for new in out.iterdir()): raise SystemExit(f"{target} holds other files with the names of a town. The new one is in {out}")
     replace(old, out, target)
     out.rmdir()
+    # The town is there, for what stands in it is set again by its lanes.
+    if in_the_way: raise SystemExit(f"{target} is built, and a car does not get past what stands in {len(in_the_way)} of its lanes. Set those things again, then `stands`:\n  " + "\n  ".join(in_the_way))
     return report
 
 

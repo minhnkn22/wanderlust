@@ -11,6 +11,8 @@ echo '{"side": "right"}' > ../sources/map/rules.json
 python3 -m tools.streets.build ../sources/map ../game/data/town ../sources/map/rules.json
 ```
 
+The map is kept without addresses, telephone numbers, web sites and parcel numbers, which people tag buildings with and nothing here reads. `python3 -m tools.streets.fetch --clean FOLDER` takes them out of a map fetched before.
+
 The starter's game stands in that town as soon as `game/data/town` exists. `addons/anka_world/streets/README.md` shows, walks and drives it.
 
 Keep `sources/map` with the place, `map.osm` included. The map changes every day, and a place must be able to be built again from what it
@@ -43,6 +45,13 @@ Two more correct where a building is: `"shift": {"way/12": [5.0, -1.5]}` moves a
 `aside` is the same as `shift`, written by `straighten.py` for a house that it took out of a road. Neighbours that share a wall go together if both are moved by as much, and a fence at a corner stays.
 Both are for outlines, not for roads. An older file that has corners of houses in `move` goes on working; once one of those houses gets a `shift`, run `straighten.py` again. Shift all outlines of a relation, not one.
 [tools/houses](../houses/README.md) finds those that lie beside their houses.
+
+Where the whole map lies aside, because its picture did, say it once: `"frame": [{"ring": [[lon, lat], ...], "by": [0.73, 0.81]}]` moves every outline of a building inside the ring that has no correction of its own, and `"roads": {"way/14": [0.73, 0.81]}` whole roads with
+their joints. A joint in the middle of a street that stays slides along it. Compare a few dozen houses with a laser survey first: if all lie aside by as much, it is the picture.
+Drives and ways through car parks go along with the houses between which they lie, or they lead through a wall. `"way/15": [0.73, 0.81, 0]` leaves the joints of one where they are, for a gate beside a crossing: both become one crossing if they come too near.
+
+What was set beside the lanes does not move along. `envelope.py` knows what a car needs there: set trunks and posts with `Way(lanes).aside(place, thick, free)`, write everything solid down with `save(FILE, parts, tight(lanes, walls))`, and name that file as `stands` in the
+rules. Each build then compares, and says after it is done which lanes have less room for a car than the file knows, and for which trunk. A lane that was tight before is no error: a car parked in it closes it for traffic. `python3 -m tools.streets.envelope TOWN FILE` asks again without a build.
 
 Give it as the fourth word to `build`. A name that the map does not have is an error, so nothing is corrected in vain.
 `corners` names turns that a car cannot make because of a house, though the streets are wide enough. Cars then stay out of them, which can cut off a street:
@@ -87,7 +96,15 @@ python3 -m tools.streets.cracks ../game/data/cracks.png
 `--known road=0.113,0.122,0.125` says the colour of a kind as well, and the tint of the photograph's hour goes out of all its pictures. Take it from a finer photograph, beside white paint: whatever makes the paint grey makes the asphalt right.
 
 gives each section a small picture of how worn, patched or dry its ground is, 1 kB each, from photographs that may be shipped (NAIP is in the public domain). Cars, crowns, shade and paint are taken out of it, and what is usual for asphalt changes from section
-to section without a step. `streets/sheet.gd` of the addon draws it, with grain, cracks, joints and tufts of its own. `"houses": false` leaves the plain boxes out, for a town that gets better houses.
+to section without a step. `streets/sheet.gd` of the addon draws it, with grain, cracks, joints and tufts of its own. `"houses": false` leaves the plain boxes out, for a town that gets better houses. `"drawn": "FILE"` then says where those stand, so that the ground is solid
+below them and nowhere else: `{"gone": ["way/7"], "houses": [{"id": "home/0", "rings": [[[lon, lat], ...]], "height": 5.2}]}`, FILE beside the map. `gone` are outlines of the map that nobody draws any more; what is not named stays.
+A lane that a car could take between the houses of the map has to have that room between the drawn ones as well, or the build stops and says where: one of the two is wrong, the wall or the line of the lane.
+
+### Gardens
+
+`gardens.py` says what of the open ground is lawn, bed or paved. A survey (`seen`) knows that to half a metre and not below trees, so a drive is drawn straight from the gate of a garage to the asphalt, a path from the door to the pavement, a bed along the walls and the lawn between
+them, if the survey saw one. `apron` lowers the kerb at the end of a drive. Each section gets one picture of 256 points that holds the distance to the nearest edge, not the ground itself: edges stay sharp to a few centimetres from 2 to 4 KB a section. Give its folder to
+`sheet.gd` as `gardens` before `dress()`. One picture more in `sheet.gdshader`, black where nobody gives one. `verge` and `trees` plant the strip between kerb and pavement. `barriers` are the hedges and garden walls that stand there: no drive and no path goes through one.
 
 ## Only the way between two places
 
