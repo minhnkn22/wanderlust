@@ -179,7 +179,7 @@ func _ready() -> void:
 
 	_sync_camera(0.0)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.__storyCmds = []; window.storyDebug = { _q: (c) => window.__storyCmds.push(c), view: (v, a) => window.__storyCmds.push('view:' + (v ? v + ':' + a : '')), look: (x, y, z, lx, ly, lz) => window.__storyCmds.push(x === undefined ? 'look:' : 'look:' + [x, y, z, lx, ly, lz].join(':')), walkToAnchor: (v, a) => window.__storyCmds.push('anchor:' + v + ':' + a), jumpScene: (s) => window.__storyCmds.push('scene:' + s), goPoint: (x, z, yaw) => window.__storyCmds.push('point:' + x + ':' + z + ':' + (yaw ?? 0)), goBeforeJoin: (d) => window.__storyCmds.push('before_join:' + (d ?? 900)), cruise: (mps) => window.__storyCmds.push('cruise:' + (mps ?? 0)), goStretch: (id, x, z) => window.__storyCmds.push('stretch:' + id + ':' + x + ':' + z), saveNow: () => window.__storyCmds.push('save'), setRoadTimeout: (ms) => window.__storyCmds.push('road_timeout:' + ms) };")
+		JavaScriptBridge.eval("window.__storyCmds = []; window.storyDebug = { _q: (c) => window.__storyCmds.push(c), view: (v, a) => window.__storyCmds.push('view:' + (v ? v + ':' + a : '')), look: (x, y, z, lx, ly, lz) => window.__storyCmds.push(x === undefined ? 'look:' : 'look:' + [x, y, z, lx, ly, lz].join(':')), lookAt: (tx, tz, d, h) => window.__storyCmds.push('look_at:' + [tx, tz, d ?? 45, h ?? 18].join(':')), setHour: (h) => window.__storyCmds.push('hour:' + h), setBattery: (p) => window.__storyCmds.push('battery:' + p), walkToAnchor: (v, a) => window.__storyCmds.push('anchor:' + v + ':' + a), jumpScene: (s) => window.__storyCmds.push('scene:' + s), goPoint: (x, z, yaw) => window.__storyCmds.push('point:' + x + ':' + z + ':' + (yaw ?? 0)), goBeforeJoin: (d) => window.__storyCmds.push('before_join:' + (d ?? 900)), cruise: (mps) => window.__storyCmds.push('cruise:' + (mps ?? 0)), goStretch: (id, x, z) => window.__storyCmds.push('stretch:' + id + ':' + x + ':' + z), saveNow: () => window.__storyCmds.push('save'), setRoadTimeout: (ms) => window.__storyCmds.push('road_timeout:' + ms) };")
 		ahead.curtain(false)
 		hud.curtain.visible = true
 		hud.curtain.color.a = 1.0
@@ -293,6 +293,7 @@ func _road_look(place: Dictionary) -> Dictionary:
 		"ground": look.ground,
 		"sea": place.sea,
 		"bind": rig.bind,
+		"compress_land": not (OS.has_feature("web") and bool(JavaScriptBridge.eval("!!window.atumLandRaw"))),
 		"reach": 1600.0 if OS.has_feature("web") else 4000.0,
 		"finishes": {
 			"road": wet.over(_road_scans.surface("clean_asphalt"), {"level": true}),
@@ -1541,6 +1542,26 @@ func _run_web_cmd(cmd: String) -> void:
 			_viewer = Transform3D(Basis(), Vector3(float(parts[1]), float(parts[2]), float(parts[3]))).looking_at(Vector3(float(parts[4]), float(parts[5]), float(parts[6])))
 		else:
 			_viewer = Transform3D()
+	elif cmd.begins_with("look_at:"):
+		var parts := cmd.split(":")
+		if parts.size() >= 5:
+			var tx := float(parts[1])
+			var tz := float(parts[2])
+			var dist := float(parts[3])
+			var h_off := float(parts[4])
+			var ty := road.height_at(tx, tz) if road != null else town.footing.base(tx, tz)
+			if not is_finite(ty): ty = walker.body.y
+			var target := Vector3(tx, ty + 3.0, tz)
+			var ex := tx + dist * 0.7
+			var ez := tz + dist * 0.7
+			var ey_g := road.height_at(ex, ez) if road != null else ty
+			var ey := maxf(ty, ey_g if is_finite(ey_g) else ty) + h_off
+			_viewer = Transform3D(Basis(), Vector3(ex, ey, ez)).looking_at(target)
+	elif cmd.begins_with("hour:"):
+		journey.hour = float(cmd.substr(5))
+		_sync_clock_light(true)
+	elif cmd.begins_with("battery:"):
+		journey.battery = clampf(float(cmd.substr(8)), 0.0, 100.0)
 	elif cmd == "save":
 		_save_now()
 	elif cmd.begins_with("road_timeout:"):
@@ -1615,6 +1636,10 @@ func _publish_web_state() -> void:
 		"laterArrived": later.arrived,
 		"cashCents": journey.cash_cents,
 		"drivenMetres": journey.driven_metres,
+		"battery": journey.battery,
+		"charging": journey.trip.is_charging(),
+		"parkingState": ride.driver.parking_state() if ride else "",
+		"hour": journey.hour,
 		"previewCount": journey.earned_preview_count(),
 		"productionCount": journey.earned_production_count(),
 	}

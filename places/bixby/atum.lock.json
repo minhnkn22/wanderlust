@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "9bca9f765a4ce21274573310a93a16c79d23a5a4",
+ "commit": "4156d622b74183b028e3050119c5f53a7217d0e3",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -436,7 +436,7 @@
   "game/addons/anka_world/landscape/ground.gd": "6552b18c14308663dfde3f4e76a0fef83f01a322f720a8f7c6ec7440a8d0bf9b",
   "game/addons/anka_world/landscape/ground.gdshader": "c93bad2962ed28d2a8c9fb0707fab57484a7f81370ad0f570b11774690766ead",
   "game/addons/anka_world/landscape/heights.gd": "b52fb5d548b6765a89e77c6b52707506966b667399dd376e4a9bdb2e851ab952",
-  "game/addons/anka_world/landscape/land.gd": "283a311d44734ac9d87d0fc46141c4f19731a95880725aac7d538a959087433c",
+  "game/addons/anka_world/landscape/land.gd": "97515a870888a5df4c94a43bf2fc670d27930c52ea5b6b5f046a5c474326f36c",
   "game/addons/anka_world/lighting/README.md": "0d378a3583ec9b74f7c089ea4b400de37f86e003fa56e32b1106779f5ad454a8",
   "game/addons/anka_world/lighting/air.gdshaderinc": "fd1bcec958df561f1eb51f13205b033a7645fa940a8d23be8319591ddde456dd",
   "game/addons/anka_world/lighting/atmosphere.gd": "1f5435f2503fa2c31d88b21719a9d3c8f3881958addaa4a1d0a899d1ab320d32",
@@ -456,7 +456,7 @@
   "game/addons/anka_world/onward/grown.gd": "4a6c73672d779e392b06b746273d7ca3d799c8aa0815e43d1d440fdbe8ef14b1",
   "game/addons/anka_world/onward/later.gd": "d3f0b9503c043ba30f12ebaaa95e412a07dcd7c77ef5daef76fbb10a9a2f75ba",
   "game/addons/anka_world/onward/road.gd": "054b82d6f40044862a1f798893ea3003470433ad5d9f672969b6c627fc829493",
-  "game/addons/anka_world/onward/stretch.gd": "53d5a1844c878865958957915ea7d6af0b4dfb4972e5655e1b62a2c3d3cd0c58",
+  "game/addons/anka_world/onward/stretch.gd": "540d335383547f80f7fc8160a51546dc799e0cf4860090548f45624f217c3903",
   "game/addons/anka_world/origin.gdshaderinc": "556cbe09fb5ad8820473435db13fd174e320f39fda7a1e475e4ac14502958bce",
   "game/addons/anka_world/outlook/README.md": "6b82dd347ad7646984a584d07801077336cbd620c52d17dc6252fc7628363930",
   "game/addons/anka_world/outlook/outlook.gd": "ea137ca83299dd742c1a19f679643a6a0512a75c32d52bd19f243cadb612f655",

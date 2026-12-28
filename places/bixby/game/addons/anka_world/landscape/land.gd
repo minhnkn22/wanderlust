@@ -37,6 +37,11 @@ var batch_size := 1 if OS.has_feature("web") else 8
 var step_budget_ms := 4.5 if OS.has_feature("web") else 0.0
 ## When true, build pieces incrementally on the main thread without WorkerThreadPool.
 var incremental := OS.has_feature("web")
+## Compress compatibility terrain vertices/normals with ARRAY_FLAG_COMPRESS_ATTRIBUTES on a shared seam-free grid.
+var compress_vertices := true
+const _QUANT_SPAN_Y := 510.0 # 2 * 255 m -> 510 / 65535 = 2 / 257 m (~7.78 mm step, <= 3.9 mm error)
+const _QUANT_INV_Y := 65535.0 / _QUANT_SPAN_Y
+const _QUANT_STEP_Y := _QUANT_SPAN_Y / 65535.0
 ## The heights alone, for whoever asks on another thread or longer than this land lasts.
 var heights: Heights
 var _y := PackedFloat32Array()
@@ -61,6 +66,8 @@ class _PieceBuilder:
 	var j1 := 0
 	var wide := 0
 	var deep := -INF
+	var ps := 64
+	var compress := true
 	var remap := PackedInt32Array()
 	var at := PackedVector3Array()
 	var up := PackedVector3Array()
@@ -69,13 +76,15 @@ class _PieceBuilder:
 	var done := false
 	var mesh: Resource = null
 
-	static func begin(first_: Vector2i, from_: Heights, taken__: PackedByteArray, only: Rect2i, deep_: float, ps: int) -> _PieceBuilder:
+	static func begin(first_: Vector2i, from_: Heights, taken__: PackedByteArray, only: Rect2i, deep_: float, ps_: int, compress_ := true) -> _PieceBuilder:
 		var b := _PieceBuilder.new()
 		b.first = first_
 		b.from = from_
 		b.taken_ = taken__
-		var nx := mini(ps, from_.columns - 1 - first_.x)
-		var nz := mini(ps, from_.rows - 1 - first_.y)
+		b.ps = ps_
+		b.compress = compress_
+		var nx := mini(ps_, from_.columns - 1 - first_.x)
+		var nz := mini(ps_, from_.rows - 1 - first_.y)
 		b.i0 = maxi(0, only.position.x - first_.x)
 		b.i1 = mini(nx, only.end.x - first_.x)
 		b.j0 = maxi(0, only.position.y - first_.y)
@@ -195,20 +204,54 @@ class _PieceBuilder:
 			if budget_usec > 0 and Time.get_ticks_usec() - began >= budget_usec:
 				return false
 		if not index_.is_empty():
-			var arrays := []
-			arrays.resize(Mesh.ARRAY_MAX)
-			arrays[Mesh.ARRAY_VERTEX] = at_
-			arrays[Mesh.ARRAY_NORMAL] = up_
-			arrays[Mesh.ARRAY_INDEX] = index_
-			var am := ArrayMesh.new()
-			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arrays)
-			mesh = am
+			mesh = make_compat_mesh(at_, up_, index_, cell_, ps, i0, i1, j0, j1, compress)
 		remap = PackedInt32Array()
 		at = PackedVector3Array()
 		up = PackedVector3Array()
 		index = PackedInt32Array()
 		done = true
 		return true
+
+	# Builds a gl_compatibility triangle-strip ArrayMesh, optionally compressing vertices/normals with
+	# Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES (20 -> 12 B/vert) on a shared seam-free quantization grid:
+	# - X/Z anchor [0, 257 * cell]: since 65535 = 255 * 257, every grid point vi * cell maps to exact uint16 vi * 255 (0.0 m X/Z error).
+	# - Y anchor [y0, y0 + 510] with y0 a multiple of 2.0 m (257 steps): pre-snapping to bin centers gives identical uint16 across all pieces and stretch joins (<= 3.9 mm height error, <= 0.03 mm ULP seam).
+	# Two unreferenced anchor vertices fix the surface quantization AABB while custom_aabb keeps frustum culling tight.
+	static func make_compat_mesh(at_: PackedVector3Array, up_: PackedVector3Array, index_: PackedInt32Array, cell_: float, ps_: int, i0_: int, i1_: int, j0_: int, j1_: int, compress_: bool) -> ArrayMesh:
+		var min_y := INF
+		var max_y := -INF
+		for k in at_.size():
+			var yv := at_[k].y
+			if yv < min_y: min_y = yv
+			if yv > max_y: max_y = yv
+		var tight := AABB(Vector3(i0_ * cell_, min_y, j0_ * cell_), Vector3((i1_ - i0_) * cell_, maxf(0.1, max_y - min_y), (j1_ - j0_) * cell_))
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_INDEX] = index_
+		var am := ArrayMesh.new()
+		if compress_ and ps_ <= 256 and (max_y - min_y) <= _QUANT_SPAN_Y - 4.0:
+			var y0 := floorf(min_y * 0.5) * 2.0
+			var span_xz := 257.0 * cell_
+			var half_xz := 0.5 * (span_xz / 65535.0)
+			var qat := PackedVector3Array()
+			qat.resize(at_.size() + 2)
+			for k in at_.size():
+				var p := at_[k]
+				qat[k] = Vector3(p.x + half_xz, (roundf(p.y * _QUANT_INV_Y) + 0.5) * _QUANT_STEP_Y, p.z + half_xz)
+			qat[at_.size()] = Vector3(0.0, y0, 0.0)
+			qat[at_.size() + 1] = Vector3(span_xz, y0 + _QUANT_SPAN_Y, span_xz)
+			var qup := up_.duplicate()
+			qup.append(Vector3.UP)
+			qup.append(Vector3.UP)
+			arrays[Mesh.ARRAY_VERTEX] = qat
+			arrays[Mesh.ARRAY_NORMAL] = qup
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arrays, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+			am.custom_aabb = tight
+		else:
+			arrays[Mesh.ARRAY_VERTEX] = at_
+			arrays[Mesh.ARRAY_NORMAL] = up_
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arrays)
+		return am
 
 
 func open(what: Dictionary, folder: String) -> bool: return take(Heights.read(what, folder))
@@ -370,7 +413,7 @@ func _follow_budgeted(at: Vector3) -> void:
 					best_i = k
 			var first := _left[best_i]
 			_left.remove_at(best_i)
-			_builder = _PieceBuilder.begin(first, heights, _taken, _only_rect(), water - 3.0, piece_size)
+			_builder = _PieceBuilder.begin(first, heights, _taken, _only_rect(), water - 3.0, piece_size, compress_vertices)
 		var left_usec := maxi(200, budget - (Time.get_ticks_usec() - began)) if budget > 0 else 0
 		if not _builder.step(left_usec): return
 		var res := _builder.mesh
@@ -398,11 +441,11 @@ func _make_inline(batch: Array) -> void:
 	for first: Vector2i in batch:
 		var res: Resource = null
 		if _compat and not _blind:
-			var b := _PieceBuilder.begin(first, heights, _taken, only, deep, piece_size)
+			var b := _PieceBuilder.begin(first, heights, _taken, only, deep, piece_size, compress_vertices)
 			b.step(0)
 			res = b.mesh
 		else:
-			res = _piece(first, heights, _taken, _blind, only, deep, piece_size, _compat)
+			res = _piece(first, heights, _taken, _blind, only, deep, piece_size, _compat, compress_vertices)
 		if res == null: continue
 		var node := MeshInstance3D.new()
 		node.mesh = res.get_mesh() if _blind else res
@@ -422,11 +465,12 @@ func _make(batch: Array) -> void:
 	var compat := _compat
 	var only := _only_rect()
 	var ps := piece_size
+	var comp := compress_vertices
 	# Nobody sees through that much water, and waves never bare it.
 	var deep := water - 3.0
 	_batch = batch
 	_made = made
-	_task = WorkerThreadPool.add_group_task(func(k): made[k] = _piece(batch[k], from, taken_, blind, only, deep, ps, compat), batch.size())
+	_task = WorkerThreadPool.add_group_task(func(k): made[k] = _piece(batch[k], from, taken_, blind, only, deep, ps, compat, comp), batch.size())
 
 
 ## All of it at once: for a first picture, behind a curtain.
@@ -471,7 +515,7 @@ func _show() -> void:
 		pieces[_batch[k]] = node
 
 
-static func _piece(first: Vector2i, from: Heights, taken_: PackedByteArray, blind: bool, only: Rect2i, deep: float, ps := 64, compat := false) -> Resource:
+static func _piece(first: Vector2i, from: Heights, taken_: PackedByteArray, blind: bool, only: Rect2i, deep: float, ps := 64, compat := false, compress := true) -> Resource:
 	var columns_ := from.columns
 	var rows_ := from.rows
 	var cell_ := from.cell
@@ -547,14 +591,7 @@ static func _piece(first: Vector2i, from: Heights, taken_: PackedByteArray, blin
 					index.append(emit_vert.call(i, rj))
 					index.append(emit_vert.call(i + 1, rj))
 		if index.is_empty(): return null
-		var arrays := []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = at
-		arrays[Mesh.ARRAY_NORMAL] = up
-		arrays[Mesh.ARRAY_INDEX] = index
-		var am := ArrayMesh.new()
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arrays)
-		return am
+		return _PieceBuilder.make_compat_mesh(at, up, index, cell_, ps, i0, i1, j0, j1, compress)
 
 	for j in range(j0, j1):
 		var gj := first.y + j

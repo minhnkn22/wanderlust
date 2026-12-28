@@ -699,6 +699,7 @@ func take(got: Dictionary, look: Dictionary) -> bool:
 	add_child(land)
 	land.own = own
 	if look.has("incremental"): land.incremental = bool(look.incremental)
+	if look.has("compress_land"): land.compress_vertices = bool(look.compress_land)
 	land.material = Surface.surface(look.scans, got.photo, frame, look.ground)
 	land.material.set_shader_parameter("scrub", Vector2(look.get("scrub", 0.0) if growth else 0.0, 2.4))
 	if got.get("below"): Surface.below(land.material, got.below, growth.ground(), look.get("shade", 100.0))
