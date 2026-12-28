@@ -434,7 +434,7 @@ def awning(d, face, hole, finish, out=0.8):
 def cover(d, look, points, normal, u, v):
     """Four corners of a small roof with the cover of the house."""
     tone = look["roof"] if look["pitched"] else look["flat"]
-    extra = [*np.sqrt(np.clip(tone[1], 0, 1)), COVERS[tone[0]]]
+    extra = [0, 0, *np.sqrt(np.clip(tone[1], 0, 1)), COVERS[tone[0]]]
     p = np.array(points, float)
     d.base.add("roofing", p, np.tile(np.asarray(normal, float), (4, 1)), np.c_[[0, u, u, 0], [0, 0, v, v], np.tile(extra, (4, 1))], [[0, 1, 2], [0, 2, 3]])
 

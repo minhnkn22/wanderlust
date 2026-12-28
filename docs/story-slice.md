@@ -368,3 +368,8 @@ After the review of 28 December a saved trip more than `AFAR` (250 m) from a tow
 - `feat/the-town`: `feat/dewey` at `930481ab` (66 houses under roofs out of the laser survey, gardens, the level Incline) and `feat/one-trip` at `957fc96b` (no hitch when the car starts to drive itself), with Atum World `feat/the-town` (its #104). The check in Chrome looks at the houses along the road and to its sides at 250 and 500 m (`town-*.png`).
 - The check stops the car at the highway before it gets out: the car now arrives there by itself and drives on.
 - Page `v-b7ce1a9f03d1`: 41 and 31 checks, 686 programs, 70 MB before one can play. In the pictures the car that drives itself took the wrong way out of the drive; mended in Atum World `420142ad` (`traffic.gd`, `network.quickest`). Look at `dewey-drive-*.png` in each round: the car has to turn left out of the drive.
+
+### The houses from 420 to 850 m, a parcel of their own · 28 December 2026
+- `sm_homes_2` comes from 400 m on and goes at 440 m. In Chrome on the M2 mini at 25 mph: at most 33 ms in a frame while it is fetched from the same machine and built within 2 m of the way, 24 MB of meshes, 94 draws more at metre 620, 4 MB to fetch (gzip). Tab and graphics together some 65 MB more at metre 780.
+- The small roofs over the doors were signal red, their colour two places too early in the file. Mended in Atum World `43d5b8d3` with a test, and in both parcels.
+- `tests/streets_solid.gd` had not known a parcel without parked cars and hung. Both ways and the way to the sea are driven without touching any of the 102,861 walls.
