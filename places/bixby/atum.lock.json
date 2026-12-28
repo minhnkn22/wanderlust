@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "6a2a1692dd9ed7467a615a17cf6b8d5ee31422e9",
+ "commit": "0dfa00a65a3dc4c9444db27b2c466578d106bc8e",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -621,7 +621,7 @@
   "game/addons/anka_world/vehicles/README.md": "b8fe60d9181e1511436a90eb1b8e160acb835095ee485d529367a0807bd507c7",
   "game/addons/anka_world/vehicles/bodywork.gd": "c65103a82f57961617d5d485fb02c84c5b1346a6019dcf02322ae93bd104a94b",
   "game/addons/anka_world/vehicles/cabin.gd": "d6b2e13a08daa374b1a18e60e30ebfdf27190316a8373194dba63bd6a480100f",
-  "game/addons/anka_world/vehicles/car.gd": "75af5d3a5b568266a063d0b7ce5f112cc9842dbed6ea80948fbc5006fe828333",
+  "game/addons/anka_world/vehicles/car.gd": "df6b37d71d4a85a8f777feff971cd2d15c24d4516337732cabf3db38b89cf61a",
   "game/addons/anka_world/vehicles/chassis.gd": "73998947582ca84c52be6e7ad0547f5a05141a66040a759057d8f5d81b76c9ae",
   "game/addons/anka_world/vehicles/contact.gd": "dedf94e21855afac08627052a7eccacfb4a7151f5ca9f974150b5534adfec4b6",
   "game/addons/anka_world/vehicles/crumbs.gd": "4057fc815a8c6c69f25a72ba6ed64a3f6dbefb92ef6027c7b306dee6d1b5fd50",
@@ -634,7 +634,7 @@
   "game/addons/anka_world/vehicles/glass_rain.gdshader": "7784786834e1c76f244d558d314dce08eeb67101df574c24854d7dc7a148d624",
   "game/addons/anka_world/vehicles/glass_space.gdshaderinc": "80a242c667367e2981a14b66f779c0b7d1f684310b37543aca661e818d46dbee",
   "game/addons/anka_world/vehicles/lens.gd": "f2d6eada1ff2507704a6c3230e3e01aefa7fa0c342bcb8a9a13441b289dd9a59",
-  "game/addons/anka_world/vehicles/lights.gd": "df13dac24ccf62c738ba29c57984684467d4b6490db6d64b30b66574d05348da",
+  "game/addons/anka_world/vehicles/lights.gd": "d31876ad587498cea98d623c2c902a4b17aeeb9aae115ec150381f720a502969",
   "game/addons/anka_world/vehicles/mirror.gdshader": "b72e5ed050cc488f90738f9acb7ed7386c2957d32425aae27c1505d29e17e46f",
   "game/addons/anka_world/vehicles/mirrors.gd": "34bf717f24ddcdfca3ff047c6cbc0321e2246e75d8888c2a41e4ac4decb460ef",
   "game/addons/anka_world/vehicles/rear_camera.gd": "7cde86ac40e7a84b969d9d6cf7aa4f502ae68fd7a96e1f4f44bcda10c28d6627",

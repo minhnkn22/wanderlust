@@ -668,6 +668,14 @@ if (mode === 'road') {
   assert(s.drivenMetres > setOff + 90 && s.itself, `It gets on (${(s.drivenMetres - setOff).toFixed(0)} m in 32 s)`)
   markMtlPhase('dewey_drive')
 
+  // When recording programs.json, capture dusk/night additive lighting shaders under the 'evening' occasion without affecting daytime checks.
+  if (recordOut) {
+    await page.evaluate(() => window.storyDebug.setHour(20.5))
+    await sleep(2500)
+    await page.evaluate(() => window.storyDebug.setHour(9.0))
+    await sleep(400)
+  }
+
   // The houses and gardens of the first streets, along the road and to its sides.
   for (const [name, at] of Object.entries({
     '0250-on': [316.74, 18.48, 1175.06, 288.01, 18.98, 1134.13],

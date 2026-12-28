@@ -1007,7 +1007,7 @@ func _setup_car() -> void:
 		return
 	ride = Ride.new()
 	add_child(ride)
-	if not ride.setup(town, {"own": CAR, "cars": 0, "models": [], "drivers": [], "with": {"probe": false}}):
+	if not ride.setup(town, {"own": CAR, "cars": 0, "models": [], "drivers": [], "with": {"probe": false, "glow_day": false}}):
 		ride.free()
 		ride = null
 		return
@@ -1748,8 +1748,13 @@ func _ahead_step() -> void:
 	var tag := "drive"
 	var soon := []
 	var over := []
+	var sun_deg := rad_to_deg(asin(clampf(clock.sun().y, -1.0, 1.0)))
 	var home_bay := venue_anchor(str(journey.data.get("origin", "")), "bay")
 	var from_home := Vector2(camera.global_position.x - home_bay.x, camera.global_position.z - home_bay.z).length() if home_bay.is_finite() else 0.0
+	if sun_deg < 10.0:
+		soon.append("evening")
+	elif sun_deg > 15.0:
+		over.append("evening")
 	if journey.active_scene in ["sf", "sf_bush"]:
 		tag = journey.active_scene
 		over.append("town")
@@ -1763,6 +1768,8 @@ func _ahead_step() -> void:
 		tag = "bubueys"
 	elif from_home > 350.0:
 		tag = "town"
+	if sun_deg < 10.0:
+		tag = "evening"
 	if journey.active_scene == "sm":
 		if state() == "car" or from_home > 80.0:
 			soon.append("town")
