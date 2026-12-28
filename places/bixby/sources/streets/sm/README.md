@@ -29,7 +29,7 @@ built from this folder. Zero is 34.0207775 N, 118.461037 W, x to the east, z to 
 cd places/bixby/atum          # or a checkout of Atum World, with npm ci --prefix tools/streets once
 python3 tools/measuring/ground.py ../sources/streets/sm/ground.json ../sources/streets/sm/heights.npz      # only if the plan changed
 python3 -m tools.streets.build ../sources/streets/sm ../game/data/story/sm ../sources/streets/sm/rules.json ../sources/streets/sm/changes.json     # one minute
-python3 -m tools.streets.coloured ../game/data/story/sm PHOTOS --pixels 128 --known road=0.113,0.122,0.125 pavement=0.33 kerb=0.33 path=0.3      # PHOTOS: NAIP 2022, one I_J.webp for each section
+python3 -m tools.streets.coloured ../game/data/story/sm PHOTOS --pixels 128 --known road=0.113,0.122,0.125 concrete_road=0.34,0.335,0.32 pavement=0.325,0.295,0.25 kerb=0.31,0.29,0.255 path=0.3      # PHOTOS: NAIP 2022, one I_J.webp for each section
 python3 -m tools.streets.cracks ../game/data/story/sm_streets/cracks.png
 python3 -m tools.houses.scattered ../sources/streets/sm/houses.json ../build/sm/houses        # one minute. index.json, styles.json and the three .bin of it go to game/data/story/sm_houses
 cd ../sources/streets/sm                                                                      # trees, hedges, shrubs. ATUM: the engine. WORK: see the head of plants.py
