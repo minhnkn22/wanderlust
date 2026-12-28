@@ -392,3 +392,11 @@ Merged `origin/feat/the-coast-alive` of the game and of Atum World (`ae806ce2`);
 Rails are walls now: `Roadside.along` hands each stretch's rails to its ground (`footing.add_walls`), one wall for each span between two posts, as high as the beam. The two spans at each end, which go down into the ground, stop nobody.
 
 `tests/roadside.gd` (in `tests/checks.json`) holds the story's road to two stretches as a browser does and checks: Bixby has one roadside and no stones; the car, driven at five rails at 12 m/s from the lanes, is stopped by each and gets no further than a metre; after a jump to Little Sur and one to Point Sur at most two stretches are held, each has one roadside if it has a sheet and none else, and Bixby's is gone with Bixby; back on Bixby it is laid again with the same counts; when the road goes, no roadside is left. 29 checks.
+
+## Plants and the road's edge on all 15 stretches of the story's page (`feat/highway-alive`, Atum World `aabb2c1d`) · 28 December 2026
+
+Every stretch has a `roadside.json` in Git (`.gitignore` lets it through, `store.json` leaves it out of the packs) and its `growth.bin`. `tools/story_web.py` lays both beside each packed stretch outside its cache key and adds the plants' folder as a parcel of `big_sur` (`journey.json`). `tools/road_memory.mjs` has `--bare` (the same page without plants and roadside, `window.atumBare`), `--mode views` (stills from `views.json`, the game's panels off with the debug word `plain:1`) and prints draws.
+
+Two faults found in the page and mended: tree squares of 384 m against stretches 192 m apart (now 192, checked in `tests/roadside.gd`), and streamed stretches that came without plants and roadside (Atum World `aabb2c1d`). The 110 mph drive runs without an error and holds two stretches, but **does not meet the budget**: numbers, the sheet and what two more photographs say are in [sources/road/views/README.md](../places/bixby/sources/road/views/README.md), third step. Next: spread the arrival of plants and roadside over frames, fewer draws for far trees, a tone for Point Sur's plain, more blue in the leaves.
+
+Checks: `tests/roadside.gd` 30, `tests/story.gd` 132, engine `tests/anka_browser.gd`, `tests/roadside.py`.

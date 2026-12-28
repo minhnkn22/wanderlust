@@ -38,7 +38,15 @@ func open(path: String, ground: Object) -> bool:
 	if not sheet is Dictionary or sheet.get("version") not in [1.0, 2.0]:
 		push_error("No growth of version 1 or 2 in " + path)
 		return false
-	var data := FileAccess.get_file_as_bytes(path.get_base_dir().path_join(sheet.file)).decompress(int(sheet.bytes), FileAccess.COMPRESSION_DEFLATE)
+	return open_bytes(sheet, FileAccess.get_file_as_bytes(path.get_base_dir().path_join(sheet.file)), ground, false, path)
+
+
+## The same out of what has travelled: growth.json as it was read, and the file it names, packed or `unpacked` already (onward/later.gd: ask_inflated).
+func open_bytes(sheet: Dictionary, packed: PackedByteArray, ground: Object, unpacked := false, path := "growth.json") -> bool:
+	if sheet.get("version") not in [1.0, 2.0]:
+		push_error("No growth of version 1 or 2 in " + path)
+		return false
+	var data := packed if unpacked else packed.decompress(int(sheet.bytes), FileAccess.COMPRESSION_DEFLATE)
 	_columns = int(sheet.columns)
 	_rows = int(sheet.rows)
 	var cells := _columns * _rows

@@ -38,6 +38,8 @@ A failed read consumes the download. `failed_stretch(id)` then stays true and ba
 
 When `road.incremental` is true (default in web exports without threads), `road.gd` reads approaching stretches one step per frame via `Stretch.Reader`, `land.gd` builds `batch_size` (2 on web) terrain pieces per frame without `WorkerThreadPool`, and `town.gd` parses one section per frame. When stretches live beside the page rather than inside `index.pck`, a `manifest.json` in the stretches folder lists each stretch's core files (`town/{town.json,land.bin,levels.bin,network.json}`, `ground.webp`, optional `shore.json`/`swell.*`/`growth.*`/`floor.webp`/`houses/*`/`bridges/*`). With `road.later` set, `road.open()` recognizes manifest stretches, `road.bring(id)` / `_next()` fetches and validates core files into a disposable temp directory outside `user://` (never mounting a PCK), `town.gd` streams only nearby `.glb.bin` sections on demand via `later.ask()`, and `road._leave(id)` cancels pending fetches and deletes the staged directory on eviction. Native threaded behavior is unchanged.
 
+A stretch read that way has its ground first. If the look has `plants`, `growth.json`, `growth.bin` and the floor's picture are fetched after it is shown and the plants stand then; `road.brings(id, "roadside.json")` tells others (`streets/roadside.gd`) that a file of the stretch travels, to be asked of `road.later` under `road.folder/id/`.
+
 ## Why the world moves
 
 Numbers of 32 bits place a thing to a millimetre within some 8 km, and to 3 cm after 400. So every stretch counts metres from its own middle. Whoever goes 16 m over an end is in the next, and in that frame everything

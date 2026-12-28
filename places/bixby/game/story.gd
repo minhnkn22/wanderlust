@@ -322,7 +322,7 @@ func _plain_wet(colour: Color, how := {}) -> Material:
 ## rails and delineators as it comes. The stretch's page has to bring that file with it.
 func _lay_roadside() -> void:
 	var look: Dictionary = _road_place.get("look", {})
-	if road == null or not look.has("roadside"): return
+	if road == null or not look.has("roadside") or _bare_road(): return
 	var edge: Dictionary = look.roadside.duplicate(true)
 	if _road_scans and _road_scans.has("gravel_road"): edge.gravel = _road_scans.picture("gravel_road", "diff")
 	if edge.has("stones") and not DirAccess.dir_exists_absolute(str(edge.stones)): edge.erase("stones")
@@ -368,7 +368,7 @@ func _road_look(place: Dictionary) -> Dictionary:
 	}
 	# What a place says of its own plants and of the cars that stand there, as onward/road.gd takes them.
 	for more: String in ["plants", "cars"]:
-		if look.has(more): out[more] = look[more]
+		if look.has(more) and not (more == "plants" and _bare_road()): out[more] = look[more]
 	# In a browser every draw counts: `plants_web` is laid over `plants` there, word by word (fewer variants, broader squares, a shorter reach).
 	if OS.has_feature("web") and out.has("plants") and look.has("plants_web"):
 		out.plants = out.plants.duplicate(true)
@@ -376,6 +376,11 @@ func _road_look(place: Dictionary) -> Dictionary:
 			if look.plants_web[word] is Dictionary and out.plants.get(word) is Dictionary: out.plants[word].merge(look.plants_web[word], true)
 			else: out.plants[word] = look.plants_web[word]
 	return out
+
+
+# For whoever measures what plants and roadside cost: a page told `window.atumBare = true` before it starts has the road without both.
+func _bare_road() -> bool:
+	return OS.has_feature("web") and bool(JavaScriptBridge.eval("!!window.atumBare"))
 
 
 # Three numbers of a place's data as a tint, or none.
@@ -1729,6 +1734,9 @@ func _run_web_cmd(cmd: String) -> void:
 		if _debug_cruise > 0.0 and ride:
 			ride.driver.release()
 			ride.driver.drive.stop()
+	elif cmd.begins_with("plain:"):
+		# Pictures for comparing with photographs: without the game's panels over them.
+		hud.visible = cmd.substr(6) != "1"
 	elif cmd.begins_with("stretch:"):
 		var parts := cmd.split(":")
 		if parts.size() >= 4 and road != null:
@@ -1756,6 +1764,7 @@ func _publish_web_state() -> void:
 		"endCardOpen": journey.end_card_open,
 		"freeRoam": journey.free_roam,
 		"activeScene": journey.active_scene,
+		"draws": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		"stretch": road.here.id if (road != null and road.here != null) else "",
 		"stretches": road.stretches.keys() if road != null else [],
 		"visibleStretches": road.stretches.keys().filter(func(id): return road.stretches[id].visible) if road != null else [],

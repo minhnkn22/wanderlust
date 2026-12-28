@@ -28,6 +28,7 @@ signal left(id: String)
 
 const Stretch := preload("stretch.gd")
 const Grown := preload("grown.gd")
+const Growth := preload("../planting/growth.gd")
 const Later := preload("later.gd")
 const Land := preload("../landscape/land.gd")
 const Surface := preload("../landscape/ground.gd")
@@ -721,7 +722,51 @@ func _show(one: Stretch) -> void:
 	one.visible = true
 	_share_out()
 	for thicket in _planted: thicket.forget(one.box())
+	_grow_later(one)
 	came.emit(one)
+
+
+## Whether a stretch that travels has such a file, as its row of manifest.json names it ("roadside.json"): for those who lay something of their own on each stretch.
+func brings(id: String, file: String) -> bool:
+	return later != null and not _is_local(id) and _manifest.get(id, []).has(file)
+
+
+# A stretch that has streamed in piece by piece has its ground, but nothing of what grows on it: where plants are wanted, growth.json, growth.bin and the picture of the
+# forest's floor come after it, and the plants stand as soon as they are there. A stretch that was fetched whole before it was read has them already.
+func _grow_later(one: Stretch) -> void:
+	if not look.has("plants") or not brings(one.id, "growth.json") or not brings(one.id, "growth.bin"): return
+	if one.growth != null and one.growth.count + one.growth.low.size() > 0: return
+	var id := one.id
+	var from := folder.path_join(id)
+	var away := one.away(_last_body) if _last_body.is_finite() else 0.0
+	later.ask(from.path_join("growth.json"), func(text: PackedByteArray) -> bool:
+		var sheet = JSON.parse_string(text.get_string_from_utf8())
+		if not sheet is Dictionary: return false
+		later.ask_inflated(from.path_join("growth.bin"), func(packed: PackedByteArray, unpacked: bool) -> bool:
+			# It may have gone meanwhile, and come again: then it has asked anew.
+			if not is_instance_valid(one) or stretches.get(id) != one or one.land == null: return true
+			var grown := Growth.new()
+			if not grown.open_bytes(sheet, packed, one.land.heights, unpacked, from.path_join("growth.json")): return true
+			one.growth = grown
+			one.land.material.set_shader_parameter("scrub", Vector2(look.get("scrub", 0.0), 2.4))
+			_share_out()
+			for thicket in _planted: thicket.forget(one.box())
+			if grown.below: _floor_later(one, id, from, grown)
+			return true, away)
+		return true, away)
+
+
+func _floor_later(one: Stretch, id: String, from: String, grown: Growth) -> void:
+	var file := grown.below
+	var packed := file.get_basename() + ".atex"
+	if brings(id, packed) and OS.has_feature("bptc"): file = packed
+	elif not brings(id, file): return
+	later.ask_texture(from.path_join(file), func(picture: ImageTexture) -> bool:
+		if picture == null: return false
+		if not is_instance_valid(one) or stretches.get(id) != one or one.land == null: return true
+		var under := grown.ground()
+		Surface.below(one.land.material, picture, Rect2(under.position + Vector2(one.position.x, one.position.z), under.size), look.get("shade", 100.0))
+		return true)
 
 
 func _leave(id: String) -> void:

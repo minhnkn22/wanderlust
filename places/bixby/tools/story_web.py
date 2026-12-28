@@ -34,6 +34,8 @@ ENGINE = Path(os.environ["ATUM"]).expanduser().resolve() if "ATUM" in os.environ
 # Those that data/story/*/block.json parks in a street.
 PARKED = {car["car"] for block in (BIXBY_GAME / "data/story").glob("*/block.json") for car in json.loads(block.read_text()).get("cars", [])}
 STRETCH_CACHE_VERSION = "v2"
+# Of a stretch: the plants that the laser found (planting/growth.gd) and the road's edge (streets/roadside.gd).
+ALIVE = ("growth.bin", "roadside.json")
 # Individual scan channels needed on Highway 1:
 #   surface scans (diff, nor_gl, arm), ground-only scans (diff, nor_gl), house scans (diff, nor_gl, keep_raw for Fronts Texture2DArray).
 ROAD_SCANS_SURFACE = (
@@ -143,10 +145,34 @@ def _skip_stretch_file(rel: Path) -> bool:
     name = rel.name
     if rel.parts[0].startswith("town2") or rel.suffix in (".import", ".uid"):
         return True
-    # Browser story has no plants (growth.bin) and road.gd never reads stretch far.* from staged remote dirs.
-    if name in (".DS_Store", "growth.bin", "far.webp", "far.bin", "far.json"):
+    # road.gd never reads stretch far.* from staged remote dirs. What grows and what stands beside the road (ALIVE) is staged beside the
+    # packed stretch and not in it: better plants then leave the ground's cache and its files as they are.
+    if name in (".DS_Store", "far.webp", "far.bin", "far.json") or rel.as_posix() in ALIVE:
         return True
     return False
+
+
+def stage_alive(src: Path, sid: str, sdir: Path, pdir: Path, brotli: bool) -> tuple[list[str], int]:
+    """A stretch's plants and roadside into its staged folder: the names for its manifest, and their bytes on the wire.
+
+    This checkout's own file wins over the one beside the stretch's big files, which may be an older state of another checkout."""
+    names, wire = [], 0
+    for name in ALIVE:
+        one = next((f for f in (src / "data/stretches" / sid / name, sdir / name) if f.is_file()), None)
+        if one is None:
+            continue
+        to = pdir / name
+        if to.exists():
+            to.unlink()
+        shutil.copy2(one, to)
+        (pdir / (name + ".br")).unlink(missing_ok=True)
+        names.append(name)
+    if names and brotli:
+        _brotli_dir(pdir)
+    for name in names:
+        br = pdir / (name + ".br")
+        wire += min((pdir / name).stat().st_size, br.stat().st_size) if br.is_file() else (pdir / name).stat().st_size
+    return names, wire
 
 
 def _stretch_input_hash(sdir: Path, row: dict, ground_format: str, is_last: bool) -> tuple[str, int]:
@@ -475,18 +501,19 @@ def stage_game(
                 continue
             rel = f.relative_to(cdir)
             _link_or_copy(f, pdir / rel)
-        manifest[sid] = meta["core_files"]
-        stats_rows.append(meta)
+        alive, alive_wire = stage_alive(src, sid, sdir, pdir, brotli)
+        manifest[sid] = meta["core_files"] + alive
+        stats_rows.append(dict(meta, alive_wire=alive_wire, wire_bytes=meta["wire_bytes"] + alive_wire))
     if manifest:
         (dst / "data/stretches").mkdir(parents=True, exist_ok=True)
         (dst / "data/stretches/manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
         tot_raw = sum(r["raw_bytes"] for r in stats_rows)
         tot_wire = sum(r["wire_bytes"] for r in stats_rows)
         print(f"Big Sur stretches staged to parts/ ({ground_format}, {len(stats_rows)} stretches):")
-        print("  stretch           rawMB  wireMB (core  glbs | ground  land)  glbs(drop)  cache")
+        print("  stretch           rawMB  wireMB (core  glbs | ground  land | alive)  glbs(drop)  cache")
         for r in stats_rows:
             m = lambda b: f"{b / 1048576:6.1f}"
-            print(f"  {r['id']:15s} {m(r['raw_bytes'])} {m(r['wire_bytes'])} ({m(r['core_wire'])} {m(r['glb_wire'])} | {m(r['ground_wire'])} {m(r['land_wire'])})  {r['glb_kept']:4d}({r['glb_dropped']:3d})   {'hit' if r['cached'] else 'new'}")
+            print(f"  {r['id']:15s} {m(r['raw_bytes'])} {m(r['wire_bytes'])} ({m(r['core_wire'])} {m(r['glb_wire'])} | {m(r['ground_wire'])} {m(r['land_wire'])} | {m(r['alive_wire'])})  {r['glb_kept']:4d}({r['glb_dropped']:3d})   {'hit' if r['cached'] else 'new'}")
         print(f"  {'TOTAL':15s} {tot_raw / 1048576:6.1f} {tot_wire / 1048576:6.1f} (avg {tot_wire / len(stats_rows) / 1048576:.1f} MB/stretch)")
 
     # Copy polyhaven.json into game/assets/scans so native/fallback open works; parcel the 11 Big Sur scans into parts/assets/road_scans.pck.
@@ -517,8 +544,13 @@ def stage_game(
 
     # A city further on travels as parcels of its own: `parcels` of its scene in journey.json. Raw files, without Godot's word beside them.
     parcel_script = ENGINE / "tools/play/parcel.gd"
+    parcelled = set()
     for scene in json.loads((src / "data/journey.json").read_text())["scenes"].values():
         for at in scene.get("parcels", []):
+            # Two scenes may share one, as Highway 1 and Fort Point share their plants.
+            if at in parcelled:
+                continue
+            parcelled.add(at)
             rel = at.removeprefix("res://")
             if not (src / rel).is_dir():
                 sys.exit(f"Missing parcel of a scene: {rel}")

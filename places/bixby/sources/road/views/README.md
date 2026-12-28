@@ -150,3 +150,55 @@ Still wrong:
 - Tufts are thin on the broader verge, and the verge is one even brown.
 - Fort Point takes the same words in its own `place.json`, and has none yet: its photographs have to be measured in the same way.
 - Not measured: the story's own page (footprint), a MacBook Air, the other stretches, night, rain.
+
+## Third step: all 15 stretches in the story's own page · 28 December 2026
+
+Game `feat/highway-alive`, Atum World `aabb2c1d`. The page is `tools/story_web.py`'s, with all 15 stretches, in Chrome at 1280 by 720, dpr 1, 2 p.m.; `tools/road_memory.mjs` drives it.
+
+What every stretch has now: `roadside.json` (made by `tools.streets.roadside` from its lanes and ground with `sources/road/roadside.json`, in Git beside its houses), and its `growth.bin` from the store. `story_web.py` lays both beside the packed stretch and names them in `manifest.json`; they are not part of the stretch's cache key, so a new roadside does not pack a stretch again. The plants of `res://assets/plants/big_sur` travel as a parcel of the scene `big_sur` (15.6 MB, 8.3 MB on the wire).
+
+Two faults that only the story's page showed, both mended:
+
+- The browser's squares of trees were 384 m wide, the stretches' middles lie 192 m apart: at every join the trees stayed where they were (`Plants cannot move by ...`, 20 errors). They are 192 m now, and `tests/roadside.gd` checks every square against every pair of stretches.
+- A stretch that streams in piece by piece came with its ground only: no plants, no floor of the forest, no roadside. Only the stretch one began on had them. Atum World `aabb2c1d` fetches them after the ground (`onward/road.gd`, `streets/roadside.gd`, checked by `tests/anka_browser.gd`).
+
+`sheet15.jpg`: two views from the driver's seat (1.15 m over the lane, 0.3 and 0.7 along each stretch, `drive_views.py` writes them into `views.json`), south to north. `lucia a` stands inside the car: the car was set down on the eye there.
+
+The road at 110 mph from Plaskett to Bixby (`--mode full-road --speed 110`), with plants and roadside against the same page without (`--bare`); both runs without an error, never more than two stretches, all 14 joins crossed. Footprint in MB as `footprint` tells it, at the end of each stretch:
+
+| Stretch | Graphics with | without | Tab and graphics with | without | Draws with | without | Median frame ms with | without | Worst ms with | without |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| pacific_valley | 1140 | 1090 | 2190 | 2027 | 1305 | 1064 | 33.3 | 16.7 | 467 | 50 |
+| kirk_creek | 1141 | 1094 | 2232 | 2146 | 1242 | 1175 | 16.7 | 16.7 | 633 | 67 |
+| lucia | 1042 | 1009 | 2152 | 2052 | 961 | 909 | 16.7 | 16.7 | 633 | 50 |
+| gamboa | 1082 | 1033 | 2186 | 2070 | 1365 | 1104 | 16.7 | 16.7 | 517 | 83 |
+| big_creek | 1198 | 1140 | 2285 | 2186 | 1746 | 1329 | 33.3 | 16.7 | 533 | 50 |
+| esalen | 1162 | 1109 | 2322 | 2189 | 1370 | 1074 | 16.7 | 16.7 | 450 | 83 |
+| mcway | 1214 | 1154 | 2349 | 2178 | 1716 | 1225 | 33.3 | 16.7 | 500 | 83 |
+| partington | 1255 | 1204 | 2408 | 2254 | 1987 | 1555 | 33.3 | 16.7 | 783 | 483 |
+| nepenthe | 1214 | 1151 | 2390 | 2299 | 1366 | 1105 | 16.7 | 16.7 | 733 | 83 |
+| big_sur | 1179 | 1125 | 2361 | 2230 | 1823 | 1424 | 16.7 | 16.7 | 583 | 267 |
+| molera | 1129 | 1097 | 2299 | 2246 | 1564 | 1136 | 16.7 | 16.7 | 450 | 83 |
+| point_sur | 1277 | 1209 | 2476 | 2314 | 1650 | 1341 | 33.3 | 16.7 | 517 | 267 |
+| little_sur | 1220 | 1154 | 2399 | 2253 | 1541 | 1161 | 33.3 | 16.7 | 550 | 33 |
+| bixby | 1153 | 1095 | 2332 | 2216 | 1094 | 1007 | 16.7 | 16.7 | 433 | 33 |
+
+**The budget is not met in this page.** Graphics memory is 32 to 68 MB over (two stretches over 60), draws 52 to 491 over (ten stretches over 200), the median frame is 33 ms on six stretches, and on every stretch one frame of 0.4 to 0.8 s falls where the next stretch's plants and roadside arrive (12 to 31 frames over 50 ms a stretch, against 0 to 3 without). The 55 mph numbers of the first step were of one stretch in the viewer page, where nothing streams in. What costs: the survey is opened, the roadside laid and the squares grown anew on the main thread in one frame; and two stretches' trees to 1,600 m in squares of 192 m are many draws.
+
+On the wire for each stretch, MB (of which plants and roadside): bixby 34.2 (4.2), little_sur 36.8 (4.5), point_sur 56.6 (6.2), molera 53.0 (7.6), big_sur 76.9 (11.2), nepenthe 56.8 (6.1), partington 54.3 (7.1), mcway 50.2 (7.4), esalen 44.9 (5.6), big_creek 50.8 (6.0), gamboa 40.2 (4.8), lucia 31.5 (3.3), kirk_creek 54.7 (6.8), pacific_valley 30.9 (4.0), plaskett 38.4 (4.5).
+
+### Two more stretches beside their photographs
+
+Looked at and measured, not kept: Point Sur from Highway 1, 19 September 2013 (Tuxyso, CC BY-SA 3.0) and 25 June 2005 (Hest6960, public domain); Highway 1's bridge over the Big Sur River, 11 March 2025 (Joe Mabel, CC BY-SA 4.0), all on Wikimedia Commons. Medians of patches, sRGB:
+
+| Patch | Photograph | Ours (`point_sur b`, `big_sur b`) |
+| --- | --- | --- |
+| Point Sur: the plain beside the road | 88 83 73 (September), 105 92 44 (June) | 193 180 140 |
+| Point Sur: dry grass at the road's edge | 181 153 88 | tufts on a verge of 153 130 100 |
+| Valley: conifers | 47 55 34 | 17 22 10 |
+| Valley: leaves in the light | 136 144 120 | 53 54 15 |
+| Scrub near the road (any stretch) | 66 69 57 (Bixby's hill) | 48 51 11 |
+
+Two tones are wrong. The plain at Point Sur is twice too bright: it is low brown scrub and iceplant, and ours is the aerial photograph's straw under the `dry` tone that fits Bixby's field. It needs a tone of its own stretch, which the road cannot yet be told. And every plant near the eye has a third of the blue it should have (blue over green 0.2 to 0.3, in photographs 0.6 to 0.8), so trees and bushes are yellow where the photographs are grey-green; the trees are also darker than the valley's. Not changed yet: both want a look in Chrome after the change.
+
+Also seen on the sheet: the verge of 5 m of tan gravel fits Bixby and the open coast, and is too broad and too bare under the redwoods; `mcway a` has a grey block in a far crown.
