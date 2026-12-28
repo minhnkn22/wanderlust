@@ -237,7 +237,7 @@ if (mode === 'road') {
   ]
   const pageStretchesDir = join(pageDir, 'parts/data/stretches')
   // A published page keeps its parts in folders named by what is in them; versions.json says which are the road's.
-  const parts = await page.evaluate((at) => fetch(at).then((r) => r.json()).then((v) => v[0].parts, () => ({})), new URL('versions.json', url).href) ?? {}
+  const parts = !arg('--url', '') ? {} : await page.evaluate((at) => fetch(at).then((r) => r.json()).then((v) => v[0].parts, () => ({})), new URL('versions.json', url).href) ?? {}
   const availableRows = roadRows.filter((r) => existsSync(join(pageStretchesDir, r.id)) || parts[`data/stretches/${r.id}/`])
   const orderedRows = (availableRows.length ? availableRows : roadRows.slice(0, 3)).slice().reverse() // south -> north (plaskett -> bixby)
   const firstStretchId = orderedRows[0]?.id ?? 'plaskett'

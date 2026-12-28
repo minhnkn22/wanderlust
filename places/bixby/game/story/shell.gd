@@ -113,11 +113,9 @@ func near(eye: Vector3, gently := false) -> bool:
 
 func _leave() -> void:
 	if is_instance_valid(root):
-		if root.is_inside_tree():
-			# Out of the tree at once: its plants grow on other threads until then, and ask a ground that is given back next.
-			root.get_parent().remove_child(root)
-			root.queue_free()
-		else: root.free()
+		# At once and whole: its plants grow on other threads and ask a ground that is given back next,
+		# and what stands without a tree until the end of the frame asks for its place.
+		root.free()
 	root = null
 	_door_nodes.clear()
 	if is_instance_valid(outside):
