@@ -409,9 +409,17 @@ class Part extends RefCounted:
 		houses.plain = true
 		of.add_child(houses)
 		if houses.begin(styles, folder("sm_houses"), Scans.new() if DisplayServer.get_name() != "headless" else null, bits):
+			bits.add(_put_signs)
 			bits.add(func(): of.shine(self))
 			return
 		_fail("sm_houses")
+
+	## The invented names over the shops, drawn beforehand: sources/streets/sm/styles.py.
+	func _put_signs() -> void:
+		var picture := Image.new()
+		if not FileAccess.file_exists(folder("sm_houses") + "/signs.bin") or picture.load_webp_from_buffer(FileAccess.get_file_as_bytes(folder("sm_houses") + "/signs.bin")) != OK: return
+		picture.generate_mipmaps()
+		houses.written(ImageTexture.create_from_image(picture), picture.get_height() * 8 / picture.get_width())
 
 	func _put_boxes() -> void:
 		if houses == null: return

@@ -19,7 +19,7 @@ const TABLE := [
 	["proud", "pleat", "pleat_high", "led"],                # the whole cell stands out of the wall. Panels folded like a sail: width and height. Metres across a point
 	["washing", "plants", "shut", "screen"],                # what people add, each as the share of cells that have it: cloths on a line, pots, a blind let down, bars over all of it
 	["signs", "cheeks", "courses", "flutes"],               # the share of boards that a shop has written on. 0: no side walls in the opening, for a recess that runs on from cell to cell. Metres between grooves across the wall, and up it
-	["panel", "panel_over"],                                # a framed panel of lattice under the window, and one over it, metres high
+	["panel", "panel_over", "awning_plain"],                # a framed panel of lattice under the window, and one over it, metres high. 1: an awning in the one colour of its shop
 	["pilaster", "pilaster_out", "capital", "plinth"],      # a flat pillar on each edge of the cell, half of it here and half next door, with a head and a foot of that height
 	["course_at", "course_high", "course_out", "quoin"],    # a string course at that height over the floor, or so far under the head if less than nothing. Corner stones, metres long
 	["cornice", "cornice_out", "dentil", "crown"],          # a moulding of three steps along the top, with teeth of that width. What stands over the opening: see WORDS
@@ -32,7 +32,7 @@ const DEFAULTS := {"left": 0.0, "right": 0.0, "sill": 0.0, "head": 0.0, "deep": 
 	"fin": 0.0, "fin_out": 0.0, "lit": 1.0, "slab": 0.16, "spandrel": 0.0, "ac": 0.0, "body": 0, "hood_slot": 2,
 	"cope": 0.0, "cope_out": 0.12, "surround": 0.0, "leaves": 0.0,
 	"facet": 0.0, "facet_wide": 12.0, "facet_high": 16.0, "shelves": 0.5, "line": 0.0, "line_top": 0.0, "led_wide": 0.0, "led_high": 0.0, "proud": 0.0, "pleat": 0.0, "pleat_high": 5.0, "led": 0.3,
-	"washing": 0.0, "plants": 0.0, "shut": 0.0, "screen": 0.0, "signs": 1.0, "cheeks": 1.0, "courses": 0.0, "flutes": 0.0, "panel": 0.0, "panel_over": 0.0,
+	"washing": 0.0, "plants": 0.0, "shut": 0.0, "screen": 0.0, "signs": 1.0, "cheeks": 1.0, "courses": 0.0, "flutes": 0.0, "panel": 0.0, "panel_over": 0.0, "awning_plain": 0.0,
 	"pilaster": 0.0, "pilaster_out": 0.1, "capital": 0.0, "plinth": 0.0, "course_at": 0.0, "course_high": 0.0, "course_out": 0.08, "quoin": 0.0,
 	"cornice": 0.0, "cornice_out": 0.45, "dentil": 0.0, "crown": 0, "awning": 0.0, "awning_drop": 0.55, "bracket": 0.0, "crown_high": 0.4, "ribs": 0, "rib": 0.3, "rib_wide": 0.0, "arms": 0.0, "course_slot": 2, "slats": 0.08, "lights": 1, "lights_up": 1}
 const WORDS := {
@@ -70,7 +70,7 @@ static func said(kind: Dictionary, key: String) -> float:
 
 
 ## What only a shader reads, and what a cell may or may not have. Kinds that differ in nothing else share one mesh: the shader knows each cell's kind.
-const LOOKS := ["lit", "room", "shelves", "signs", "courses", "flutes", "panel", "panel_over", "slats"]
+const LOOKS := ["lit", "room", "shelves", "signs", "courses", "flutes", "panel", "panel_over", "awning_plain", "slats"]
 const OPTIONS := ["ac", "washing", "plants", "shut", "screen"]
 
 

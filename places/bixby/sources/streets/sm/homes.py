@@ -36,13 +36,14 @@ from tools.houses.scattered import Ground                   # noqa: E402
 from tools.streets import gardens                          # noqa: E402
 from tools.streets.town import Plane                        # noqa: E402
 import solid as stands                                      # noqa: E402
+from blocks import blocks                                   # noqa: E402
 from kerb import Beside, outlines as parts_of               # noqa: E402
 
 STORY = HERE / "../../../game/data/story"
 TOWN = STORY / "sm"
 # Metres of the way, from the guest room on.
 STRETCHES = {"1": (0, 420), "2": (420, 850), "3": (850, 1280), "4": (1280, 1710), "5": (1710, 2140), "6": (2140, 2560)}
-SHOWS = ("1", "2", "3")
+SHOWS = ("1", "2", "3", "4")
 NAMES = sys.argv[4:]
 if set(NAMES) - set(STRETCHES): raise SystemExit("There is no stretch " + ", ".join(sorted(set(NAMES) - set(STRETCHES))))
 folder = lambda name: STORY / ("sm_homes" if name == "1" else "sm_homes_" + name)
@@ -83,7 +84,7 @@ def uses():
 
 
 def fits(h):
-    """Whether tools/houses/homes.py can draw it. A house of which the survey told less than half, because trees hide it or the survey ends there, it cannot, and slivers of roof beside a larger building are none. Shops, offices, halls and schools it cannot: they stay as they are in sm_houses, with the fronts of styles.py."""
+    """Whether tools/houses/homes.py can draw it. A house of which the survey told less than half, because trees hide it or the survey ends there, it cannot, and slivers of roof beside a larger building are none. Shops, offices, halls and schools it cannot: they stay in sm_houses, with the fronts of styles.py, as the blocks of blocks.py."""
     return h["use"] not in ("commercial", "retail", "industrial", "office", "school", "college", "university", "church", "warehouse", "public", "hotel") and h["area"] < (620 if not h["use"] else 1500) \
         and h["seen"] > 0.45 and (h["area"] > 60 or h["firm"] > 0.12)
 
@@ -661,13 +662,16 @@ def draw(names):
         h["parts"] = [p for p, g in zip(h["parts"], ground_) if g.intersection(drawn_).area <= max(1.0, 0.05 * g.area)]
     print(sum(n > len(h["parts"]) > 0 for n, h in zip(whole, old["houses"])), "plain houses lose a wing to a drawn one,", sum(not h["parts"] for h in old["houses"]), "go whole")
     old["houses"] = [h for h in old["houses"] if h["parts"]]
-    (WORK / "houses_left.json").write_text(json.dumps(old, separators=(",", ":")))
     # And the ground of the town knows these instead: rules.json names the file. An outline of the map that nobody draws any more goes too, as far as these stretches reach.
     source = json.loads((HERE / "map.json").read_text())
     town.place(source["box"], source.get("strip"))
     bare_ = lambda i: i.split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop")
     plain = {bare_(h["id"]) for h in old["houses"]} | {bare_(h["id"]) for leg in ("olympic", "shore") for h in json.loads((HERE / leg / "houses_measured.json").read_text())["houses"]}
     mapped = buildings(town, merged(json.loads((ATUM / "tools/streets/rules.json").read_text()), json.loads((HERE / "rules.json").read_text())))
+    # Shops, offices and halls stand as blocks on their outlines.
+    old["houses"] = blocks(old["houses"], {b["id"]: b["shape"] for b in mapped}, streets, _ground)
+    print(sum("ring" in h for h in old["houses"]), "shops, offices and halls stand as blocks")
+    (WORK / "houses_left.json").write_text(json.dumps(old, separators=(",", ":")))
     where = belongs([b["shape"].centroid.coords[0] for b in mapped])
     line = LineString(along())
     nobody = [b["id"] for b, of in zip(mapped, where) if b["id"].split("/")[-1] in gone or of in told and bare_(b["id"]) not in plain and line.distance(b["shape"]) < 70

@@ -1,8 +1,12 @@
 """Writes houses_styles.json: what stands along the walls of the houses between Dewey Street and Berkeley Street. python3 styles.py
+After a change of SIGNS, in a checkout of the engine: python3 -m tools.fronts.boards SM/houses_styles.json FONT signs.webp, and signs.webp to game/data/story/sm_houses/signs.bin. FONT is Barlow 700 (SIL Open Font License), the `data` in addons/anka_world/interface/fonts/barlow.
 
 Where a house stands, how high it is and what roof it has is measured (houses.json). All in here is inferred or invented: which wall has a window, a door or a garage, and its paint. The kinds are chosen from what
 is commonly known of this part of Los Angeles County and from roofs, yards and parked cars on the aerial photograph, not from a survey of its streets: stucco bungalows of the 1920s to 40s with low roofs, stucco flats of the 1950s and 60s with sliding windows and cars below, shops at the pavement of Ocean Park Boulevard,
-and halls and offices along the old railway. No sign, number, name or brand is in here. No house was looked at one by one.
+and halls and offices along the old railway. No number or brand is in here, and the names over the shops are invented. No house was looked at one by one.
+
+Shops, offices and halls are blocks (blocks.py): their outline, height and ground are measured. By rule: a shop has glass from the knee to its board, one unit every seven metres, an office bands of glass or glass between piers, a block of flats sliding windows and balconies by turns, a workshop plain slabs with a shutter now and then,
+and each a parapet round its flat roof.
 """
 import json
 from pathlib import Path
@@ -37,6 +41,13 @@ KINDS = {
     "glass": {"left": 0.08, "right": 0.08, "sill": 0.3, "head": 0.5, "deep": 0.12, "panes": 3, "room": 6.0}, "dark band": {"left": 0.0, "right": 0.0, "sill": 0.8, "head": 0.6, "deep": 0.1, "panes": 2, "room": 7.5},
     "shop": {"left": 0.12, "right": 0.12, "sill": 0.45, "head": 0.95, "deep": 0.18, "panes": 2, "room": 8.0, "shelves": 0.3}, "shop door": {"left": 0.12, "right": 0.12, "head": 0.95, "deep": 0.6, "panes": 2, "room": 8.0}, "shop awning": {"left": 0.12, "right": 0.12, "sill": 0.45, "head": 0.95, "deep": 0.18, "panes": 2, "room": 8.0, "shelves": 0.3, "awning": 0.9, "awning_drop": 0.45},
     "roller": {"left": 0.3, "right": 0.3, "head": 1.3, "deep": 0.15, "back": "shutter", "slats": 0.1}, "high light": {"left": 0.3, "right": 0.3, "sill": 2.9, "head": 0.6, "deep": 0.08, "panes": 3, "room": 7.5}, "tilt": {"back": "blind", "courses": 2.4},
+    # Blocks: a shop under its board or its cloth, the way into an office, storeys of glass, and the edge of a flat roof.
+    "shop signed": {"left": 0.14, "right": 0.1, "sill": 0.4, "head": 0.82, "deep": 0.22, "panes": 3, "room": 8.0, "shelves": 0.3, "hood": 0.6, "hood_out": 0.12, "hood_slot": "sign"},
+    "shop awned": {"left": 0.14, "right": 0.1, "sill": 0.4, "head": 0.82, "deep": 0.22, "panes": 3, "room": 8.0, "shelves": 0.3, "awning": 1.0, "awning_drop": 0.5, "awning_plain": 1},
+    "shop entry": {"left": 0.08, "right": 0.08, "head": 0.82, "deep": 0.7, "panes": 1, "room": 8.0}, "shop bay": {"left": 0.1, "right": 0.14, "sill": 0.4, "head": 0.82, "deep": 0.22, "panes": 2, "room": 8.0, "shelves": 0.3},
+    "office way in": {"left": 0.25, "right": 0.25, "head": 1.2, "deep": 1.1, "panes": 3, "room": 8.0, "shelves": 0.0, "hood": 0.62, "hood_out": 0.5, "hood_slot": "sign", "says": "office"},
+    "office ground": {"left": 0.0, "right": 0.0, "sill": 0.35, "head": 0.9, "deep": 0.25, "panes": 2, "room": 7.5}, "office band": {"left": 0.0, "right": 0.0, "sill": 0.95, "head": 0.75, "deep": 0.16, "panes": 2, "room": 7.5},
+    "office bay": {"left": 0.42, "right": 0.42, "sill": 0.55, "head": 0.6, "deep": 0.38, "panes": 2, "room": 7.5}, "edge": {"back": "blind", "cope": 0.16, "cope_out": 0.05},
     "gable": {"body": "hip", "inset": 0.0}, "hip 1": {"body": "hip", "inset": 0.12}, "hip 2": {"body": "hip", "inset": 0.25}, "hip 3": {"body": "hip", "inset": 0.38}, "hip 4": {"body": "hip", "inset": 0.5}, "lean": {"body": "lean"}, "cone": {"body": "cone"}}
 
 
@@ -73,17 +84,39 @@ STYLES = {
     "office": {"storey": 3.7, "low": 2.8, "plain": "wall", "most": {"shop door": 2}, "palettes": ["office white", "office white", "office sand", "office brick"], "over": 0.3, "foot": 0.6, "parapet": 1.0, "zones": [{"floors": 1, "rows": rows([["glass", 3.0], ["shop door", 1.8], ["glass", 3.0]], [["dark band", 3.0]], [["dark band", 3.0]], [["dark band", 3.0], ["wall", 3.0]], ends=0.8)}, {"rows": rows([["dark band", 3.0]], [["dark band", 3.0]], [["dark band", 3.0]], [["dark band", 3.0]], ends=0.8)}]},
     "hall": {"storey": 6.5, "low": 3.0, "plain": "tilt", "most": {"door": 2, "roller": 3}, "palettes": ["hall white", "hall white", "hall grey", "hall tan"], "over": 0.2, "foot": 0.6, "parapet": 0.8, "zones": [{"rows": rows([["high light", 3.2], ["door", 1.4], ["tilt", 2.4], ["roller", 3.8], ["tilt", 2.4]], [["high light", 3.2], ["tilt", 4.8]], [["tilt", 4.8], ["high light", 3.2]], [["roller", 3.8], ["tilt", 4.8]], wall="tilt", ends=0.6)}]},
     "school": {"like": "office", "storey": 3.6, "palettes": ["sand", "cream", "clay"], "over": 0.9, "zones": [{"rows": rows([["glass", 2.9], ["glass", 2.9], ["door", 1.6]], [["glass", 2.9]], [["wall", 3.0], ["slider", 2.2]], [["slider wide", 2.8]], ends=0.6)}]}}
+# Shops, offices and halls that stand as one block.
+same = lambda row, **more: {"front": row, "corner": row, "side": row, "back": row, "party": "wall", **more}
+long = lambda cells, ends=0.6, **more: {"ends": [["wall", ends]], "repeat": cells, "plain": "wall", "least": 0.6, "short": [{"from": 2.2, "repeat": [cells[0]], "least": 0.5, "plain": "wall"}], **more}
+quiet = long([["wall", 3.4], ["bath", 2.2], ["wall", 2.2]])
+offices = lambda ground, up: [{"floors": 1, "rows": same(long([[ground, 3.2]] * 3), front=long([[ground, 3.2], [ground, 3.2], ["office way in", 3.4], [ground, 3.2], [ground, 3.2]]))}, {"rows": same(long([[up, 3.2]]))}]
+STYLES |= {
+    "storefronts": {"storey": 3.4, "low": 2.6, "plain": "wall", "unit": 7.2, "palettes": ["shop white", "shop brick", "shop blue", "shop tan", "cream", "sand"], "foot": 0.6, "parapet": 0.85, "crown": {"front": "edge"},
+                    "zones": [{"floors": 1, "rows": same(quiet, front=long([[["shop signed", "shop signed", "shop awned"], 3.7], ["shop entry", 1.25], ["shop bay", 1.8]], 0.2, least=0.75), corner=long([["shop bay", 2.8], ["wall", 1.2]]), back=long([["door", 1.4], ["wall", 3.4], ["roller", 3.2], ["wall", 2.0]]))}, {"rows": same(long([["slider wide", 2.7], ["wall", 0.8]]))}]},
+    "ribbon office": {"storey": 3.9, "low": 2.8, "plain": "wall", "palettes": ["office white", "office sand", "office white"], "foot": 0.6, "parapet": 0.95, "crown": {"front": "edge"}, "most": {"office way in": 1}, "zones": offices("office ground", "office band")},
+    "pier office": {"like": "ribbon office", "palettes": ["office sand", "office brick", "office white"], "zones": offices("office bay", "office bay")},
+    "workshop": {"storey": 6.5, "low": 2.4, "plain": "tilt", "palettes": ["hall white", "hall grey", "hall tan"], "foot": 0.6, "parapet": 0.6, "crown": {"front": "edge"}, "most": {"roller": 3, "door": 2},
+                 "zones": [{"rows": same("tilt", front=long([["tilt", 2.4], ["door", 1.4], ["tilt", 2.4], ["roller", 3.6], ["tilt", 2.4]]), back=long([["tilt", 4.8], ["roller", 3.6]]), party="tilt")}]},
+    "apartment block": {"storey": 2.8, "low": 2.4, "plain": "wall", "palettes": ["flat white", "flat tan", "flat pink", "flat green", "flat grey"], "foot": 0.6, "parapet": 0.55, "crown": {"front": "edge"}, "most": {"door": 3, "garage": 4},
+                        "zones": [{"floors": 1, "rows": same(long([["slider", 2.1], ["wall", 1.1], ["bath", 2.0], ["wall", 0.8]]), front=long([["slider wide", 2.9], ["wall", 0.9], ["door", 1.3], ["wall", 0.6], ["slider", 2.1], ["wall", 0.6]]), back=long([["garage", 2.7], ["garage", 2.7], ["wall", 0.4]]))},
+                                  {"rows": same(long([["slider", 2.1], ["wall", 1.1], ["bath", 2.0], ["wall", 0.8]]), front=long([["slider wide", 2.9], ["wall", 0.5], ["balcony", 2.9], ["wall", 0.9]]))}]},
+    "classrooms": {"like": "school", "crown": {"front": "edge"}, "parapet": 0.5, "zones": [{"rows": same(long([["glass", 2.9], ["glass", 2.9], ["door", 1.6]]), side=long([["wall", 3.0], ["slider", 2.2]]))}]}}
+SIGNS = [{"say": "MORROW LAUNDRY", "tones": ["e8e2d2", "2d4a63"]}, {"say": "Tilda's Flowers", "tones": ["33493f", "f0e8d4"]}, {"say": "HALLAM HARDWARE", "tones": ["7a3028", "f3ead6"]}, {"say": "Finch & Daughter", "under": "tailors", "tones": ["26303a", "e8dfca"]},
+         {"say": "PELHAM OPTICAL", "tones": ["ded9cc", "22242a"]}, {"say": "Blue Kettle Cafe", "tones": ["3b5a70", "f4eedf"]}, {"say": "ARDEN CLEANERS", "tones": ["e9e3d4", "7a3028"]}, {"say": "Marisol Bakery", "tones": ["c9a25c", "3a261a"]},
+         {"say": "ASHBY & WELLS", "tones": ["4a4d50", "e6e3da"], "for": "office"}, {"say": "CLOVERLINE", "tones": ["d6d2c6", "303438"], "for": "office"}, {"say": "HALDEN PARTNERS", "tones": ["2f3a42", "dfdacd"], "for": "office"}, {"say": "OAKHURST CLINIC", "tones": ["dad6ca", "35524c"], "for": "office"}]
 HOMES = ["house", "residential", "yes", "garage", "detached"]
+TRADE = ["commercial", "office", "public", "civic", "hotel"]
 CHOOSE = [
+    {"block": True, "use": ["retail"], "style": {"storefronts": 1}}, {"block": True, "use": TRADE, "high": [0, 5.6], "style": {"storefronts": 2, "pier office": 1}}, {"block": True, "use": TRADE, "style": {"ribbon office": 1, "pier office": 1}},
+    {"block": True, "use": ["school", "kindergarten", "college", "university"], "style": {"classrooms": 1}}, {"block": True, "use": ["industrial", "warehouse"], "style": {"workshop": 1}}, {"block": True, "use": ["apartments", "residential", "house", "detached"], "style": {"apartment block": 1}}, {"block": True, "high": [0, 9], "style": {"workshop": 1}}, {"block": True, "style": {"ribbon office": 1}},
     {"use": ["school", "kindergarten"], "style": {"school": 1}}, {"use": ["industrial", "warehouse"], "style": {"hall": 3, "office": 1}}, {"use": ["retail"], "style": {"shop": 1}},
     {"use": ["commercial", "office"], "area": [0, 700], "high": [0, 7.5], "style": {"shop": 2, "office": 1}}, {"use": ["commercial", "office"], "style": {"office": 1}},
     {"use": ["apartments"], "area": [0, 60], "style": {"shed": 1}}, {"use": ["apartments"], "style": {"flats": 2, "flats on posts": 1}},
     {"area": [0, 48], "style": {"shed": 1}}, {"use": HOMES, "area": [900, 99999], "high": [0, 9], "style": {"hall": 1}}, {"use": HOMES, "area": [900, 99999], "style": {"office": 1}}, {"use": HOMES, "area": [420, 900], "style": {"flats": 2, "flats on posts": 1}},
     {"use": HOMES, "pitched": False, "high": [4.6, 99], "style": {"new": 3, "flats": 1}}, {"use": HOMES, "high": [4.8, 99], "style": {"new": 1, "bungalow": 2, "boarded": 1}}, {"use": HOMES, "style": {"bungalow": 5, "cottage": 3, "boarded": 2, "with garage": 2}}, {"style": {"bungalow": 1}}]
-ABOUT = " ".join(__doc__.split("\n", 2)[2].split())
+ABOUT = " ".join(__doc__.split("\n\n", 1)[1].split())
 if __name__ == "__main__":
     said = {"about": ABOUT, "true_colour": True, "skins": SKINS, "palettes": PALETTES, "kinds": KINDS, "room": {"door": [0.7, 1.95, "low door"], "low door": [0.65, 1.7], "garage": [2.1, 1.9], "carport": [2.1, 1.9], "roller": [2.4, 2.4], "high light": [1.5, 0.5], "shop door": [0.9, 2.0]}, "usual": "bungalow",
-            "roofs": {"roof": [{"warm": [1.9, 99], "skin": "tile"}, {"skin": "shingle"}], "deck": [{"skin": "felt"}]}, "choose": CHOOSE, "named": {}, "styles": STYLES,
+            "roofs": {"roof": [{"warm": [1.9, 99], "skin": "tile"}, {"skin": "shingle"}], "deck": [{"skin": "felt"}]}, "choose": CHOOSE, "named": {}, "styles": STYLES, "signs": SIGNS, "signs_sight": 60,
             # Garden walls: where they stand and how high is measured, plaster or boards and their paint are not.
             "edges": {"wall": {"kinds": ["wall", "wall", "boarded"], "palettes": ["white", "cream", "sand", "grey", "boards tan"], "thick": 0.18}}}
     Path(__file__).with_name("houses_styles.json").write_text(json.dumps(said, ensure_ascii=False, indent=1) + "\n")
