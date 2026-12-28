@@ -106,6 +106,7 @@ python3 homes.py ATUM WORK draw 1 2 3 4 5 6   # 30 s each. game/data/story/sm_ho
 - The square round the guest room keeps the houses of `sm_dewey_block.gd`.
 - **Where it does not fit:** `fits()` in `homes.py` leaves out what the map calls a shop, an office, a school or a hall, and anything without a word that covers more than 620 m². Those stay as they were in `sm_houses`, with fronts by `styles.py`. What the map calls apartments and covers more than 150 m² is drawn as flats.
 - **Parcels:** stretch 1 comes with the first download, each of the others (`sm_homes_2` ...) on the way (`on_the_way` in `journey.json`). `sm_streets.gd` brings one from 400 m on and lets it go at 440 m, so there are two or three at a time.
+  A parcel of houses alone has no parked cars, signals or things: `tests/streets_solid.gd` asks only the stretches of kerb for them. `tests/streets_drive.gd` with `?late=40` lets the parcels come during the drive and tells the longest frame meanwhile, with `?late=99999` never, to compare the memory.
 - **Beds** are planted as far as one sees into a garden from the street, 24 m from its middle: low shrubs in drifts of one kind, 5,727 with those along the walls. Where a bed is comes from the photographs and the laser, what grows in it is invented.
 - **Not there yet:** trees and houses farther than some 90 m from the way, where the extract of the map and the tree survey end. One sees it from above and at the end of a side street, not from the way. Blades on the lawns.
 
