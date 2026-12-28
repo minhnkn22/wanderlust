@@ -24,6 +24,7 @@ const BLUFF := "res://data/story/sm_bluff"
 const HERE := "res://data/story/sm_streets/"
 const PLANTS := "res://data/story/sm_plants/"
 const PARKED_PARCEL := "res://assets/cars/sm_parked"
+const CAR_SHELVES := ["res://assets/cars", PARKED_PARCEL]
 const STORY := "res://data/story/"
 ## Metres from the eye at which the houses and street things of a stretch come, and at which they go again.
 const COMES := 430.0
@@ -72,6 +73,9 @@ var _plants_begun := false
 var _plants_rooted := false
 var _plants_rests := 0
 var _plants_tries := 0
+var _parked_asked := false
+var _parked_rests := 0
+var _parked_tries := 0
 var _exited := false
 var plants_folder := PLANTS
 var _plant_bits := Bits.new()
@@ -145,6 +149,53 @@ func dress(town) -> void:
 		parts.append(part)
 
 
+## Buffers footing writes (posts, walls, car boxes) until every step of a Part succeeds.
+class StagingFooting extends RefCounted:
+	var target
+	var kerb := 0.15
+	var record := true
+	var _posts := []
+	var _walls := []
+	var _boxes := []
+
+	func _init(footing, should_record := true) -> void:
+		target = footing
+		record = should_record
+		if footing != null: kerb = footing.kerb
+
+	func base(x: float, z: float) -> float:
+		return target.base(x, z) if target != null else 0.0
+
+	func floor_height_at(at: Vector3) -> float:
+		return target.floor_height_at(at) if target != null else 0.0
+
+	func ride(pose: Transform3D, axles: float, width: float) -> Transform3D:
+		return target.ride(pose, axles, width) if target != null else pose
+
+	func add_posts(rows: Array) -> void:
+		if record and not rows.is_empty(): _posts.append_array(rows)
+
+	func add_walls(rows: Array) -> void:
+		if record and not rows.is_empty(): _walls.append_array(rows)
+
+	func add_boxes(rows: Array) -> void:
+		if record and not rows.is_empty(): _boxes.append_array(rows)
+
+	func commit(bits: Bits) -> void:
+		if not record or target == null: return
+		if not _posts.is_empty():
+			var ps := _posts
+			bits.add(func(): target.add_posts(ps))
+		if not _walls.is_empty():
+			bits.each(_walls, 120, func(some): target.add_walls(some))
+		if not _boxes.is_empty():
+			var bs := _boxes
+			bits.add(func(): target.add_boxes(bs))
+		_posts = []
+		_walls = []
+		_boxes = []
+
+
 ## One stretch of the way, there while somebody is near it. What it told the ground about walls and posts stays with the ground.
 class Part extends RefCounted:
 	var of
@@ -169,6 +220,7 @@ class Part extends RefCounted:
 	var doing := ""
 	var _block := {}
 	var _cycles := {}
+	var _staged: StagingFooting
 	var _walled := false
 	var _asked := false
 	# It was there, and somebody drove on. Then it is not fetched again before they turn back.
@@ -181,16 +233,12 @@ class Part extends RefCounted:
 
 	func folder(what: String) -> String: return STORY + what + word
 
-	func _own_folders() -> Array: return brings.map(folder) + ([BLUFF] if word == "_shore" else [])
+	func folders() -> Array: return brings.map(folder) + ([BLUFF] if word == "_shore" else [])
 
-	func folders() -> Array:
-		var out := _own_folders()
-		if "sm_street" in brings and word != "" and of._needs_parked_parcel(): out.append(PARKED_PARCEL)
-		return out
-
-	static func _proof(one: String) -> String: return "ready" if one == PARKED_PARCEL else ""
-
-	func here() -> bool: return of.later == null or folders().all(func(one): return Later.whole(one, _proof(one)))
+	func here() -> bool:
+		if of.later == null: return true
+		if "sm_street" in brings and word != "" and not of._parked_ready(): return false
+		return folders().all(func(one): return Later.whole(one))
 
 	## Somebody turned back before they got here.
 	func forget() -> void:
@@ -203,7 +251,7 @@ class Part extends RefCounted:
 		if _asked or (_left and far > maxf(goes - 60.0, comes)): return
 		_asked = true
 		for one in folders():
-			if not Later.whole(one, _proof(one)): of.later.bring(one, func(): pass, far, _proof(one))
+			if not Later.whole(one): of.later.bring(one, func(): pass, far)
 
 	func away(eye: Vector3) -> float:
 		var out := INF
@@ -218,7 +266,8 @@ class Part extends RefCounted:
 		var t := Time.get_ticks_usec()
 		if not begun:
 			begun = true
-			for step: Callable in [_put_bank, _put_things, _put_signals, _put_cars, _put_homes, _put_houses, _put_boxes, _put_away]: bits.add(func():
+			_staged = StagingFooting.new(of._footing, not _walled) if of._footing != null else null
+			for step: Callable in [_put_bank, _put_things, _put_signals, _put_cars, _put_homes, _put_houses, _put_boxes, _put_commit, _put_away]: bits.add(func():
 				doing = word + step.get_method()
 				step.call())
 		if ms == INF: bits.all()
@@ -238,6 +287,7 @@ class Part extends RefCounted:
 		parked = null
 		_block = {}
 		_cycles = {}
+		_staged = null
 		bits.drop()
 		begun = false
 		_drop()
@@ -255,10 +305,15 @@ class Part extends RefCounted:
 	# All of it is in memory. What came as a parcel goes, and comes again out of what the browser keeps.
 	# Shared sm_parked.pck stays mounted across _mid/_olympic/_shore and is dropped when sm_streets leaves Santa Monica.
 	func _drop() -> void:
-		for one in _own_folders(): Later.drop_pack(one)
+		for one in folders(): Later.drop_pack(one)
+
+	func _put_commit() -> void:
+		if _staged != null:
+			_staged.commit(bits)
 
 	func _put_away() -> void:
 		_walled = true
+		_staged = null
 		_block = {}
 		_drop()
 		of.shine(self)
@@ -268,7 +323,8 @@ class Part extends RefCounted:
 		if word != "_shore" or of._bluff == null: return
 		bank = Bank.new()
 		of.add_child(bank)
-		bank.begin(BLUFF, null if _walled else of._footing, {"grain": load(DEWEY + "grit.jpg"), "mean": .176}, bits, of._bluff)
+		if not bank.begin(BLUFF, _staged, {"grain": load(DEWEY + "grit.jpg"), "mean": .176}, bits, of._bluff):
+			_fail("sm_bluff")
 
 	func _put_things() -> void:
 		if not of.furnished or "sm_street" not in brings: return
@@ -278,7 +334,7 @@ class Part extends RefCounted:
 		things = Street.new()
 		things.reach = 300.0
 		of.add_child(things)
-		if not things.begin(folder("sm_street"), null if _walled else of._footing, bits):
+		if not things.begin(folder("sm_street"), _staged, bits):
 			_fail("sm_street")
 			return
 		var read = JSON.parse_string(FileAccess.get_file_as_string(folder("sm_street") + "/block.json"))
@@ -289,7 +345,7 @@ class Part extends RefCounted:
 
 	func _put_signals() -> void:
 		if _block.is_empty(): return
-		var footing = of._footing
+		var footing = _staged if _staged != null else of._footing
 		signals = Signals.new()
 		signals.glass = things.glass
 		of.add_child(signals)
@@ -301,18 +357,18 @@ class Part extends RefCounted:
 			rows.append({"at": Transform3D(Basis(Vector3.UP, atan2(-one.to[0], -one.to[1])), foot), "id": "%s/%d" % [one.id, one.group], "arm": one.arm, "lamp": one.lamp, "heads": heads, "beside": [0.0], "walk": [0.0], "button": 90.0})
 			if not _cycles.has(one.id): _cycles[one.id] = Cycle.new([Cycle.turn(15.6, 17.0, 26.0), Cycle.turn(11.2, 21.0, 14.0)], 17.0 * _cycles.size())
 		signals.begin(rows, bits)
-		if _walled: return
-		bits.add(func(): footing.add_posts(signals.posts.map(func(post): return [post[0].x, post[0].z, post[1] * 2.0])))
-		bits.each(_block.walls, 60, func(some): footing.add_walls(some.map(func(w):
+		if _walled or _staged == null: return
+		bits.add(func(): _staged.add_posts(signals.posts.map(func(post): return [post[0].x, post[0].z, post[1] * 2.0])))
+		bits.each(_block.walls, 60, func(some): _staged.add_walls(some.map(func(w):
 			var soil: float = of.soil_at(footing, w[0], w[1])
 			return [w[0], w[1], w[2], w[3], soil + w[4], soil - 1.0])))
 
 	func _put_cars() -> void:
 		if _block.is_empty() or _block.cars.is_empty(): return
 		for row in _block.cars:
-			var car := "res://assets/cars/" + String(row.car)
+			var car := LotCars.car_dir(CAR_SHELVES, String(row.car))
 			if (not of.models.has(car) and not FileAccess.file_exists(car + "/far.glb.bin")) or not FileAccess.file_exists(car + "/sheet.json"):
-				Later.drop_pack(PARKED_PARCEL)
+				of._fail_parked()
 				_fail("sm_street")
 				return
 		parked = LotCars.new()
@@ -323,11 +379,11 @@ class Part extends RefCounted:
 		parked.cast = 45.0
 		of.add_child(parked)
 		for row in _block.cars:
-			var car := "res://assets/cars/" + String(row.car)
+			var car := LotCars.car_dir(CAR_SHELVES, String(row.car))
 			if of.models.has(car): continue
 			of.models[car] = []
 			bits.add(func(): of.models[car] = Distant.kept(car))
-		bits.add(func(): parked.begin_beside(_block.cars, "res://assets/cars", of._footing, bits))
+		bits.add(func(): parked.begin_beside(_block.cars, CAR_SHELVES, _staged if _staged != null else of._footing, bits))
 
 	func _put_homes() -> void:
 		if "sm_homes" not in brings: return
@@ -335,7 +391,7 @@ class Part extends RefCounted:
 		homes.reach = SEEN
 		homes.stucco(load("res://story/places/sm_dewey/stucco.jpg"), load("res://story/places/sm_dewey/stucco_n.png"), 1.7, Color(.934, .934, .934))
 		of.add_child(homes)
-		if not homes.begin(folder("sm_homes"), bits, null if _walled else of._footing): _fail("sm_homes")
+		if not homes.begin(folder("sm_homes"), bits, _staged): _fail("sm_homes")
 
 	func _put_houses() -> void:
 		if "sm_houses" not in brings: return
@@ -410,10 +466,37 @@ class Soil extends RefCounted:
 		return footing.base(x, z) + footing.kerb if is_nan(y) else y
 
 
-func _needs_parked_parcel() -> bool:
-	if later == null: return false
-	if Later.whole(PARKED_PARCEL, "ready"): return false
-	return not FileAccess.file_exists("res://assets/cars/vw_t1/far.glb.bin") or Later._dropped.has(PARKED_PARCEL)
+func _parked_ready() -> bool:
+	if later == null: return true
+	if Later.whole(PARKED_PARCEL, "ready"): return true
+	return FileAccess.file_exists("res://assets/cars/vw_t1/far.glb.bin") and not Later._dropped.has(PARKED_PARCEL)
+
+
+func _fail_parked() -> void:
+	Later.drop_pack(PARKED_PARCEL)
+	_parked_asked = false
+	_parked_tries += 1
+	_parked_rests = Time.get_ticks_msec() + mini(1000 << mini(_parked_tries, 4), 15000)
+
+
+func _tend_parked(eye: Vector3) -> void:
+	if later == null or _parked_ready():
+		_parked_asked = false
+		return
+	if Time.get_ticks_msec() < _parked_rests: return
+	var nearest := INF
+	var any_begun := false
+	for part in parts:
+		if "sm_street" not in part.brings or part.word == "": continue
+		nearest = minf(nearest, part.away(eye))
+		if part.begun: any_begun = true
+	if nearest < ASKS:
+		if not _parked_asked:
+			_parked_asked = true
+			later.bring(PARKED_PARCEL, func(): _parked_asked = false, nearest, "ready")
+	elif _parked_asked and not any_begun and nearest > ASKS + 150.0:
+		later.leave(PARKED_PARCEL)
+		_parked_asked = false
 
 
 func plants_resting() -> bool: return Time.get_ticks_msec() < _plants_rests
@@ -586,6 +669,7 @@ var around: bool:
 func step_curtain(eye_world: Vector3) -> void:
 	var eye := to_local(eye_world)
 	_tend_plants(true)
+	_tend_parked(eye)
 	if _plants_done:
 		for one in [trees, shrubs, hedges]:
 			if one: one.follow(eye)
@@ -633,6 +717,7 @@ func arrive() -> void:
 
 # Stretches come and go with the eye, some milliseconds of one of them in a frame.
 func _tend(eye: Vector3) -> void:
+	_tend_parked(eye)
 	for part in parts:
 		if part._asked and not part.begun and part.away(eye) > ASKS + 150.0: part.forget()
 	for part in parts:
@@ -640,7 +725,7 @@ func _tend(eye: Vector3) -> void:
 		var far := part.away(eye)
 		if part.begun and far > part.goes: part.shut()
 		elif not part.begun and far < ASKS and not part.here(): part.ask(far)
-		elif not part.whole() and (part.begun or far < part.comes):
+		elif not part.whole() and (part.begun or (far < part.comes and part.here())):
 			part.grow()
 			return
 
@@ -706,6 +791,7 @@ func _exit_tree() -> void:
 		_plants_asked = false
 	Later.drop_pack(plants_folder.trim_suffix("/"))
 	if is_instance_valid(later): later.leave(PARKED_PARCEL)
+	_parked_asked = false
 	Later.drop_pack(PARKED_PARCEL)
 	for part in parts:
 		part.bits.drop()

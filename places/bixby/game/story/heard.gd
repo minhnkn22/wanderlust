@@ -107,6 +107,14 @@ func _arrive() -> void:
 		var shell = _game.shells[one[0]]
 		here.setup(set, speak, one[2], func(at): return shell.anchors.get(at, Vector3.INF) if at is String else shell.frame * Vector3(at[0], at[1], at[2]))
 		places["%s:%s" % [one[0], one[1]]] = here
+		if one[1] == "cafe": prefetch_cafe()
+
+
+## Prefetch café one-shot clips (e.g. till) when approaching or opening the café.
+func prefetch_cafe() -> void:
+	if bank == null or not bank.is_deferred(): return
+	for i in bank.clips.get("till", []).size():
+		bank.prefetch("till", i, 20.0)
 
 
 ## The room somebody is in, with the place it belongs to; empty in the open.
@@ -118,12 +126,18 @@ func room(at: Vector3) -> Dictionary:
 	return {}
 
 
+## Prefetch car and foot one-shot clips on a deferred bank ahead of their first trigger.
+func prefetch_everyday() -> void:
+	if bank == null or not bank.is_deferred() or _prefetched: return
+	_prefetched = true
+	for clip_name in ["step_wood", "step_stone", "door_open", "door_shut", "door_shut_in", "indicator", "wiper"]:
+		for i in bank.clips.get(clip_name, []).size():
+			bank.prefetch(clip_name, i, 50.0)
+
+
 func hear(dt: float) -> void:
 	if bank == null or dt <= 0.0: return
-	if bank.is_deferred() and not _prefetched:
-		_prefetched = true
-		for clip_name in ["step_wood", "step_stone", "door_open", "door_shut", "door_shut_in"]:
-			bank.prefetch(clip_name, 0, 50.0)
+	if bank.is_deferred() and not _prefetched: prefetch_everyday()
 	var ear: Vector3 = _game.camera.global_position
 	voices.listener = ear
 	var here := room(ear)

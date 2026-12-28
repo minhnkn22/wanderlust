@@ -925,11 +925,10 @@ def stage_game(
                     shutil.copy2(one, to / one.name)
             far_parked_names.append(cname)
     if far_parked_names:
-        (far_parked_stage / "sm_parked").mkdir(parents=True, exist_ok=True)
-        (far_parked_stage / "sm_parked/ready").write_text("ok\n")
+        (far_parked_stage / "ready").write_text("ok\n")
         out_pck = parts / "assets/cars/sm_parked.pck"
         out_pck.parent.mkdir(parents=True, exist_ok=True)
-        print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", far_parked_stage.resolve(), "res://assets/cars", out_pck.resolve()).strip().splitlines()[-1])
+        print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", far_parked_stage.resolve(), "res://assets/cars/sm_parked", out_pck.resolve()).strip().splitlines()[-1])
         shutil.rmtree(far_parked_stage, ignore_errors=True)
         print(f"Far parked car light copies moved to sm_parked.pck: {', '.join(far_parked_names)}")
 

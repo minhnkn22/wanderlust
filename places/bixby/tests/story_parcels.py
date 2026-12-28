@@ -225,9 +225,15 @@ with TemporaryDirectory() as work2:
     ways_out = json.loads((dst2 / "data/story/sm_streets/ways.json").read_text())
     assert "" in ways_out and "_mid" in ways_out and len(ways_out[""]) == 4 and len(ways_out["_mid"]) == 2
 
-    # 7. Far-only parked cars moved to parts/assets/cars/sm_parked.pck
+    # 7. Far-only parked cars moved to parts/assets/cars/sm_parked.pck at their OWN disjoint path (no overlap with defender_110.pck)
     assert (dst2 / "assets/cars/volvo_s90/far.glb.bin").is_file()
     assert not (dst2 / "assets/cars/vw_t1").exists(), "far parked car vw_t1 must leave index.pck"
     assert "assets/cars/sm_parked.pck" in packed_parcels
+    sm_mount, sm_files = packed_parcels["assets/cars/sm_parked.pck"]
+    assert sm_mount == "res://assets/cars/sm_parked", f"P1 b: sm_parked must mount at disjoint res://assets/cars/sm_parked (got {sm_mount})"
+    assert "ready" in sm_files and "vw_t1/far.glb.bin" in sm_files and "defender_110/sheet.json" in sm_files, sm_files
+    sm_full_paths = {f"{sm_mount}/{f}" for f in sm_files}
+    def_full_paths = {f"res://assets/cars/defender_110/{f}" for f in ("body.glb.bin", "far.glb.bin", "plain.glb.bin", "sheet.json")}
+    assert not (sm_full_paths & def_full_paths), f"P1 b: overlapping pack paths: {sm_full_paths & def_full_paths}"
 
     print("STORY PARCELS OK")
