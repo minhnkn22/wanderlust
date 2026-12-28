@@ -1,6 +1,6 @@
 extends Node
 ## The drive from Dewey Street to Berkeley Street in a real browser at 40 miles an hour, with nothing of the story: milliseconds a frame, the worst of them and where, the graphics card's memory, and pictures. As the main scene of a web
-## export it posts what it finds to the server that it came from: /log and /shot/NAME. The page may say which stretch: ?from=0&to=600 in metres, ?speed=17.9 in metres a second, ?way=sea for the one from Berkeley Street to the Pacific Coast Highway, ?views=500,1000 for pictures alone, ?plants=0 for the way without its trees, hedges and shrubs, ?things=0 without poles, signals, cars and the bridge, ?record=1 to write the page's list of shaders (tools/play/web/ahead.js) to the server under /list, and ?whole=0 without a whole parked car, whose model the story has for its player.
+## export it posts what it finds to the server that it came from: /log and /shot/NAME. The page may say which stretch: ?from=0&to=600 in metres, ?speed=17.9 in metres a second, ?way=sea for the one from Berkeley Street to the Pacific Coast Highway, ?views=500,1000c for pictures alone, those with a c from behind the car, ?plants=0 for the way without its trees, hedges and shrubs, ?things=0 without poles, signals, cars and the bridge, ?record=1 to write the page's list of shaders (tools/play/web/ahead.js) to the server under /list, ?air=.2,.5 for another depth of aerosol and haze, and ?whole=0 without a whole parked car, whose model the story has for its player.
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
@@ -66,7 +66,9 @@ func _ready() -> void:
 	for i in range(0, numbers.size(), 2): route.append(Vector2(numbers[i], numbers[i + 1]))
 	var rig := Rig.new()
 	add_child(rig)
-	rig.setup({"atmosphere": {"aerosol_depth": .06}})
+	var air: PackedFloat64Array = asked("air", ".06,0").split_floats(",")
+	rig.setup({"atmosphere": {"aerosol_depth": air[0]}})
+	rig.haze = air[1]
 	rig.sun.shadow_enabled = true
 	var world := WorldEnvironment.new()
 	world.environment = rig.environment
@@ -107,9 +109,13 @@ func _ready() -> void:
 	tell("log", "town open %d ms, dressed %d, sections within reach %d, houses %d" % [opened, dressed, filled, Time.get_ticks_msec() - t])
 	for s in asked("views", "").split(",", false):
 		stand(float(s))
+		if s.ends_with("c"):
+			# From behind the car, as the story has it.
+			var before := camera.global_transform
+			camera.look_at_from_position(before.origin + before.basis.z * 7.6 + Vector3.UP * 1.65, before.origin - before.basis.z * 6.0 + Vector3.DOWN * .1)
 		await settle()
 		for i in 6: await get_tree().process_frame
-		await shot("%04d" % int(s))
+		await shot("%04d" % int(s) + ("c" if s.ends_with("c") else ""))
 		tell("log", "%s: %s" % [s, memory()])
 	if asked("views", ""):
 		await get_tree().create_timer(1.0).timeout

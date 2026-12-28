@@ -5,5 +5,6 @@
   "service": 2.7
  },
  "sheet": true,
- "houses": false
+ "houses": false,
+ "drawn": "homes/drawn.json"
 }
