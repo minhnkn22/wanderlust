@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "9840ab271f65844bc9f8a1443b3e33be76186485",
+ "commit": "fa603752dea3beeb98f08220eb619d3602391906",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -159,7 +159,7 @@
   "atum/tools/play/stream/page.html": "7f0d896bd45e4ca0adff8baea03d8207150b865f16c7f451f024aa85aaa4c427",
   "atum/tools/play/stream/serve.mjs": "c94ce9d69ac16a8850a95abe7a81b9488408fd9fee9fffb16b10b6adf0c04ffa",
   "atum/tools/play/verify_views.py": "d2a57de1044098f7843e72e0b6726aa678d69a098165f969177e302a765873c3",
-  "atum/tools/play/web/ahead.js": "093ef0a2656858fae4a6f8efba39eb7c646c3f2058782e6a18d80ea2e0164628",
+  "atum/tools/play/web/ahead.js": "f833a185547b1eba2fb36b0a6b99d37a00e2576cab5aa4513042c9c8b92de4de",
   "atum/tools/play/web/bridge.js": "837840f52627553a97f4746ecf2c70353cb855626b0d545770df7dbc7b073146",
   "atum/tools/play/web/courier.js": "6fc563f99fe47e853c91c59832fc58a94f06060da3606900ac6dae46cd229362",
   "atum/tools/play/web/heap.mjs": "a2ac7a8aa5799ccf9fee6ac585cf3d243b3d95f896228930de8a8204e6193847",

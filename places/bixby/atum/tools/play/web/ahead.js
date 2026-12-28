@@ -31,7 +31,7 @@
     vertexAttribIPointer, vertexAttribPointer, viewport,
   } = gl
   const open = HTMLCanvasElement.prototype.getContext
-  const TOGETHER = 32, LATER = 2, BOOT_PIPE_BATCH = 16, URGENT_PIPE_BATCH = 16
+  const TOGETHER = 32, LATER = 2, BOOT_PIPE_BATCH = 96, URGENT_PIPE_BATCH = 64
   const PLAY_TICK_MS = 80, FAST_TICK_MS = 4, PLAY_FRAME_LIMIT_MS = 22
   const PREFER_KEY = 'atumAheadPlace'
   // Bit 1 = ordinary screen (dpr <= 1), bit 2 = dense / Retina screen (dpr > 1, renderer.js uses HDR).
@@ -384,8 +384,8 @@
     const earlyRows = densityRows.filter((r) => (r[3] & 1) !== 0)
     const secondaryBit = usePrefer ? preferBit : 2
     const secondaryRows = densityRows.filter((r) => (r[3] & 1) === 0 && (r[3] & secondaryBit) !== 0)
-    // Boot mask covers early + either the reloaded place (preferBit) or immediate drive (Dewey Street).
-    const bootPipeMask = usePrefer ? (1 | preferBit) : 3
+    // Boot mask covers early (+ reloaded place on mid-trip reload); on fresh start, drive warms immediately after behind the opening cards.
+    const bootPipeMask = usePrefer ? (1 | preferBit) : 1
     told.all = earlyRows.length
     told.pipesAll = 0
     told.pipesDone = 0
@@ -395,7 +395,7 @@
     }
     for (const row of secondaryRows) {
       enqueue(row, false)
-      if (!recording) told.pipesAll += stateOf(row).pipesTotal
+      if (!recording && usePrefer) told.pipesAll += stateOf(row).pipesTotal
     }
 
     const shader = (i) => {
@@ -413,10 +413,11 @@
     const fboCache = new Map() // fboIdx -> { fbo, objs } | null
     const drainErrors = () => { if (typeof getError === 'function') for (let i = 0; i < 8 && getError.call(on) !== 0; i++); }
     const bindUniqueSamplers = (program) => {
-      if (program._samplersReady || typeof getActiveUniform !== 'function' || typeof uniform1i !== 'function' || typeof getUniformLocation !== 'function') return
-      program._samplersReady = true
+      if (program._samplerUnits !== undefined) return program._samplerUnits
+      program._samplerUnits = 0
+      if (typeof getActiveUniform !== 'function' || typeof uniform1i !== 'function' || typeof getUniformLocation !== 'function') return 0
       const n = getProgramParameter.call(on, program, 0x8B86) || 0
-      if (!n) return
+      if (!n) return 0
       const byType = new Map()
       let nextUnit = 0
       for (let i = 0; i < n; i++) {
@@ -430,6 +431,8 @@
           if (loc) uniform1i.call(on, loc, unit)
         }
       }
+      program._samplerUnits = nextUnit
+      return nextUnit
     }
 
     const getScratchFbo = (fi) => {
@@ -540,6 +543,8 @@
       const prevStencil = isEnabled.call(on, 0x0B90)
       const prevColorMask = getParameter.call(on, 0x0C23)
       const prevDiscard = isEnabled.call(on, 0x8C89)
+      const prevActiveTex = typeof activeTexture === 'function' ? getParameter.call(on, 0x84E0) : 0x84C0
+      const savedTexUnits = []
       let ok = false
       try {
         drainErrors()
@@ -583,7 +588,19 @@
         if (sOn) enable.call(on, 0x0B90); else disable.call(on, 0x0B90)
         colorMask.call(on, !!(cm & 1), !!(cm & 2), !!(cm & 4), !!(cm & 8))
         useProgram.call(on, program)
-        bindUniqueSamplers(program)
+        const usedUnits = bindUniqueSamplers(program)
+        if (usedUnits > 0 && typeof activeTexture === 'function' && typeof bindTexture === 'function') {
+          for (let u = 0; u < usedUnits; u++) {
+            activeTexture.call(on, 0x84C0 + u)
+            const t2 = getParameter.call(on, 0x8069)
+            const ta = getParameter.call(on, 0x8C1D)
+            const tc = getParameter.call(on, 0x8514)
+            savedTexUnits.push([u, t2, ta, tc])
+            if (t2) bindTexture.call(on, 0x0DE1, null)
+            if (ta) bindTexture.call(on, 0x8C1A, null)
+            if (tc) bindTexture.call(on, 0x8513, null)
+          }
+        }
         const count = mode === 0 ? 1 : (mode >= 1 && mode <= 3) ? 2 : 3
         drawArrays.call(on, mode, 0, count)
         ok = typeof getError !== 'function' || getError.call(on) === 0
@@ -591,6 +608,15 @@
         ok = false
       } finally {
         try {
+          if (savedTexUnits.length && typeof activeTexture === 'function' && typeof bindTexture === 'function') {
+            for (const [u, t2, ta, tc] of savedTexUnits) {
+              activeTexture.call(on, 0x84C0 + u)
+              if (t2) bindTexture.call(on, 0x0DE1, t2)
+              if (ta) bindTexture.call(on, 0x8C1A, ta)
+              if (tc) bindTexture.call(on, 0x8513, tc)
+            }
+            activeTexture.call(on, prevActiveTex)
+          }
           useProgram.call(on, prevProg)
           bindVertexArray.call(on, prevVao)
           bindBuffer.call(on, 34962, prevArrBuf)
@@ -797,7 +823,9 @@
         }
         if (ran > 0) {
           if (typeof flush === 'function') flush.call(on)
-          if (typeof fenceSync === 'function') warmSync = fenceSync.call(on, 0x9117, 0)
+          if (typeof fenceSync === 'function' && (openPlay || performance.now() - began >= slice)) {
+            warmSync = fenceSync.call(on, 0x9117, 0)
+          }
         }
       }
       checkWaiters()
