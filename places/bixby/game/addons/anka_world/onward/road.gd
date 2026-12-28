@@ -609,7 +609,7 @@ func _next(eye: Vector3, near := fetch, local_only := false) -> bool:
 	var best := {}
 	var best_away := near
 	for one in list:
-		if stretches.has(one.id) or _stage_failed.has(one.id): continue
+		if stretches.has(one.id) or (_stage_failed.has(one.id) and not _is_local(one.id)): continue
 		var from := Vector2(one.at[0] - origin.x, one.at[1] - origin.y)
 		var low := from + Vector2(one.own[0], one.own[1])
 		var high := from + Vector2(one.own[2], one.own[3])

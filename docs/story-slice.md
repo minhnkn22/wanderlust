@@ -401,6 +401,7 @@ After the review of 28 December a saved trip more than `AFAR` (250 m) from a tow
 
 ### The memory batch and the houses together · 28 December 2026
 - A place that is left goes out of the tree at once (`_leave()` in `shell.gd`), and is freed afterwards. Its plants grow on other threads until then, and since the memory batch the town's ground is given back in the same moment: they asked an empty ground, 564 errors in `tests/story.gd` in a build with threads. The page has none and was not touched by it.
+- Measured: 2,001 MB after the story (2,048), 1,901 on Highway 1 (1,992); 43 and 31 checks.
 
 ### Travel-overlap verification, Part B baseline attribution, and Part A texture compression (`feat/textures-smaller`, Atum World `a956d95c`) · 28 December 2026
 - **Travel-overlap measurement (`31934275` vs `61e492ea`, `dpr=1`, all 6 runs `err=0`)**:
