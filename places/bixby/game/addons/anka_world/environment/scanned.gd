@@ -41,11 +41,6 @@ func put_bytes(name: String, part: String, bytes: PackedByteArray, keep_raw := f
 	return true
 
 
-## The pictures whose bytes are held, as "scan/part": what has to be put again after `release_raw` before another stack is laid.
-func kept() -> Array:
-	return _raw.keys()
-
-
 ## Drop temporary compressed buffers held for Texture2DArray layers once built.
 func release_raw() -> void:
 	_raw.clear()
