@@ -85,6 +85,7 @@ var _foot_speed := 0.0
 var who := "pf"
 # On the way to the car's door, and then "in" or "out" while they pass through it.
 var _to_door := false
+var _door_way := []
 var _wished := false
 var _door_time := 0.0
 var _crossing := ""
@@ -1144,7 +1145,8 @@ func act(id: String) -> void:
 		"enter":
 			if ride and ride.near(walker.body):
 				_door_time = 0.0
-				_to_door = _by_the_door(true, 2.6)
+				_door_way = _way_to_door()
+				_to_door = not _door_way.is_empty()
 				if not _to_door: _get_in()
 		"leave":
 			if not ride or not ride.seated:
@@ -1671,6 +1673,36 @@ func _by_the_door(entering: bool, far: float) -> bool:
 	return walker.body.distance_to(spot) < far and (there * walker.body).x * (there * spot).x > 0.5
 
 
+# Straight to the driver's door, or round the car by the shorter end that is free. Empty if no way leads there.
+func _way_to_door() -> Array:
+	if you == null: return []
+	var spot := you.beside(ride.car.global_transform)
+	var ways := [[spot]]
+	var half := Vector2(ride.car.sheet.size[1], ride.car.sheet.size[0]) * 0.5 + Vector2(0.55, 0.45)
+	var side := signf((ride.car.global_transform.affine_inverse() * walker.body).x)
+	for end in [-1.0, 1.0]:
+		var near_: Vector3 = ride.car.global_transform * Vector3(side * half.x, 0, end * half.y)
+		var far: Vector3 = ride.car.global_transform * Vector3(-side * half.x, 0, end * half.y)
+		ways.append([near_, far, spot])
+	var best := []
+	var least := 12.0
+	for way in ways:
+		var from := walker.body
+		var long := 0.0
+		for to: Vector3 in way:
+			var on := walker.ground.floor_height_at(Vector3(to.x, from.y, to.z)) as float
+			to = Vector3(to.x, on, to.z)
+			if is_nan(on) or not walker.opens(from, to):
+				long = INF
+				break
+			long += from.distance_to(to)
+			from = to
+		if long < least:
+			least = long
+			best = way
+	return best
+
+
 func _get_in() -> void:
 	_to_door = false
 	_crossing = "in" if _by_the_door(true, 1.0) else ""
@@ -1686,12 +1718,16 @@ func _walk_to_door(dt: float, wish: Vector2) -> bool:
 	if wish != Vector2.ZERO or ride == null or not ride.near(walker.body):
 		_to_door = false
 		return false
-	var way := you.beside(ride.car.global_transform) - walker.body
+	var way: Vector3 = _door_way[0] - walker.body
 	way.y = 0.0
-	if way.length() < 0.12 or _door_time > 2.0:
+	if way.length() < (0.12 if _door_way.size() == 1 else 0.3):
+		_door_way.pop_front()
+		if _door_way.is_empty(): _get_in()
+		return true
+	if _door_time > 6.0:
 		_get_in()
 		return true
-	walker.step(dt, Vector2(0, 1), atan2(-way.x, -way.z), clampf(way.length() / 0.25, 0.4, 1.0) * 2.1)
+	walker.step(dt, Vector2(0, 1), atan2(-way.x, -way.z), 3.4 if _door_way.size() > 1 else clampf(way.length() / 0.4, 0.3, 1.0) * 2.4)
 	return true
 
 

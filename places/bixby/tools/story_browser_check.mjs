@@ -348,7 +348,7 @@ if (mode === 'road') {
   assert(s.earsPlaces === 0 && s.earsRooms === 0, `ears.settle() left no stale places/rooms on Highway 1 (places=${s.earsPlaces}, rooms=${s.earsRooms})`)
   if (!s.seated) {
     await page.keyboard.press('KeyF')
-    await sleep(3200)
+    await sleep(6500)
     s = await getState()
   }
   assert(s.seated === true, `Seated in Model Y on Highway 1 (seated=${s.seated})`)
@@ -492,7 +492,7 @@ if (mode === 'road') {
   assert((await getState()).insides, 'The eye sees the inside of a car and of a place')
   await listen('steps')
   await page.keyboard.press('KeyF')
-  await sleep(3200)
+  await sleep(6500)
   s = await getState()
   assert(s.seated === true, `Entered car, got seated=${s.seated} at x=${s.x}, z=${s.z}`)
   console.error('room and forecourt:', await frames())

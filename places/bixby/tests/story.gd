@@ -48,12 +48,12 @@ func _walk(scene, to: Vector3) -> float:
 func _board(scene) -> float:
 	_press(scene, "enter")
 	var spent := 0.0
-	while scene.state() != "car" and spent < 4.0:
+	while scene.state() != "car" and spent < 6.0:
 		scene._walk_to_door(DT, Vector2.ZERO)
 		scene._show_you(DT)
 		spent += DT
 	var opened := 0.0
-	while scene._crossing != "" and spent < 8.0:
+	while scene._crossing != "" and spent < 9.0:
 		scene.ride.step(DT)
 		scene._show_you(DT)
 		opened = maxf(opened, scene.ride.car.doors["door-fl"])
@@ -234,7 +234,7 @@ func run() -> void:
 	check(scene.hud._notice == "Through your eyes" and scene.camera.position.distance_to(scene.walker.eye(scene.yaw)) < 0.01, "and C looks out of their eyes")
 	scene.act("view")
 	var took := _board(scene)
-	check(took < 4.5, "In the seat after %.1f s" % took)
+	check(took < 6.0, "In the seat after %.1f s" % took)
 	check(scene.state() == "car", "Entered car on F")
 	check(scene.ride.view == "chase" and scene.hud.keys.hint("car").any(func(row): return "View" in str(row)) and scene.hud.keys.hint("foot").any(func(row): return "View" in str(row)), "One sees the car from behind, and the screen says how to change that")
 	var views := []
