@@ -225,6 +225,8 @@ func run() -> void:
 	bay = scene.venue_anchor("sm/bubueys", "bay")
 	scene.ride.set_down(Transform3D(Basis(Vector3.UP, scene.shells["sm/bubueys"].turn("bay")), bay))
 	scene._show_places(bay)
+	var front: Vector3 = scene.venue_anchor("sm/bubueys", "door") - bay
+	check((-scene.ride.car.basis.z).dot(Vector3(front.x, 0, front.z).normalized()) > 0.8, "In the bay the car looks at the café, not along the row of parked cars")
 	check(scene.shells["sm/bubueys"].drawn() and not home.drawn() and home.outside == null and scene.town.footing.places.is_empty(), "Near the café it is there, and the room has gone")
 	check(scene.journey.active_pin().at.is_equal_approx(scene.venue_anchor("sm/bubueys", "door")), "The pin is on the door of the place itself")
 	# Get out, walk in from the street on one's own feet, pay breakfast once, and never twice.
@@ -301,9 +303,9 @@ func run() -> void:
 	check(scene.journey.cash_cents > cash_before_cuts and scene.journey.road_pay_cents > 0, "Cuts credited road pay ($%d.%02d)" % [scene.journey.road_pay_cents / 100, scene.journey.road_pay_cents % 100])
 	check(scene.journey.day > 1 or scene.journey.hour != hour_before_cuts, "Cuts advanced the scaled clock")
 	check(scene.journey.earned_production_count() == 0, "Cuts credited zero production stamps")
-	check(scene.journey.active_scene == "sf", "Switched to SF model street scene")
+	check(scene.journey.active_scene == "sf", "Switched to the Fort Point road")
 
-	# 6. Reach Fort Point by proximity (within 45 m of [0, 0, -82]).
+	# 6. Reach Fort Point by proximity (within 45 m of the viewpoint).
 	var fp_pos: Vector3 = scene.extra_anchor("sf/fort-point", "viewpoint")
 	scene.walker.place(Vector3(fp_pos.x, scene.town.footing.floor_height_at(fp_pos), fp_pos.z + 10.0))
 	await process_frame

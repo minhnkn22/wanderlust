@@ -41,7 +41,7 @@ What stands, grows, moves or is met, each for itself.
 | [breaking](breaking/README.md) | Panes, crates and walls that come apart where they are hit |
 | [fronts](fronts/README.md) | Fronts and roofs for every building of a town |
 | [handling](handling/README.md) | Doors, curtains, taps, seats and small things to pick up |
-| [kerbside](kerbside/README.md) | Pavements of concrete scored into squares, along a street |
+| [kerbside](kerbside/README.md) | Poles, wires, lamps, signs, bins and bridges beside the streets of a town, and its pavement |
 | [landscape](landscape/README.md) | Ground from a grid of heights, as far as one sees |
 | [outlook](outlook/README.md) | The view out of a window high up |
 | [people](people/README.md) | Skin, hair and clothes, and those who stand, sit and lie about |

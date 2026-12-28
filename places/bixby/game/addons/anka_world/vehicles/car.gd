@@ -288,6 +288,12 @@ static func plate(row: Dictionary, picture: Texture2D) -> MeshInstance3D:
 	return node
 
 
+## Another colour for a car that is there already. What else its sheet calls paint, such as a white roof, stays.
+func repaint(pigment) -> void:
+	sheet.finishes.paint.pigment = pigment
+	body.finishes.paint.set_shader_parameter("pigment", Color(pigment))
+
+
 ## It is here now and drives this fast, however it came: a new car, one out of a saved game, or one that was moved. Nothing pushed it, so
 ## its springs rest and no brake lamp lights. Set its transform first.
 func put(at_speed: float) -> void:

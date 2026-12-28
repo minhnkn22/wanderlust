@@ -266,7 +266,7 @@ The headless story now checks the lamps after dark, sleeping across midnight and
 
 - The scene `sf` is no longer a model street. It is a road of one stretch, `data/story/sf_fort`, built as the stretches of Highway 1 are (`sources/stretches/sf_gate/README.md`), so the engine brings its ground, streets, sea, hills and sound; its id, both stops and their saves stay. The visitor arrives at the top of Long Avenue, drives down round the bend onto Marine Drive, where the bridge opens, and parks where the road turns round before the fort.
 - A road scene may now have `parcels` and `extras` as a city has: `story.gd` brings the parcels before it stages the road (`_stage_road_candidate`) and mounts the extras on the road's ground (`_mount_road_extras`). Fort Point's extra is `story/shells/sf_fort_point.tscn` with `story/places/sf_fort_point.gd`: the bridge, the fort, boulders, posts and chain, floodlights, and `around` for the curtain. Its walls are boxes that nobody sees.
-- The stop `fort-point` lies at the sea wall east of the fort, `[-157.5, 3.6, -139.0]` in the stretch `fort_point`, 45 m round as before. An old save in `sf` wakes on the nearest lane of the new road.
+- The stop `fort-point` lies at the sea wall east of the fort, `[-157.5, 3.6, -139.0]` in the stretch `fort_point`, 45 m round as before. An old save in `sf` wakes on the entry lane of Long Avenue.
 - Pinned to Atum World `feat/golden-gate` as a candidate (`engine.py candidate`): `streets/suspension.gd`, `sea.tint()`.
 - Checked: `tests/story.gd`, STORY OK with 131 checks. The other checks and the story's page in a browser are still to run.
 
@@ -276,3 +276,27 @@ The headless story now checks the lamps after dark, sleeping across midnight and
 - The scene's `parcels` grew by `res://assets/stones/boulders` (the engine's pack, carried here with `engine.py add`), `res://assets/plants/big_sur` and two cars, `defender_110` and `wrangler_jk`.
 - For the page: these packs hold pictures that are read at run time (`*.webp.bin`, `*_relief.jpg.bin`, `far.bin`, `far_n.bin`, `*.leaf.bin`, `*.bark.bin`, the fort's `brick.jpg.bin`). Unpacked they cost 336 MB of graphics memory in Chrome; packed with the engine's `pictures_pack.gd -- --pad4 FOLDER...` the place alone needs the number in `sources/stretches/sf_gate/README.md`. `sources/stretches/sf_gate/views/place_page.sh` shows the call. It also halves the plants' far picture there (`--resize far.bin:768:1280 --resize far_n.bin:768:1280`), which is 8 MB. `tools/story_web.py` does not yet do it for these folders.
 - The place script reads the fort's brick through `pictures.gd`, plain or packed.
+
+## Fort Point, below the bridge · 28 December 2026
+
+- Scene `sf` is the real place now: a stretch of open country of its own (`data/story/sf_fort`, made by `sources/stretches/sf_gate`), which travels as one parcel of a scene. The model street is gone; both stops keep their ids.
+- `story_browser_check.mjs` stops there, looks at it from five spots (`gate-*.png`) and tells its frames. `storyState.beside` names the extras that are drawn.
+- Not yet run at this commit: the page in Chrome with the parcel. The shader list has to be recorded anew, since `strand.gdshader` is new.
+- Assembled with the poles, wires, signals and parked cars on the way to breakfast (`feat/dewey` 6b91bac2). Engine candidate `feat/to-the-bridge`.
+
+## Fort Point transition review · 28 December 2026
+
+A saved road position belongs to a stretch. The former city scene had none, so both the car and the traveller now start on the entry lane and keep their seat, wallet, miles and stamps. A current save still uses its own position. The same rule runs after the web curtain and on a local load.
+
+A road extra belongs to its declared `stretch`, defaulting to the entry stretch. When the origin changes, the story removes the old shell and solids and mounts the new stretch's extras. This is a handoff at a stretch boundary. A landmark that must remain visible across a seam would need continuous placement across both stretches.
+
+The old road held all of its wet materials after departure, and the scene parcel stayed in memory. The story now gives each road its own materials and drops departed road parcels unless the next road also needs them. Highway 1 uses five layers of ground and the fort four. The browser releases the CPU images after building the array and must ask again for those channels when staging another road. GPU channels remain available between roads. A failed staging attempt still leaves the old road in play. The three Bush Street cars now bring just the body when the initial download already has both light copies and the sheet, removing 2,126,157 bytes before compression.
+
+The road and parcel policy stays here because the story owns the save, scene list and download schedule. A second game moving between separately staged roads would justify moving that handoff upstream. The engine's existing shell ground, resource packs, material builders and traffic were sufficient.
+
+Run `tests/fort_point.gd`, `tests/story.gd`, `tests/saves.gd`, `tests/trip.gd`, `tests/sf_hotel.gd` and `tests/streets_solid.gd` with Godot headless from the Bixby project. Run `python3 places/bixby/tests/story_parcels.py` for the first download and later car parcels. The headless review does not measure GPU residency or page performance. Re-export and check both road directions on the page before publishing.
+
+Passed locally with Godot 4.7.2 using an existing import cache and the loose Fort Point pictures as delivered in its parcel. The story made 131 checks, saves 45 and trip 31. Fort Point, the hotel, the parked-car parcel fixture and the 17,533-wall street test passed. The street test's bump handler now records only the speed it checks, so its callback no longer holds the driver alive. A separate headless probe exercised the web branches with local bytes, including cancellation, duplicate requests, reloading a dropped pack, and the five-layer to four-layer to five-layer change. This did not exercise browser networking.
+- Astra's review of this batch is in: old saves of the model street wake on Long Avenue, extras of a road follow their own stretch, parcels and materials go with the road. Of the ground's pictures that were let go only those come again that the next place's `look.ground` names.
+- How one arrives is part of a stop. Set down on foot at a stop, somebody stands at the stop itself and faces what `look` names in `journey.json`: at Fort Point the bridge from the sea wall. The car waits 13 m off on the loop, from where the fort's corner hides the bridge. The bay at Bubuey's gives its own direction to the anchor (`make.py`), so a car set down there looks at the café and not into the side of a parked van. `tests/story.gd` and `tests/fort_point.gd` hold both.
+- The browser's shader list was recorded anew for this version (538 programs), and the pin is Atum World's main, #99.
