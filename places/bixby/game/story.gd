@@ -735,6 +735,7 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF, 
 func _place_on_road(at: Vector3) -> void:
 	if road == null or road.here == null:
 		return
+	_let_go()
 	var placed := false
 	var net = road.here.net
 	var best_away := INF
@@ -1215,6 +1216,7 @@ func act(id: String) -> void:
 			if ride and ride.seated: hud.say(VIEW_NAMES[ride.next_view()], 1.8)
 			elif you:
 				over_shoulder = not over_shoulder
+				_ease = 1.0
 				shoulder.reset()
 				hud.say("Over the shoulder" if over_shoulder else "Through your eyes", 1.8)
 			else: return
@@ -1242,6 +1244,7 @@ func act(id: String) -> void:
 # Commit the cut only once the destination exists. Later and the curtain keep processing while play is paused.
 func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, venue_id := "") -> void:
 	if hud.curtain.busy: return
+	_let_go()
 	_save_now()
 	_travelling = true
 	ahead.ask(scene_id, true)
@@ -1360,13 +1363,14 @@ func _place_in_town(venue_id: String, at: Vector3) -> void:
 		var bay := venue_anchor(venue_id, "bay")
 		if bay.is_finite():
 			var turn: float = shells[venue_id].turn("bay") if shells.has(venue_id) else 0.0
-			_move_to_point(bay, turn)
+			# The place first: its ground is what they stand on.
 			_show_places(bay)
+			_move_to_point(bay, turn)
 			return
 		var door := venue_anchor(venue_id, "door")
 		if door.is_finite():
-			_move_to_point(door, 0.0)
 			_show_places(door)
+			_move_to_point(door, 0.0)
 			return
 	if at.is_finite():
 		_move_to_point(at + Vector3(3.2, 0.0, 6.0), 0.0)
@@ -1395,6 +1399,7 @@ func _enter_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF
 
 
 func _move_to_point(car_at: Vector3, car_yaw: float) -> void:
+	_let_go()
 	if ride:
 		ride.driver.release()
 		ride.driver.drive.stop()
@@ -1704,6 +1709,17 @@ func _way_to_door() -> Array:
 	return best
 
 
+## Whoever is set down somewhere else is not on their way to a door any more, nor half through one, and the eye goes with them.
+func _let_go() -> void:
+	_to_door = false
+	_door_way = []
+	if you: you.cut()
+	_crossing = ""
+	if ride: ride.swings_door = true
+	_ease = 1.0
+	shoulder.reset()
+
+
 func _get_in() -> void:
 	_to_door = false
 	_crossing = "in" if _by_the_door(true, 1.0) else ""
@@ -1965,6 +1981,7 @@ func snapshot() -> Dictionary:
 
 
 func _restore(from: Dictionary) -> void:
+	_let_go()
 	if from.is_empty():
 		return
 	kept = from

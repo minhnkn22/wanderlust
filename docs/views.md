@@ -16,3 +16,5 @@ F near the car takes them the last steps to the driver's door and through it, in
 The first page built with them (28 December, 12:32) had nobody in it: `tools/story_web.py` names every folder that goes into the page, the figures' was not among them, and the game fell back to the eyes without a word. All 60 checks in Chrome passed. The checks now ask for somebody to be there, go through every view, and a missing figure is an error on the page.
 
 The second page (`v-bc28ceaaaaae`, the same afternoon) shows both travellers, the boarding and all four views in Chrome: 34 story and 31 Highway 1 checks, 16.7 ms a frame, no errors. Known and left: a car parked against a wall has the chase view close over its rear window. It opens on pulling out.
+
+Checks: `"$GODOT" --headless --path game --script ../tests/traveller_breaks.gd` from places/bixby interrupts the traveller in every way that a review found: jumps on the way to the door and half through it, another view meanwhile, keys under the list of stops, a wall and a car behind them, a save out of the middle.

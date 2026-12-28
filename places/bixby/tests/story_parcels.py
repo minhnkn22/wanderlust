@@ -12,6 +12,7 @@ import story_web as web
 with TemporaryDirectory() as work:
     src, dst, parts = [Path(work) / name for name in ("src", "game", "parts")]
     (src / "assets/sounds/everyday").mkdir(parents=True)
+    (src / "assets/people/players").mkdir(parents=True)
     (src / "project.godot").touch()
     (src / "data").mkdir()
     parked = sorted(web.PARKED)[0]

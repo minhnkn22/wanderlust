@@ -175,6 +175,8 @@ func set_down(at: Transform3D) -> void:
 	for v in traffic.touched(driver.pose, _half + Vector2.ONE * 0.3): traffic.send_off(v)
 	car.transform = driver.stand(0.0)
 	_cut = true
+	_door = 9.0
+	if _handle: car.doors[_handle] = 0.0
 	_solid(Vector3.INF)
 
 
@@ -315,7 +317,7 @@ func step(dt: float, wish := Vector2.ZERO, hand := false, rain := 0.0, walker :=
 func _solid(walker: Vector3) -> void:
 	var bodies := {}
 	if not seated and walker != Vector3.INF:
-		if away(walker) < NEAR: bodies.own = {"at": driver.pose.origin, "size": Vector3(_half.x * 2.0, 1.6, _half.y * 2.0), "rotation": driver.pose.basis.get_euler().y}
+		if away(walker) < NEAR: bodies.own = {"at": Vector3(driver.pose.origin.x, car.position.y, driver.pose.origin.z), "size": Vector3(_half.x * 2.0, 1.6, _half.y * 2.0), "rotation": driver.pose.basis.get_euler().y}
 		for v in traffic.vehicles:
 			if v.away: continue
 			var at := traffic.pose(v)
