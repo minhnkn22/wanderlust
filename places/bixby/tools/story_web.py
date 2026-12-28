@@ -19,6 +19,7 @@ import math
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import zlib
@@ -366,6 +367,98 @@ def required_parts(src: Path, scans_dir: Path | None, resolved_stretches: list[t
     return scan_source
 
 
+def _image_dims(path: Path) -> tuple[int, int] | None:
+    """Read (width, height) from PNG or JPEG header without external libraries."""
+    raw = path.read_bytes()
+    if len(raw) >= 24 and raw[:8] == b"\x89PNG\r\n\x1a\n":
+        w, h = struct.unpack(">II", raw[16:24])
+        return w, h
+    if len(raw) >= 4 and raw[:2] == b"\xff\xd8":
+        i = 2
+        n = len(raw)
+        while i + 9 < n:
+            if raw[i] != 0xFF:
+                break
+            while i < n and raw[i] == 0xFF:
+                i += 1
+            if i >= n:
+                break
+            marker = raw[i]
+            i += 1
+            if marker in (0xD8, 0xD9) or (0xD0 <= marker <= 0xD7):
+                continue
+            if i + 2 > n:
+                break
+            seg_len = struct.unpack(">H", raw[i:i + 2])[0]
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF) and i + 7 <= n:
+                h, w = struct.unpack(">HH", raw[i + 3:i + 7])
+                return w, h
+            i += seg_len
+    return None
+
+
+def _compress_imports(dst: Path, texture_format: str) -> None:
+    """Switch >=1 MB raw imported textures in sm_dewey, sm_bubueys and sm_streets to VRAM compression."""
+    if texture_format not in ("bptc", "s3tc"):
+        return
+    hq = "true" if texture_format == "bptc" else "false"
+    targets: list[Path] = []
+    for folder in ("story/places/sm_dewey", "data/story/sm_dewey", "data/story/sm_bubueys", "data/story/sm_streets"):
+        root = dst / folder
+        if not root.is_dir():
+            continue
+        for img in sorted(root.iterdir()):
+            if not img.is_file() or img.suffix.lower() not in (".png", ".jpg", ".jpeg"):
+                continue
+            dims = _image_dims(img)
+            if not dims or dims[0] * dims[1] * 4 < 1048576:
+                continue
+            targets.append(img)
+    changed = 0
+    for img in targets:
+        imp = img.with_name(img.name + ".import")
+        rel = "res://" + img.relative_to(dst).as_posix()
+        if imp.is_file():
+            text = imp.read_text()
+            if "compress/mode=0" not in text:
+                continue
+            text = re.sub(r"^compress/mode=.*$", "compress/mode=2", text, flags=re.M)
+            text = re.sub(r"^compress/high_quality=.*$", f"compress/high_quality={hq}", text, flags=re.M)
+            text = re.sub(r"^compress/normal_map=.*$", "compress/normal_map=2", text, flags=re.M)
+            text = re.sub(r"^detect_3d/compress_to=.*$", "detect_3d/compress_to=0", text, flags=re.M)
+            imp.write_text(text)
+            changed += 1
+        else:
+            imp.write_text(
+                '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n'
+                f'[deps]\n\nsource_file="{rel}"\n\n'
+                '[params]\n\ncompress/mode=2\n'
+                f'compress/high_quality={hq}\n'
+                'compress/normal_map=2\nmipmaps/generate=true\n'
+                'process/fix_alpha_border=true\ndetect_3d/compress_to=0\n'
+            )
+            changed += 1
+    if changed:
+        print(f"Switched {changed} >=1 MB imported textures to {texture_format.upper()} (compress/mode=2, high_quality={hq})")
+
+
+def _pack_runtime_textures(dst: Path, targets: list[Path], texture_format: str, zstd_args: list[str], mipmaps: bool = True) -> None:
+    """Pack loose/parcel runtime textures into ATEX when --texture-format is bptc or s3tc."""
+    if texture_format not in ("bptc", "s3tc") or not targets:
+        return
+    opts = ["--pad4"]
+    if texture_format == "bptc":
+        opts.append("--bptc")
+    if not mipmaps:
+        opts.append("--no-mipmaps")
+    out = run(
+        os.environ["GODOT"], "--headless", "--script", (dst / "addons/anka_world/pictures_pack.gd").resolve(),
+        "--", *opts, *zstd_args, *[p.resolve() for p in targets],
+    ).strip()
+    if out:
+        print(out.splitlines()[-1])
+
+
 def stage_game(
     src: Path,
     dst: Path,
@@ -377,6 +470,7 @@ def stage_game(
     cache_dir: Path | None = None,
     only_stretches: list[str] | None = None,
     brotli: bool = True,
+    texture_format: str = "raw",
 ) -> None:
     resolved_stretches = resolve_stretches(src, stretches_dir, only_stretches)
     scan_source = required_parts(src, scans_dir, resolved_stretches) if include_car else scans_dir
@@ -414,6 +508,8 @@ def stage_game(
             shutil.copytree(s, dst / "data" / sub)
     # Defer Bubuey's heavy baked models (room.glb, yard.glb) and room_light/ into parts/data/story/sm_bubueys/room_light.pck
     # without .import files so Furnished loads them directly via GLTFDocument / Image once the player approaches Bubuey's.
+    zstd_bin = shutil.which("zstd")
+    zstd_args = ["--zstd", zstd_bin] if zstd_bin else []
     bdir = dst / "data/story/sm_bubueys"
     if (bdir / "room_light").is_dir():
         bstage = dst.parent / "_bubueys_baked_stage"
@@ -428,6 +524,7 @@ def stage_game(
                 imp.unlink()
         shutil.copytree(bdir / "room_light", bstage / "room_light", ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
         shutil.rmtree(bdir / "room_light")
+        _pack_runtime_textures(dst, [bstage / "room_light"], texture_format, zstd_args, mipmaps=False)
         out_pck = parts / "data/story/sm_bubueys/room_light.pck"
         out_pck.parent.mkdir(parents=True, exist_ok=True)
         print(run(os.environ["GODOT"], "--headless", "--script", ENGINE / "tools/play/parcel.gd", "--", bstage.resolve(), "res://data/story/sm_bubueys", out_pck.resolve()).strip().splitlines()[-1])
@@ -467,8 +564,6 @@ def stage_game(
 
     # Stage all resolved Highway 1 stretches into parts/data/stretches/ via content-hashed cache (hard-linked, zero re-pack on cache hit).
     manifest = {}
-    zstd_bin = shutil.which("zstd")
-    zstd_args = ["--zstd", zstd_bin] if zstd_bin else []
     stretch_cache = (cache_dir.expanduser().resolve() if cache_dir is not None else (dst.parent / "stretch_cache"))
     stats_rows = []
     for idx, (row, sdir) in enumerate(resolved_stretches):
@@ -551,6 +646,12 @@ def stage_game(
             if raw and not car:
                 halved = ["--resize", "far.bin:768:1280", "--resize", "far_n.bin:768:1280"] if rel == "assets/plants/big_sur" else []
                 print(run(os.environ["GODOT"], "--headless", "--script", dst / "addons/anka_world/pictures_pack.gd", "--", "--pad4", *halved, *zstd_args, *[p.resolve() for p in raw]).strip().splitlines()[-1])
+            if texture_format in ("bptc", "s3tc"):
+                if rel == "data/story/sf_golden_gate":
+                    lm_dirs = [d for d in (stage / "lobby_light", stage / "upper_light") if d.is_dir()]
+                    _pack_runtime_textures(dst, lm_dirs, texture_format, zstd_args, mipmaps=False)
+                elif rel in ("assets/story/sf_bush/plants", "assets/story/sf_bush/scans"):
+                    _pack_runtime_textures(dst, [stage], texture_format, zstd_args, mipmaps=True)
             out_pck = parts / (rel + ".pck")
             out_pck.parent.mkdir(parents=True, exist_ok=True)
             print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", stage.resolve(), at, out_pck.resolve()).strip().splitlines()[-1])
@@ -560,7 +661,15 @@ def stage_game(
     if (src / "assets/people/lookout").is_dir():
         out_pck = parts / "assets/people/lookout.pck"
         out_pck.parent.mkdir(parents=True, exist_ok=True)
-        print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", (src / "assets/people/lookout").resolve(), "res://assets/people/lookout", out_pck.resolve()).strip().splitlines()[-1])
+        if texture_format in ("bptc", "s3tc"):
+            lstage = dst.parent / "_lookout_stage"
+            shutil.rmtree(lstage, ignore_errors=True)
+            shutil.copytree(src / "assets/people/lookout", lstage, ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
+            _pack_runtime_textures(dst, [lstage], texture_format, zstd_args, mipmaps=True)
+            print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", lstage.resolve(), "res://assets/people/lookout", out_pck.resolve()).strip().splitlines()[-1])
+            shutil.rmtree(lstage, ignore_errors=True)
+        else:
+            print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", (src / "assets/people/lookout").resolve(), "res://assets/people/lookout", out_pck.resolve()).strip().splitlines()[-1])
     if (src / "assets/sounds/cafe").is_dir():
         out_pck = parts / "assets/sounds/cafe.pck"
         out_pck.parent.mkdir(parents=True, exist_ok=True)
@@ -570,15 +679,20 @@ def stage_game(
         if at.is_dir():
             out_pck = parts / f"assets/story/sm_bubueys/{kind}.pck"
             out_pck.parent.mkdir(parents=True, exist_ok=True)
-            if kind == "scans":
-                # Strip editor .import/.uid files so Scanned loads raw JPEGs cleanly via Pictures.load_texture() without missing .ctex errors.
-                clean_scans = dst.parent / "_bubueys_scans_stage"
-                shutil.rmtree(clean_scans, ignore_errors=True)
-                shutil.copytree(at, clean_scans, ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
-                print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", clean_scans.resolve(), f"res://assets/story/sm_bubueys/{kind}", out_pck.resolve()).strip().splitlines()[-1])
-                shutil.rmtree(clean_scans, ignore_errors=True)
+            if kind == "scans" or texture_format in ("bptc", "s3tc"):
+                # Strip editor .import/.uid files so Scanned/Pictures load cleanly without missing .ctex errors.
+                clean_stage = dst.parent / f"_bubueys_{kind}_stage"
+                shutil.rmtree(clean_stage, ignore_errors=True)
+                shutil.copytree(at, clean_stage, ignore=shutil.ignore_patterns("*.import", "*.uid", ".DS_Store"))
+                _pack_runtime_textures(dst, [clean_stage], texture_format, zstd_args, mipmaps=True)
+                print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", clean_stage.resolve(), f"res://assets/story/sm_bubueys/{kind}", out_pck.resolve()).strip().splitlines()[-1])
+                shutil.rmtree(clean_stage, ignore_errors=True)
             else:
                 print(run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", at.resolve(), f"res://assets/story/sm_bubueys/{kind}", out_pck.resolve()).strip().splitlines()[-1])
+    if texture_format in ("bptc", "s3tc"):
+        first_runtime = [p for p in (dst / "data/story/sm_dewey/plants", dst / "assets/cars/model_y/scans", dst / "assets/people/players") if p.is_dir()]
+        _pack_runtime_textures(dst, first_runtime, texture_format, zstd_args, mipmaps=True)
+        _compress_imports(dst, texture_format)
     if scan_source is not None and (scan_source / "polyhaven.json").is_file():
         # Stage individual ATEX scan channels under parts/assets/road_scans/ (no giant .pck in MEMFS, no unused arm maps).
         scan_out = parts / "assets/road_scans"
@@ -693,6 +807,7 @@ def main() -> None:
     parser.add_argument("--pack-stretch", type=str, help="Pack one stretch into --cache (S3TC + Brotli) and exit")
     parser.add_argument("--no-pack", action="store_true", help="Skip Brotli .br compression (local profiling only, halves scratch disk)")
     parser.add_argument("--ground-format", choices=("s3tc", "bptc", "raw"), default="s3tc", help="GPU texture packing for Big Sur ground/floor (default: s3tc)")
+    parser.add_argument("--texture-format", choices=("raw", "bptc", "s3tc"), default="raw", help="Opt-in GPU compression for >=1 MB loose/imported story textures (default: raw)")
     args = parser.parse_args()
 
     if "GODOT" not in os.environ:
@@ -731,6 +846,7 @@ def main() -> None:
         cache_dir=cache_dir,
         only_stretches=only,
         brotli=not args.no_pack,
+        texture_format=args.texture_format,
     )
     export_web(game, page, parts_stage, args.template, programs=args.programs, no_programs=args.no_programs, brotli=not args.no_pack)
 

@@ -34,3 +34,23 @@ with TemporaryDirectory() as work:
 
     with patch.object(web, "run", parcel), patch.dict(web.os.environ, GODOT="unused"), patch.dict(sys.modules, slim=SimpleNamespace(slim=bytes)):
         web.stage_game(src, dst, parts, False)
+
+    # Verify _compress_imports only touches >=1 MB mode=0 textures when texture_format != raw.
+    import struct
+    def _png(w: int, h: int) -> bytes:
+        return b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", w, h) + b"\x00" * 16
+    dewey = dst / "story/places/sm_dewey"
+    dewey.mkdir(parents=True, exist_ok=True)
+    big, small = dewey / "light0.png", dewey / "tiny.png"
+    big.write_bytes(_png(1024, 1024))
+    small.write_bytes(_png(128, 128))
+    imp_body = "[params]\ncompress/mode=0\ncompress/high_quality=false\ncompress/normal_map=0\ndetect_3d/compress_to=1\n"
+    (dewey / "light0.png.import").write_text(imp_body)
+    (dewey / "tiny.png.import").write_text(imp_body)
+    web._compress_imports(dst, "raw")
+    assert "compress/mode=0" in (dewey / "light0.png.import").read_text()
+    web._compress_imports(dst, "bptc")
+    big_imp = (dewey / "light0.png.import").read_text()
+    assert "compress/mode=2" in big_imp and "compress/high_quality=true" in big_imp and "compress/normal_map=2" in big_imp
+    assert "compress/mode=0" in (dewey / "tiny.png.import").read_text()
+    print("STORY PARCELS OK")
