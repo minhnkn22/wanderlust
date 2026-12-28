@@ -84,7 +84,6 @@ var _bringing_scans := false
 var _scans_ready := false
 var _scans_loaded := {}
 var _road_scans: RefCounted
-var _wet := Wet.new()
 var _road_way := -1
 var _road_on := false
 var _travelling := false
@@ -267,13 +266,15 @@ func _plain_wet(colour: Color, how := {}) -> Material:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = colour
 	mat.roughness = 0.9
-	return _wet.over(mat, how)
+	return Wet.new().over(mat, how)
 
 
 func _road_look(place: Dictionary) -> Dictionary:
 	if _road_scans == null:
 		var scan_dir := ROAD_SCANS_PARCEL if DirAccess.dir_exists_absolute(ROAD_SCANS_PARCEL) else "res://assets/scans"
 		_road_scans = Scanned.open(scan_dir)
+	# Wet keeps every material it makes. Only this candidate should own its scans and finishes.
+	var wet := Wet.new()
 	var look: Dictionary = place.look
 	return {
 		"scans": _road_scans,
@@ -282,44 +283,47 @@ func _road_look(place: Dictionary) -> Dictionary:
 		"bind": rig.bind,
 		"reach": 1600.0 if OS.has_feature("web") else 4000.0,
 		"finishes": {
-			"road": _wet.over(_road_scans.surface("clean_asphalt"), {"level": true}),
-			"dirt": _wet.over(_road_scans.surface("gravel_road", Color(1.37, 1.68, 1.81)), {"level": true}),
-			"concrete_road": _wet.over(_road_scans.surface("concrete_wall_008", Color(0.81, 0.82, 0.86)), {"level": true}),
+			"road": wet.over(_road_scans.surface("clean_asphalt"), {"level": true}),
+			"dirt": wet.over(_road_scans.surface("gravel_road", Color(1.37, 1.68, 1.81)), {"level": true}),
+			"concrete_road": wet.over(_road_scans.surface("concrete_wall_008", Color(0.81, 0.82, 0.86)), {"level": true}),
 			"line_centre": _plain_wet(Color(0.62, 0.40, 0.05), {"level": true}),
 			"line_edge": _plain_wet(Color(0.66, 0.66, 0.63), {"level": true}),
 			"pavement": _plain_wet(Color(0.42, 0.41, 0.39), {"level": true}),
-			"wall": _wet.over(_road_scans.surface("weathered_plank_siding"), {"puddles": 0.0}),
+			"wall": wet.over(_road_scans.surface("weathered_plank_siding"), {"puddles": 0.0}),
 			"roof": _plain_wet(Color(0.2, 0.18, 0.16), {"puddles": 0.0}),
 		},
 		"bridges": {
-			"concrete": _wet.over(_road_scans.surface("concrete_wall_008"), {"puddles": 0.0}),
-			"masonry": _wet.over(_road_scans.surface("rustic_stone_wall_02"), {"puddles": 0.0}),
-			"pale_concrete": _wet.over(_road_scans.surface("concrete_wall_008", Color(1.2, 1.24, 1.39)), {"puddles": 0.0}),
-			"ashlar": _wet.over(_road_scans.surface("seaworn_stone_tiles", Color(1.19, 1.28, 1.4), true, 4.0), {"puddles": 0.0}),
-			"slate": _wet.over(_road_scans.surface("rock_face_03", Color(0.69, 0.94, 1.11), true), {"puddles": 0.0}),
-			"slate_blue": _wet.over(_road_scans.surface("rock_face_03", Color(0.6, 0.81, 1.13), true), {"puddles": 0.0}),
-			"slate_red": _wet.over(_road_scans.surface("rock_face_03", Color(0.82, 0.81, 0.93), true), {"puddles": 0.0}),
-			"sandstone": _wet.over(_road_scans.surface("rock_face_03", Color(0.94, 0.98, 1.06), true), {"puddles": 0.0}),
-			"cover": _wet.over(_road_scans.surface("gravel_road", Color(1.37, 1.68, 1.81))),
+			"concrete": wet.over(_road_scans.surface("concrete_wall_008"), {"puddles": 0.0}),
+			"masonry": wet.over(_road_scans.surface("rustic_stone_wall_02"), {"puddles": 0.0}),
+			"pale_concrete": wet.over(_road_scans.surface("concrete_wall_008", Color(1.2, 1.24, 1.39)), {"puddles": 0.0}),
+			"ashlar": wet.over(_road_scans.surface("seaworn_stone_tiles", Color(1.19, 1.28, 1.4), true, 4.0), {"puddles": 0.0}),
+			"slate": wet.over(_road_scans.surface("rock_face_03", Color(0.69, 0.94, 1.11), true), {"puddles": 0.0}),
+			"slate_blue": wet.over(_road_scans.surface("rock_face_03", Color(0.6, 0.81, 1.13), true), {"puddles": 0.0}),
+			"slate_red": wet.over(_road_scans.surface("rock_face_03", Color(0.82, 0.81, 0.93), true), {"puddles": 0.0}),
+			"sandstone": wet.over(_road_scans.surface("rock_face_03", Color(0.94, 0.98, 1.06), true), {"puddles": 0.0}),
+			"cover": wet.over(_road_scans.surface("gravel_road", Color(1.37, 1.68, 1.81))),
 			"steel": _plain_wet(Color(0.5, 0.51, 0.52), {"puddles": 0.0, "porous": 0.0}),
 		},
 	}
 
 
-func _unmount_road() -> void:
+func _unmount_road(next_road := {}) -> void:
 	if road == null:
 		return
 	if road.moved.is_connected(_on_road_moved):
 		road.moved.disconnect(_on_road_moved)
-	if road.here: Later.drop_pack(ROAD_SCANS_PARCEL)
+	for parcel: String in journey.scene_spec(_mounted_scene).get("parcels", []):
+		if parcel not in next_road.get("parcels", []): Later.drop_pack(parcel)
 	road.queue_free()
 	road = null
 	_road_on = false
 	_road_place = {}
-	_road_scans = null
-	_scans_ready = false
-	_scans_loaded.clear()
-	Later.drop_pack(ROAD_SCANS_PARCEL)
+	# A staged replacement shares the scan cache with this road.
+	if next_road.is_empty():
+		_road_scans = null
+		_scans_ready = false
+		_scans_loaded.clear()
+		Later.drop_pack(ROAD_SCANS_PARCEL)
 	camera.far = 2000.0
 
 
@@ -359,7 +363,7 @@ func _ensure_road_scans(timeout_ms: int) -> bool:
 			var keep_raw := bool(row.get("keep_raw", false))
 			later.ask(rpath, func(bytes: PackedByteArray) -> bool:
 				if not _road_scans.put_bytes(scan_name, part_name, bytes, keep_raw): return false
-				_scans_loaded[key] = true
+				_scans_loaded[key] = keep_raw
 				return true, 0.0)
 		later.hurry()
 		var began := Time.get_ticks_msec()
@@ -385,6 +389,18 @@ func _ensure_road_scans(timeout_ms: int) -> bool:
 	_road_scans = Scanned.open(ROAD_SCANS_PARCEL)
 	_scans_ready = true
 	return true
+
+
+# A second road can need a different array of ground layers. The old GPU array cannot
+# supply it, so let the next candidate request the discarded channels again.
+func _release_road_buffers() -> void:
+	if _road_scans:
+		_road_scans.release_raw()
+		for key in _scans_loaded.keys():
+			if _scans_loaded[key]:
+				_scans_loaded.erase(key)
+				_scans_ready = false
+	Later.drop_pack(ROAD_SCANS_PARCEL)
 
 
 ## Somebody waits behind the curtain. Not for a whole minute if there is no line: then nothing has come for NO_LINE seconds.
@@ -459,11 +475,19 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 ## What a place on a road brings of its own, such as a landmark beside it: mounted like a city's extras, on the road's ground.
 func _mount_road_extras(spec: Dictionary, eye: Vector3) -> void:
 	for ex in spec.get("extras", []):
+		if ex.get("stretch", spec.get("start_stretch", road.list[0].id)) != road.here.id: continue
 		var sh := Shell.new()
 		if sh.mount(self, str(ex.id), str(ex.get("shell", "")), _vec3(ex.get("at", [0, 0, 0])), float(ex.get("yaw", 0.0))):
 			sh.attach_to(town.footing)
 			extra_shells[str(ex.id)] = sh
 	if spec.get("extras", []): _show_places(eye)
+
+
+func _remove_extras(ground) -> void:
+	for sh: Shell in extra_shells.values():
+		sh.detach_from(ground)
+		sh.unmount()
+	extra_shells.clear()
 
 
 ## Tears down the previous scene and activates a pre-verified Road candidate.
@@ -475,12 +499,9 @@ func _commit_road_candidate(scene_id: String, spec: Dictionary, staged: Dictiona
 		s.detach_from(town.footing)
 		s.unmount()
 	shells.clear()
-	for s in extra_shells.values():
-		s.detach_from(town.footing)
-		s.unmount()
-	extra_shells.clear()
+	_remove_extras(town.footing)
 	_cued.clear()
-	_unmount_road()
+	_unmount_road(spec)
 	_road_place = staged.place
 	clock.latitude = float(_road_place.latitude.value)
 	road = staged.road
@@ -501,9 +522,7 @@ func _commit_road_candidate(scene_id: String, spec: Dictionary, staged: Dictiona
 	road.light(rig.sky_light() + rig.sun_light() * 0.3, rig.sun_direction, 0.45 * smoothstep(0.12, -0.08, rig.sun_direction.y))
 	_mounted_scene = scene_id
 	ears.settle()
-	if _road_scans and _road_scans.has_method("release_raw"):
-		_road_scans.release_raw()
-	Later.drop_pack(ROAD_SCANS_PARCEL)
+	_release_road_buffers()
 	_mount_road_extras(spec, staged.at)
 	hud.show_streets()
 	if place_car:
@@ -532,7 +551,7 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF) 
 	if not candidate.start(sid, at, ROAD_SOON):
 		candidate.queue_free()
 		return false
-	_unmount_road()
+	_unmount_road(spec)
 	_road_place = place_raw
 	clock.latitude = float(_road_place.latitude.value)
 	road = candidate
@@ -551,9 +570,7 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF) 
 	camera.far = 300000.0
 	rig.sun.shadow_enabled = bool(spec.get("shadows", true))
 	road.light(rig.sky_light() + rig.sun_light() * 0.3, rig.sun_direction, 0.45 * smoothstep(0.12, -0.08, rig.sun_direction.y))
-	if _road_scans and _road_scans.has_method("release_raw"):
-		_road_scans.release_raw()
-	Later.drop_pack(ROAD_SCANS_PARCEL)
+	_release_road_buffers()
 	return true
 
 
@@ -607,7 +624,11 @@ func _road_target() -> Vector3:
 
 
 func _on_road_moved(by: Vector3) -> void:
-	town = road.here.town
+	# Extras and their solids use the owning stretch's local coordinates.
+	if town != road.here.town:
+		_remove_extras(town.footing)
+		town = road.here.town
+		_mount_road_extras(journey.scene_spec(_mounted_scene), walker.body + by)
 	walker.ground = road.here.town.footing
 	walker.carry_over(by)
 	camera.position += by
@@ -634,10 +655,7 @@ func _mount_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF
 		s.detach_from(previous_ground)
 		s.unmount()
 	shells.clear()
-	for s in extra_shells.values():
-		s.detach_from(previous_ground)
-		s.unmount()
-	extra_shells.clear()
+	_remove_extras(previous_ground)
 	_cued.clear()
 
 	if spec.has("road"):
@@ -1532,7 +1550,10 @@ func _restore(from: Dictionary) -> void:
 	var saved_at: Vector3 = from.get("at", Vector3.INF) if from.get("at") is Vector3 else Vector3.INF
 	var spec: Dictionary = journey.scene_spec(journey.active_scene)
 	if spec.has("road"):
-		if saved_stretch == "": saved_stretch = str(spec.get("start_stretch", ""))
+		if saved_stretch == "":
+			# A former town has no position in the new road's frame.
+			saved_stretch = str(spec.get("start_stretch", ""))
+			saved_at = _vec3(spec.get("start_at", []))
 		if OS.has_feature("web"):
 			# Defer remote road restore behind the initial curtain so scans and stretch finish staging before road.start().
 			_restoring_road = true
@@ -1559,6 +1580,12 @@ func _restore(from: Dictionary) -> void:
 
 func _apply_saved_pose(from: Dictionary) -> void:
 	_sync_clock_light(true)
+	if road != null and str(from.get("stretch", "")).is_empty():
+		if ride and from.get("ride") is Dictionary:
+			ride.seated = from.ride.get("seated", false)
+			ride.outside = from.ride.get("outside", false)
+		_place_on_road(_vec3(journey.scene_spec(_mounted_scene).start_at))
+		return
 	var saved_doors = from.get("doors", {})
 	if saved_doors is Dictionary:
 		for vid in saved_doors:
