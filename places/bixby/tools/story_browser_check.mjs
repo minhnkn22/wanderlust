@@ -551,6 +551,20 @@ if (mode === 'road') {
   await listen('drive')
   assert(s.drivenMetres > setOff + 90 && s.itself, `It gets on (${(s.drivenMetres - setOff).toFixed(0)} m in 32 s)`)
 
+  // The houses and gardens of the first streets, along the road and to its sides.
+  for (const [name, at] of Object.entries({
+    '0250-on': [316.74, 18.48, 1175.06, 288.01, 18.98, 1134.13],
+    '0250-left': [316.74, 18.48, 1175.06, 275.81, 18.98, 1203.78],
+    '0500-on': [172.99, 35.19, 970.37, 140.68, 35.69, 932.21],
+    '0500-right': [172.99, 35.19, 970.37, 211.15, 35.69, 938.06],
+  })) {
+    await page.evaluate((v) => window.storyDebug.look(...v), at)
+    await sleep(3000)
+    await shoot('town-' + name)
+  }
+  await page.evaluate(() => window.storyDebug.look())
+  await sleep(1500)
+
   // 3b. The rest of the 3.7 km is driven in a test of its own. Set down in the bay, still in the car.
   await page.evaluate(() => window.storyDebug?.walkToAnchor('sm/bubueys', 'bay'))
   await sleep(4000)
