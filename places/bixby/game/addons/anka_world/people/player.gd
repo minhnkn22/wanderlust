@@ -59,10 +59,13 @@ func open(folder: String) -> bool:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	var bytes := FileAccess.get_file_as_bytes(folder.path_join("rig.glb.bin"))
-	if bytes.is_empty() or doc.append_from_buffer(bytes, "", state, GLTFDocument.IMPORT_FLAG_GENERATE_TANGENT_ARRAYS) != OK:
-		return false
+	var ok := not bytes.is_empty() and doc.append_from_buffer(bytes, "", state, GLTFDocument.IMPORT_FLAG_GENERATE_TANGENT_ARRAYS) == OK
+	bytes.clear()
+	if not ok: return false
 	# The wrist must go back to its original pose even when a track is constant.
 	var actor := doc.generate_scene(state, 30, false, false) as Node3D
+	state = null
+	doc = null
 	if not actor: return false
 	var animator := actor.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	var skeleton := actor.find_child("Skeleton3D", true, false) as Skeleton3D

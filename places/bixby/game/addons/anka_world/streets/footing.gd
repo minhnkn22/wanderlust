@@ -48,6 +48,12 @@ var _near := {}
 var _folder := ""
 # The middle of every lane, in metres.
 var _streets := {}
+var _net_ref: WeakRef = null
+
+
+## Supplies the already-parsed street network so _find_streets() never needs to re-read network.json from disk.
+func set_network(net: RefCounted) -> void:
+	_net_ref = weakref(net) if net != null else null
 
 
 ## `ground` are the heights of open country, landscape/heights.gd, on which its streets lie. Without them they are read again.
@@ -68,9 +74,11 @@ func open_from_bytes(plan: Dictionary, folder: String, levels_bytes: PackedByteA
 	_open.clear()
 	_near.clear()
 	if plan.slope:
-		slope = plan.slope
+		slope = plan.slope.duplicate(false)
 		if slope.get("over") == "land": _lay_over(ground if ground else preload("../landscape/heights.gd").read(plan.land, folder).get("heights"))
-		else: _heights = PackedFloat32Array(slope.y)
+		else:
+			_heights = PackedFloat32Array(slope.y)
+			slope.erase("y")
 	for row in plan.sections: _rows[Vector2i(roundi(row.at[0] / size), roundi(row.at[1] / size))] = row
 	_levels = levels_bytes
 	_walls = walls_bytes.to_float32_array()
@@ -125,6 +133,7 @@ func _sample(idx: int) -> float:
 ## Release heavy arrays immediately on stretch eviction (before queue_free completes).
 func release_memory() -> void:
 	_base_ground = null
+	_net_ref = null
 	_over.clear()
 	_heights = PackedFloat32Array()
 	_levels = PackedByteArray()
@@ -409,6 +418,22 @@ func gets_out(from: Vector3, radius: float, step: float, known: Dictionary) -> b
 
 # Points along the lanes, without the drives and yards that belong to a house.
 func _find_streets() -> void:
+	var cached_net = _net_ref.get_ref() if _net_ref != null else null
+	if cached_net != null and "lanes" in cached_net and "at" in cached_net:
+		var drives := {}
+		for lid in cached_net.lanes.size():
+			var row: Dictionary = cached_net.lanes[lid]
+			if row.has("junction"): continue
+			var of: Dictionary = drives if row.kind in ["service", "track"] else _streets
+			var pts: PackedVector3Array = cached_net.at[lid]
+			var last := Vector2.INF
+			for v in pts:
+				var p := Vector2(v.x, v.z)
+				var paces := ceili(p.distance_to(last)) if last != Vector2.INF else 1
+				for k in paces: of[Vector2i((p.lerp(last, k / float(paces)) if k else p).round())] = true
+				last = p
+		if _streets.is_empty(): _streets = drives
+		return
 	var net = JSON.parse_string(FileAccess.get_file_as_string(_folder.path_join("network.json")))
 	if not net is Dictionary: return
 	var drives := {}

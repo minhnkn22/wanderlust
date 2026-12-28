@@ -14,6 +14,7 @@ const Ride := preload("res://addons/anka_world/streets/ride.gd")
 const Road := preload("res://addons/anka_world/onward/road.gd")
 const Later := preload("res://addons/anka_world/onward/later.gd")
 const Scanned := preload("res://addons/anka_world/environment/scanned.gd")
+const Surface := preload("res://addons/anka_world/landscape/ground.gd")
 const Wet := preload("res://addons/anka_world/weather/wet.gd")
 const Keep := preload("res://addons/anka_world/interface/keep.gd")
 const Panel_ := preload("res://addons/anka_world/display/panel.gd")
@@ -113,6 +114,7 @@ var _bringing_scans := false
 var _scans_ready := false
 var _scans_loaded := {}
 var _scans_let_go := {}
+var _warm_ground := {}
 var _road_scans: RefCounted
 var _road_way := -1
 var _road_on := false
@@ -256,6 +258,7 @@ func _open_town(at: String, around: Vector3, retiring_road: Road = null, prepare
 		return false
 	var last := town
 	var owned_by_road := (retiring_road != null and retiring_road.here != null and last == retiring_road.here.town) or (road != null and road.here != null and last == road.here.town)
+	var old_net = ride.traffic.net if (ride and ride.traffic) else null
 	town = next
 	walker.setup(town.footing)
 	if ride:
@@ -264,11 +267,12 @@ func _open_town(at: String, around: Vector3, retiring_road: Road = null, prepare
 	# Free retiring road (and its stretches) AFTER ride.carry_over() reads its old net/footing,
 	# and BEFORE _fill_town() loads the next place's sections.
 	_free_road(retiring_road)
+	if old_net != null and (ride == null or ride.traffic == null or ride.traffic.net != old_net) and not owned_by_road:
+		if old_net.has_method("release_memory"): old_net.release_memory()
 	if not owned_by_road and last != null and last != town:
-		if last.is_inside_tree():
-			last.queue_free()
-		else:
-			last.free()
+		if last.footing: last.footing.release_memory()
+		last.close()
+		last.free()
 	# In a browser, fill only the immediate neighbourhood before the first card; town.follow() streams the rest while one wakes up.
 	_fill_town(around, 160.0 if OS.has_feature("web") else INF)
 	return true
@@ -417,6 +421,7 @@ func _detach_road(next_road := {}, next := {}) -> Road:
 		_scans_ready = false
 		_scans_loaded.clear()
 		_scans_let_go.clear()
+		_warm_ground = {}
 		Later.drop_pack(ROAD_SCANS_PARCEL)
 	camera.far = 2000.0
 	return old
@@ -501,10 +506,16 @@ func _ensure_road_scans(timeout_ms: int, ground := {}) -> bool:
 			var scan_name := str(row.scan)
 			var part_name := str(row.part)
 			var keep_raw := bool(row.get("keep_raw", false))
-			later.ask(rpath, func(bytes: PackedByteArray) -> bool:
-				if not _road_scans.put_bytes(scan_name, part_name, bytes, keep_raw): return false
-				_scans_loaded[key] = keep_raw
-				return true, 0.0)
+			if keep_raw:
+				later.ask(rpath, func(bytes: PackedByteArray) -> bool:
+					if not _road_scans.put_bytes(scan_name, part_name, bytes, true): return false
+					_scans_loaded[key] = true
+					return true, 0.0)
+			else:
+				later.ask_texture(rpath, func(tex: ImageTexture) -> bool:
+					if not _road_scans.put_texture(scan_name, part_name, tex): return false
+					_scans_loaded[key] = false
+					return true, 0.0)
 		later.hurry()
 		var began := Time.get_ticks_msec()
 		while entries.any(missing) and _worth_waiting(began, timeout_ms):
@@ -534,6 +545,7 @@ func _ensure_road_scans(timeout_ms: int, ground := {}) -> bool:
 # A second road can need a different array of ground layers. The old GPU array cannot
 # supply it, so let the next candidate request the discarded channels again.
 func _release_road_buffers() -> void:
+	_warm_ground = {}
 	if _road_scans:
 		_road_scans.release_raw()
 		for key in _scans_loaded.keys():
@@ -594,6 +606,17 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 		return {"ok": false, "reason": "scans"}
 	var candidate := Road.new()
 	candidate.look = _road_look(place_raw)
+	# Warm the layered ground Texture2DArray AFTER _road_look() creates individual textures (e.g. rock_face_03),
+	# then release raw ground scan bytes BEFORE candidate.start() decodes land.bin.
+	if OS.has_feature("web") and _road_scans != null and not place_raw.look.ground.is_empty():
+		var pile := Surface.warm(_road_scans, place_raw.look.ground)
+		if pile.get("tones") != null and pile.get("reliefs") != null:
+			_warm_ground = pile
+			_road_scans.release_raw_names(place_raw.look.ground.values())
+			for key in _scans_loaded.keys():
+				if _scans_loaded[key] and key.get_slice("/", 0) in place_raw.look.ground.values():
+					_scans_loaded.erase(key)
+					_scans_let_go[key] = true
 	if OS.has_feature("web") or not _is_road_local(spec, start_stretch, allow_fallback):
 		candidate.later = later
 		candidate.incremental = true
@@ -663,15 +686,19 @@ func _commit_road_candidate(scene_id: String, spec: Dictionary, staged: Dictiona
 	_road_on = false
 	var last := town
 	var owned_by_road := retiring != null and retiring.here != null and last == retiring.here.town
+	var old_net = ride.traffic.net if (ride and ride.traffic) else null
 	town = road.here.town
 	walker.setup(road.here.town.footing)
 	if ride:
 		ride.carry_over(road.here.town, Vector3.ZERO, {"parked": road.here.parked.bodies() if road.here.parked else [], "net": road.here.net})
 		_fit_dash()
 	_free_road(retiring)
+	if old_net != null and (ride == null or ride.traffic == null or ride.traffic.net != old_net) and not owned_by_road:
+		if old_net.has_method("release_memory"): old_net.release_memory()
 	if last and last != town and not owned_by_road:
-		if last.is_inside_tree(): last.queue_free()
-		else: last.free()
+		if last.footing: last.footing.release_memory()
+		last.close()
+		last.free()
 	camera.far = 300000.0
 	rig.sun.shadow_enabled = bool(spec.get("shadows", true))
 	road.light(rig.sky_light() + rig.sun_light() * 0.3, rig.sun_direction, 0.45 * smoothstep(0.12, -0.08, rig.sun_direction.y))
@@ -694,6 +721,17 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF, 
 		road.trim_to_current(_occupied_points())
 	var candidate := Road.new()
 	candidate.look = _road_look(place_raw)
+	# Warm the layered ground Texture2DArray AFTER _road_look() creates individual textures (e.g. rock_face_03),
+	# then release raw ground scan bytes BEFORE candidate.start() decodes land.bin.
+	if OS.has_feature("web") and _road_scans != null and not place_raw.look.ground.is_empty():
+		var pile := Surface.warm(_road_scans, place_raw.look.ground)
+		if pile.get("tones") != null and pile.get("reliefs") != null:
+			_warm_ground = pile
+			_road_scans.release_raw_names(place_raw.look.ground.values())
+			for key in _scans_loaded.keys():
+				if _scans_loaded[key] and key.get_slice("/", 0) in place_raw.look.ground.values():
+					_scans_loaded.erase(key)
+					_scans_let_go[key] = true
 	if OS.has_feature("web"):
 		candidate.later = later
 		candidate.incremental = true
@@ -898,10 +936,15 @@ func _show_places(eye: Vector3, gently := false) -> void:
 	for sh: Shell in shells.values() + extra_shells.values():
 		if sh.venue_id == "sm/bubueys":
 			var away := Vector2(eye.x - sh.frame.origin.x, eye.z - sh.frame.origin.z).length()
-			if away < 2000.0: _bring_bubueys()
-			if not _bubueys_parcels_ready(): continue
+			if not sh.drawn():
+				if away < 2000.0: _bring_bubueys()
+				if not _bubueys_parcels_ready(): continue
 		if sh.near(eye, gently):
 			_light_place(sh)
+			if sh.venue_id == "sm/bubueys" and sh.drawn() and OS.has_feature("web"):
+				for p in BUBUEYS_PARCELS:
+					Later.drop_pack(p)
+				_bringing_bubueys = false
 			if gently: return
 
 
@@ -1309,6 +1352,7 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 # What a page still has to fetch is waited for as for any other place. Then `at_most` seconds for the pictures.
 func _settled(at_most := 6.0) -> void:
 	if road == null:
+		_sync_camera(0.0)
 		# What the streets have here is built for where the eye is, and the eye follows in the next picture.
 		for i in 2:
 			await get_tree().process_frame
@@ -1316,8 +1360,8 @@ func _settled(at_most := 6.0) -> void:
 		for sh: Shell in extra_shells.values(): _light_place(sh)
 		var began := Time.get_ticks_msec()
 		while not _places_whole() and _worth_waiting(began, road_load_timeout_ms):
-			# While a saved trip opens, _process() leaves the town alone.
-			if _restoring_road:
+			# While a saved trip opens (or a test pauses _process), _process() leaves the town alone.
+			if _restoring_road or not is_processing():
 				town.follow(camera.global_position)
 				_show_places(camera.global_position, true)
 			await get_tree().process_frame
@@ -1932,7 +1976,7 @@ func _run_web_cmd(cmd: String) -> void:
 	elif cmd.begins_with("anchor:"):
 		var parts := cmd.split(":")
 		if parts.size() >= 3:
-			if parts[1] == "sm/bubueys": _bring_bubueys()
+			if parts[1] == "sm/bubueys" and not (shells.has("sm/bubueys") and shells["sm/bubueys"].drawn()): _bring_bubueys()
 			var target := venue_anchor(parts[1], parts[2])
 			if target.is_finite() and parts[2] == "bay" and state() == "car":
 				ride.set_down(Transform3D(Basis(Vector3.UP, shells[parts[1]].turn("bay")), target))

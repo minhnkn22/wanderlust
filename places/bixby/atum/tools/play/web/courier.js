@@ -70,6 +70,13 @@ window.atumCourier = (() => {
       return row.bytes.slice(0, n)
     },
     peek: (id) => rows.get(id)?.bytes ?? null,
+    size: (id) => rows.get(id)?.bytes?.byteLength ?? 0,
+    slice(id, start, end) {
+      const buf = rows.get(id)?.bytes
+      if (!buf || start >= buf.byteLength) return null
+      return buf.slice(start, Math.min(end, buf.byteLength))
+    },
+    release: (buf) => release(buf),
     take(id, offset = 0) {
       const row = rows.get(id)
       if (!row) return null
