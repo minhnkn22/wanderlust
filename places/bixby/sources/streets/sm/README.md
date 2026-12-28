@@ -93,7 +93,7 @@ driver's seat and from above.
 ```sh
 python3 homes_fetch.py ATUM WORK/s1 0 420 75   # 20 s for each stretch: s2 420 850, s3 850 1280, s4 1280 1710, s5 1710 2140, s6 2140 2560
 python3 homes.py ATUM WORK measure 1 2 3 4 5 6 # 30 s each. homes/N
-python3 homes.py ATUM WORK draw 1 2           # 30 s each, those that SHOWS names. game/data/story/sm_homes, sm_homes_2 ..., sm_streets/yards.* and homes.json, shrubs behind the trees in sm_plants, and WORK/houses_left.json
+python3 homes.py ATUM WORK draw 1 2 3         # 30 s each, those that SHOWS names. game/data/story/sm_homes, sm_homes_2 ..., sm_streets/yards.* and homes.json, shrubs behind the trees in sm_plants, and WORK/houses_left.json
 # homes/drawn.json has changed with it: build the town and its colours as above, then `draw` once more, for the gardens look at the ground of the town
 (cd ATUM; python3 -m tools.houses.dress WORK/houses_left.json .../sm/houses_styles.json OUT)      # the plain houses that are left: OUT goes to game/data/story/sm_houses
 ```
@@ -104,6 +104,7 @@ python3 homes.py ATUM WORK draw 1 2           # 30 s each, those that SHOWS name
   domain): the colours of roofs, lawns, beds and paving where no tree hides them.
 - **Inferred**: where a wall stands below its eaves, which side is the front (the nearest street that is no alley), a garage where a paved strip ends at a wall, and the kind of house, by its size, height, form and roof. The kinds are those of Sunset Park: bungalow, cottage,
   low ranch house, white Spanish house with tiles, box of the last years, garage or shed behind.
+- **Estates.** Small houses in rows, as wide, as steep and as close as each other, were built at once and painted at once (ATUM `tools/houses/planes.py`, `estates`): the court north of the way from 1,010 to 1,240 m. Which paint is invented, the paler ones only. Where crowns hid one of them from the laser, it is inferred: its outline of the map, moved like all others, under four slopes as high and as steep as its fellows'. 18 of 41 stand like that.
 - **Invented**: windows, doors, paint, sills, gutters, vents, meters, lamps, and which shrub stands in a bed. No house was looked at one by one. No address, parcel, name or tax row was asked for or kept, and nothing here shows how somebody lives.
 - The square round the guest room keeps the houses of `sm_dewey_block.gd`.
 - **The map lies a metre aside.** 247 houses that the laser saw stand 0.73 m east and 0.81 m south of their outlines in OpenStreetMap (median; half of them within 0.2 m of that), and on the photograph the asphalt of the alleys lies as far south-east of their lines. Houses that were measured then stood in alleys that were not. `frame` in `changes.json` moves all outlines there, `roads` 28 alleys and yards and 19 drives and ways through car parks between moved houses, 17 of these without the joint at the street (a third number, 0), and the plain houses of `sm_houses` go along. 27th Court goes 0.9 m further north-east: there the photograph shows the asphalt that far from the building.

@@ -283,6 +283,44 @@ def standing(shapes, least=9.0):
     return [bool(large.intersects(s)) for s in shapes]
 
 
+def estates(places, tones, pitches, near=7.0, least=5, apart=(1.2, 0.16, 0.2), kin=45.0, most=130.0):
+    """Which houses one builder put up at once: for each the number of its group, or -1. `places` are their shapes on the ground, `tones` the light of their pitched roofs, three numbers or None, `pitches` how steep these are.
+
+    Small houses, `most` square metres in the middle, that stand closer than `near`, and as wide, as light and as steep as each other within `apart`, are an estate if there are `least` of them in a row of such neighbours. So is what stands among them under the same roof, two that were
+    joined, and the next block of it across a side street, within `kin` metres. A roof below a tree looks darker than it is, so light tells little and width most. They had one painter, too: whoever makes up their colours does it once for all of them.
+    """
+    wide = np.array([min(np.hypot(*(np.diff(np.asarray(p.minimum_rotated_rectangle.exterior.coords), axis=0).T))[:2]) if p.area else 0.0 for p in places])
+    light, pitches = np.array([np.mean(t) if t is not None else np.nan for t in tones]), np.asarray(pitches, float)
+    alike = lambda i, j: abs(light[i] - light[j]) < apart[1] and abs(pitches[i] - pitches[j]) < apart[2]
+    tree = shapely.STRtree(places)
+    pairs = [(i, j) for i, j in tree.query(places, predicate="dwithin", distance=near).T if i < j and alike(i, j)]
+    root = joined([np.array([p]) for p in pairs if abs(wide[p[0]] - wide[p[1]]) < apart[0]], len(places))
+    size = np.bincount(root, minlength=len(places))
+    out, area = np.where(size[root] >= least, root, -1), shapely.area(places)
+    for g in set(out[out >= 0].tolist()):
+        if np.median(area[out == g]) > most: out[out == g] = -1
+    # What stands among them.
+    beside = {}
+    for i, j in pairs:
+        for a, b in ((i, j), (j, i)):
+            if out[a] < 0 <= out[b]: beside.setdefault(a, []).append(out[b])
+    for a, some in beside.items():
+        if len(some) > 1: out[a] = max(set(some), key=some.count)
+    # And the next block, the largest group first.
+    for g in sorted(set(out[out >= 0].tolist()), key=lambda g: (-(out == g).sum(), g)):
+        if g not in out: continue
+        usual = [np.median(v[out == g]) for v in (wide, light, pitches)]
+        for _ in range(3):
+            around = np.unique(tree.query([places[k] for k in np.nonzero(out == g)[0]], predicate="dwithin", distance=kin)[1])
+            more = [i for i in around if out[i] != g and all(abs(v[i] - u) < a for v, u, a in zip((wide, light, pitches), usual, apart))]
+            if not more: break
+            for other in set(out[more].tolist()) - {-1}:
+                # A group of which half goes along is one with it.
+                if (out[more] == other).sum() * 2 >= (out == other).sum(): out[out == other] = g
+            out[more] = g
+    return out
+
+
 def chimneys(top, gx, gz, where, middle, turn, shapes, planes):
     """What stands on a roof, narrow and level at its top: [x, z, wide, deep, height of its top] in the house's own frame."""
     X, Z = np.meshgrid(gx[where[1]], gz[where[0]])

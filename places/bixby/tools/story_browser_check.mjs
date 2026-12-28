@@ -579,6 +579,8 @@ if (mode === 'road') {
     // By metres of the way from here on (tests/streets_route.json), two for each parcel of houses: sm_homes_2 …
     '0620-on': [48.31, 42.46, 795.81, 19.17, 42.96, 755.18],
     '0780-left': [-39.7, 45.36, 662.92, -89.2, 45.86, 669.94],
+    '0960-on': [18.28, 46.86, 534.56, 55.21, 46.86, 508.85],
+    '1120-left': [150.25, 47.38, 444.42, 121.65, 47.08, 403.4],
   })) {
     await page.evaluate((v) => window.storyDebug.look(...v), at)
     await sleep(3000)

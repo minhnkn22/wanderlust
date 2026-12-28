@@ -448,6 +448,10 @@ def stage_game(
                     shutil.move(str(f), str(sm_parts / f.name))
                     moved_sm += 1
         print(f"Santa Monica sections moved to parts/: {moved_sm}")
+        # Each of them takes the colours of its ground and its gardens along, so that the first download has those round Dewey Street only.
+        sys.path.insert(0, str(ENGINE))
+        from tools.streets.carry import carry
+        print("... and what they carry themselves:", carry(sm_dir, sm_parts, dst / "data/story/sm_streets"))
 
     for f in ("journey.json", "services.json", "road.json", "place.json"):
         s = src / "data" / f
