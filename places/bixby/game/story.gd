@@ -47,6 +47,8 @@ const FOV := 62.0
 const VIEW_NAMES := {"chase": "Chase view", "wide": "Wide view", "hood": "Hood view", "seat": "Driver's seat"}
 const ROAD_SOON := 1200.0
 const NO_LINE := 8.0
+## Metres from the entry of a town beyond which a saved trip opens behind the curtain on a page.
+const AFAR := 250.0
 
 var saves := "user://story-preview-v1"
 var legacy_malibu_saves := ""
@@ -54,6 +56,8 @@ var legacy_road_saves := ""
 var journey_path := "res://data/journey.json"
 ## Milliseconds to wait for remote scans or stretch files before giving up and leaving the current scene playable.
 var road_load_timeout_ms := 60000
+# Whether all that one saw stood when the last curtain in a town lifted, for the check of the page.
+var _stood := true
 
 var rig := Rig.new()
 var clock := Clock.new(34.01, 20.0, 8.1)
@@ -1172,10 +1176,11 @@ func act(id: String) -> void:
 			if pin.elsewhere or pin.stretch != "":
 				_travel(pin.scene, pin.stretch, _vec3(journey.next_unearned().get("at", [])), true)
 				return
+			if pin.venue != "" or pin.at.is_finite():
+				_jump_in_town(str(pin.venue), pin.at, func() -> String: return str(journey.advance_cut().message))
+				return
 			var res := journey.advance_cut()
 			_sync_clock_light(true)
-			if res.at.is_finite():
-				_move_to_point(res.at + Vector3(3.2, 0.0, 6.0), 0.0)
 			hud.say(str(res.message), 5.5)
 			_save_now()
 		"auto":
@@ -1301,7 +1306,24 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 
 # A place brings its house, then its neighbours and its street, each in a picture of its own, and the first pictures of a new
 # place take long whatever it is. Nobody needs to see that: the curtain stays until all is there and four pictures in a row came in time.
+# What a page still has to fetch is waited for as for any other place. Then `at_most` seconds for the pictures.
 func _settled(at_most := 6.0) -> void:
+	if road == null:
+		# What the streets have here is built for where the eye is, and the eye follows in the next picture.
+		for i in 2:
+			await get_tree().process_frame
+			if not is_inside_tree(): return
+		for sh: Shell in extra_shells.values(): _light_place(sh)
+		var began := Time.get_ticks_msec()
+		while not _places_whole() and _worth_waiting(began, road_load_timeout_ms):
+			# While a saved trip opens, _process() leaves the town alone.
+			if _restoring_road:
+				town.follow(camera.global_position)
+				_show_places(camera.global_position, true)
+			await get_tree().process_frame
+			if not is_inside_tree(): return
+		_stood = _places_whole()
+		if not _stood: hud.say("Some of the streets here have not come yet. They follow as soon as there is a line.", 8.0)
 	var until := Time.get_ticks_msec() + int(at_most * 1000.0)
 	var calm := 0
 	var last := Time.get_ticks_usec()
@@ -1314,6 +1336,11 @@ func _settled(at_most := 6.0) -> void:
 
 
 func _places_whole() -> bool:
+	if road == null and town:
+		var eye := camera.global_position
+		if not town.complete_near(eye, 160.0): return false
+		for sh: Shell in shells.values() + extra_shells.values():
+			if not sh.drawn() and Vector2(eye.x - sh.frame.origin.x, eye.z - sh.frame.origin.z).length() < sh.reach: return false
 	for sh: Shell in shells.values() + extra_shells.values():
 		for one in [sh.root, sh.outside]:
 			if is_instance_valid(one) and one.is_inside_tree() and "around" in one and not one.around: return false
@@ -1345,16 +1372,51 @@ func start_at_stop(stop_id: String) -> bool:
 		sid = str(spec.start_stretch)
 		at = _vec3(spec.start_at)
 	if sc == _mounted_scene and road == null:
-		journey.trip.stop_charge()
-		if vid == "" and not at.is_finite():
-			_enter_scene(sc)
-		else:
-			_place_in_town(vid, at)
-		_release_aside_save()
-		hud.say("Started at %s" % str(chosen.name), 4.0)
-		_save_now()
+		_jump_in_town(vid, at, func() -> String:
+			journey.trip.stop_charge()
+			_release_aside_save()
+			return "Started at %s" % str(chosen.name))
 		return true
 	_travel(sc, sid, at, false, vid)
+	return true
+
+
+## To another place of the same town. Its streets are built behind the curtain, as after any other journey.
+func _jump_in_town(venue_id: String, at: Vector3, then: Callable) -> void:
+	_let_go()
+	hud.curtain.across(func() -> void:
+		var said: String = then.call()
+		if venue_id == "" and not at.is_finite(): _enter_scene(_mounted_scene)
+		else: _place_in_town(venue_id, at)
+		_sync_clock_light(true)
+		hud.say(said, 5.0)
+		_save_now()
+		await _settled())
+
+
+## The way a stop on the road is passed: towards the next stop of this town, or on from the last one.
+func _way_on(at: Vector3) -> Vector3:
+	var before := Vector3.INF
+	var here := false
+	for cp in journey.checkpoints:
+		if str(cp.get("scene", "")) != _mounted_scene: continue
+		var spot := venue_anchor(str(cp.get("venue", "")), "bay")
+		if not spot.is_finite(): spot = _vec3(cp.get("at", []))
+		if not spot.is_finite(): continue
+		if here: return spot - at
+		here = spot.distance_to(at) < 1.0
+		if not here: before = spot
+	return at - before if here and before.is_finite() else Vector3.ZERO
+
+
+## Into the lane nearest to a stop that has no bay of its own, facing onward.
+func _move_to_lane(at: Vector3) -> bool:
+	if ride == null or ride.traffic == null or ride.traffic.net == null: return false
+	var net = ride.traffic.net
+	var on: Dictionary = net.nearest(at, _way_on(at))
+	if on.is_empty(): return false
+	var pose := Basis.looking_at(net.way(on.lane, on.s))
+	_move_to_point(net.point(on.lane, on.s), pose.get_euler().y)
 	return true
 
 
@@ -1373,12 +1435,16 @@ func _place_in_town(venue_id: String, at: Vector3) -> void:
 			_move_to_point(door, 0.0)
 			return
 	if at.is_finite():
-		_move_to_point(at + Vector3(3.2, 0.0, 6.0), 0.0)
+		if not _move_to_lane(at): _move_to_point(at + Vector3(3.2, 0.0, 6.0), 0.0)
 		_show_places(at)
 
 
 func _no_way(spec: Dictionary) -> String:
 	return "Could not load %s right now. Check connection and press N to try again." % str(spec.get("label", "the next place")).get_slice(" · ", 0)
+
+
+## Where the car stands for whoever comes into a town without a place in it to go to.
+func _entry(spec: Dictionary) -> Vector3: return _vec3(spec.get("entry_car", [3.2, 0.0, 64.9]))
 
 
 func _enter_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF, venue_id := "", allow_fallback := false) -> void:
@@ -1390,10 +1456,10 @@ func _enter_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF
 		var at := start_at if start_at.is_finite() else _vec3(spec.get("start_at", [0.0, 0.0, 0.0]))
 		_place_on_road(at)
 		return
-	if venue_id != "":
+	if venue_id != "" or start_at.is_finite():
 		_place_in_town(venue_id, start_at)
 		return
-	var entry := _vec3(spec.get("entry_car", [3.2, 0.0, 64.9]))
+	var entry := _entry(spec)
 	var entry_yaw := float(spec.get("entry_yaw", 0.0))
 	_move_to_point(entry, entry_yaw)
 
@@ -1408,7 +1474,7 @@ func _move_to_point(car_at: Vector3, car_yaw: float) -> void:
 			walker.body = ride.car.position
 			yaw = 0.0
 		else:
-			var beside := car_at + Vector3(1.8, 0.0, 0.0)
+			var beside := car_at + Basis(Vector3.UP, car_yaw) * Vector3(1.8, 0.0, 0.0)
 			var h := town.footing.floor_height_at(beside)
 			if is_nan(h):
 				h = 0.0
@@ -1555,7 +1621,8 @@ func _process(dt: float) -> void:
 		ride.show_at(dt, camera, {"daylight": rig.day, "rain": 0.0, "page": dash.page()})
 		ride.car.light(rig)
 	ears.hear(dt)
-	var arrived := journey.check_proximity(walker.body, road.here.id if (road != null and road.here != null) else "")
+	# Behind the curtain of a jump the car still rolls on. Where it gets to does not count: the jump goes to a stop itself.
+	var arrived := {} if hud.curtain.busy else journey.check_proximity(walker.body, road.here.id if (road != null and road.here != null) else "")
 	if arrived.get("ok", false):
 		hud.say(str(arrived.get("message", "")), 7.0)
 		_save_now()
@@ -1908,6 +1975,7 @@ func _publish_web_state() -> void:
 	var payload := {
 		"ready": not _restoring_road,
 		"changing": hud.curtain.busy or _restoring_road,
+		"stood": _stood,
 		"x": walker.body.x,
 		"z": walker.body.z,
 		"seated": state() == "car",
@@ -2009,7 +2077,9 @@ func _restore(from: Dictionary) -> void:
 			return
 	else:
 		saved_stretch = ""
-		if OS.has_feature("web") and spec.has("parcels"):
+		# A page has the first streets of a town from the start. What stands further on still has to come, as does a city with parcels.
+		var afar := saved_at.is_finite() and saved_at.distance_to(_entry(spec)) > AFAR
+		if OS.has_feature("web") and (spec.has("parcels") or afar):
 			_restoring_road = true
 			_restore_road_async.call_deferred(from, journey.active_scene, "", saved_at)
 			return

@@ -17,4 +17,6 @@ The first page built with them (28 December, 12:32) had nobody in it: `tools/sto
 
 The second page (`v-bc28ceaaaaae`, the same afternoon) shows both travellers, the boarding and all four views in Chrome: 34 story and 31 Highway 1 checks, 16.7 ms a frame, no errors. Known and left: a car parked against a wall has the chase view close over its rear window. It opens on pulling out.
 
+A jump by `N` or `T` within a town sets the car down in the lane nearest to the stop, facing the next one, behind the curtain. A stop with a parking bay of its own is entered as before.
+
 Checks: `"$GODOT" --headless --path game --script ../tests/traveller_breaks.gd` from places/bixby interrupts the traveller in every way that a review found: jumps on the way to the door and half through it, another view meanwhile, keys under the list of stops, a wall and a car behind them, a save out of the middle.

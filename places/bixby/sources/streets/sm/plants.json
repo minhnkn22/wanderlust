@@ -714,9 +714,9 @@
    ]
   },
   "fan_palm": {
-   "about": "Washingtonia robusta",
+   "about": "Washingtonia robusta: the slender ones of forty years and more, and the young ones, whose crown is as broad and whose stem is thicker",
    "form": "palm",
-   "height": 16.0,
+   "height": 22.0,
    "reach": 1.9,
    "lean": 0.03,
    "stem": [
@@ -756,10 +756,6 @@
     "metres": 1.0,
     "size": 256
    },
-   "seeds": [
-    1,
-    2
-   ],
    "skirt": {
     "count": 34,
     "length": 1.9,
@@ -791,6 +787,119 @@
      0.42,
      0.44,
      0.2
+    ]
+   },
+   "shapes": [
+    {},
+    {
+     "height": 9.0,
+     "reach": 2.2,
+     "stem": [
+      [
+       0,
+       0.36
+      ],
+      [
+       0.08,
+       0.27
+      ],
+      [
+       0.5,
+       0.22
+      ],
+      [
+       1,
+       0.2
+      ]
+     ],
+     "skirt": {
+      "count": 30,
+      "length": 1.6,
+      "tone": [
+       0.45,
+       0.36,
+       0.24
+      ]
+     }
+    }
+   ],
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  "date_palm": {
+   "about": "Phoenix canariensis, and the few queen and king palms: feathers, a head as broad as the tree is high",
+   "form": "palm",
+   "height": 9.5,
+   "reach": 4.1,
+   "lean": 0.01,
+   "stem": [
+    [
+     0,
+     0.52
+    ],
+    [
+     0.06,
+     0.4
+    ],
+    [
+     0.6,
+     0.36
+    ],
+    [
+     0.85,
+     0.44
+    ],
+    [
+     1,
+     0.4
+    ]
+   ],
+   "leaf": {
+    "scan": "Foliage006",
+    "use": [
+     1,
+     2,
+     6,
+     7
+    ],
+    "tone": [
+     0.25,
+     0.33,
+     0.16
+    ]
+   },
+   "bark": "palm",
+   "bark_tone": [
+    0.4,
+    0.34,
+    0.28
+   ],
+   "bark_scan": {
+    "scan": "palm_tree_bark",
+    "metres": 1.0,
+    "size": 256
+   },
+   "seeds": [
+    1
+   ],
+   "fronds": {
+    "kind": "feather",
+    "count": 40,
+    "length": 4.3,
+    "angle": [
+     82,
+     -34
+    ],
+    "droop": 0.95,
+    "stalk": 0.1,
+    "pairs": 34,
+    "leaflet": 0.45,
+    "blade": 0.042,
+    "rows": [
+     -16,
+     18
     ]
    }
   },

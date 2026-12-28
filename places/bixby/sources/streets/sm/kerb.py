@@ -1,5 +1,7 @@
 """How far a place is inside the asphalt of the town that is drawn, and where somebody steps back to who stands in it. The laser and the map of the kerbs differ by a metre here and there: a pole,
 a mast or a trunk that was measured keeps its place, unless the drawn asphalt runs over it. Used by street.py and plants.py; WORK/lanes.npz comes from plants.py (`lanes`)."""
+from pathlib import Path
+
 import numpy as np
 from scipy import ndimage
 
@@ -25,3 +27,12 @@ def aside(p, edge, behind=.35, most=3.4):
         e = edge(ring)
         if e.min() <= -behind: return ring[e.argmin()]
     return p
+
+
+def survey(file):
+    """A square of 128 m of the survey's points, in metres. The later ones are kept in centimetres from the square's corner, which takes half the room."""
+    with np.load(file) as d: one = {k: d[k] for k in d.files}
+    if one["x"].dtype.kind == "i":
+        a, b = map(int, Path(file).stem.split("_"))
+        one.update(x=one["x"] / 100 + a * 128, z=one["z"] / 100 + b * 128, y=one["y"] / 100)
+    return one

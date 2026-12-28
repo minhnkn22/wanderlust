@@ -14,6 +14,7 @@ extends Node3D
 ## One mesh a mast, and all lamps together are one draw. `lamps` are the places where street light comes out, looking down.
 
 const Simple := preload("res://addons/anka_world/display/simple.gd")
+const Bits := preload("../display/bits.gd")
 const Shapes := preload("../props/shapes.gd")
 const StreetLamp := preload("../props/street_lamp.gd")
 const Lens := preload("signal_lens.gdshader")
@@ -200,16 +201,26 @@ static func _visor(solid: Shapes, at: Transform3D, radius: float, long: float) -
 
 
 func setup(rows: Array) -> void:
+	var bits := Bits.new()
+	begin(rows, bits)
+	bits.all()
+
+
+## The same a bit at a time, a mast in each. Nothing shines before the last. Masts that are alike share a mesh.
+func begin(rows: Array, bits: Bits) -> void:
 	for child in get_children(): child.queue_free()
 	lamps.clear()
 	posts.clear()
 	_of.clear()
 	_shown.clear()
 	var lenses := []
-	for row in rows:
+	var alike := {}
+	for row in rows: bits.add(func():
 		var by := standard(row.get("by", "caltrans"))
 		var node := MeshInstance3D.new()
-		node.mesh = build(row, steel if steel else _plain(), glass)
+		var shape := str(row.keys().filter(func(key): return key not in ["at", "id", "group"]).map(func(key): return [key, row[key]]))
+		if not alike.has(shape): alike[shape] = build(row, steel if steel else _plain(), glass)
+		node.mesh = alike[shape]
 		node.transform = row.at
 		node.visibility_range_end = 900.0
 		add_child(node)
@@ -234,7 +245,11 @@ func setup(rows: Array) -> void:
 				continue
 			for k in 3:
 				_of[id].append([lenses.size(), k])
-				lenses.append(front * Transform3D(Basis.from_scale(Vector3(by.head.lens, by.head.lens, 1.0)), Vector3(0, by.head.section * (1 - k), 0)))
+				lenses.append(front * Transform3D(Basis.from_scale(Vector3(by.head.lens, by.head.lens, 1.0)), Vector3(0, by.head.section * (1 - k), 0))))
+	bits.add(func(): _shine(lenses))
+
+
+func _shine(lenses: Array) -> void:
 	_many = MultiMesh.new()
 	_many.transform_format = MultiMesh.TRANSFORM_3D
 	_many.use_custom_data = true

@@ -140,6 +140,8 @@ def compose(town, made, houses, rules):
         strips = lambda rows, more: join([line.buffer(half + more, cap_style="flat", join_style="mitre", mitre_limit=2.0) for line, half in rows])
         # A little broader, for where a kerb goes round a corner, but never onto the asphalt beside it.
         slab = less(less(cut(strips(kinds_[True], 0.5), road), strips(kinds_[False], 0.0)), dirt)
+    laid = [one["asphalt"] for one in anew if one["surface"] == "concrete_road"]
+    if laid: slab = join([slab, less(cut(join(laid), road), dirt)])
     free = less(less(town.own, solid), road)
     # Nobody leaves a strip of soil between a pavement and the house or the road beside it.
     half = rules["pocket"] / 2

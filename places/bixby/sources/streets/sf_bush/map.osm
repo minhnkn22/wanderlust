@@ -2130,9 +2130,6 @@
   <node id="2956821018" lat="37.7911017" lon="-122.4113542"/>
   <node id="2956821353" lat="37.7909884" lon="-122.4110848">
     <tag k="access" v="private"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:street" v="Vine Terrace"/>
     <tag k="amenity" v="parking"/>
     <tag k="capacity" v="45"/>
     <tag k="fee" v="no"/>
@@ -2375,8 +2372,6 @@
   <node id="6378899327" lat="37.7895022" lon="-122.4071082"/>
   <node id="6488820626" lat="37.7884753" lon="-122.4100390">
     <tag k="access" v="customers"/>
-    <tag k="addr:housenumber" v="520"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="amenity" v="parking_entrance"/>
     <tag k="foot" v="no"/>
     <tag k="note" v="Unsure if parking entrance connects with parking to the east visible on aerial imagery."/>
@@ -2392,8 +2387,6 @@
   </node>
   <node id="6488820631" lat="37.7884144" lon="-122.4100268">
     <tag k="access" v="permissive"/>
-    <tag k="addr:housenumber" v="520"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="door" v="hinged"/>
     <tag k="entrance" v="yes"/>
     <tag k="foot" v="yes"/>
@@ -3186,18 +3179,10 @@
   </node>
   <node id="9834795529" lat="37.7891698" lon="-122.4108980"/>
   <node id="9834795534" lat="37.7898946" lon="-122.4102294">
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="797"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="entrance" v="yes"/>
     <tag k="wheelchair" v="no"/>
   </node>
   <node id="9834795535" lat="37.7899201" lon="-122.4100265">
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="779"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="entrance" v="yes"/>
     <tag k="wheelchair" v="no"/>
   </node>
@@ -3210,19 +3195,10 @@
     <tag k="wheelchair" v="no"/>
   </node>
   <node id="9834795539" lat="37.7899849" lon="-122.4095101">
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="737"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="entrance" v="yes"/>
     <tag k="wheelchair" v="no"/>
   </node>
   <node id="9834795540" lat="37.7900438" lon="-122.4090408">
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="701"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="entrance" v="yes"/>
   </node>
   <node id="9834795541" lat="37.7900786" lon="-122.4090169">
@@ -3431,11 +3407,6 @@
     <tag k="barrier" v="gate"/>
   </node>
   <node id="10561319076" lat="37.7885508" lon="-122.4086075">
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="433"/>
-    <tag k="addr:postcode" v="94102"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="door" v="hinged"/>
     <tag k="entrance" v="main"/>
     <tag k="level" v="0"/>
@@ -4275,11 +4246,6 @@
     <nd ref="1618243524"/>
     <nd ref="370187340"/>
     <nd ref="370187336"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="450"/>
-    <tag k="addr:postcode" v="94102"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:levels" v="22"/>
     <tag k="check_date" v="2025-03-20"/>
@@ -4298,11 +4264,6 @@
     <nd ref="370188038"/>
     <nd ref="11022228523"/>
     <nd ref="370188016"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="345"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Stockton Street"/>
     <tag k="branch" v="San Francisco"/>
     <tag k="brand" v="Grand Hyatt"/>
     <tag k="brand:wikidata" v="Q115794899"/>
@@ -4311,9 +4272,7 @@
     <tag k="height" v="94"/>
     <tag k="name" v="Grand Hyatt San Francisco"/>
     <tag k="operator" v="Hyatt"/>
-    <tag k="phone" v="+1 415-398-1234"/>
     <tag k="tourism" v="hotel"/>
-    <tag k="website" v="https://sanfrancisco.grand.hyatt.com/en/hotel/home.html"/>
     <tag k="wikidata" v="Q5594662"/>
   </way>
   <way id="32863589">
@@ -4330,8 +4289,6 @@
     <nd ref="1618243476"/>
     <nd ref="370187338"/>
     <nd ref="370187337"/>
-    <tag k="addr:housenumber" v="384;398"/>
-    <tag k="addr:street" v="Post Street"/>
     <tag k="brand" v="Saks Fifth Avenue"/>
     <tag k="brand:wikidata" v="Q2723882"/>
     <tag k="building" v="retail"/>
@@ -4347,11 +4304,6 @@
     <nd ref="371023868"/>
     <nd ref="371023869"/>
     <nd ref="371023866"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="480"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="brand" v="Marriott"/>
     <tag k="brand:wikidata" v="Q3918608"/>
     <tag k="building" v="yes"/>
@@ -4360,10 +4312,8 @@
     <tag k="height" v="95"/>
     <tag k="name" v="San Francisco Marriott Union Square"/>
     <tag k="operator" v="Marriott"/>
-    <tag k="phone" v="+1-415-398-8900"/>
     <tag k="smoking" v="no"/>
     <tag k="tourism" v="hotel"/>
-    <tag k="website" v="https://www.marriott.com/hotels/travel/sfous-san-francisco-marriott-union-square/"/>
     <tag k="wheelchair" v="yes"/>
     <tag k="wikidata" v="Q111393393"/>
   </way>
@@ -4373,8 +4323,6 @@
     <nd ref="371024045"/>
     <nd ref="11016820642"/>
     <nd ref="371024259"/>
-    <tag k="addr:housenumber" v="414;418;420;424;428;432"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="10"/>
   </way>
@@ -4444,9 +4392,6 @@
     <nd ref="371030037"/>
     <nd ref="371030038"/>
     <nd ref="371030012"/>
-    <tag k="addr:housenumber" v="1000"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="California Street"/>
     <tag k="alt_name" v="James C. Flood Mansion"/>
     <tag k="building" v="yes"/>
     <tag k="ele" v="87"/>
@@ -4535,8 +4480,6 @@
     <nd ref="416347387"/>
     <nd ref="370189314"/>
     <nd ref="370189315"/>
-    <tag k="addr:housenumber" v="350;360"/>
-    <tag k="addr:street" v="Post Street"/>
     <tag k="brand" v="Tiffany &amp; Company"/>
     <tag k="brand:wikidata" v="Q1066858"/>
     <tag k="building" v="yes"/>
@@ -4553,8 +4496,6 @@
     <nd ref="416347820"/>
     <nd ref="416347823"/>
     <nd ref="926737450"/>
-    <tag k="addr:housenumber" v="449;455;457;459;465"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="19"/>
   </way>
@@ -4571,8 +4512,6 @@
     <nd ref="6488820631"/>
     <nd ref="6488820626"/>
     <nd ref="926737437"/>
-    <tag k="addr:housenumber" v="490"/>
-    <tag k="addr:street" v="Post Street"/>
     <tag k="building" v="commercial"/>
     <tag k="building:levels" v="15"/>
     <tag k="name" v="Medico-Dental Building"/>
@@ -4586,11 +4525,6 @@
     <nd ref="10802171481"/>
     <nd ref="8702526106"/>
     <nd ref="8702526107"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="515"/>
-    <tag k="addr:postcode" v="94102"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="brand" v="JW Marriott"/>
     <tag k="brand:wikidata" v="Q1067636"/>
     <tag k="building" v="yes"/>
@@ -4618,8 +4552,6 @@
     <nd ref="621861996"/>
     <nd ref="621861997"/>
     <nd ref="621861990"/>
-    <tag k="addr:housenumber" v="635"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="26"/>
     <tag k="name" v="Beresford Hotel"/>
@@ -4647,11 +4579,6 @@
     <nd ref="621862007"/>
     <nd ref="621861996"/>
     <nd ref="621861997"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="625"/>
-    <tag k="addr:postcode" v="94102"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="21"/>
     <tag k="name" v="Academy of Art University - Photo Gallery"/>
@@ -4664,9 +4591,6 @@
     <nd ref="621862011"/>
     <nd ref="621862013"/>
     <nd ref="368166277"/>
-    <tag k="addr:housenumber" v="624"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Taylor Street"/>
     <tag k="building" v="yes"/>
     <tag k="club" v="yes"/>
     <tag k="ele" v="35"/>
@@ -4686,8 +4610,6 @@
     <nd ref="621862016"/>
     <nd ref="621862010"/>
     <nd ref="416348170"/>
-    <tag k="addr:housenumber" v="524"/>
-    <tag k="addr:street" v="Post Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:levels" v="6"/>
     <tag k="club" v="yes"/>
@@ -4708,11 +4630,6 @@
     <nd ref="621862026"/>
     <nd ref="621862027"/>
     <nd ref="621862020"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="655"/>
-    <tag k="addr:postcode" v="94102"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="25"/>
     <tag k="name" v="Howard Brodie Women's Residence Hall"/>
@@ -4727,8 +4644,6 @@
     <nd ref="621862013"/>
     <nd ref="621862032"/>
     <nd ref="621862028"/>
-    <tag k="addr:housenumber" v="663;665;679"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="amenity" v="parking"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="30"/>
@@ -4740,8 +4655,6 @@
     <nd ref="621862034"/>
     <nd ref="621862035"/>
     <nd ref="621862032"/>
-    <tag k="addr:housenumber" v="683;685"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="15"/>
   </way>
@@ -4791,8 +4704,6 @@
     <nd ref="627845680"/>
     <nd ref="627845682"/>
     <nd ref="627845751"/>
-    <tag k="addr:housenumber" v="627"/>
-    <tag k="addr:street" v="Taylor Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="18"/>
   </way>
@@ -4891,8 +4802,6 @@
     <nd ref="850740828"/>
     <nd ref="850740984"/>
     <nd ref="850740884"/>
-    <tag k="addr:housenumber" v="901"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="apartments"/>
     <tag k="building:levels" v="6"/>
     <tag k="height" v="18"/>
@@ -4909,8 +4818,6 @@
     <nd ref="10040019737"/>
     <nd ref="10040019736"/>
     <nd ref="850740970"/>
-    <tag k="addr:housenumber" v="735"/>
-    <tag k="addr:street" v="Taylor Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:levels" v="5"/>
     <tag k="height" v="18"/>
@@ -4929,8 +4836,6 @@
     <nd ref="850740943"/>
     <nd ref="850740984"/>
     <nd ref="850740828"/>
-    <tag k="addr:housenumber" v="749"/>
-    <tag k="addr:street" v="Taylor Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:levels" v="4"/>
   </way>
@@ -4963,8 +4868,6 @@
     <nd ref="627845751"/>
     <nd ref="852806597"/>
     <nd ref="852807087"/>
-    <tag k="addr:housenumber" v="625"/>
-    <tag k="addr:street" v="Taylor Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="18"/>
   </way>
@@ -4975,8 +4878,6 @@
     <nd ref="926737437"/>
     <nd ref="926737514"/>
     <nd ref="11725217799"/>
-    <tag k="addr:housenumber" v="536"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="18"/>
   </way>
@@ -4992,8 +4893,6 @@
     <nd ref="926737635"/>
     <nd ref="11725217798"/>
     <nd ref="926737613"/>
-    <tag k="addr:housenumber" v="450;452;454;456;460"/>
-    <tag k="addr:street" v="Post Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:levels" v="14"/>
     <tag k="height" v="54"/>
@@ -5007,19 +4906,12 @@
     <nd ref="926737616"/>
     <nd ref="8702531359"/>
     <nd ref="8702531357"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="433"/>
-    <tag k="addr:postcode" v="94102"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="building" v="yes"/>
     <tag k="check_date" v="2026-04-09"/>
     <tag k="height" v="52"/>
     <tag k="name" v="Chancellor Hotel"/>
-    <tag k="phone" v="+1 800-428-4748"/>
     <tag k="rooms" v="137"/>
     <tag k="tourism" v="hotel"/>
-    <tag k="website" v="https://www.chancellorhotel.com/"/>
     <tag k="wheelchair" v="limited"/>
   </way>
   <way id="79375219">
@@ -5036,11 +4928,6 @@
     <nd ref="8621043332"/>
     <nd ref="8621043339"/>
     <nd ref="8621043336"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="400"/>
-    <tag k="addr:postcode" v="94102"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="17"/>
     <tag k="old_name" v="Argonaut Club"/>
@@ -5051,8 +4938,6 @@
     <nd ref="926737448"/>
     <nd ref="926737488"/>
     <nd ref="926737656"/>
-    <tag k="addr:housenumber" v="559;563;565;567"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="retail"/>
     <tag k="height" v="14"/>
   </way>
@@ -5066,8 +4951,6 @@
     <nd ref="11725217794"/>
     <nd ref="926737649"/>
     <nd ref="926737553"/>
-    <tag k="addr:housenumber" v="531;533"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="retail"/>
     <tag k="height" v="13"/>
   </way>
@@ -5077,8 +4960,6 @@
     <nd ref="926737514"/>
     <nd ref="926737567"/>
     <nd ref="11725217800"/>
-    <tag k="addr:housenumber" v="542"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="21"/>
   </way>
@@ -5088,8 +4969,6 @@
     <nd ref="926737477"/>
     <nd ref="926737488"/>
     <nd ref="926737448"/>
-    <tag k="addr:housenumber" v="575"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="14"/>
   </way>
@@ -5106,8 +4985,6 @@
     <nd ref="926737521"/>
     <nd ref="926737656"/>
     <nd ref="926737469"/>
-    <tag k="addr:housenumber" v="547;551;555"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="retail"/>
     <tag k="height" v="18"/>
   </way>
@@ -5118,8 +4995,6 @@
     <nd ref="926737567"/>
     <nd ref="926737696"/>
     <nd ref="11725217801"/>
-    <tag k="addr:housenumber" v="595"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="yes"/>
     <tag k="club" v="yes"/>
     <tag k="height" v="16"/>
@@ -5131,8 +5006,6 @@
     <nd ref="926737632"/>
     <nd ref="926737469"/>
     <nd ref="926737492"/>
-    <tag k="addr:housenumber" v="535;537;539;545"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="retail"/>
     <tag k="height" v="18"/>
   </way>
@@ -5263,8 +5136,6 @@
     <nd ref="2653886807"/>
     <nd ref="2653886840"/>
     <nd ref="1489248585"/>
-    <tag k="addr:housenumber" v="800"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="24"/>
   </way>
@@ -5281,8 +5152,6 @@
     <nd ref="1489248497"/>
     <nd ref="1489248464"/>
     <nd ref="1489248475"/>
-    <tag k="addr:housenumber" v="825"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="20"/>
   </way>
@@ -5306,8 +5175,6 @@
     <nd ref="1489248363"/>
     <nd ref="1489248362"/>
     <nd ref="1489248339"/>
-    <tag k="addr:housenumber" v="690;692"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="14"/>
   </way>
@@ -5317,12 +5184,8 @@
     <nd ref="1489248516"/>
     <nd ref="1489248518"/>
     <nd ref="1489248493"/>
-    <tag k="addr:housenumber" v="855"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="amenity" v="restaurant"/>
     <tag k="building" v="retail"/>
-    <tag k="contact:facebook" v="pizzadelpopolo"/>
-    <tag k="contact:instagram" v="pizzadelpopolo"/>
     <tag k="cuisine" v="pizza"/>
     <tag k="dog" v="yes"/>
     <tag k="height" v="7"/>
@@ -5332,11 +5195,8 @@
     <tag k="opening_hours" v="Tu-Th 17:00-21:00; Fr-Sa 17:00-21:30; Su,Mo off"/>
     <tag k="outdoor_seating" v="yes"/>
     <tag k="payment:credit_cards" v="yes"/>
-    <tag k="phone" v="+1 415 5897940"/>
     <tag k="reservation" v="yes"/>
     <tag k="takeaway" v="yes"/>
-    <tag k="website" v="https://delpopolosf.com"/>
-    <tag k="website:menu" v="https://delpopolosf.com/menus"/>
     <tag k="wheelchair" v="yes"/>
   </way>
   <way id="135620200">
@@ -5346,8 +5206,6 @@
     <nd ref="1489248520"/>
     <nd ref="1489248491"/>
     <nd ref="1489248497"/>
-    <tag k="addr:housenumber" v="835"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="apartments"/>
     <tag k="building:colour" v="gray;orange"/>
     <tag k="building:material" v="brick"/>
@@ -5372,8 +5230,6 @@
     <nd ref="1489248539"/>
     <nd ref="2653886728"/>
     <nd ref="1489248550"/>
-    <tag k="addr:housenumber" v="870"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="12"/>
     <tag k="name" v="Fire Chief's Residence"/>
@@ -5385,8 +5241,6 @@
     <nd ref="1489248498"/>
     <nd ref="1489248504"/>
     <nd ref="1489248500"/>
-    <tag k="addr:housenumber" v="643"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="17"/>
   </way>
@@ -5408,8 +5262,6 @@
     <nd ref="1489248528"/>
     <nd ref="1489248503"/>
     <nd ref="1489248501"/>
-    <tag k="addr:housenumber" v="815"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:colour" v="orange"/>
     <tag k="height" v="14"/>
@@ -5424,8 +5276,6 @@
     <nd ref="1489248408"/>
     <nd ref="1489248379"/>
     <nd ref="1489248383"/>
-    <tag k="addr:housenumber" v="611"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="23"/>
   </way>
@@ -5452,19 +5302,11 @@
     <nd ref="1489248493"/>
     <nd ref="1489248473"/>
     <nd ref="1489248480"/>
-    <tag k="addr:housenumber" v="845"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:colour" v="white"/>
-    <tag k="contact:facebook" v="whiteswanhotelsf"/>
-    <tag k="contact:instagram" v="whiteswanhotelsf"/>
-    <tag k="contact:pinterest" v="https://www.pinterest.ca/whiteswaninnsf/"/>
-    <tag k="contact:tiktok" v="https://www.tiktok.com/@Whiteswanhotelsf"/>
     <tag k="height" v="17"/>
     <tag k="name" v="White Swan Inn"/>
-    <tag k="phone" v="+1 415 7751755"/>
     <tag k="tourism" v="hotel"/>
-    <tag k="website" v="https://www.whiteswaninnsf.com/"/>
     <tag k="wheelchair" v="no"/>
     <tag k="wikidata" v="Q108672449"/>
   </way>
@@ -5477,11 +5319,6 @@
     <nd ref="1489248430"/>
     <nd ref="1489248422"/>
     <nd ref="1489248444"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="740"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Taylor Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="11"/>
     <tag k="name" v="Academy of Art University - School of Photography"/>
@@ -5502,17 +5339,10 @@
     <nd ref="9834793312"/>
     <nd ref="1489248448"/>
     <nd ref="1489248451"/>
-    <tag k="addr:housenumber" v="863"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
-    <tag k="contact:facebook" v="petiteaubergesf"/>
-    <tag k="contact:instagram" v="petiteaubergesf"/>
-    <tag k="contact:pinterest" v="petiteaubergesf"/>
     <tag k="height" v="17"/>
     <tag k="name" v="Petite Auberge"/>
-    <tag k="phone" v="+1-415-928-6000"/>
     <tag k="tourism" v="hotel"/>
-    <tag k="website" v="https://www.petiteaubergesf.com/"/>
     <tag k="wheelchair" v="no"/>
   </way>
   <way id="135620226">
@@ -5529,8 +5359,6 @@
     <nd ref="9834793311"/>
     <nd ref="9834795520"/>
     <nd ref="1489248467"/>
-    <tag k="addr:housenumber" v="875"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="17"/>
   </way>
@@ -5546,11 +5374,6 @@
     <nd ref="1489248408"/>
     <nd ref="1489248379"/>
     <nd ref="1489248365"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="620"/>
-    <tag k="addr:postcode" v="94102"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="13"/>
     <tag k="old_name" v="YWCA"/>
@@ -5564,8 +5387,6 @@
     <nd ref="1489248362"/>
     <nd ref="1489248339"/>
     <nd ref="1489248336"/>
-    <tag k="addr:housenumber" v="700"/>
-    <tag k="addr:street" v="Taylor Street"/>
     <tag k="building" v="apartments"/>
     <tag k="building:levels" v="6"/>
     <tag k="height" v="23"/>
@@ -5582,9 +5403,6 @@
     <nd ref="1489248457"/>
     <nd ref="1489248361"/>
     <nd ref="368166287"/>
-    <tag k="addr:housenumber" v="640;650"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="yes"/>
     <tag k="club" v="yes"/>
     <tag k="ele" v="43"/>
@@ -5604,8 +5422,6 @@
     <nd ref="1489248461"/>
     <nd ref="1489248478"/>
     <nd ref="1489248498"/>
-    <tag k="addr:housenumber" v="635;637;639"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="13"/>
   </way>
@@ -5618,11 +5434,6 @@
     <nd ref="1489248349"/>
     <nd ref="1489248363"/>
     <nd ref="1489248391"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="680"/>
-    <tag k="addr:postcode" v="94102"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="22"/>
     <tag k="name" v="Edgar Degas Apartments"/>
@@ -5671,8 +5482,6 @@
     <nd ref="1618243538"/>
     <nd ref="1618243542"/>
     <nd ref="1618243545"/>
-    <tag k="addr:housenumber" v="441;443"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="12"/>
     <tag k="source" v="Bing"/>
@@ -5685,8 +5494,6 @@
     <nd ref="1618243497"/>
     <nd ref="1618243545"/>
     <nd ref="1618243546"/>
-    <tag k="addr:housenumber" v="419;421;423;425;427;429;431;433;435;437"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="11"/>
     <tag k="source" v="Bing"/>
@@ -5700,8 +5507,6 @@
     <nd ref="416347387"/>
     <nd ref="1618243467"/>
     <nd ref="1618243483"/>
-    <tag k="addr:housenumber" v="340"/>
-    <tag k="addr:street" v="Post Street"/>
     <tag k="brand" v="Williams-Sonoma"/>
     <tag k="brand:wikidata" v="Q2581220"/>
     <tag k="building" v="commercial"/>
@@ -5728,8 +5533,6 @@
     <nd ref="1641455350"/>
     <nd ref="1641455349"/>
     <nd ref="1641455357"/>
-    <tag k="addr:housenumber" v="1055"/>
-    <tag k="addr:street" v="California Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="30"/>
     <tag k="source" v="Bing"/>
@@ -5740,8 +5543,6 @@
     <nd ref="1641455347"/>
     <nd ref="1641455348"/>
     <nd ref="1641455361"/>
-    <tag k="addr:housenumber" v="1021"/>
-    <tag k="addr:street" v="California Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="17"/>
     <tag k="source" v="Bing"/>
@@ -5752,8 +5553,6 @@
     <nd ref="1641455354"/>
     <nd ref="1641455348"/>
     <nd ref="1641455361"/>
-    <tag k="addr:housenumber" v="1001"/>
-    <tag k="addr:street" v="California Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="34"/>
     <tag k="source" v="Bing"/>
@@ -5776,22 +5575,14 @@
     <nd ref="1641455335"/>
     <nd ref="1641455351"/>
     <nd ref="1641455357"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="1075"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="California Street"/>
     <tag k="building" v="yes"/>
     <tag k="disused:amenity" v="hotel"/>
-    <tag k="email" v="generalmanager@thehuntingtonhotel.com"/>
     <tag k="height" v="45"/>
     <tag k="name" v="The Huntington Hotel"/>
     <tag k="opening_date" v="2026"/>
-    <tag k="phone" v="+1-415-745-9001"/>
     <tag k="rooms" v="143"/>
     <tag k="smoking" v="no"/>
     <tag k="tourism" v="hotel"/>
-    <tag k="website" v="https://www.thehuntingtonhotel.com/"/>
     <tag k="wheelchair" v="yes"/>
     <tag k="wikidata" v="Q5945390"/>
     <tag k="wikipedia" v="en:Huntington Hotel (San Francisco)"/>
@@ -5810,8 +5601,6 @@
     <nd ref="1641455347"/>
     <nd ref="1641455359"/>
     <tag k="access" v="yes"/>
-    <tag k="addr:housenumber" v="1045"/>
-    <tag k="addr:street" v="California Street"/>
     <tag k="amenity" v="parking"/>
     <tag k="building" v="parking"/>
     <tag k="fee" v="yes"/>
@@ -5828,34 +5617,23 @@
     <nd ref="2546199770"/>
     <nd ref="627845687"/>
     <nd ref="627845689"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="707"/>
-    <tag k="addr:postcode" v="94109"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="amenity" v="restaurant"/>
     <tag k="building" v="yes"/>
     <tag k="check_date" v="2026-01-10"/>
     <tag k="check_date:opening_hours" v="2026-01-10"/>
-    <tag k="contact:instagram" v="707sutter"/>
     <tag k="cuisine" v="korean"/>
     <tag k="diet:vegetarian" v="yes"/>
     <tag k="drink:beer" v="yes"/>
     <tag k="drink:soju" v="yes"/>
-    <tag k="email" v="707sutter@gmail.com"/>
     <tag k="height" v="7"/>
     <tag k="indoor_seating" v="yes"/>
     <tag k="name" v="707 Sutter"/>
     <tag k="opening_hours" v="Mo-Sa 11:30-02:00, Su 17:00-24:00"/>
-    <tag k="opening_hours:url" v="https://www.707suttersf.com/"/>
     <tag k="outdoor_seating" v="no"/>
     <tag k="payment:credit_cards" v="yes"/>
-    <tag k="phone" v="+1 415 3467979"/>
     <tag k="reservation" v="yes"/>
     <tag k="smoking" v="no"/>
     <tag k="takeaway" v="yes"/>
-    <tag k="website" v="https://www.707suttersf.com/"/>
-    <tag k="website:menu" v="https://www.707suttersf.com/menu"/>
-    <tag k="website:reservation" v="https://www.707suttersf.com/make-a-reservation"/>
     <tag k="wheelchair" v="yes"/>
   </way>
   <way id="247757128">
@@ -5864,8 +5642,6 @@
     <nd ref="2546199774"/>
     <nd ref="2546199768"/>
     <nd ref="2546199770"/>
-    <tag k="addr:housenumber" v="717"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="residential"/>
     <tag k="height" v="21"/>
   </way>
@@ -5924,19 +5700,12 @@
     <nd ref="2621577971"/>
     <nd ref="2621577951"/>
     <nd ref="2621577947"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="665"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="check_date" v="2025-04-03"/>
     <tag k="height" v="32"/>
     <tag k="name" v="Orchard Hotel"/>
-    <tag k="phone" v="+1-888-717-2881"/>
     <tag k="smoking" v="no"/>
     <tag k="tourism" v="hotel"/>
-    <tag k="website" v="https://www.theorchardhotel.com/"/>
     <tag k="wikidata" v="Q111395295"/>
   </way>
   <way id="256499430">
@@ -5947,11 +5716,6 @@
     <nd ref="11725841562"/>
     <nd ref="11725841559"/>
     <nd ref="2621577960"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="560"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="building" v="apartments"/>
     <tag k="building:colour" v="white"/>
     <tag k="height" v="23"/>
@@ -5977,8 +5741,6 @@
     <nd ref="2656612308"/>
     <nd ref="2656612304"/>
     <nd ref="2621577975"/>
-    <tag k="addr:housenumber" v="637;639"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="22"/>
   </way>
@@ -5995,20 +5757,12 @@
     <nd ref="2656612279"/>
     <nd ref="2656612280"/>
     <nd ref="2451240931"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="417"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Stockton Street"/>
     <tag k="building" v="yes"/>
-    <tag k="email" v="info@palihotelsf.com"/>
     <tag k="height" v="27"/>
     <tag k="internet_access" v="yes"/>
     <tag k="internet_access:fee" v="no"/>
     <tag k="name" v="Palihotel"/>
-    <tag k="phone" v="+1-415-400-0500"/>
     <tag k="tourism" v="hotel"/>
-    <tag k="website" v="https://www.palisociety.com/hotels/san-francisco"/>
   </way>
   <way id="256499474">
     <nd ref="2621577956"/>
@@ -6025,8 +5779,6 @@
     <nd ref="2621577939"/>
     <nd ref="2621577954"/>
     <nd ref="2621577956"/>
-    <tag k="addr:housenumber" v="625;635;641"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="18"/>
   </way>
@@ -6036,11 +5788,6 @@
     <nd ref="2623664078"/>
     <nd ref="2623664075"/>
     <nd ref="2623664086"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="767;771"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="7"/>
   </way>
@@ -6053,8 +5800,6 @@
     <nd ref="2623664093"/>
     <nd ref="9834795540"/>
     <nd ref="2623664094"/>
-    <tag k="addr:housenumber" v="545"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:material" v="brick"/>
     <tag k="height" v="14"/>
@@ -6065,19 +5810,11 @@
     <nd ref="2623664080"/>
     <nd ref="2623664079"/>
     <nd ref="2623664092"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="715"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:colour" v="white"/>
-    <tag k="email" v="cornell@cornellhotel.com"/>
     <tag k="height" v="22"/>
     <tag k="name" v="Cornell Hotel de France"/>
-    <tag k="phone" v="+1 415 421 3154"/>
     <tag k="tourism" v="hotel"/>
-    <tag k="website" v="https://www.cornellhotel.com/"/>
   </way>
   <way id="256733819">
     <nd ref="2623664082"/>
@@ -6098,8 +5835,6 @@
     <nd ref="4683298208"/>
     <nd ref="2623664052"/>
     <nd ref="2623664054"/>
-    <tag k="addr:housenumber" v="630"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="42"/>
   </way>
@@ -6109,17 +5844,11 @@
     <nd ref="2623664076"/>
     <nd ref="2623664073"/>
     <nd ref="2623664090"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="729"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="disused:amenity" v="theatre"/>
     <tag k="height" v="7"/>
     <tag k="name" v="Nob Hill Theatre"/>
     <tag k="note" v="Used to be an adult male nude theatre"/>
-    <tag k="was:website" v="http://www.nobhilltheatre.com"/>
     <tag k="wikidata" v="Q44634548"/>
   </way>
   <way id="256733822">
@@ -6128,11 +5857,6 @@
     <nd ref="2623664075"/>
     <nd ref="2623664072"/>
     <nd ref="2623664085"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="775"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:colour" v="yellow"/>
     <tag k="height" v="15"/>
@@ -6145,8 +5869,6 @@
     <nd ref="2623664047"/>
     <nd ref="2623664059"/>
     <nd ref="2623664061"/>
-    <tag k="addr:housenumber" v="532;536"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="10"/>
   </way>
@@ -6157,10 +5879,6 @@
     <nd ref="2623664049"/>
     <nd ref="2623664048"/>
     <nd ref="2623664061"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="524"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="air_conditioning" v="yes"/>
     <tag k="building" v="yes"/>
     <tag k="building:levels" v="8"/>
@@ -6176,8 +5894,6 @@
     <nd ref="11725811770"/>
     <nd ref="11725811771"/>
     <nd ref="4683298217"/>
-    <tag k="addr:housenumber" v="600,602"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="18"/>
   </way>
@@ -6188,11 +5904,6 @@
     <nd ref="2623664072"/>
     <nd ref="2623664070"/>
     <nd ref="2623664084"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="779"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:colour" v="#2B2325"/>
     <tag k="height" v="10"/>
@@ -6204,11 +5915,6 @@
     <nd ref="2623664073"/>
     <nd ref="2623664067"/>
     <nd ref="2623664089"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="737"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="20"/>
   </way>
@@ -6219,11 +5925,6 @@
     <nd ref="2623664066"/>
     <nd ref="2623664078"/>
     <nd ref="2623664087"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="755"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="18"/>
   </way>
@@ -6234,8 +5935,6 @@
     <nd ref="2623664056"/>
     <nd ref="2623664055"/>
     <nd ref="2623664054"/>
-    <tag k="addr:housenumber" v="640"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="25"/>
   </way>
@@ -6246,8 +5945,6 @@
     <nd ref="2623664051"/>
     <nd ref="2623664058"/>
     <nd ref="2623664059"/>
-    <tag k="addr:housenumber" v="540"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -6261,11 +5958,6 @@
     <nd ref="2623664060"/>
     <nd ref="2623664071"/>
     <nd ref="2623664088"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="753"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="20"/>
     <tag k="name" v="The Grant Hotel"/>
@@ -6279,16 +5971,10 @@
     <nd ref="2623664055"/>
     <nd ref="2623664056"/>
     <nd ref="2623664057"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="562"/>
-    <tag k="addr:postcode" v="94102"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="air_conditioning" v="yes"/>
     <tag k="bar" v="yes"/>
     <tag k="brand" v="Viceroy Hotels &amp; Resorts"/>
     <tag k="building" v="yes"/>
-    <tag k="email" v="reservations.emblem@viceroyhotelgroup.com"/>
     <tag k="height" v="22"/>
     <tag k="internet_access" v="wlan"/>
     <tag k="internet_access:fee" v="yes"/>
@@ -6300,11 +5986,9 @@
     <tag k="payment:discover_card" v="yes"/>
     <tag k="payment:mastercard" v="yes"/>
     <tag k="payment:visa" v="yes"/>
-    <tag k="phone" v="+1-415-433-4434"/>
     <tag k="rooms" v="96"/>
     <tag k="smoking" v="no"/>
     <tag k="tourism" v="hotel"/>
-    <tag k="website" v="https://www.viceroyhotelsandresorts.com/en/emblem"/>
     <tag k="wheelchair" v="yes"/>
     <tag k="wikidata" v="Q111393395"/>
   </way>
@@ -6317,11 +6001,6 @@
     <nd ref="2623664045"/>
     <nd ref="2623664044"/>
     <nd ref="2623664057"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="560"/>
-    <tag k="addr:postcode" v="94102"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="commercial"/>
     <tag k="building:levels" v="4"/>
     <tag k="height" v="14"/>
@@ -6334,11 +6013,6 @@
     <nd ref="2623664074"/>
     <nd ref="2623664076"/>
     <nd ref="2623664091"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="721"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="apartments"/>
     <tag k="building:colour" v="#707179"/>
     <tag k="height" v="17"/>
@@ -6358,8 +6032,6 @@
     <nd ref="2623683765"/>
     <nd ref="2623683776"/>
     <nd ref="2623683778"/>
-    <tag k="addr:housenumber" v="988;990;992;996"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="apartments"/>
   </way>
   <way id="256735697">
@@ -6368,8 +6040,6 @@
     <nd ref="2623683766"/>
     <nd ref="2623683778"/>
     <nd ref="2623683780"/>
-    <tag k="addr:housenumber" v="974"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="apartments"/>
   </way>
   <way id="256735699">
@@ -6378,8 +6048,6 @@
     <nd ref="2623683801"/>
     <nd ref="2623683799"/>
     <nd ref="2623683803"/>
-    <tag k="addr:housenumber" v="831"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="14"/>
   </way>
@@ -6391,8 +6059,6 @@
     <nd ref="12427141779"/>
     <nd ref="12427141782"/>
     <nd ref="2623683807"/>
-    <tag k="addr:housenumber" v="843"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="12"/>
   </way>
@@ -6402,8 +6068,6 @@
     <nd ref="2623683764"/>
     <nd ref="2623683774"/>
     <nd ref="2623683776"/>
-    <tag k="addr:housenumber" v="900"/>
-    <tag k="addr:street" v="Taylor Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="15"/>
   </way>
@@ -6413,8 +6077,6 @@
     <nd ref="2623683784"/>
     <nd ref="2623683783"/>
     <nd ref="2623683788"/>
-    <tag k="addr:housenumber" v="813;815;817"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="12"/>
   </way>
@@ -6424,8 +6086,6 @@
     <nd ref="2623683810"/>
     <nd ref="2623683808"/>
     <nd ref="2623683807"/>
-    <tag k="addr:housenumber" v="849"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="13"/>
     <tag k="name" v="Four at the Top"/>
@@ -6436,8 +6096,6 @@
     <nd ref="2623683796"/>
     <nd ref="2623683794"/>
     <nd ref="2623683799"/>
-    <tag k="addr:housenumber" v="825;827;829"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="13"/>
   </way>
@@ -6459,8 +6117,6 @@
     <nd ref="2623683792"/>
     <nd ref="2623683786"/>
     <nd ref="2623683785"/>
-    <tag k="addr:housenumber" v="926;928;930"/>
-    <tag k="addr:street" v="Taylor Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="13"/>
   </way>
@@ -6470,8 +6126,6 @@
     <nd ref="2623683768"/>
     <nd ref="2623683767"/>
     <nd ref="2623683780"/>
-    <tag k="addr:housenumber" v="966;968;970"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="14"/>
   </way>
@@ -6490,8 +6144,6 @@
     <nd ref="2623683781"/>
     <nd ref="2623683791"/>
     <nd ref="2623683793"/>
-    <tag k="addr:housenumber" v="960"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="12"/>
   </way>
@@ -6503,8 +6155,6 @@
     <nd ref="2623683803"/>
     <nd ref="2623683802"/>
     <nd ref="12427141780"/>
-    <tag k="addr:housenumber" v="837"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="13"/>
   </way>
@@ -6515,8 +6165,6 @@
     <nd ref="2623683787"/>
     <nd ref="2623683782"/>
     <nd ref="2623683777"/>
-    <tag k="addr:housenumber" v="920"/>
-    <tag k="addr:street" v="Taylor Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="14"/>
   </way>
@@ -6528,8 +6176,6 @@
     <nd ref="2623683793"/>
     <nd ref="11731197994"/>
     <nd ref="2623683800"/>
-    <tag k="addr:housenumber" v="950"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="13"/>
   </way>
@@ -6553,11 +6199,6 @@
     <nd ref="11016820640"/>
     <nd ref="2625355579"/>
     <nd ref="2625355578"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="540"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="building" v="university"/>
     <tag k="building:colour" v="#9C8472"/>
     <tag k="height" v="20"/>
@@ -6571,8 +6212,6 @@
     <nd ref="2625355585"/>
     <nd ref="2625355583"/>
     <nd ref="2625355582"/>
-    <tag k="addr:housenumber" v="645"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="20"/>
   </way>
@@ -6594,8 +6233,6 @@
     <nd ref="2653886788"/>
     <nd ref="2653886745"/>
     <nd ref="2653886739"/>
-    <tag k="addr:housenumber" v="830"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="21"/>
   </way>
@@ -6628,8 +6265,6 @@
     <nd ref="2653886837"/>
     <nd ref="2653886831"/>
     <nd ref="2653886855"/>
-    <tag k="addr:housenumber" v="828"/>
-    <tag k="addr:street" v="Taylor Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="15"/>
   </way>
@@ -6647,8 +6282,6 @@
     <nd ref="2653886725"/>
     <nd ref="2653886724"/>
     <nd ref="2653886794"/>
-    <tag k="addr:housenumber" v="890"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="20"/>
   </way>
@@ -6666,8 +6299,6 @@
     <nd ref="2653886898"/>
     <nd ref="2653886914"/>
     <nd ref="2653886860"/>
-    <tag k="addr:housenumber" v="840"/>
-    <tag k="addr:street" v="Taylor Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="13"/>
   </way>
@@ -6688,8 +6319,6 @@
     <nd ref="2653886728"/>
     <nd ref="2653886726"/>
     <nd ref="2653886725"/>
-    <tag k="addr:housenumber" v="878;880;884"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="17"/>
   </way>
@@ -6709,8 +6338,6 @@
     <nd ref="2653886756"/>
     <nd ref="2653886734"/>
     <nd ref="2653886731"/>
-    <tag k="addr:housenumber" v="846"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="15"/>
   </way>
@@ -6731,8 +6358,6 @@
     <nd ref="2653887165"/>
     <nd ref="2653887190"/>
     <nd ref="2653887191"/>
-    <tag k="addr:housenumber" v="935"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="13"/>
   </way>
@@ -6754,8 +6379,6 @@
     <nd ref="2653886996"/>
     <nd ref="2653886906"/>
     <nd ref="2653886889"/>
-    <tag k="addr:housenumber" v="955"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="15"/>
   </way>
@@ -6777,8 +6400,6 @@
     <nd ref="2653886730"/>
     <nd ref="2653886743"/>
     <nd ref="2653886764"/>
-    <tag k="addr:housenumber" v="850;856"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -6803,8 +6424,6 @@
     <nd ref="2653887185"/>
     <nd ref="2653887186"/>
     <nd ref="2653887187"/>
-    <tag k="addr:housenumber" v="961"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="15"/>
   </way>
@@ -6829,8 +6448,6 @@
     <nd ref="2653887155"/>
     <nd ref="2653887188"/>
     <nd ref="2653887190"/>
-    <tag k="addr:housenumber" v="945"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="13"/>
   </way>
@@ -6857,8 +6474,6 @@
     <nd ref="2653886955"/>
     <nd ref="2653886940"/>
     <nd ref="2653886872"/>
-    <tag k="addr:housenumber" v="977"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="14"/>
   </way>
@@ -6959,8 +6574,6 @@
     <nd ref="2653887142"/>
     <nd ref="2653887184"/>
     <nd ref="2653887185"/>
-    <tag k="addr:housenumber" v="969"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="13"/>
   </way>
@@ -6999,8 +6612,6 @@
     <nd ref="2653886730"/>
     <nd ref="2653886729"/>
     <nd ref="2653886727"/>
-    <tag k="addr:housenumber" v="860"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="19"/>
   </way>
@@ -7036,8 +6647,6 @@
     <nd ref="2653887167"/>
     <nd ref="4683298223"/>
     <nd ref="2653886943"/>
-    <tag k="addr:housenumber" v="995"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="16"/>
   </way>
@@ -7051,8 +6660,6 @@
     <nd ref="2653886789"/>
     <nd ref="2653886748"/>
     <nd ref="2653886745"/>
-    <tag k="addr:housenumber" v="820"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="7"/>
   </way>
@@ -7067,8 +6674,6 @@
     <nd ref="2653886856"/>
     <nd ref="2653886853"/>
     <nd ref="2653886886"/>
-    <tag k="addr:housenumber" v="729"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="19"/>
   </way>
@@ -7083,8 +6688,6 @@
     <nd ref="2653886854"/>
     <nd ref="2653886739"/>
     <nd ref="2653886734"/>
-    <tag k="addr:housenumber" v="834"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="19"/>
   </way>
@@ -7107,18 +6710,11 @@
     <nd ref="2656612279"/>
     <nd ref="2656612276"/>
     <nd ref="2656612319"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="427"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Stockton Street"/>
     <tag k="alt_name" v="Mystic Hotel by Charlie Palmer"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="24"/>
     <tag k="name" v="Mc Alpin Apartments"/>
-    <tag k="phone" v="+1-415-400-0500"/>
     <tag k="source" v="Survey and web site"/>
-    <tag k="website" v="https://www.mystichotel.com/"/>
   </way>
   <way id="260175864">
     <nd ref="2656612512"/>
@@ -7151,8 +6747,6 @@
     <nd ref="2656612464"/>
     <nd ref="2656612458"/>
     <nd ref="2656612509"/>
-    <tag k="addr:housenumber" v="660"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="19"/>
   </way>
@@ -7192,19 +6786,12 @@
     <nd ref="2656612377"/>
     <nd ref="2656612368"/>
     <nd ref="2656612362"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="650"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="check_date" v="2025-04-03"/>
     <tag k="height" v="25"/>
     <tag k="name" v="Executive Hotel Vintage Court"/>
-    <tag k="phone" v="+1-800-916-4339"/>
     <tag k="smoking" v="no"/>
     <tag k="tourism" v="hotel"/>
-    <tag k="website" v="https://www.reservations.com/hotel/executive-hotel-vintage-court"/>
   </way>
   <way id="260175871">
     <nd ref="2656612414"/>
@@ -7236,8 +6823,6 @@
     <nd ref="2656612427"/>
     <nd ref="2656612419"/>
     <nd ref="2656612414"/>
-    <tag k="addr:housenumber" v="626"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="24"/>
   </way>
@@ -7258,8 +6843,6 @@
     <nd ref="2656612548"/>
     <nd ref="2656612547"/>
     <nd ref="2656612543"/>
-    <tag k="addr:housenumber" v="33"/>
-    <tag k="addr:street" v="Dashiell Hammett Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="11"/>
   </way>
@@ -7283,8 +6866,6 @@
     <nd ref="2656612421"/>
     <nd ref="2656612381"/>
     <nd ref="2656612343"/>
-    <tag k="addr:housenumber" v="698"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="17"/>
   </way>
@@ -7298,8 +6879,6 @@
     <nd ref="2656612542"/>
     <nd ref="2656612535"/>
     <nd ref="2656612585"/>
-    <tag k="addr:housenumber" v="5"/>
-    <tag k="addr:street" v="Fella Place"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="13"/>
   </way>
@@ -7317,8 +6896,6 @@
     <nd ref="2656612547"/>
     <nd ref="2656612499"/>
     <nd ref="2656612496"/>
-    <tag k="addr:housenumber" v="27"/>
-    <tag k="addr:street" v="Dashiell Hammett Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="13"/>
   </way>
@@ -7341,8 +6918,6 @@
     <nd ref="2656649088"/>
     <nd ref="2656649055"/>
     <nd ref="2656649032"/>
-    <tag k="addr:housenumber" v="773;775;777"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="13"/>
   </way>
@@ -7368,8 +6943,6 @@
     <nd ref="2656649004"/>
     <nd ref="2656649003"/>
     <nd ref="2656648997"/>
-    <tag k="addr:housenumber" v="39"/>
-    <tag k="addr:street" v="Dashiell Hammett Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="14"/>
   </way>
@@ -7404,8 +6977,6 @@
     <nd ref="2656649084"/>
     <nd ref="2656649069"/>
     <nd ref="2656649046"/>
-    <tag k="addr:housenumber" v="755"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="13"/>
   </way>
@@ -7483,8 +7054,6 @@
     <nd ref="2656649051"/>
     <nd ref="2656649050"/>
     <nd ref="2656649048"/>
-    <tag k="addr:housenumber" v="745"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="13"/>
   </way>
@@ -7499,9 +7068,6 @@
     <nd ref="2656649006"/>
     <nd ref="2656649116"/>
     <nd ref="2656649128"/>
-    <tag k="addr:housenumber" v="795"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:levels" v="7"/>
     <tag k="height" v="25"/>
@@ -7536,8 +7102,6 @@
     <nd ref="2656655736"/>
     <nd ref="2656655733"/>
     <nd ref="2656655735"/>
-    <tag k="addr:housenumber" v="600;604;608;610"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="23"/>
   </way>
@@ -7555,8 +7119,6 @@
     <nd ref="2656655731"/>
     <nd ref="2656655720"/>
     <nd ref="2656655723"/>
-    <tag k="addr:housenumber" v="624;626;630"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="16"/>
   </way>
@@ -7577,8 +7139,6 @@
     <nd ref="2656655747"/>
     <nd ref="2656655763"/>
     <nd ref="2656655780"/>
-    <tag k="addr:housenumber" v="618"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="23"/>
   </way>
@@ -7596,8 +7156,6 @@
     <nd ref="2656655929"/>
     <nd ref="2656655932"/>
     <nd ref="2656655934"/>
-    <tag k="addr:housenumber" v="701"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="23"/>
   </way>
@@ -7617,9 +7175,6 @@
     <nd ref="2656655765"/>
     <nd ref="2656655807"/>
     <nd ref="2656655809"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="20"/>
-    <tag k="addr:street" v="Dashiell Hammett Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:levels" v="3"/>
     <tag k="description" v="Author Dashiell Hammett lived a few months in 1926 at 20 Monroe Street building."/>
@@ -7648,8 +7203,6 @@
     <nd ref="2656655884"/>
     <nd ref="2656655886"/>
     <nd ref="2656655866"/>
-    <tag k="addr:housenumber" v="723;725"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="13"/>
   </way>
@@ -7673,8 +7226,6 @@
     <nd ref="2656655723"/>
     <nd ref="2656655717"/>
     <nd ref="2656655757"/>
-    <tag k="addr:housenumber" v="636"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="21"/>
   </way>
@@ -7688,11 +7239,6 @@
     <nd ref="2656655796"/>
     <nd ref="2656655798"/>
     <nd ref="2656655789"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="525"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Stockton Street"/>
     <tag k="building" v="apartments"/>
     <tag k="ele" v="6 Floors"/>
     <tag k="height" v="19"/>
@@ -7709,8 +7255,6 @@
     <nd ref="2656655838"/>
     <nd ref="2656655824"/>
     <nd ref="2656655822"/>
-    <tag k="addr:housenumber" v="535"/>
-    <tag k="addr:street" v="Stockton Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="23"/>
   </way>
@@ -7726,8 +7270,6 @@
     <nd ref="2656693539"/>
     <nd ref="2656693535"/>
     <nd ref="2656693529"/>
-    <tag k="addr:housenumber" v="37"/>
-    <tag k="addr:street" v="Joice Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="8"/>
   </way>
@@ -7743,8 +7285,6 @@
     <nd ref="2656693504"/>
     <nd ref="2656693498"/>
     <nd ref="2656693523"/>
-    <tag k="addr:housenumber" v="31"/>
-    <tag k="addr:street" v="Joice Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="8"/>
   </way>
@@ -7782,8 +7322,6 @@
     <nd ref="2656693441"/>
     <nd ref="2656693437"/>
     <nd ref="2656693427"/>
-    <tag k="addr:housenumber" v="762;764;766;768;770;772"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="12"/>
   </way>
@@ -7846,8 +7384,6 @@
     <nd ref="2656693446"/>
     <nd ref="2656693447"/>
     <nd ref="2656693418"/>
-    <tag k="addr:housenumber" v="774;776;778;780;782;784"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="12"/>
   </way>
@@ -7876,8 +7412,6 @@
     <nd ref="2656693488"/>
     <nd ref="2656693486"/>
     <nd ref="2656693497"/>
-    <tag k="addr:housenumber" v="25;27;29"/>
-    <tag k="addr:street" v="Joice Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="10"/>
   </way>
@@ -7911,8 +7445,6 @@
     <nd ref="2656693475"/>
     <nd ref="2656693476"/>
     <nd ref="2656693479"/>
-    <tag k="addr:housenumber" v="750"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="13"/>
   </way>
@@ -7938,8 +7470,6 @@
     <nd ref="2656693507"/>
     <nd ref="2656693506"/>
     <nd ref="2656693501"/>
-    <tag k="addr:housenumber" v="750"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="10"/>
   </way>
@@ -7955,8 +7485,6 @@
     <nd ref="2656712245"/>
     <nd ref="2656712246"/>
     <nd ref="2656712208"/>
-    <tag k="addr:housenumber" v="718"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="12"/>
   </way>
@@ -8029,8 +7557,6 @@
     <nd ref="2656712264"/>
     <nd ref="2656712262"/>
     <nd ref="2656712258"/>
-    <tag k="addr:housenumber" v="20"/>
-    <tag k="addr:street" v="Joice Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="12"/>
   </way>
@@ -8048,8 +7574,6 @@
     <nd ref="2656712327"/>
     <nd ref="2656712328"/>
     <nd ref="2656712301"/>
-    <tag k="addr:housenumber" v="50"/>
-    <tag k="addr:street" v="Joice Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="12"/>
   </way>
@@ -8067,8 +7591,6 @@
     <nd ref="2656712236"/>
     <nd ref="2656712237"/>
     <nd ref="2656712192"/>
-    <tag k="addr:housenumber" v="730;732;734;736"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="11"/>
   </way>
@@ -8088,8 +7610,6 @@
     <nd ref="2656712304"/>
     <nd ref="2656712307"/>
     <nd ref="2656712315"/>
-    <tag k="addr:housenumber" v="621"/>
-    <tag k="addr:street" v="Stockton Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="12"/>
   </way>
@@ -8109,8 +7629,6 @@
     <nd ref="2656712256"/>
     <nd ref="2656712259"/>
     <nd ref="2656712204"/>
-    <tag k="addr:housenumber" v="720;724"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="3"/>
   </way>
@@ -8133,8 +7651,6 @@
     <nd ref="2656712336"/>
     <nd ref="2656712335"/>
     <nd ref="2656712329"/>
-    <tag k="addr:housenumber" v="845"/>
-    <tag k="addr:street" v="California Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="27"/>
   </way>
@@ -8148,8 +7664,6 @@
     <nd ref="2656712266"/>
     <nd ref="2656712269"/>
     <nd ref="2656712215"/>
-    <tag k="addr:housenumber" v="601"/>
-    <tag k="addr:street" v="Stockton Street"/>
     <tag k="building" v="apartments"/>
     <tag k="building:levels" v="4"/>
     <tag k="height" v="12"/>
@@ -8165,8 +7679,6 @@
     <nd ref="2656712276"/>
     <nd ref="2656712253"/>
     <nd ref="2656712243"/>
-    <tag k="addr:housenumber" v="16;18"/>
-    <tag k="addr:street" v="Joice Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="10"/>
   </way>
@@ -8178,8 +7690,6 @@
     <nd ref="2660138971"/>
     <nd ref="2660138972"/>
     <nd ref="2660138898"/>
-    <tag k="addr:housenumber" v="800"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="19"/>
   </way>
@@ -8240,8 +7750,6 @@
     <nd ref="2920594955"/>
     <nd ref="2920594941"/>
     <nd ref="2920594940"/>
-    <tag k="addr:housenumber" v="722;724;728"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="12"/>
   </way>
@@ -8255,8 +7763,6 @@
     <nd ref="2920595529"/>
     <nd ref="2920595526"/>
     <nd ref="2920595525"/>
-    <tag k="addr:housenumber" v="655"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="23"/>
   </way>
@@ -8269,8 +7775,6 @@
     <nd ref="2920594942"/>
     <nd ref="2920594943"/>
     <nd ref="2920594952"/>
-    <tag k="addr:housenumber" v="704"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="16"/>
   </way>
@@ -8294,8 +7798,6 @@
     <nd ref="2920595511"/>
     <nd ref="2920595509"/>
     <nd ref="2920595228"/>
-    <tag k="addr:housenumber" v="855"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="17"/>
   </way>
@@ -8321,8 +7823,6 @@
     <nd ref="2920595521"/>
     <nd ref="2920595522"/>
     <nd ref="2920595256"/>
-    <tag k="addr:housenumber" v="825"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="13"/>
   </way>
@@ -8378,8 +7878,6 @@
     <nd ref="2920595268"/>
     <nd ref="2920595300"/>
     <nd ref="2920595299"/>
-    <tag k="addr:housenumber" v="835"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="13"/>
   </way>
@@ -8411,8 +7909,6 @@
     <nd ref="2920595226"/>
     <nd ref="2920595225"/>
     <nd ref="2920595228"/>
-    <tag k="addr:housenumber" v="845"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="17"/>
   </way>
@@ -8461,8 +7957,6 @@
     <nd ref="2920594911"/>
     <nd ref="2920594913"/>
     <nd ref="2920592972"/>
-    <tag k="addr:housenumber" v="734"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="22"/>
   </way>
@@ -8513,8 +8007,6 @@
     <nd ref="2920592952"/>
     <nd ref="2920592950"/>
     <nd ref="2920592959"/>
-    <tag k="addr:housenumber" v="776"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="19"/>
   </way>
@@ -8543,9 +8035,6 @@
     <nd ref="2920592962"/>
     <nd ref="6967161032"/>
     <nd ref="2920592958"/>
-    <tag k="addr:housenumber" v="750"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="11"/>
   </way>
@@ -8558,8 +8047,6 @@
     <nd ref="2920595528"/>
     <nd ref="2920595523"/>
     <nd ref="2920595522"/>
-    <tag k="addr:housenumber" v="821"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="13"/>
   </way>
@@ -8589,8 +8076,6 @@
     <nd ref="2920594946"/>
     <nd ref="2920594986"/>
     <nd ref="4683211528"/>
-    <tag k="addr:housenumber" v="625"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="18"/>
   </way>
@@ -8609,8 +8094,6 @@
     <nd ref="2920594932"/>
     <nd ref="2920592982"/>
     <nd ref="2920592972"/>
-    <tag k="addr:housenumber" v="722;724;726;730"/>
-    <tag k="addr:street" v="Bush Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="14"/>
   </way>
@@ -8664,11 +8147,6 @@
     <nd ref="3393416204"/>
     <nd ref="3393416205"/>
     <nd ref="9925411580"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="535"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="alt_name" v="Perine Mansion"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="12"/>
@@ -8682,11 +8160,6 @@
     <nd ref="3393418839"/>
     <nd ref="3393416203"/>
     <nd ref="3393418836"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="529"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="amenity" v="restaurant"/>
     <tag k="building" v="yes"/>
     <tag k="building:colour" v="#584E4A"/>
@@ -8694,7 +8167,6 @@
     <tag k="height" v="5"/>
     <tag k="name" v="Maru Sushi"/>
     <tag k="opening_hours" v="Mo-Su 11:00-22:00"/>
-    <tag k="phone" v="+1-415-393-9911"/>
     <tag k="smoking" v="no"/>
     <tag k="takeaway" v="yes"/>
   </way>
@@ -8705,8 +8177,6 @@
     <nd ref="3393446369"/>
     <nd ref="3393446370"/>
     <nd ref="2623664049"/>
-    <tag k="addr:housenumber" v="518;522"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="14"/>
   </way>
@@ -8966,8 +8436,6 @@
     <nd ref="2920595262"/>
     <nd ref="4683211528"/>
     <nd ref="2920594986"/>
-    <tag k="addr:housenumber" v="637"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="21"/>
   </way>
@@ -8985,8 +8453,6 @@
     <nd ref="4683298217"/>
     <nd ref="11725811771"/>
     <nd ref="4683298208"/>
-    <tag k="addr:housenumber" v="576;578;580;588"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="building" v="yes"/>
   </way>
   <way id="474354578">
@@ -9011,8 +8477,6 @@
     <nd ref="2653886949"/>
     <nd ref="2653886943"/>
     <nd ref="4683298223"/>
-    <tag k="addr:housenumber" v="985"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="12"/>
   </way>
@@ -10163,11 +9627,6 @@
     <nd ref="8621043332"/>
     <nd ref="8621043341"/>
     <nd ref="8702531355"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="440"/>
-    <tag k="addr:postcode" v="94102"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Post Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:levels" v="6"/>
     <tag k="name" v="The Inn at Union Square San Francisco"/>
@@ -10188,8 +9647,6 @@
     <nd ref="926737505"/>
     <nd ref="416347823"/>
     <nd ref="416347820"/>
-    <tag k="addr:housenumber" v="445"/>
-    <tag k="addr:street" v="Powell Street"/>
     <tag k="amenity" v="bank"/>
     <tag k="brand" v="Bank of America"/>
     <tag k="brand:wikidata" v="Q487907"/>
@@ -10197,7 +9654,6 @@
     <tag k="building:levels" v="2"/>
     <tag k="check_date" v="2025-02-27"/>
     <tag k="name" v="Bank of America"/>
-    <tag k="website" v="https://locators.bankofamerica.com/ca/sanfrancisco/financial-centers-san-francisco-9507.html"/>
   </way>
   <way id="939467975">
     <nd ref="8702531359"/>
@@ -10235,10 +9691,6 @@
     <nd ref="2956808943"/>
     <nd ref="2623683779"/>
     <nd ref="2623683775"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="904"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="building" v="apartments"/>
     <tag k="building:levels" v="3"/>
     <tag k="height" v="12"/>
@@ -10257,11 +9709,6 @@
     <nd ref="8719432064"/>
     <nd ref="2656693562"/>
     <nd ref="2656693570"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="875"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="California Street"/>
     <tag k="architect" v="Robert A.M. Stern Architects, LLP"/>
     <tag k="building" v="apartments"/>
     <tag k="building:flats" v="44"/>
@@ -10882,11 +10329,6 @@
     <nd ref="2625355579"/>
     <nd ref="371023869"/>
     <nd ref="371023868"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="450"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Sutter Street"/>
     <tag k="alt_name" v="450 Sutter Medical Building"/>
     <tag k="building" v="commercial"/>
     <tag k="building:architecture" v="art_deco"/>
@@ -10904,11 +10346,6 @@
     <nd ref="371024259"/>
     <nd ref="2621577929"/>
     <nd ref="2621577932"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="415"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Stockton Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:levels" v="1"/>
   </way>
@@ -11003,10 +10440,6 @@
     <nd ref="11725217798"/>
     <nd ref="926737613"/>
     <nd ref="416348136"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:country" v="US"/>
-    <tag k="addr:housenumber" v="490"/>
-    <tag k="addr:street" v="Post Street"/>
     <tag k="amenity" v="parking"/>
     <tag k="building" v="yes"/>
     <tag k="garage" v="yes"/>
@@ -11188,19 +10621,12 @@
     <nd ref="2920583323"/>
     <nd ref="12604441486"/>
     <nd ref="12604441480"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="999"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="California Street"/>
     <tag k="brand" v="InterContinental"/>
     <tag k="brand:wikidata" v="Q1825730"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="92.97m"/>
     <tag k="name" v="InterContinental Mark Hopkins"/>
-    <tag k="phone" v="+1 415 39 23434"/>
     <tag k="tourism" v="hotel"/>
-    <tag k="website" v="https://www.ihg.com/intercontinental/hotels/us/en/san-francisco/sfoha/hoteldetail"/>
     <tag k="wheelchair" v="yes"/>
     <tag k="wikidata" v="Q6768099"/>
     <tag k="wikimedia_commons" v="File:2009-0722-MarkHopkinsHotel.jpg"/>
@@ -11788,19 +11214,12 @@
   <relation id="6480430">
     <member type="way" ref="288499858" role="outer"/>
     <member type="way" ref="436477701" role="inner"/>
-    <tag k="addr:housenumber" v="901;905"/>
-    <tag k="addr:street" v="California Street"/>
     <tag k="building" v="yes"/>
     <tag k="building:levels" v="11"/>
-    <tag k="contact:facebook" v="StanfordCourtSF"/>
-    <tag k="contact:instagram" v="stanfordcourtsf"/>
-    <tag k="email" v="reservations@stanfordcourt.com"/>
     <tag k="height" v="30"/>
     <tag k="name" v="Stanford Court San Francisco Hotel"/>
-    <tag k="phone" v="+1 415 9893500"/>
     <tag k="tourism" v="hotel"/>
     <tag k="type" v="multipolygon"/>
-    <tag k="website" v="https://www.stanfordcourt.com/"/>
     <tag k="wikidata" v="Q7598736"/>
     <tag k="wikimedia_commons" v="Category:Stanford Court Hotel"/>
     <tag k="wikipedia" v="en:Stanford Court Hotel"/>
@@ -11808,8 +11227,6 @@
   <relation id="6974354">
     <member type="way" ref="474344481" role="inner"/>
     <member type="way" ref="260185645" role="outer"/>
-    <tag k="addr:housenumber" v="851"/>
-    <tag k="addr:street" v="California Street"/>
     <tag k="building" v="apartments"/>
     <tag k="height" v="16"/>
     <tag k="type" v="multipolygon"/>
@@ -11825,11 +11242,6 @@
     <member type="way" ref="256735712" role="outer"/>
     <member type="way" ref="292139734" role="inner"/>
     <tag k="access" v="private"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="930"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Pine Street"/>
     <tag k="architect" v="Beverly Willis"/>
     <tag k="building" v="apartments"/>
     <tag k="building:flats" v="45"/>
@@ -11844,16 +11256,10 @@
     <tag k="landuse" v="allotments"/>
     <tag k="name" v="Hooker Alley (Nob Hill) Community Garden"/>
     <tag k="type" v="multipolygon"/>
-    <tag k="url" v="https://ca-sanfranciscorecandparks.civicplus.com/1403/Community-Gardens"/>
-    <tag k="website" v="https://sfrecpark.org/Facilities/Facility/Details/Nob-Hill-Hooker-Alley-Community-Garden-69"/>
   </relation>
   <relation id="16217497">
     <member type="way" ref="32947165" role="outer"/>
     <member type="way" ref="32947167" role="inner"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="950"/>
-    <tag k="addr:postcode" v="94108"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="brand" v="Fairmont"/>
     <tag k="brand:wikidata" v="Q1393345"/>
     <tag k="building" v="hotel"/>
@@ -11862,7 +11268,6 @@
     <tag k="operator" v="Fairmont"/>
     <tag k="tourism" v="hotel"/>
     <tag k="type" v="multipolygon"/>
-    <tag k="website" v="https://www.fairmont.com/san-francisco/"/>
     <tag k="wikidata" v="Q4272608"/>
     <tag k="wikimedia_commons" v="Category:Fairmont Hotel (San Francisco)"/>
     <tag k="wikipedia" v="en:Fairmont San Francisco"/>

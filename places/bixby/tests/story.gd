@@ -69,6 +69,88 @@ func _curtain(scene) -> void:
 	await process_frame
 
 
+# Going to and fro on the way to the sea: what an independent review found there.
+func _the_sea(save_dir: String) -> void:
+	var scene := _open_story(save_dir.path_join("sea"))
+	await process_frame
+	while scene.journey.card_open(): _press(scene, "skip")
+	scene.journey.pay_order("sm/bubueys")
+	var stops := {}
+	for cp in scene.journey.checkpoints: stops[cp.id] = scene._vec3(cp.get("at", []))
+	var level := func(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length()
+
+	# Whoever presses N just before a stop gets that stop, and not the next one with it.
+	scene._move_to_lane(Vector3(-3905.0, 0.0, 330.0))
+	check(not scene.journey.preview_stamps.get("incline", false), "Not there yet")
+	_press(scene, "advance")
+	scene._move_to_lane(stops.incline)
+	await _curtain(scene)
+	check(scene.journey.preview_stamps.get("incline", false) and not scene.journey.preview_stamps.get("pch", false), "One press is one stop, wherever the car rolls to behind the curtain")
+	check(level.call(scene.walker.body, stops.incline) < 60.0 and scene._stood, "and one stands there, with all there is to see")
+	check(scene.camera.far > 50000.0, "One sees across the bay")
+
+	# To and fro a few times: the ground does not grow.
+	var walls := []
+	for i in 3:
+		for at in [stops.incline, Vector3(0, 0, 60)]:
+			scene._jump_in_town("", at, func() -> String: return "")
+			await _curtain(scene)
+		walls.append(scene.town.footing._walls.size())
+	check(walls[0] > 0 and walls[1] == walls[0] and walls[2] == walls[0], "Coming back adds no walls (%s)" % [walls])
+	check(scene.camera.far < 3000.0, "At home the eye is short again")
+
+	# A download that nobody comes for any more is let go, and asked for again when they do.
+	var streets: Node3D = scene.extra_shells["sm/streets"].root
+	var asked := Asked.new()
+	var had = streets.later
+	streets.later = asked
+	streets.coast.later = asked
+	var shore = streets.parts.filter(func(p): return p.word == "_shore")[0]
+	check(not shore.begun, "Nobody is at the sea")
+	for part in [shore, streets.coast]: part._asked = true
+	streets._tend(Vector3(0, 0, 60))
+	streets.coast.follow(Vector3(0, 0, 60), scene.camera, .016)
+	check(asked.left.size() == shore.folders().size() + 1 and not shore._asked and not streets.coast._asked, "Whoever turns back lets go of the shore and the bay (%s)" % [asked.left])
+	streets.later = had
+	streets.coast.later = had
+
+	# A trip saved by the sea opens there again, behind the curtain until its streets stand.
+	scene._jump_in_town("", stops.pch, func() -> String: return "")
+	await _curtain(scene)
+	var trip: Dictionary = scene.snapshot()
+	var there: Vector3 = scene.walker.body
+	check(trip.at.distance_to(scene._entry(scene.journey.scene_spec("sm"))) > scene.AFAR, "A page opens it like a journey")
+	# From there straight into another town, and back to a stop that has no house.
+	scene._travel("sf_bush")
+	await _curtain(scene)
+	check(scene._mounted_scene == "sf_bush" and scene.camera.far < 3000.0, "In the city the eye is short again (%.0f m)" % scene.camera.far)
+	scene.journey.preview_stamps["pch"] = true
+	check(scene.start_at_stop("pch"), "Back from the city to the highway")
+	await _curtain(scene)
+	check(scene._mounted_scene == "sm" and level.call(scene.walker.body, stops.pch) < 60.0, "One stands at the highway and not at the guest room (%s)" % scene.walker.body)
+	scene.free()
+
+	scene = _open_story(save_dir.path_join("sea-page"))
+	await process_frame
+	scene.kept = trip
+	scene.journey.restore(trip.journey)
+	scene._restoring_road = true
+	scene._stood = false
+	await scene._restore_road_async(trip, "sm", "", trip.at)
+	check(scene._stood and scene._places_whole(), "A trip saved by the sea opens when its streets stand")
+	check(scene.walker.body.distance_to(there) < 2.0 and scene._can_save(), "where it was left (%s)" % scene.walker.body)
+	scene.free()
+
+
+# Stands in for what fetches files.
+class Asked extends Node:
+	var left := []
+
+	func leave(folder: String) -> void: left.append(folder)
+
+	func bring(_folder: String, _then: Callable, _far := 0.0) -> void: pass
+
+
 func _open_story(save_prefix: String) -> Node3D:
 	var scene: Node3D = load("res://story.tscn").instantiate()
 	scene.saves = save_prefix
@@ -291,7 +373,8 @@ func run() -> void:
 	var dup: Dictionary = scene.journey.pay_order("sm/bubueys")
 	check(not dup.ok and dup.get("already_paid", false) and scene.journey.cash_cents == cash_before - 2013, "No duplicate charge via pay_order")
 
-	# 5. Labelled advances through the 13 unbuilt legs, one named stop per action.
+	# 5. Labelled advances through 13 legs, one named stop per action. In Santa Monica two of them can be driven from the café, and N may still skip them.
+	var driven_stops := ["incline", "pch"]
 	var expected_cuts := [
 		"incline", "pch", "cross-creek", "santa-barbara", "pismo", "piedras-blancas",
 		"ragged-point", "gorda", "julia-pfeiffer", "bixby", "point-lobos", "santa-cruz", "san-francisco",
@@ -301,7 +384,7 @@ func run() -> void:
 	var hour_before_cuts: float = scene.journey.hour
 	for cp_id in expected_cuts:
 		var next_pin: Dictionary = scene.journey.active_pin()
-		check(next_pin.id == cp_id and next_pin.allow_cut, "Next cut is %s, got %s" % [cp_id, next_pin.get("id", "")])
+		check(next_pin.id == cp_id and next_pin.allow_cut and not (cp_id in driven_stops and next_pin.cut), "Next is %s, got %s" % [cp_id, next_pin])
 		if cp_id == "gorda":
 			var cp_row: Dictionary = scene.journey.next_unearned()
 			var saved_stretch_id: String = str(cp_row.get("stretch", ""))
@@ -338,6 +421,18 @@ func run() -> void:
 			check(road_saved.get("stretch", "") == expected_start and road_saved.get("journey", {}).get("active_scene", "") == "big_sur", "Streamed road saves active_scene and stretch for async reload restore")
 			scene.road.later = null
 			scene.keep.every = 12.0
+		if cp_id in driven_stops:
+			var on: float = scene.town.footing.floor_height_at(scene.walker.body)
+			check(next_pin.at.is_finite() and Vector2(scene.walker.body.x - next_pin.at.x, scene.walker.body.z - next_pin.at.z).length() < next_pin.radius, "N reaches %s (%s)" % [cp_id, scene.walker.body])
+			check(absf(scene.walker.body.y - on) < 0.3 and scene.ride.near(scene.walker.body), "and one stands there on the ground beside the car")
+			check(scene.road == null and scene.journey.active_scene == "sm", "still in the same town")
+			var pose: Transform3D = scene.ride.car.global_transform
+			var lane: Dictionary = scene.ride.traffic.net.nearest(pose.origin)
+			var way: Vector3 = scene.ride.traffic.net.way(lane.lane, lane.s)
+			check(absf(lane.off) < 0.5 and way.dot(-pose.basis.z) > 0.98, "The car stands in its lane and along it (%.2f m off, %.2f)" % [lane.off, way.dot(-pose.basis.z)])
+			var onward: Vector3 = scene._way_on(next_pin.at)
+			check(onward.normalized().dot(-pose.basis.z) > 0.3, "and faces the way the trip goes on")
+			check(scene._places_whole(), "All that one sees there stands before the curtain lifts")
 		if cp_id == "bixby":
 			check(scene.road.here.id == next_pin.stretch and scene.walker.body.distance_to(next_pin.at) < next_pin.radius and scene.ride.near(scene.walker.body), "N reaches Bixby in its own frame, beside the car")
 		if cp_id in ["point-lobos", "santa-cruz"]:
@@ -480,6 +575,8 @@ func run() -> void:
 	check(scene._can_save() and scene.road != null and scene.road.here.id == trip.stretch and scene.walker.body.distance_to(trip.at) < 2.0, "Retry reopens the saved stretch and position")
 	check(scene.journey.preview_stamps == trip.journey.preview_stamps and scene.journey.cash_cents == trip.journey.cash_cents, "Retry does not advance a cut or change the wallet")
 	scene.free()
+
+	await _the_sea(save_dir)
 
 	# Clean up test save folder.
 	if DirAccess.dir_exists_absolute(save_dir):

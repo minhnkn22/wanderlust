@@ -1,5 +1,29 @@
 # Wanderlust development log
 
+## Astra's review of the way to the sea: nine faults mended · 28 December 2026
+
+Reviewed at `35540bd4` ("fix first"), PR #112. Atum World `1c4f2784` (its #103). What a headless test can see was seen to fail on the old code first (`tests/story.gd` `_the_sea`, 14 checks; `anka_bits.gd`, `anka_browser.gd`, `streets.py` in the engine).
+
+- "Start here" on the Incline or the highway from another city ended at the guest room. `_enter_scene` now goes to the place of the stop also when it has no house.
+- `N` pressed just before a stop gave two: the car rolled on behind the curtain into the radius, and then the jump went to the one after. Nothing counts behind the curtain.
+- The maps out of OpenStreetMap carried what people tag houses with: 1,027 parcel numbers of the county, addresses, some telephone numbers. No names of owners. No tool here reads them. Taken out of all seven maps and of `services_overpass.json`, and the engine's map tool keeps none any more. Outlines and names are unchanged. **They remain in the history of `main` since 27 December**; rewriting it is the owner's decision.
+- A trip saved by the sea opened on a page in a town without its streets, which then popped up. More than 250 m from a town's entry it opens behind the curtain, like a journey, and waits for what still has to be fetched. That wait counts as for other places (a minute, or eight seconds without a line), and it says so if something is still missing.
+- Downloads for a stretch that somebody turned back from ran on. `sm_streets.gd` and `sm_coast.gd` let go of them 150 m beyond where they ask, and when the town goes.
+- Railings and parked cars were added to the walls again at every return: 6,480 numbers each time. The ground knows them now.
+- The legs to the Incline and the highway counted 3.5 and 2.5 km. The route has 5,246 and 627 m.
+- After going from the sea straight to a city the eye still saw 60 km there. The bay gives the camera back its own reach when it goes.
+- The check in Chrome let `N` help when the car had not reached the highway by itself. It has to get there now, and the page is opened again there: the streets must stand when the curtain lifts.
+
+Found by the new test: a stretch being built kept the loop from letting go of those after it.
+
+## To the sea, assembled with the views · 28 December 2026
+
+`feat/to-the-sea`: `feat/dewey` at `ad7ffe60` (Berkeley Street to Ocean Avenue, the California Incline, Pacific Coast Highway) on top of `feat/views-and-you`, with Atum World `b939999a` (`feat/to-the-sea` there: `feat/guest-room` at `d5b97245` on main).
+
+Mended while assembling: `N` and "Start here" on the Incline and the highway set the car across the road facing north, and the streets were built while one watched. In the same town a jump now goes through the curtain (`_jump_in_town`), into the nearest lane that leads to the next stop (`_move_to_lane`, `_way_on`), and the curtain waits until the sections of the town, the stretches of street and the bay stand (`sm_streets.gd` `around`). The story test asks for the lane, the heading and that everything stands.
+
+The check in Chrome went from breakfast straight to San Francisco, so the new streets would have been published without a shader recorded or a picture seen. It now looks at six places on the way, jumps to the Incline, drives down to the highway and gets out there (`tools/story_browser_check.mjs`, 4b). 687 programs recorded anew. Page of 28 December, M2 mini: 40 story and 31 Highway 1 checks, no errors, none missed; 16.7 ms a frame on the Incline, one of 67; two of 150 to 167 ms where the eye was set down 2 km on; on Dewey Street 150 ms at 46 m and once 567 ms at the start (Neon has found and mended the cause, `feat/one-trip`, for the next assembly). Footprint of tab and graphics 1,087 + 980 MB after the story, 1,057 + 945 on Highway 1. 68 MB before one can play, 854 MB in all.
+
 ## Astra's review of the views: six faults mended · 28 December 2026
 
 Reviewed at `1cc71769` ("fix first"); each was seen to fail in a test before it was mended. Atum World `1f1c927e` (its #102).
@@ -19,6 +43,21 @@ Found by that test: after a jump to a place not yet built one stood at height 0 
 ## Two figures beside the story · 28 December 2026
 
 Pinned Atum World `145d8c1c` on feat/the-traveller. The [traveller test](places/bixby/tests/traveller.gd) sets each player on a 12 cm kerb. The engine tests cover planted feet, turns, the wheel and a cut during boarding. The [lab note](docs/traveller.md) records the fixed views, the ankle scale fix and the remaining checks.
+## From Bubuey's down the California Incline to the sea · 28 December 2026
+
+Branch feat/dewey, with main of #109. The town of Santa Monica goes on for six kilometres: Stewart Street, Olympic Boulevard, Lincoln and Santa Monica Boulevards, Ocean Avenue, the California Incline and the first 500 m of the Pacific Coast Highway, before the fires of January 2025. One drives there from Bubuey's without a cut, also with G. [What is measured, inferred and invented](places/bixby/sources/streets/sm/README.md#from-berkeley-street-down-to-the-sea) · [beside the photograph](places/bixby/docs/to_the_sea.webp) · [what it costs](places/bixby/STATE.md).
+
+**Decisions.** The bluff is a mesh of its own out of the laser, in a hole of the town, whose ground every eight metres would have flattened it. New stretches travel as parcels and leave again with everything they brought. What is built while somebody drives is built 4 ms a frame.
+
+**Found on the way.** The page that measures the drive had dressed the streets twice since it was written, so its numbers for the way to breakfast were too high. A browser without threads stood still for up to 0.86 s where the sea came, for 0.1 to 0.25 where a stretch did. A stretch that had just been left was fetched again at once. A stretch left while it was still being built stayed in memory for good, because its waiting work held it; `Bits.drop()` lets go of it.
+
+**Went upstream** to Atum World, `feat/guest-room`: banks and bluffs, streets on a shelf, lanes of concrete, balustrades, footbridges and viaducts, traced surfaces, faster cutting of large towns, and work done bit by bit for streets, signals, parked cars, fronts and the sea, each with a test in two settings.
+
+**Checks.** The engine's parts `streets` and `things`, `tests/streets_solid.gd` (way, sea, things: 30,603 walls), `tests/story.gd` (138 checks), `tests/saves.gd`, `tests/trip.gd`, `tests/start.gd`, and Chrome over the whole way, with no frame over 38 ms in three drives.
+
+**A wrong claim put right.** This entry named `tests/story.gd` as passed when it was first committed (3f80eb90). It was not: a log from before this work had been read. The test, and `tests/saves.gd`, still held the Incline and the highway for unbuilt cuts. They say now that one drives to both, that N and "Start here" set one down on the road there, and that a stop still unbuilt has no such button.
+
+**Open.** The story's list of shaders has to be recorded anew. No people, traffic, trains or lifeguard towers. Not measured: a MacBook Air, Safari, the whole story on this drive. The coast to Malibu Pier.
 
 ## 75 km of Highway 1 and Fort Point's second pass, assembled · 28 December 2026
 

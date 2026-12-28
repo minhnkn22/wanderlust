@@ -18,6 +18,7 @@ const Underfoot := preload("../underfoot.gd")
 const Car := preload("../vehicles/car.gd")
 const Distant := preload("../vehicles/distant.gd")
 const Rehearsal := preload("../display/rehearsal.gd")
+const Bits := preload("../display/bits.gd")
 
 const SOLID := "parked beside the road "
 
@@ -136,10 +137,38 @@ func draw(plates := _plates) -> void:
 ## Cars at places of their own on the ground of `footing`, which knows them from then on as blocks: they stop whoever walks, whoever drives and whoever
 ## looks for room to park. `shelf` is the folder that the cars lie in. One that is not there is left out. Traffic has to be told: give `bodies()` to ride.gd as `parked`, or to `traffic.stand()`.
 func beside(rows: Array, shelf: String, footing, plates := {}) -> void:
+	var bits := Bits.new()
+	begin_beside(rows, shelf, footing, bits, plates)
+	bits.all()
+
+
+## The same a bit at a time: the light copies first, one model in each, then the places, then the picture, then the walls.
+func begin_beside(rows: Array, shelf: String, footing, bits: Bits, plates := {}) -> void:
+	var models := {}
+	for row in rows: models[shelf.path_join(row.car)] = null
+	for folder in models: if FileAccess.file_exists(folder.path_join("far.glb.bin")): bits.add(func(): models[folder] = Distant.kept(folder))
 	var stand := []
 	var kinds := []
 	var sheets := {}
-	for i in rows.size():
+	bits.each(range(rows.size()), 12, func(some): _stand(some, rows, shelf, footing, stand, kinds, sheets))
+	bits.add(func(): place(stand, kinds, plates))
+	# `models` holds them until these cars do.
+	bits.add(func():
+		draw()
+		models.clear())
+	bits.add(func():
+		var solid := cars.map(func(car): return {"at": car.body.origin + Vector3.UP * car.sheet.size[2] * 0.5, "size": Vector3(car.half.x * 2.0, car.sheet.size[2], car.half.y * 2.0), "rotation": car.body.basis.get_euler().y})
+		if still:
+			bits.each(solid, 20, footing.add_boxes)
+			return
+		_footing = footing
+		for i in solid.size():
+			_solid.append(SOLID + "%d.%d" % [get_instance_id(), i])
+			footing.blocks[_solid[-1]] = solid[i])
+
+
+func _stand(some: Array, rows: Array, shelf: String, footing, stand: Array, kinds: Array, sheets: Dictionary) -> void:
+	for i in some:
 		var row: Dictionary = rows[i]
 		var folder: String = shelf.path_join(row.car)
 		if not FileAccess.file_exists(folder.path_join("sheet.json")): continue
@@ -149,15 +178,6 @@ func beside(rows: Array, shelf: String, footing, plates := {}) -> void:
 		var flat := Transform3D(Basis(Vector3.UP, row.yaw), Vector3(row.at[0], 0.0, row.at[1]))
 		stand.append({"at": Underfoot.ride(footing, flat, Car.axles(sheet), size[1] * 0.84), "model": kinds.size(), "stall": i})
 		kinds.append({"folder": folder, "paint": row.get("paint", "#dfe1e2")})
-	setup(stand, kinds, plates)
-	var solid := cars.map(func(car): return {"at": car.body.origin + Vector3.UP * car.sheet.size[2] * 0.5, "size": Vector3(car.half.x * 2.0, car.sheet.size[2], car.half.y * 2.0), "rotation": car.body.basis.get_euler().y})
-	if still:
-		footing.add_boxes(solid)
-		return
-	_footing = footing
-	for i in solid.size():
-		_solid.append(SOLID + "%d.%d" % [get_instance_id(), i])
-		footing.blocks[_solid[-1]] = solid[i]
 
 
 ## What traffic.gd's stand() wants to know of them.
