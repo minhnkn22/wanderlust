@@ -546,6 +546,7 @@ if (mode === 'road') {
     await page.evaluate(() => window.storyDebug.view())
     await sleep(300)
   }
+  await sleep(1500)   // Four times a second one hears how loud it is: a round without pictures left no time for one.
   await listen('café')
   assert(loud.steps > 0.0003 && loud.drive > 0.0005 && loud['café'] > 0.0001, `One hears it (${JSON.stringify(loud)})`)
   const light = await page.evaluate(() => window.atumRenderer)

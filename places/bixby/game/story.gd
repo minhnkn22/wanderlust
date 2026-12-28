@@ -330,15 +330,16 @@ func _road_look(place: Dictionary) -> Dictionary:
 
 
 ## Detaches the active Road without clearing its stretches yet, so ride.carry_over() can still read old net/footing.
+## `next`: where one goes, if it is no road. What both places share stays mounted.
 ## Call _free_road() on the returned Road right after carry_over() and before the next place fills.
-func _detach_road(next_road := {}) -> Road:
+func _detach_road(next_road := {}, next := {}) -> Road:
 	if road == null:
 		return null
 	var old := road
 	if old.moved.is_connected(_on_road_moved):
 		old.moved.disconnect(_on_road_moved)
 	for parcel: String in journey.scene_spec(_mounted_scene).get("parcels", []):
-		if parcel not in next_road.get("parcels", []): Later.drop_pack(parcel)
+		if parcel not in next_road.get("parcels", []) and parcel not in next.get("parcels", []): Later.drop_pack(parcel)
 	road = null
 	_road_on = false
 	_road_place = {}
@@ -768,7 +769,7 @@ func _mount_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF
 		_mounted_scene = scene_id
 		if OS.is_debug_build(): print("SCENE %s: road %d ms" % [scene_id, Time.get_ticks_msec() - began])
 		return
-	var retiring := _detach_road()
+	var retiring := _detach_road({}, spec)
 	var entry := _vec3(spec.get("entry_car", []))
 	if not entry.is_finite():
 		var first := journey.scene_venues(scene_id)
