@@ -55,6 +55,9 @@ static func along(road: Node, look := {}) -> void:
 		stretch.add_child(side)
 		side.open(look)
 		side.lay(sheet, func(x: float, z: float) -> float: return stretch.land.height_at(x, z))
+		# Nobody drives through a steel rail. The walls go when the stretch's ground goes.
+		var town = stretch.get("town")
+		if town and town.get("footing"): town.footing.add_walls(side.walls(sheet))
 	for stretch in road.stretches.values(): one.call(stretch)
 	road.came.connect(one)
 
@@ -187,6 +190,20 @@ static func _box(part: Array, foot: Vector3, along: Vector3, out: Vector3, half:
 	_quad(part, l + a + o, l + a - o, h + a - o, h + a + o, tone)
 	_quad(part, l - a - o, l - a + o, h - a + o, h - a - o, tone)
 	_quad(part, h - a + o, h + a + o, h + a - o, h - a - o, tone)
+
+
+## The rails as walls for streets/footing.gd, `add_walls`: rows of x, z, x, z, the height of the beam's top and of the road less a hand, one for each span between two posts.
+## The first and the last span of a rail go down into the ground and stop nobody.
+func walls(sheet: Dictionary) -> Array:
+	if profile.is_empty(): open()
+	var out := []
+	for rail: Dictionary in sheet.get("rails", []):
+		var flat: Array = rail.points
+		for i in range(1, flat.size() / 3 - 2):
+			var a := Vector3(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2])
+			var b := Vector3(flat[i * 3 + 3], flat[i * 3 + 4], flat[i * 3 + 5])
+			out.append([a.x, a.z, b.x, b.z, maxf(a.y, b.y) + profile.rail.top, minf(a.y, b.y) - 0.1])
+	return out
 
 
 func _rails(rails: Array, ground: Callable) -> void:

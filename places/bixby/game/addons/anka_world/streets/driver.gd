@@ -13,6 +13,9 @@ extends RefCounted
 
 signal arrived
 signal stuck
+signal pulled_in(stop: Dictionary)
+signal rejoined
+signal pull_in_aborted(reason: String)
 ## How hard something was touched, in metres a second, and from which side.
 signal bumped(closing: float, normal: Vector3)
 ## The same in full, for what it leaves in the metal: {at, normal: from what was met to this car, way: where this car went, closing, energy: joules for this car, wide: half the width that touches} and, if it was one of the
@@ -22,6 +25,7 @@ signal crashed(what: Dictionary)
 const Underfoot := preload("../underfoot.gd")
 const Contact := preload("../vehicles/contact.gd")
 const Drive := preload("../vehicles/drive.gd")
+const Parking := preload("parking.gd")
 const Traffic := preload("traffic.gd")
 # Seconds without getting anywhere, with the pedal down and by itself.
 const HELD := 2.6
@@ -69,6 +73,20 @@ var _struck := 1.0
 const AFTER := 1.0 # s without a touch of the same car after which it is another crash
 var _met := {}
 var _clock := 0.0
+var _park_state := ""
+var _park_stop := {}
+var _park_t := 0.0
+var _park_dur := 0.0
+var _park_s0 := 0.0
+var _park_off0 := 0.0
+var _park_spline := {}
+var _park_anchor := Vector3.ZERO
+var _park_prev_local := Vector3.ZERO
+var _park_vel := Vector3.ZERO
+var _park_prev_lat_a := 0.0
+var _park_prev_v := Vector3.ZERO
+var _park_next_goal := Vector3.INF
+var _park_stats := {"max_lat_accel": 0.0, "max_lat_jerk": 0.0, "pull_time": 0.0, "join_time": 0.0}
 const OF_WALL := 0.15 # share of a crash that stays in the car when the wall breaks. By the weights of both a quarter is lost, and the blocks take the most of that. ESTIMATE
 var _blunt := false
 const SQUARE := 0.9 # radians that it has to turn aside, from which on it has run into something and not along it
@@ -106,6 +124,8 @@ func carry_over(on, by: Vector3, to := Vector3.INF) -> void:
 	_drawn.origin += by
 	if _anchor.is_finite(): _anchor += by
 	if goal.is_finite(): goal += by
+	if _park_next_goal.is_finite(): _park_next_goal += by
+	if _park_state != "": _clear_parking()
 	if to.is_finite(): goal = to
 	if driving_itself() and not _aim(): release()
 
@@ -159,15 +179,151 @@ func speed() -> float:
 
 ## What its indicators say while it drives itself: -1 left, 1 right.
 func blink() -> int:
-	return me.blink if driving_itself() else 0
+	if _park_state == "pull_off":
+		return int(signf(float(_park_stop.get("kerb", 1.0))))
+	if _park_state == "approach" and not me.is_empty():
+		var dist_to_leave := _dist_to_park_leave()
+		if dist_to_leave < 55.0:
+			return int(signf(float(_park_stop.get("kerb", 1.0))))
+	if _park_state in ["wait_gap", "rejoin"]:
+		return -int(signf(float(_park_stop.get("kerb", 1.0))))
+	if _park_state == "parked":
+		return 0
+	return me.blink if (not me.is_empty() and not me.has("gone")) else 0
 
 
 ## Metres a second, over the ground.
-func velocity() -> Vector3: return Drive.forward(drive.heading) * drive.speed
+func velocity() -> Vector3:
+	if _park_state in ["pull_off", "parked", "wait_gap", "rejoin"]:
+		return _park_vel
+	return Drive.forward(drive.heading) * drive.speed
 
 
 func driving_itself() -> bool:
-	return not me.is_empty() and not me.has("gone")
+	return (not me.is_empty() and not me.has("gone")) or _park_state != ""
+
+
+func parking_state() -> String:
+	return _park_state
+
+
+func parking_stop() -> Dictionary:
+	return _park_stop
+
+
+func last_lateral_stats() -> Dictionary:
+	return _park_stats.duplicate()
+
+
+## Plans and starts a smooth pull-in to an explicit stop Dictionary or a target Vector3 point.
+## Returns `{ok: true, stop: ...}` or `{ok: false, reason: ...}`. Never leaves the car stopped in a busy lane.
+func pull_in(target, opts := {}) -> Dictionary:
+	if traffic == null or traffic.net == null or ground == null:
+		return {"ok": false, "reason": "no_network"}
+	var info := opts.duplicate()
+	if not me.is_empty() and not me.has("gone") and not me.loose:
+		info["from_lane"] = me.lane
+		info["from_s"] = me.s
+	else:
+		var near := traffic.net.nearest(Underfoot.set_down(ground, pose.origin), -pose.basis.z, 25.0)
+		if not near.is_empty():
+			info["from_lane"] = int(near.lane)
+			info["from_s"] = float(near.s)
+	info["heading"] = -pose.basis.z
+	var stop: Dictionary
+	if target is Dictionary:
+		stop = Parking.validate(target, traffic.net, ground, traffic, _half, info)
+	elif target is Vector3:
+		stop = Parking.turnout(traffic.net, ground, traffic, kind, _half, target, info)
+	else:
+		return {"ok": false, "reason": "invalid_target"}
+	if not stop.get("ok", false):
+		return stop
+	var continue_to: Vector3 = opts.get("continue_to", goal)
+	var already_on_lane: bool = not me.is_empty() and not me.has("gone") and me.loose.is_empty()
+	if already_on_lane:
+		var saved_to = me.get("to", -1)
+		var saved_to_s = me.get("to_s", 0.0)
+		me.to = stop.lane
+		me.to_s = minf(traffic.net.length(stop.lane) - _half.y - 0.4, stop.bay_s + 2.0)
+		if not _finds():
+			me.to = saved_to
+			me.to_s = saved_to_s
+			_finds()
+			return {"ok": false, "reason": "no_route"}
+	elif not go(traffic.net.point(stop.lane, stop.bay_s)):
+		return {"ok": false, "reason": "no_route"}
+	else:
+		me.to = stop.lane
+		me.to_s = minf(traffic.net.length(stop.lane) - _half.y - 0.4, stop.bay_s + 2.0)
+		_finds()
+	_park_stop = stop
+	_park_next_goal = continue_to
+	_park_state = "approach"
+	_park_t = 0.0
+	_park_vel = velocity()
+	_park_prev_lat_a = 0.0
+	_park_prev_v = _park_vel
+	_park_stats = {"max_lat_accel": 0.0, "max_lat_jerk": 0.0, "pull_time": 0.0, "join_time": 0.0}
+	return {"ok": true, "stop": stop}
+
+
+## Signals, waits for a safe gap in traffic, smoothly rejoins the lane, and continues to `to` (or previous goal).
+func rejoin(to := Vector3.INF) -> bool:
+	if _park_state == "" or _park_stop.is_empty():
+		return false
+	if to.is_finite():
+		_park_next_goal = to
+	if _park_state == "approach":
+		return cancel_pull_in(_park_next_goal)
+	if _park_state in ["wait_gap", "rejoin"]:
+		return true
+	_park_state = "wait_gap"
+	_park_t = 0.0
+	_park_vel = Vector3.ZERO
+	_park_prev_lat_a = 0.0
+	_park_prev_v = Vector3.ZERO
+	drive.stop(pose.basis.get_euler().y)
+	return true
+
+
+## Refuses or aborts a pull-in while staying in assisted driving towards `resume_to` (or previous goal).
+func cancel_pull_in(resume_to := Vector3.INF) -> bool:
+	if _park_state == "":
+		return false
+	var target: Vector3 = resume_to if resume_to.is_finite() else _park_next_goal
+	if _park_state == "approach":
+		_clear_parking()
+		if target.is_finite():
+			return go(target)
+		return true
+	return rejoin(target)
+
+
+func _clear_parking() -> void:
+	_park_state = ""
+	_park_stop = {}
+	_park_spline = {}
+	_park_t = 0.0
+	_park_dur = 0.0
+	_park_vel = Vector3.ZERO
+	_park_prev_lat_a = 0.0
+	_park_prev_v = Vector3.ZERO
+
+
+func _dist_to_park_leave() -> float:
+	if me.is_empty() or _park_stop.is_empty():
+		return INF
+	if me.lane == _park_stop.lane:
+		return maxf(0.0, float(_park_stop.leave_s) - float(me.s))
+	var d: float = traffic.net.length(me.lane) - float(me.s)
+	for id in me.plan:
+		if id == _park_stop.lane:
+			return d + float(_park_stop.leave_s)
+		d += traffic.net.length(id)
+		if d > 120.0:
+			return INF
+	return INF
 
 
 ## Self-driving to the lane nearest to a point. False if no lane leads there.
@@ -193,6 +349,7 @@ func entered() -> void: _dead = 0.0
 func release() -> void:
 	if me: traffic.remove(me)
 	me = {}
+	_clear_parking()
 
 
 func _on_ground() -> Transform3D:
@@ -203,7 +360,9 @@ func _on_ground() -> Transform3D:
 
 ## What the traffic must know of it.
 func seen() -> Array:
-	return [] if driving_itself() else [{"pose": _on_ground(), "half": _half, "velocity": Drive.forward(drive.heading) * drive.speed}]
+	if not me.is_empty() and not me.has("gone"):
+		return []
+	return [{"pose": _on_ground(), "half": _half, "velocity": velocity()}]
 
 
 func step(dt: float, pedal := 0.0, wheel := 0.0, hand := false, wet := 0.0) -> void:
@@ -215,14 +374,21 @@ func step(dt: float, pedal := 0.0, wheel := 0.0, hand := false, wet := 0.0) -> v
 	if worn:
 		if worn.dead:
 			# It rolls out, and somebody has to help.
-			if me or pedal != 0.0 or _dead > 0.0: _dead += dt
-			if me: release()
+			if me or _park_state != "" or pedal != 0.0 or _dead > 0.0: _dead += dt
+			if me or _park_state != "": release()
 			pedal = 0.0
 			if _dead > HELD + 1.0 and _dead < TOLD:
 				_dead = TOLD
 				stuck.emit()
-		wheel = clampf(wheel + worn.pull * clampf(absf(drive.speed) * 0.2, 0.0, 1.0), -1.0, 1.0) if not me else wheel
+		wheel = clampf(wheel + worn.pull * clampf(absf(drive.speed) * 0.2, 0.0, 1.0), -1.0, 1.0) if not driving_itself() else wheel
 		drive.speed = move_toward(drive.speed, 0.0, worn.drag * dt)
+	if _park_state != "":
+		if pedal != 0.0 or wheel != 0.0 or hand:
+			release()
+			_calm()
+		else:
+			_step_parking(dt)
+			return
 	if me:
 		if pedal == 0.0 and wheel == 0.0 and not hand:
 			_ride_along(dt)
@@ -259,6 +425,152 @@ func _ride_along(dt: float) -> void:
 		arrived.emit()
 		return
 	_watch(dt, true, QUEUED)
+
+
+func _step_parking(dt: float) -> void:
+	var net := traffic.net
+	match _park_state:
+		"approach":
+			if me.is_empty() or me.has("gone"):
+				var next_g := _park_next_goal
+				_clear_parking()
+				pull_in_aborted.emit("lost_lane")
+				if next_g.is_finite(): go(next_g)
+				return
+			# Gently pre-slow when nearing leave_s so entry speed stays comfortable.
+			var dist := _dist_to_park_leave()
+			if dist < 45.0:
+				var want_v := sqrt(maxf(0.0, Parking.MAX_ENTRY_SPEED * Parking.MAX_ENTRY_SPEED + 2.0 * Traffic.Network.EASE * maxf(dist, 0.0)))
+				me.v = minf(me.v, maxf(want_v, 4.0))
+			_ride_along(dt)
+			if me.is_empty():
+				return
+			if not me.loose and me.lane == _park_stop.lane and me.s >= float(_park_stop.leave_s) - 0.5:
+				# Re-check clearance right before leaving the lane.
+				if not Parking.bay_clear(net, ground, traffic, _park_stop.bay, _half, int(_park_stop.lane), float(_park_stop.bay_s), bool(_park_stop.clear_of_lane), me):
+					var next_g := _park_next_goal
+					_clear_parking()
+					pull_in_aborted.emit("blocked")
+					if next_g.is_finite(): go(next_g)
+					return
+				var proj := net.project(int(_park_stop.lane), Underfoot.set_down(ground, pose.origin))
+				_park_s0 = clampf(float(proj.s), 0.0, float(_park_stop.bay_s) - 2.0)
+				_park_off0 = float(proj.off)
+				_park_spline = Parking.build_spline(net, int(_park_stop.lane), int(_park_stop.join_lane), _park_s0, float(_park_stop.bay_s))
+				var s0_sample := Parking.sample_spline(net, _park_spline, _park_s0, _park_off0)
+				_park_anchor = Vector3(pose.origin.x, 0.0, pose.origin.z) - s0_sample.pos
+				_park_prev_local = s0_sample.local + _park_anchor
+				var shift := float(_park_stop.offset) - _park_off0
+				var v_now := maxf(absf(drive.speed), 3.0)
+				var s_dist := maxf(4.0, float(_park_stop.bay_s) - _park_s0)
+				_park_dur = maxf(Parking.transition_time(shift, Parking.MIN_PULL_TIME), 2.0 * s_dist / maxf(v_now, 3.0))
+				_park_t = 0.0
+				_park_vel = Drive.forward(drive.heading) * drive.speed
+				_park_prev_v = _park_vel
+				_park_prev_lat_a = 0.0
+				traffic.remove(me)
+				me = {}
+				_park_state = "pull_off"
+		"pull_off":
+			_park_t = minf(_park_t + dt, _park_dur)
+			var u := _park_t / maxf(_park_dur, 0.001)
+			var s_now := lerpf(_park_s0, float(_park_stop.bay_s), Parking.decel_progress(u))
+			var off_now := lerpf(_park_off0, float(_park_stop.offset), Parking.smooth7(u))
+			var sample := Parking.sample_spline(net, _park_spline, s_now, off_now)
+			var anchor_now := _park_anchor * (1.0 - Parking.smooth7(u))
+			_apply_park_pose(sample.pos + anchor_now, sample.local + anchor_now, sample.way, sample.right, dt, u)
+			if _park_t >= _park_dur:
+				pose = Transform3D(Basis.looking_at(sample.way), sample.pos)
+				drive.stop(pose.basis.get_euler().y)
+				wheel_angle = 0.0
+				_park_vel = Vector3.ZERO
+				_park_stats.pull_time = _park_dur
+				_park_state = "parked"
+				pulled_in.emit(_park_stop.duplicate(true))
+		"parked":
+			drive.speed = 0.0
+			_park_vel = Vector3.ZERO
+			wheel_angle = move_toward(wheel_angle, 0.0, dt * 1.5)
+		"wait_gap":
+			_park_t += dt
+			drive.speed = 0.0
+			_park_vel = Vector3.ZERO
+			if _park_t >= Parking.SIGNAL_HOLD and Parking.gap_clear(net, traffic, _park_stop, _half):
+				_park_s0 = float(_park_stop.bay_s)
+				_park_off0 = float(_park_stop.offset)
+				_park_spline = Parking.build_spline(net, int(_park_stop.lane), int(_park_stop.join_lane), _park_s0, _park_s0 + float(_park_stop.join_len))
+				var j0_sample := Parking.sample_spline(net, _park_spline, _park_s0, _park_off0)
+				_park_anchor = Vector3(pose.origin.x, 0.0, pose.origin.z) - j0_sample.pos
+				_park_prev_local = j0_sample.local + _park_anchor
+				_park_dur = Parking.transition_time(-_park_off0, Parking.MIN_JOIN_TIME)
+				_park_t = 0.0
+				_park_vel = Vector3.ZERO
+				_park_prev_v = Vector3.ZERO
+				_park_prev_lat_a = 0.0
+				_park_state = "rejoin"
+		"rejoin":
+			_park_t = minf(_park_t + dt, _park_dur)
+			var u := _park_t / maxf(_park_dur, 0.001)
+			var target_s := float(_park_stop.bay_s) + float(_park_stop.join_len)
+			var s_now := lerpf(_park_s0, target_s, Parking.accel_progress(u))
+			var off_now := lerpf(_park_off0, 0.0, Parking.smooth7(u))
+			var sample := Parking.sample_spline(net, _park_spline, s_now, off_now)
+			var anchor_now := _park_anchor * (1.0 - Parking.smooth7(u))
+			_apply_park_pose(sample.pos + anchor_now, sample.local + anchor_now, sample.way, sample.right, dt, u)
+			if _park_t >= _park_dur:
+				var end_v := absf(drive.speed)
+				var next_g := _park_next_goal
+				_park_stats.join_time = _park_dur
+				_clear_parking()
+				drive.speed = end_v
+				if next_g.is_finite():
+					var joined := traffic.add(kind, int(sample.lane), float(sample.s))
+					if not joined.is_empty():
+						me = joined
+						me.v = end_v
+						goal = next_g
+						if not _aim():
+							release()
+							go(next_g)
+					else:
+						go(next_g)
+				rejoined.emit()
+
+
+func _apply_park_pose(next_pos: Vector3, next_local: Vector3, road_way: Vector3, road_right: Vector3, dt: float, u: float) -> void:
+	var disp := next_local - _park_prev_local
+	_park_prev_local = next_local
+	var vel := disp / maxf(dt, 1e-4)
+	var spd := vel.length()
+	if _park_t <= dt * 1.5:
+		_park_prev_v = vel
+		_park_prev_lat_a = 0.0
+	else:
+		var acc := (vel - _park_prev_v) / maxf(dt, 1e-4)
+		var lat_a := acc.dot(road_right)
+		if u > 0.05 and u < 0.95:
+			var lat_j := absf(lat_a - _park_prev_lat_a) / maxf(dt, 1e-4)
+			_park_stats.max_lat_accel = maxf(_park_stats.max_lat_accel, absf(lat_a))
+			_park_stats.max_lat_jerk = maxf(_park_stats.max_lat_jerk, lat_j)
+		_park_prev_lat_a = lat_a
+		_park_prev_v = vel
+	_park_vel = vel
+	var was_yaw := pose.basis.get_euler().y
+	var face := road_way
+	if spd > 0.35:
+		var move_dir := vel / spd
+		var blend := smoothstep(0.35, 1.5, spd)
+		face = road_way.lerp(move_dir, blend).normalized()
+	var next_pose := Transform3D(Basis.looking_at(face), next_pos)
+	pose = next_pose
+	drive.speed = spd
+	drive.heading = pose.basis.get_euler().y
+	drive.slide = 0.0
+	drive.steer = 0.0
+	var turned := angle_difference(was_yaw, drive.heading)
+	if disp.length() > 0.001:
+		var target_w := atan(clampf(turned / disp.length(), -0.25, 0.25) * drive.car.axle)
+		wheel_angle = lerpf(wheel_angle, target_w, 1.0 - exp(-10.0 * dt))
 
 
 # Whoever is in the way goes out of it. False if somebody is pinned.
@@ -444,10 +756,19 @@ func _lost(v: Dictionary) -> void:
 
 ## Onto the nearest free place in a lane that goes its way. Do it while nobody sees, for others may have to vanish.
 func rescue() -> void:
-	var to := goal if driving_itself() else Vector3.INF
+	var live := not me.is_empty() and not me.has("gone")
+	var was_parking := not _park_state.is_empty()
+	var to := Vector3.INF
+	if was_parking:
+		to = _park_next_goal if _park_next_goal.is_finite() else (goal if live and goal.is_finite() else Vector3.INF)
+	elif live:
+		to = goal
 	var asks := {"kind": kind}
-	if driving_itself(): asks.merge({"to": me.to, "to_s": me.to_s})
+	if live and me.has("to") and me.has("to_s"):
+		asks.merge({"to": me.to, "to_s": me.to_s})
 	var tries := _rescues + 1
+	if was_parking:
+		_clear_parking()
 	release()
 	var net := traffic.net
 	var at := pose.origin
