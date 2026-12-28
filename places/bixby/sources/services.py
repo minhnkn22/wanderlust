@@ -256,7 +256,6 @@ def main():
         per_stretch_kind[key] = idx
         place_title = STRETCH_TITLES.get(sid, sid.replace("_", " ").title())
         label = KIND_LABELS[kind]
-        suffix = f" {idx}" if idx > 1 else ""
         if kind == "restroom":
             name = f"{place_title} Restroom"
         else:
