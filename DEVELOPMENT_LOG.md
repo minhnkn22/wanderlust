@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## Checkpoint · 29 December 2026
+
+At the owner's word everything was brought to a stop, committed and pushed: [the handoff](docs/handoff-2026-12-29.md). Six lanes rest as `wip` on their own branches in both repositories: houses to Bubuey's, highway, first visit, next stop, hands, coast. Only the houses to 2,560 m are in main. The scripts that lay on one disk are in `records/workshop`, two old drafts of the plan in `refs/archive/t3`, three packs of the new coast in the store on Drive. The sweep of every 90 minutes is paused. Nothing new was built for this entry, so the checks are those of the entry below.
+
 ## Houses from 2,140 to 2,560 m · 29 December 2026
 
 `feat/the-town-6`: Opus's sixth stretch (`e3c4dce6`, Atum World `0f46f286`, unchanged). 63 houses, shops and flats, 433 altogether; 2.4 MB to fetch, at most 31 draws more. A strip of pavement in our lane at 2,250 m, a finger of it in the turn at 848 m, six crossings painted twice and 33 boards standing alone are gone.

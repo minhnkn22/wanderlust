@@ -1,6 +1,6 @@
 # Workshop scripts
 
-The small scripts with which the native Malibu was built, tested, photographed and streamed on the owner's Mac mini, as they were at the checkpoint of 27 December 2026. They lived only on that disk, in `~/Wanderlust-native`.
+The small scripts with which the native Malibu was built, tested, photographed and streamed on the owner's Mac mini, as they were at the checkpoints of 27 and 29 December 2026. They lived only on that disk, in `~/Wanderlust-native`.
 They are kept so that another machine can go on. They are not part of the game, and nothing in it calls them. `$HOME` stands where the Mac's own path stood, so Python scripts need it filled in.
 
 | Here | There | Does |
@@ -15,5 +15,11 @@ They are kept so that another machine can go on. They are not part of the game, 
 | `audit/cost_x.sh`, `audit/cost_glow.sh` | `work/audit/` | What a frame costs, by day and by night |
 | `kerbs/`, `hedges/*.py` | `work/` | Lay what was measured over the photograph of January 2025, which itself stays out of Git |
 | `streams.sh`, `serve-*.sh`, `update-bixby.sh` | `tools/`, `play/`, `play-bixby/` | The two games on the owner's own network. [How that works](../../docs/godot-stream.md) |
+
+| `heavy.sh`, `share_same.py`, `push.sh` | `tools/` | One heavy job at a time on the whole machine, refused under 2.5 GB of free disk; equal files of two worktrees stored once; push of a branch |
+| `story/` | `work/story/` | The story: `roundheld.sh` builds, records shaders and checks; `once.sh` builds with the list there is and checks; `gtests.sh` all headless tests; `send.sh` publishes to both links; `there.sh` plays the published page on the other Mac when nobody is at it. `MACBOOK` stands for its name |
+| `memory/` | Neon's scratch folder | Measuring memory and first visits; `run_astra_heavy.sh` is the run that stood ready on 29 December |
+
+Added on 29 December 2026: the last three rows.
 
 One heavy job at a time: that Mac has 8 GB.
