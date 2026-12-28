@@ -1,9 +1,10 @@
 """The houses and gardens along the first part of the way, whole: roofs out of the laser's points, their colours out of the photograph, what grows and what is paved between them out of its infrared.
 
     python3 homes.py ATUM WORK measure 1        # WORK/s1/homes_points.npz (USGS, Los Angeles 2023) and WORK/s1/homes_photo.npz (NAIP 2020, 2022, 2024) -> homes/1. 20 s
-    python3 homes.py ATUM WORK draw 1 2         # -> game/data/story/sm_homes, sm_homes_2 ... and the gardens of all stretches that were ever drawn into WORK. Half a minute each
+    python3 homes.py ATUM WORK draw 1 2         # -> game/data/story/sm_homes, sm_homes_2 ... and the gardens of all stretches that the town SHOWS. Half a minute each
 
-The way is cut into stretches, STRETCHES. The first travels with the first download, each of the others as a parcel of its own.
+The way is cut into stretches, STRETCHES. The first travels with the first download, each of the others as a parcel of its own. SHOWS says which of them stand in the town. The gardens and the ground are one for all of these, so a WORK that has never
+drawn one of them says so, and nothing is written. For one more: into SHOWS with it, `draw` it, build the town (its ground takes homes/drawn.json), `draw` it again on that ground, and name its parcel in journey.json. tests/homes_once.py checks all that.
 
 What is measured: every slope of a roof with its height and its edges, chimneys, the colour of roofs, lawns, beds, drives and paths where no tree hides them. What is inferred: which side looks at the street (the nearest street that is no alley), where a wall
 stands below its eave, a garage where a drive ends at a wall, and the kind of house by its size, its height and its roof. What is invented: windows, doors, paint, sills, gutters, vents, meters. No house was looked at one by one, and there is no number, name or address.
@@ -38,7 +39,9 @@ STORY = HERE / "../../../game/data/story"
 TOWN = STORY / "sm"
 # Metres of the way, from the guest room on.
 STRETCHES = {"1": (0, 420), "2": (420, 850), "3": (850, 1280), "4": (1280, 1710), "5": (1710, 2140), "6": (2140, 2560)}
-NAMES = [n for n in sys.argv[4:] if n in STRETCHES]
+SHOWS = ("1", "2")
+NAMES = sys.argv[4:]
+if set(NAMES) - set(STRETCHES): raise SystemExit("There is no stretch " + ", ".join(sorted(set(NAMES) - set(STRETCHES))))
 folder = lambda name: STORY / ("sm_homes" if name == "1" else "sm_homes_" + name)
 CELL = 0.25                                                 # metres of yards.webp
 GARDEN = 26.0                                               # metres from a house to where its garden ends at the latest
@@ -77,8 +80,9 @@ def uses():
 
 
 def fits(h):
-    """Whether tools/houses/homes.py can draw it. Shops, offices, halls and schools it cannot: they stay as they are in sm_houses, with the fronts of styles.py."""
-    return h["use"] not in ("commercial", "retail", "industrial", "office", "school", "college", "university", "church", "warehouse", "public", "hotel") and h["area"] < (620 if not h["use"] else 1500)
+    """Whether tools/houses/homes.py can draw it. A house of which the survey told less than half, because trees hide it or the survey ends there, it cannot, and slivers of roof beside a larger building are none. Shops, offices, halls and schools it cannot: they stay as they are in sm_houses, with the fronts of styles.py."""
+    return h["use"] not in ("commercial", "retail", "industrial", "office", "school", "college", "university", "church", "warehouse", "public", "hotel") and h["area"] < (620 if not h["use"] else 1500) \
+        and h["seen"] > 0.45 and (h["area"] > 60 or h["firm"] > 0.12)
 
 
 def along():
@@ -360,7 +364,8 @@ def looks(h, whole, ground, streets, alleys, yard, all_):
     reach = lambda o, p=None: min((v for v in gardens.ray(_kinds, at + o * ((edge_ - at) @ o).max() if p is None else p, o, 17.0) if v is not None), default=None)
     barred = lambda p, o, long, wide: len(_barriers.query(Polygon(gardens.strip(p + o * 0.5, o, long, wide, back=0)), predicate="intersects")) > 0
     said["seen"] = tuple(k for k, o in enumerate(outs) if k != front and kind != "shed" and reach(o) is not None)
-    said["room"] = reach(outs[front]) or 8.0
+    room = reach(outs[front])
+    said["room"] = 8.0 if room is None else room            # 0 where the house stands at the pavement: no bay, no porch
     if kind != "shed":
         said["porch"] = {"modern": "slab", "flats": "slab", "spanish": "shed"}.get(kind) or pick(["shed", "shed", "gable"])
         said["bay"] = kind in ("bungalow", "cottage", "ranch") and dice.random() < 0.4
@@ -498,13 +503,22 @@ def planted(told, garden, kinds, yard, streets):
 
 
 def draw(names):
+    hidden, never = [n for n in names if n not in SHOWS], [n for n in SHOWS if n not in names and not (WORK / f"told_{n}.json").is_file()]
+    if hidden: raise SystemExit("SHOWS does not name stretch " + ", ".join(hidden))
+    if never: raise SystemExit(f"{WORK} does not know what stands along stretch {', '.join(never)}: draw that as well")
     _begin()
     _, streets, alleys = osm()
     yard = Yards()
     all_ = [{**h, "of": name} for name in STRETCHES if (HERE / "homes" / name / "homes.json").is_file() for h in json.loads((HERE / "homes" / name / "homes.json").read_text())]
+    for h in all_: h["roofs"] = [r for r, stands in zip(h["roofs"], planes.standing([Polygon(r["shape"][0], r["shape"][1:]) for r in h["roofs"]])) if stands]
     shapes = [shapely.unary_union([Polygon(r["shape"][0], r["shape"][1:]).buffer(0.01) for r in h["roofs"]]) for h in all_]
     use = uses()
-    for h, s in zip(all_, shapes): h.update(area=s.area, use=use.get((h["id"] or "").split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop")))
+    ring = {i: Polygon(line).buffer(0) for i, line, _ in osm()[0]}
+    of = [(h["id"] or "").split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop") for h in all_]
+    parts = {}
+    for i, h, s in zip(of, all_, shapes): parts.setdefault(i, []).append(shapely.affinity.affine_transform(s, [math.cos(h["yaw"]), -math.sin(h["yaw"]), math.sin(h["yaw"]), math.cos(h["yaw"]), *h["at"]]))
+    told_ = {i: shapely.unary_union(some).intersection(ring[i]).area / ring[i].area if i in ring else 1.0 for i, some in parts.items()}
+    for i, h, s in zip(of, all_, shapes): h.update(area=s.area, use=use.get(i), seen=told_[i], firm=s.buffer(-1.2).area / s.area)
     squares, ids = {}, {}
     for h, s in zip(all_, shapes):
         x, z = h["at"]
@@ -515,10 +529,10 @@ def draw(names):
     with Pool(3, _begin) as pool: drawn = pool.map(_one, jobs, chunksize=1)
     # The gardens and the plain houses that go are those of every stretch: what the others told when they were drawn lies in WORK.
     told = {}
-    for name in STRETCHES:
+    for name in SHOWS:
         kept = WORK / ("told_%s.json" % name)
-        if name in names: kept.write_text(json.dumps({"ids": ids.get(name, []), "houses": [{k: v for k, v in one.items() if k != "bay"} for title, _, some in drawn if title.split("/")[0] == name for one in some]}, default=float))
-        if kept.is_file(): told[name] = json.loads(kept.read_text())
+        if name in names: kept.write_text(json.dumps({"ids": ids.get(name, []), "houses": [one for title, _, some in drawn if title.split("/")[0] == name for one in some]}, default=float))
+        told[name] = json.loads(kept.read_text())
     every = [t for one in told.values() for t in one["houses"]]
     kinds = _kinds
     said = json.loads((STORY / "sm_plants/trees.json").read_text())
@@ -530,6 +544,7 @@ def draw(names):
     garden = gardens.plan(kinds, every, yard, verge=Yards("verges.webp"), trees=trees.tolist(), barriers=across)
     kerb = kinds.plan["kerb"]
     where = belongs([a["at"] for a in garden["aprons"]]) if garden["aprons"] else []
+    outlines = [r for t in every for r in t["outline"]]
     size = gardens.write(STORY / "sm_streets", garden)
     print("gardens: %d drives, %d paths, %.2f MB" % (len(garden["drives"]), len(garden["paths"]), size / 1e6))
     from tools.kerbside.mesh import write
@@ -548,7 +563,7 @@ def draw(names):
         folder(name).mkdir(exist_ok=True)
         size = write(folder(name) / "homes.glb.bin", groups)
         some = [t for _, _, s in mine for t in s]
-        (folder(name) / "homes.json").write_text(json.dumps({"version": 1, "palette": picture.ravel().tolist(), "walls": [[round(float(v), 2) for v in w] for t in some for w in t["walls"]]}, separators=(",", ":")))
+        (folder(name) / "homes.json").write_text(json.dumps({"version": 1, "palette": picture.ravel().tolist(), "walls": [[round(float(v), 2) for v in w] for w in homes.lacking([w for t in some for w in t["walls"]], outlines)]}, separators=(",", ":")))
         print(name, len(some), "houses in", len(mine), "squares,", sum(d.base.triangles() for _, d, _ in mine), "+", sum(d.fine.triangles() for _, d, _ in mine), "triangles, %.1f MB," % (size / 1e6), len(palette), "paints",
               sum(len(t["gates"]) for t in some), "gates", sum(len(t["doors"]) for t in some), "doors")
     # Where each stretch runs: sm_streets.gd brings its houses when somebody comes near.
@@ -560,12 +575,17 @@ def draw(names):
     drawn_ = shapely.unary_union([Polygon(r) for t in every for r in t["outline"]])
     shapely.prepare(drawn_)
     gone = {i for one in told.values() for i in one["ids"]}
-    old["houses"] = [h for h in old["houses"] if h["id"].split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop") not in gone and not drawn_.contains(Point(h["home"]))]
-    (WORK / "houses_left.json").write_text(json.dumps(old, separators=(",", ":")))
-    # And the ground of the town knows these instead: rules.json names the file. An outline of the map that nobody draws any more goes too, as far as these stretches reach.
+    # They were measured on the outlines of the map. Where changes.json says that those lie aside (`frame`), the houses go along.
     from tools.streets.build import merged
     from tools.streets.town import Map, buildings
     town = Map(HERE / "map.osm", json.loads((HERE / "changes.json").read_text()))
+    aside = {name: town.by[nodes[0]] for name, nodes in town.ways.items() if nodes[0] in town.by} | {name: town.by[town.ways[w][0]] for name, some in town.relations.items() for w, role in some if role == "outer" and w in town.ways and town.ways[w][0] in town.by}
+    for h in old["houses"]:
+        by = aside.get("/".join((h["id"].split("/")[0], h["id"].split("/")[1].split("-")[0].rstrip("abcdefghijklmnop"))), (0, 0))
+        for key in ("at", "home"): h[key] = [round(h[key][0] + by[0], 2), round(h[key][1] + by[1], 2)]
+    old["houses"] = [h for h in old["houses"] if h["id"].split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop") not in gone and not drawn_.contains(Point(h["home"]))]
+    (WORK / "houses_left.json").write_text(json.dumps(old, separators=(",", ":")))
+    # And the ground of the town knows these instead: rules.json names the file. An outline of the map that nobody draws any more goes too, as far as these stretches reach.
     source = json.loads((HERE / "map.json").read_text())
     town.place(source["box"], source.get("strip"))
     bare_ = lambda i: i.split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop")

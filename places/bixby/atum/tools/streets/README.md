@@ -46,6 +46,9 @@ Two more correct where a building is: `"shift": {"way/12": [5.0, -1.5]}` moves a
 Both are for outlines, not for roads. An older file that has corners of houses in `move` goes on working; once one of those houses gets a `shift`, run `straighten.py` again. Shift all outlines of a relation, not one.
 [tools/houses](../houses/README.md) finds those that lie beside their houses.
 
+Where the whole map lies aside, because its picture did, say it once: `"frame": [{"ring": [[lon, lat], ...], "by": [0.73, 0.81]}]` moves every outline of a building inside the ring that has no correction of its own, and `"roads": {"way/14": [0.73, 0.81]}` whole roads with
+their joints. A joint in the middle of a street that stays slides along it. Compare a few dozen houses with a laser survey first: if all lie aside by as much, it is the picture.
+
 Give it as the fourth word to `build`. A name that the map does not have is an error, so nothing is corrected in vain.
 `corners` names turns that a car cannot make because of a house, though the streets are wide enough. Cars then stay out of them, which can cut off a street:
 correct the outline or the lane if real cars turn there. `overlap` names streets that the map draws closer together than their lanes are wide, as the two halves of an
@@ -91,6 +94,7 @@ python3 -m tools.streets.cracks ../game/data/cracks.png
 gives each section a small picture of how worn, patched or dry its ground is, 1 kB each, from photographs that may be shipped (NAIP is in the public domain). Cars, crowns, shade and paint are taken out of it, and what is usual for asphalt changes from section
 to section without a step. `streets/sheet.gd` of the addon draws it, with grain, cracks, joints and tufts of its own. `"houses": false` leaves the plain boxes out, for a town that gets better houses. `"drawn": "FILE"` then says where those stand, so that the ground is solid
 below them and nowhere else: `{"gone": ["way/7"], "houses": [{"id": "home/0", "rings": [[[lon, lat], ...]], "height": 5.2}]}`, FILE beside the map. `gone` are outlines of the map that nobody draws any more; what is not named stays.
+A lane that a car could take between the houses of the map has to have that room between the drawn ones as well, or the build stops and says where: one of the two is wrong, the wall or the line of the lane.
 
 ### Gardens
 

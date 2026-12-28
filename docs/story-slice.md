@@ -373,3 +373,10 @@ After the review of 28 December a saved trip more than `AFAR` (250 m) from a tow
 - `sm_homes_2` comes from 400 m on and goes at 440 m. In Chrome on the M2 mini at 25 mph: at most 33 ms in a frame while it is fetched from the same machine and built within 2 m of the way, 24 MB of meshes, 94 draws more at metre 620, 4 MB to fetch (gzip). Tab and graphics together some 65 MB more at metre 780.
 - The small roofs over the doors were signal red, their colour two places too early in the file. Mended in Atum World `43d5b8d3` with a test, and in both parcels.
 - `tests/streets_solid.gd` had not known a parcel without parked cars and hung. Both ways and the way to the sea are driven without touching any of the 102,861 walls.
+
+### After the review of 420 to 850 m · 28 December 2026
+- Two alleys were closed to cars by the measured houses. The houses were right and the map was not: 247 of them stand 0.73 m east and 0.81 m south of their outlines in OpenStreetMap, and the asphalt of the alleys lies as far beside its lines. `frame` and `roads` in `sources/streets/sm/changes.json` move the outlines, 28 alleys and yards and the plain houses. Hill Place North has 3.35 m between houses (2.67 with the map's houses, 1.18 with the measured ones), the alley south of it 3.20 (2.77, 1.04). The build of a town now refuses drawn houses that take a lane its room, and all six stretches as far as Bubuey's pass.
+- The bays are part of the outlines: the ground below them is solid. A house that stands at the pavement has none, and no porch.
+- Each wall is told once, by the town: `sm_homes` holds 1 wall instead of 749, `sm_homes_2` 4 instead of 2,108. `python3 tests/homes_once.py ATUM` checks it.
+- 143 houses instead of 160 are drawn anew: of the others the laser saw less than 45 % of the outline, or a sliver beside a larger building. They stand in `sm_houses` as before.
+- Drives and paths are checked against hedges as wide as they are drawn, the slabs over the strip at the kerb too. Atum World `8e2b1a28`.

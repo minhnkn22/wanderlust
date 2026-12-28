@@ -6,7 +6,7 @@ built from this folder. Zero is 34.0207775 N, 118.461037 W, x to the east, z to 
 | File | What it is |
 | --- | --- |
 | `map.osm`, `map.json` | OpenStreetMap of 27 December 2026, cut to 160 m of streets and 80 m of houses beside the way there and the way back (`tools/streets/ways.py`, `strip.py`). The route is in `map.json` |
-| `changes.json` | The names of the traces, streets moved and widths measured where they meet the square round the guest room, Berkeley Street moved to where the photograph has it, the two buildings that Bubuey's draws itself taken out, its yard flush with the street, and the four carriageways of the I-10 ended 14 m before the bridge over Stewart Street |
+| `changes.json` | The names of the traces, streets moved and widths measured where they meet the square round the guest room, Berkeley Street moved to where the photograph has it, the two buildings that Bubuey's draws itself taken out, its yard flush with the street, the four carriageways of the I-10 ended 14 m before the bridge over Stewart Street, and the houses and alleys within 370 m of the first 2,300 m of the way set 0.73 m east and 0.81 m south (`frame`, `roads`) |
 | `dewey.npz` | The bend of Dewey Street from its laser survey, 1 m, for the ground of the town round it. The square itself is a hole in the town: `sm_dewey_block.gd` draws it |
 | `laser.py`, `laser.tif` | Bare ground every 2 m within 60 m of the way, from the points that the laser survey of 2023 calls ground. A quarter of it lies under houses, cars and trees and is closed from the rim |
 | `under.py` | Mends `laser.tif` below the bridge of the I-10, after `laser.py`: closed from the rim, Stewart Street wore a hump of 1.7 to 2.8 m there, for half of the rim was the freeway's. It is closed along the street alone. Twice does no harm |
@@ -91,7 +91,7 @@ driver's seat and from above.
 ```sh
 python3 homes_fetch.py ATUM WORK/s1 0 420 75   # 20 s for each stretch: s2 420 850, s3 850 1280, s4 1280 1710, s5 1710 2140, s6 2140 2560
 python3 homes.py ATUM WORK measure 1 2 3 4 5 6 # 30 s each. homes/N
-python3 homes.py ATUM WORK draw 1 2 3 4 5 6   # 30 s each. game/data/story/sm_homes, sm_homes_2 ..., sm_streets/yards.* and homes.json, shrubs behind the trees in sm_plants, and WORK/houses_left.json
+python3 homes.py ATUM WORK draw 1 2           # 30 s each, those that SHOWS names. game/data/story/sm_homes, sm_homes_2 ..., sm_streets/yards.* and homes.json, shrubs behind the trees in sm_plants, and WORK/houses_left.json
 # homes/drawn.json has changed with it: build the town and its colours as above, then `draw` once more, for the gardens look at the ground of the town
 (cd ATUM; python3 -m tools.houses.dress WORK/houses_left.json .../sm/houses_styles.json OUT)      # the plain houses that are left: OUT goes to game/data/story/sm_houses
 ```
@@ -104,6 +104,9 @@ python3 homes.py ATUM WORK draw 1 2 3 4 5 6   # 30 s each. game/data/story/sm_ho
   low ranch house, white Spanish house with tiles, box of the last years, garage or shed behind.
 - **Invented**: windows, doors, paint, sills, gutters, vents, meters, lamps, and which shrub stands in a bed. No house was looked at one by one. No address, parcel, name or tax row was asked for or kept, and nothing here shows how somebody lives.
 - The square round the guest room keeps the houses of `sm_dewey_block.gd`.
+- **The map lies a metre aside.** 247 houses that the laser saw stand 0.73 m east and 0.81 m south of their outlines in OpenStreetMap (median; half of them within 0.2 m of that), and on the photograph the asphalt of the alleys lies as far south-east of their lines. Houses that were measured then stood in alleys that were not. `frame` in `changes.json` moves all outlines there, `roads` 28 alleys and yards, and the plain houses of `sm_houses` go along. 27th Court goes 0.9 m further north-east: there the photograph shows the asphalt that far from the building.
+  The build refuses houses that take a lane its room (ATUM `tools/streets`). Before and after, in metres between houses: Hill Place North 2.67, 1.18 with the measured houses, 3.35 now; the alley south of it 2.77, 1.04, 3.20. With all six stretches drawn no lane or turn of the town falls below 2.2 m that had it.
+- **Each wall once.** The town has the outlines, bays included, from the first moment; `homes.json` of a parcel holds only walls that the town lacks, at present none. `python3 tests/homes_once.py ATUM` checks that, and that manifest, journey and `SHOWS` name the same stretches.
 - **Where it does not fit:** `fits()` in `homes.py` leaves out what the map calls a shop, an office, a school or a hall, and anything without a word that covers more than 620 m². Those stay as they were in `sm_houses`, with fronts by `styles.py`. What the map calls apartments and covers more than 150 m² is drawn as flats.
 - **Parcels:** stretch 1 comes with the first download, each of the others (`sm_homes_2` ...) on the way (`on_the_way` in `journey.json`). `sm_streets.gd` brings one from 400 m on and lets it go at 440 m, so there are two or three at a time.
   A parcel of houses alone has no parked cars, signals or things: `tests/streets_solid.gd` asks only the stretches of kerb for them. `tests/streets_drive.gd` with `?late=40` lets the parcels come during the drive and tells the longest frame meanwhile, with `?late=99999` never, to compare the memory.

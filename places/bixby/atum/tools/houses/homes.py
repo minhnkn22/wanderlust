@@ -487,10 +487,10 @@ def porch(d, face, t, wide, floor, f, look, kind, deep):
 
 
 def bay(d, face, a, b, level, floor, f, style, look, rng, out=0.6):
-    """A window that stands out of the wall from the ground up, glass on three sides, with a roof of its own. Returns False if the wall is too low."""
+    """A window that stands out of the wall from the ground up, glass on three sides, with a roof of its own. Returns its three walls and how high they are, or None if the wall is too low."""
     wide, tall, head, _, bars = style["front"]
     top = floor + head + 0.24
-    if top + 0.3 > face.least(a, b): return False
+    if top + 0.3 > face.least(a, b): return None
     line = face.line + (out if face.side < 2 else -out)
     low = min(face.soil(a), face.soil(b)) - 0.45
     foot = min(face.soil(a), face.soil(b))
@@ -509,7 +509,7 @@ def bay(d, face, a, b, level, floor, f, style, look, rng, out=0.6):
     face.box(d.base, f["trim"], a - e, b + e, top - 0.13, top - 0.005, 0.0, out + e)
     way = face.at(1, 0) - face.at(0, 0)
     for u, side in ((a - e, -way), (b + e, way)): d.base.quad(f["trim"], face.at(u, top - 0.01, 0), face.at(u, top - 0.01, out + e), face.at(u, top, out + e), face.at(u, top + 0.28, 0), side, (0, 0))
-    return True
+    return parts, top
 
 
 def ends(face):
@@ -613,7 +613,7 @@ def eaves(d, piece, edges, look, f, drawn):
 
 
 def draw(d, house, soil, look):
-    """One house into `d`, a Drawn. Returns {"doors": [[x, z, out x, out z, wide, y]], "gates": the same, "outline": rings, "floor": y, "walls": [[ax, az, bx, bz, top]]} in the place."""
+    """One house into `d`, a Drawn. Returns {"doors": [[x, z, out x, out z, wide, y]], "gates": the same, "outline": rings, "floor": y, "walls": [[ax, az, bx, bz, top]], "bay": its corners, if there is one} in the place."""
     look = {**LOOK, **look}
     style = KINDS[look["kind"]]
     rng = np.random.default_rng(zlib.crc32(str(look["seed"]).encode()))
@@ -661,7 +661,7 @@ def draw(d, house, soil, look):
         if p.open: posts(d, p, edges[k], f, ground, look, rng)
         eaves(d, p, edges[k], {**look, "eaves": True} if p.open else look, f, pieces)
     made, rest = faces(pieces, body, reach, look, ground)
-    told = {"doors": [], "gates": [], "walls": [], "floor": floor, "outline": [place(np.asarray(q.exterior.coords)).tolist() for q in rings(outer)]}
+    told = {"doors": [], "gates": [], "walls": [], "floor": floor}
     for face in made:
         if not face.ground: continue
         ts = np.linspace(face.a, face.b, 5)
@@ -674,6 +674,9 @@ def draw(d, house, soil, look):
         q = place(np.array([face.at(face.a, 0)[[0, 2]], face.at(face.b, 0)[[0, 2]]]))
         told["walls"].append([*q[0], *q[1], face.top((face.a + face.b) / 2)])
     openings(d, made, outer, look, style, f, rng, floor, ground, own, place, told)
+    # A bay stands on the ground like the rest of the house. It reaches a little into it here, so that both are one.
+    whole = outer if "bay" not in told else unary_union([outer, Polygon(own(told["bay"])).buffer(0.08, join_style="mitre").intersection(outer.buffer(0.08)).union(Polygon(own(told["bay"])))])
+    told["outline"] = [place(np.asarray(q.exterior.coords)).tolist() for q in rings(whole)]
     for a, b, foot, top, n_ in rest:
         if foot[0] is None:
             y = float(ground((a + b) / 2)[0]) - 0.4
@@ -859,8 +862,10 @@ def openings(d, made, outer, look, style, f, rng, floor, ground, own, place, tol
                     if outer.contains(Point(q)): continue
                     if storeys == 0 and w.ground and not free(w, hole[0] - 0.1, hole[1] + 0.1): continue
                     if any(hole[0] - 0.1 < v[1] and hole[1] + 0.1 > v[0] and hole[2] < v[3] + 0.1 and hole[3] > v[2] - 0.1 for v in holes[id(w)]): continue
-                    if front and look["bay"] and storeys == 0 and w.ground and w.side == look["front"] and span > 1.9 and long(w) > 4.5 and look["room"] > 2.5 and "bay" not in told and bay(d, w, hole[0] - 0.05, hole[1] + 0.05, level, floor, f, style, look, rng):
-                        told["bay"] = True
+                    if front and look["bay"] and storeys == 0 and w.ground and w.side == look["front"] and span > 1.9 and long(w) > 4.5 and look["room"] > 2.5 and "bay" not in told and (stands := bay(d, w, hole[0] - 0.05, hole[1] + 0.05, level, floor, f, style, look, rng)):
+                        ends_ = [[one.at(v, 0)[[0, 2]] for v in (one.a, one.b)] for one in stands[0]]
+                        told["walls"] += [[*place(p), *place(q), stands[1]] for p, q in ends_]
+                        told["bay"] = place(np.asarray(Polygon(np.concatenate(ends_)).convex_hull.exterior.coords)[:-1]).tolist()
                         busy[id(w)].append((hole[0] - 0.3, hole[1] + 0.3))
                         continue
                     window(d, w, hole, f, style, rng, bars, whole=front, lights=lights)
@@ -906,6 +911,16 @@ def openings(d, made, outer, look, style, f, rng, floor, ground, own, place, tol
                     yard.meter(d.fine, spot, yaw, f["steel"], f["dark"], up=max(0.3, w.top(e) - w.soil(e) - 1.8))
                     told["meter"] = True
                     break
+
+
+def lacking(walls, outlines, by=0.3):
+    """Those of the walls that a town does not have which knows these outlines: `drawn` in tools/streets makes walls of them, and nothing should be told twice. A wall along such an outline, up to `by` metres beside it, is the town's, and one inside stands behind it."""
+    if not len(outlines): return list(walls)
+    solid, w = shapely.STRtree([Polygon(r) for r in outlines]), np.asarray(walls, float).reshape(-1, 5)
+    t = np.array([0.02, 0.25, 0.5, 0.75, 0.98])[:, None, None]
+    near, _ = solid.query(shapely.points(w[:, :2] * (1 - t) + w[:, 2:4] * t).ravel(), predicate="dwithin", distance=by)
+    known = np.isin(np.arange(5 * len(w)), near).reshape(5, len(w)).all(0)
+    return [one for one, has in zip(walls, known) if not has]
 
 
 def paints(drawn, side=32):

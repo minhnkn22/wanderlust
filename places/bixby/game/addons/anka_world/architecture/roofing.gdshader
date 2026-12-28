@@ -57,7 +57,7 @@ void fragment() {
 	} else {
 		float v = UV.x / 0.4;
 		float fine = clamp(1.2 - fwidth(v) * 6.0, 0.0, 1.0);
-		lean.x = fine * 0.7 * (smoothstep(0.03, 0.0, abs(fract(v) - 0.03)) - smoothstep(0.03, 0.0, abs(fract(v) - 0.09)));
+		lean.x = fine * 0.7 * (smoothstep(0.0, 0.03, abs(fract(v) - 0.09)) - smoothstep(0.0, 0.03, abs(fract(v) - 0.03)));
 		rough = 0.45;
 	}
 	// Sun and rain: broad pale patches, and dark runs down the slope.

@@ -120,24 +120,33 @@ def plan(kinds, houses, seen, bed=0.9, verge=None, trees=(), barriers=()):
     drives, paths, aprons, fronts = [], [], [], []
     grown = shapely.STRtree(list(barriers))
     # Nobody drives through a hedge or a garden wall, or walks through one. What was laid through it is left out: the survey saw the hedge, and the gate behind it is a guess.
-    barred = lambda at, way, long, wide: len(barriers) > 0 and len(grown.query(Polygon(strip(at, way, long, wide, back=0)), predicate="intersects")) > 0
+    def free(at, way, long, *wides):
+        """The broadest of these strips that no barrier touches, or None: (its corners as they are drawn, how wide)."""
+        for wide in wides:
+            ring = strip(at, way, long, wide)
+            if not len(barriers) or not len(grown.query(Polygon(ring), predicate="intersects")): return ring, wide
+        return None, 0
     for h in houses:
         for x, z, ox, oz, wide, y in h["gates"]:
             walk, road = ray(kinds, (x + ox * 0.5, z + oz * 0.5), (ox, oz))
             if road is None: continue
-            ring = strip((x, z), (ox, oz), road + 0.5, wide + 0.5)
-            if crossed(strip((x, z), (ox, oz), road + 0.5, wide * 0.6, back=-0.8), solid) or barred((x, z), (ox, oz), road, wide * 0.9): continue
+            # A little broader than the gate, or a little narrower between two hedges.
+            ring, broad = free((x, z), (ox, oz), road + 0.5, wide + 0.5, wide, wide * 0.9)
+            if ring is None or crossed(strip((x, z), (ox, oz), road + 0.5, wide * 0.6, back=-0.8), solid): continue
             drives.append(ring)
-            if walk is not None or road > 1.2: aprons.append({"at": [x + ox * (road + 0.5), z + oz * (road + 0.5)], "way": [ox, oz], "wide": wide + 0.5})
+            if walk is not None or road > 1.2: aprons.append({"at": [x + ox * (road + 0.5), z + oz * (road + 0.5)], "way": [ox, oz], "wide": broad})
         for x, z, ox, oz, wide, y in h["doors"]:
             walk, road = ray(kinds, (x, z), (ox, oz))
             to = walk if walk is not None else road
             if to is None or to > 24: continue
             fronts.append((h, np.array([ox, oz]), to))
-            if crossed(strip((x, z), (ox, oz), to, 0.8, back=-0.4), solid) or barred((x, z), (ox, oz), to, 1.0): continue
-            paths.append(strip((x, z), (ox, oz), to + 0.3, 1.15))
+            ring, _ = free((x, z), (ox, oz), to + 0.3, 1.15, 1.0)
+            if ring is None or crossed(strip((x, z), (ox, oz), to, 0.8, back=-0.4), solid): continue
+            paths.append(ring)
             # Whoever gets out of a car at the kerb walks over the grass on a slab or two.
-            if verge is not None and walk is not None and road is not None and road - walk < 6: paths.append(strip((x + ox * walk, z + oz * walk), (ox, oz), road - walk + 0.2, 1.3))
+            if verge is not None and walk is not None and road is not None and road - walk < 6:
+                ring, _ = free((x + ox * walk, z + oz * walk), (ox, oz), road - walk + 0.2, 1.3, 1.0)
+                if ring is not None: paths.append(ring)
     half = CELL / 2
     n = round(kinds.size / half)
     sections, beds = {}, []

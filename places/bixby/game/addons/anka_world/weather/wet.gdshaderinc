@@ -44,7 +44,8 @@ vec2 anka_wet_rings(vec2 metres) {
 		float life = fract(seconds * 1.6 + dice * 9.0);
 		vec2 d = fract(st) - 0.5 - 0.3 * (vec2(dice, anka_wet_dice(cell + 41.0)) - 0.5);
 		float r = length(d);
-		float ring = exp(-pow((r - life * 0.4) * 26.0, 2.0)) * (1.0 - life) * step(dice, falling);
+		float off = (r - life * 0.4) * 26.0;
+		float ring = exp(-off * off) * (1.0 - life) * step(dice, falling);
 		slope += d / max(r, 0.001) * ring * sign(r - life * 0.4);
 	}
 	return slope;
