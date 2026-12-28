@@ -82,7 +82,7 @@ within a few metres. A trunk is a thirty-fourth as thick as its tree is high, wh
 `game/story/places/sm_streets.gd` draws the ground with the engine's `streets/sheet.gd`. It is an entry in `extras` of the scene `sm` in `game/data/journey.json`, so the story's own script needs no line for it. `tests/streets_views.gd` takes pictures every 250 m from the
 driver's seat and from above.
 
-**Seen beside the photograph.** [Thirteen places on the way](../../../docs/streets.webp), every 250 m: the driver's seat in Chrome, the photograph from the air (NAIP 2022, NOAA of 28 January 2025; both public domain), and the made street from above.
+**Seen beside the photograph.** [Thirteen places on the way](../../../docs/streets.webp), every 250 m: the driver's seat in Chrome, the photograph from the air (NAIP 2022, NOAA of 28 January 2025; both public domain), and the made street from above. [Three places between 850 and 1,280 m](../../../docs/streets_850.webp), with the drawn houses, beside the same aerial photograph and the laser heights.
 
 **Still unlike it.** Lamps that crowns hide, the gates of the railway crossing and lowered kerbs are missing. The bays at right angles to Nebraska Avenue hold the 42 cars that stood there in NAIP 2022 (`stands.json`), light or dark as photographed. The last eleven of the photograph are missing, because the drawn asphalt ends before them.
 
