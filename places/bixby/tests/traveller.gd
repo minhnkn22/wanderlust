@@ -13,7 +13,7 @@ func run() -> void:
 	root.add_child(figure)
 	var curb := func(p: Vector3): return 1.0 if p.x < 3.0 else 1.12
 	var here := Transform3D(Basis.IDENTITY, Vector3(3, 1, 7))
-	for who in ["pf"]:
+	for who in ["pf", "pm"]:
 		if not figure.open("res://assets/people/players/" + who):
 			quit(1)
 			return

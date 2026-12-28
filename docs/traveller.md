@@ -1,7 +1,15 @@
 # A body for the story camera
 
-Atum World candidate 7d4e4807 carries the reusable figure, the compact conversion and a fixed-view lab. The game supplies the measured wheel angle and the transform above the ground or seat. No camera or input changes are in this checkpoint.
+Atum World candidate 145d8c1c carries the two reusable figures, the compact conversion and a fixed-view lab. The game supplies the measured wheel angle and the transform above the ground or seat. No camera or input changes are in this checkpoint.
 
 The original masters, model licence, fitting and motion are the [native Malibu sources](godot-malibu-people.md). Run the original Node bake first, then the [player conversion](../places/bixby/game/addons/anka_world/people/PLAYER.md). Include the [MIT notice](../places/bixby/game/assets/people/players/CREDITS.md) with the page. Keep the whole players folder in the engine pin, even when delivering the figures individually.
 
 From places/bixby, check with `python3 engine.py` and `"$GODOT" --headless --path game --script ../tests/traveller.gd`. This places one foot on each side of a 12 cm step. The engine tests cover changing gaits, turning, steering, sitting and jumping. The assembled page still needs its shader recording and measurements on the target browser.
+
+## Verification on 28 December 2026
+
+The pin includes pf (2,179,280 bytes) and pm (1,990,520 bytes). Use the player API with `car.rim_angle(car.wheel_angle)` and the car transform, with the ground under the soles before lift for walking and the actual seat surface for sitting. For a transfer, continue giving the car transform with "in" or "out", an optional exit landing transform, and switch on `finished(how)`. A new movement request can call `cut()`. Let the player control the door for this crossing. Leave pathfinding, a distant or obstructed exit, keyboard choice, persistence, and the camera to the host. The marked-up studio selector in slice 15 remains separate.
+
+The engine's headless test samples idle, accelerations and stops up to 4 m/s at 30, 60 and 120 Hz. Planted toe drift peaked at 0.31 mm. The initial checkpoint accumulated scale error in the shoe over thousands of poses, so take the second revision. Both hands follow the sprung wheel from lock to lock, with less than 6 mm tangential variation in the middle knuckle. Entry and exit each last 1.56 s. These are the measured Model Y fits. Do not use them for the other cars without fitting the cabin again.
+
+Forward+ on Apple M2, six views and door samples per figure. Compared with the central walker in [Bobak Ha’Eri’s Third Street Promenade photograph](https://commons.wikimedia.org/wiki/File:052607-008-3StP-facing-SMP.jpg), 26 May 2007, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), kept outside the game and Git. The jeans show stronger contrast than the photograph and the hair reads as one mass, without a bright border. The seat backs and headrests hide most of the driver in the rear view. Four colour draws on foot and ten with depth and shadows included, above six if counting all passes. For pf the texture and buffer delta was 19.38 MB. The pm reading was confounded by releasing the car. See the [engine lab notes](https://github.com/anka-ventures-labs/atum-world/blob/145d8c1cafa2cef4f6c9db4e08e9c250aba0f900/docs/player.md) for test limits.

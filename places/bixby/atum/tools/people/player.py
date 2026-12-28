@@ -4,6 +4,7 @@ import json
 import struct
 import sys
 from pathlib import Path
+from io import BytesIO
 
 from PIL import Image
 
@@ -79,14 +80,24 @@ def make(folder, out, who):
                 filename = actor["maps"][part]["albedo"]  # colour extended under transparent edges
             data = read(filename)
             if part == "opacity" or (part == "head" and role == "map"):
-                from io import BytesIO
                 image = Image.open(BytesIO(data))
                 image.thumbnail((768, 768), Image.Resampling.LANCZOS)
                 image.save(dst, format="WEBP", quality=92, method=6)
             else:
                 dst.write_bytes(data)
-    sheet = dict(version=1, scale=actor["scale"], stride=actor["stride"], seat=0.43, sources=hashes)
-    (out / "player.json").write_text(json.dumps(sheet, indent=2) + "\n")
+    # Synchronize left shoe contact across the recordings. Measured on
+    # Toe0 in the uncorrected bake, in fractions of one two-step cycle.
+    phase = {"pf": {"Walk": 0, "Run": 0}, "pm": {"Walk": 0.5, "Run": 0.56}}
+    route = json.loads(read("boarding.json"))
+    boarding = {key: route[key]["frames"] for key in ("enter", "exit")}
+    # Normalized time, recorded time. Give the sill and the moving handle
+    # more of the available time (peaks in tests/anka_player.gd).
+    clock = dict(enter=[[0, 0], [.29, .35], [.55, .50], [.79, .75], [1, 1]],
+                 exit=[[0, 0], [.14, .19], [.39, .37], [.62, .57], [.75, .69], [1, 1]])
+    sheet = dict(version=1, clock=clock, boarding=boarding,
+                 scale=actor["scale"], stride=actor["stride"], phase=phase[who],
+                 seat=0.43, sources=hashes)
+    (out / "player.json").write_text(json.dumps(sheet, separators=(",", ":")) + "\n")
     size = sum(p.stat().st_size for p in out.iterdir() if p.is_file())
     print(who, size, "bytes")
     assert size <= 3_500_000

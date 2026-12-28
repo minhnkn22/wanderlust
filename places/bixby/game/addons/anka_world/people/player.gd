@@ -17,6 +17,7 @@ var _shade: MeshInstance3D
 var _sheet: Dictionary
 var _legs: Array[Leg] = []
 var _lids := []
+var _upper := PackedInt32Array()
 var _time := 0.0
 var _how := ""
 var _last: Transform3D
@@ -24,6 +25,13 @@ var _phase := 0.0
 var _pivot := 0.0
 var _settling := 0.0
 var _stance := 0
+var _lowering := 0.0
+
+const CROSSING := 1.56
+var _crossed := 0.0
+var _transfer := {}
+var _door := ""
+var _outside: Transform3D
 
 
 class Leg:
@@ -47,6 +55,7 @@ func open(folder: String) -> bool:
 	if not FileAccess.file_exists(file): return false
 	var sheet = JSON.parse_string(FileAccess.get_file_as_string(file))
 	if not sheet is Dictionary or sheet.get("version") != 1: return false
+	if not sheet.has_all(["scale", "seat", "stride", "phase", "clock", "boarding"]): return false
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	var bytes := FileAccess.get_file_as_bytes(folder.path_join("rig.glb.bin"))
@@ -90,7 +99,9 @@ func open(folder: String) -> bool:
 			return false
 		if clip in ["Idle", "Walk", "Run", "Sit"]:
 			animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-	if _actor: _actor.free()
+	if _actor:
+		_close()
+		_actor.free()
 	if not _shade: _shade = _contact()
 	_sheet = sheet
 	_actor = actor
@@ -99,6 +110,11 @@ func open(folder: String) -> bool:
 	_anim = animator
 	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	rig = skeleton
+	_upper = PackedInt32Array([rig.find_bone("Bip01_Spine")])
+	var index := 0
+	while index < _upper.size():
+		_upper.append_array(rig.get_bone_children(_upper[index]))
+		index += 1
 	add_child(_actor)
 	_legs.clear()
 	_lids.clear()
@@ -153,6 +169,7 @@ func step(dt: float, now: Dictionary) -> void:
 	var how: String = now.how
 	var at: Transform3D = now.at
 	var car = now.get("car")
+	if _how != how and not _transfer.is_empty(): _close()
 	_time += dt
 	_show(now.get("seen", "all"))
 	_shade.visible = how == "foot"
@@ -167,6 +184,14 @@ func step(dt: float, now: Dictionary) -> void:
 			_anim.advance(dt)
 		"foot":
 			_walk(dt, at, now)
+		"in", "out":
+			if _how != how:
+				_crossed = 0.0
+				_begin(now)
+			if _crossed < CROSSING:
+				_transfer = now.duplicate()
+				_crossed = minf(CROSSING, _crossed + dt)
+				_board(now, _crossed / CROSSING)
 	_how = how
 	_last = at
 	# Eyelids from the Rocketbox expression rig, in bind space.
@@ -174,6 +199,96 @@ func step(dt: float, now: Dictionary) -> void:
 	var lid := lerpf(1.0, 0.2, smoothstep(0.018, 0.113, minf(absf(t - 1.03), absf(t - 4.83))))
 	for pair in _lids:
 		rig.set_bone_pose_position(pair[0], pair[1] + Vector3(-0.014, 0.002, 0) * lid)
+
+	if not _transfer.is_empty() and _crossed >= CROSSING:
+		_close()
+		finished.emit(how)
+
+
+## Complete the current crossing immediately, even if the caller stops stepping.
+func cut() -> void:
+	if _transfer.is_empty(): return
+	_crossed = CROSSING
+	_board(_transfer, 1.0)
+	_close()
+	finished.emit(_how)
+
+
+func _begin(now: Dictionary) -> void:
+	var car = now.get("car")
+	if car:
+		for name in car.sheet.parts:
+			var part: Dictionary = car.sheet.parts[name]
+			if part.role == "door" and signf(part.pivot[0]) == signf(car.sheet.cabin.eye[0]):
+				_door = name
+				break
+	var entering: bool = now.how == "in"
+	var row: Array = _sheet.boarding.enter[0] if entering else _sheet.boarding.exit[-1]
+	var endpoint: Transform3D = now.at * Transform3D(Basis(Vector3.UP, row[2]), Vector3(row[0], 0, row[1]))
+	_outside = _last if entering and _how == "foot" else now.get("landing", endpoint)
+	# The path to a distant door, and finding a safe place to stand, are
+	# the caller's job. Never drag the body across the cabin to a fallback.
+	if _outside.origin.distance_to(endpoint.origin) > 1.0: _outside = endpoint
+
+
+func _swing(car, amount: float) -> void:
+	if _door.is_empty() or not is_instance_valid(car): return
+	car.doors[_door] = amount
+	# The ride already advanced this frame. Show the new hinge without
+	# advancing its springs, tyres or wipers a second time.
+	car.move(0.0, car.speed, car.wheel_angle)
+
+
+func _close() -> void:
+	_swing(_transfer.get("car"), 0.0)
+	_door = ""
+	_transfer.clear()
+
+
+func _board(now: Dictionary, t: float) -> void:
+	var entering: bool = now.how == "in"
+	var car = now.get("car")
+	var rows: Array = _sheet.boarding.enter if entering else _sheet.boarding.exit
+	# Spend more of the short crossing on clearing the sill and reaching
+	# the handle. These knots follow the peaks measured by anka_player.
+	var clock: Array = _sheet.clock.enter if entering else _sheet.clock.exit
+	for k in range(1, clock.size()):
+		if t <= clock[k][0]:
+			var start: Array = clock[k - 1]
+			var end: Array = clock[k]
+			t = remap(t, start[0], end[0], start[1], end[1])
+			break
+	var sample := t * (rows.size() - 1)
+	var i := mini(floori(sample), rows.size() - 2)
+	var a: Array = rows[i]
+	var b: Array = rows[i + 1]
+	var f := sample - i
+	var pos := Vector3(lerpf(a[0], b[0], f), 0, lerpf(a[1], b[1], f))
+	var yaw := lerpf(a[2], b[2], f)
+	var stand := lerpf(a[3], b[3], f)
+	_swing(car, lerpf(a[4], b[4], f))
+	var at: Transform3D = now.at
+	if car: at *= Transform3D.IDENTITY.interpolate_with(car.springs.body(), 1.0 - stand)
+	var frame := at * Transform3D(Basis(Vector3.UP, yaw), pos)
+	var floor_at: Callable = now.get("floor", Callable())
+	if floor_at.is_valid() and stand > 0:
+		var ground: float = floor_at.call(frame.origin)
+		if is_finite(ground): frame.origin.y += stand * clampf(ground - frame.origin.y, -0.22, 0.22)
+	var outside := 1.0 - smoothstep(0.0, 0.2, t if entering else 1.0 - t)
+	frame = frame.interpolate_with(_outside, outside)
+	_actor.global_transform = frame * Transform3D(HALF_TURN.scaled(Vector3.ONE * lerpf(1, _sheet.scale, stand)), Vector3.ZERO)
+	# The recorded wheel was straight. Lead into the current grip over the
+	# last part of entry and release it in reverse on leaving the seat.
+	var wheel: float = now.get("wheel", 0.0)
+	var hold := smoothstep(0.88, 1.0, t if entering else 1.0 - t)
+	var grip: Array[Quaternion] = []
+	if absf(wheel) > 0.001 and hold > 0:
+		_sample("Drive", 0.5 + clampf(wheel, -0.75, 0.75) / 1.5)
+		for bone in _upper: grip.append(rig.get_bone_pose_rotation(bone))
+	_sample("BoardIn" if entering else "BoardOut", t)
+	for k in grip.size():
+		var bone := _upper[k]
+		rig.set_bone_pose_rotation(bone, rig.get_bone_pose_rotation(bone).slerp(grip[k], hold))
 
 
 func _sample(clip: String, fraction: float) -> void:
@@ -188,6 +303,7 @@ func _walk(dt: float, at: Transform3D, now: Dictionary) -> void:
 		distance = 0.0
 		_phase = 0.0
 		_pivot = 0.0
+		_lowering = 0.0
 		_settling = 0.0
 		for leg in _legs:
 			leg.anchor = Vector3.INF
@@ -210,7 +326,7 @@ func _walk(dt: float, at: Transform3D, now: Dictionary) -> void:
 		_anim.play(action, 0.0 if reset else 0.16)
 	if action != "Idle":
 		var length := _anim.current_animation_length
-		_anim.seek(fposmod(_phase * length - dt, length))
+		_anim.seek(fposmod((_phase + _sheet.phase[action]) * length - dt, length))
 	_anim.advance(dt)
 	_actor.global_transform = at * Transform3D(HALF_TURN.scaled(Vector3.ONE * _sheet.scale), Vector3.UP * (lift - 0.078 * bend))
 	_shade.global_transform = at.translated_local(Vector3.UP * 0.012)
@@ -230,11 +346,14 @@ func _walk(dt: float, at: Transform3D, now: Dictionary) -> void:
 			if _settling > 0.0:
 				var swing := _settling / 0.18 - (0.0 if i == _stance else 1.0)
 				if swing > 0.0 and swing <= 1.0:
-					support = false
+					support = swing > 0.9 and leg.anchor.is_finite()
 					up = 0.055 * sin(PI * swing)
 			elif int(_pivot) % 2 == i:
 				up = 0.067 * pow(sin(PI * _pivot), 2)
-		if support and up < 0.001 and lift <= 0.0:
+		# A cross-fade can be in flight even after the new clip has landed.
+		if action != "Idle" and not leg.anchor.is_finite() and toe.y > at.origin.y + 0.04:
+			support = false
+		if support and up < 0.012 and lift <= 0.0:
 			if not leg.anchor.is_finite(): leg.anchor = toe + leg.offset * Vector3(1,0,1)
 			leg.offset = (leg.anchor - toe) * Vector3(1, 0, 1)
 		else:
@@ -244,7 +363,7 @@ func _walk(dt: float, at: Transform3D, now: Dictionary) -> void:
 		if floor_at.is_valid() and lift <= 0.0:
 			var height: float = floor_at.call(toe + leg.offset)
 			if is_finite(height): up += clampf(height - at.origin.y, -0.22, 0.22)
-		leg.offset.y = up + 0.078 * bend
+		leg.offset.y = maxf(up + 0.078 * bend, up + at.origin.y + 0.004 - toe.y)
 		if leg.anchor.is_finite():
 			# Keep the toe on the floor through the blend too. Lower the
 			# pelvis just enough for the longest reach of the two legs.
@@ -256,7 +375,9 @@ func _walk(dt: float, at: Transform3D, now: Dictionary) -> void:
 			var d := a - c - leg.offset
 			drop = maxf(drop, d.y - sqrt(maxf(0, reach * reach - d.x * d.x - d.z * d.z)))
 	_settling = maxf(0, _settling - dt)
-	drop = minf(drop, 0.13)
+	# After toe-off, release the reach correction over several frames.
+	drop = clampf(drop, maxf(0, _lowering - dt * 1.1), 0.13)
+	_lowering = drop
 	_actor.global_position.y -= drop
 	for leg in _legs:
 		var delta := leg.offset + Vector3.UP * drop
@@ -285,10 +406,16 @@ func _plant(leg: Leg, delta: Vector3, ahead: Vector3) -> void:
 	if pole.dot(forward) < 0.008: pole = forward
 	var knee := a + axis * along + pole.slide(axis).normalized() * sqrt(maxf(0, upper * upper - along * along))
 	thigh.basis = Basis(Quaternion((b - a).normalized(), (knee - a).normalized())) * thigh.basis
-	rig.set_bone_global_pose(leg.hip, thigh)
+	_rotate(leg.hip, thigh.basis)
 	shin = rig.get_bone_global_pose(leg.shin)
 	var moved := rig.get_bone_global_pose(leg.foot).origin
 	shin.basis = Basis(Quaternion((moved - shin.origin).normalized(), (goal - shin.origin).normalized())) * shin.basis
-	rig.set_bone_global_pose(leg.shin, shin)
-	shoe.origin = rig.get_bone_global_pose(leg.foot).origin
-	rig.set_bone_global_pose(leg.foot, shoe)
+	_rotate(leg.shin, shin.basis)
+	_rotate(leg.foot, shoe.basis)
+
+
+func _rotate(bone: int, target: Basis) -> void:
+	# Scale has no animation track to restore it. Repeatedly decomposing
+	# a whole global pose magnifies rounding error until the shoe deforms.
+	var parent := rig.get_bone_global_pose(rig.get_bone_parent(bone)).basis
+	rig.set_bone_pose_rotation(bone, (parent.inverse() * target).get_rotation_quaternion())
