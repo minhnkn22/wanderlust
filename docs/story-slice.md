@@ -300,3 +300,20 @@ Passed locally with Godot 4.7.2 using an existing import cache and the loose For
 - Astra's review of this batch is in: old saves of the model street wake on Long Avenue, extras of a road follow their own stretch, parcels and materials go with the road. Of the ground's pictures that were let go only those come again that the next place's `look.ground` names.
 - How one arrives is part of a stop. Set down on foot at a stop, somebody stands at the stop itself and faces what `look` names in `journey.json`: at Fort Point the bridge from the sea wall. The car waits 13 m off on the loop, from where the fort's corner hides the bridge. The bay at Bubuey's gives its own direction to the anchor (`make.py`), so a car set down there looks at the café and not into the side of a parked van. `tests/story.gd` and `tests/fort_point.gd` hold both.
 - The browser's shader list was recorded anew for this version (538 programs), and the pin is Atum World's main, #99.
+
+## Highway 1 has plants and a roadside · 28 December 2026
+
+On branch `feat/highway-alive`, Atum World `bc976d11` (its branch `feat/highway-alive`, not yet in its `main`). It stands on the Bixby stretch only; the other 14 follow when this one is accepted. Views, photographs, every number and what is still wrong: [the views' notes](../places/bixby/sources/road/views/README.md).
+
+- **Plants.** `look.plants` in `game/data/place.json` names the Big Sur plants for the road again, and `look.plants_web` lays a leaner profile over it in a browser: scrub in squares of 96 m, trees to 1,600 m in squares of 384 m, one variant of each kind (`variants`, new in the engine's grove). `story.gd` merges the two in `_road_look`. Far cover stays with the far pictures.
+- **The roadside** is new in the engine: `tools/streets/roadside.py` writes a stretch's `roadside.json` from its network and its ground (`sh sources/rebuild.sh STRETCH verge`), and `streets/roadside.gd` lays it: a gravel verge with a ragged edge, grass tufts, W-beam rails on wood posts where the ground falls 4 m within 9 m, delineators closer in curves, stones at the feet of cut banks. `story.gd` calls `Roadside.along(road, look.roadside)` in `_lay_roadside`. OpenStreetMap has no rail on these stretches, so rails stand by rule (I, V), not by survey. The rules with their sources are in `sources/road/roadside.json`.
+- **Measured** in Chrome on the Mac mini at 1280 × 720, Bixby, against the same page without both: 76 to 152 more draws in five views, at most 161 more at any place on the drive (allowed 200); 32 to 36 MB more graphics memory (allowed 60); 55 mph over 5,781 m with a median of 16.7 ms and no frame over 50 ms (worst 49.8). The parcel is 15 MB of plants, shared with Fort Point, and 6.3 MB of stones (allowed 25).
+- **Not measured:** the footprint of the story's own page with the compressed ground, the other stretches, a MacBook Air.
+
+What the story's page (`tools/story_web.py`) has to do, which is not done here:
+
+1. Ship each stretch's `growth.bin` and `roadside.json` with the stretch, and name both where a stretch's files are listed for the store.
+2. Give the highway scene the parcels `res://assets/plants/big_sur` and `res://assets/stones/boulders`, pictures packed as at Fort Point with the far atlas at half size (`ATLAS=768:1280` in `sources/road/views/road_page.sh` is what was measured).
+3. Record the shader list anew: `streets/roadside.gdshader` is new, and the plants' shaders now compile on the road.
+
+Nothing was changed in `onward/stretch.gd` or `landscape/land.gd`, and no hook is needed there: the roadside hangs on a stretch as a child and asks the road for heights.

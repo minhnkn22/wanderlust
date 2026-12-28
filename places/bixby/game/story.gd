@@ -9,6 +9,7 @@ const Walker := preload("res://addons/anka_world/walking/walker.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
 const Ride := preload("res://addons/anka_world/streets/ride.gd")
 const Road := preload("res://addons/anka_world/onward/road.gd")
+const Roadside := preload("res://addons/anka_world/streets/roadside.gd")
 const Later := preload("res://addons/anka_world/onward/later.gd")
 const Scanned := preload("res://addons/anka_world/environment/scanned.gd")
 const Wet := preload("res://addons/anka_world/weather/wet.gd")
@@ -270,6 +271,17 @@ func _plain_wet(colour: Color, how := {}) -> Material:
 	return Wet.new().over(mat, how)
 
 
+## The road's own edge, where the place's look tells of one (`roadside`): every stretch that brings a roadside.json gets its gravel, grass,
+## rails and delineators as it comes. The stretch's page has to bring that file with it.
+func _lay_roadside() -> void:
+	var look: Dictionary = _road_place.get("look", {})
+	if road == null or not look.has("roadside"): return
+	var edge: Dictionary = look.roadside.duplicate(true)
+	if _road_scans and _road_scans.has("gravel_road"): edge.gravel = _road_scans.picture("gravel_road", "diff")
+	if edge.has("stones") and not DirAccess.dir_exists_absolute(str(edge.stones)): edge.erase("stones")
+	Roadside.along(road, edge)
+
+
 func _road_look(place: Dictionary) -> Dictionary:
 	if _road_scans == null:
 		var scan_dir := ROAD_SCANS_PARCEL if DirAccess.dir_exists_absolute(ROAD_SCANS_PARCEL) else "res://assets/scans"
@@ -309,6 +321,12 @@ func _road_look(place: Dictionary) -> Dictionary:
 	# What a place says of its own plants and of the cars that stand there, as onward/road.gd takes them.
 	for more: String in ["plants", "cars"]:
 		if look.has(more): out[more] = look[more]
+	# In a browser every draw counts: `plants_web` is laid over `plants` there, word by word (fewer variants, broader squares, a shorter reach).
+	if OS.has_feature("web") and out.has("plants") and look.has("plants_web"):
+		out.plants = out.plants.duplicate(true)
+		for word: String in look.plants_web:
+			if look.plants_web[word] is Dictionary and out.plants.get(word) is Dictionary: out.plants[word].merge(look.plants_web[word], true)
+			else: out.plants[word] = look.plants_web[word]
 	return out
 
 
@@ -518,6 +536,7 @@ func _commit_road_candidate(scene_id: String, spec: Dictionary, staged: Dictiona
 	clock.latitude = float(_road_place.latitude.value)
 	road = staged.road
 	road.moved.connect(_on_road_moved)
+	_lay_roadside()
 	_road_way = int(spec.get("way", -1))
 	_road_on = false
 	var last := town
@@ -568,6 +587,7 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF) 
 	clock.latitude = float(_road_place.latitude.value)
 	road = candidate
 	road.moved.connect(_on_road_moved)
+	_lay_roadside()
 	_road_way = int(spec.get("way", -1))
 	_road_on = false
 	var last := town

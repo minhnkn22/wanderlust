@@ -15,6 +15,9 @@ const DEFAULTS := {
 	# How far the eye moves before the plants around it are sorted again.
 	"step": 3.0,
 	"bodies": 900.0, "cell": 48.0, "block": 320.0, "breeze": 0.1,
+	# No more than so many variants of each kind, 0 for all. Each variant is drawn by itself, near, farther and as shade: where every draw counts, as in a
+	# browser, one of each is a third of them, and turn, size and tone still tell two plants apart.
+	"variants": 0,
 	# Whether plants in the second form throw shade.
 	"mid_shadows": true,
 	# Whether far plants stand in the fog of the scene's Environment. Else in lighting/air.gdshaderinc, for which their materials have to be bound.
@@ -60,6 +63,8 @@ func open(folder: String, more := {}) -> bool:
 		push_error("No plants of version 1 in " + folder)
 		return false
 	book = read
+	if int(profile.variants) > 0:
+		for kind: Dictionary in book.plants.values(): kind.variants = kind.variants.slice(0, int(profile.variants))
 	return true
 
 

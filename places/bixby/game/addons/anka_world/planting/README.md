@@ -73,6 +73,8 @@ Ferns below those trees, up to one on a square metre and drawn for 80 m, cost 0.
 
 `shade` is how far plants throw shade, for `thicket.gd`. Bushes need 50 m. It ends at `mid` at the latest, and nothing beyond throws any, `far_shadows` or not. Trees need it as far as they are drawn, which is what happens without the setting.
 
+`variants` is how many variants of each kind are taken at most, 0 for all. Every variant is a mesh of its own near, farther and as shade, each with leaves and wood: nineteen variants of seven kinds were 250 draws along a highway in Chrome, and one of each bush with two of each tree is under half of that. Turn, size and tone still tell two plants apart.
+
 **Limits.** Level ground for the lawn. Nobody pushes a branch aside. The wind is one clock, `anka_cloud_clock` of `lighting/`, and `breeze` is a setting, not the
 weather. Between 27 and 34 m two forms share the pixels, which shows as grain in a still picture without anti-aliasing over time.
 

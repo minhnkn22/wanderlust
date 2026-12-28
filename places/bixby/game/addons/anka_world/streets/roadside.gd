@@ -1,0 +1,408 @@
+extends Node3D
+## What stands and lies beside a country road, as tools/streets/roadside.py wrote it: gravel thrown off the lanes, grass that nobody mows, steel rails
+## over a drop, delineators, and loose rock at the foot of a cut bank.
+##
+##   var side := Roadside.new()
+##   add_child(side)
+##   side.open({"gravel": scans.picture("gravel_road", "albedo"), "stones": "res://assets/stones/boulders"})
+##   side.lay(sheet, func(x, z): return land.height_at(x, z))
+##
+##   Roadside.along(road, {...})      # an onward/road.gd: every stretch that brings a roadside.json gets one, now and as they come
+##
+## All of it is drawn in squares of `cell` metres, each kind as one mesh, and none farther than its `reach`. Nothing is drawn by chance: the same
+## sheet gives the same blades. Sizes are those of a region's rules and may be told in open(): the defaults are California's.
+
+const Stones := preload("../stones/stones.gd")
+const DEFAULTS := {
+	"cell": 96.0,
+	# A steel beam of two waves on wooden posts with blocks, its top 31 inches over the road, a post every 6 feet 3 inches (the sheet has them),
+	# the ends run into the ground over two posts. Standard plans of Caltrans, A77.
+	"rail": {"top": 0.79, "deep": 0.31, "wave": 0.083, "post": Vector2(0.15, 0.2), "block": 0.2, "steel": Color("8f9394"), "wood": Color("5d5246"), "reach": 1200.0},
+	# A white post 48 inches high with a reflector that faces who comes.
+	"posts": {"high": 1.2, "wide": 0.09, "tone": Color("d9d9d2"), "mark": Color("f2efe2"), "reach": 420.0},
+	# The gravel: a picture of it, how many metres that covers, and what it is tinted with. Without a picture it is the tone alone.
+	"gravel": null,
+	# `tone` multiplies the picture, each of red, green and blue by itself and by more than 1 if need be: the mean of a scan of gravel is not that of the gravel here.
+	"verge": {"metres": 2.0, "tone": Color(1, 1, 1), "lift": 0.04, "reach": 220.0},
+	# Tufts on every square metre of verge, how high the common ones and the few tall ones stand, their tones in even light.
+	"grass": {"thick": 2.0, "high": Vector2(0.16, 0.38), "tall": Vector2(0.5, 0.95), "few": 0.05, "blades": 26, "reach": 70.0,
+		"tones": [Color("a89a62"), Color("8f8a55"), Color("77793f"), Color("b3a577")]},
+	# A folder of scanned stones for stones/stones.gd, and what it is told. None without a folder.
+	"stones": "",
+	"debris": {"tones": [Color("8a8073"), Color("7a7064"), Color("9c907e")], "reach": 120.0, "cell": 96.0},
+}
+
+var profile := {}
+var _steel: StandardMaterial3D
+var _blades: StandardMaterial3D
+var _gravel: ShaderMaterial
+var _tuft: ArrayMesh
+var _post: ArrayMesh
+## How much was laid, for whoever counts: metres of rail and verge, posts, tufts, stones.
+var laid := {"rail": 0.0, "verge": 0.0, "posts": 0, "tufts": 0, "stones": 0}
+
+
+## For a road of onward/road.gd. A stretch's sheet is `roadside.json` in its folder, and its ground is its own.
+static func along(road: Node, look := {}) -> void:
+	var script: GDScript = load("res://addons/anka_world/streets/roadside.gd")
+	var one := func(stretch: Node3D) -> void:
+		var path: String = stretch.folder.path_join("roadside.json")
+		if stretch.has_node("Roadside") or not FileAccess.file_exists(path): return
+		var sheet = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not sheet is Dictionary: return
+		var side: Node3D = script.new()
+		side.name = "Roadside"
+		stretch.add_child(side)
+		side.open(look)
+		side.lay(sheet, func(x: float, z: float) -> float: return stretch.land.height_at(x, z))
+	for stretch in road.stretches.values(): one.call(stretch)
+	road.came.connect(one)
+
+
+func open(more := {}) -> void:
+	profile = DEFAULTS.duplicate(true)
+	for key: String in more:
+		if profile.get(key) is Dictionary and more[key] is Dictionary: profile[key].merge(more[key], true)
+		else: profile[key] = more[key]
+	# Out of a file colours come as "#8f9394" or [r, g, b], and pairs as [a, b].
+	for part: Dictionary in [profile.rail, profile.posts, profile.verge, profile.grass, profile.debris]:
+		for word: String in part:
+			if word in ["steel", "wood", "tone", "mark"]: part[word] = _colour(part[word])
+			elif word == "tones": part[word] = part[word].map(_colour)
+			elif part[word] is Array and part[word].size() == 2: part[word] = Vector2(part[word][0], part[word][1])
+	_steel = StandardMaterial3D.new()
+	_steel.vertex_color_use_as_albedo = true
+	_steel.vertex_color_is_srgb = true
+	_steel.roughness = 0.62
+	_steel.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_blades = StandardMaterial3D.new()
+	_blades.vertex_color_use_as_albedo = true
+	_blades.vertex_color_is_srgb = true
+	_blades.roughness = 1.0
+	_blades.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_gravel = ShaderMaterial.new()
+	_gravel.shader = preload("roadside.gdshader")
+	_gravel.set_shader_parameter("tone", Vector3(profile.verge.tone.r, profile.verge.tone.g, profile.verge.tone.b))
+	_gravel.set_shader_parameter("metres", profile.verge.metres)
+	_gravel.set_shader_parameter("grain", _grain())
+	if profile.gravel is Texture2D:
+		_gravel.set_shader_parameter("gravel", profile.gravel)
+		_gravel.set_shader_parameter("pictured", true)
+	_tuft = _grown(int(profile.grass.blades))
+	_post = _marker()
+
+
+func lay(sheet: Dictionary, ground: Callable) -> bool:
+	if sheet.get("version") != 1.0:
+		push_error("No roadside of version 1")
+		return false
+	if profile.is_empty(): open()
+	_rails(sheet.get("rails", []), ground)
+	_verges(sheet.get("edges", []), ground)
+	_markers(sheet.get("posts", []), ground)
+	var rows: Array = sheet.get("stones", [])
+	if rows.size() and profile.stones != "":
+		var stones := Stones.new()
+		add_child(stones)
+		if stones.open(profile.stones):
+			stones.lay(rows, ground, profile.debris)
+			laid.stones += stones.laid.size()
+	return true
+
+
+static func _colour(told: Variant) -> Color:
+	if told is Color: return told
+	if told is Array: return Color(told[0], told[1], told[2])
+	return Color(str(told))
+
+
+static func _dice(x: float, z: float, k := 0) -> float:
+	var v := sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453
+	return v - floorf(v)
+
+
+func _cell(x: float, z: float, size: float) -> Vector2i: return Vector2i(floori(x / size), floori(z / size))
+
+
+# One mesh for each square out of what was gathered for it: {cell: [vertices, normals, colours, (uvs)]}.
+func _show(parts: Dictionary, material: Material, reach: float, shade: bool, size: float) -> void:
+	for key: Vector2i in parts:
+		var part: Array = parts[key]
+		if part[0].is_empty(): continue
+		var middle := Vector3((key.x + 0.5) * size, 0.0, (key.y + 0.5) * size)
+		var low := INF
+		for v: Vector3 in part[0]: low = minf(low, v.y)
+		middle.y = low
+		# Corners that several triangles share are kept once: a quarter of the memory.
+		var data := []
+		data.resize(Mesh.ARRAY_MAX)
+		var at := PackedVector3Array()
+		var up := PackedVector3Array()
+		var tone := PackedColorArray()
+		var uv := PackedVector2Array()
+		var order := PackedInt32Array()
+		var known := {}
+		for i in part[0].size():
+			var corner := [part[0][i], part[1][i], part[2][i]]
+			if not known.has(corner):
+				known[corner] = at.size()
+				at.append(part[0][i] - middle)
+				up.append(part[1][i])
+				tone.append(part[2][i])
+				if part.size() > 3: uv.append(part[3][i])
+			order.append(known[corner])
+		data[Mesh.ARRAY_VERTEX] = at
+		data[Mesh.ARRAY_NORMAL] = up
+		data[Mesh.ARRAY_COLOR] = tone
+		if part.size() > 3: data[Mesh.ARRAY_TEX_UV] = uv
+		data[Mesh.ARRAY_INDEX] = order
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+		var node := MeshInstance3D.new()
+		node.mesh = mesh
+		node.material_override = material
+		node.position = middle
+		node.visibility_range_end = reach
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node)
+
+
+static func _quad(part: Array, a: Vector3, b: Vector3, c: Vector3, d: Vector3, tone: Color) -> void:
+	# Seen from where it faces the corners run against the clock, and the triangles with it, as the engine wants them.
+	var up := (b - a).cross(d - a).normalized()
+	part[0].append_array([a, c, b, a, d, c])
+	for k in 6:
+		part[1].append(up)
+		part[2].append(tone)
+
+
+# A box between two corners of a frame: `along`, `out` and up, from the foot's middle.
+static func _box(part: Array, foot: Vector3, along: Vector3, out: Vector3, half: Vector2, low: float, high: float, tone: Color) -> void:
+	var a := along * half.x * (-1.0 if along.cross(Vector3.UP).dot(out) < 0.0 else 1.0)
+	var o := out * half.y
+	var l := foot + Vector3.UP * low
+	var h := foot + Vector3.UP * high
+	_quad(part, l - a + o, l + a + o, h + a + o, h - a + o, tone)
+	_quad(part, l + a - o, l - a - o, h - a - o, h + a - o, tone)
+	_quad(part, l + a + o, l + a - o, h + a - o, h + a + o, tone)
+	_quad(part, l - a - o, l - a + o, h - a + o, h - a - o, tone)
+	_quad(part, h - a + o, h + a + o, h + a - o, h - a - o, tone)
+
+
+func _rails(rails: Array, ground: Callable) -> void:
+	var p: Dictionary = profile.rail
+	var size: float = profile.cell * 2.0
+	var parts := {}
+	# The beam from its lower rim to its upper: how far towards the road, and how high over its middle.
+	var d: float = p.deep * 0.5
+	var wave := [Vector2(0.0, -d), Vector2(p.wave, -d * 0.72), Vector2(p.wave, -d * 0.4), Vector2(0.0, -d * 0.1), Vector2(0.0, d * 0.1), Vector2(p.wave, d * 0.4), Vector2(p.wave, d * 0.72), Vector2(0.0, d)]
+	for rail: Dictionary in rails:
+		var flat: Array = rail.points
+		var n := flat.size() / 3
+		if n < 3: continue
+		var at: Array[Vector3] = []
+		for i in n: at.append(Vector3(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]))
+		for i in n:
+			var way := (at[mini(i + 1, n - 1)] - at[maxi(i - 1, 0)])
+			way.y = 0.0
+			way = way.normalized()
+			# The road is to the left of the way the points run.
+			var face := Vector3(way.z, 0.0, -way.x)
+			var key := _cell(at[i].x, at[i].z, size)
+			if not parts.has(key): parts[key] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray()]
+			var part: Array = parts[key]
+			# How high the beam's middle is here: down to the ground at both ends.
+			var foot := Vector3(at[i].x, minf(ground.call(at[i].x, at[i].z), at[i].y), at[i].z)
+			var end := mini(i, n - 1 - i)
+			var high: float = (p.top - d) * minf(end / 2.0, 1.0) + d * 0.3
+			if end > 0:
+				_box(part, foot, way, face, p.post * 0.5, -0.1, at[i].y - foot.y + high + d * 0.6, p.wood)
+				_box(part, foot + face * (p.post.y * 0.5 + p.block * 0.5), way, face, Vector2(p.post.x, p.block) * 0.5, at[i].y - foot.y + high - d, at[i].y - foot.y + high + d, p.wood)
+			if i == n - 1: continue
+			var next := at[i + 1]
+			var way2 := (at[mini(i + 2, n - 1)] - at[i])
+			way2.y = 0.0
+			way2 = way2.normalized()
+			var face2 := Vector3(way2.z, 0.0, -way2.x)
+			var end2 := mini(i + 1, n - 2 - i)
+			var high2: float = (p.top - d) * minf(end2 / 2.0, 1.0) + d * 0.3
+			var out: float = p.post.y * 0.5 + p.block
+			for k in wave.size() - 1:
+				var a: Vector3 = at[i] + face * (out + wave[k].x) + Vector3.UP * (high + wave[k].y)
+				var b: Vector3 = next + face2 * (out + wave[k].x) + Vector3.UP * (high2 + wave[k].y)
+				var c: Vector3 = next + face2 * (out + wave[k + 1].x) + Vector3.UP * (high2 + wave[k + 1].y)
+				var e: Vector3 = at[i] + face * (out + wave[k + 1].x) + Vector3.UP * (high + wave[k + 1].y)
+				# A sheet, seen from the road and from behind: its material hides neither side.
+				_quad(part, a, e, c, b, p.steel)
+			laid.rail += at[i].distance_to(next)
+	_show(parts, _steel, p.reach, true, size)
+
+
+func _verges(edges: Array, ground: Callable) -> void:
+	var v: Dictionary = profile.verge
+	var g: Dictionary = profile.grass
+	var size: float = profile.cell
+	var broad: float = size * 2.0
+	var strips := {}
+	var tufts := {}
+	for edge: Dictionary in edges:
+		var flat: Array = edge.points
+		var n := flat.size() / 4
+		if n < 2: continue
+		var rows := []
+		for i in n:
+			var here := Vector3(flat[i * 4], flat[i * 4 + 1], flat[i * 4 + 2])
+			var j := mini(i + 1, n - 1)
+			var h := maxi(i - 1, 0)
+			var way := Vector3(flat[j * 4] - flat[h * 4], 0.0, flat[j * 4 + 2] - flat[h * 4 + 2]).normalized()
+			# Beyond the asphalt is to the right of the way the points run.
+			var out := Vector3(-way.z, 0.0, way.x)
+			# It thins out towards its ends, where a side road or a bridge begins.
+			var wide: float = flat[i * 4 + 3] * minf(minf(i, n - 1 - i) / 2.0 + 0.3, 1.0)
+			var mid: Vector3 = here + out * wide * 0.45
+			var rim: Vector3 = here + out * wide
+			mid.y = ground.call(mid.x, mid.z) + v.lift
+			rim.y = ground.call(rim.x, rim.z) + v.lift
+			# From just inside the asphalt's rim, on the ground there or on the road, whichever is higher: gravel lies against the edge.
+			var inner: Vector3 = here - out * 0.06
+			inner.y = maxf(ground.call(inner.x, inner.z) + v.lift, here.y - 0.01)
+			rows.append([inner, mid, rim, out, wide])
+			# Grass: little at the asphalt, more farther out, and some beyond the gravel.
+			var count: float = g.thick * wide * here.distance_to(Vector3(flat[j * 4], flat[j * 4 + 1], flat[j * 4 + 2]))
+			for k in floori(count) + (1 if _dice(here.x, here.z, 90) < count - floorf(count) else 0):
+				var far: float = sqrt(_dice(here.x, here.z, k * 7 + 1)) * (wide + 0.5) + 0.15
+				var spot: Vector3 = here + out * far + way * _dice(here.x, here.z, k * 7 + 2) * 2.0
+				spot.y = ground.call(spot.x, spot.z)
+				var tall: bool = _dice(here.x, here.z, k * 7 + 3) < g.few
+				var span: Vector2 = g.tall if tall else g.high
+				var high: float = lerpf(span.x, span.y, _dice(here.x, here.z, k * 7 + 4))
+				var key := _cell(spot.x, spot.z, size)
+				if not tufts.has(key): tufts[key] = []
+				var tone: Color = g.tones[int(_dice(here.x, here.z, k * 7 + 5) * g.tones.size()) % g.tones.size()]
+				tufts[key].append([Transform3D(Basis(Vector3.UP, _dice(here.x, here.z, k * 7 + 6) * TAU).scaled(Vector3(high * (0.55 if tall else 0.9), high, high * (0.55 if tall else 0.9))), spot), tone])
+		for i in n - 1:
+			var a: Array = rows[i]
+			var b: Array = rows[i + 1]
+			var key := _cell(a[0].x, a[0].z, broad)
+			if not strips.has(key): strips[key] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+			var part: Array = strips[key]
+			for q in [[a[0], b[0], b[1], a[1], 1.0, 1.0, 0.8, 0.8], [a[1], b[1], b[2], a[2], 0.8, 0.8, 0.0, 0.0]]:
+				var corners := [q[0], q[1], q[2], q[0], q[2], q[3]]
+				var cover := [q[4], q[5], q[6], q[4], q[6], q[7]]
+				for c in 6:
+					part[0].append(corners[c])
+					part[1].append(Vector3.UP)
+					part[2].append(Color(1, 1, 1, cover[c]))
+					part[3].append(Vector2(corners[c].x, corners[c].z))
+			laid.verge += a[0].distance_to(b[0])
+	_show(strips, _gravel, v.reach, false, broad)
+	for key: Vector2i in tufts:
+		var list: Array = tufts[key]
+		var middle := Vector3((key.x + 0.5) * size, list[0][0].origin.y, (key.y + 0.5) * size)
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.use_colors = true
+		many.mesh = _tuft
+		many.instance_count = list.size()
+		for i in list.size():
+			var put: Transform3D = list[i][0]
+			put.origin -= middle
+			many.set_instance_transform(i, put)
+			many.set_instance_color(i, list[i][1])
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = many
+		node.material_override = _blades
+		node.position = middle
+		node.visibility_range_end = g.reach + size * 0.71
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node)
+		laid.tufts += list.size()
+
+
+func _markers(posts: Array, ground: Callable) -> void:
+	var size: float = profile.cell * 4.0
+	var cells := {}
+	for i in posts.size() / 4:
+		var at := Vector3(posts[i * 4], 0.0, posts[i * 4 + 2])
+		at.y = minf(ground.call(at.x, at.z), posts[i * 4 + 1])
+		var key := _cell(at.x, at.z, size)
+		if not cells.has(key): cells[key] = []
+		cells[key].append(Transform3D(Basis(Vector3.UP, posts[i * 4 + 3]), at))
+	for key: Vector2i in cells:
+		var list: Array = cells[key]
+		var middle := Vector3((key.x + 0.5) * size, list[0].origin.y, (key.y + 0.5) * size)
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.mesh = _post
+		many.instance_count = list.size()
+		for i in list.size():
+			var put: Transform3D = list[i]
+			put.origin -= middle
+			many.set_instance_transform(i, put)
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = many
+		node.material_override = _steel
+		node.position = middle
+		node.visibility_range_end = profile.posts.reach + size * 0.71
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node)
+		laid.posts += list.size()
+
+
+# A flat post that looks along +Z, with its reflector near the top.
+func _marker() -> ArrayMesh:
+	var p: Dictionary = profile.posts
+	var part := [PackedVector3Array(), PackedVector3Array(), PackedColorArray()]
+	_box(part, Vector3.ZERO, Vector3.RIGHT, Vector3.BACK, Vector2(p.wide * 0.5, 0.006), -0.05, p.high, p.tone)
+	var w: float = p.wide * 0.42
+	var z := 0.009
+	_quad(part, Vector3(-w, p.high - 0.2, z), Vector3(w, p.high - 0.2, z), Vector3(w, p.high - 0.04, z), Vector3(-w, p.high - 0.04, z), p.mark)
+	var data := []
+	data.resize(Mesh.ARRAY_MAX)
+	data[Mesh.ARRAY_VERTEX] = part[0]
+	data[Mesh.ARRAY_NORMAL] = part[1]
+	data[Mesh.ARRAY_COLOR] = part[2]
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+	return mesh
+
+
+# A tuft one metre high: blades that bend outwards, dark at the foot.
+static func _grown(blades: int) -> ArrayMesh:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 11
+	var at := PackedVector3Array()
+	var up := PackedVector3Array()
+	var tone := PackedColorArray()
+	for b in blades:
+		var turn := dice.randf() * TAU
+		var lean := Vector3(cos(turn), 0.0, sin(turn))
+		var side := Vector3(-lean.z, 0.0, lean.x) * dice.randf_range(0.022, 0.045)
+		var foot := lean * dice.randf_range(0.0, 0.35)
+		var high := dice.randf_range(0.5, 1.0)
+		var bend := dice.randf_range(0.15, 0.7)
+		var knee := foot + lean * bend * 0.3 + Vector3.UP * high * 0.55
+		var tip := foot + lean * bend + Vector3.UP * high
+		at.append_array([foot - side, foot + side, knee + side * 0.7, foot - side, knee + side * 0.7, knee - side * 0.7, knee - side * 0.7, knee + side * 0.7, tip])
+		for shade in [0.55, 0.55, 0.9, 0.55, 0.9, 0.9, 0.9, 0.9, 1.0]: tone.append(Color(shade, shade, shade))
+		# Lit like the ground it stands on: blades have no side that could be dark.
+		for k in 9: up.append((Vector3.UP + lean * 0.25).normalized())
+	var data := []
+	data.resize(Mesh.ARRAY_MAX)
+	data[Mesh.ARRAY_VERTEX] = at
+	data[Mesh.ARRAY_NORMAL] = up
+	data[Mesh.ARRAY_COLOR] = tone
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+	return mesh
+
+
+# Grey grains that repeat, by which the gravel thins out towards the grass.
+static func _grain() -> ImageTexture:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 3
+	var image := Image.create(128, 128, true, Image.FORMAT_L8)
+	for y in 128:
+		for x in 128: image.set_pixel(x, y, Color(dice.randf(), 0, 0))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)

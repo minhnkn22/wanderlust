@@ -48,6 +48,24 @@
   "scrub": ["coyote", "sage"],
   "trees": ["redwood", "tall_redwood", "cypress", "alder"],
   "under": ["fern"],
+  "plants": {
+   "about": "What onward/road.gd plants along the road out of each stretch's growth.bin: the same folder as Fort Point's, so that one parcel serves both. plants_web is laid over it in a browser, where each variant of a kind costs up to twelve draws: measured in Chrome on the Bixby stretch, sources/road/views/README.md",
+   "folder": "res://assets/plants/big_sur",
+   "scrub": ["coyote", "sage"],
+   "trees": ["redwood", "tall_redwood", "cypress", "alder"],
+   "under": ["fern"],
+   "far": {"near": 24.0}
+  },
+  "plants_web": {
+   "near": {"tile": 96, "variants": 1},
+   "far": {"far": 1600, "tile": 384, "variants": 1},
+   "close": {"variants": 1}
+  },
+  "roadside": {
+   "about": "The road's edge for streets/roadside.gd, laid from each stretch's roadside.json (sources/road/roadside.json has the rules). tone multiplies the scan of gravel so that its mean is the tan dirt beside this road: sRGB 150 130 100 in even light, by numbers from two photographs, sources/road/views/README.md",
+   "stones": "res://assets/stones/boulders",
+   "verge": {"tone": [0.78, 1.08, 1.25]}
+  },
   "hills": [
    {"file": "res://data/far", "at": [0, 0]}
   ]
