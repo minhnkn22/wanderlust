@@ -83,6 +83,7 @@ var _bringing_bubueys := false
 var _bringing_scans := false
 var _scans_ready := false
 var _scans_loaded := {}
+var _scans_let_go := {}
 var _road_scans: RefCounted
 var _road_way := -1
 var _road_on := false
@@ -323,6 +324,7 @@ func _unmount_road(next_road := {}) -> void:
 		_road_scans = null
 		_scans_ready = false
 		_scans_loaded.clear()
+		_scans_let_go.clear()
 		Later.drop_pack(ROAD_SCANS_PARCEL)
 	camera.far = 2000.0
 
@@ -336,8 +338,10 @@ func _is_road_local(spec: Dictionary, start_stretch := "") -> bool:
 	return not sid.is_empty() and FileAccess.file_exists(stretches_dir.path_join(sid + "/town/town.json"))
 
 
-func _ensure_road_scans(timeout_ms: int) -> bool:
-	if _scans_ready and _road_scans != null:
+## `ground` ({kind: scan}) is what the place that comes lays in one: of the channels that were let go only its own come again.
+func _ensure_road_scans(timeout_ms: int, ground := {}) -> bool:
+	var gone := func(key: String) -> bool: return not _scans_loaded.has(key) and key.get_slice("/", 0) in ground.values()
+	if _scans_ready and _road_scans != null and not _scans_let_go.keys().any(gone):
 		return true
 	if not OS.has_feature("web") or FileAccess.file_exists("res://assets/scans/clean_asphalt/clean_asphalt_diff.jpg"):
 		_road_scans = Scanned.open("res://assets/scans")
@@ -351,11 +355,14 @@ func _ensure_road_scans(timeout_ms: int) -> bool:
 		if _road_scans == null:
 			_road_scans = Scanned.open("res://assets/scans")
 		var base := str(parsed.get("base", ROAD_SCANS_PARCEL))
-		var entries: Array = parsed.files
+		var wanted := ground.values()
+		var missing := func(row: Dictionary) -> bool:
+			var key := "%s/%s" % [str(row.scan), str(row.part)]
+			return not _scans_loaded.has(key) and (not _scans_let_go.has(key) or str(row.scan) in wanted)
+		var entries: Array = parsed.files.filter(missing)
 		var pending_paths := []
 		for row in entries:
 			var key := "%s/%s" % [str(row.scan), str(row.part)]
-			if _scans_loaded.has(key): continue
 			var rpath := base.path_join(str(row.file))
 			pending_paths.append(rpath)
 			var scan_name := str(row.scan)
@@ -367,9 +374,9 @@ func _ensure_road_scans(timeout_ms: int) -> bool:
 				return true, 0.0)
 		later.hurry()
 		var began := Time.get_ticks_msec()
-		while _scans_loaded.size() < entries.size() and _worth_waiting(began, timeout_ms):
+		while entries.any(missing) and _worth_waiting(began, timeout_ms):
 			await get_tree().process_frame
-		if _scans_loaded.size() < entries.size():
+		if entries.any(missing):
 			for rpath in pending_paths: later.cancel(rpath)
 			return false
 		_scans_ready = true
@@ -399,6 +406,7 @@ func _release_road_buffers() -> void:
 		for key in _scans_loaded.keys():
 			if _scans_loaded[key]:
 				_scans_loaded.erase(key)
+				_scans_let_go[key] = true
 				_scans_ready = false
 	Later.drop_pack(ROAD_SCANS_PARCEL)
 
@@ -440,11 +448,11 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 	# A place beside a road of its own comes as parcels, like a city: its ground and streets lie in them.
 	if not await _prepare_parcels(spec):
 		return {"ok": false, "reason": "parcels"}
-	if not await _ensure_road_scans(road_load_timeout_ms):
-		return {"ok": false, "reason": "scans"}
 	var place_raw = JSON.parse_string(FileAccess.get_file_as_string(str(spec.get("place", "res://data/place.json"))))
 	if not place_raw is Dictionary:
 		return {"ok": false, "reason": "place"}
+	if not await _ensure_road_scans(road_load_timeout_ms, place_raw.look.ground):
+		return {"ok": false, "reason": "scans"}
 	var candidate := Road.new()
 	candidate.look = _road_look(place_raw)
 	if OS.has_feature("web") or not _is_road_local(spec, start_stretch):
