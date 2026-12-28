@@ -87,7 +87,7 @@ void fragment() {
 		c *= 1.+age*(worn.b-.5)*.34;
 		// Tyres polish two tracks of a lane and leave rubber there, engines drip between them. Neither is even along the way. Between the lanes the stones stay pale.
 		float off = above.a*rut, near = 1.-smoothstep(.90, 1., above.a), blot = seen_as_light(texture(grain, vec2(q.x/19., q.y/5.3))).g/means.x;
-		float track = exp(-pow((off-.80)/.30, 2.)), drip = exp(-pow(off/.24, 2.))*smoothstep(.55, 1.35, blot);
+		float beside = (off-.80)/.30, track = exp(-beside*beside), drip = exp(-pow(off/.24, 2.))*smoothstep(.55, 1.35, blot);
 		c *= 1.+age*(.10-.30*track*mix(.55, 1.15, clamp(blot*.6, 0., 1.))-.34*drip)*near;
 		track *= near;
 		rough -= .10*track;
@@ -113,7 +113,7 @@ void fragment() {
 			if (kind == 1) {
 				// Years of rain and shoes: dark blots a stride wide, paler where it is walked on, dirt that stays in the joints, black spots of gum.
 				float blot = seen_as_light(texture(grain, q/5.7)).g/means.x, stain = seen_as_light(texture(grain, q.yx/2.3+.37)).g/means.x;
-				c *= mix(vec3(1.), vec3(.70, .67, .62), age*.75*smoothstep(1.05, .55, blot*.6+stain*.4));
+				c *= mix(vec3(1.), vec3(.70, .67, .62), age*.75*(1.-smoothstep(.55, 1.05, blot*.6+stain*.4)));
 				vec2 dirt = smoothstep(slabs*.5-.10, slabs*.5, j);
 				c *= 1.-.16*age*max(dirt.x, dirt.y)*clamp(stain, 0., 1.4);
 				vec2 gum = floor(p/.33);

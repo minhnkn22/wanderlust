@@ -54,10 +54,10 @@ func run(only: PackedStringArray) -> void:
 	print("dressed in %d ms" % (Time.get_ticks_msec() - began))
 	var walls: int = town.footing._walls.size() / 5
 	check(walls > 5000 and town.footing.blocks.is_empty(), "%d walls, %d blocks" % [walls, town.footing.blocks.size()])
-	# A parcel of houses alone has no cars, signals or things. It has walls.
+	# A parcel of houses alone has no cars, signals or things. Its walls are the town's, there before the parcel is: tests/homes_once.py counts them.
 	var kerbs: Array = streets.parts.filter(func(part): return "sm_street" in part.brings)
 	var homes: Array = streets.parts.filter(func(part): return "sm_homes" in part.brings)
-	check(kerbs.size() >= 3 and not homes.is_empty() and homes.all(func(part): return part.homes != null and part.homes.told.walls.size() > 20), "%d stretches of kerb, %d of houses" % [kerbs.size(), homes.size()])
+	check(kerbs.size() >= 3 and not homes.is_empty() and homes.all(func(part): return part.homes != null and part.homes.get_child_count() > 10 and part.homes.told.walls.size() < 40), "%d stretches of kerb, %d of houses" % [kerbs.size(), homes.size()])
 	check(whole.parked.cars.size() > 150, "only %d cars stand at the kerb" % whole.parked.cars.size())
 	for part in kerbs:
 		var told: int = JSON.parse_string(FileAccess.get_file_as_string(part.folder("sm_street") + "/block.json")).cars.size()

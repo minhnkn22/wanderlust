@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import nearest_points
 from shapely.strtree import STRtree
 
 from tools.solids.glb import save
@@ -20,6 +21,8 @@ from .ground import Mesh, Slope, compose, kerbs, paint, picture
 from .town import HERE, Map, buildings, cut, join, lanes, less, narrow, network, polygons, pull_back
 
 VERSION = 1
+# Metres between houses that a car wants.
+ROOM = 2.2
 MADE = "atum-world tools/streets"
 
 
@@ -64,6 +67,18 @@ def redrawn(houses, told, plane):
             h = {**h, "shape": rest}
         out.append(h)
     return sorted(out + new, key=lambda h: h["id"])
+
+
+def lost(rows, before, houses):
+    """Refuses houses that somebody drew where a car could drive before. One of the two is wrong, and a photograph tells which: the wall, or the line that the map draws for the lane."""
+    said, tree = [], STRtree([h["shape"] for h in houses])
+    for now, was in zip(rows, before):
+        if now["swept"] >= ROOM or was["swept"] < ROOM: continue
+        line = LineString(now["points"])
+        near = min((houses[k] for k in tree.query(line, predicate="dwithin", distance=ROOM)), key=lambda h: h["shape"].distance(line), default=None)
+        at = near and [round(v, 1) for v in nearest_points(line, near["shape"])[0].coords[0]]
+        said.append(f"{now['name'] or 'unnamed'} (lane {now['id']}{', a turn' if 'junction' in now else ''}) had {was['swept']} m and has {now['swept']}" + (f", beside {near['id']} at {at}" if near else ""))
+    if said: raise SystemExit(f"{len(said)} lanes that had room for a car lose it to houses that somebody drew:\n  " + "\n  ".join(said))
 
 
 def fronts(houses, streets):
@@ -133,7 +148,7 @@ def build(folder, out, more=None, changes=None):
     if rules["above"]:
         if not (folder / rules["above"]).is_file(): raise SystemExit(f"There is no {rules['above']} beside the map, and the rules name it for the heights of houses")
         with np.load(folder / rules["above"]) as got: laser = {k: got[k] for k in ("height", "at", "step")}
-    houses = buildings(town, rules, laser)
+    houses = mapped = buildings(town, rules, laser)
     if rules["drawn"]:
         if not (folder / rules["drawn"]).is_file(): raise SystemExit(f"There is no {rules['drawn']} beside the map, and the rules name it for houses that somebody draws")
         houses = redrawn(houses, json.loads((folder / rules["drawn"]).read_text()), town.plane)
@@ -141,7 +156,7 @@ def build(folder, out, more=None, changes=None):
     own, tree_area = town.own, town.box
     if town.changes.get("holes"):
         hole = join([Polygon([town.plane.metres(*p) for p in ring]) for ring in town.changes["holes"]])
-        houses = [h for h in houses if h["shape"].intersection(hole).area < h["shape"].area / 2]
+        houses, mapped = ([h for h in some if h["shape"].intersection(hole).area < h["shape"].area / 2] for some in (houses, mapped))
         town.own = less(own, hole)
         tree_area = less(tree_area, hole)
     ground = compose(town, made, houses, rules)
@@ -150,6 +165,7 @@ def build(folder, out, more=None, changes=None):
     for _ in range(4):
         if not pull_back(made, rows): break
         rows = network(town, made, rules, ground["solid"])
+    if rules["drawn"]: lost(rows, network(town, made, rules, join([h["shape"] for h in mapped])), houses)
     for row in rows: row.pop("on", None)
     overlap = narrow(rows)
     lines = paint(town, made, rules, ground["road"])
@@ -245,9 +261,9 @@ def build(folder, out, more=None, changes=None):
         # The extract lacks a part of these.
         broken=sorted(town.broken),
         # A car cannot pass here. Either the outline or the width is wrong, or it is an alley.
-        tight=[dict(lane=r["id"], name=r["name"], way=made["roads"][r["road"]].ways, clear=r["clear"]) for r in drive if r["clear"] < 2.2],
+        tight=[dict(lane=r["id"], name=r["name"], way=made["roads"][r["road"]].ways, clear=r["clear"]) for r in drive if r["clear"] < ROOM],
         # Nor round this corner, though the streets on both sides of it are wide enough.
-        corners=[dict(turn=r["id"], names=[rows[r["from"]]["name"], rows[r["next"][0]]["name"]], clear=r["swept"]) for r in rows if "junction" in r and r["swept"] < 2.2 <= min(rows[r["from"]]["swept"], rows[r["next"][0]]["swept"])],
+        corners=[dict(turn=r["id"], names=[rows[r["from"]]["name"], rows[r["next"][0]]["name"]], clear=r["swept"]) for r in rows if "junction" in r and r["swept"] < ROOM <= min(rows[r["from"]]["swept"], rows[r["next"][0]]["swept"])],
         # The map draws two streets side by side with less between them than their lanes are wide.
         overlap=overlap,
         stuck=[r["id"] for r in drive if not r["next"] and not r["leave"]])

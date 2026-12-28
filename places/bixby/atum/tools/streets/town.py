@@ -119,11 +119,29 @@ class Map:
                 elif same[1] and k < len(new) and new[k] not in joins: new[k] = n
                 else: new.insert(k, n)
             self.ways[name] = [nodes[0], *new, nodes[-1]]
+        # Whole roads that go so many metres east and south, for lines that were drawn over a picture lying beside the ground. Their joints come along: one in the middle of a street that stays slides along it.
+        roads, step = self.changes.get("roads", {}), {}
+        for name, by in roads.items():
+            if "highway" not in self.tags.get(name, {}) or name not in self.ways: raise SystemExit("The map has no road " + name)
+            for n in self.ways[name]: step.setdefault(n, []).append(by)
+        still = {n: (nodes[k - 1], nodes[k + 1]) for name, nodes in self.ways.items() if name not in roads and "highway" in self.tags.get(name, {}) for k, n in enumerate(nodes) if n in step and 0 < k < len(nodes) - 1}
+        gone_ = {}
+        for n in step.keys() & self.nodes.keys():
+            lon, lat = self.nodes[n]
+            near = Plane(lat, lon)
+            p = Point(np.mean(step[n], 0))
+            beside = [near.metres(*self.nodes[m]) for m in still.get(n, ()) if m in self.nodes]
+            if len(beside) == 2:
+                line = LineString([beside[0], (0, 0), beside[1]])
+                p = line.interpolate(line.project(p))
+            gone_[n] = (lon + p.x / near.east, lat - p.y / near.north)
+        self.nodes.update(gone_)
         # Streets that somebody traced over a photograph take their ways along.
         self.traced = traced.read(Path(path).parent, self.changes)
         if self.traced:
             lon, lat = np.mean([p for one in self.traced for p in one["line"]], axis=0)
             traced.settle(self.traced, Plane(lat, lon), self.nodes, self.ways)
+            last = max(last, *map(int, self.nodes))   # It brought points of its own
             # What runs beside the lanes is part of the trace, so that `middle` is the middle of the lanes alone.
             for name in (w for one in self.traced for w, middle in one.get("instead", {}).items() if middle is not None):
                 self.tags[name] = {k: v for k, v in self.tags[name].items() if k.split(":")[0] not in ("cycleway", "parking", "shoulder")}
@@ -141,9 +159,18 @@ class Map:
         # corners of its own, so that a neighbour or a fence that had one with it stays as it is, and two that go the same way stay joined. They go from where the map draws them: what `move` says of a corner is about the road there, or an older
         # way of saying `aside`. A road has no outline, and its joints would come apart.
         both, own, self.by = [self.changes.get(k, {}) for k in ("shift", "aside")], {}, {}
+        # A `frame` is that for all outlines of buildings inside a ring that have no correction of their own: whoever drew them had a picture that lay so much aside.
+        for one in self.changes.get("frame", []):
+            ring = Polygon(one["ring"])
+            shapely.prepare(ring)
+            parts = {what for name, more in self.relations.items() if "building" in self.tags.get(name, {}) for what, _ in more}
+            for name, nodes in self.ways.items():
+                if "building" not in self.tags.get(name, {}) and name not in parts or any(name in self.changes.get(k, {}) for k in ("shift", "aside", "outlines")): continue
+                at = [self.nodes[n] for n in nodes if n in self.nodes]
+                if at and shapely.contains_xy(ring, at).all(): both[0] = {**both[0], name: one["by"]}
         for name in {**both[0], **both[1]}:
             if name not in self.ways: raise SystemExit("The map has no " + name)
-            if "highway" in self.tags.get(name, {}): raise SystemExit(name + " is a road. `shift` and `aside` are for outlines")
+            if "highway" in self.tags.get(name, {}): raise SystemExit(name + " is a road. `shift` and `aside` are for outlines, `roads` is for it")
             by = tuple(round(sum(one.get(name, (0, 0))[k] for one in both), 3) for k in (0, 1))
             for n in self.ways[name]:
                 if (n, by) in own: continue

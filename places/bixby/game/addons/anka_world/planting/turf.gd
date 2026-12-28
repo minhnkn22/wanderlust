@@ -24,6 +24,7 @@ var _row := PackedFloat32Array()
 var _any := false
 
 
+## `picture` may give null for a section that has none.
 func setup(picture: Callable, section: float, reach: float, height: Callable, more := {}) -> void:
 	_picture = picture
 	_height = height
@@ -37,6 +38,7 @@ func setup(picture: Callable, section: float, reach: float, height: Callable, mo
 
 ## All of it at once, behind a curtain.
 func fill(eye: Vector3) -> void:
+	if not _ready_to(): return
 	_next = _corner(eye)
 	_row.clear()
 	while _next.is_finite(): _go_on()
@@ -44,6 +46,7 @@ func fill(eye: Vector3) -> void:
 
 
 func follow(eye: Vector3) -> void:
+	if not _ready_to(): return
 	if not _next.is_finite():
 		var want := _corner(eye)
 		if not _at.is_finite() or want.distance_to(_at) >= 5.0:
@@ -52,6 +55,14 @@ func follow(eye: Vector3) -> void:
 	if _next.is_finite(): _go_on()
 	lawn.visible = false
 	if _any: lawn.update(eye)
+
+
+# Not before setup(), nor for a town without pictures.
+func _ready_to() -> bool:
+	if lawn == null: return false
+	if _picture.is_valid() and _height.is_valid(): return true
+	lawn.visible = false
+	return false
 
 
 # Whole cells, so that a height is asked for where it was before.

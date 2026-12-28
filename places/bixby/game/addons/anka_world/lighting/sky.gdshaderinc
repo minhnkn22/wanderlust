@@ -111,7 +111,7 @@ vec3 anka_stars(vec3 dir) {
 	}
 	vec3 centre = cell + 0.25 + 0.5 * vec3(anka_hash(cell + 7.0), anka_hash(cell + 13.0), anka_hash(cell + 29.0));
 	float point = 1.0 - smoothstep(0.0, 0.2, length(p - centre));
-	float magnitude = pow((seed - 0.988) / 0.012, 3.0);
+	float magnitude = pow(max(seed - 0.988, 0.0) / 0.012, 3.0);
 	vec3 tint = mix(vec3(1.0, 0.84, 0.66), vec3(0.72, 0.84, 1.0), anka_hash(cell + 3.0));
 	// Extinction takes the stars near the horizon first.
 	return tint * point * (0.15 + magnitude) * anka_star_energy * (1.0 - exp(-7.0 * max(dir.y, 0.0)));
