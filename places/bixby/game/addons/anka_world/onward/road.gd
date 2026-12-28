@@ -39,8 +39,8 @@ const PAST := 16.0
 ## Metres to a stretch from which on it is fetched, and let go.
 var fetch := 3000.0
 var drop := 4200.0
-## Maximum stretches held simultaneously (0 = unlimited). On web, 2 prevents 3-stretch memory overlaps by evicting behind before reading ahead.
-var max_stretches := 2 if OS.has_feature("web") else 0
+## Maximum stretches held simultaneously (0 = unlimited). Games may cap this (e.g. 2 on web) to evict behind before reading ahead.
+var max_stretches := 0
 ## Metres by which other hills have to be nearer than those that are there.
 var hold := 1500.0
 var look := {}
@@ -182,17 +182,55 @@ func failed_stretch(id: String) -> bool:
 	return _stage_failed.has(id)
 
 
+## Cancels any active remote reader so explicit jumps or staging own later requests cleanly.
+func _cancel_reader() -> void:
+	if _reader != null:
+		_reader.cancel()
+		_reader = null
+		_coming = {}
+
+
+## Cancels in-flight remote staging (and any remote reader for `id`, or all when `id` is empty).
+func cancel_bring(id := "") -> void:
+	if not _staging.is_empty() and (id.is_empty() or str(_staging.get("id", "")) == id):
+		_cancel_stage(str(_staging.id))
+	if _reader != null and _reader.is_remote() and (id.is_empty() or str(_coming.get("id", "")) == id):
+		_cancel_reader()
+
+
 ## Begin fetching remote stretch `id` into a disposable staging dir via `later` (no-op if local or already staged).
 func bring(id: String, away := 0.0) -> void:
 	_stage_failed.erase(id)
+	# A jump can supersede the neighbour that follow() was streaming or staging. Cancel it before checking/staging
+	# so later.ask() callbacks on the shared path are never blocked by a paused remote _reader.
+	if _reader != null and _reader.is_remote():
+		_cancel_reader()
 	if ready_stretch(id) or _staging.get("id", "") == id: return
 	var one := row(id)
 	if one.is_empty() or later == null or not _manifest.has(id):
 		_stage_failed[id] = true
 		return
-	# A jump can supersede the neighbour that follow() was fetching. Later retains the first callback for each path.
 	if not _staging.is_empty(): _cancel_stage(str(_staging.id))
+	# Stay within max_stretches during explicit jumps: release non-current neighbours before fetching destination,
+	# keeping `here` intact until the destination succeeds in start().
+	if max_stretches > 0 and not stretches.has(id):
+		while stretches.size() >= max_stretches:
+			var victim := _farthest_other(Vector3.ZERO, id)
+			if victim == null: break
+			_leave(victim.id)
 	_begin_stage(one, away)
+
+
+func _farthest_other(at: Vector3, keep_id := "") -> Stretch:
+	var farthest: Stretch = null
+	var far_away := -1.0
+	for one: Stretch in stretches.values():
+		if one == here or (not keep_id.is_empty() and one.id == keep_id): continue
+		var d := one.away(at)
+		if d > far_away:
+			far_away = d
+			farthest = one
+	return farthest
 
 
 func _begin_stage(one: Dictionary, away: float) -> void:
@@ -280,6 +318,8 @@ func _reject_staged(id: String) -> bool:
 ## There, with all that is in sight, at once, or without the stretches further off than `within` metres: see fill(). False if there is no such stretch or it cannot be read, and then nothing
 ## has changed.
 func start(id: String, at: Vector3, within := INF) -> bool:
+	if _reader != null and _reader.is_remote(): _cancel_reader()
+	if not _staging.is_empty() and str(_staging.get("id", "")) != id: _cancel_stage(str(_staging.id))
 	_wait()
 	var one := row(id)
 	if one.is_empty():
@@ -302,12 +342,23 @@ func start(id: String, at: Vector3, within := INF) -> bool:
 			return false
 	here = stretches[id]
 	_move_to(here.at)
+	# Release obsolete stretches (out of drop range or over max_stretches) BEFORE fill() populates meshes/buffers.
+	for sid in stretches.keys():
+		var s: Stretch = stretches[sid]
+		if s != here and s.away(at) > drop:
+			_leave(sid)
+	if max_stretches > 0:
+		while stretches.size() > max_stretches:
+			var victim := _farthest_other(at)
+			if victim == null: break
+			_leave(victim.id)
 	fill(at, within)
 	return true
 
 
 ## All that can be seen from there, behind a curtain: also the stretches next to it, as far as `fetch` or `within` says. Others come while somebody is there already, as they do on the way.
 func fill(at: Vector3, within := INF) -> void:
+	if _reader != null and _reader.is_remote(): _cancel_reader()
 	_wait()
 	while (max_stretches <= 0 or stretches.size() < max_stretches) and _next(at, minf(fetch, within), true): _wait()
 	for one in stretches.values(): one.fill(at)
@@ -487,6 +538,7 @@ func _exit_tree() -> void:
 
 # The nearest one that is missing is read on another thread, or streamed directly when threadless. False if none is ready to start.
 func _next(eye: Vector3, near := fetch, local_only := false) -> bool:
+	if local_only and _reader != null and _reader.is_remote(): return false
 	if _task >= 0 or _reader != null: return true
 	var best := {}
 	var best_away := near

@@ -1,4 +1,4 @@
-// node publish.mjs PAGE PLACE [--days 30]: lays a finished page (pack.mjs) where a server hands it out, beside the ones before.
+// node publish.mjs PAGE PLACE [--days 30] [--lean]: lays a finished page (pack.mjs) where a server hands it out, beside the ones before.
 //
 //   PLACE/index.html            says which version counts now, and is written last
 //   PLACE/v-1a2b3c4d5e6f/       the game: everything of the page but its parts
@@ -9,6 +9,8 @@
 //
 // A version is taken away only so many days after a newer one took its place, because nobody can know who still has it open: they would drive to where the road is and find it gone. What two
 // versions have in common is one file with two names and takes its room once. What else lies in PLACE is left alone.
+//
+// --lean leaves out every file that lies there packed too: about a third of the room, for a place that is far away or nearly full. serve.mjs hands such a page out, an ordinary file server does not.
 import { constants, cpSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { dirname, join, relative, resolve, sep } from 'node:path'
@@ -57,11 +59,12 @@ function partFolders(parts) {
   return [...new Set(Object.values(parts))]
 }
 
-export function publish(page, place, days = 30, today = Date.now()) {
+export function publish(page, place, days = 30, today = Date.now(), lean = false) {
   if (!(days >= 0)) throw new Error('--days: a number, please')
   page = resolve(page)
   place = resolve(place)
-  const all = files(page), parts = all.filter((f) => f.startsWith('parts/')), rest = all.filter((f) => !f.startsWith('parts/') && !f.startsWith('index.html'))
+  const found = files(page), packed = new Set(found.filter((f) => f.endsWith('.br')))
+  const all = lean ? found.filter((f) => !packed.has(f + '.br')) : found, parts = all.filter((f) => f.startsWith('parts/')), rest = all.filter((f) => !f.startsWith('parts/') && !f.startsWith('index.html'))
   const html = readFileSync(join(page, 'index.html'), 'utf8')
   if (html.split('<head>').length !== 2) throw new Error('index.html: no head, or two')
   mkdirSync(place, { recursive: true })
@@ -135,7 +138,7 @@ export function publish(page, place, days = 30, today = Date.now()) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2), at = args.indexOf('--days')
-  const { now, fresh, gone } = publish(args[0], args[1], at < 0 ? 30 : Number(args[at + 1]))
+  const { now, fresh, gone } = publish(args[0], args[1], at < 0 ? 30 : Number(args[at + 1]), Date.now(), args.includes('--lean'))
   const nParts = now.parts ? Object.keys(now.parts).length : 0
   console.log(`${now.page}${fresh[0] ? ' is new' : ''}, ${nParts ? `${nParts} part groups` : 'no parts'}${fresh[1] ? ' (updated)' : ''}${gone.length ? `; taken away: ${gone.join(' ')}` : ''}`)
 }

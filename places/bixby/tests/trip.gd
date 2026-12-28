@@ -160,6 +160,48 @@ func run() -> void:
 	var picked_ahead := j.pick_service_stop("partington", Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.0, -1.0), "battery", {}, [{"id": "nepenthe", "offset": nepenthe_offset}])
 	check(str(picked_ahead.get("id", "")) == "nepenthe_charge_1" and str(picked_ahead.get("stretch", "")) == "nepenthe", "Cross-stretch lookahead picks real Nepenthe charger from Partington (got %s)" % [picked_ahead.get("id", "")])
 
+	# 7b2. Finding 6: autopilot food, water, and rest stops must match ONLY capable stops, use Trip consume/sleep,
+	# charge cash, decline when out of money, and never accept charge/fuel for hunger/thirst/rest.
+	check(not j.service_matches_need(charger, "food"), "Finding 6: charger must NOT match food")
+	check(not j.service_matches_need(charger, "water"), "Finding 6: charger must NOT match water")
+	check(not j.service_matches_need(charger, "energy"), "Finding 6: charger must NOT match energy")
+	var fuel_stop := {"id": "f1", "name": "Gas", "stretch": "molera", "at": [0.0, -200.0], "services": ["fuel"]}
+	check(not j.service_matches_need(fuel_stop, "food") and not j.service_matches_need(fuel_stop, "water") and not j.service_matches_need(fuel_stop, "energy"), "Finding 6: fuel stop must NOT match food/water/energy")
+	var cafe_stop := {"id": "test_cafe", "name": "Coast Cafe", "stretch": "nepenthe", "at": [0.0, -200.0], "services": ["food", "cafe", "water"]}
+	var inn_stop := {"id": "test_inn", "name": "Coast Inn", "stretch": "nepenthe", "at": [0.0, -400.0], "services": ["lodging"]}
+	check(j.service_matches_need(cafe_stop, "food") and j.service_matches_need(cafe_stop, "water") and not j.service_matches_need(cafe_stop, "energy"), "Finding 6: cafe matches food/water, not lodging")
+	check(j.service_matches_need(inn_stop, "energy") and not j.service_matches_need(inn_stop, "food"), "Finding 6: lodging matches energy, not food")
+	# Eating at cafe uses Trip.consume, spends cash, and raises food.
+	j.cash_cents = 2000
+	j.food = 15.0
+	var eat_res: Dictionary = j.use_service(cafe_stop, "food")
+	check(eat_res.get("ok", false) and j.food > 40.0 and j.cash_cents < 2000, "Finding 6: food service uses Trip.consume, spends cash, and raises food (ok=%s food=%.1f cash=%d)" % [eat_res.get("ok", false), j.food, j.cash_cents])
+	# Drinking at cafe uses Trip.consume, spends cash, and raises water.
+	var cash_pre_water := j.cash_cents
+	j.water = 15.0
+	var drink_res: Dictionary = j.use_service(cafe_stop, "water")
+	check(drink_res.get("ok", false) and j.water > 45.0 and j.cash_cents < cash_pre_water, "Finding 6: water service uses Trip.consume, spends cash, and raises water (ok=%s water=%.1f cash=%d)" % [drink_res.get("ok", false), j.water, j.cash_cents])
+	# No cash -> declines cleanly without raising gauge or going negative.
+	j.cash_cents = 0
+	j.food = 15.0
+	var broke_res: Dictionary = j.use_service(cafe_stop, "food")
+	check(not broke_res.get("ok", false) and str(broke_res.get("reason", "")) == "no_cash" and absf(j.food - 15.0) < 0.01 and j.cash_cents == 0, "Finding 6: food service declines when out of cash (res=%s food=%.1f)" % [broke_res, j.food])
+	# Resting at lodging uses Trip.sleep + room_rate, spends cash, and raises energy.
+	j.cash_cents = 6000
+	j.energy = 15.0
+	var rest_res: Dictionary = j.use_service(inn_stop, "energy")
+	check(rest_res.get("ok", false) and j.energy > 60.0 and j.cash_cents < 6000, "Finding 6: lodging service uses Trip.sleep, spends room_rate, and raises energy (ok=%s energy=%.1f cash=%d)" % [rest_res.get("ok", false), j.energy, j.cash_cents])
+	# Lodging with insufficient cash declines.
+	j.cash_cents = 500
+	j.energy = 15.0
+	var broke_rest: Dictionary = j.use_service(inn_stop, "energy")
+	check(not broke_rest.get("ok", false) and str(broke_rest.get("reason", "")) == "no_cash" and absf(j.energy - 15.0) < 0.01 and j.cash_cents == 500, "Finding 6: lodging declines when cash < room_rate")
+	# Full gauge -> does not spend cash or report ok.
+	j.cash_cents = 2000
+	j.food = 100.0
+	var full_eat: Dictionary = j.use_service(cafe_stop, "food")
+	check(not full_eat.get("ok", false) and j.cash_cents == 2000, "Finding 6: full food gauge does not charge or claim success")
+
 	# 7c. Driven distance + N leg distance never double-count; proximity arrival stamps road stops and resets leg_driven_m.
 	var jd := Journey.new()
 	check(jd.open("res://data/journey.json"), "Fresh journey opens for double-count test")

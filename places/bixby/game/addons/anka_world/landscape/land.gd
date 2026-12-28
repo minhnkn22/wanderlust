@@ -37,8 +37,8 @@ var batch_size := 1 if OS.has_feature("web") else 8
 var step_budget_ms := 4.5 if OS.has_feature("web") else 0.0
 ## When true, build pieces incrementally on the main thread without WorkerThreadPool.
 var incremental := OS.has_feature("web")
-## Compress compatibility terrain vertices/normals with ARRAY_FLAG_COMPRESS_ATTRIBUTES on a shared seam-free grid.
-var compress_vertices := true
+## Compress compatibility terrain vertices/normals with ARRAY_FLAG_COMPRESS_ATTRIBUTES on a shared seam-free grid (opt-in).
+var compress_vertices := false
 const _QUANT_SPAN_Y := 510.0 # 2 * 255 m -> 510 / 65535 = 2 / 257 m (~7.78 mm step, <= 3.9 mm error)
 const _QUANT_INV_Y := 65535.0 / _QUANT_SPAN_Y
 const _QUANT_STEP_Y := _QUANT_SPAN_Y / 65535.0

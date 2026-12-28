@@ -126,6 +126,22 @@ func run() -> void:
 	check(scene.keep.trouble == Keep.SHUT and FileAccess.get_file_as_bytes(missing.file("auto")) == original, "An absent native stretch cannot overwrite the road save with the opening town")
 	scene.free()
 
+	# Finding 4: a save on a real road.json stretch ("plaskett") absent from a 3-stretch local checkout
+	# must NOT silently fall back to point_sur or overwrite the save; must protect save with Keep.SHUT and tell player.
+	var missing_plaskett := Keep.new(base.path_join("missing-plaskett"), 2)
+	var plaskett_save := v1_body.duplicate(true)
+	plaskett_save.journey.active_scene = "big_sur"
+	plaskett_save["stretch"] = "plaskett"
+	plaskett_save["at"] = Vector3(220.7, 60.8, 1950.0)
+	check(missing_plaskett.write("auto", plaskett_save), "Wrote a v2 story on plaskett (absent in 3-stretch checkout)")
+	var orig_plaskett := FileAccess.get_file_as_bytes(missing_plaskett.file("auto"))
+	scene = _open_story(base.path_join("missing-plaskett"))
+	scene._save_now()
+	check(scene.road == null and scene._mounted_scene == "sm", "Finding 4: restore of missing stretch plaskett must stay on safe town, not fall back to point_sur (got scene=%s stretch=%s)" % [scene._mounted_scene, scene.road.here.id if (scene.road and scene.road.here) else "none"])
+	check(scene.keep.trouble == Keep.SHUT and FileAccess.get_file_as_bytes(missing_plaskett.file("auto")) == orig_plaskett, "Finding 4: missing stretch restore must protect save via Keep.SHUT without overwriting")
+	check(scene.hud._notice != "", "Finding 4: missing stretch restore must tell the player why")
+	scene.free()
+
 	# 2. Malibu ATUMKEEP v1 envelope imports read-only WITHOUT changing a single source byte.
 	var malibu_v1_prefix := base.path_join("malibu-v1")
 	var km1 := Keep.new(malibu_v1_prefix, 1)

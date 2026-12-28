@@ -1,6 +1,7 @@
 extends SceneTree
 ## An old street save, both entries on the T list, the real approach by car and a streamed road's lifetime.
 const Later := preload("res://addons/anka_world/onward/later.gd")
+const Town := preload("res://addons/anka_world/streets/town.gd")
 var failed := 0
 
 
@@ -62,12 +63,29 @@ func run() -> void:
 	for edge in [Vector3(-157, 5, -180), Vector3(410, 26, 420)]:
 		check(not ground.room(edge) and not ground.body_clear(Transform3D(Basis.IDENTITY, edge), ride._half), "Sea or map edge admits feet or wheels")
 	var sh = scene.extra_shells["sf/fort-point"].root
+	var old_stretch_ref: WeakRef = weakref(scene.road.here)
 	var gone := [weakref(sh), weakref(sh.bridge), weakref(sh.bounce[0]), weakref(sh.fort), weakref(scene.road), weakref(scene.road.look.finishes.road)]
 	var parcel: String = scene.journey.scene_spec("sf").parcels[0]
 	var backing := folder.path_join("test.pck")
 	FileAccess.open(backing, FileAccess.WRITE).store_8(1)
 	Later._packs[parcel] = {"": backing}
+	# Finding 5: add a live vehicle on the road's network before leaving for Dewey St.
+	# Leaving the road must NOT clear net.lanes before ride.carry_over() reads it,
+	# AND must free the retiring road/stretch BEFORE the next town's _fill_town() loads sections.
+	if scene.road.here.net and not scene.road.here.net.lanes.is_empty():
+		ride.traffic.add({}, 0, minf(20.0, scene.road.here.net.length(0) * 0.5))
+	var freed_before_fill := [false]
+	var checked_fill := [false]
+	var on_child := func(child: Node) -> void:
+		if child is Town:
+			child.came.connect(func(_id: String, _n: Node) -> void:
+				if not checked_fill[0]:
+					checked_fill[0] = true
+					freed_before_fill[0] = old_stretch_ref.get_ref() == null)
+	scene.child_entered_tree.connect(on_child)
 	await stop(scene, "dewey")
+	scene.child_entered_tree.disconnect(on_child)
+	check(checked_fill[0] and freed_before_fill[0], "Finding 5: retiring road stretch must be freed BEFORE next town fills (checked=%s freed=%s)" % [checked_fill[0], freed_before_fill[0]])
 	check(gone.all(func(ref): return ref.get_ref() == null), "Leaving the road retained nodes or materials")
 	check(not FileAccess.file_exists(backing) and not Later.whole(parcel), "Left the road parcel in memory")
 	Later._packs.erase(parcel)
