@@ -332,8 +332,10 @@ func _is_road_local(spec: Dictionary, start_stretch := "") -> bool:
 	return not sid.is_empty() and FileAccess.file_exists(stretches_dir.path_join(sid + "/town/town.json"))
 
 
-func _ensure_road_scans(timeout_ms: int) -> bool:
-	if _scans_ready and _road_scans != null:
+## The pictures of a road's surfaces. Those of the ground are laid in one and their bytes let go then (`_let_scans_go`): a place with
+## another `ground` ({kind: scan}) lays its own, and for that its few come again, out of the browser's store.
+func _ensure_road_scans(timeout_ms: int, ground := {}) -> bool:
+	if _scans_ready and _road_scans != null and not false in _scans_loaded.values():
 		return true
 	if not OS.has_feature("web") or FileAccess.file_exists("res://assets/scans/clean_asphalt/clean_asphalt_diff.jpg"):
 		_road_scans = Scanned.open("res://assets/scans")
@@ -347,11 +349,14 @@ func _ensure_road_scans(timeout_ms: int) -> bool:
 		if _road_scans == null:
 			_road_scans = Scanned.open("res://assets/scans")
 		var base := str(parsed.get("base", ROAD_SCANS_PARCEL))
-		var entries: Array = parsed.files
+		var wanted := ground.values()
+		var missing := func(row: Dictionary) -> bool:
+			var key := "%s/%s" % [str(row.scan), str(row.part)]
+			return not _scans_loaded.has(key) or (not _scans_loaded[key] and row.scan in wanted)
+		var entries: Array = parsed.files.filter(missing)
 		var pending_paths := []
 		for row in entries:
 			var key := "%s/%s" % [str(row.scan), str(row.part)]
-			if _scans_loaded.has(key): continue
 			var rpath := base.path_join(str(row.file))
 			pending_paths.append(rpath)
 			var scan_name := str(row.scan)
@@ -363,9 +368,9 @@ func _ensure_road_scans(timeout_ms: int) -> bool:
 				return true, 0.0)
 		later.hurry()
 		var began := Time.get_ticks_msec()
-		while _scans_loaded.size() < entries.size() and _worth_waiting(began, timeout_ms):
+		while entries.any(missing) and _worth_waiting(began, timeout_ms):
 			await get_tree().process_frame
-		if _scans_loaded.size() < entries.size():
+		if entries.any(missing):
 			for rpath in pending_paths: later.cancel(rpath)
 			return false
 		_scans_ready = true
@@ -385,6 +390,14 @@ func _ensure_road_scans(timeout_ms: int) -> bool:
 	_road_scans = Scanned.open(ROAD_SCANS_PARCEL)
 	_scans_ready = true
 	return true
+
+
+## The ground's pictures are laid in one now, and the bytes that they came as are not needed until another ground is laid.
+func _let_scans_go() -> void:
+	if _road_scans:
+		for key: String in _road_scans.kept(): _scans_loaded[key] = false
+		_road_scans.release_raw()
+	Later.drop_pack(ROAD_SCANS_PARCEL)
 
 
 ## Somebody waits behind the curtain. Not for a whole minute if there is no line: then nothing has come for NO_LINE seconds.
@@ -424,11 +437,11 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 	# A place beside a road of its own comes as parcels, like a city: its ground and streets lie in them.
 	if not await _prepare_parcels(spec):
 		return {"ok": false, "reason": "parcels"}
-	if not await _ensure_road_scans(road_load_timeout_ms):
-		return {"ok": false, "reason": "scans"}
 	var place_raw = JSON.parse_string(FileAccess.get_file_as_string(str(spec.get("place", "res://data/place.json"))))
 	if not place_raw is Dictionary:
 		return {"ok": false, "reason": "place"}
+	if not await _ensure_road_scans(road_load_timeout_ms, place_raw.look.ground):
+		return {"ok": false, "reason": "scans"}
 	var candidate := Road.new()
 	candidate.look = _road_look(place_raw)
 	if OS.has_feature("web") or not _is_road_local(spec, start_stretch):
@@ -480,7 +493,12 @@ func _commit_road_candidate(scene_id: String, spec: Dictionary, staged: Dictiona
 		s.unmount()
 	extra_shells.clear()
 	_cued.clear()
+	# The road that comes has the pictures of the one that goes.
+	var had := [_road_scans, _scans_ready, _scans_loaded.duplicate()]
 	_unmount_road()
+	_road_scans = had[0]
+	_scans_ready = had[1]
+	_scans_loaded = had[2]
 	_road_place = staged.place
 	clock.latitude = float(_road_place.latitude.value)
 	road = staged.road
@@ -501,9 +519,7 @@ func _commit_road_candidate(scene_id: String, spec: Dictionary, staged: Dictiona
 	road.light(rig.sky_light() + rig.sun_light() * 0.3, rig.sun_direction, 0.45 * smoothstep(0.12, -0.08, rig.sun_direction.y))
 	_mounted_scene = scene_id
 	ears.settle()
-	if _road_scans and _road_scans.has_method("release_raw"):
-		_road_scans.release_raw()
-	Later.drop_pack(ROAD_SCANS_PARCEL)
+	_let_scans_go()
 	_mount_road_extras(spec, staged.at)
 	hud.show_streets()
 	if place_car:
@@ -551,9 +567,7 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF) 
 	camera.far = 300000.0
 	rig.sun.shadow_enabled = bool(spec.get("shadows", true))
 	road.light(rig.sky_light() + rig.sun_light() * 0.3, rig.sun_direction, 0.45 * smoothstep(0.12, -0.08, rig.sun_direction.y))
-	if _road_scans and _road_scans.has_method("release_raw"):
-		_road_scans.release_raw()
-	Later.drop_pack(ROAD_SCANS_PARCEL)
+	_let_scans_go()
 	return true
 
 

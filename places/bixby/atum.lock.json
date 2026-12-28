@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "7a6c26500c62e5b8a42c74d3b778d56c87d8bcbc",
+ "commit": "9a2894165a3f7040fc27a15683658c4448beff39",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -372,7 +372,7 @@
   "game/addons/anka_world/environment/foliage.gdshaderinc": "3caeaf90ab7d2ab209d512e908b324e7176143ac00a534fc151b23d4bdf90d08",
   "game/addons/anka_world/environment/grounding.gd": "a376d749d0ee1a659c97062f6590c5b808c27994f2939aca4dc7b6bab4e952a2",
   "game/addons/anka_world/environment/room.gd": "ffd6978306f05b7d2582094afead78ae9b4db38e92c83ee4c34ed3145842ffba",
-  "game/addons/anka_world/environment/scanned.gd": "931068a219275dbc60c6f549b467701e875aca9b252e96197f7c6883482f0189",
+  "game/addons/anka_world/environment/scanned.gd": "22ca8d420ac50a1092d9557a81bc65bc9cd705b1edb09e65f04e348614933394",
   "game/addons/anka_world/environment/surface.gdshaderinc": "1b146d158ab356fc393ab5881221ffb4bed614e2b319319be81f42b93099c703",
   "game/addons/anka_world/fronts/README.md": "d10528702bc78a6f78743363ca3c794297213791f9e52711dd743d540e64f71f",
   "game/addons/anka_world/fronts/boards.gd": "61bee8fb76094d8b36b19b75111ed4b1b08a8d7d1ed9b2a06b7b696980c07645",

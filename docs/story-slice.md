@@ -276,3 +276,4 @@ The headless story now checks the lamps after dark, sleeping across midnight and
 - `story_browser_check.mjs` stops there, looks at it from five spots (`gate-*.png`) and tells its frames. `storyState.beside` names the extras that are drawn.
 - Not yet run at this commit: the page in Chrome with the parcel. The shader list has to be recorded anew, since `strand.gdshader` is new.
 - Assembled with the poles, wires, signals and parked cars on the way to breakfast (`feat/dewey` 6b91bac2). Engine candidate `feat/to-the-bridge`.
+- Two roads with different ground in one visit: the bytes of the ground's pictures are let go once they are laid in one (`_let_scans_go`), and only the few that another `look.ground` names come again. Found in Chrome: from Highway 1 to Fort Point there was a ground without pictures.
