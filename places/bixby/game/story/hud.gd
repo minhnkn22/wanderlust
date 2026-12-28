@@ -28,6 +28,7 @@ var keys := Keys.new([
 	{"id": "view", "keys": [KEY_C, KEY_V], "shows": "C", "says": "View", "in": ["car", "foot"], "group": "Move", "hint": true},
 	{"id": "rescue", "keys": [KEY_R], "shows": "R", "says": "Back on the road", "in": ["car"], "group": "Car"},
 	{"id": "photo", "keys": [KEY_7], "shows": "7", "says": "Photo", "group": "Story"},
+	{"id": "who", "keys": [KEY_8], "shows": "8", "says": "Change character", "group": "Story"},
 	{"id": "guide", "keys": [KEY_H], "shows": "H", "says": "All keys", "group": "Story", "hint": true},
 ])
 

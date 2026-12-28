@@ -57,6 +57,8 @@ var outside: bool:
 	get: return view != "seat"
 	set(to):
 		if to != outside: view = "chase" if to else "seat"
+## The driver's door opens and shuts by itself while somebody gets in or out. False where a figure does it: people/player.gd.
+var swings_door := true
 ## Metres from the car at which one can get in.
 var arm := 1.1
 var _half := Vector2.ONE
@@ -305,7 +307,7 @@ func step(dt: float, wish := Vector2.ZERO, hand := false, rain := 0.0, walker :=
 	_door += left
 	# Open, and shut again, while somebody gets in or out.
 	var open := smoothstep(0.0, 0.35, _door) * (1.0 - smoothstep(0.55, 0.95, _door))
-	if _handle: car.doors[_handle] = open
+	if _handle and swings_door: car.doors[_handle] = open
 	_solid(walker)
 
 

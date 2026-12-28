@@ -471,7 +471,7 @@ if (mode === 'full' || mode === 'sm') {
   await page.evaluate(() => window.storyDebug?.walkToAnchor('sm/dewey', 'bay'))
   await sleep(400)
   await page.keyboard.press('KeyF')
-  await sleep(600)
+  await sleep(3200)
   await page.evaluate(() => { window.__mem.frames = [] })
   await page.keyboard.press('KeyG')
   await sleep(30000)
@@ -502,7 +502,7 @@ if (mode === 'full-road') {
   await setPhase('enter_' + northbound[0].id)
   await page.evaluate(() => window.storyDebug?.jumpScene('big_sur'))
   let s = await waitIdle((st) => { trackStretches(st); return st?.activeScene === 'big_sur' && !st.changing && st.stretch === northbound[0].id }, 90000)
-  if (!s.seated) { await page.keyboard.press('KeyF'); await sleep(500) }
+  if (!s.seated) { await page.keyboard.press('KeyF'); await sleep(3200) }
   await page.evaluate(() => { window.__mem.frames = []; window.__mem.slowFrames = []; window.__mem.gl.linkStalls = []; if (window.__onwardPerf) window.__onwardPerf.length = 0 })
   await sleep(1500)
   stages.push(await snap(`01_${northbound[0].id}`))
@@ -587,7 +587,7 @@ if (s.stretch !== 'point_sur') {
   await page.evaluate(() => window.storyDebug?.goStretch('point_sur', 1490.0, 876.0))
   s = await waitIdle((st) => st?.stretch === 'point_sur' && !st.changing, 75000)
 }
-if (!s.seated) { await page.keyboard.press('KeyF'); await sleep(500) }
+if (!s.seated) { await page.keyboard.press('KeyF'); await sleep(3200) }
 await setPhase('drive_point_sur')
 await page.keyboard.press('KeyG')
 await sleep(1000)

@@ -22,9 +22,17 @@ The GLB retains constant tracks, including the fingers, so a new clip restores w
 Use the studio's Rocketbox bake at revision 0323107c990dad7dc67b101055c0314f77f1eabf. Run `node godot/people.mjs DATA` in the source checkout with its locked dependencies. It copies the edge-extended hair colour from the checked-in godot/people/maps. The source tree keeps the masters in `src/assets/rocketbox`, motion and hashes in `godot/people`, the fitting in `src/cabinBody.js` and `src/hold.js`. Each player.json records SHA-256 of the actual inputs to the final conversion. From the engine root with Python and Pillow 13:
 
 ```sh
-python3 tools/people/player.py DATA assets/people/players pf
+python3 tools/people/player.py DATA assets/people/players pf pm
 godot --headless --script tests/anka_player.gd
 godot --rendering-method forward_plus --resolution 640x400 --script tests/anka_player_views.gd -- /absolute/path/sheet.jpg pf
 ```
 
 The skin and authored recordings are reused with the [Microsoft MIT notice](../../../assets/people/players/CREDITS.md). Include it even if the game exports only the binary files and JSON. No new runtime library, online service or editor import. The earlier still drivers lack leg and finger motion. The full custom skin and hair shader is for Forward+. This version uses the engine picture reader, standard lit materials, tangent-space normals and alpha cutouts with colour extended into the transparent area. Four colour draws including the contact patch, at most two pictures per material, plus any shadow passes the host enables. A warm-up needs a real draw with the same light variants as play. The host records its own web shader list.
+
+## Getting in and out
+
+Use "in" or "out" for 1.56 s, with the same car, frame and wheel as for "car". Switch on the signal `finished(how: String)`. Call `cut()` to take the final pose and shut the door immediately. Both paths signal once. While crossing, leave car.doors to the figure and disable the ride's independent door timer. The player uses the previous foot frame at entry. For exit, pass an optional `landing` Transform3D at the chosen safe place to stand. The end correction accommodates a landing within one metre of the captured one. Farther away or on the other side of the car, use the host's immediate transition. The host owns the approach, collision checks, saving, and the decision whether a transfer is possible.
+
+The two directions have separate recordings. Each row is car-local X, Z, yaw, standing share and door opening. The shared clock interpolates both the door path and the recorded pose. The spring contribution rises as the body sits down. On a turned wheel only the upper body eases into the current grip. The parked, level, left-hand-drive Model Y is the tested fit. Hands may lose contact when the ground or landing differs from the recording. A hand grip is calibrated to a particular rim, and the seated pose to a 43 cm chair. Change the source fit and re-bake for a substantially different vehicle or posture.
+
+The view test also writes a sheet of the other figure and door samples beside each sheet. Use the first sheet's figure when measuring memory. Its baseline precedes loading the car and its mirror viewports.

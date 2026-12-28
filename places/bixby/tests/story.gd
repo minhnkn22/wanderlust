@@ -44,6 +44,24 @@ func _walk(scene, to: Vector3) -> float:
 	return left
 
 
+# F, the few steps to the door, and through it. How long it took, in seconds.
+func _board(scene) -> float:
+	_press(scene, "enter")
+	var spent := 0.0
+	while scene.state() != "car" and spent < 4.0:
+		scene._walk_to_door(DT, Vector2.ZERO)
+		scene._show_you(DT)
+		spent += DT
+	var opened := 0.0
+	while scene._crossing != "" and spent < 8.0:
+		scene.ride.step(DT)
+		scene._show_you(DT)
+		opened = maxf(opened, scene.ride.car.doors["door-fl"])
+		spent += DT
+	check(opened > 0.9 and scene.ride.car.doors["door-fl"] == 0.0, "The door opens for them and shuts (%.2f)" % opened)
+	return spent
+
+
 # Until the light is back after another scene has come.
 func _curtain(scene) -> void:
 	await process_frame
@@ -215,7 +233,8 @@ func run() -> void:
 	scene._sync_camera(DT)
 	check(scene.hud._notice == "Through your eyes" and scene.camera.position.distance_to(scene.walker.eye(scene.yaw)) < 0.01, "and C looks out of their eyes")
 	scene.act("view")
-	_press(scene, "enter")
+	var took := _board(scene)
+	check(took < 4.5, "In the seat after %.1f s" % took)
 	check(scene.state() == "car", "Entered car on F")
 	check(scene.ride.view == "chase" and scene.hud.keys.hint("car").any(func(row): return "View" in str(row)) and scene.hud.keys.hint("foot").any(func(row): return "View" in str(row)), "One sees the car from behind, and the screen says how to change that")
 	var views := []
@@ -251,6 +270,8 @@ func run() -> void:
 	check(scene.shells["sm/bubueys"].drawn() and not home.drawn() and home.outside == null and scene.town.footing.places.is_empty(), "Near the café it is there, and the room has gone")
 	check(scene.journey.active_pin().at.is_equal_approx(scene.venue_anchor("sm/bubueys", "door")), "The pin is on the door of the place itself")
 	# Get out, walk in from the street on one's own feet, pay breakfast once, and never twice.
+	scene.act("who")
+	check(scene.who == "pm" and scene.snapshot().who == "pm", "8 lets somebody else take the trip, and the saved game knows")
 	_press(scene, "leave")
 	check(scene.state() == "foot", "Exited car at Bubuey's")
 	# Round the tail of the car and through the gap in the fence.

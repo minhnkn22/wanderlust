@@ -41,7 +41,8 @@ const BUBUEYS_PARCELS := [
 const CAFE_SOUNDS := "res://assets/sounds/cafe"
 const ROAD_SCANS_PARCEL := "res://assets/road_scans"
 const ROAD_SCANS_MANIFEST := "res://data/road_scans.json"
-const YOU := "res://assets/people/players/pf"
+const FIGURES := ["pf", "pm"]
+const FIGURE := "res://assets/people/players/%s"
 const FOV := 62.0
 const VIEW_NAMES := {"chase": "Chase view", "wide": "Wide view", "hood": "Hood view", "seat": "Driver's seat"}
 const ROAD_SOON := 1200.0
@@ -81,6 +82,15 @@ var over_shoulder := true
 # The player's own figure, people/player.gd, or null.
 var you: Player
 var _foot_speed := 0.0
+var who := "pf"
+# On the way to the car's door, and then "in" or "out" while they pass through it.
+var _to_door := false
+var _wished := false
+var _door_time := 0.0
+var _crossing := ""
+# The eye goes over to somebody who has got out.
+var _ease_from := Transform3D()
+var _ease := 1.0
 # Seconds since somebody last looked round by themselves.
 var _looked := 0.0
 var kept := {}
@@ -150,11 +160,13 @@ func _ready() -> void:
 	# One wakes looking at the door.
 	var door := venue_anchor(str(journey.data.get("origin", "")), "door")
 	if door.is_finite(): yaw = atan2(spawn.x - door.x, spawn.z - door.z)
+	walker.facing = yaw
 
 	_setup_car()
 	you = Player.new()
 	add_child(you)
-	if not you.open(YOU):
+	you.finished.connect(func(_how): _crossing = "")
+	if not you.open(FIGURE % who):
 		you.queue_free()
 		you = null
 	var t_car := Time.get_ticks_msec()
@@ -1131,9 +1143,9 @@ func act(id: String) -> void:
 					_save_now()
 		"enter":
 			if ride and ride.near(walker.body):
-				ride.enter(camera)
-				yaw = 0.0
-				pitch = 0.0
+				_door_time = 0.0
+				_to_door = _by_the_door(true, 2.6)
+				if not _to_door: _get_in()
 		"leave":
 			if not ride or not ride.seated:
 				return
@@ -1145,6 +1157,10 @@ func act(id: String) -> void:
 			shoulder.reset()
 			yaw = ride.car.rotation.y
 			walker.facing = yaw
+			_ease_from = camera.global_transform
+			_ease = 0.0
+			_crossing = "out" if _by_the_door(false, 1.0) else ""
+			ride.swings_door = _crossing == ""
 			pitch = 0.0
 		"advance":
 			if not journey.can_advance_cut(): return
@@ -1201,6 +1217,11 @@ func act(id: String) -> void:
 			else: return
 			if ride and ride.seated: yaw = 0.0
 			pitch = 0.0
+		"who":
+			if you == null: return
+			_be(FIGURES[(FIGURES.find(who) + 1) % FIGURES.size()])
+			hud.say("Someone else takes the trip", 1.8)
+			_save_now()
 		"rescue":
 			if ride and ride.seated:
 				if journey.battery <= 0.0:
@@ -1467,9 +1488,11 @@ func _process(dt: float) -> void:
 				hud.say("Waiting for the next stretch of road", 2.0)
 			moved = Vector2(ride.car.position.x - before_car.origin.x, ride.car.position.z - before_car.origin.z).length()
 			walker.body = ride.car.position
+	_wished = wish != Vector2.ZERO
+	if seated: _to_door = false
 	if not seated and not blocked:
 		var before := walker.body
-		walker.step(dt, wish, yaw, RUN if hud.keys.held("run", "foot") else WALK)
+		if not (_to_door and _walk_to_door(dt, wish)) and _crossing == "": walker.step(dt, wish, yaw, RUN if hud.keys.held("run", "foot") else WALK)
 		if _waiting_for_ground(walker.body): walker.place(before)
 		elif dt > 0.0:
 			foot_speed = Vector2(walker.body.x - before.x, walker.body.z - before.z).length() / dt
@@ -1623,23 +1646,74 @@ func _sync_camera(dt: float) -> void:
 		camera.fov = FOV + ride.widens()
 		return
 	camera.fov = FOV
-	if you and over_shoulder: camera.global_transform = shoulder.eye(walker, yaw, pitch, dt)
+	if you and over_shoulder:
+		var to := shoulder.eye(walker, yaw, pitch, dt)
+		_ease = minf(1.0, _ease + dt / 0.8)
+		camera.global_transform = _ease_from.interpolate_with(to, smoothstep(0.0, 1.0, _ease)) if _ease < 1.0 else to
 	else:
 		camera.position = walker.eye(yaw)
 		camera.rotation = Vector3(pitch, yaw, 0.0)
 
 
+# Another figure. The one there was stays if it cannot be read.
+func _be(one: String) -> void:
+	if you == null or one == who: return
+	you.cut()
+	if you.open(FIGURE % one): who = one
+
+
 # Whoever plays, where they are, and as much of them as this view can show.
+# Whether they stand on the driver's side, no farther than this from where one gets in or has got out.
+func _by_the_door(entering: bool, far: float) -> bool:
+	if you == null: return false
+	var spot := you.beside(ride.car.global_transform, entering)
+	var there := ride.car.global_transform.affine_inverse()
+	return walker.body.distance_to(spot) < far and (there * walker.body).x * (there * spot).x > 0.5
+
+
+func _get_in() -> void:
+	_to_door = false
+	_crossing = "in" if _by_the_door(true, 1.0) else ""
+	ride.swings_door = _crossing == ""
+	ride.enter(camera)
+	yaw = 0.0
+	pitch = 0.0
+
+
+# Three steps to the door by themselves. Any key gives the feet back.
+func _walk_to_door(dt: float, wish: Vector2) -> bool:
+	_door_time += dt
+	if wish != Vector2.ZERO or ride == null or not ride.near(walker.body):
+		_to_door = false
+		return false
+	var way := you.beside(ride.car.global_transform) - walker.body
+	way.y = 0.0
+	if way.length() < 0.12 or _door_time > 2.0:
+		_get_in()
+		return true
+	walker.step(dt, Vector2(0, 1), atan2(-way.x, -way.z), clampf(way.length() / 0.25, 0.4, 1.0) * 2.1)
+	return true
+
+
 func _show_you(dt: float) -> void:
 	if you == null: return
 	var stands := _viewer != Transform3D()
 	you.visible = not journey.opening_active() or stands
 	if not you.visible: return
+	# Whoever steers or walks off is through the door at once, and so is whoever is somewhere else by now.
+	if _crossing != "" and ((_crossing == "in") != (state() == "car") or _wished or absf(ride.driver.speed()) > 0.5):
+		you.cut()
+		_crossing = ""
+	if _crossing != "":
+		you.step(dt, {"how": _crossing, "at": ride.car.global_transform, "car": ride.car, "wheel": CarBody.rim_angle(ride.car.wheel_angle), "floor": walker.ground.floor_height_at,
+			"landing": Transform3D(Basis(Vector3.UP, walker.facing), walker.body), "seen": "all" if stands or (ride.outside if _crossing == "in" else over_shoulder) else "shadow"})
+		return
 	if state() == "car":
 		you.step(dt, {"how": "car", "at": ride.car.global_transform, "car": ride.car, "wheel": CarBody.rim_angle(ride.car.wheel_angle), "seen": "all" if ride.outside or stands else "headless"})
 		return
 	var seen := "all"
-	if not stands: seen = "headless" if not over_shoulder else "shadow" if shoulder.close() else "all"
+	# Nobody looks down their own collar.
+	if not stands and (not over_shoulder or shoulder.close()): seen = "shadow"
 	# Out of their own eyes the body faces with the look.
 	if not over_shoulder: walker.facing = yaw
 	var feet := walker.body - Vector3.UP * (walker.lift + walker.rise)
@@ -1650,6 +1724,7 @@ func _show_you(dt: float) -> void:
 func _cut_to(shot: int) -> void:
 	_filmed = shot
 	shoulder.reset()
+	_ease = 1.0
 	for sh: Shell in shells.values():
 		if sh.drawn() and sh.root.has_method("arrive"): sh.root.arrive()
 
@@ -1785,6 +1860,8 @@ func _publish_web_state() -> void:
 		"z": walker.body.z,
 		"seated": state() == "car",
 		"view": (ride.view if state() == "car" else "shoulder" if you and over_shoulder else "eyes") if ride else "",
+		"who": who if you else "",
+		"crossing": _crossing,
 		"itself": ride != null and ride.driver.driving_itself(),
 		"insides": (camera.cull_mask & Surroundings.INSIDE) != 0,
 		"drawn": shells.keys().filter(func(id): return shells[id].drawn()),
@@ -1841,6 +1918,7 @@ func snapshot() -> Dictionary:
 		"doors": door_states,
 		"ride": ride.state() if ride else kept.get("ride", {}),
 		"over_shoulder": over_shoulder,
+		"who": who,
 		"journey": journey.snapshot(),
 	}, true)
 	if road != null and road.here != null:
@@ -1857,6 +1935,7 @@ func _restore(from: Dictionary) -> void:
 	# From before there were four views.
 	if from.get("ride") is Dictionary and not from.ride.has("view"): from.ride.view = "chase"
 	over_shoulder = bool(from.get("over_shoulder", true))
+	if from.get("who") in FIGURES: _be(from.who)
 	if from.get("journey") is Dictionary:
 		journey.restore(from.journey)
 	var saved_stretch := str(from.get("stretch", ""))
@@ -1914,6 +1993,7 @@ func _apply_saved_pose(from: Dictionary) -> void:
 			_show_places(at)
 	if from.get("yaw") is float and is_finite(from.yaw):
 		yaw = from.yaw
+	walker.facing = yaw
 
 
 func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: String, saved_at: Vector3) -> void:

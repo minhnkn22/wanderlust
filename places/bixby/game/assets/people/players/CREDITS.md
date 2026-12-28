@@ -1,6 +1,6 @@
 # Players
 
-[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9), Female_Adult_03 (pf), skin, bones, pictures and captured motion. Microsoft, 2020, MIT.
+[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9), Female_Adult_03 (pf), Male_Adult_07 (pm), skin, bones, pictures and captured motion. Microsoft, 2020, MIT.
 The clothes were recoloured and the tracks retargeted to these bodies. The arms, fingers and seated poses were fitted to the Model Y.
 The changes and choreography belong to the studio. The source bake and conversion are described in [the player guide](../../../addons/anka_world/people/PLAYER.md).
 Carry the following notice with every distribution.
