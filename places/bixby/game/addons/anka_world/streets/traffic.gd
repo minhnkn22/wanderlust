@@ -38,6 +38,8 @@ const TRIES := 4
 ## Whoever joins the traffic on the way somewhere goes this many metres further, or turns that much more, for a way that is a second shorter.
 const PER_SECOND := 2.0
 const IN_LANE := 2.0
+## Whoever comes into the lane at whose side they wanted to stop, but this many metres past it, stops there instead of going round the block.
+const PAST := 12.0
 
 var net: Network
 var vehicles: Array[Dictionary] = []
@@ -86,7 +88,11 @@ func stand(bodies: Array) -> void:
 	_alive.clear()
 	_index()
 	for v in vehicles.duplicate():
-		if v.away or v.loose: continue
+		if v.away: continue
+		if v.loose:
+			# It was on its way into a lane that is closed now.
+			if v.loose.get("lane", -1) >= 0 and not fits(v.loose.lane, v.kind): v.loose.merge({"lane": -1, "back": null, "held": 0.0}, true)
+			continue
 		if ([v.lane] + Array(v.tail) + Array(v.plan)).all(func(id): return net.takes(id, v.kind.width, v.kind.as)): continue
 		# The player's car is one of them while it drives by itself. It has to find another way.
 		if v.has("to"): _let_go(v)
@@ -939,6 +945,11 @@ func _stray(v: Dictionary, dt: float) -> void:
 			return
 		var on := net.project(out.lane, _on_lane(out))
 		var low: float = minf(half.y, net.length(out.lane) * 0.5)
+		var askew := _askew(out, on.s)
+		if v.has("to") and out.lane == v.to and absf(v.to_s - on.s) < 2.5 and on.away < 0.6 and absf(askew) < 0.25:
+			# It stands in its lane and where it wants to go. The shortest way back would lead past it.
+			_rejoin(v, on, askew, PackedInt32Array([out.lane]))
+			return
 		var goal := clampf(on.s + 2.0, low, net.length(out.lane) - low)
 		out.back = WayBack.new()
 		out.back.start(out.pose, flat(Transform3D(Basis.looking_at(net.way(out.lane, goal)), net.point(out.lane, goal))), 0.6 + 0.3 * out.tries,
@@ -951,9 +962,9 @@ func _stray(v: Dictionary, dt: float) -> void:
 		return
 	if back.plan.is_empty():
 		var there := net.project(out.lane, _on_lane(out))
-		var yaw := angle_difference(atan2(-net.way(out.lane, there.s).x, -net.way(out.lane, there.s).z), out.pose.basis.get_euler().y)
+		var yaw := _askew(out, there.s)
 		if there.away < 1.8 and absf(yaw) < 0.4:
-			var found_route := _route_for(v, out.lane, there.s)
+			var found_route := _route_for(v, out.lane, there.s, PAST)
 			if found_route != null: _rejoin(v, there, yaw, found_route)
 			else: _once_more(v)
 		else: _once_more(v)
@@ -968,6 +979,12 @@ func _stray(v: Dictionary, dt: float) -> void:
 	out.pose = now.pose
 	v.v = now.speed
 	v.curve = now.curve
+
+
+# By how many radians it stands across its lane, to the left.
+func _askew(out: Dictionary, s: float) -> float:
+	var way := net.way(out.lane, s)
+	return angle_difference(atan2(-way.x, -way.z), out.pose.basis.get_euler().y)
 
 
 func _once_more(v: Dictionary) -> void:
@@ -1043,9 +1060,9 @@ func _lane_for(v: Dictionary) -> int:
 
 
 # Route to v.to (PackedInt32Array), empty PackedInt32Array when no routing is needed, or null when unreachable.
-func _route_for(v: Dictionary, id: int, s: float) -> Variant:
+func _route_for(v: Dictionary, id: int, s: float, past := 1.0) -> Variant:
 	if not v.has("to"): return PackedInt32Array()
-	if id == v.to: return PackedInt32Array([id]) if s < v.to_s + 1.0 else null
+	if id == v.to: return PackedInt32Array([id]) if s < v.to_s + past else null
 	var r := net.route(id, v.to, v.kind.width, v.kind.as)
 	return r if not r.is_empty() else null
 
