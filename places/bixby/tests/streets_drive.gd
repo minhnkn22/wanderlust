@@ -1,6 +1,6 @@
 extends Node
 ## The drive from Dewey Street to Berkeley Street in a real browser at 40 miles an hour, with nothing of the story: milliseconds a frame, the worst of them and where, the graphics card's memory, and pictures. As the main scene of a web
-## export it posts what it finds to the server that it came from: /log and /shot/NAME. The page may say which stretch: ?from=0&to=600 in metres, ?views=500,1000 for pictures alone, and ?plants=0 for the way without its trees, hedges and shrubs.
+## export it posts what it finds to the server that it came from: /log and /shot/NAME. The page may say which stretch: ?from=0&to=600 in metres, ?views=500,1000 for pictures alone, ?plants=0 for the way without its trees, hedges and shrubs, ?things=0 without poles, signals, cars and the bridge, and ?whole=0 without a whole parked car, whose model the story has for its player.
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
@@ -66,6 +66,8 @@ func _ready() -> void:
 	town.open("res://data/story/sm")
 	var opened := Time.get_ticks_msec() - t
 	streets = load("res://story/places/sm_streets.tscn").instantiate()
+	streets.whole_cars = int(asked("whole", "1"))
+	streets.furnished = asked("things", "1") == "1"
 	add_child(streets)
 	streets.dress(town)
 	streets.lit_by(rig)
@@ -104,6 +106,7 @@ func _ready() -> void:
 	var s := from
 	var last := Time.get_ticks_usec()
 	var had := there()
+	var most := [0, 0]
 	while s < to:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
@@ -115,6 +118,7 @@ func _ready() -> void:
 		parts[part].append(span)
 		if span > 25.0: worst.append([span, int(s), town.shown.size(), had, there()])
 		had = there()
+		most = [maxi(most[0], had[3]), maxi(most[1], int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)))]
 		s += SPEED * minf(span / 1000.0, .25)
 		stand(s)
 		town.follow(camera.position)
@@ -123,6 +127,7 @@ func _ready() -> void:
 	var n := spans.size()
 	tell("log", "%d to %d m, %d frames: half within %.1f ms, 95 of 100 within %.1f, 99 within %.1f, worst %.0f; %d over 33 ms, %d over 50, %d over 100. %s" % [from, to, n, spans[n / 2], spans[int(n * .95)], spans[int(n * .99)], spans[n - 1],
 		Array(spans).filter(func(x): return x > 33.4).size(), Array(spans).filter(func(x): return x > 50.0).size(), Array(spans).filter(func(x): return x > 100.0).size(), memory()])
+	tell("log", "at the most %d draws, %d triangles" % most)
 	tell("log", "the longest (ms, where, sections, and before and after them houses, trees, hedges, draws): " + str(worst.slice(0, 12)))
 	for part in parts:
 		parts[part].sort()
