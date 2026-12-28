@@ -301,9 +301,9 @@ func run() -> void:
 	check(scene.journey.cash_cents > cash_before_cuts and scene.journey.road_pay_cents > 0, "Cuts credited road pay ($%d.%02d)" % [scene.journey.road_pay_cents / 100, scene.journey.road_pay_cents % 100])
 	check(scene.journey.day > 1 or scene.journey.hour != hour_before_cuts, "Cuts advanced the scaled clock")
 	check(scene.journey.earned_production_count() == 0, "Cuts credited zero production stamps")
-	check(scene.journey.active_scene == "sf", "Switched to SF model street scene")
+	check(scene.journey.active_scene == "sf", "Switched to the Fort Point road")
 
-	# 6. Reach Fort Point by proximity (within 45 m of [0, 0, -82]).
+	# 6. Reach Fort Point by proximity (within 45 m of the viewpoint).
 	var fp_pos: Vector3 = scene.extra_anchor("sf/fort-point", "viewpoint")
 	scene.walker.place(Vector3(fp_pos.x, scene.town.footing.floor_height_at(fp_pos), fp_pos.z + 10.0))
 	await process_frame

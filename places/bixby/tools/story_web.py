@@ -272,7 +272,10 @@ def stage_game(src: Path, dst: Path, parts: Path, include_car: bool, scans_dir: 
             car = rel.startswith("assets/cars/")
             if not (car and Path(rel).name in PARKED):
                 shutil.rmtree(dst / rel, ignore_errors=True)
-            only = "body.glb.bin far.glb.bin plain.glb.bin sheet.json".split() if car else None
+            only = None
+            if car:
+                only = {"body.glb.bin", "far.glb.bin", "plain.glb.bin", "sheet.json"}
+                only = {name for name in only if not (dst / rel / name).is_file()}
             stage = dst.parent / "_parcel_stage"
             shutil.rmtree(stage, ignore_errors=True)
             shutil.copytree(src / rel, stage, ignore=lambda folder, names: [n for n in names if n.endswith((".import", ".uid")) or n.startswith(".") or (only and n not in only)])

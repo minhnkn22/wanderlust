@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Fort Point review candidate · 28 December 2026
+
+The local review branch keeps older city saves playable on Long Avenue and lets a road shed its landmarks, parcel and materials on departure. The web export avoids sending the three Bush Street cars' light copies twice. See [the review notes](docs/story-slice.md#fort-point-transition-review--28-december-2026). These changes still need the coordinating release's browser check.
+
 ## The trip is alive · 28 December 2026
 
 On the owner's links, with Atum World #98: the clock, food, water, restroom, rest, battery and purse of the older game run by its own numbers. Bubuey's serves, the car is charged at stops, `T` lists the stops, older saves are kept. The way to breakfast has trees, hedges and garden walls where the county's laser saw them; Bush Street has brick, plaster and scored pavements, the hotel its carpet and pictures.
