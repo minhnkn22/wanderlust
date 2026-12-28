@@ -676,7 +676,9 @@ def draw(d, house, soil, look):
     openings(d, made, outer, look, style, f, rng, floor, ground, own, place, told)
     # A bay stands on the ground like the rest of the house. It reaches a little into it here, so that both are one.
     whole = outer if "bay" not in told else unary_union([outer, Polygon(own(told["bay"])).buffer(0.08, join_style="mitre").intersection(outer.buffer(0.08)).union(Polygon(own(told["bay"])))])
-    told["outline"] = [place(np.asarray(q.exterior.coords)).tolist() for q in rings(whole)]
+    # What stands in its court lies within its outline, and a town has no wall for it.
+    around = [Polygon(q.exterior) for q in rings(whole)]
+    told["outline"] = [place(np.asarray(q.exterior.coords)).tolist() for q in around if not any(o is not q and o.contains(q) for o in around)]
     for a, b, foot, top, n_ in rest:
         if foot[0] is None:
             y = float(ground((a + b) / 2)[0]) - 0.4
