@@ -223,6 +223,8 @@ func _change(dt: float) -> void:
 	var story := get_parent()
 	if "ride" in story and story.ride and "town" in story and story.ride.town == story.town:
 		story.ride.traffic.stand(parked.bodies())
+		if story.ride.traffic.net and not story.ride.traffic.net.lanes.is_empty():
+			story.ride.traffic.fits(0, story.ride.driver.kind)
 		_told = true
 
 

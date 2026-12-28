@@ -92,8 +92,12 @@ func note(kind: String, line: PackedVector3Array, wide: PackedFloat32Array, high
 	return true
 
 
-## Every frame, for those that were noted. One long hedge at once took a tenth of a second in a browser, so each call makes a third of a piece of one. Returns whether it made anything.
+## Every frame, for those that were noted. One long hedge at once took a tenth of a second in a browser, so each call makes a third of a piece of one, time-budgeted on leaves. Returns whether it made anything.
 func follow(eye: Vector3) -> bool:
+	return _follow(eye, 3000)
+
+
+func _follow(eye: Vector3, budget_usec: int) -> bool:
 	update(eye)
 	if eye.distance_to(_looked) > 4.0:
 		_looked = eye
@@ -119,7 +123,7 @@ func follow(eye: Vector3) -> bool:
 			mat.set_shader_parameter("daylight", _day)
 		_standing[next] = true
 	var children := get_child_count()
-	var more := _piece(_growing)
+	var more := _piece(_growing, budget_usec)
 	_noted[_growing.index].nodes.append_array(get_children().slice(children))
 	if not more: _growing = {}
 	return true
@@ -128,7 +132,7 @@ func follow(eye: Vector3) -> bool:
 ## All that is near, at once: for a first picture, behind a curtain.
 func fill(eye: Vector3) -> void:
 	_looked = Vector3.INF
-	while follow(eye): pass
+	while _follow(eye, 0): pass
 
 
 ## As for grove.gd: the shaders are made behind a curtain and not when the first hedge comes near.
@@ -215,7 +219,7 @@ func _begin(kind: String, line: PackedVector3Array, wide: PackedFloat32Array, hi
 
 
 # The next third of the next piece of it: its dark inside, which throws the shadow, its twigs, its skin from afar. Whether there is more.
-func _piece(work: Dictionary) -> bool:
+func _piece(work: Dictionary, budget_usec := 0) -> bool:
 	var rings: Dictionary = work.rings
 	var many: int = rings.at.size()
 	var per := maxi(1, roundi(profile.piece / 0.5))
@@ -228,14 +232,19 @@ func _piece(work: Dictionary) -> bool:
 	match work.step:
 		0:
 			_show(_body(rings, a, b, 0.97, middle), work.full, middle, profile.far)
+			work.step = 1
 		1:
 			var core := _body(rings, a, b, DEEP, middle)
 			_show(core, work.near, middle, profile.near + profile.piece)
 			_show(core, work.shade, middle, profile.shade).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			work.step = 2
 		2:
-			_show(_leaves(rings, a, b, work.twig, middle, work.dice), work.near, middle, profile.near + profile.piece)
+			var mesh := _leaves_step(work, rings, a, b, work.twig, middle, work.dice, budget_usec)
+			if mesh == null:
+				return true
+			_show(mesh, work.near, middle, profile.near + profile.piece)
 			work.from = b
-	work.step = (work.step + 1) % 3
+			work.step = 0
 	return work.step > 0 or b < many - 1
 
 
@@ -376,14 +385,16 @@ func _body(rings: Dictionary, a: int, b: int, share: float, middle: Vector3) -> 
 	return mesh
 
 
-func _leaves(rings: Dictionary, a: int, b: int, size: float, middle: Vector3, dice: RandomNumberGenerator) -> ArrayMesh:
-	var data := []
-	data.resize(Mesh.ARRAY_MAX)
-	var at := PackedVector3Array()
-	var facing := PackedVector3Array()
-	var uv := PackedVector2Array()
-	var told := PackedColorArray()
-	var each := PackedInt32Array()
+func _leaves_step(work: Dictionary, rings: Dictionary, a: int, b: int, size: float, middle: Vector3, dice: RandomNumberGenerator, budget_usec: int) -> ArrayMesh:
+	var st: Dictionary = work.get("_leaf", {})
+	if st.is_empty():
+		st = {"i": a, "at": PackedVector3Array(), "facing": PackedVector3Array(), "uv": PackedVector2Array(), "told": PackedColorArray(), "each": PackedInt32Array()}
+		work._leaf = st
+	var at: PackedVector3Array = st.at
+	var facing: PackedVector3Array = st.facing
+	var uv: PackedVector2Array = st.uv
+	var told: PackedColorArray = st.told
+	var each: PackedInt32Array = st.each
 	var last: int = rings.at.size() - 1
 	var card := func(p: Vector3, n: Vector3, open: float) -> void:
 		var way := (n.cross(Vector3(dice.randfn(), dice.randfn(), dice.randfn())) + n * 0.55 + Vector3(0, 0.45, 0)).normalized()
@@ -403,7 +414,18 @@ func _leaves(rings: Dictionary, a: int, b: int, size: float, middle: Vector3, di
 			told.append(Color(0.0, phase, open * lerpf(0.7, 1.0, c.y), 0.25 * c.y))
 		each.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
 		_twigs += 1
-	for i in range(a, b):
+	var began := Time.get_ticks_usec() if budget_usec > 0 else 0
+	var done_segs := 0
+	var i: int = st.i
+	while i < b:
+		if done_segs > 0 and budget_usec > 0 and Time.get_ticks_usec() - began >= budget_usec:
+			st.i = i
+			st.at = at
+			st.facing = facing
+			st.uv = uv
+			st.told = told
+			st.each = each
+			return null
 		var around: float = 2.0 * rings.high[i] + 2.0 * rings.half[i]
 		var long: float = rings.at[i].distance_to(rings.at[i + 1])
 		var many: float = profile.twigs * around * long
@@ -422,14 +444,19 @@ func _leaves(rings: Dictionary, a: int, b: int, size: float, middle: Vector3, di
 			var up: float = clampf((p.y - rings.at[i].y) / rings.high[i], 0.0, 1.0)
 			if p.y < rings.at[i].y: continue
 			card.call(p, one[1].lerp(two[1], w).normalized(), clampf(0.5 + 0.5 * up + dice.randfn() * 0.08, 0.3, 1.0))
-	for i in [0, last]:
-		if i < a or i > b or (i == last and b != last): continue
-		var way: Vector3 = rings.way[i] * (-1.0 if i == 0 else 1.0)
-		for k in int(profile.twigs * 1.6 * rings.half[i] * rings.high[i]):
-			var one: Vector3 = _skin(rings, i, dice.randf(), 1.0)[0]
-			var p: Vector3 = (rings.at[i] + Vector3.UP * rings.high[i] * 0.4).lerp(one, sqrt(dice.randf()))
-			if p.y < rings.at[i].y: continue
-			card.call(p, way, clampf(0.45 + 0.5 * (p.y - rings.at[i].y) / rings.high[i], 0.3, 1.0))
+		i += 1
+		done_segs += 1
+	for end_i in [0, last]:
+		if end_i < a or end_i > b or (end_i == last and b != last): continue
+		var way: Vector3 = rings.way[end_i] * (-1.0 if end_i == 0 else 1.0)
+		for k in int(profile.twigs * 1.6 * rings.half[end_i] * rings.high[end_i]):
+			var one: Vector3 = _skin(rings, end_i, dice.randf(), 1.0)[0]
+			var p: Vector3 = (rings.at[end_i] + Vector3.UP * rings.high[end_i] * 0.4).lerp(one, sqrt(dice.randf()))
+			if p.y < rings.at[end_i].y: continue
+			card.call(p, way, clampf(0.45 + 0.5 * (p.y - rings.at[end_i].y) / rings.high[end_i], 0.3, 1.0))
+	work.erase("_leaf")
+	var data := []
+	data.resize(Mesh.ARRAY_MAX)
 	data[Mesh.ARRAY_VERTEX] = at
 	data[Mesh.ARRAY_NORMAL] = facing
 	data[Mesh.ARRAY_TEX_UV] = uv
