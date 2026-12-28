@@ -33,6 +33,12 @@ Implemented `--cold` first-visit Metal cache-miss simulation and `MTLCompilerSer
 - **Part B offline audit (`v-e8df29f6392c`, `542` `dpr=1` programs / `684` total)**: `early 177`, `drive 162` (`102` excl), `bubueys 144` (`99` excl = `~49.5 MB`), `big_sur 73` (`22` excl = `~11 MB`), `sf 40` (`22` excl = `~11 MB`), `sf_bush 63` (`42` excl); leaving Santa Monica leaves `214` exclusive `drive`+`bubueys` programs (`~107 MB` at `0.50 MB/program`). Pass split: `202` base/2D, `229` `MODE_RENDER_DEPTH`, `111` `USE_ADDITIVE_LIGHTING` (`41` in `drive` alone). Pure `StandardMaterial3D` splits (`183` progs across 12 shader bodies): `21` progs split solely by `vertex_color_use_as_albedo`, dynamic `emission_enabled` toggle in `sf_golden_gate.gd:175,178`, `14` `detail_enabled` wear progs in `sm_bubueys.gd:464`, and `33` `normal+rough` variants.
 - **No implementation beyond `--cold` yet**: two concrete proposals (pre-warm `early`+`dewey` `MTLRenderPipelineState`s with 0-pixel degenerate draws behind the curtain + split/throttle `ahead.js` background compilation; plus cut `~50–70` accidental shader variants & reclaim departed-place programs) submitted to lead for approval before building.
 
+## Houses from 1,710 to 2,140 m · 29 December 2026
+
+`feat/the-town-5`: Opus's fifth stretch (`1a3bc660`, Atum World `0f46f286`). 83 houses and blocks of flats, 370 altogether; 3.8 MB to fetch, at most 85 draws more; a building with two roof heights stands as two blocks. Squares of the town with fewer than three houses are drawn with their neighbour, in all five stretches.
+
+Checked together: all headless tests of the story, 43 + 31 checks in Chrome without an error, 55 MB before one can play, footprint 1,948 MB after the story and 1,967 on Highway 1, no picture over 50 ms on Dewey Street and two over 100 at the start in the room (worst 550), for a returning visitor on the mini. The list of shaders is that of the stretch before: no new kind of surface.
+
 ## A start of 55 MB, and houses, shops and offices to 1,710 m · 28 December 2026
 
 `feat/the-town-4`: Opus's fourth stretch (`7d83419c`, Atum World `a2f44503`, its #108). 22 houses, 287 altogether, since large buildings line this part; 61 shops, offices, halls and flats of the town as one block each on their outline, with fronts by rule and invented names. 0.7 MB to fetch, at most 47 draws more.

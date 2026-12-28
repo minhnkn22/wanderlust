@@ -43,7 +43,7 @@ STORY = HERE / "../../../game/data/story"
 TOWN = STORY / "sm"
 # Metres of the way, from the guest room on.
 STRETCHES = {"1": (0, 420), "2": (420, 850), "3": (850, 1280), "4": (1280, 1710), "5": (1710, 2140), "6": (2140, 2560)}
-SHOWS = ("1", "2", "3", "4")
+SHOWS = ("1", "2", "3", "4", "5")
 NAMES = sys.argv[4:]
 if set(NAMES) - set(STRETCHES): raise SystemExit("There is no stretch " + ", ".join(sorted(set(NAMES) - set(STRETCHES))))
 folder = lambda name: STORY / ("sm_homes" if name == "1" else "sm_homes_" + name)
@@ -421,6 +421,21 @@ def _begin():
     _ground, _kinds, _barriers = Ground(TOWN), gardens.Kinds(TOWN), shapely.STRtree(barriers())
 
 
+def joined(squares, few=3):
+    """Each square is drawn by itself, and so is its shadow. One with fewer than `few` houses goes with the next square of its stretch, if that is a neighbour."""
+    out = dict(squares)
+    spot = lambda title: np.mean([h["at"][:2] for h, _ in squares[title]], 0)
+    for title in sorted(squares, key=lambda t: (len(squares[t]), t)):
+        if title not in out or len(out[title]) >= few: continue
+        name, cell = title.split("/")
+        i, k = map(int, cell.split("_"))
+        by = [t for t in (name + "/%d_%d" % (i + a, k + b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b) if t in out]
+        if not by: continue
+        to = min(by, key=lambda t: float(np.hypot(*(spot(t) - spot(title)))))
+        out[to] = out[to] + out.pop(title)
+    return out
+
+
 def _one(job):
     """The houses of one square of the town, drawn."""
     name, some = job
@@ -563,6 +578,30 @@ def fellows(all_, shapes, ring):
     return all_, shapes, np.array([group[i] for i in keep] + [g for _, g in more])
 
 
+def measured():
+    """The town of the map, and its plain houses as they were measured. Where changes.json says that the outlines lie aside (`frame`), the houses go along."""
+    from tools.streets.town import Map
+    old = json.loads((HERE / "houses_measured.json").read_text())
+    town = Map(HERE / "map.osm", json.loads((HERE / "changes.json").read_text()))
+    aside = {name: town.by[nodes[0]] for name, nodes in town.ways.items() if nodes[0] in town.by} | {name: town.by[town.ways[w][0]] for name, some in town.relations.items() for w, role in some if role == "outer" and w in town.ways and town.ways[w][0] in town.by}
+    for h in old["houses"]:
+        by = aside.get("/".join((h["id"].split("/")[0], h["id"].split("/")[1].split("-")[0].rstrip("abcdefghijklmnop"))), (0, 0))
+        for key in ("at", "home"): h[key] = [round(h[key][0] + by[0], 2), round(h[key][1] + by[1], 2)]
+    return town, old
+
+
+def corners(plain):
+    """Tells whether a house is only a corner of a plain one, seen through a tree: the map does not know it, most of it lies in a house of the map, and it covers less than half of that."""
+    whole = [shapely.unary_union([Polygon(r).buffer(0) for _, r in parts_of(h)]) for h in plain]
+    tree = shapely.STRtree(whole)
+
+    def corner(h, s):
+        if h["id"]: return False
+        s = shapely.affinity.affine_transform(s, [math.cos(h["yaw"]), -math.sin(h["yaw"]), math.sin(h["yaw"]), math.cos(h["yaw"]), *h["at"]])
+        return any(2 * o > s.area and 2 * o < whole[k].area for k in tree.query(s, predicate="intersects") for o in [s.intersection(whole[k]).area])
+    return corner
+
+
 def draw(names):
     hidden, never = [n for n in names if n not in SHOWS], [n for n in SHOWS if n not in names and told_before(n) is None]
     if hidden: raise SystemExit("SHOWS does not name stretch " + ", ".join(hidden))
@@ -590,19 +629,27 @@ def draw(names):
         said = looks(all_[i], shapes[i], _ground, streets, alleys, yard, all_)
         leads[g] = {k: said[k] for k in COMMON if k in said} | {"bay": False}
         print("all of one estate as a", said["kind"])
+    town, old = measured()
+    ours = {i for i, h in zip(of, all_) if i and h["of"] in SHOWS and fits(h)}
+    corner = corners([h for h in old["houses"] if h["id"].split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop") not in ours])
     squares, ids = {}, {}
     for h, s, g in zip(all_, shapes, group):
         x, z = h["at"]
+        if h["of"] in names and fits(h) and corner(h, s):
+            print("a corner of a plain house, and none of its own:", np.round(h["at"], 0).tolist())
+            continue
         if h["of"] not in names or not fits(h) or SQUARE[0] < x < SQUARE[2] and SQUARE[1] < z < SQUARE[3]: continue
         squares.setdefault(h["of"] + "/%d_%d" % (x // 64, z // 64), []).append((h, {k: v for k, v in looks(h, s, _ground, streets, alleys, yard, all_).items() if g not in leads or k not in COMMON} | leads.get(g, {})))
         if h["id"]: ids.setdefault(h["of"], []).append(h["id"].split("/")[-1])
+    squares = joined(squares)
     jobs = sorted(squares.items(), key=lambda s: -len(s[1]))
     with Pool(3, _begin) as pool: drawn = pool.map(_one, jobs, chunksize=1)
     # The gardens and the plain houses that go are those of every stretch: what the others told when they were drawn lies in WORK.
+    # By place and not by square, for the town calls them by their number.
     told = {}
     for name in SHOWS:
         kept = WORK / ("told_%s.json" % name)
-        if name in names: kept.write_text(json.dumps({"version": version(name), "ids": ids.get(name, []), "houses": [one for title, _, some in drawn if title.split("/")[0] == name for one in some]}, default=float))
+        if name in names: kept.write_text(json.dumps({"version": version(name), "ids": ids.get(name, []), "houses": sorted((one for title, _, some in drawn if title.split("/")[0] == name for one in some), key=lambda t: min(map(tuple, t["outline"][0])))}, default=float))
         told[name] = json.loads(kept.read_text())
     every = [t for one in told.values() for t in one["houses"]]
     kinds = _kinds
@@ -621,10 +668,10 @@ def draw(names):
     from tools.kerbside.mesh import write
     for name in names:
         mine = [(title.split("/")[1], d, some) for title, d, some in drawn if title.split("/")[0] == name]
-        by = {title: d for title, d, _ in mine}
+        near = cKDTree([np.mean([p for t in some for r in t["outline"] for p in r], 0) for _, _, some in mine])
         for one, of in zip(garden["aprons"], where):
             if of != name: continue
-            d = by.get("%d_%d" % (one["at"][0] // 64, one["at"][1] // 64)) or mine[0][1]
+            d = mine[near.query(one["at"][:2])[1]][1]
             gardens.apron(d.base, d.paint((0.33, 0.31, 0.27)), one, lambda x, z: _ground(np.array([x]), np.array([z]))[0], kerb)
         palette, picture = homes.paints([d for _, d, _ in mine])
         groups = {}
@@ -642,18 +689,11 @@ def draw(names):
     (STORY / "sm_streets/homes.json").write_text(json.dumps({"" if name == "1" else "_" + name: way[STRETCHES[name][0] // 5:STRETCHES[name][1] // 5 + 1:4].round(1).tolist() for name in told}, separators=(",", ":")) + "\n")
     print(planted(every, garden, kinds, yard, streets), "shrubs along the walls and in the beds")
     # The plain houses of the same places go: houses_left.json is what tools/houses/dress.py is told for sm_houses.
-    old = json.loads((HERE / "houses_measured.json").read_text())
     drawn_ = shapely.unary_union([Polygon(r) for t in every for r in t["outline"]])
     shapely.prepare(drawn_)
     gone = {i for one in told.values() for i in one["ids"]}
-    # They were measured on the outlines of the map. Where changes.json says that those lie aside (`frame`), the houses go along.
     from tools.streets.build import merged
-    from tools.streets.town import Map, buildings
-    town = Map(HERE / "map.osm", json.loads((HERE / "changes.json").read_text()))
-    aside = {name: town.by[nodes[0]] for name, nodes in town.ways.items() if nodes[0] in town.by} | {name: town.by[town.ways[w][0]] for name, some in town.relations.items() for w, role in some if role == "outer" and w in town.ways and town.ways[w][0] in town.by}
-    for h in old["houses"]:
-        by = aside.get("/".join((h["id"].split("/")[0], h["id"].split("/")[1].split("-")[0].rstrip("abcdefghijklmnop"))), (0, 0))
-        for key in ("at", "home"): h[key] = [round(h[key][0] + by[0], 2), round(h[key][1] + by[1], 2)]
+    from tools.streets.town import buildings
     old["houses"] = [h for h in old["houses"] if h["id"].split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop") not in gone]
     # A house of several parts may have its middle beside a drawn one and a wing in it: each part that would be drawn is asked, and goes if more than a wall's breadth of it stands there already.
     whole = [len(h["parts"]) for h in old["houses"]]
