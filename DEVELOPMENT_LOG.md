@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## Houses from 2,140 to 2,560 m · 29 December 2026
+
+`feat/the-town-6`: Opus's sixth stretch (`e3c4dce6`, Atum World `0f46f286`, unchanged). 63 houses, shops and flats, 433 altogether; 2.4 MB to fetch, at most 31 draws more. A strip of pavement in our lane at 2,250 m, a finger of it in the turn at 848 m, six crossings painted twice and 33 boards standing alone are gone.
+
+Put right: Bubuey's is at 3,410 m, not at 2,560. The notes of the stretch before said that 420 m were left. After this one 850 m are, with about 60 plain houses and bare halls; stretch 7.
+
+The browser check played from another Mac reads what the page noted itself, for a slow line made it fail. Folders of the engine vanished twice, both clean and merged; all our worktrees are locked now (`git worktree lock`).
+
 ## Houses from 1,710 to 2,140 m · 29 December 2026
 
 `feat/the-town-5`: Opus's fifth stretch (`1a3bc660`, Atum World `0f46f286`). 83 houses and blocks of flats, 370 altogether; 3.8 MB to fetch, at most 85 draws more; a building with two roof heights stands as two blocks. Squares of the town with fewer than three houses are drawn with their neighbour, in all five stretches.

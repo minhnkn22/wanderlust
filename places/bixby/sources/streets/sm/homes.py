@@ -37,13 +37,13 @@ from tools.streets import gardens                          # noqa: E402
 from tools.streets.town import Plane                        # noqa: E402
 import solid as stands                                      # noqa: E402
 from blocks import blocks                                   # noqa: E402
-from kerb import Beside, outlines as parts_of               # noqa: E402
+from kerb import Beside, garden_walls, outlines as parts_of  # noqa: E402
 
 STORY = HERE / "../../../game/data/story"
 TOWN = STORY / "sm"
 # Metres of the way, from the guest room on.
 STRETCHES = {"1": (0, 420), "2": (420, 850), "3": (850, 1280), "4": (1280, 1710), "5": (1710, 2140), "6": (2140, 2560)}
-SHOWS = ("1", "2", "3", "4", "5")
+SHOWS = ("1", "2", "3", "4", "5", "6")
 NAMES = sys.argv[4:]
 if set(NAMES) - set(STRETCHES): raise SystemExit("There is no stretch " + ", ".join(sorted(set(NAMES) - set(STRETCHES))))
 folder = lambda name: STORY / ("sm_homes" if name == "1" else "sm_homes_" + name)
@@ -325,7 +325,7 @@ def barriers():
         p, wide = one["line"], one["wide"]
         out += [LineString([a, b]).buffer(max(u, v) / 2) for a, b, u, v in zip(p, p[1:], wide, wide[1:])]
     for own in (HERE, HERE / "olympic", HERE / "shore"):
-        out += [LineString([e["from"], e["to"]]).buffer(0.15) for e in json.loads((own / "edges.json").read_text())["edges"] if e["high"] > 0.35 and e["from"] != e["to"]]
+        out += [LineString([e["from"], e["to"]]).buffer(0.15) for e in garden_walls(json.loads((own / "edges.json").read_text())["edges"]) if e["high"] > 0.35 and e["from"] != e["to"]]
     return out
 
 
@@ -711,6 +711,7 @@ def draw(names):
     # Shops, offices and halls stand as blocks on their outlines.
     old["houses"] = blocks(old["houses"], {b["id"]: b["shape"] for b in mapped}, streets, _ground)
     print(sum("ring" in h for h in old["houses"]), "shops, offices and halls stand as blocks")
+    old["edges"] = garden_walls(old["edges"])
     (WORK / "houses_left.json").write_text(json.dumps(old, separators=(",", ":")))
     where = belongs([b["shape"].centroid.coords[0] for b in mapped])
     line = LineString(along())

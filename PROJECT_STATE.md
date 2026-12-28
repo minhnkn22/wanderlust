@@ -2,7 +2,7 @@
 
 ## Houses from 1,710 to 2,140 m · 29 December 2026
 
-On the owner's links (Atum World #110). 83 more houses and blocks of flats, 370 from Dewey Street on; every stretch in fewer pieces. Only the last 420 m to Bubuey's are still plain houses.
+On the owner's links (Atum World #110). 83 more houses and blocks of flats, 370 from Dewey Street on; every stretch in fewer pieces. From 2,140 m to Bubuey's at 3,410 m still plain houses.
 
 ## A start of 55 MB, and houses, shops and offices to 1,710 m · 29 December 2026
 
