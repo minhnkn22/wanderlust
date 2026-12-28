@@ -324,7 +324,8 @@ func _road_look(place: Dictionary) -> Dictionary:
 	return out
 
 
-func _unmount_road(next_road := {}) -> void:
+# `next`: where one goes, if it is no road. What both places have need not come a second time.
+func _unmount_road(next_road := {}, next := {}) -> void:
 	if road == null:
 		return
 	if road.moved.is_connected(_on_road_moved):
@@ -332,7 +333,7 @@ func _unmount_road(next_road := {}) -> void:
 	for one in road.stretches.values():
 		if is_instance_valid(one) and one.has_method("release_memory"): one.release_memory()
 	for parcel: String in journey.scene_spec(_mounted_scene).get("parcels", []):
-		if parcel not in next_road.get("parcels", []): Later.drop_pack(parcel)
+		if parcel not in next_road.get("parcels", []) and parcel not in next.get("parcels", []): Later.drop_pack(parcel)
 	road.queue_free()
 	road = null
 	_road_on = false
@@ -737,7 +738,7 @@ func _mount_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF
 		_mounted_scene = scene_id
 		if OS.is_debug_build(): print("SCENE %s: road %d ms" % [scene_id, Time.get_ticks_msec() - began])
 		return
-	_unmount_road()
+	_unmount_road({}, journey.scene_spec(scene_id))
 	var entry := _vec3(spec.get("entry_car", []))
 	if not entry.is_finite():
 		var first := journey.scene_venues(scene_id)
