@@ -30,6 +30,7 @@ var _phase := 0.0
 var _door := {}
 var _to_come := []
 var _asked := 0.0
+var _prefetched := false
 
 
 func setup(game) -> void:
@@ -46,10 +47,19 @@ func setup(game) -> void:
 	settle()
 
 
+func open_deferred_everyday(later_node: Object) -> Bank:
+	var at := BANK % "everyday"
+	if later_node == null or not FileAccess.file_exists(at + ".json"): return null
+	return Bank.open_later(at + ".json", at.get_base_dir().path_join("clips"), later_node)
+
+
 func _open(name: String) -> Bank:
 	var at := BANK % name
-	if not Later.whole(at.get_base_dir()): return null
-	return Bank.open(at + ".json", at + ".bin") if FileAccess.file_exists(at + ".json") else null
+	if FileAccess.file_exists(at + ".bin") and Later.whole(at.get_base_dir()):
+		return Bank.open(at + ".json", at + ".bin") if FileAccess.file_exists(at + ".json") else null
+	if name == "everyday" and _game != null and _game.later != null and FileAccess.file_exists(at + ".json"):
+		return open_deferred_everyday(_game.later)
+	return null
 
 
 func _inside() -> bool: return _game.ride and _game.ride.seated and not _game.ride.outside
@@ -110,6 +120,10 @@ func room(at: Vector3) -> Dictionary:
 
 func hear(dt: float) -> void:
 	if bank == null or dt <= 0.0: return
+	if bank.is_deferred() and not _prefetched:
+		_prefetched = true
+		for clip_name in ["step_wood", "step_stone", "door_open", "door_shut", "door_shut_in"]:
+			bank.prefetch(clip_name, 0, 50.0)
 	var ear: Vector3 = _game.camera.global_position
 	voices.listener = ear
 	var here := room(ear)

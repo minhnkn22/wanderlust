@@ -88,6 +88,7 @@ var over_shoulder := true
 var you: Player
 var _foot_speed := 0.0
 var who := "pf"
+var _want_who := ""
 # On the way to the car's door, and then "in" or "out" while they pass through it.
 var _to_door := false
 var _door_way := []
@@ -1272,9 +1273,7 @@ func act(id: String) -> void:
 			pitch = 0.0
 		"who":
 			if you == null: return
-			_be(FIGURES[(FIGURES.find(who) + 1) % FIGURES.size()])
-			hud.say("Someone else takes the trip", 1.8)
-			_save_now()
+			_switch_figure(FIGURES[(FIGURES.find(who) + 1) % FIGURES.size()])
 		"rescue":
 			if ride and ride.seated:
 				if journey.battery <= 0.0:
@@ -1364,6 +1363,8 @@ func _settled(at_most := 6.0) -> void:
 			if _restoring_road or not is_processing():
 				town.follow(camera.global_position)
 				_show_places(camera.global_position, true)
+			if extra_shells.has("sm/streets") and extra_shells["sm/streets"].drawn():
+				extra_shells["sm/streets"].root.step_curtain(camera.global_position)
 			await get_tree().process_frame
 			if not is_inside_tree(): return
 		_stood = _places_whole()
@@ -1781,6 +1782,47 @@ func _be(one: String) -> void:
 	if you.open(FIGURE % one): who = one
 
 
+func _figure_ready(one: String) -> bool:
+	var folder := FIGURE % one
+	return FileAccess.file_exists(folder.path_join("player.json")) and Later.whole(folder, "player.json")
+
+
+func _switch_figure(one: String) -> void:
+	if you == null or one == who: return
+	if _figure_ready(one):
+		_want_who = ""
+		_be(one)
+		if OS.has_feature("web") and one != FIGURES[0]:
+			Later.drop_pack(FIGURE % one)
+		hud.say("Someone else takes the trip", 1.8)
+		_save_now()
+		return
+	_want_who = one
+	hud.say("Loading traveller...", 2.5)
+	later.bring(FIGURE % one, func() -> void:
+		if _want_who != one: return
+		_want_who = ""
+		_be(one)
+		if OS.has_feature("web") and one != FIGURES[0]:
+			Later.drop_pack(FIGURE % one)
+		hud.say("Someone else takes the trip", 1.8)
+		_save_now(), 0.0, "player.json")
+
+
+func _prepare_figure(one: String) -> bool:
+	if _figure_ready(one): return true
+	if not OS.has_feature("web"): return false
+	var folder := FIGURE % one
+	later.bring(folder, func() -> void: pass, 0.0, "player.json")
+	var began := Time.get_ticks_msec()
+	while not _figure_ready(one) and _worth_waiting(began, road_load_timeout_ms):
+		await get_tree().process_frame
+	if not _figure_ready(one):
+		later.cancel(folder + ".pck")
+		return false
+	return true
+
+
 # Whoever plays, where they are, and as much of them as this view can show.
 # Whether they stand on the driver's side, no farther than this from where one gets in or has got out.
 func _by_the_door(entering: bool, far: float) -> bool:
@@ -2100,7 +2142,8 @@ func _restore(from: Dictionary) -> void:
 	# From before there were four views.
 	if from.get("ride") is Dictionary and not from.ride.has("view"): from.ride.view = "chase"
 	over_shoulder = bool(from.get("over_shoulder", true))
-	if from.get("who") in FIGURES: _be(from.who)
+	var need_fig: bool = from.get("who") in FIGURES and from.who != who and not _figure_ready(from.who)
+	if from.get("who") in FIGURES and not need_fig: _be(from.who)
 	if from.get("journey") is Dictionary:
 		journey.restore(from.journey)
 	var saved_stretch := str(from.get("stretch", ""))
@@ -2123,7 +2166,7 @@ func _restore(from: Dictionary) -> void:
 		saved_stretch = ""
 		# A page has the first streets of a town from the start. What stands further on still has to come, as does a city with parcels.
 		var afar := saved_at.is_finite() and saved_at.distance_to(_entry(spec)) > AFAR
-		if OS.has_feature("web") and (spec.has("parcels") or afar):
+		if OS.has_feature("web") and (spec.has("parcels") or afar or need_fig):
 			_restoring_road = true
 			_restore_road_async.call_deferred(from, journey.active_scene, "", saved_at)
 			return
@@ -2164,6 +2207,11 @@ func _apply_saved_pose(from: Dictionary) -> void:
 
 
 func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: String, saved_at: Vector3) -> void:
+	if from.get("who") in FIGURES and from.who != who and not _figure_ready(from.who):
+		if await _prepare_figure(from.who):
+			_be(from.who)
+			if OS.has_feature("web") and from.who != FIGURES[0]:
+				Later.drop_pack(FIGURE % from.who)
 	var spec: Dictionary = journey.scene_spec(scene_id)
 	ahead.ask(scene_id, true)
 	var staged: Dictionary = await _stage_road_candidate(spec, saved_stretch, saved_at) if spec.has("road") else {"ok": await _prepare_parcels(spec)}

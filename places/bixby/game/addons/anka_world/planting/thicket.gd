@@ -18,6 +18,7 @@ extends "grove.gd"
 
 const Threads := preload("../threads.gd")
 const Simple := preload("../display/simple.gd")
+const Bits := preload("../display/bits.gd")
 const ROW := 8
 # "shade": metres to which plants throw shade, more than `near` and `mid` at most, whichever form is drawn there. None beyond, and so no "far_shadows".
 # Without it each form throws its own as far as it is drawn.
@@ -40,6 +41,7 @@ var _queue := []
 var _listed := Vector3.INF
 var _pane: ArrayMesh
 var _shown := 0
+var _preparing := false
 
 
 func open(folder: String, more := {}) -> bool:
@@ -70,6 +72,7 @@ func clear() -> void:
 	_pane = null
 	_look = null
 	_shown = 0
+	_preparing = false
 
 
 # Until nobody else works for it. What they made is dropped.
@@ -147,6 +150,33 @@ func afar() -> ShaderMaterial:
 
 
 func _begin() -> void:
+	var seen := _begin_head()
+	var state := {"image": null}
+	for kind in kinds:
+		_begin_kind(kind, seen, state)
+	_begin_tail()
+
+
+## Frame-budgeted setup of materials and species meshes via Bits (1 species per step).
+func begin_bits(bits: Bits) -> void:
+	if _pane != null or _preparing: return
+	_preparing = true
+	var state := {"seen": null, "image": null}
+	bits.add(func():
+		if not is_instance_valid(self): return
+		state.seen = _begin_head())
+	for kind in kinds:
+		var k: String = kind
+		bits.add(func():
+			if not is_instance_valid(self): return
+			_begin_kind(k, state.seen, state))
+	bits.add(func():
+		if not is_instance_valid(self): return
+		_begin_tail()
+		_preparing = false)
+
+
+func _begin_head() -> ImageTexture:
 	_pane = _panes()
 	_look = _material(_afar(), profile.mid, profile.far)
 	var seen := picture(_folder.path_join("far.bin"))
@@ -154,26 +184,30 @@ func _begin() -> void:
 	_look.set_shader_parameter("faces", picture(_folder.path_join("far_n.bin")))
 	_look.set_shader_parameter("cells", Vector2(book.far.across * 3, book.far.down))
 	_look.set_shader_parameter("level", profile.level)
-	# Sheets that tools/planting grew before it told the mean colours have none.
-	var image: Image = null
-	for kind in kinds:
-		_open_kind(kind)
-		var variants := []
-		var mean := Vector3.ZERO
-		for v in book.plants[kind].variants:
-			variants.append([int(v.far), float(v.side), float(v.height), 2.0 * float(v.reach)])
-			var one := Vector3.ZERO
-			if v.has("mean"): one = Vector3(v.mean[0], v.mean[1], v.mean[2]).max(Vector3.ONE * 0.004)
-			else:
-				if image == null:
-					image = seen.get_image()
-					if image.is_compressed(): image.decompress()
-				one = _mean(image, int(v.far))
-			mean += one / book.plants[kind].variants.size()
-		_shapes.append({"variants": variants, "mean": mean})
-		for many in _kinds[kind].forms + _kinds[kind].shades:
-			many.multimesh.use_custom_data = true
-			many.multimesh.custom_aabb = AABB(-Vector3.ONE * profile.mid * 2.0, Vector3.ONE * profile.mid * 4.0)
+	return seen
+
+
+func _begin_kind(kind: String, seen: ImageTexture, state: Dictionary) -> void:
+	_open_kind(kind)
+	var variants := []
+	var mean := Vector3.ZERO
+	for v in book.plants[kind].variants:
+		variants.append([int(v.far), float(v.side), float(v.height), 2.0 * float(v.reach)])
+		var one := Vector3.ZERO
+		if v.has("mean"): one = Vector3(v.mean[0], v.mean[1], v.mean[2]).max(Vector3.ONE * 0.004)
+		else:
+			if state.image == null:
+				state.image = seen.get_image()
+				if state.image.is_compressed(): state.image.decompress()
+			one = _mean(state.image, int(v.far))
+		mean += one / book.plants[kind].variants.size()
+	_shapes.append({"variants": variants, "mean": mean})
+	for many in _kinds[kind].forms + _kinds[kind].shades:
+		many.multimesh.use_custom_data = true
+		many.multimesh.custom_aabb = AABB(-Vector3.ONE * profile.mid * 2.0, Vector3.ONE * profile.mid * 4.0)
+
+
+func _begin_tail() -> void:
 	for mat in _materials: mat.set_shader_parameter("toned", true)
 
 
@@ -196,7 +230,7 @@ func _mean(image: Image, n: int) -> Vector3:
 
 ## Every drawn frame.
 func follow(eye: Vector3) -> void:
-	if _from == null: return
+	if _from == null or _preparing: return
 	if _pane == null: _begin()
 	var seen := in_world(self, eye)
 	for mat in _materials: mat.set_shader_parameter("eye", seen)

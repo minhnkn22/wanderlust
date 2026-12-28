@@ -7,6 +7,7 @@ extends Node3D
 ##
 ## The string lights and the lamps inside come on by themselves when the sun is low. `lit(true)` or `lit(false)` holds them.
 const Furnished := preload("res://addons/anka_world/interior/furnished.gd")
+const Pictures := preload("res://addons/anka_world/pictures.gd")
 const Scanned := preload("res://addons/anka_world/environment/scanned.gd")
 const Grove := preload("res://addons/anka_world/planting/grove.gd")
 const Standing := preload("res://addons/anka_world/people/standing.gd")
@@ -433,13 +434,23 @@ func _worn(p: Vector3, n: Vector3) -> Vector2:
 
 
 ## A material with one of the wear pictures over it. They darken, and lie by the second layout.
+func _picture(name: String) -> Texture2D:
+	var p := DATA.path_join(name)
+	if FileAccess.file_exists(p):
+		var tex := Pictures.load_texture(p)
+		if tex: return tex
+	return load(p) if ResourceLoader.exists(p) else null
+
+
 func _wear_on(m: Material, picture: String) -> Material:
 	var s := m as StandardMaterial3D
-	if s == null or not ResourceLoader.exists(DATA.path_join(picture)): return m
+	if s == null: return m
+	var tex := _picture(picture)
+	if tex == null: return m
 	s.detail_enabled = true
 	s.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
 	s.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
-	s.detail_albedo = load(DATA.path_join(picture))
+	s.detail_albedo = tex
 	return m
 
 
@@ -664,7 +675,7 @@ func _hall() -> void:
 		_box(_paint(Color(0.48, 0.5, 0.5), 0.6, 0.4), Vector3(x - 0.09, 1.3, z), Vector3(x + 0.09, 1.56, z + 0.1))
 	# The line drawings, in white paint on the sheet.
 	var drawing := StandardMaterial3D.new()
-	drawing.albedo_texture = load(DATA.path_join("mural.png"))
+	drawing.albedo_texture = _picture("mural.png")
 	drawing.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	drawing.roughness = 0.7
 	drawing.render_priority = 1
@@ -1109,10 +1120,11 @@ func _inside() -> void:
 	var steel := _paint(Color(0.2, 0.2, 0.2), 0.5, 0.5)
 	for z: float in [11.4, 12.1]: _bar(steel, Vector3(x, 2.33, z), Vector3(x, plan.rooms.ceiling, z), 0.005, 4)
 	# The drawings on the tiles.
-	if place.has("tiles") and ResourceLoader.exists(DATA.path_join("tiles.png")):
+	var tiles_tex := _picture("tiles.png") if place.has("tiles") else null
+	if tiles_tex != null:
 		var t: Dictionary = place.tiles
 		var drawing := StandardMaterial3D.new()
-		drawing.albedo_texture = load(DATA.path_join("tiles.png"))
+		drawing.albedo_texture = tiles_tex
 		drawing.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		drawing.roughness = 0.7
 		drawing.render_priority = 1

@@ -48,6 +48,7 @@ laptop. It suits somebody who is to look at a build today, without a package to 
 | `web/shell.html` | The page: how far the loading is, then the game |
 | `web/ahead.js` | Shaders made while the files travel, from a list that a run of the game wrote |
 | `web/renderer.js` | Five faults of the simple renderer, mended |
+| `web/heap.mjs` | Narrows Emscripten's `_emscripten_resize_heap` growth step in `index.js` (~4%, 8–16 MiB) instead of +20% / +96 MiB |
 | `web/pack.mjs`, `web/serve.mjs` | Brotli copies, and a small server that hands them out |
 | `web/publish.mjs` | A page laid out by version, so that an update never mixes with a game that is being played; `--lean` keeps only the packed copy, for a place that is far away or nearly full |
 | `web/steady.js` | The game itself in pieces of 16 MB (`pack.mjs` cuts them), each asked for again until it is whole. Without it one break of the line while loading ends in no game |

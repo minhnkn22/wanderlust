@@ -5,6 +5,7 @@ const Sheet := preload("res://addons/anka_world/streets/sheet.gd")
 const Fronts := preload("res://addons/anka_world/fronts/fronts.gd")
 const Homes := preload("res://addons/anka_world/architecture/homes.gd")
 const Thicket := preload("res://addons/anka_world/planting/thicket.gd")
+const Grove := preload("res://addons/anka_world/planting/grove.gd")
 const Hedges := preload("res://addons/anka_world/planting/hedges.gd")
 const Growth := preload("res://addons/anka_world/planting/growth.gd")
 const Street := preload("res://addons/anka_world/kerbside/street.gd")
@@ -21,6 +22,7 @@ const DEWEY := "res://data/story/sm_dewey/"
 const BLUFF := "res://data/story/sm_bluff"
 const HERE := "res://data/story/sm_streets/"
 const PLANTS := "res://data/story/sm_plants/"
+const PARKED_PARCEL := "res://assets/cars/sm_parked"
 const STORY := "res://data/story/"
 ## Metres from the eye at which the houses and street things of a stretch come, and at which they go again.
 const COMES := 430.0
@@ -59,6 +61,11 @@ var _rig: Node
 var _lit := Vector3.INF
 var _hour := 9.0
 var _rehearsed := false
+var _plants_done := false
+var _plants_asked := false
+var _plants_begun := false
+var _plant_bits := Bits.new()
+var _hedge_leaf: ImageTexture
 
 
 ## What fronts.gd asks for the pictures of roofs: those that the guest room's block brings anyway.
@@ -94,8 +101,12 @@ func dress(town) -> void:
 		add_child(later)
 	# The heights of the bluff lie here too, for the feet of the trees on it. The rest of it comes with the stretch along the sea.
 	if FileAccess.file_exists(HERE + "bank.json"): _bluff = Bank.Heights.read(HERE)
-	_plant(town.footing)
 	_footing = town.footing
+	if Later.whole(PLANTS.trim_suffix("/")) and FileAccess.file_exists(PLANTS + "planting.json"):
+		_plant(town.footing)
+		_plants_done = true
+	elif later == null:
+		_plants_done = true
 	coast = Coast.new()
 	coast.later = later
 	add_child(coast)
@@ -135,9 +146,14 @@ class Part extends RefCounted:
 
 	func folder(what: String) -> String: return STORY + what + word
 
-	func folders() -> Array: return [folder("sm_street"), folder("sm_houses")] + ([folder("sm_homes")] if word in WHOLE else []) + ([BLUFF] if word == "_shore" else [])
+	func folders() -> Array:
+		var out := [folder("sm_street"), folder("sm_houses")] + ([folder("sm_homes")] if word in WHOLE else []) + ([BLUFF] if word == "_shore" else [])
+		if word != "" and of._needs_parked_parcel(): out.append(PARKED_PARCEL)
+		return out
 
-	func here() -> bool: return of.later == null or folders().all(func(one): return Later.whole(one))
+	static func _proof(one: String) -> String: return "ready" if one == PARKED_PARCEL else ""
+
+	func here() -> bool: return of.later == null or folders().all(func(one): return Later.whole(one, _proof(one)))
 
 	## Somebody turned back before they got here.
 	func forget() -> void:
@@ -150,7 +166,7 @@ class Part extends RefCounted:
 		if _asked or (_left and far > GOES - 60.0): return
 		_asked = true
 		for one in folders():
-			if not Later.whole(one): of.later.bring(one, func(): pass, far)
+			if not Later.whole(one, _proof(one)): of.later.bring(one, func(): pass, far, _proof(one))
 
 	func away(eye: Vector3) -> float:
 		var out := INF
@@ -328,6 +344,71 @@ class Soil extends RefCounted:
 		return footing.base(x, z) + footing.kerb if is_nan(y) else y
 
 
+func _needs_parked_parcel() -> bool:
+	return later != null and not models.has("res://assets/cars/vw_t1") and not FileAccess.file_exists("res://assets/cars/vw_t1/far.glb.bin")
+
+
+func _tend_plants(sync := false) -> void:
+	if _plants_done or _footing == null: return
+	var pfolder := PLANTS.trim_suffix("/")
+	if not Later.whole(pfolder):
+		if not _plants_asked and later != null:
+			_plants_asked = true
+			later.bring(pfolder, func(): pass, 0.0)
+		return
+	if not _plants_begun:
+		_plants_begun = true
+		_plant_begin(_footing, _plant_bits)
+	if sync: _plant_bits.all()
+	else: _plant_bits.more(PACE)
+
+
+func _plant_begin(footing, bits: Bits) -> void:
+	if not FileAccess.file_exists(PLANTS + "planting.json"):
+		_plants_done = true
+		return
+	var soil := Soil.new()
+	soil.footing = footing
+	soil.bluff = _bluff
+	var state := {"standing": null, "rows": []}
+	var finish_hedges := func():
+		state.rows = JSON.parse_string(FileAccess.get_file_as_string(PLANTS + "hedges.json"))
+		if state.standing: _root(footing, state.standing, state.rows)
+		hedges = Hedges.new()
+		add_child(hedges)
+		if hedges.open(PLANTS, {"near": 13.0, "band": 4.0, "shade": 26.0, "far": 130.0, "twigs": 16.0}):
+			if hedges.book.get("plants", {}).has("hedge"):
+				_hedge_leaf = Grove.picture(PLANTS + hedges.book.plants["hedge"].leaf)
+			for one in state.rows:
+				var line := PackedVector3Array()
+				for p in one.line: line.append(Vector3(p[0], soil.height_at(p[0], p[1]), p[1]))
+				hedges.note("hedge", line, PackedFloat32Array(one.wide), PackedFloat32Array(one.high), Color(one.tone[0], one.tone[1], one.tone[2]))
+		_plants_done = true
+		if later != null: Later.drop_pack(PLANTS.trim_suffix("/"))
+		_lit = Vector3.INF
+	var open_shrubs := func():
+		var g := Growth.new()
+		if g.open(PLANTS + "low.json", soil):
+			var many := Thicket.new()
+			add_child(many)
+			many.open(PLANTS, {"scene_fog": true, "breeze": .07, "tasks": 2, "mid_shadows": false, "near": 11.0, "mid": 34.0, "far": 110.0, "tile": 64.0, "level": .3})
+			many.take(g, "scrub", g.low)
+			shrubs = many
+			shrubs.begin_bits(bits)
+		bits.add(finish_hedges)
+	bits.add(func():
+		var g := Growth.new()
+		if g.open(PLANTS + "trees.json", soil):
+			var many := Thicket.new()
+			add_child(many)
+			many.open(PLANTS, {"scene_fog": true, "breeze": .07, "tasks": 2, "mid_shadows": false, "near": 17.0, "mid": 62.0, "far": 420.0, "tile": 64.0, "level": .12, "shade": 34.0})
+			many.take(g, "trees", g.tall)
+			trees = many
+			state.standing = g
+			trees.begin_bits(bits)
+		bits.add(open_shrubs))
+
+
 func _plant(footing) -> void:
 	if not FileAccess.file_exists(PLANTS + "planting.json"): return
 	var soil := Soil.new()
@@ -369,12 +450,28 @@ func lit_by(rig: Node) -> void:
 ## Whether all that one sees at once stands: story.gd keeps the curtain until then.
 var around: bool:
 	get:
+		if not _plants_done: return false
 		var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
 		if camera == null: return true
 		var eye := to_local(camera.global_position)
 		for part in parts:
 			if part.away(eye) < COMES and not part.whole(): return false
 		return coast == null or eye.x >= coast.COMES or coast.visible
+
+
+## Drives deferred plant/part staging while story.gd waits behind a curtain (_settled).
+func step_curtain(eye_world: Vector3) -> void:
+	var eye := to_local(eye_world)
+	_tend_plants(true)
+	if _plants_done:
+		for one in [trees, shrubs, hedges]:
+			if one: one.follow(eye)
+	for part in parts:
+		var far := part.away(eye)
+		if not part.begun and far < ASKS and not part.here(): part.ask(far)
+		elif not part.whole() and (part.begun or far < COMES) and part.here():
+			part.grow(INF)
+			if part.houses: part.houses.fill(eye)
 
 
 ## Everything near, before anybody sees it.
@@ -473,23 +570,31 @@ func trim_for_travel() -> void:
 # Whoever leaves the town while a part of it is being built.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		_plant_bits.drop()
+		if _plants_asked and not _plants_begun and is_instance_valid(later):
+			later.leave(PLANTS.trim_suffix("/"))
 		for part in parts:
 			if part.begun: part.shut()
 			else: part.bits.drop()
 			if is_instance_valid(later): part.forget()
 		for one in [trees, shrubs, hedges]:
 			if is_instance_valid(one): one.clear()
+		_hedge_leaf = null
 		models.clear()
 		sheet = null
 
 
 func _process(_dt: float) -> void:
+	var story := get_parent()
+	if story != null and "_warm" in story and story._warm >= 0: return
+	_tend_plants(false)
 	var camera := get_viewport().get_camera_3d()
 	if camera:
 		var eye := to_local(camera.global_position)
-		if trees: trees.follow(eye)
-		if shrubs: shrubs.follow(eye)
-		if hedges: hedges.follow(eye)
+		if _plants_done:
+			if trees: trees.follow(eye)
+			if shrubs: shrubs.follow(eye)
+			if hedges: hedges.follow(eye)
 		_tend(eye)
 		if coast: coast.follow(eye, camera, _dt)
 		for part in parts:
@@ -500,6 +605,7 @@ func _process(_dt: float) -> void:
 	if _rig and _lit.distance_squared_to(_rig.sun_direction) > .00002:
 		_lit = _rig.sun_direction
 		var day: Vector3 = _rig.sun_light() * maxf(_lit.y, 0.0) + _rig.sky_light()
-		for one in [trees, shrubs, hedges]:
-			if one: one.light(day)
+		if _plants_done:
+			for one in [trees, shrubs, hedges]:
+				if one: one.light(day)
 		for part in parts: shine(part)
