@@ -1331,7 +1331,11 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 				arrived = await _prepare_parcels(spec)
 			if arrived:
 				while ahead.wait_curtain(scene_id, true):
+					if ahead.curtain_elapsed_ms() > 2000:
+						var prog := ahead.progress(scene_id)
+						hud.curtain.show_progress("Preparing the picture, %d of %d" % [int(prog.done), int(prog.total)] if int(prog.total) > 0 else "Preparing the picture…")
 					await get_tree().process_frame
+				hud.curtain.show_progress("")
 				if spec.has("road"):
 					_commit_road_candidate(scene_id, spec, staged, true)
 				else:
@@ -1744,20 +1748,29 @@ func _ahead_step() -> void:
 	var tag := "drive"
 	var soon := []
 	var over := []
+	var home_bay := venue_anchor(str(journey.data.get("origin", "")), "bay")
+	var from_home := Vector2(camera.global_position.x - home_bay.x, camera.global_position.z - home_bay.z).length() if home_bay.is_finite() else 0.0
 	if journey.active_scene in ["sf", "sf_bush"]:
 		tag = journey.active_scene
+		over.append("town")
 		over.append("bubueys")
 		over.append("big_sur")
 	elif journey.active_scene == "big_sur":
 		tag = "big_sur"
+		over.append("town")
 		over.append("bubueys")
 	elif shells.has("sm/bubueys") and shells["sm/bubueys"].drawn():
 		tag = "bubueys"
-	if journey.active_scene == "sm" and shells.has("sm/bubueys"):
-		var b_at: Vector3 = shells["sm/bubueys"].frame.origin
-		var away := Vector2(camera.global_position.x - b_at.x, camera.global_position.z - b_at.z).length()
-		if away < 2000.0:
-			soon.append("bubueys")
+	elif from_home > 350.0:
+		tag = "town"
+	if journey.active_scene == "sm":
+		if state() == "car" or from_home > 80.0:
+			soon.append("town")
+		if shells.has("sm/bubueys"):
+			var b_at: Vector3 = shells["sm/bubueys"].frame.origin
+			var away := Vector2(camera.global_position.x - b_at.x, camera.global_position.z - b_at.z).length()
+			if away < 2000.0:
+				soon.append("bubueys")
 	if journey.active_scene == "sm" and journey.earned_preview_count() >= 5:
 		soon.append("big_sur")
 	if journey.active_scene == "big_sur" or journey.earned_preview_count() >= 10:
@@ -2162,6 +2175,7 @@ func _can_save() -> bool:
 
 func _save_now() -> void:
 	if _can_save():
+		ahead.prefer(journey.active_scene)
 		keep.write("auto", snapshot())
 
 

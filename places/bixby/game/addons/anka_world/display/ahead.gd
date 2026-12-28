@@ -49,7 +49,7 @@ func at(tag: String) -> void:
 	elif OS.has_feature("web"): JavaScriptBridge.eval("window.atumAhead?.at('%s')" % tag.c_escape())
 
 
-## How many standby/in-flight programs for `needed` (space-separated names) are not ready yet.
+## How many standby/in-flight programs or pipelines for `needed` (space-separated names) are not ready yet.
 func pending(needed: String) -> int:
 	if not enabled or needed.is_empty(): return 0
 	if _ready_cache.get(needed, false): return 0
@@ -58,6 +58,31 @@ func pending(needed: String) -> int:
 	elif OS.has_feature("web"): count = int(JavaScriptBridge.eval("window.atumAhead ? atumAhead.pending('%s') : 0" % needed.c_escape()))
 	if count == 0: _ready_cache[needed] = true
 	return count
+
+
+## Progress `{done, total}` across links and pipeline warms for `needed` (space-separated names).
+func progress(needed: String) -> Dictionary:
+	if not enabled or needed.is_empty(): return {"done": 0, "total": 0}
+	if bridge and bridge.has_method("progress"):
+		return bridge.progress(needed)
+	if OS.has_feature("web"):
+		var raw: Variant = JavaScriptBridge.eval("(() => { const p = window.atumAhead?.progress?.('%s'); return p ? p.done + ':' + p.total : '0:0'; })()" % needed.c_escape())
+		var parts := str(raw).split(":")
+		if parts.size() == 2:
+			return {"done": int(parts[0]), "total": int(parts[1])}
+	return {"done": 0, "total": 0}
+
+
+## Remember the current place so a page reload prepares its shaders and pipelines first.
+func prefer(name: String) -> void:
+	if not enabled: return
+	if bridge and bridge.has_method("prefer"): bridge.prefer(name)
+	elif OS.has_feature("web"): JavaScriptBridge.eval("window.atumAhead?.prefer?.('%s')" % name.c_escape())
+
+
+## Milliseconds spent holding the current curtain key, or 0 when not holding.
+func curtain_elapsed_ms() -> int:
+	return _now_ms() - _curtain_since if _curtain_key != "" and _curtain_since > 0 else 0
 
 
 ## True when every program in `needed` is ready.

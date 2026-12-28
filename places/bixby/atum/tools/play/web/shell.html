@@ -36,9 +36,10 @@ else {
   const engine = new Engine(config)
   let come = 0
   const show = () => {
-    const { all, done } = atumAhead
+    const { all, done, pipesAll = 0, pipesDone = 0 } = atumAhead
+    const tot = all + pipesAll, cur = done + pipesDone
     if (come < 1) { bar.value = come * 0.9; say.textContent = `Loading, ${Math.round(come * 100)} %${atumSteady.waits ? ' · The connection broke. Trying again …' : ''}` }
-    else if (done < all) { bar.value = 0.9 + 0.1 * done / all; say.textContent = `Preparing the picture, ${done} of ${all}` }
+    else if (cur < tot) { bar.value = 0.9 + 0.1 * cur / tot; say.textContent = `Preparing the picture, ${cur} of ${tot}` }
     else { bar.value = 1; say.textContent = 'Starting' }
   }
   const shown = setInterval(show, 100)

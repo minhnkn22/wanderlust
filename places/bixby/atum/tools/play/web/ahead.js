@@ -1,28 +1,74 @@
-// Shaders made ahead, by screen density and by occasion. Godot makes each one when something is first drawn with it, and waits: in a browser that is half a minute without any
-// movement at the start, and several seconds when dusk, night, rain or walking first arrives. This makes only the shaders for the screen density in use, and only for what is needed
-// now: the first picture and the morning drive at startup, and later occasions (dusk, night, rain, behind, on foot) when the game says they are coming (`atumAhead.soon(name)`),
-// many at a time as KHR_parallel_shader_compile lets it. Unclaimed programs from an occasion that is over (`atumAhead.over(name)`) are let go so memory stays flat.
+// Shaders and Metal/WebGL render pipelines made ahead, by screen density and by occasion. Godot makes each program when something is first drawn with it, and on macOS ANGLE/Metal
+// also compiles a specialized MTLRenderPipelineState on the first draw with each (program, FBO formats, VAO vertex layout, blend/depth/cull, mode) tuple. This links only the shaders
+// for the active screen density and occasion, pre-warms their recorded pipeline states via 0-pixel degenerate draws behind curtains (leaving GL state untouched), and throttles
+// background compilation during open play so driving frames stay smooth on a first visit.
 //
 // Recording: set `window.atumAheadRecord = true` before the page begins, call `atumAhead.seen()` when the first picture is there, and `atumAhead.at(name)` whenever the occasion
-// changes (e.g. 'drive', 'dusk', 'night', 'rain', 'behind', 'foot'). Save `atumAhead.list()` as programs.json. Record once on an ordinary screen (1x) and once on a dense screen
-// (2x), ending with an ordinary drive from the beginning so early and drive rows sit in drive order.
+// changes (e.g. 'drive', 'town', 'bubueys', 'big_sur', 'sf', 'sf_bush', 'evening'). Save `atumAhead.list()` as programs.json.
 //
 // In play:
 //   atumAhead.at(names)           current occasion(s) while recording (default 'drive' after seen())
-//   atumAhead.soon(names, urgent) compile standby programs for occasion(s); resolves when the work finishes or is cancelled
+//   atumAhead.soon(names, urgent) compile & warm standby programs for occasion(s); resolves when done or cancelled
 //   atumAhead.over(names)         end occasion(s) and delete unclaimed programs belonging only to ended occasions
-//   atumAhead.pending(names)      how many standby/in-flight programs for occasion(s) are not ready yet
+//   atumAhead.prefer(name)        remember the current place for the next reload so it prepares before Santa Monica
+//   atumAhead.pending(names)      how many standby/in-flight programs or pipelines for occasion(s) are not ready yet
+//   atumAhead.progress(names)     { done, total } across program links and pipeline warms for occasion(s)
 //   atumAhead.readyFor(names)     true when pending(names) === 0
 (() => {
   const gl = WebGL2RenderingContext.prototype
-  const { attachShader, compileShader, createProgram, createShader, deleteProgram, deleteShader, detachShader, getExtension, getProgramInfoLog, getProgramParameter, getShaderInfoLog, getShaderParameter, linkProgram, shaderSource, transformFeedbackVaryings, useProgram } = gl
+  const {
+    activeTexture, attachShader, bindBuffer, bindBufferBase, bindBufferRange, bindFramebuffer, bindRenderbuffer,
+    bindTexture, bindVertexArray, blendEquation, blendEquationSeparate, blendFunc, blendFuncSeparate, bufferData,
+    checkFramebufferStatus, colorMask, compileShader, createBuffer, createFramebuffer, createProgram,
+    createRenderbuffer, createShader, createTexture, createVertexArray, cullFace, deleteBuffer, deleteFramebuffer,
+    deleteProgram, deleteRenderbuffer, deleteShader, deleteSync, deleteTexture, deleteVertexArray, depthFunc,
+    depthMask, detachShader, disable, disableVertexAttribArray, drawArrays, drawArraysInstanced, drawBuffers,
+    drawElements, drawElementsInstanced, drawRangeElements, enable, enableVertexAttribArray, fenceSync, flush,
+    framebufferRenderbuffer, framebufferTexture2D, getActiveUniform, getError, getExtension, getIndexedParameter,
+    getParameter, getProgramInfoLog, getProgramParameter, getShaderInfoLog, getShaderParameter, getSyncParameter,
+    getUniformLocation, isEnabled, linkProgram, renderbufferStorage, renderbufferStorageMultisample, scissor,
+    shaderSource, texImage2D, texStorage2D, transformFeedbackVaryings, uniform1i, useProgram, vertexAttribDivisor,
+    vertexAttribIPointer, vertexAttribPointer, viewport,
+  } = gl
   const open = HTMLCanvasElement.prototype.getContext
-  const TOGETHER = 32, LATER = 10
+  const TOGETHER = 32, LATER = 2, BOOT_PIPE_BATCH = 16, URGENT_PIPE_BATCH = 16
+  const PLAY_TICK_MS = 80, FAST_TICK_MS = 4, PLAY_FRAME_LIMIT_MS = 22
+  const PREFER_KEY = 'atumAheadPlace'
   // Bit 1 = ordinary screen (dpr <= 1), bit 2 = dense / Retina screen (dpr > 1, renderer.js uses HDR).
   const BIT = (globalThis.devicePixelRatio ?? 1) > 1 ? 2 : 1
+  const VALID_TYPES = new Set([5120, 5121, 5122, 5123, 5124, 5125, 5126, 5131, 0x8368, 0x8D9F])
+  const INT_TYPES = new Set([5120, 5121, 5122, 5123, 5124, 5125])
+  const SAMPLER_TYPES = new Set([
+    0x8B5E, 0x8B5F, 0x8B60, 0x8B62, 0x8DC1, 0x8DC4, 0x8DC5,
+    0x8DC9, 0x8DCA, 0x8DCB, 0x8DCF, 0x8DD1, 0x8DD2, 0x8DD3, 0x8DD7,
+  ])
 
   const lines = [], line = new Map(), shaders = [], known = new Map(), programs = [], listed = new Map(), asked = new Map(), extensions = new Set(), order = new Set()
   const occasions = ['early', 'drive'], occIndex = new Map([['early', 0], ['drive', 1]])
+  // Pipeline state tables (populated during recording, or loaded in play for degenerate pre-warm draws).
+  const recFbos = [], recFboMap = new Map()
+  const recVaos = [], recVaoMap = new Map()
+  const recStates = [], recStateMap = new Map()
+  const rowPipes = new WeakMap() // row -> Array<[fboIdx, vaoIdx, stateIdx]>
+  const rowPipeSet = new WeakMap() // row -> Set<string>
+
+  const intern = (arr, map, obj) => {
+    const key = JSON.stringify(obj)
+    let idx = map.get(key)
+    if (idx === undefined) { idx = arr.push(obj) - 1; map.set(key, idx) }
+    return idx
+  }
+  const addRowPipe = (row, fi, vi, si) => {
+    let set = rowPipeSet.get(row)
+    if (!set) { set = new Set(); rowPipeSet.set(row, set) }
+    const k = `${fi}:${vi}:${si}`
+    if (set.has(k)) return
+    set.add(k)
+    let list = rowPipes.get(row)
+    if (!list) { list = []; rowPipes.set(row, list) }
+    list.push([fi, vi, si])
+  }
+
   const occBit = (name, create = false) => {
     if (!name) return 0
     let idx = occIndex.get(name)
@@ -44,22 +90,50 @@
   let given = null, watching = true, recording = !!window.atumAheadRecord, where = 2 // default 'drive' after seen()
   // What is ready (key -> [[program, row], ...]), what is being linked, what waits to be linked, and compact standby rows for this density.
   const made = new Map(), under = [], waiting = [], standby = [], waiters = []
+  const pipeQueue = [] // Array<{ program, row, pipe: [fi, vi, si], urgent: boolean }>
   // Shader hashes expected to be handed from ahead (skip duplicate compile in gl.compileShader), and refused by this GPU.
   const expected = new Set(), refused = new Set()
-  let home = null, settle = null, drop = null, enqueue = null, kick = null, releaseSource = null
-  let activeMask = 3, urgentMask = 0, scheduled = false
-  const meta = new WeakMap() // row -> { queued, ready, taken }
-  const stateOf = (row) => { let s = meta.get(row); if (!s) { s = { queued: false, ready: false, taken: false }; meta.set(row, s) } return s }
+  let home = null, settle = null, drop = null, enqueue = null, kick = null, releaseSource = null, queuePipes = null
+  let activeMask = 3, urgentMask = 0, scheduled = false, bootDone = false
+  let lastRaf = 0, lastFrameMs = 16.7
+  if (typeof requestAnimationFrame === 'function') {
+    const rafTick = (t) => {
+      if (lastRaf) lastFrameMs = t - lastRaf
+      lastRaf = t
+      requestAnimationFrame(rafTick)
+    }
+    requestAnimationFrame(rafTick)
+  }
 
-  const pendingMask = (mask) => {
-    if (!mask || recording || !home) return 0
-    let n = 0
+  const meta = new WeakMap() // row -> { queued, ready, taken, pipesTotal, pipesDone }
+  const stateOf = (row) => {
+    let s = meta.get(row)
+    if (!s) {
+      const p = rowPipes.get(row)
+      s = { queued: false, ready: false, taken: false, pipesTotal: p ? p.length : 0, pipesDone: 0 }
+      meta.set(row, s)
+    }
+    return s
+  }
+
+  const progressMask = (mask) => {
+    if (!mask || recording || !home) return { done: 0, total: 0 }
+    let done = 0, total = 0
     for (const row of standby) {
       if ((row[3] & mask) === 0) continue
       const st = stateOf(row)
-      if (!st.taken && !st.ready) n++
+      total += 1 + st.pipesTotal
+      if (st.taken) done += 1 + st.pipesTotal
+      else {
+        if (st.ready) done += 1
+        done += Math.min(st.pipesDone, st.pipesTotal)
+      }
     }
-    return n
+    return { done, total }
+  }
+  const pendingMask = (mask) => {
+    const p = progressMask(mask)
+    return Math.max(0, p.total - p.done)
   }
   const checkWaiters = () => {
     for (let i = waiters.length - 1; i >= 0; i--) {
@@ -72,6 +146,15 @@
     const mask = occMask(flat.join(' '), true)
     where = mask || 2
   }
+  function prefer(name) {
+    try {
+      if (!name || name === 'early' || name === 'drive' || name === 'sm') globalThis.localStorage?.removeItem(PREFER_KEY)
+      else globalThis.localStorage?.setItem(PREFER_KEY, String(name))
+    } catch {}
+  }
+  function readPrefer() {
+    try { return globalThis.localStorage?.getItem(PREFER_KEY) || '' } catch { return '' }
+  }
   function soon(names, urgent = false) {
     const mask = occMask(names, false)
     if (!mask || recording || !home) return Promise.resolve()
@@ -83,6 +166,15 @@
       for (const row of waiting) ((row[3] & mask) !== 0 ? front : rest).push(row)
       waiting.length = 0
       waiting.push(...front, ...rest)
+    }
+    if (urgent && pipeQueue.length) {
+      const front = [], rest = []
+      for (const item of pipeQueue) {
+        if ((item.row[3] & mask) !== 0) { item.urgent = true; front.push(item) }
+        else rest.push(item)
+      }
+      pipeQueue.length = 0
+      pipeQueue.push(...front, ...rest)
     }
     for (const row of standby) {
       if ((row[3] & mask) === 0) continue
@@ -106,6 +198,9 @@
         drop([row[0], row[1]], false)
       }
     }
+    for (let i = pipeQueue.length - 1; i >= 0; i--) {
+      if ((pipeQueue[i].row[3] & activeMask) === 0) pipeQueue.splice(i, 1)
+    }
     for (const [key, arr] of made) {
       for (let i = arr.length - 1; i >= 0; i--) {
         const [program, row] = arr[i]
@@ -114,6 +209,7 @@
           const st = stateOf(row)
           st.queued = false
           st.ready = false
+          st.pipesDone = 0
           arr.splice(i, 1)
         }
       }
@@ -122,11 +218,13 @@
     checkWaiters()
   }
   function pending(names) { return pendingMask(occMask(names, false)) }
+  function progress(names) { return progressMask(occMask(names, false)) }
   function readyFor(names) { return pending(names) === 0 }
 
   const told = window.atumAhead = {
     all: 0, done: 0, taken: 0, waited: 0, hurried: 0, missed: 0, again: 0,
-    list, begin, at, soon, over, pending, readyFor,
+    pipesAll: 0, pipesDone: 0, pipesWarmed: 0, pipesSkipped: 0, bootBudgetMs: 4000,
+    list, begin, at, soon, over, prefer, pending, progress, readyFor,
     seen: () => { watching = false; if (!recording) setTimeout(() => over('early'), 22000) },
     ready: Promise.resolve(),
   }
@@ -165,10 +263,15 @@
     const all = [...new Set([...programs.filter((row) => (row[3] & 1) !== 0), ...order, ...programs, ...waiting])]
     const earlyCount = all.filter((row) => (row[3] & 1) !== 0).length
     const clean = all.map((r) => (r.length > 4 ? [r[0], r[1], r[2], r[3], r[4], r[5]] : [r[0], r[1], r[2], r[3]]))
-    return JSON.stringify({ version: 2, context: given, extensions: [...extensions], first: earlyCount, occasions, lines, shaders, programs: clean })
+    const out = { version: 2, context: given, extensions: [...extensions], first: earlyCount, occasions, lines, shaders, programs: clean }
+    if (recFbos.length || recVaos.length || recStates.length) {
+      const byProgram = all.map((r) => rowPipes.get(r) ?? [])
+      if (byProgram.some((p) => p.length)) out.pipelines = { fbos: recFbos, vaos: recVaos, states: recStates, byProgram }
+    }
+    return JSON.stringify(out)
   }
 
-  // Load the list for the active screen density and queue its early + drive programs. Other occasions stay compact in `standby` until soon() asks for them.
+  // Load the list for the active screen density and queue its early + drive (or reloaded place) programs.
   function begin(canvas, text) {
     let plan = JSON.parse(text)
     text = null
@@ -189,12 +292,46 @@
       const occ = idx < planFirst ? 1 : 2
       return r.length > 2 ? [r[0], r[1], 3, occ, r[2], r[3]] : [r[0], r[1], 3, occ]
     })
-    // If a caller/test explicitly capped plan.first below the recorded early count, demote later early rows to drive.
     if (isV2 && plan.first !== undefined) {
       for (let i = planFirst; i < normalized.length; i++) {
         if ((normalized[i][3] & 1) !== 0) normalized[i][3] = (normalized[i][3] & ~1) | 2
       }
     }
+
+    // Load recorded pipeline state tables if present.
+    let playFbos = [], playVaos = [], playStates = []
+    if (plan.pipelines && Array.isArray(plan.pipelines.byProgram)) {
+      const { fbos = [], vaos = [], states = [], byProgram } = plan.pipelines
+      if (recording) {
+        const fMap = fbos.map((f) => intern(recFbos, recFboMap, f))
+        const vMap = vaos.map((v) => intern(recVaos, recVaoMap, v))
+        const sMap = states.map((s) => intern(recStates, recStateMap, s))
+        for (let i = 0; i < normalized.length; i++) {
+          const listP = byProgram[i]
+          if (!Array.isArray(listP)) continue
+          for (const [fi, vi, si] of listP) {
+            if (fMap[fi] !== undefined && vMap[vi] !== undefined && sMap[si] !== undefined) {
+              addRowPipe(normalized[i], fMap[fi], vMap[vi], sMap[si])
+            }
+          }
+        }
+      } else {
+        playFbos = fbos
+        playVaos = vaos
+        playStates = states
+        for (let i = 0; i < normalized.length; i++) {
+          const listP = byProgram[i]
+          if (Array.isArray(listP) && listP.length) rowPipes.set(normalized[i], listP)
+        }
+      }
+    }
+
+    // Reload in the middle of the trip: prefer the saved place's occasion before Santa Monica 'drive'.
+    const preferName = recording ? '' : readPrefer()
+    const preferBit = preferName ? occBit(preferName, false) : 0
+    const usePrefer = !recording && preferBit !== 0 && preferBit !== 1 && preferBit !== 2
+    activeMask = usePrefer ? (1 | preferBit) : 3
+    urgentMask = usePrefer ? preferBit : 0
 
     const keys = new Array(plan.shaders.length), live = new Map(), uses = new Map()
     if (recording) {
@@ -225,8 +362,9 @@
       }
       lines.length = plan.lines.length
       for (let i = 0; i < plan.lines.length; i++) lines[i] = usedLines[i] ? plan.lines[i] : ''
-      // Only rows that belong to a named occasion (bits >= 2) need to stay in standby after startup.
-      for (const row of keepRows) if ((row[3] & ~3) !== 0) standby.push(row)
+      // Standby holds rows not compiled at startup (including 'drive' when reloading elsewhere so returning to SM still prepares it).
+      const keepStandbyMask = usePrefer ? ~1 : ~3
+      for (const row of keepRows) if ((row[3] & keepStandbyMask) !== 0) standby.push(row)
     }
     plan = null
 
@@ -242,14 +380,23 @@
       else waiting.push(row)
     }
 
-    const initialRows = recording
-      ? normalized.filter((r) => (r[2] & BIT) !== 0)
-      : normalized.filter((r) => (r[2] & BIT) !== 0 && (r[3] & 3) !== 0)
-    const earlyRows = initialRows.filter((r) => (r[3] & 1) !== 0)
-    const driveRows = initialRows.filter((r) => (r[3] & 1) === 0)
+    const densityRows = normalized.filter((r) => (r[2] & BIT) !== 0)
+    const earlyRows = densityRows.filter((r) => (r[3] & 1) !== 0)
+    const secondaryBit = usePrefer ? preferBit : 2
+    const secondaryRows = densityRows.filter((r) => (r[3] & 1) === 0 && (r[3] & secondaryBit) !== 0)
+    // Boot mask covers early + either the reloaded place (preferBit) or immediate drive (Dewey Street).
+    const bootPipeMask = usePrefer ? (1 | preferBit) : 3
     told.all = earlyRows.length
-    for (const row of earlyRows) enqueue(row, false)
-    for (const row of driveRows) enqueue(row, false)
+    told.pipesAll = 0
+    told.pipesDone = 0
+    for (const row of earlyRows) {
+      enqueue(row, false)
+      if (!recording) told.pipesAll += stateOf(row).pipesTotal
+    }
+    for (const row of secondaryRows) {
+      enqueue(row, false)
+      if (!recording) told.pipesAll += stateOf(row).pipesTotal
+    }
 
     const shader = (i) => {
       if (live.has(i)) return live.get(i)
@@ -259,6 +406,234 @@
       compileShader.call(on, it)
       live.set(i, it)
       return it
+    }
+
+    // Scratch resources for 0-pixel Metal/ANGLE pipeline pre-warm draws, cleaned up on context loss or finish.
+    let warmBuf = null, warmUbo = null, warmVao = null, warmSync = null
+    const fboCache = new Map() // fboIdx -> { fbo, objs } | null
+    const drainErrors = () => { if (typeof getError === 'function') for (let i = 0; i < 8 && getError.call(on) !== 0; i++); }
+    const bindUniqueSamplers = (program) => {
+      if (program._samplersReady || typeof getActiveUniform !== 'function' || typeof uniform1i !== 'function' || typeof getUniformLocation !== 'function') return
+      program._samplersReady = true
+      const n = getProgramParameter.call(on, program, 0x8B86) || 0
+      if (!n) return
+      const byType = new Map()
+      let nextUnit = 0
+      for (let i = 0; i < n; i++) {
+        const info = getActiveUniform.call(on, program, i)
+        if (!info || !SAMPLER_TYPES.has(info.type)) continue
+        let unit = byType.get(info.type)
+        if (unit === undefined) { unit = nextUnit++; byType.set(info.type, unit) }
+        const base = info.name.replace(/\[0\]$/, '')
+        for (let k = 0; k < Math.max(1, info.size || 1); k++) {
+          const loc = getUniformLocation.call(on, program, k === 0 ? info.name : `${base}[${k}]`)
+          if (loc) uniform1i.call(on, loc, unit)
+        }
+      }
+    }
+
+    const getScratchFbo = (fi) => {
+      const desc = playFbos[fi]
+      if (!desc) return null
+      if (desc.def) return { fbo: null, drawBufs: null }
+      if (fboCache.has(fi)) return fboCache.get(fi)
+      if (typeof createFramebuffer !== 'function' || typeof checkFramebufferStatus !== 'function') {
+        fboCache.set(fi, null); return null
+      }
+      const objs = []
+      let fbo = null
+      const prevTex = typeof getParameter === 'function' ? getParameter.call(on, 0x8069) : null
+      const prevRb = typeof getParameter === 'function' ? getParameter.call(on, 0x8CA7) : null
+      const prevDrawFbo = typeof getParameter === 'function' ? getParameter.call(on, 0x8CA6) : null
+      try {
+        drainErrors()
+        fbo = createFramebuffer.call(on)
+        bindFramebuffer.call(on, 36009, fbo)
+        for (const [att, kind, fmt, samp] of desc.att ?? []) {
+          if (kind === 'R') {
+            const rb = createRenderbuffer.call(on)
+            objs.push(['R', rb])
+            bindRenderbuffer.call(on, 36161, rb)
+            if (samp > 1 && typeof renderbufferStorageMultisample === 'function') {
+              renderbufferStorageMultisample.call(on, 36161, samp, fmt, 1, 1)
+            } else {
+              renderbufferStorage.call(on, 36161, fmt, 1, 1)
+            }
+            framebufferRenderbuffer.call(on, 36009, att, 36161, rb)
+          } else {
+            const tex = createTexture.call(on)
+            objs.push(['T', tex])
+            bindTexture.call(on, 3553, tex)
+            texStorage2D.call(on, 3553, 1, fmt, 1, 1)
+            framebufferTexture2D.call(on, 36009, att, 3553, tex, 0)
+          }
+        }
+        if (Array.isArray(desc.bufs) && desc.bufs.length && typeof drawBuffers === 'function') {
+          drawBuffers.call(on, desc.bufs)
+        }
+        const ok = checkFramebufferStatus.call(on, 36009) === 36053 && (typeof getError !== 'function' || getError.call(on) === 0)
+        if (!ok) {
+          for (const [k, o] of objs) (k === 'R' ? deleteRenderbuffer : deleteTexture).call(on, o)
+          if (fbo) deleteFramebuffer.call(on, fbo)
+          drainErrors()
+          fboCache.set(fi, null)
+          return null
+        }
+        const entry = { fbo, objs }
+        fboCache.set(fi, entry)
+        return entry
+      } catch {
+        for (const [k, o] of objs) try { (k === 'R' ? deleteRenderbuffer : deleteTexture).call(on, o) } catch {}
+        if (fbo) try { deleteFramebuffer.call(on, fbo) } catch {}
+        drainErrors()
+        fboCache.set(fi, null)
+        return null
+      } finally {
+        try {
+          if (typeof bindFramebuffer === 'function') bindFramebuffer.call(on, 36009, prevDrawFbo)
+          if (typeof bindTexture === 'function') bindTexture.call(on, 3553, prevTex)
+          if (typeof bindRenderbuffer === 'function') bindRenderbuffer.call(on, 36161, prevRb)
+        } catch {}
+      }
+    }
+
+    const warmPipeline = (program, pipe) => {
+      if (on.isContextLost() || !program || !pipe) return false
+      const [fi, vi, si] = pipe
+      const vaoDesc = playVaos[vi], stDesc = playStates[si]
+      if (!vaoDesc || !stDesc) return false
+      if (typeof getParameter !== 'function' || typeof isEnabled !== 'function' || typeof drawArrays !== 'function') return false
+      // Validate VAO descriptor upfront before touching GL state.
+      for (const a of vaoDesc) {
+        const [loc, isInt, size, type, , stride] = a
+        if (loc < 0 || loc >= 16 || size < 1 || size > 4 || !VALID_TYPES.has(type) || stride < 0 || stride > 512) return false
+        if (isInt && !INT_TYPES.has(type)) return false
+      }
+      const fboEntry = getScratchFbo(fi)
+      if (!fboEntry) return false
+      // Save every GL state register we touch so warm-up leaves zero trace.
+      const prevProg = getParameter.call(on, 0x8B8D)
+      const prevVao = getParameter.call(on, 0x85B5)
+      const prevDrawFbo = getParameter.call(on, 0x8CA6)
+      const prevReadFbo = getParameter.call(on, 0x8CA8)
+      const prevArrBuf = getParameter.call(on, 0x8894)
+      const prevUbo = getParameter.call(on, 0x8A28)
+      const hasIdx = typeof getIndexedParameter === 'function' && typeof bindBufferBase === 'function'
+      const prevUbo0 = hasIdx ? getIndexedParameter.call(on, 0x8A28, 0) : null
+      const prevUbo0Start = hasIdx ? getIndexedParameter.call(on, 0x8A29, 0) : 0
+      const prevUbo0Size = hasIdx ? getIndexedParameter.call(on, 0x8A2A, 0) : 0
+      const prevVp = getParameter.call(on, 0x0BA2)
+      const prevScissorOn = isEnabled.call(on, 0x0C11)
+      const prevScissor = getParameter.call(on, 0x0C10)
+      const prevBlend = isEnabled.call(on, 0x0BE2)
+      const prevBlendSrcRgb = getParameter.call(on, 0x80C9)
+      const prevBlendDstRgb = getParameter.call(on, 0x80C8)
+      const prevBlendSrcA = getParameter.call(on, 0x80CB)
+      const prevBlendDstA = getParameter.call(on, 0x80CA)
+      const prevBlendEqRgb = getParameter.call(on, 0x8009)
+      const prevBlendEqA = getParameter.call(on, 0x883D)
+      const prevDepth = isEnabled.call(on, 0x0B71)
+      const prevDepthFunc = getParameter.call(on, 0x0B74)
+      const prevDepthMask = getParameter.call(on, 0x0B72)
+      const prevCull = isEnabled.call(on, 0x0B44)
+      const prevCullMode = getParameter.call(on, 0x0B45)
+      const prevStencil = isEnabled.call(on, 0x0B90)
+      const prevColorMask = getParameter.call(on, 0x0C23)
+      const prevDiscard = isEnabled.call(on, 0x8C89)
+      let ok = false
+      try {
+        drainErrors()
+        if (!warmBuf) {
+          warmBuf = createBuffer.call(on)
+          bindBuffer.call(on, 34962, warmBuf)
+          bufferData.call(on, 34962, new Uint8Array(4096), 35044)
+        }
+        if (hasIdx) {
+          if (!warmUbo) {
+            warmUbo = createBuffer.call(on)
+            bindBuffer.call(on, 0x8A11, warmUbo)
+            bufferData.call(on, 0x8A11, new Uint8Array(65536), 35044)
+          }
+          bindBufferBase.call(on, 0x8A11, 0, warmUbo)
+        }
+        if (!warmVao) warmVao = createVertexArray.call(on)
+        bindVertexArray.call(on, warmVao)
+        bindBuffer.call(on, 34962, warmBuf)
+        for (let i = 0; i < 16; i++) disableVertexAttribArray.call(on, i)
+        for (const [loc, isInt, size, type, norm, stride, div] of vaoDesc) {
+          enableVertexAttribArray.call(on, loc)
+          if (isInt) vertexAttribIPointer.call(on, loc, size, type, stride, 0)
+          else vertexAttribPointer.call(on, loc, size, type, !!norm, stride, 0)
+          if (typeof vertexAttribDivisor === 'function') vertexAttribDivisor.call(on, loc, div || 0)
+        }
+        bindFramebuffer.call(on, 36009, fboEntry.fbo)
+        viewport.call(on, 0, 0, 1, 1)
+        enable.call(on, 0x0C11)
+        scissor.call(on, 0, 0, 0, 0)
+        disable.call(on, 0x8C89)
+        const [bOn, bF, bE, dOn, dF, dM, cOn, cM, sOn, cm, mode] = stDesc
+        if (bOn) {
+          enable.call(on, 0x0BE2)
+          blendFuncSeparate.call(on, bF[0], bF[1], bF[2], bF[3])
+          blendEquationSeparate.call(on, bE[0], bE[1])
+        } else disable.call(on, 0x0BE2)
+        if (dOn) { enable.call(on, 0x0B71); depthFunc.call(on, dF) } else disable.call(on, 0x0B71)
+        depthMask.call(on, !!dM)
+        if (cOn) { enable.call(on, 0x0B44); cullFace.call(on, cM) } else disable.call(on, 0x0B44)
+        if (sOn) enable.call(on, 0x0B90); else disable.call(on, 0x0B90)
+        colorMask.call(on, !!(cm & 1), !!(cm & 2), !!(cm & 4), !!(cm & 8))
+        useProgram.call(on, program)
+        bindUniqueSamplers(program)
+        const count = mode === 0 ? 1 : (mode >= 1 && mode <= 3) ? 2 : 3
+        drawArrays.call(on, mode, 0, count)
+        ok = typeof getError !== 'function' || getError.call(on) === 0
+      } catch {
+        ok = false
+      } finally {
+        try {
+          useProgram.call(on, prevProg)
+          bindVertexArray.call(on, prevVao)
+          bindBuffer.call(on, 34962, prevArrBuf)
+          if (hasIdx) {
+            if (prevUbo0 && prevUbo0Size > 0 && typeof bindBufferRange === 'function') bindBufferRange.call(on, 0x8A11, 0, prevUbo0, prevUbo0Start, prevUbo0Size)
+            else bindBufferBase.call(on, 0x8A11, 0, prevUbo0)
+          }
+          if (typeof bindBuffer === 'function') bindBuffer.call(on, 0x8A11, prevUbo)
+          bindFramebuffer.call(on, 36009, prevDrawFbo)
+          bindFramebuffer.call(on, 36008, prevReadFbo)
+          if (prevVp) viewport.call(on, prevVp[0], prevVp[1], prevVp[2], prevVp[3])
+          if (prevScissor) scissor.call(on, prevScissor[0], prevScissor[1], prevScissor[2], prevScissor[3])
+          if (prevScissorOn) enable.call(on, 0x0C11); else disable.call(on, 0x0C11)
+          if (prevBlend) enable.call(on, 0x0BE2); else disable.call(on, 0x0BE2)
+          if (prevBlendSrcRgb !== undefined) blendFuncSeparate.call(on, prevBlendSrcRgb, prevBlendDstRgb, prevBlendSrcA, prevBlendDstA)
+          if (prevBlendEqRgb !== undefined) blendEquationSeparate.call(on, prevBlendEqRgb, prevBlendEqA)
+          if (prevDepth) enable.call(on, 0x0B71); else disable.call(on, 0x0B71)
+          if (prevDepthFunc !== undefined) depthFunc.call(on, prevDepthFunc)
+          if (prevDepthMask !== undefined) depthMask.call(on, !!prevDepthMask)
+          if (prevCull) enable.call(on, 0x0B44); else disable.call(on, 0x0B44)
+          if (prevCullMode !== undefined) cullFace.call(on, prevCullMode)
+          if (prevStencil) enable.call(on, 0x0B90); else disable.call(on, 0x0B90)
+          if (prevColorMask) colorMask.call(on, !!prevColorMask[0], !!prevColorMask[1], !!prevColorMask[2], !!prevColorMask[3])
+          if (prevDiscard) enable.call(on, 0x8C89); else disable.call(on, 0x8C89)
+          drainErrors()
+        } catch {}
+      }
+      return ok
+    }
+
+    const freeWarm = () => {
+      if (!on.isContextLost()) {
+        if (warmSync && typeof deleteSync === 'function') deleteSync.call(on, warmSync)
+        if (warmVao && typeof deleteVertexArray === 'function') deleteVertexArray.call(on, warmVao)
+        if (warmBuf && typeof deleteBuffer === 'function') deleteBuffer.call(on, warmBuf)
+        if (warmUbo && typeof deleteBuffer === 'function') deleteBuffer.call(on, warmUbo)
+        for (const entry of fboCache.values()) {
+          if (!entry) continue
+          for (const [k, o] of entry.objs ?? []) (k === 'R' ? deleteRenderbuffer : deleteTexture).call(on, o)
+          if (entry.fbo) deleteFramebuffer.call(on, entry.fbo)
+        }
+      }
+      warmSync = null; warmVao = null; warmBuf = null; warmUbo = null; fboCache.clear()
     }
 
     let finish
@@ -290,19 +665,29 @@
     }
     const forget = () => {
       home = null
+      bootDone = true
+      freeWarm()
       if (!on.isContextLost()) {
         for (const entries of made.values()) for (const [program] of entries) deleteProgram.call(on, program)
         for (const [program] of under) deleteProgram.call(on, program)
         for (const shader of live.values()) deleteShader.call(on, shader)
       }
-      made.clear(); expected.clear(); waiting.length = under.length = 0; uses.clear(); live.clear()
+      made.clear(); expected.clear(); waiting.length = under.length = pipeQueue.length = 0; uses.clear(); live.clear()
       while (waiters.length) waiters.pop()[1]()
       releaseSource()
       finish()
     }
     canvas.addEventListener('webglcontextlost', forget)
 
-    let ended = 0
+    queuePipes = (program, row) => {
+      if (recording) return
+      const pipes = rowPipes.get(row)
+      if (!pipes?.length) return
+      const isUrg = (!bootDone && (row[3] & bootPipeMask) !== 0) || (row[3] & urgentMask) !== 0
+      for (const pipe of pipes) pipeQueue.push({ program, row, pipe, urgent: isUrg })
+    }
+
+    let ended = 0, bootLinksDoneAt = 0
     drop = (parts, countEarly = true) => {
       if (countEarly) told.done = Math.min(++ended, told.all)
       for (const p of parts) {
@@ -322,15 +707,17 @@
           deleteProgram.call(on, program)
           st.queued = false
           st.ready = false
+          st.pipesDone = 0
         } else {
           st.ready = true
           made.set(key, [...(made.get(key) ?? []), [program, row]])
+          queuePipes(program, row)
         }
       } else {
         deleteProgram.call(on, program)
         st.queued = false
         st.ready = false
-        // No more work for this row. Let Godot compile it and report the failure in the usual way.
+        st.pipesDone = st.pipesTotal
         st.taken = true
         for (const p of parts) refused.add(keys[p])
       }
@@ -342,53 +729,140 @@
       try { if (home === on) step() } catch (why) { console.warn('No more shaders ahead:', why); forget() }
     }
     kick = () => {
-      if (!scheduled && home === on && (waiting.length || under.length)) {
+      if (!scheduled && home === on && (waiting.length || under.length || pipeQueue.length || warmSync)) {
         scheduled = true
-        const fast = ended < told.all || urgentMask !== 0
-        setTimeout(turn, fast ? 4 : 30)
+        const fast = !bootDone || urgentMask !== 0
+        setTimeout(turn, fast ? FAST_TICK_MS : PLAY_TICK_MS)
       }
     }
     const step = () => {
       if (on.isContextLost()) return forget()
-      // With parallel compile, poll every in-flight program (non-blocking) so a slow shader never stalls ready ones behind it.
-      // Without it (Safari), settle only one oldest program per tick so each frame stays responsive.
+      // Poll any in-flight GPU fence before submitting more pipeline warm draws.
+      if (warmSync) {
+        const status = typeof getSyncParameter === 'function' ? getSyncParameter.call(on, warmSync, 0x9114) : 0x9119
+        if (status === 0x9119 || status === 0x911A) { // SIGNALED (or ALREADY_SIGNALED)
+          if (typeof deleteSync === 'function') deleteSync.call(on, warmSync)
+          warmSync = null
+        }
+      }
+      // Poll parallel shader links (non-blocking) or settle one oldest program on Safari.
       if (side) {
         for (let i = 0; i < under.length; ) {
           if (getProgramParameter.call(on, under[i][0], side.COMPLETION_STATUS_KHR)) settle(under.splice(i, 1)[0])
-          // An optional warm-up must never hold engine.start() forever on a stalled driver.
           else if (performance.now() - under[i][4] > 60000) return forget()
           else i++
         }
       } else if (under.length) {
         settle(under.shift())
       }
-      const isUrgent = urgentMask !== 0 && (waiting.some((r) => (r[3] & urgentMask) !== 0) || under.some((u) => (u[3][3] & urgentMask) !== 0))
+      const isUrgent = urgentMask !== 0 && (
+        waiting.some((r) => (r[3] & urgentMask) !== 0) ||
+        under.some((u) => (u[3][3] & urgentMask) !== 0) ||
+        pipeQueue.some((p) => (p.row[3] & urgentMask) !== 0)
+      )
       if (!isUrgent) urgentMask = 0
-      const fast = ended < told.all || watching || isUrgent
-      const limit = !side ? 1 : fast ? TOGETHER : LATER
-      const slice = (ended < told.all || watching) ? 12 : isUrgent ? 14 : 3
+      const behindCurtain = !bootDone || watching || isUrgent || window.curtain === 'shut'
+      const openPlay = !behindCurtain
+      const frameSlow = openPlay && lastFrameMs > PLAY_FRAME_LIMIT_MS
+      const limit = !side ? 1 : behindCurtain ? TOGETHER : LATER
+      const slice = !bootDone ? 12 : behindCurtain ? 14 : 2
       const began = performance.now()
-      while (waiting.length && under.length < limit && performance.now() - began < slice) {
-        const row = waiting.shift(), [v, f, , , varyings, mode] = row
-        const program = createProgram.call(on)
-        attachShader.call(on, program, shader(v))
-        attachShader.call(on, program, shader(f))
-        if (recording) { known.set(keys[v], v); known.set(keys[f], f) }
-        if (varyings) transformFeedbackVaryings.call(on, program, varyings, mode)
-        linkProgram.call(on, program)
-        const key = named(keys[v], keys[f], varyings, mode)
-        under.push([program, key, [v, f], row, performance.now()])
+      if (!frameSlow) {
+        while (waiting.length && under.length < limit && performance.now() - began < slice) {
+          const row = waiting.shift(), [v, f, , , varyings, mode] = row
+          const program = createProgram.call(on)
+          attachShader.call(on, program, shader(v))
+          attachShader.call(on, program, shader(f))
+          if (recording) { known.set(keys[v], v); known.set(keys[f], f) }
+          if (varyings) transformFeedbackVaryings.call(on, program, varyings, mode)
+          linkProgram.call(on, program)
+          const key = named(keys[v], keys[f], varyings, mode)
+          under.push([program, key, [v, f], row, performance.now()])
+        }
+      }
+      // Pre-warm recorded Metal/ANGLE pipelines via 0-pixel degenerate draws, paced by fenceSync.
+      if (!recording && !warmSync && pipeQueue.length && !frameSlow) {
+        const batch = !bootDone ? BOOT_PIPE_BATCH : behindCurtain ? URGENT_PIPE_BATCH : 1
+        let ran = 0
+        while (pipeQueue.length && ran < batch && (ran === 0 || performance.now() - began < slice)) {
+          const item = pipeQueue.shift()
+          const st = stateOf(item.row)
+          if (st.taken) continue
+          const ok = warmPipeline(item.program, item.pipe)
+          if (ok) told.pipesWarmed++
+          else told.pipesSkipped++
+          st.pipesDone++
+          if ((item.row[3] & bootPipeMask) !== 0) told.pipesDone = Math.min(told.pipesDone + 1, told.pipesAll)
+          ran++
+        }
+        if (ran > 0) {
+          if (typeof flush === 'function') flush.call(on)
+          if (typeof fenceSync === 'function') warmSync = fenceSync.call(on, 0x9117, 0)
+        }
       }
       checkWaiters()
-      if (ended >= told.all) finish()
-      if (waiting.length || under.length) {
+      // Boot completion: once early links finish, allow up to bootBudgetMs for boot pipelines + secondary (drive/prefer) links & pipelines.
+      if (!bootDone && ended >= told.all) {
+        if (!bootLinksDoneAt) bootLinksDoneAt = performance.now()
+        const bootWorkLeft =
+          waiting.some((r) => (r[3] & bootPipeMask) !== 0) ||
+          under.some((u) => (u[3][3] & bootPipeMask) !== 0) ||
+          pipeQueue.some((p) => (p.row[3] & bootPipeMask) !== 0) ||
+          warmSync !== null
+        const budgetSpent = performance.now() - bootLinksDoneAt >= told.bootBudgetMs
+        if (recording || !bootWorkLeft || budgetSpent) {
+          bootDone = true
+          finish()
+        }
+      }
+      if (waiting.length || under.length || pipeQueue.length || warmSync) {
         scheduled = true
-        setTimeout(turn, fast ? 4 : 30)
+        const fast = !bootDone || isUrgent || (watching && under.length > 0)
+        setTimeout(turn, fast ? FAST_TICK_MS : PLAY_TICK_MS)
       } else if (!recording) {
         compactSource()
       }
     }
     turn()
+  }
+
+  // Recording-only GL state tracker (no-op overhead in play).
+  const recState = new WeakMap()
+  const recTexFmt = new WeakMap(), recRbFmt = new WeakMap(), recFboObj = new WeakMap(), recVaoObj = new WeakMap()
+  const getRec = (ctx) => {
+    let s = recState.get(ctx)
+    if (!s) {
+      const defVao = { en: 0, at: new Array(16).fill(null), div: new Uint16Array(16) }
+      s = {
+        prog: null, fbo: null, defVao, vao: defVao, tex: new Map(), rb: null,
+        bOn: 0, bF: [1, 0, 1, 0], bE: [32774, 32774],
+        dOn: 0, dF: 513, dM: 1, cOn: 0, cM: 1029, sOn: 0, cm: 15, disc: 0,
+      }
+      recState.set(ctx, s)
+    }
+    return s
+  }
+  const recordDraw = (ctx, mode, count) => {
+    if (!recording || !count) return
+    const s = getRec(ctx)
+    if (s.disc || !s.prog?._row) return
+    const row = s.prog._row
+    row[2] |= BIT
+    if (watching) row[3] = 1
+    else if ((row[3] & 1) === 0) row[3] |= where
+    order.add(row)
+    const fboDesc = s.fbo
+      ? {
+          att: [...s.fbo.att.entries()].sort((a, b) => a[0] - b[0]).map(([att, info]) => [att, info[0], info[1], info[2]]),
+          ...(s.fbo.bufs ? { bufs: s.fbo.bufs } : {}),
+        }
+      : { def: 1 }
+    const vaoDesc = []
+    for (let i = 0; i < 16; i++) {
+      if ((s.vao.en & (1 << i)) && s.vao.at[i]) vaoDesc.push([i, ...s.vao.at[i], s.vao.div[i] || 0])
+    }
+    const stDesc = [s.bOn, s.bF, s.bE, s.dOn, s.dF, s.dM, s.cOn, s.cM, s.sOn, s.cm, mode]
+    addRowPipe(row, intern(recFbos, recFboMap, fboDesc), intern(recVaos, recVaoMap, vaoDesc), intern(recStates, recStateMap, stDesc))
   }
 
   HTMLCanvasElement.prototype.getContext = function (kind, how) {
@@ -415,8 +889,11 @@
     const st = stateOf(row)
     st.taken = true
     st.ready = false
+    for (let i = pipeQueue.length - 1; i >= 0; i--) {
+      if (pipeQueue[i].row === row) pipeQueue.splice(i, 1)
+    }
     // After the last turn there may never be another occasion to compact the list.
-    if (!recording && !waiting.length && !under.length && standby.length && standby.every((r) => stateOf(r).taken)) releaseSource()
+    if (!recording && !waiting.length && !under.length && !pipeQueue.length && standby.length && standby.every((r) => stateOf(r).taken)) releaseSource()
   }
   const takeMade = (key) => {
     const arr = made.get(key)
@@ -506,13 +983,100 @@
   }
   gl.deleteProgram = function (program) { if (program?.ahead) deleteProgram.call(this, program.ahead); deleteProgram.call(this, program) }
   gl.useProgram = function (program) {
-    if (recording && program?._row) {
-      program._row[2] |= BIT
-      if (watching) program._row[3] = 1
-      else if ((program._row[3] & 1) === 0) program._row[3] |= where
+    if (recording) {
+      getRec(this).prog = program
+      if (program?._row) {
+        program._row[2] |= BIT
+        if (watching) program._row[3] = 1
+        else if ((program._row[3] & 1) === 0) program._row[3] |= where
+      }
     }
     return useProgram.call(this, program?.ahead ?? program)
   }
+  // Recording-only hooks for FBO, VAO, render state, and draw calls (fast single boolean check in play).
+  if (createFramebuffer) gl.createFramebuffer = function () { const f = createFramebuffer.call(this); if (recording && f) recFboObj.set(f, { att: new Map(), bufs: null }); return f }
+  if (bindFramebuffer) gl.bindFramebuffer = function (t, f) { if (recording && (t === 36160 || t === 36009)) getRec(this).fbo = f ? (recFboObj.get(f) ?? null) : null; return bindFramebuffer.call(this, t, f) }
+  if (createTexture) gl.createTexture = function () { const t = createTexture.call(this); if (recording && t) recTexFmt.set(t, ['T', 0x8058, 1]); return t }
+  if (bindTexture) gl.bindTexture = function (t, tex) { if (recording) getRec(this).tex.set(t, tex); return bindTexture.call(this, t, tex) }
+  if (texImage2D) gl.texImage2D = function (...a) {
+    if (recording && a.length >= 3) {
+      const tex = getRec(this).tex.get(a[0])
+      // Convert unsized WebGL1-style internalFormats to sized WebGL2 formats so texStorage2D works during warm-up.
+      let fmt = a[2]
+      if (fmt === 6408) fmt = 0x8058 // RGBA -> RGBA8
+      else if (fmt === 6407) fmt = 0x8051 // RGB -> RGB8
+      else if (fmt === 0x1902) fmt = 0x81A6 // DEPTH_COMPONENT -> DEPTH_COMPONENT24
+      else if (fmt === 0x84F9) fmt = 0x88F0 // DEPTH_STENCIL -> DEPTH24_STENCIL8
+      else if (fmt === 0x1903) fmt = 0x8229 // RED -> R8
+      else if (fmt === 0x8227) fmt = 0x822B // RG -> RG8
+      if (tex) recTexFmt.set(tex, ['T', fmt, 1])
+    }
+    return texImage2D.apply(this, a)
+  }
+  if (texStorage2D) gl.texStorage2D = function (...a) {
+    if (recording && a.length >= 3) { const tex = getRec(this).tex.get(a[0]); if (tex) recTexFmt.set(tex, ['T', a[2], 1]) }
+    return texStorage2D.apply(this, a)
+  }
+  if (createRenderbuffer) gl.createRenderbuffer = function () { const r = createRenderbuffer.call(this); if (recording && r) recRbFmt.set(r, ['R', 0x8058, 1]); return r }
+  if (bindRenderbuffer) gl.bindRenderbuffer = function (t, r) { if (recording) getRec(this).rb = r; return bindRenderbuffer.call(this, t, r) }
+  if (renderbufferStorage) gl.renderbufferStorage = function (t, fmt, w, h) {
+    if (recording) { const r = getRec(this).rb; if (r) recRbFmt.set(r, ['R', fmt, 1]) }
+    return renderbufferStorage.call(this, t, fmt, w, h)
+  }
+  if (renderbufferStorageMultisample) gl.renderbufferStorageMultisample = function (t, samp, fmt, w, h) {
+    if (recording) { const r = getRec(this).rb; if (r) recRbFmt.set(r, ['R', fmt, samp]) }
+    return renderbufferStorageMultisample.call(this, t, samp, fmt, w, h)
+  }
+  if (framebufferTexture2D) gl.framebufferTexture2D = function (t, att, tt, tex, lvl) {
+    if (recording) { const f = getRec(this).fbo; if (f) { if (tex) f.att.set(att, recTexFmt.get(tex) ?? ['T', 0x8058, 1]); else f.att.delete(att) } }
+    return framebufferTexture2D.call(this, t, att, tt, tex, lvl)
+  }
+  if (framebufferRenderbuffer) gl.framebufferRenderbuffer = function (t, att, rbt, rb) {
+    if (recording) { const f = getRec(this).fbo; if (f) { if (rb) f.att.set(att, recRbFmt.get(rb) ?? ['R', 0x8058, 1]); else f.att.delete(att) } }
+    return framebufferRenderbuffer.call(this, t, att, rbt, rb)
+  }
+  if (drawBuffers) gl.drawBuffers = function (bufs) {
+    if (recording) { const f = getRec(this).fbo; if (f) f.bufs = Array.from(bufs) }
+    return drawBuffers.call(this, bufs)
+  }
+  if (createVertexArray) gl.createVertexArray = function () { const v = createVertexArray.call(this); if (recording && v) recVaoObj.set(v, { en: 0, at: new Array(16).fill(null), div: new Uint16Array(16) }); return v }
+  if (bindVertexArray) gl.bindVertexArray = function (v) { if (recording) { const s = getRec(this); s.vao = (v && recVaoObj.get(v)) || s.defVao } return bindVertexArray.call(this, v) }
+  if (enableVertexAttribArray) gl.enableVertexAttribArray = function (i) { if (recording && i < 16) getRec(this).vao.en |= (1 << i); return enableVertexAttribArray.call(this, i) }
+  if (disableVertexAttribArray) gl.disableVertexAttribArray = function (i) { if (recording && i < 16) getRec(this).vao.en &= ~(1 << i); return disableVertexAttribArray.call(this, i) }
+  if (vertexAttribPointer) gl.vertexAttribPointer = function (i, sz, ty, norm, str, off) {
+    if (recording && i < 16) getRec(this).vao.at[i] = [0, sz, ty, norm ? 1 : 0, str]
+    return vertexAttribPointer.call(this, i, sz, ty, norm, str, off)
+  }
+  if (vertexAttribIPointer) gl.vertexAttribIPointer = function (i, sz, ty, str, off) {
+    if (recording && i < 16) getRec(this).vao.at[i] = [1, sz, ty, 0, str]
+    return vertexAttribIPointer.call(this, i, sz, ty, str, off)
+  }
+  if (vertexAttribDivisor) gl.vertexAttribDivisor = function (i, d) {
+    if (recording && i < 16) getRec(this).vao.div[i] = d
+    return vertexAttribDivisor.call(this, i, d)
+  }
+  if (enable) gl.enable = function (c) {
+    if (recording) { const s = getRec(this); if (c === 3042) s.bOn = 1; else if (c === 2929) s.dOn = 1; else if (c === 2884) s.cOn = 1; else if (c === 2960) s.sOn = 1; else if (c === 35977) s.disc = 1 }
+    return enable.call(this, c)
+  }
+  if (disable) gl.disable = function (c) {
+    if (recording) { const s = getRec(this); if (c === 3042) s.bOn = 0; else if (c === 2929) s.dOn = 0; else if (c === 2884) s.cOn = 0; else if (c === 2960) s.sOn = 0; else if (c === 35977) s.disc = 0 }
+    return disable.call(this, c)
+  }
+  if (blendFunc) gl.blendFunc = function (a, b) { if (recording) getRec(this).bF = [a, b, a, b]; return blendFunc.call(this, a, b) }
+  if (blendFuncSeparate) gl.blendFuncSeparate = function (a, b, c, d) { if (recording) getRec(this).bF = [a, b, c, d]; return blendFuncSeparate.call(this, a, b, c, d) }
+  if (blendEquation) gl.blendEquation = function (a) { if (recording) getRec(this).bE = [a, a]; return blendEquation.call(this, a) }
+  if (blendEquationSeparate) gl.blendEquationSeparate = function (a, b) { if (recording) getRec(this).bE = [a, b]; return blendEquationSeparate.call(this, a, b) }
+  if (depthFunc) gl.depthFunc = function (a) { if (recording) getRec(this).dF = a; return depthFunc.call(this, a) }
+  if (depthMask) gl.depthMask = function (a) { if (recording) getRec(this).dM = a ? 1 : 0; return depthMask.call(this, a) }
+  if (colorMask) gl.colorMask = function (r, g, b, a) { if (recording) getRec(this).cm = (r ? 1 : 0) | (g ? 2 : 0) | (b ? 4 : 0) | (a ? 8 : 0); return colorMask.call(this, r, g, b, a) }
+  if (cullFace) gl.cullFace = function (a) { if (recording) getRec(this).cM = a; return cullFace.call(this, a) }
+  if (drawArrays) gl.drawArrays = function (m, f, c) { if (recording) recordDraw(this, m, c); return drawArrays.call(this, m, f, c) }
+  if (drawElements) gl.drawElements = function (m, c, t, o) { if (recording) recordDraw(this, m, c); return drawElements.call(this, m, c, t, o) }
+  if (drawArraysInstanced) gl.drawArraysInstanced = function (m, f, c, ic) { if (recording) recordDraw(this, m, c && ic ? c : 0); return drawArraysInstanced.call(this, m, f, c, ic) }
+  if (drawElementsInstanced) gl.drawElementsInstanced = function (m, c, t, o, ic) { if (recording) recordDraw(this, m, c && ic ? c : 0); return drawElementsInstanced.call(this, m, c, t, o, ic) }
+  if (drawRangeElements) gl.drawRangeElements = function (m, st, en, c, t, o) { if (recording) recordDraw(this, m, c); return drawRangeElements.call(this, m, st, en, c, t, o) }
+
   // Whatever Godot asks of its own program it asks of the one that was made ahead.
   for (const name of ['getActiveAttrib', 'getActiveUniform', 'getActiveUniformBlockName', 'getActiveUniformBlockParameter', 'getActiveUniforms', 'getAttribLocation', 'getFragDataLocation',
     'getProgramParameter', 'getTransformFeedbackVarying', 'getUniform', 'getUniformBlockIndex', 'getUniformIndices', 'getUniformLocation', 'uniformBlockBinding', 'validateProgram']) {

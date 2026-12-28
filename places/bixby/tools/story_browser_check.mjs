@@ -192,6 +192,7 @@ await page.addInitScript(({ rec, seed }) => {
     }
   }
   if (!sessionStorage.getItem('storyKeepSave')) {
+    try { localStorage.removeItem('atumAheadPlace') } catch {}
     indexedDB.deleteDatabase('/userfs')
     indexedDB.deleteDatabase('/home/web_user')
   }
@@ -891,7 +892,10 @@ const frameStats = await page.evaluate(() => {
 const aheadStats = await page.evaluate(() => {
   const a = window.atumAhead
   if (!a) return null
-  return { all: a.all, done: a.done, taken: a.taken, waited: a.waited, hurried: a.hurried, missed: a.missed }
+  return {
+    all: a.all, done: a.done, taken: a.taken, waited: a.waited, hurried: a.hurried, missed: a.missed,
+    pipesAll: a.pipesAll ?? 0, pipesDone: a.pipesDone ?? 0, pipesWarmed: a.pipesWarmed ?? 0, pipesSkipped: a.pipesSkipped ?? 0,
+  }
 })
 if (recordOut) {
   const listJson = await page.evaluate(() => window.atumAhead?.list() ?? '[]')
