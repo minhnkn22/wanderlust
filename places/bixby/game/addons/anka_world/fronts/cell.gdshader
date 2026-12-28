@@ -81,6 +81,7 @@ void fragment() {
 		float stripe = step(0.5, fract(v_cell.x / 0.42)), dice = anka_dice(vec2(v_seed * 733.0, 4.0));
 		vec3 own = texelFetch(anka_front_paint, ivec2(1, palette), 0).rgb;
 		vec3 c = mix(dice < 0.4 ? own : (dice < 0.6 ? vec3(0.30, 0.03, 0.03) : (dice < 0.8 ? vec3(0.03, 0.12, 0.07) : vec3(0.05, 0.08, 0.20))), vec3(0.62, 0.60, 0.55), dice < 0.75 ? stripe : 0.0);
+		if (texelFetch(anka_front_kinds, ivec2(14, v_what.z), 0).z > 0.5) c = own;
 		ALBEDO = c;
 		ROUGHNESS = 0.9;
 		BACKLIGHT = c * 0.5;
