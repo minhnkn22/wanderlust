@@ -207,6 +207,20 @@ func run() -> void:
 	check(scene.ride.near(scene.walker.body) or _walk(scene, scene.ride.car.global_transform * Vector3(1.7, 0, 0)) < 0.5, "One gets to it on foot")
 	_press(scene, "enter")
 	check(scene.state() == "car", "Entered car on F")
+	check(scene.ride.view == "chase" and scene.hud.keys.hint("car").any(func(row): return "View" in str(row)), "One sees the car from behind, and the screen says how to change that")
+	var views := []
+	for i in 4:
+		scene.act("view")
+		views.append(scene.hud._notice)
+	check(views == ["Wide view", "Hood view", "Driver's seat", "Chase view"], "C goes through four views and names them: %s" % [views])
+	scene._looked = 9.0
+	scene.yaw = 3.0
+	scene._sync_camera(DT)
+	var from_middle: Vector3 = scene.camera.position - scene.ride.car.position
+	check(from_middle.length() > 3.0 and from_middle.y > 1.0, "The eye stands off the car (%s)" % from_middle)
+	scene.yaw = 0.0
+	var sees: Dictionary = scene.snapshot().ride
+	check(sees.view == "chase", "and the saved game keeps the view")
 	for i in 260:
 		var before: Vector3 = scene.ride.car.position
 		scene.ride.step(DT, Vector2(0.0, 0.5), false, 0.0, before)

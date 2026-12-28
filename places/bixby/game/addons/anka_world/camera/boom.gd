@@ -10,11 +10,11 @@ extends RefCounted
 
 ## Metres between tests along a ray.
 const STRIDE := 0.22
-## Degrees to either side that are felt, and how much arm a wall there may
-## leave per degree. A steeper slope reacts later.
-const WHISKERS := [4.0, 9.0, 18.0, 28.0]
+## How much arm a wall to the side may leave per degree. A steeper slope reacts later.
 const SLOPE := 0.105
 
+## Degrees to either side that are felt.
+var whiskers := [4.0, 9.0, 18.0, 28.0]
 var shortest := 0.48
 ## How fast the arm follows, in 1/s: in, out and across.
 var draw_in := 16.0
@@ -40,7 +40,8 @@ func reset() -> void:
 
 
 # Clear metres from `from` along `ray`, no more than `most`.
-static func reach(clear: Callable, from: Vector3, ray: Vector3, most: float) -> float:
+static func reach(clear, from: Vector3, ray: Vector3, most: float) -> float:
+	if not clear is Callable: return clear.reach(from, ray, most)
 	var steps := maxi(1, ceili(most / STRIDE))
 	var last := 0.0
 	for i in range(1, steps + 1):
@@ -59,9 +60,10 @@ static func reach(clear: Callable, from: Vector3, ray: Vector3, most: float) -> 
 
 ## The eye behind `focus`. `ray` points from the focus to the eye and turns
 ## about the vertical; `side` is a unit vector to the shoulder. `clear`
-## takes a world point and says whether a camera fits there. After reset() it
+## takes a world point and says whether a camera fits there, or it is a sight.gd,
+## which costs less. After reset() it
 ## cuts straight to the answer. A `dt` of zero asks again without moving on.
-func place(clear: Callable, focus: Vector3, ray: Vector3, most: float, side: Vector3, shoulder: float, dt: float) -> Vector3:
+func place(clear, focus: Vector3, ray: Vector3, most: float, side: Vector3, shoulder: float, dt: float) -> Vector3:
 	var cut := not _set
 	if cut: offset = 0.0
 	var goal := _along(clear, focus, ray, side, 0.0, most)
@@ -79,7 +81,7 @@ func place(clear: Callable, focus: Vector3, ray: Vector3, most: float, side: Vec
 	var ahead := clampf(-rad_to_deg(_turn) * 2.0 / draw_in, -foresight, foresight)
 	for step in ceili(absf(ahead) / 7.0):
 		goal = minf(goal, _along(clear, focus, ray, side, ahead * (step + 1) / ceilf(absf(ahead) / 7.0), goal))
-	for angle in WHISKERS:
+	for angle in whiskers:
 		var slack: float = angle * SLOPE
 		if slack >= goal: break
 		for way in [-1.0, 1.0]:
@@ -97,7 +99,8 @@ func place(clear: Callable, focus: Vector3, ray: Vector3, most: float, side: Vec
 		if length > hard:
 			# Something slim that passes in front is better let by than snapped
 			# to. The eye itself may not be inside anything.
-			var inside: bool = not clear.call(focus + ray * length + side * offset)
+			var there := focus + ray * length + side * offset
+			var inside: bool = not (clear.call(there) if clear is Callable else clear.fits(there))
 			length = move_toward(length, hard, (hurry + (24.0 if inside else 5.0) * (length - hard)) * dt)
 	var eye := focus + ray * length
 	# The shoulder draws in where there is a wall beside it.
@@ -121,7 +124,7 @@ func place(clear: Callable, focus: Vector3, ray: Vector3, most: float, side: Vec
 
 # Clear arm length `degrees` further round. The eye sits over the shoulder,
 # so what matters is the line to there, not the one behind the head.
-func _along(clear: Callable, focus: Vector3, ray: Vector3, side: Vector3, degrees: float, most: float, out := offset) -> float:
+func _along(clear, focus: Vector3, ray: Vector3, side: Vector3, degrees: float, most: float, out := offset) -> float:
 	var turn := deg_to_rad(degrees)
 	var line := ray.rotated(Vector3.UP, turn) * most + side.rotated(Vector3.UP, turn) * out
 	var full := line.length()

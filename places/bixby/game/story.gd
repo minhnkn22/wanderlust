@@ -5,6 +5,7 @@ const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Dash := preload("res://addons/anka_world/streets/dash.gd")
 const Heard := preload("res://story/heard.gd")
+const Shoulder := preload("res://addons/anka_world/camera/shoulder.gd")
 const Walker := preload("res://addons/anka_world/walking/walker.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
 const Ride := preload("res://addons/anka_world/streets/ride.gd")
@@ -38,6 +39,8 @@ const BUBUEYS_PARCELS := [
 const CAFE_SOUNDS := "res://assets/sounds/cafe"
 const ROAD_SCANS_PARCEL := "res://assets/road_scans"
 const ROAD_SCANS_MANIFEST := "res://data/road_scans.json"
+const FOV := 62.0
+const VIEW_NAMES := {"chase": "Chase view", "wide": "Wide view", "hood": "Hood view", "seat": "Driver's seat"}
 const ROAD_SOON := 1200.0
 const NO_LINE := 8.0
 
@@ -69,6 +72,13 @@ var shells := {}
 var extra_shells := {}
 var yaw := PI * 0.5
 var pitch := 0.0
+# The view on foot: over the shoulder if there is somebody to see, else out of their eyes.
+var shoulder := Shoulder.new()
+var over_shoulder := true
+# The player's own figure, people/player.gd, or null.
+var you: Node3D
+# Seconds since somebody last looked round by themselves.
+var _looked := 0.0
 var kept := {}
 var _cued := {}
 var _mounted_scene := ""
@@ -140,7 +150,7 @@ func _ready() -> void:
 	_setup_car()
 	var t_car := Time.get_ticks_msec()
 
-	camera.fov = 62.0
+	camera.fov = FOV
 	camera.near = 0.05
 	camera.far = 2000.0
 	add_child(camera)
@@ -926,6 +936,7 @@ func _setup_car() -> void:
 		ride.free()
 		ride = null
 		return
+	ride.view = "chase"
 	ride.arm = 2.6
 	ride.pulled_in.connect(_on_pulled_in)
 	ride.rejoined.connect(_on_rejoined)
@@ -1171,8 +1182,14 @@ func act(id: String) -> void:
 			if to.is_finite() and ride.go(to): hud.say("Autopilot to %s. Steer or brake to take over" % pin.name, 4.0)
 			else: hud.say("No road leads there yet", 3.0)
 		"view":
-			if ride and ride.seated:
-				ride.outside = not ride.outside
+			if ride and ride.seated: hud.say(VIEW_NAMES[ride.next_view()], 1.8)
+			elif you:
+				over_shoulder = not over_shoulder
+				shoulder.reset()
+				hud.say("Over the shoulder" if over_shoulder else "Through your eyes", 1.8)
+			else: return
+			if ride and ride.seated: yaw = 0.0
+			pitch = 0.0
 		"rescue":
 			if ride and ride.seated:
 				if journey.battery <= 0.0:
@@ -1383,9 +1400,10 @@ func _check_venue_cues() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_looked = 0.0
 		yaw -= event.relative.x * 0.0025
 		pitch = clampf(pitch - event.relative.y * 0.0025, -1.4, 1.4)
-		if state() == "car":
+		if state() == "car" and not ride.outside:
 			yaw = clampf(yaw, -2.6, 2.6)
 	elif event is InputEventMouseButton and event.pressed and not OS.has_feature("web"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -1420,6 +1438,7 @@ func _process(dt: float) -> void:
 	if not blocked:
 		var turn := (1.0 if Input.is_key_pressed(KEY_LEFT) else 0.0) - (1.0 if Input.is_key_pressed(KEY_RIGHT) else 0.0)
 		yaw += turn * dt * 1.8
+		if turn != 0.0: _looked = 0.0
 	var wish := Vector2.ZERO if blocked else hud.keys.way("move", state())
 	var seated := state() == "car"
 	var moved := 0.0
@@ -1470,6 +1489,12 @@ func _process(dt: float) -> void:
 	if road != null and road.here != null:
 		road.occupy(_occupied_points())
 		did_cross = road.cross(walker.body)
+	# Behind a car that drives, the eye comes round again by itself.
+	_looked += dt
+	if seated and ride and ride.outside and _looked > 1.6 and absf(ride.driver.speed()) > 2.0:
+		var back := 1.0 - exp(-2.4 * dt)
+		yaw = lerpf(wrapf(yaw, -PI, PI), 0.0, back)
+		pitch = lerpf(pitch, 0.0, back)
 	_sync_camera(dt)
 	if road != null and road.here != null:
 		if not did_cross:
@@ -1579,6 +1604,10 @@ func _sync_camera(dt: float) -> void:
 	if _filmed != -1: _cut_to(-1)
 	if state() == "car" and ride:
 		camera.global_transform = ride.eye(dt, yaw, pitch)
+		camera.fov = FOV + ride.widens()
+		return
+	camera.fov = FOV
+	if you and over_shoulder: camera.global_transform = shoulder.eye(walker, yaw, pitch, dt)
 	else:
 		camera.position = walker.eye(yaw)
 		camera.rotation = Vector3(pitch, yaw, 0.0)
@@ -1587,6 +1616,7 @@ func _sync_camera(dt: float) -> void:
 # The eye is used to the light at once after a cut.
 func _cut_to(shot: int) -> void:
 	_filmed = shot
+	shoulder.reset()
 	for sh: Shell in shells.values():
 		if sh.drawn() and sh.root.has_method("arrive"): sh.root.arrive()
 
@@ -1721,6 +1751,7 @@ func _publish_web_state() -> void:
 		"x": walker.body.x,
 		"z": walker.body.z,
 		"seated": state() == "car",
+		"view": (ride.view if state() == "car" else "shoulder" if you and over_shoulder else "eyes") if ride else "",
 		"itself": ride != null and ride.driver.driving_itself(),
 		"insides": (camera.cull_mask & Surroundings.INSIDE) != 0,
 		"drawn": shells.keys().filter(func(id): return shells[id].drawn()),
@@ -1776,6 +1807,7 @@ func snapshot() -> Dictionary:
 		"yaw": yaw,
 		"doors": door_states,
 		"ride": ride.state() if ride else kept.get("ride", {}),
+		"over_shoulder": over_shoulder,
 		"journey": journey.snapshot(),
 	}, true)
 	if road != null and road.here != null:
@@ -1789,6 +1821,9 @@ func _restore(from: Dictionary) -> void:
 	if from.is_empty():
 		return
 	kept = from
+	# From before there were four views.
+	if from.get("ride") is Dictionary and not from.ride.has("view"): from.ride.view = "chase"
+	over_shoulder = bool(from.get("over_shoulder", true))
 	if from.get("journey") is Dictionary:
 		journey.restore(from.journey)
 	var saved_stretch := str(from.get("stretch", ""))
@@ -1828,7 +1863,7 @@ func _apply_saved_pose(from: Dictionary) -> void:
 	if road != null and str(from.get("stretch", "")).is_empty():
 		if ride and from.get("ride") is Dictionary:
 			ride.seated = from.ride.get("seated", false)
-			ride.outside = from.ride.get("outside", false)
+			ride.view = str(from.ride.view)
 		_place_on_road(_vec3(journey.scene_spec(_mounted_scene).start_at))
 		return
 	var saved_doors = from.get("doors", {})

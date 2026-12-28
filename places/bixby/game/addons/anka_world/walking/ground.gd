@@ -31,6 +31,22 @@ static func height(of: Array, p: Vector3) -> float:
 	return NAN
 
 
+## Whether a point lies over a floor or under it.
+static func over(f: Dictionary, p: Vector3) -> bool:
+	var q := _along(f, p) if f.has("rotation") else p
+	return q.x >= f.min_x and q.x <= f.max_x and q.z >= f.min_z and q.z <= f.max_z
+
+
+## Tells camera/sight.gd what stands within `far` metres of a place.
+func sight(into, at: Vector3, far: float) -> void:
+	for id in blocks:
+		var b: Dictionary = blocks[id]
+		if Vector2(b.at.x - at.x, b.at.z - at.z).length() < far + (b.size.x + b.size.z) * 0.5: into.add(b.at, b.size, b.get("rotation", 0.0))
+	for f in floors:
+		var half := Vector2(f.max_x - f.min_x, f.max_z - f.min_z) * 0.5
+		if Vector2(f.min_x + half.x - at.x, f.min_z + half.y - at.z).length() < far + half.length(): into.add_floor(f)
+
+
 static func _along(f: Dictionary, p: Vector3) -> Vector3:
 	# Where a point lies for a floor that is turned, as if the floor were not.
 	var middle := Vector3((f.min_x + f.max_x) * 0.5, 0, (f.min_z + f.max_z) * 0.5)
