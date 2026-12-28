@@ -1,14 +1,18 @@
 # Wanderlust · Project state
 
+## Houses from 1,710 to 2,140 m · 29 December 2026
+
+On the owner's links (Atum World #110). 83 more houses and blocks of flats, 370 from Dewey Street on; every stretch in fewer pieces. Only the last 420 m to Bubuey's are still plain houses.
+
 ## A start of 55 MB, and houses, shops and offices to 1,710 m · 29 December 2026
 
 On the owner's links (Atum World #108, #109). 287 houses from Dewey Street on, and 61 shops, offices, halls and flats of the town as blocks on their outlines. One can play after 55 MB instead of 70. Shop fronts, paint and names are invented; outlines and heights measured. Figures in [the log](DEVELOPMENT_LOG.md).
 
-Known: from 1,710 m to Bubuey's still plain houses; the first visit stutters while macOS makes the shaders; 2.0 GB after the story, 2.6 on the MacBook's sharp screen.
+Known: the first visit stutters while macOS makes the shaders; 2.0 GB after the story, 2.6 on the MacBook's sharp screen.
 
 | At work | Who | Where |
 | --- | --- | --- |
-| The houses from 1,710 m to Bubuey's, two stretches | Opus | feat/dewey |
+| The houses from 2,140 m to Bubuey's, the last stretch, and a look over the whole way | Opus | feat/dewey |
 | Highway 1: plants, rails and verge, then its colours | Fable | feat/highway-alive |
 | The first visit: measured, then made smooth; shader programs of places left | Neon | feat/programs-and-screens |
 
