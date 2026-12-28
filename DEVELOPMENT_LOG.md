@@ -1,5 +1,16 @@
 # Wanderlust development log
 
+## Houses from 420 to 850 m, assembled, and Astra's review · 28 December 2026
+
+`feat/the-town-2`: Opus's second stretch, 114 houses as a parcel of its own, and the first one again with porches, window groups, blades and planted strips. Astra: "fix first", ten findings; what is in the engine and in the generators is with Opus.
+
+Mended here in `sm_streets.gd`, each with a check in `tests/story.gd` that failed first:
+
+- Whoever left the town while a parcel was being built left its file in memory (29 MB for the second stretch). All of it goes with the streets now, also when the node that fetched it went first.
+- A parcel that arrived broken counted as a finished street, without houses. It is thrown away and fetched again after 2, 4, 8 and then every 15 s, and the curtain knows that the street is not whole. Houses of the plain kind as well.
+
+`tests/streets_solid.gd` had stopped at parcels without parked cars and then held the machine for 22 minutes; it knows them now.
+
 ## Astra's review of the first 300 m · 28 December 2026
 
 "Fix first", PR #113 and Atum World #104. Eight faults; what a headless test can see failed on the old code first.

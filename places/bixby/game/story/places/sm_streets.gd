@@ -157,6 +157,11 @@ class Part extends RefCounted:
 	var _asked := false
 	# It was there, and somebody drove on. Then it is not fetched again before they turn back.
 	var _left := false
+	## What came was not whole: until then, in ms of the clock, it is not tried again.
+	var rests := 0
+	var _tries := 0
+
+	func resting() -> bool: return Time.get_ticks_msec() < rests
 
 	func folder(what: String) -> String: return STORY + what + word
 
@@ -186,7 +191,7 @@ class Part extends RefCounted:
 
 	## Some more towards all of it, or all at once behind a curtain.
 	func grow(ms := PACE) -> void:
-		if whole(): return
+		if whole() or resting(): return
 		var t := Time.get_ticks_usec()
 		if not begun:
 			begun = true
@@ -215,10 +220,17 @@ class Part extends RefCounted:
 		_asked = false
 		_left = true
 
+	# What came is not what it should be: away with it, and once more in a while. Until then the street is not whole.
+	func _fail(what: String) -> void:
+		push_warning("%s is not whole" % folder(what))
+		shut()
+		_left = false
+		_tries += 1
+		rests = Time.get_ticks_msec() + mini(1000 << mini(_tries, 4), 15000)
+
 	# All of it is in memory. What came as a parcel goes, and comes again out of what the browser keeps.
 	func _drop() -> void:
-		if of.later:
-			for one in folders(): Later.drop_pack(one)
+		for one in folders(): Later.drop_pack(one)
 
 	func _put_away() -> void:
 		_walled = true
@@ -277,12 +289,12 @@ class Part extends RefCounted:
 		bits.add(func(): parked.begin_beside(_block.cars, "res://assets/cars", of._footing, bits))
 
 	func _put_homes() -> void:
-		if "sm_homes" not in brings or not FileAccess.file_exists(folder("sm_homes") + "/homes.json"): return
+		if "sm_homes" not in brings: return
 		homes = Homes.new()
 		homes.reach = SEEN
 		homes.stucco(load("res://story/places/sm_dewey/stucco.jpg"), load("res://story/places/sm_dewey/stucco_n.png"), 1.7, Color(.934, .934, .934))
 		of.add_child(homes)
-		homes.begin(folder("sm_homes"), bits, null if _walled else of._footing)
+		if not homes.begin(folder("sm_homes"), bits, null if _walled else of._footing): _fail("sm_homes")
 
 	func _put_houses() -> void:
 		if "sm_houses" not in brings or not FileAccess.file_exists(folder("sm_houses") + "/index.json"): return
@@ -295,8 +307,7 @@ class Part extends RefCounted:
 		if houses.begin(JSON.parse_string(FileAccess.get_file_as_string(folder("sm_houses") + "/styles.json")), folder("sm_houses"), Scans.new() if DisplayServer.get_name() != "headless" else null, bits):
 			bits.add(func(): of.shine(self))
 			return
-		houses.queue_free()
-		houses = null
+		_fail("sm_houses")
 
 	func _put_boxes() -> void:
 		if houses == null: return
@@ -416,7 +427,7 @@ func arrive() -> void:
 			if part.begun and part.away(eye) > part.goes: part.shut()
 			continue
 		# On a page it stands as soon as its files are there: see _tend().
-		if not part.here(): continue
+		if not part.here() or part.resting(): continue
 		part.grow(INF)
 		if part.parked:
 			part.parked.near = 0.0
@@ -437,6 +448,7 @@ func _tend(eye: Vector3) -> void:
 	for part in parts:
 		if part._asked and not part.begun and part.away(eye) > ASKS + 150.0: part.forget()
 	for part in parts:
+		if part.resting(): continue
 		var far := part.away(eye)
 		if part.begun and far > part.goes: part.shut()
 		elif not part.begun and far < ASKS and not part.here(): part.ask(far)
@@ -486,6 +498,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		for part in parts:
 			part.bits.drop()
+			# What has come goes too, also when whoever fetched it went first.
+			part._drop()
 			if is_instance_valid(later): part.forget()
 
 
