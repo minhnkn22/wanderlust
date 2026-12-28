@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## Houses from 1,710 to 2,140 m · 29 December 2026
+
+`feat/the-town-5`: Opus's fifth stretch (`1a3bc660`, Atum World `0f46f286`). 83 houses and blocks of flats, 370 altogether; 3.8 MB to fetch, at most 85 draws more; a building with two roof heights stands as two blocks. Squares of the town with fewer than three houses are drawn with their neighbour, in all five stretches.
+
+Checked together: all headless tests of the story, 43 + 31 checks in Chrome without an error, 55 MB before one can play, footprint 1,948 MB after the story and 1,967 on Highway 1, no picture over 50 ms on Dewey Street and two over 100 at the start in the room (worst 550), for a returning visitor on the mini. The list of shaders is that of the stretch before: no new kind of surface.
+
 ## A start of 55 MB, and houses, shops and offices to 1,710 m · 28 December 2026
 
 `feat/the-town-4`: Opus's fourth stretch (`7d83419c`, Atum World `a2f44503`, its #108). 22 houses, 287 altogether, since large buildings line this part; 61 shops, offices, halls and flats of the town as one block each on their outline, with fronts by rule and invented names. 0.7 MB to fetch, at most 47 draws more.

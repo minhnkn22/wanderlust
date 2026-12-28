@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "c621e4dba9fa6c254fc75c56d240486c360f0de5",
+ "commit": "80c7d89a06a327964dfd88fb0e71571f10d6f8ed",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -41,7 +41,7 @@
   "atum/tools/houses/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "atum/tools/houses/bounds.py": "a9a714f20dd2e8e7b4ca52213f36e8df7a9c2958cd63c334a4a65758e46af1bf",
   "atum/tools/houses/dress.py": "e81dc41f3cb903c64df083b26d776e709343d5e08a57b235811cd87dad1c4064",
-  "atum/tools/houses/homes.py": "6898ca6eefc8ae812a724c2746ef3af58ad9729d01c2cc2f4c3b58791a317ff5",
+  "atum/tools/houses/homes.py": "a05d41debf591155634863b1e3aae6bdd1db3bc7d4bcd701849b2a6e42d7ae18",
   "atum/tools/houses/massing.py": "fbf3d2702dc9f610dc3f20718f2c03ba6f1a79a45d2171be48feae9af9e54f02",
   "atum/tools/houses/plain.py": "95565ba75c38427a7586f6978d0e65f3e6a2c67b90575751c637d55572c52088",
   "atum/tools/houses/planes.py": "63fa496b6140fd1db0c9f70f1338e8e1041ed5e1027def1f73d7868705876de3",
