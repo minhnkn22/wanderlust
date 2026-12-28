@@ -1,8 +1,20 @@
 # Wanderlust · Project state
 
+## The first 300 m of town · 28 December 2026
+
+Branch `feat/the-town` (PR #113, Atum World #104). From Dewey Street along 23rd Street stand 66 houses out of the laser survey, with roofs as they are, gardens, hedges, drives and trees, and they stop feet and wheels. The car that drives itself leaves the drive the short way. 41 + 31 checks in Chrome, no errors; no picture over 33 ms on Dewey Street, three of up to 583 ms at the start in the room; 70 MB before one can play, which is the limit; footprint 2.0 GB after the story, still too much.
+
+Known: pavements and pale walls too white, walls with few windows, lawns without blades; invisible remains of the old houses in gardens; from there to Bubuey's still plain houses.
+
+| At work | Who | Where |
+| --- | --- | --- |
+| Whites, walls and lawns of these 300 m, then the houses to Bubuey's | Opus | feat/dewey |
+| Highway 1: plants, rails and verge within 50 ms and 60 MB, then its colours | Fable | feat/highway-alive |
+| Memory: packed files that are not held twice, measured before and after | Neon | feat/one-trip |
+
 ## From breakfast to the sea · 28 December 2026
 
-On the owner's links, branch `feat/to-the-sea`, with Atum World of the same branch. Bubuey's leads on over real streets: Olympic Boulevard, 14th Street, Santa Monica Boulevard, Ocean Avenue with Palisades Park, down the California Incline to Pacific Coast Highway with the bay, the pier and the mountains. One can drive all of it or let the car drive; `N` and "Start here" set the car into its lane. 40 + 31 checks in Chrome, 16.7 ms a frame; footprint 2.07 GB after the story, which is still too much. Figures in [the log](DEVELOPMENT_LOG.md).
+On the owner's links and in main (PR #112, Atum World #103). Bubuey's leads on over real streets: Olympic Boulevard, 14th Street, Santa Monica Boulevard, Ocean Avenue with Palisades Park, down the California Incline to Pacific Coast Highway with the bay, the pier and the mountains. One can drive all of it or let the car drive; `N` and "Start here" set the car into its lane. 40 + 31 checks in Chrome, 16.7 ms a frame; footprint 2.07 GB after the story, which is still too much. Figures in [the log](DEVELOPMENT_LOG.md).
 
 Known: plain box houses, no people or trains, squashed short fan palms and dark ground at the rim of the park, stripes at two crossings some decimetres off, no lowered kerbs. After the highway's first kilometre the way to Malibu is still a jump.
 

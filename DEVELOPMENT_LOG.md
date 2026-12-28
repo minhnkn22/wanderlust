@@ -1,5 +1,22 @@
 # Wanderlust development log
 
+## Astra's review of the first 300 m · 28 December 2026
+
+"Fix first", PR #113 and Atum World #104. Eight faults; what a headless test can see failed on the old code first.
+
+- One walked and drove through the new houses. `homes.begin(folder, bits, footing)` tells the ground their walls, and `sm_streets.gd` passes the ground. `tests/story.gd` walks into one.
+- The car drove into a lane that had been closed after it was chosen; it said "stuck" when told to go where it already stood; it could count a lane that was named twice as the farther one; its search failed on a lane of 14 km and could miss the quicker way where lanes do not quite meet. All in the engine, tested there.
+- The check in Chrome now demands that the car leaves the drive to the left, and that it stands before the page is opened again.
+- With Opus, before the town goes on: a drive that goes through a hedge at (190, 1010), and the outlines of the town's old houses, which are still ground where nobody may stand. 51 of 66 houses have more than 3 m² of that in their gardens.
+
+## The first 300 m of town, assembled · 28 December 2026
+
+`feat/the-town`: Opus's houses, gardens and level Incline (`930481ab`) and Neon's hitch fix (`957fc96b`) on main, with Atum World's `feat/the-town` (its #104). Page `v-b7ce1a9f03d1`, Chrome on the M2 mini: 41 story and 31 Highway 1 checks, no errors, 686 programs recorded. Setting off on Dewey Street no picture takes longer than 33 ms (117 to 158 before; three of 133, 150 and 583 at the start in the room); the Incline is steady at 17; the page opened again at the highway is whole after 8.3 s. First download 70 MB, which is the limit. Footprint of tab and graphics 1,074 + 942 MB after the story, 1,015 + 952 on Highway 1.
+
+Found in the pictures: the car that was told to drive itself left the drive to the right, went round the planted island at the end of Dewey Street and over its kerb, and came back past the drive. The engine took the nearest lane wherever it led. It weighs the whole way now, turns left out of the drive and is on 23rd Street some 20 s sooner. Found on GitHub: a car's way back into its lane depended on how fast the machine was, so that `anka_driver.gd` ended elsewhere each time and once not at all.
+
+Seen and not yet good: pavements and pale walls near white, walls with few windows, lawns without blades (with Opus, before he goes on to Bubuey's); wide pale concrete on Olympic Boulevard and at Colorado Avenue; empty lots there.
+
 ## Astra's review of the way to the sea: nine faults mended · 28 December 2026
 
 Reviewed at `35540bd4` ("fix first"), PR #112. Atum World `1c4f2784` (its #103). What a headless test can see was seen to fail on the old code first (`tests/story.gd` `_the_sea`, 14 checks; `anka_bits.gd`, `anka_browser.gd`, `streets.py` in the engine).
@@ -43,6 +60,21 @@ Found by that test: after a jump to a place not yet built one stood at height 0 
 ## Two figures beside the story · 28 December 2026
 
 Pinned Atum World `145d8c1c` on feat/the-traveller. The [traveller test](places/bixby/tests/traveller.gd) sets each player on a 12 cm kerb. The engine tests cover planted feet, turns, the wheel and a cut during boarding. The [lab note](docs/traveller.md) records the fixed views, the ankle scale fix and the remaining checks.
+
+## Houses and gardens on the first 300 m, whole · 28 December 2026
+
+Branch feat/dewey, with Atum World `feat/guest-room` (`263da1d8`). From Dewey Street along 23rd Street 66 houses in 18 squares stand under their own roofs, with windows, doors, steps, garages, chimneys and gutters, in gardens with lawns, beds, drives and paths where the photographs show them. [What is measured, inferred and invented](places/bixby/sources/streets/sm/README.md#houses-and-gardens-whole) · [pictures beside the photographs](places/bixby/docs/sunset_park.webp) · [what it costs](places/bixby/STATE.md).
+
+**Decisions.** Every slope of a roof is a plane in the laser's points, so a house has the form it has there, and no kit of roofs. What a wall looks like is inferred from size, height, roof and form, and said so. Colours of roofs come from three summers of photographs, paint is invented. No house was looked at one by one. This is the first slice: the way on to Bubuey's keeps its plain houses until this one is approved.
+
+**Mended on the way.** The park above the California Incline had hung down in teeth: the road's bed reached through the bluff, one gully was cut off, and the coarse model of the park stood 4 m too high. A first repair let the road's right half climb to the park. Both are gone, and across the Incline the ground is now as level as before (1.41 m at its joint with the highway, 1.54 before). Crowns of low fan palms were pressed flat because only tall ones had been grown: there is a low one now, and two more date palms.
+
+**Went upstream:** `tools/houses/planes.py` and `homes.py`, `tools/streets/gardens.py`, `architecture/homes.gd` with `roofing.gdshader`, gardens in `streets/sheet.gdshader`, banks in `tools/measuring/ground.py`, square hedges, each tested in two settings.
+
+**Checks.** The engine's part `country`; story 138 checks, saves 58, trip 53, pull-in 22, start and Fort Point OK, `tests/streets_solid.gd` with 42,057 walls and none too near the way; Chrome, see STATE.md. **Put right:** the hand-in of the slice before this one and the message of merge `ad7ffe60` said saves 48 and trip 31. The logs of that state say 58 and 53.
+
+**Open.** The way on to Bubuey's. Blades on the lawns. Trees and houses farther than some 90 m from the way. The story's list of shaders has to be recorded anew.
+
 ## From Bubuey's down the California Incline to the sea · 28 December 2026
 
 Branch feat/dewey, with main of #109. The town of Santa Monica goes on for six kilometres: Stewart Street, Olympic Boulevard, Lincoln and Santa Monica Boulevards, Ocean Avenue, the California Incline and the first 500 m of the Pacific Coast Highway, before the fires of January 2025. One drives there from Bubuey's without a cut, also with G. [What is measured, inferred and invented](places/bixby/sources/streets/sm/README.md#from-berkeley-street-down-to-the-sea) · [beside the photograph](places/bixby/docs/to_the_sea.webp) · [what it costs](places/bixby/STATE.md).
@@ -58,6 +90,21 @@ Branch feat/dewey, with main of #109. The town of Santa Monica goes on for six k
 **A wrong claim put right.** This entry named `tests/story.gd` as passed when it was first committed (3f80eb90). It was not: a log from before this work had been read. The test, and `tests/saves.gd`, still held the Incline and the highway for unbuilt cuts. They say now that one drives to both, that N and "Start here" set one down on the road there, and that a stop still unbuilt has no such button.
 
 **Open.** The story's list of shaders has to be recorded anew. No people, traffic, trains or lifeguard towers. Not measured: a MacBook Air, Safari, the whole story on this drive. The coast to Malibu Pier.
+
+## Dewey Street spike diagnosis/fix and start-of-story footprint breakdown (`feat/one-trip`, Atum World `ccf35e57`) · 28 December 2026
+
+Merged `origin/feat/the-coast-alive` (`3e1adb8e`) and engine `origin/main` (`f9c00f03`, PR #100), diagnosed the deterministic ~117 ms warm (~350 ms cold) Dewey Street frame spike on the way to breakfast via Chrome CDP tracing + headless microsecond profiling, fixed all four CPU causes in Atum World (`6ccd2aa4`, `2d6e992e`, `ccf35e57`, pinned in `places/bixby/atum.lock.json`) with zero visual change, and measured the start-of-story memory footprint breakdown (`dpr=1`, measurement only, no code changes).
+
+- **Root causes of the Dewey Street spike (0–200 m)**:
+  1. `streets/network.gd:route()` ran unheuristic O(V²) linear-scan Dijkstra with Dictionary lookups over all 1,931 Santa Monica lanes (`7–13 ms` native, `25–40 ms` WASM per call), and `streets/traffic.gd:_lane_for()` called it for all 6 lanes within 24 m before sorting (`44.9 ms` native / `~140–159 ms` WASM on `KeyG` at `10.9 m`), then `_stray()` called `_lane_for()` again on the next frame, and `_stray()` + `_rejoin()` called `route()` twice back-to-back at `33.8 m` (`70.8 ms` WASM).
+  2. `streets/traffic.gd:fits()` ran lazy repeated O(V × passes) scans allocating `Array(next)` + closures (`7.4 ms` native / `~25 ms` WASM on the first `KeyG` because `cars = 0`), while `streets/driver.gd:go()` called `_ends(to)` twice (`_ends()` + `_aim()`).
+  3. `vehicles/way_back.gd:think(8)` ran 8 hybrid-A* steps (~400 calls to `footing.body_clear()` scanning 235 `blocks` with 2 `Vector2.length()` `sqrt`s each + per-wall `_stretches()` arrays) synchronously in one frame (`54.2 / 30.9 / 23.3 ms` native across the first 3 frames after `KeyG`).
+  4. `planting/hedges.gd:_piece()` built `_leaves()` (~1,000 twig quads) for a full 9 m hedge piece in one frame (`12–20 ms` native / `50–83 ms` WASM).
+- **Fixes (Atum World `6ccd2aa4`, `2d6e992e`, `ccf35e57`; Wanderlust `sm_streets.gd`, zero visual change)**: binary min-heap A* with flat typed arrays and guarded admissible Euclidean heuristic (`network.gd`), O(V+E) reverse-edge queue `fits()` + score-first lazy `_lane_for()` + deduped `_rejoin()` route + 3 ms `WayBack.think(8, 3000)` budget (`traffic.gd`, `way_back.gd`), `_ends` reuse + loose-lane caching (`driver.gd`), boot `fits()` warmup after `traffic.stand()` (`sm_streets.gd`), allocation-free `body_clear()` (`footing.gd`), and 3 ms incremental `_leaves_step()` emitting bit-for-bit identical hedge meshes (`hedges.gd`).
+- **Chrome verification (`--only-stretches bixby --no-pack`, `dpr=1`, `0` errors, `ahead.missed=0`)**:
+  - `10.9 m` (`KeyG` / 45 m bucket): **`117–158 ms` warm (`~350 ms` cold) → `50.0 ms` warm / `50.1 ms` cold** (`0–102 m` warm `top3 = [50.0, 33.3, 16.8]`, `0 > 50 ms`; `33.8 m` rejoin spike `70.8 → 16.8 ms`; hedge spikes gone). Residual `50.0 ms` at `10.9 m` is `hud.say()` rasterizing 8× `256×256` FreeType glyph atlas textures on the first toast plus `~9 ms` WASM `driver.go()`. Occasional `100–200 ms` `GPUTask` stalls still appeared non-deterministically at `100 m` cold / `159 m` warm in one run while flat `16.8 ms` in the other (shared-machine GPU/memory contention).
+  - Headless suites green: `engine.py`, `story_parcels.py`, `trip.gd`, `streets_solid.gd`, `fort_point.gd`, `saves.gd`, `story.gd` (132 checks); engine `circles.py`, `shader_pictures.py`, `page.mjs`, `anka_contact.gd`, `anka_hedges.gd`, `tests/run.sh streets`.
+- **Start-of-story footprint breakdown (`dpr=1`, Dewey room before driving, measurement only)**: `526 MB` Tab + `894 MB` GPU = **`1,420 MB`** (`glTex 191.7 MB` across 144 textures, `glBuf 80.4 MB` across 4,468 buffers, `glRb 28.1 MB` 4× MSAA, `203` pre-compiled programs, `92.0 MB` `index.pck` in MEMFS; see `docs/story-slice.md` for the top-10 table).
 
 ## 75 km of Highway 1 and Fort Point's second pass, assembled · 28 December 2026
 

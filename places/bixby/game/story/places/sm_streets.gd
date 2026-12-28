@@ -3,6 +3,7 @@ extends Node3D
 ## town beside it. The ground and the outlines of the houses stay with the town; trunks, hedges, posts, parked cars and garden walls are told to it here, once, as walls.
 const Sheet := preload("res://addons/anka_world/streets/sheet.gd")
 const Fronts := preload("res://addons/anka_world/fronts/fronts.gd")
+const Homes := preload("res://addons/anka_world/architecture/homes.gd")
 const Thicket := preload("res://addons/anka_world/planting/thicket.gd")
 const Hedges := preload("res://addons/anka_world/planting/hedges.gd")
 const Growth := preload("res://addons/anka_world/planting/growth.gd")
@@ -26,6 +27,8 @@ const COMES := 430.0
 const GOES := 700.0
 ## From where on a page fetches its files. At 40 miles an hour that is 25 s before they are wanted.
 const ASKS := 900.0
+## The stretches that have houses drawn whole.
+const WHOLE := [""]
 ## Milliseconds of a frame that go into a stretch that is coming.
 const PACE := 4.0
 
@@ -79,6 +82,8 @@ func dress(town) -> void:
 	# Whoever adds it to something with a town has it dressed already: see _ready().
 	if sheet: return
 	sheet = Sheet.new()
+	# Lawns, beds, drives and paths, as far as sources/streets/sm/homes.py has drawn them.
+	sheet.gardens = HERE
 	# Between two directions the line is yellow in this country.
 	sheet.tints = {"line_centre": Sheet.TINTS.line_yellow}
 	# The scans are those of the block round the guest room, so that nobody sees where one ground ends and the other begins.
@@ -110,6 +115,8 @@ class Part extends RefCounted:
 	var word := ""
 	var way := PackedVector2Array()
 	var houses: Fronts
+	## The houses that are drawn whole, on the roofs that the laser saw. The others are in `houses`.
+	var homes: Homes
 	## Poles, wires, lamps, signs, bridges. The lights at the crossings. The cars at the kerb.
 	var things: Street
 	var signals: Signals
@@ -128,7 +135,7 @@ class Part extends RefCounted:
 
 	func folder(what: String) -> String: return STORY + what + word
 
-	func folders() -> Array: return [folder("sm_street"), folder("sm_houses")] + ([BLUFF] if word == "_shore" else [])
+	func folders() -> Array: return [folder("sm_street"), folder("sm_houses")] + ([folder("sm_homes")] if word in WHOLE else []) + ([BLUFF] if word == "_shore" else [])
 
 	func here() -> bool: return of.later == null or folders().all(func(one): return Later.whole(one))
 
@@ -158,7 +165,7 @@ class Part extends RefCounted:
 		var t := Time.get_ticks_usec()
 		if not begun:
 			begun = true
-			for step: Callable in [_put_bank, _put_things, _put_signals, _put_cars, _put_houses, _put_boxes, _put_away]: bits.add(func():
+			for step: Callable in [_put_bank, _put_things, _put_signals, _put_cars, _put_homes, _put_houses, _put_boxes, _put_away]: bits.add(func():
 				doing = word + step.get_method()
 				step.call())
 		if ms == INF: bits.all()
@@ -167,8 +174,9 @@ class Part extends RefCounted:
 		if spent > PACE * 2.0: of.took.append([doing, spent])
 
 	func shut() -> void:
-		for one in [houses, things, signals, parked, bank]:
+		for one in [houses, homes, things, signals, parked, bank]:
 			if one: one.queue_free()
+		homes = null
 		bank = null
 		houses = null
 		things = null
@@ -242,6 +250,14 @@ class Part extends RefCounted:
 			of.models[car] = []
 			bits.add(func(): of.models[car] = Distant.kept(car))
 		bits.add(func(): parked.begin_beside(_block.cars, "res://assets/cars", of._footing, bits))
+
+	func _put_homes() -> void:
+		if not FileAccess.file_exists(folder("sm_homes") + "/homes.json"): return
+		homes = Homes.new()
+		homes.reach = 380.0
+		homes.stucco(load("res://story/places/sm_dewey/stucco.jpg"), load("res://story/places/sm_dewey/stucco_n.png"), 1.7, Color(.934, .934, .934))
+		of.add_child(homes)
+		homes.begin(folder("sm_homes"), bits, null if _walled else of._footing)
 
 	func _put_houses() -> void:
 		if not FileAccess.file_exists(folder("sm_houses") + "/index.json"): return
@@ -381,7 +397,7 @@ func arrive() -> void:
 			part.parked.sync(eye)
 			part.parked.near = 13.0
 		if not _rehearsed:
-			for one in [part.things, part.parked]:
+			for one in [part.things, part.parked, part.homes]:
 				if one: one.rehearse(camera.global_position)
 			if part.signals: Rehearsal.of(part.signals, camera.global_position)
 		if part.houses:
@@ -419,6 +435,9 @@ func _change(dt: float) -> void:
 		for part in parts:
 			if part.parked and part.whole(): bodies.append_array(part.parked.bodies())
 		story.ride.traffic.stand(bodies)
+		# Which lanes are wide enough for this car: asked now, and not in the picture in which it is to drive itself.
+		if story.ride.traffic.net and not story.ride.traffic.net.lanes.is_empty():
+			story.ride.traffic.fits(0, story.ride.driver.kind)
 		_told = there
 
 
@@ -427,6 +446,11 @@ func shine(part: Part) -> void:
 	if _rig == null or not _lit.is_finite(): return
 	var dark: float = 1.0 - smoothstep(-.08, .03, _lit.y)
 	if part.things: part.things.night(dark)
+	if part.homes:
+		var day: float = smoothstep(-.06, .12, _lit.y)
+		var above: Vector3 = _rig.sky_light()
+		var level := above.lerp(_rig.sun_light(), .3)
+		part.homes.light(Color(above.x, above.y, above.z) * 1.15, Color(level.x, level.y, level.z), day, 1.0 - day)
 	if part.signals: part.signals.power = lerpf(3.0, 1.6, dark)
 	if part.houses: part.houses.light(_rig.sky_light() + _rig.sun_light() * .25, _lit, .55 * (1.0 - smoothstep(-.06, .12, _lit.y)) + .04, 1.0 - smoothstep(-.06, .04, _lit.y))
 

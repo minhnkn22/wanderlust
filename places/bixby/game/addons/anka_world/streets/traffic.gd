@@ -35,11 +35,19 @@ const REST := 1.3
 const BALKS := 25.0
 const WEARY := 90.0
 const TRIES := 4
+## Whoever joins the traffic on the way somewhere goes this many metres further, or turns that much more, for a way that is a second shorter.
+const PER_SECOND := 2.0
+const IN_LANE := 2.0
+## Whoever comes into the lane at whose side they wanted to stop, but this many metres past it, stops there instead of going round the block.
+const PAST := 12.0
 
 var net: Network
 var vehicles: Array[Dictionary] = []
 var clock := 0.0
 var _frame := 0
+## Microseconds in which one that is off its lane looks for its way back, in one step, so that no picture waits for it. 0 looks at the same number of ways on every machine: without a
+## picture, where time runs as fast as the machine can, so that the same test gives the same answer.
+var patience := 0 if DisplayServer.get_name() == "headless" else 3000
 ## Whether nobody would see something appear there.
 var unseen := func(_at: Vector3) -> bool: return true
 ## What is solid, for vehicles that have left their lane: footing.gd, or whatever answers to WHEELS in underfoot.gd. Without any nothing is.
@@ -80,7 +88,11 @@ func stand(bodies: Array) -> void:
 	_alive.clear()
 	_index()
 	for v in vehicles.duplicate():
-		if v.away or v.loose: continue
+		if v.away: continue
+		if v.loose:
+			# It was on its way into a lane that is closed now.
+			if v.loose.get("lane", -1) >= 0 and not fits(v.loose.lane, v.kind): v.loose.merge({"lane": -1, "back": null, "held": 0.0}, true)
+			continue
 		if ([v.lane] + Array(v.tail) + Array(v.plan)).all(func(id): return net.takes(id, v.kind.width, v.kind.as)): continue
 		# The player's car is one of them while it drives by itself. It has to find another way.
 		if v.has("to"): _let_go(v)
@@ -208,18 +220,49 @@ static func kind(said: Dictionary) -> Dictionary:
 func fits(id: int, k: Dictionary) -> bool:
 	var sort := "%s %.2f" % [k.as, k.width]
 	if not _alive.has(sort):
-		var good := {}
-		for i in net.lanes.size():
-			if net.takes(i, k.width, k.as): good[i] = true
-		var fewer := true
-		while fewer:
-			fewer = false
-			for i in good.keys():
-				if net.lanes[i].get("leave", false) or Array(net.lanes[i].next).any(func(n): return good.has(n)): continue
-				good.erase(i)
-				fewer = true
+		var lanes_: Array = net.lanes
+		var count := lanes_.size()
+		var good := PackedByteArray()
+		good.resize(count)
+		var out_deg := PackedInt32Array()
+		out_deg.resize(count)
+		var rev: Array = []
+		rev.resize(count)
+		var leaves := PackedByteArray()
+		leaves.resize(count)
+		for i in count:
+			if net.takes(i, k.width, k.as):
+				good[i] = 1
+				if lanes_[i].get("leave", false): leaves[i] = 1
+		var queue := PackedInt32Array()
+		for i in count:
+			if good[i] == 0: continue
+			var deg := 0
+			var nexts: PackedInt32Array = lanes_[i].next
+			for n in nexts:
+				if good[n] == 1:
+					deg += 1
+					if rev[n] == null: rev[n] = [i]
+					else: rev[n].append(i)
+			out_deg[i] = deg
+			if deg == 0 and leaves[i] == 0:
+				good[i] = 0
+				queue.append(i)
+		var head := 0
+		while head < queue.size():
+			var dead := queue[head]
+			head += 1
+			var preds = rev[dead]
+			if preds == null: continue
+			for p: int in preds:
+				if good[p] == 0: continue
+				out_deg[p] -= 1
+				if out_deg[p] == 0 and leaves[p] == 0:
+					good[p] = 0
+					queue.append(p)
 		_alive[sort] = good
-	return _alive[sort].has(id)
+	var alive: PackedByteArray = _alive[sort]
+	return id >= 0 and id < alive.size() and alive[id] == 1
 
 
 ## Puts one on a lane, or returns nothing if there is no room or that lane does not take it.
@@ -886,6 +929,7 @@ func _stray(v: Dictionary, dt: float) -> void:
 		out.pose = Contact.coast(out.pose, out, dt, func(p): return _solid_free(p, half) and _none_there(v, p, half))
 		out.rest = 0.0
 		out.back = null
+		out.lane = -1
 		v.v = 0.0
 		return
 	out.velocity = Vector3.ZERO
@@ -895,26 +939,34 @@ func _stray(v: Dictionary, dt: float) -> void:
 	if out.get("wait", 0.0) > 0.0: out.wait = 0.0
 	if out.back == null:
 		if _thinks: return
-		out.lane = _lane_for(v)
+		if out.lane < 0: out.lane = _lane_for(v)
 		if out.lane < 0:
 			_give_up(v)
 			return
 		var on := net.project(out.lane, _on_lane(out))
 		var low: float = minf(half.y, net.length(out.lane) * 0.5)
+		var askew := _askew(out, on.s)
+		if v.has("to") and out.lane == v.to and absf(v.to_s - on.s) < 2.5 and on.away < 0.6 and absf(askew) < 0.25:
+			# It stands in its lane and where it wants to go. The shortest way back would lead past it.
+			_rejoin(v, on, askew, PackedInt32Array([out.lane]))
+			return
 		var goal := clampf(on.s + 2.0, low, net.length(out.lane) - low)
 		out.back = WayBack.new()
 		out.back.start(out.pose, flat(Transform3D(Basis.looking_at(net.way(out.lane, goal)), net.point(out.lane, goal))), 0.6 + 0.3 * out.tries,
 			func(p): return _solid_free(p, half), func(p): return not _none_there(v, p, half))
 	var back: WayBack = out.back
 	if not back.ready:
-		# One at a time, or a pile-up would cost a frame.
-		if not _thinks: back.think(8)
+		# One at a time and time-budgeted, or a pile-up or dense street would cost a frame.
+		if not _thinks: back.think(8, patience)
 		_thinks = true
 		return
 	if back.plan.is_empty():
 		var there := net.project(out.lane, _on_lane(out))
-		var yaw := angle_difference(atan2(-net.way(out.lane, there.s).x, -net.way(out.lane, there.s).z), out.pose.basis.get_euler().y)
-		if there.away < 1.8 and absf(yaw) < 0.4 and _leads(v, out.lane, there.s): _rejoin(v, there, yaw)
+		var yaw := _askew(out, there.s)
+		if there.away < 1.8 and absf(yaw) < 0.4:
+			var found_route := _route_for(v, out.lane, there.s, PAST)
+			if found_route != null: _rejoin(v, there, yaw, found_route)
+			else: _once_more(v)
 		else: _once_more(v)
 		return
 	var now := back.drive(out.pose, v.v, dt)
@@ -929,10 +981,17 @@ func _stray(v: Dictionary, dt: float) -> void:
 	v.curve = now.curve
 
 
+# By how many radians it stands across its lane, to the left.
+func _askew(out: Dictionary, s: float) -> float:
+	var way := net.way(out.lane, s)
+	return angle_difference(atan2(-way.x, -way.z), out.pose.basis.get_euler().y)
+
+
 func _once_more(v: Dictionary) -> void:
 	v.loose.tries += 1
 	v.loose.held = 0.0
 	v.loose.back = null
+	v.loose.lane = -1
 	v.v = 0.0
 	# Whoever is in the way may have left a little later.
 	v.loose.rest = REST - 0.5 * v.loose.tries
@@ -946,12 +1005,12 @@ func _give_up(v: Dictionary) -> void:
 	if not v.has("to") and unseen.call(v.loose.pose.origin): _again(v)
 
 
-func _rejoin(v: Dictionary, there: Dictionary, yaw: float) -> void:
+func _rejoin(v: Dictionary, there: Dictionary, yaw: float, precomputed_route: Variant = null) -> void:
 	var id: int = v.loose.lane
 	var was: Vector3 = v.loose.pose.origin
 	v.merge({"loose": {}, "lane": id, "s": there.s, "side": there.off, "twist": yaw, "wait": 0.0, "lead": {"gap": 0.0, "v": 0.0}}, true)
 	if v.has("to"):
-		v.route = net.route(id, v.to, v.kind.width, v.kind.as)
+		v.route = precomputed_route if precomputed_route is PackedInt32Array else net.route(id, v.to, v.kind.width, v.kind.as)
 		v.stop = v.to_s if id == v.to else INF
 	choose(v)
 	_index()
@@ -972,19 +1031,42 @@ func _none_there(v: Dictionary, p: Transform3D, half: Vector2) -> bool:
 func _lane_for(v: Dictionary) -> int:
 	var here := _on_lane(v.loose)
 	var way: Vector3 = -v.loose.pose.basis.z
-	var found := []
+	var near := []
 	for id in net.about(here, 24.0):
 		if net.is_turn(id) or not fits(id, v.kind): continue
 		var on := net.project(id, here)
 		if on.away > 24.0: continue
-		if _leads(v, id, on.s): found.append([on.away + 5.0 * (1.0 - way.dot(net.way(id, on.s))), id])
-	found.sort()
-	# The best one twice, then others.
-	return found[maxi(0, v.loose.tries - 1) % found.size()][1] if found else -1
+		near.append([on.away + 5.0 * (1.0 - way.dot(net.way(id, on.s))), id, on.s])
+	near.sort()
+	# Whoever is going somewhere also minds how long the way is from there: out of a drive to the left at once, rather than right and once round the block.
+	# But whoever stands in a lane and along it drives on: nobody turns round in the street.
+	if v.has("to") and v.loose.tries == 0 and near and near[0][0] > IN_LANE:
+		var from := PackedInt32Array()
+		var already := PackedFloat32Array()
+		for row in near:
+			# Past the place on the same lane it cannot.
+			if row[1] == v.to and row[2] >= v.to_s + 1.0: continue
+			from.append(row[1])
+			already.append(row[0] / PER_SECOND + (net.length(row[1]) - row[2]) / net.lanes[row[1]].speed)
+		var way_on := net.quickest(from, already, v.to, v.kind.width, v.kind.as)
+		return way_on[0] if not way_on.is_empty() else -1
+	var pick := maxi(0, v.loose.tries - 1)
+	var found := []
+	for row in near:
+		if not _leads(v, row[1], row[2]): continue
+		found.append(row[1])
+		if found.size() > pick: return row[1]
+	return found[pick % found.size()] if found else -1
+
+
+# Route to v.to (PackedInt32Array), empty PackedInt32Array when no routing is needed, or null when unreachable.
+func _route_for(v: Dictionary, id: int, s: float, past := 1.0) -> Variant:
+	if not v.has("to"): return PackedInt32Array()
+	if id == v.to: return PackedInt32Array([id]) if s < v.to_s + past else null
+	var r := net.route(id, v.to, v.kind.width, v.kind.as)
+	return r if not r.is_empty() else null
 
 
 # Whether it can get from there to where it wants. Past the place on the same lane it cannot.
 func _leads(v: Dictionary, id: int, s: float) -> bool:
-	if not v.has("to"): return true
-	if id == v.to: return s < v.to_s + 1.0
-	return not net.route(id, v.to, v.kind.width, v.kind.as).is_empty()
+	return _route_for(v, id, s) != null

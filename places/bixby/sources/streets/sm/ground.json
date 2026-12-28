@@ -2,6 +2,7 @@
  "about": "Within 60 m of the way the points that the laser survey of 2023 calls ground (laser.tif, 2 m, holes under houses, cars and trees closed from their rim). Beyond, the bare ground of the USGS seamless model at 10 m. The 2016 survey at 2 m takes some halls for ground, the one beside Bubuey's among them",
  "model": [
   "laser.tif",
+  "park.tif",
   "/vsicurl/https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n35w119/USGS_13_n35w119.tif"
  ],
  "frame": {

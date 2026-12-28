@@ -89,6 +89,18 @@ func _the_sea(save_dir: String) -> void:
 	check(level.call(scene.walker.body, stops.incline) < 60.0 and scene._stood, "and one stands there, with all there is to see")
 	check(scene.camera.far > 50000.0, "One sees across the bay")
 
+	# The houses of the first streets stop feet and wheels: out of the street and at one of them.
+	scene._jump_in_town("", Vector3(153.865, 0, 1039.765), func() -> String: return "")
+	await _curtain(scene)
+	var ground = scene.town.footing
+	var way := Vector3(.619, 0, .785).normalized()
+	var p := Vector3(153.865, 0, 1039.765) - way * 1.0
+	p.y = ground.base(p.x, p.z)
+	var from := p
+	for i in 120:
+		if ground.hit(p, p + way * .05, .184) < 0: p += way * .05
+	check(level.call(from, p) < 3.0, "A house of the first street stops whoever walks into it (%.2f m)" % level.call(from, p))
+
 	# To and fro a few times: the ground does not grow.
 	var walls := []
 	for i in 3:

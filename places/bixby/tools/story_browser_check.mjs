@@ -549,7 +549,23 @@ if (mode === 'road') {
     drives.push(`${s.drivenMetres.toFixed(0)} m: ${await frames()}`)
   }
   await listen('drive')
+  // Out of the drive to the left, to 23rd Street: x falls from 432. To the right it goes round the island and is back at 452 by now.
+  assert(s.x < 415, `It left the drive the short way (x=${s.x?.toFixed(0)})`)
   assert(s.drivenMetres > setOff + 90 && s.itself, `It gets on (${(s.drivenMetres - setOff).toFixed(0)} m in 32 s)`)
+
+  // The houses and gardens of the first streets, along the road and to its sides.
+  for (const [name, at] of Object.entries({
+    '0250-on': [316.74, 18.48, 1175.06, 288.01, 18.98, 1134.13],
+    '0250-left': [316.74, 18.48, 1175.06, 275.81, 18.98, 1203.78],
+    '0500-on': [172.99, 35.19, 970.37, 140.68, 35.69, 932.21],
+    '0500-right': [172.99, 35.19, 970.37, 211.15, 35.69, 938.06],
+  })) {
+    await page.evaluate((v) => window.storyDebug.look(...v), at)
+    await sleep(3000)
+    await shoot('town-' + name)
+  }
+  await page.evaluate(() => window.storyDebug.look())
+  await sleep(1500)
 
   // 3b. The rest of the 3.7 km is driven in a test of its own. Set down in the bay, still in the car.
   await page.evaluate(() => window.storyDebug?.walkToAnchor('sm/bubueys', 'bay'))
@@ -638,13 +654,16 @@ if (mode === 'road') {
   assert(s.previewCount === 4 && s.activeScene === 'sm', `It drives to the Pacific Coast Highway by itself (${s.previewCount}, ${(s.drivenMetres - top).toFixed(0)} m)`)
   await sleep(1500)
   await shoot('sea-highway')
+  // It drives on by itself: the wheel back, and stop.
+  if ((await getState()).itself) await page.keyboard.press('KeyG')
+  await page.keyboard.down('Space')
+  for (let i = 0; i < 80 && (await getState()).speed > 0.1; i++) await sleep(100)
+  await page.keyboard.up('Space')
+  s = await getState()
+  assert(!s.itself && s.speed <= 0.1, `The wheel is back, and the car stands (itself=${s.itself}, ${s.speed})`)
   if (!recordOut) {
     // Whoever opens the page again here finds the streets standing when the curtain lifts.
     aheadBefore = await page.evaluate(() => { const a = window.atumAhead; return a && { all: a.all, done: a.done, missed: a.missed } })
-    if (s.itself) await page.keyboard.press('KeyG')
-    await page.keyboard.down('Space')
-    for (let i = 0; i < 80 && (await getState()).speed > 0.1; i++) await sleep(100)
-    await page.keyboard.up('Space')
     await page.evaluate(() => { sessionStorage.setItem('storyKeepSave', '1'); window.storyDebug.saveNow() })
     await sleep(1200)
     const left = await getState()

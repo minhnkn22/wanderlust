@@ -18,6 +18,12 @@ uniform vec3 metres = vec3(.9, 1.6, 24.);
 uniform vec3 means = vec3(.17, .4, .5);     // of grain and slab, in linear light
 uniform float joints = 1.52;                // metres between those of a pavement: five feet
 uniform vec2 lanes = vec2(4.57, 3.66);      // and of lanes of concrete, along them and across: fifteen feet and twelve
+// tools/streets/gardens.py: how far it is to the edge of a lawn, a bed and paved ground, `yard_reach` metres to either side of a half.
+uniform sampler2D yards : hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform bool gardened = false;
+uniform float yard_reach = 1.;
+uniform vec3 turf = vec3(.075, .125, .028);
+uniform vec3 mulch = vec3(.115, .09, .066);
 uniform float rim = 0.;                     // how much of the scan at each edge is a joint of its own, a share of its width: that is never shown
 uniform float age = 1.;
 varying flat int what;
@@ -86,6 +92,27 @@ void fragment() {
 		vec3 wild = below*mix(vec3(.62, .68, .5), vec3(1.42, 1.36, 1.05), smoothstep(.55, 1.5, tufts))*mix(1., fine, .5);
 		vec3 bare = below*mix(vec3(1.16, 1.06, .88), vec3(.74, .75, .72), smoothstep(.6, 1.5, broad))*mix(1., fine, .8);
 		c = mix(mix(bare, wild, grows), below*mix(1., seen_as_light(texture(slab, inside(q))).g/means.y, .8)*(1.-.3*worn.r), paved);
+		if (gardened) {
+			// A pool or a blue cover on the photograph would lie there as blue ground.
+			c.b = min(c.b, max(c.r, c.g)*1.04);
+			below.b = min(below.b, max(below.r, below.g)*1.04);
+			vec3 edge = (texture(yards, (p-place.xy)/place.z).rgb-.5)*2.*yard_reach;
+			// Blades and crumbs hang over an edge, stone is cut straight.
+			float ragged = (tufts-1.)*.07, soft = fwidth(p.x)+fwidth(p.y)+.012;
+			float lawn = smoothstep(-soft, soft, edge.r+ragged), bed = smoothstep(-soft, soft, edge.g+ragged), stone = smoothstep(-soft, soft, edge.b);
+			float patchy = seen_as_light(texture(grain, p/11.)).g/means.x;
+			vec3 grass = mix(turf, below*vec3(1.02, 1.1, .82), .3)*mix(.62, 1.42, smoothstep(.5, 1.5, tufts))*mix(vec3(1.18, 1.05, .8), vec3(.86, .95, .92), smoothstep(.75, 1.25, patchy));
+			vec3 soil = mulch*mix(.5, 1.6, smoothstep(.5, 1.5, fine))*mix(.75, 1.25, broad*.5);
+			vec3 flags = mix(vec3(.33, .315, .285), below, .25)*mix(vec3(1.), seen_as_light(texture(slab, inside(q)))/means.y, .75)*mix(1., broad, .14)*(1.-.35*worn.r);
+			vec2 slabs = vec2(joints*2.), j = abs(fract(q/slabs)-.5)*slabs, w = fwidth(q)*.7+.006;
+			vec2 cut = smoothstep(slabs*.5-.006-w, slabs*.5-.002, j)*min(vec2(1.), .012/w);
+			flags *= 1.-.5*max(cut.x, cut.y);
+			c = mix(c, soil, bed);
+			c = mix(c, grass, lawn);
+			// Where a slab lies in a garden, soil has washed against it.
+			c = mix(c*(1.-.35*smoothstep(-.16, 0., edge.b)*(1.-stone)), flags, stone);
+			paved = max(paved*(1.-max(lawn, bed)), stone);
+		}
 		bumpy = mix(1.5, .3, paved); rough = .97; shine = .12;
 	} else {
 		c = tint*mix(1., broad, .3);

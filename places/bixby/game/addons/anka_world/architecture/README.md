@@ -121,6 +121,19 @@ override. The node `Frames.build` returns carries `panes`, `members` and
 `triangles` as metadata, `EntryLights` has `fittings`, `lights` and
 `lit()`, and `WindowLight` has `lights`, `glass_area` and `lit()`, so a game can report what is loaded and burning.
 
+### Streets of small houses
+
+`homes.gd` draws what [tools/houses/homes.py](../../../tools/houses/README.md) makes of a laser survey.
+
+```gdscript
+var homes := preload("res://addons/anka_world/architecture/homes.gd").new()
+add_child(homes)
+homes.open("res://data/homes")                       # or begin(folder, bits), a few milliseconds in a frame
+homes.light(sky_top, sky_low, daylight, lamps)       # when the hour changes
+```
+
+Three materials for all of them: `painted.gdshader`, `sash.gdshader`, and `roofing.gdshader`, which draws shingles, clay tiles, gravel, felt and sheet metal by rule, without a picture, and lets each pattern go before it could flicker. `told.walls` are walls to run into.
+
 ## Checks
 
 `anka_architecture.gd` in the Wanderlust tests builds from the records of
