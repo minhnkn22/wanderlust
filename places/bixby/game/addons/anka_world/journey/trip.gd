@@ -539,22 +539,31 @@ func rescue_power() -> Dictionary:
 	}
 
 
-## Returns the most urgent service needed (`""` when everything is comfortable), using service thresholds.
-func needs_service() -> String:
+## Returns all needs currently below their service threshold, ordered most urgent first
+## (power first when low, then biological needs sorted by ascending value / service_at ratio).
+func urgent_needs() -> Array[String]:
+	var out: Array[String] = []
 	var pwr: Dictionary = rules.power
 	var p_at := float(pwr.get("service_at", 22.0))
 	if power < p_at:
-		return str(pwr.get("id", "battery"))
-	var worst_id := ""
-	var worst_ratio := INF
+		out.append(str(pwr.get("id", "battery")))
+	var ranked := []
 	for d in need_defs:
 		var id := str(d.id)
 		var s_at := float(d.get("service_at", 22.0))
 		var v := float(needs.get(id, 100.0))
-		if v < s_at and (v / maxf(1.0, s_at)) < worst_ratio:
-			worst_ratio = v / maxf(1.0, s_at)
-			worst_id = id
-	return worst_id
+		if v < s_at:
+			ranked.append([v / maxf(1.0, s_at), id])
+	ranked.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+	for row in ranked:
+		out.append(str(row[1]))
+	return out
+
+
+## Returns the most urgent service needed (`""` when everything is comfortable), using service thresholds.
+func needs_service() -> String:
+	var ordered := urgent_needs()
+	return ordered[0] if not ordered.is_empty() else ""
 
 
 ## Deterministic leg simulation using the exact same `step()` loop as real driving.

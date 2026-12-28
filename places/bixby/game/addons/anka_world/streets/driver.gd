@@ -756,10 +756,19 @@ func _lost(v: Dictionary) -> void:
 
 ## Onto the nearest free place in a lane that goes its way. Do it while nobody sees, for others may have to vanish.
 func rescue() -> void:
-	var to := goal if driving_itself() else Vector3.INF
+	var live := not me.is_empty() and not me.has("gone")
+	var was_parking := not _park_state.is_empty()
+	var to := Vector3.INF
+	if was_parking:
+		to = _park_next_goal if _park_next_goal.is_finite() else (goal if live and goal.is_finite() else Vector3.INF)
+	elif live:
+		to = goal
 	var asks := {"kind": kind}
-	if driving_itself(): asks.merge({"to": me.to, "to_s": me.to_s})
+	if live and me.has("to") and me.has("to_s"):
+		asks.merge({"to": me.to, "to_s": me.to_s})
 	var tries := _rescues + 1
+	if was_parking:
+		_clear_parking()
 	release()
 	var net := traffic.net
 	var at := pose.origin

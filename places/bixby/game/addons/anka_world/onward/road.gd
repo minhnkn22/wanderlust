@@ -39,8 +39,8 @@ const PAST := 16.0
 ## Metres to a stretch from which on it is fetched, and let go.
 var fetch := 3000.0
 var drop := 4200.0
-## Maximum stretches held simultaneously (0 = unlimited). On web, 2 prevents 3-stretch memory overlaps by evicting behind before reading ahead.
-var max_stretches := 2 if OS.has_feature("web") else 0
+## Maximum stretches held simultaneously (0 = unlimited). Games may cap this (e.g. 2 on web) to evict behind before reading ahead.
+var max_stretches := 0
 ## Metres by which other hills have to be nearer than those that are there.
 var hold := 1500.0
 var look := {}
@@ -89,6 +89,9 @@ var _staging := {}
 var _stage_gen := {}
 var _stage_failed := {}
 var _evict_wait := 0
+# Positions (e.g. walker and car) whose owning stretch must never be evicted while occupied.
+var _keep_points: Array[Vector3] = []
+var _last_body := Vector3.INF
 # Of all seas, or waves would break off at the line between two.
 var _clock := 0.0
 
@@ -182,17 +185,119 @@ func failed_stretch(id: String) -> bool:
 	return _stage_failed.has(id)
 
 
+## Cancels any active remote reader so explicit jumps or staging own later requests cleanly.
+func _cancel_reader() -> void:
+	if _reader != null:
+		_reader.cancel()
+		_reader = null
+		_coming = {}
+
+
+## Cancels in-flight remote staging (and any remote reader for `id`, or all when `id` is empty).
+func cancel_bring(id := "") -> void:
+	if not _staging.is_empty() and (id.is_empty() or str(_staging.get("id", "")) == id):
+		_cancel_stage(str(_staging.id))
+	if _reader != null and _reader.is_remote() and (id.is_empty() or str(_coming.get("id", "")) == id):
+		_cancel_reader()
+
+
+## Records world positions (e.g. walker and car) whose owning stretch(es) must never be evicted.
+func occupy(points: Array) -> void:
+	_keep_points.clear()
+	for p in points:
+		if p is Vector3 and p.is_finite():
+			_keep_points.append(p)
+
+
+func _occupied_stretches(points: Array = []) -> Dictionary:
+	var pts: Array = points
+	if pts.is_empty():
+		pts = _keep_points if not _keep_points.is_empty() else ([_last_body] if _last_body.is_finite() else [])
+	var out := {}
+	for p in pts:
+		if not (p is Vector3 and p.is_finite()): continue
+		var one := whose(p)
+		if one != null: out[one] = true
+	return out
+
+
+func _enter_stretch(one: Stretch, body: Vector3) -> void:
+	if _hidden.has(one.id):
+		if incremental: one.fill_near(body, 64.0)
+		else: one.fill(body)
+		_hidden.erase(one.id)
+		_show(one)
+	var by := Vector3(origin.x - one.at.x, 0, origin.y - one.at.y)
+	here = one
+	_move_to(one.at)
+	for i in _keep_points.size():
+		_keep_points[i] += by
+	if _last_body.is_finite():
+		_last_body += by
+	moved.emit(by)
+
+
+func _promote_occupied(occupied: Dictionary, focus: Vector3) -> void:
+	if here != null and not occupied.has(here) and occupied.size() == 1:
+		var target: Stretch = occupied.keys()[0]
+		_enter_stretch(target, focus)
+
+
+## Releases non-current neighbour stretches and cancels pending staging/remote readers,
+## keeping the stretch(es) currently occupied by the player/car intact.
+func trim_to_current(keep_at: Array = []) -> void:
+	cancel_bring()
+	var occupied := _occupied_stretches(keep_at)
+	var focus := Vector3.ZERO
+	if not keep_at.is_empty() and keep_at[0] is Vector3: focus = keep_at[0]
+	elif not _keep_points.is_empty(): focus = _keep_points[0]
+	elif _last_body.is_finite(): focus = _last_body
+	_promote_occupied(occupied, focus)
+	for sid in stretches.keys():
+		var one: Stretch = stretches[sid]
+		if one == here or occupied.has(one): continue
+		_leave(sid)
+
+
 ## Begin fetching remote stretch `id` into a disposable staging dir via `later` (no-op if local or already staged).
-func bring(id: String, away := 0.0) -> void:
+func bring(id: String, away := 0.0, keep_at: Array = []) -> void:
 	_stage_failed.erase(id)
+	# A jump can supersede the neighbour that follow() was streaming or staging. Cancel it before checking/staging
+	# so later.ask() callbacks on the shared path are never blocked by a paused remote _reader.
+	if _reader != null and _reader.is_remote():
+		_cancel_reader()
 	if ready_stretch(id) or _staging.get("id", "") == id: return
 	var one := row(id)
 	if one.is_empty() or later == null or not _manifest.has(id):
 		_stage_failed[id] = true
 		return
-	# A jump can supersede the neighbour that follow() was fetching. Later retains the first callback for each path.
 	if not _staging.is_empty(): _cancel_stage(str(_staging.id))
+	# Stay within max_stretches during explicit jumps: release non-occupied neighbours before fetching destination,
+	# keeping the stretch under the player/car intact until the destination succeeds in start().
+	if max_stretches > 0 and not stretches.has(id):
+		var occupied := _occupied_stretches(keep_at)
+		var focus := Vector3.ZERO
+		if not keep_at.is_empty() and keep_at[0] is Vector3: focus = keep_at[0]
+		elif not _keep_points.is_empty(): focus = _keep_points[0]
+		elif _last_body.is_finite(): focus = _last_body
+		_promote_occupied(occupied, focus)
+		while stretches.size() >= max_stretches:
+			var victim := _farthest_other(focus, id, occupied)
+			if victim == null: break
+			_leave(victim.id)
 	_begin_stage(one, away)
+
+
+func _farthest_other(at: Vector3, keep_id := "", occupied := {}) -> Stretch:
+	var farthest: Stretch = null
+	var far_away := -1.0
+	for one: Stretch in stretches.values():
+		if one == here or occupied.has(one) or (not keep_id.is_empty() and one.id == keep_id): continue
+		var d := one.away(at)
+		if d > far_away:
+			far_away = d
+			farthest = one
+	return farthest
 
 
 func _begin_stage(one: Dictionary, away: float) -> void:
@@ -280,6 +385,8 @@ func _reject_staged(id: String) -> bool:
 ## There, with all that is in sight, at once, or without the stretches further off than `within` metres: see fill(). False if there is no such stretch or it cannot be read, and then nothing
 ## has changed.
 func start(id: String, at: Vector3, within := INF) -> bool:
+	if _reader != null and _reader.is_remote(): _cancel_reader()
+	if not _staging.is_empty() and str(_staging.get("id", "")) != id: _cancel_stage(str(_staging.id))
 	_wait()
 	var one := row(id)
 	if one.is_empty():
@@ -302,12 +409,23 @@ func start(id: String, at: Vector3, within := INF) -> bool:
 			return false
 	here = stretches[id]
 	_move_to(here.at)
+	# Release obsolete stretches (out of drop range or over max_stretches) BEFORE fill() populates meshes/buffers.
+	for sid in stretches.keys():
+		var s: Stretch = stretches[sid]
+		if s != here and s.away(at) > drop:
+			_leave(sid)
+	if max_stretches > 0:
+		while stretches.size() > max_stretches:
+			var victim := _farthest_other(at)
+			if victim == null: break
+			_leave(victim.id)
 	fill(at, within)
 	return true
 
 
 ## All that can be seen from there, behind a curtain: also the stretches next to it, as far as `fetch` or `within` says. Others come while somebody is there already, as they do on the way.
 func fill(at: Vector3, within := INF) -> void:
+	if _reader != null and _reader.is_remote(): _cancel_reader()
 	_wait()
 	while (max_stretches <= 0 or stretches.size() < max_stretches) and _next(at, minf(fetch, within), true): _wait()
 	for one in stretches.values(): one.fill(at)
@@ -327,10 +445,11 @@ func follow(dt: float, eye: Vector3) -> void:
 			_reader = null
 		elif _reader.step():
 			_finish_reader()
+	var occupied := _occupied_stretches()
 	for id in stretches.keys():
 		var one: Stretch = stretches[id]
 		if one.sea: one.sea.clock = _clock
-		if one != here and one.away(eye) > drop: _leave(id)
+		if one != here and not occupied.has(one) and one.away(eye) > drop: _leave(id)
 		else: one.follow(dt, eye)
 	for id in _hidden.keys():
 		if _hidden[id].complete(eye):
@@ -357,20 +476,12 @@ func _coming_away(eye: Vector3) -> float:
 
 ## Whether somebody has gone over an end by now, into the next stretch. If so, everything has moved, and `moved` has told by how much.
 func cross(body: Vector3) -> bool:
+	_last_body = body
 	if here == null or here.away(body) < PAST: return false
 	for go in 2:
 		for one: Stretch in stretches.values():
 			if one == here or one.away(body) > 0.0: continue
-			# Somebody was faster than the threads. On web build only the ground underfoot so crossing never freezes for seconds.
-			if _hidden.has(one.id):
-				if incremental: one.fill_near(body, 64.0)
-				else: one.fill(body)
-				_hidden.erase(one.id)
-				_show(one)
-			var by := Vector3(origin.x - one.at.x, 0, origin.y - one.at.y)
-			here = one
-			_move_to(one.at)
-			moved.emit(by)
+			_enter_stretch(one, body)
 			return true
 		if _task < 0 and (_reader == null or _reader.is_remote()): break
 		_wait()
@@ -487,6 +598,7 @@ func _exit_tree() -> void:
 
 # The nearest one that is missing is read on another thread, or streamed directly when threadless. False if none is ready to start.
 func _next(eye: Vector3, near := fetch, local_only := false) -> bool:
+	if local_only and _reader != null and _reader.is_remote(): return false
 	if _task >= 0 or _reader != null: return true
 	var best := {}
 	var best_away := near
@@ -501,17 +613,12 @@ func _next(eye: Vector3, near := fetch, local_only := false) -> bool:
 			best_away = away
 			best = one
 	if best.is_empty(): return false
-	# Never hold more than max_stretches: drop the farthest stretch behind BEFORE fetching/reading the one ahead.
+	# Never hold more than max_stretches: drop the farthest non-occupied stretch behind BEFORE fetching/reading the one ahead.
 	if max_stretches > 0 and stretches.size() >= max_stretches:
-		var farthest: Stretch = null
-		var far_away := -1.0
-		for one: Stretch in stretches.values():
-			if one == here: continue
-			var d := one.away(eye)
-			if d > far_away:
-				far_away = d
-				farthest = one
-		if farthest == null or far_away <= best_away: return false
+		var occupied := _occupied_stretches()
+		_promote_occupied(occupied, eye)
+		var farthest := _farthest_other(eye, "", occupied)
+		if farthest == null or farthest.away(eye) <= best_away: return false
 		_leave(farthest.id)
 		return false
 	var id: String = best.id
@@ -627,7 +734,8 @@ func _leave(id: String) -> void:
 	if _staged.has(id):
 		Later.clear_dir(str(_staged[id]))
 		_staged.erase(id)
-	_evict_wait = 2
+	if incremental or max_stretches > 0:
+		_evict_wait = 2
 	_share_out()
 	for thicket in _planted: thicket.forget(box)
 	left.emit(id)

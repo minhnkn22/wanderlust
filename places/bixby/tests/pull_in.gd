@@ -177,6 +177,7 @@ func run() -> void:
 		"join_time": 0.0,
 	}
 	var saw_pull_in_2 := false
+	var saw_unplug_hint := false
 	var contacts := 0
 	scene.ride.pulled_in.connect(func(_s):
 		m.stops += 1
@@ -198,6 +199,10 @@ func run() -> void:
 			break
 		if str(scene._auto_stop.get("id", "")) == "ps_charge_2":
 			saw_pull_in_2 = true
+			if scene.journey.trip.is_charging():
+				var inter_chg: Dictionary = scene._nearest_interaction()
+				if str(inter_chg.get("label", "")).begins_with("Unplug"):
+					saw_unplug_hint = true
 		for v in scene.ride.traffic.vehicles:
 			if v.away or (scene.ride.driver.me and is_same(v, scene.ride.driver.me)):
 				continue
@@ -208,6 +213,7 @@ func run() -> void:
 			break
 
 	check(saw_pull_in_2, "Autopilot pulled in at next stop ps_charge_2 without re-asking ps_charge_1")
+	check(saw_unplug_hint, "Point E: unplugging via E stays available while charging at active automatic stop")
 	check(m.stops == 1, "Completed 1 charging stop on real Highway 1 (got %d)" % m.stops)
 	check(scene.journey.battery >= 99.0, "Charged battery to 100 pct before rejoining (got %.1f)" % scene.journey.battery)
 	check(m.rejoined and scene.ride.driver.driving_itself(), "Signalled, waited for gap, rejoined Highway 1, and resumed autopilot")
@@ -217,6 +223,40 @@ func run() -> void:
 	print("HIGHWAY 1 ASSISTED METRICS: stops=%d, max_a_lat=%.2f m/s^2, max_j_lat=%.2f m/s^3, pull_time=%.2f s, join_time=%.2f s, contacts=%d, battery=%.1f" % [
 		m.stops, m.max_a_lat, m.max_j_lat, m.pull_time, m.join_time, contacts, scene.journey.battery,
 	])
+
+	# Point E: while parked at an active non-charging automatic stop (e.g. food stop), pressing E must NOT
+	# offer or perform a second service (must not double-charge cash).
+	var food_pos: Vector3 = scene.ride.car.position
+	var food_stop := {
+		"id": "ps_food_e_test",
+		"name": "Point Sur · Coastline Kitchen",
+		"stretch": "point_sur",
+		"at": [food_pos.x, food_pos.z],
+		"services": ["food", "water"],
+		"radius": 28.0,
+	}
+	var stops_e: Array = scene.journey.service_stops.duplicate(true)
+	stops_e.append(food_stop)
+	scene.journey.set_service_stops(stops_e)
+	scene.ride.driver.release()
+	scene.ride.driver.drive.stop()
+	scene.walker.body = food_pos
+	scene._auto_stop = food_stop
+	scene._auto_need = "food"
+	scene._auto_wait = 1.0
+	scene.journey.cash_cents = 5000
+	scene.journey.food = 15.0
+	scene._on_pulled_in({})
+	var cash_after_auto: int = scene.journey.cash_cents
+	var food_after_auto: float = scene.journey.food
+	check(cash_after_auto < 5000 and food_after_auto > 15.0, "Point E setup: automatic food service ran once")
+	var inter_e: Dictionary = scene._nearest_interaction()
+	check(inter_e.is_empty(), "Point E: _nearest_interaction must NOT offer active automatic stop during service (got %s)" % [inter_e])
+	scene.act("use")
+	check(scene.journey.cash_cents == cash_after_auto, "Point E: pressing E during automatic service must NOT double-charge cash (%d vs %d)" % [scene.journey.cash_cents, cash_after_auto])
+	scene._auto_stop = {}
+	scene._auto_need = ""
+	scene._auto_wait = 0.0
 
 	scene.free()
 	if DirAccess.dir_exists_absolute(save_dir):

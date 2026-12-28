@@ -33,10 +33,9 @@ window.atumCourier = (() => {
         if (mode === 'inflate' && typeof DecompressionStream === 'function') {
           try {
             const ds = new DecompressionStream('deflate')
-            const src = whole
+            const inflated = await readAll(new Blob([whole]).stream().pipeThrough(ds), id, false)
+            if (whole.buffer.transfer) whole.buffer.transfer(0)
             whole = null
-            const inflated = await readAll(new Blob([src]).stream().pipeThrough(ds), id, false)
-            if (src.buffer.transfer) src.buffer.transfer(0)
             postMessage({ id, come, code: 200, inflated: true, bytes: inflated.buffer }, [inflated.buffer])
             return
           } catch {

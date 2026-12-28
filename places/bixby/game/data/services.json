@@ -1,12 +1,12 @@
 {
   "version": 1,
   "source": "https://overpass-api.de/api/interpreter",
-  "query": "[out:json][timeout:45];(nwr[amenity~\"^(charging_station|fuel|toilets)$\"](35.905792,-121.915581,36.393743,-121.446223););out center;",
+  "query": "[out:json][timeout:45];(nwr[amenity~\"^(charging_station|fuel|toilets|restaurant|cafe|fast_food|drinking_water)$\"](35.905792,-121.915581,36.393743,-121.446223);nwr[shop~\"^(convenience|general|bakery)$\"](35.905792,-121.915581,36.393743,-121.446223);nwr[tourism~\"^(hotel|motel|lodge|camp_site)$\"](35.905792,-121.915581,36.393743,-121.446223););out center;",
   "taken": "2026-12-28",
-  "sha256": "8be7260c1efb596ed99dc51b7c124da7a6b487a5fe38052a23a6e1487adef317",
+  "sha256": "1f0f8dc5fee552b51d7f7c34c2590893bf99565cb23474b546ee05cfdf941e74",
   "credit": "\u00a9 OpenStreetMap contributors",
   "licence": "Open Database License 1.0, https://www.openstreetmap.org/copyright",
-  "about": "Charging stations, fuel stops, and public restrooms projected into the 15 Highway 1 stretches from OpenStreetMap; commercial brand names replaced with invented coastal names.",
+  "about": "Charging stations, fuel stops, restrooms, cafes, restaurants, markets, lodging/camps, and drinking water projected into the 15 Highway 1 stretches from OpenStreetMap and filtered for drivable pull-up access; real commercial brand and business names replaced with invented coastal names.",
   "stops": [
     {
       "id": "point_sur_restroom_1",
@@ -28,7 +28,7 @@
     },
     {
       "id": "point_sur_restroom_2",
-      "name": "Point Sur Restroom 2",
+      "name": "Point Sur Restroom",
       "stretch": "point_sur",
       "at": [
         -766.88,
@@ -42,24 +42,6 @@
       "radius": 28.0,
       "osm": [
         "node/8716059301"
-      ]
-    },
-    {
-      "id": "point_sur_restroom_3",
-      "name": "Point Sur Restroom 3",
-      "stretch": "point_sur",
-      "at": [
-        2294.01,
-        1450.09
-      ],
-      "lat": 36.287241,
-      "lon": -121.851554,
-      "services": [
-        "restroom"
-      ],
-      "radius": 28.0,
-      "osm": [
-        "way/263316166"
       ]
     },
     {
@@ -91,16 +73,21 @@
       "lat": 36.287251,
       "lon": -121.843468,
       "services": [
-        "restroom"
+        "restroom",
+        "water"
       ],
       "radius": 28.0,
       "osm": [
-        "node/3275024628"
-      ]
+        "node/3275024628",
+        "node/2330797150"
+      ],
+      "prices": {
+        "water": 0
+      }
     },
     {
       "id": "molera_restroom_2",
-      "name": "Molera Flats Restroom 2",
+      "name": "Molera Flats Restroom",
       "stretch": "molera",
       "at": [
         -1971.87,
@@ -117,6 +104,59 @@
       ]
     },
     {
+      "id": "molera_cafe_1",
+      "name": "Molera Flats \u00b7 Fogline Cafe",
+      "stretch": "molera",
+      "at": [
+        1791.84,
+        1079.99
+      ],
+      "lat": 36.269813,
+      "lon": -121.807991,
+      "services": [
+        "cafe",
+        "food",
+        "water"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/7233941615"
+      ],
+      "prices": {
+        "food": 875,
+        "water": 175
+      }
+    },
+    {
+      "id": "molera_food_1",
+      "name": "Molera Flats \u00b7 Coastline Kitchen",
+      "stretch": "molera",
+      "at": [
+        1746.95,
+        997.35
+      ],
+      "lat": 36.270557,
+      "lon": -121.808491,
+      "services": [
+        "food",
+        "water",
+        "market",
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/14411223749",
+        "node/1857478531",
+        "way/924117310"
+      ],
+      "prices": {
+        "food": 225,
+        "water": 175,
+        "rest_short": 1800,
+        "rest_long": 5400
+      }
+    },
+    {
       "id": "big_sur_fuel_1",
       "name": "Big Sur Valley \u00b7 Redwood Fuel",
       "stretch": "big_sur",
@@ -127,16 +167,29 @@
       "lat": 36.264697,
       "lon": -121.801437,
       "services": [
-        "fuel"
+        "fuel",
+        "cafe",
+        "food",
+        "water",
+        "lodging"
       ],
       "radius": 28.0,
       "osm": [
-        "node/2618477621"
-      ]
+        "node/2618477621",
+        "node/2618477622",
+        "way/256157649",
+        "way/256157664"
+      ],
+      "prices": {
+        "food": 875,
+        "water": 175,
+        "rest_short": 1800,
+        "rest_long": 5400
+      }
     },
     {
       "id": "big_sur_fuel_2",
-      "name": "Big Sur Valley \u00b7 Redwood Fuel 2",
+      "name": "Big Sur Valley \u00b7 Redwood Fuel",
       "stretch": "big_sur",
       "at": [
         870.1,
@@ -145,12 +198,20 @@
       "lat": 36.235931,
       "lon": -121.769112,
       "services": [
-        "fuel"
+        "fuel",
+        "market",
+        "food",
+        "water"
       ],
       "radius": 28.0,
       "osm": [
-        "node/973617725"
-      ]
+        "node/973617725",
+        "node/4472174391"
+      ],
+      "prices": {
+        "food": 225,
+        "water": 175
+      }
     },
     {
       "id": "big_sur_restroom_1",
@@ -172,7 +233,7 @@
     },
     {
       "id": "big_sur_restroom_2",
-      "name": "Big Sur Valley Restroom 2",
+      "name": "Big Sur Valley Restroom",
       "stretch": "big_sur",
       "at": [
         -160.01,
@@ -190,7 +251,7 @@
     },
     {
       "id": "big_sur_restroom_3",
-      "name": "Big Sur Valley Restroom 3",
+      "name": "Big Sur Valley Restroom",
       "stretch": "big_sur",
       "at": [
         -230.66,
@@ -199,16 +260,22 @@
       "lat": 36.249472,
       "lon": -121.78136,
       "services": [
-        "restroom"
+        "restroom",
+        "lodging"
       ],
       "radius": 28.0,
       "osm": [
-        "node/6532837188"
-      ]
+        "node/6532837188",
+        "node/6532837187"
+      ],
+      "prices": {
+        "rest_short": 1200,
+        "rest_long": 3200
+      }
     },
     {
       "id": "big_sur_restroom_4",
-      "name": "Big Sur Valley Restroom 4",
+      "name": "Big Sur Valley Restroom",
       "stretch": "big_sur",
       "at": [
         126.24,
@@ -226,7 +293,7 @@
     },
     {
       "id": "big_sur_restroom_5",
-      "name": "Big Sur Valley Restroom 5",
+      "name": "Big Sur Valley Restroom",
       "stretch": "big_sur",
       "at": [
         -1270.17,
@@ -244,7 +311,7 @@
     },
     {
       "id": "big_sur_restroom_6",
-      "name": "Big Sur Valley Restroom 6",
+      "name": "Big Sur Valley Restroom",
       "stretch": "big_sur",
       "at": [
         -1338.28,
@@ -253,16 +320,22 @@
       "lat": 36.260527,
       "lon": -121.793683,
       "services": [
-        "restroom"
+        "restroom",
+        "lodging"
       ],
       "radius": 28.0,
       "osm": [
-        "way/262005560"
-      ]
+        "way/262005560",
+        "way/262005540"
+      ],
+      "prices": {
+        "rest_short": 1200,
+        "rest_long": 3200
+      }
     },
     {
       "id": "big_sur_restroom_7",
-      "name": "Big Sur Valley Restroom 7",
+      "name": "Big Sur Valley Restroom",
       "stretch": "big_sur",
       "at": [
         -347.84,
@@ -271,16 +344,21 @@
       "lat": 36.250759,
       "lon": -121.782663,
       "services": [
-        "restroom"
+        "restroom",
+        "water"
       ],
       "radius": 28.0,
       "osm": [
-        "way/810636210"
-      ]
+        "way/810636210",
+        "node/9195989680"
+      ],
+      "prices": {
+        "water": 0
+      }
     },
     {
       "id": "big_sur_restroom_8",
-      "name": "Big Sur Valley Restroom 8",
+      "name": "Big Sur Valley Restroom",
       "stretch": "big_sur",
       "at": [
         -266.17,
@@ -295,6 +373,239 @@
       "osm": [
         "way/810636211"
       ]
+    },
+    {
+      "id": "big_sur_food_1",
+      "name": "Big Sur Valley \u00b7 Coastline Kitchen",
+      "stretch": "big_sur",
+      "at": [
+        -1979.19,
+        -1348.85
+      ],
+      "lat": 36.264016,
+      "lon": -121.800814,
+      "services": [
+        "food",
+        "water"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/2618477620"
+      ],
+      "prices": {
+        "food": 875,
+        "water": 175
+      }
+    },
+    {
+      "id": "big_sur_food_2",
+      "name": "Big Sur Valley \u00b7 Coastline Kitchen",
+      "stretch": "big_sur",
+      "at": [
+        -1292.95,
+        -987.9
+      ],
+      "lat": 36.260764,
+      "lon": -121.793179,
+      "services": [
+        "food",
+        "water",
+        "market",
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/2618506352",
+        "node/2618506395",
+        "way/935707882"
+      ],
+      "prices": {
+        "food": 225,
+        "water": 175,
+        "rest_short": 1800,
+        "rest_long": 5400
+      }
+    },
+    {
+      "id": "big_sur_food_3",
+      "name": "Big Sur Valley \u00b7 Coastline Kitchen",
+      "stretch": "big_sur",
+      "at": [
+        -646.57,
+        148.02
+      ],
+      "lat": 36.250527,
+      "lon": -121.785987,
+      "services": [
+        "food",
+        "water",
+        "market",
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/2618588515",
+        "node/2618588520",
+        "way/186995240"
+      ],
+      "prices": {
+        "food": 225,
+        "water": 175,
+        "rest_short": 1800,
+        "rest_long": 5400
+      }
+    },
+    {
+      "id": "big_sur_lodging_1",
+      "name": "Big Sur Valley \u00b7 Cypress Lodge",
+      "stretch": "big_sur",
+      "at": [
+        -1997.51,
+        -1398.16
+      ],
+      "lat": 36.264461,
+      "lon": -121.801018,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/1183479641"
+      ],
+      "prices": {
+        "rest_short": 1800,
+        "rest_long": 5400
+      }
+    },
+    {
+      "id": "big_sur_lodging_2",
+      "name": "Big Sur Valley \u00b7 Cypress Lodge",
+      "stretch": "big_sur",
+      "at": [
+        -619.02,
+        -110.01
+      ],
+      "lat": 36.252852,
+      "lon": -121.785681,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/186995231"
+      ],
+      "prices": {
+        "rest_short": 1800,
+        "rest_long": 5400
+      }
+    },
+    {
+      "id": "big_sur_camp_1",
+      "name": "Big Sur Valley \u00b7 Pine Camp",
+      "stretch": "big_sur",
+      "at": [
+        -2282.47,
+        -1548.63
+      ],
+      "lat": 36.265817,
+      "lon": -121.804189,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/1183479128"
+      ],
+      "prices": {
+        "rest_short": 1200,
+        "rest_long": 3200
+      }
+    },
+    {
+      "id": "big_sur_camp_2",
+      "name": "Big Sur Valley \u00b7 Pine Camp",
+      "stretch": "big_sur",
+      "at": [
+        132.22,
+        709.34
+      ],
+      "lat": 36.245468,
+      "lon": -121.777322,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/237314510"
+      ],
+      "prices": {
+        "rest_short": 1200,
+        "rest_long": 3200
+      }
+    },
+    {
+      "id": "big_sur_camp_3",
+      "name": "Big Sur Valley \u00b7 Pine Camp",
+      "stretch": "big_sur",
+      "at": [
+        -2456.39,
+        -1628.11
+      ],
+      "lat": 36.266533,
+      "lon": -121.806124,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/731899573"
+      ],
+      "prices": {
+        "rest_short": 1200,
+        "rest_long": 3200
+      }
+    },
+    {
+      "id": "big_sur_water_1",
+      "name": "Big Sur Valley \u00b7 Trailhead Water",
+      "stretch": "big_sur",
+      "at": [
+        -99.86,
+        636.73
+      ],
+      "lat": 36.246123,
+      "lon": -121.779904,
+      "services": [
+        "water"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/2676601975"
+      ],
+      "prices": {
+        "water": 0
+      }
+    },
+    {
+      "id": "big_sur_water_2",
+      "name": "Big Sur Valley \u00b7 Trailhead Water",
+      "stretch": "big_sur",
+      "at": [
+        -553.67,
+        173.18
+      ],
+      "lat": 36.2503,
+      "lon": -121.784954,
+      "services": [
+        "water"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/9196009189"
+      ],
+      "prices": {
+        "water": 0
+      }
     },
     {
       "id": "nepenthe_charge_1",
@@ -333,6 +644,189 @@
       ]
     },
     {
+      "id": "nepenthe_cafe_1",
+      "name": "Ventana Ridge \u00b7 Fogline Cafe",
+      "stretch": "nepenthe",
+      "at": [
+        1920.23,
+        1124.97
+      ],
+      "lat": 36.201926,
+      "lon": -121.725405,
+      "services": [
+        "cafe",
+        "food",
+        "water"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/1752073325"
+      ],
+      "prices": {
+        "food": 875,
+        "water": 175
+      }
+    },
+    {
+      "id": "nepenthe_cafe_2",
+      "name": "Ventana Ridge \u00b7 Fogline Cafe",
+      "stretch": "nepenthe",
+      "at": [
+        -1123.55,
+        -1088.18
+      ],
+      "lat": 36.221871,
+      "lon": -121.759254,
+      "services": [
+        "cafe",
+        "food",
+        "water"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/5816648354",
+        "node/1362592945"
+      ],
+      "prices": {
+        "food": 875,
+        "water": 175
+      }
+    },
+    {
+      "id": "nepenthe_food_2",
+      "name": "Ventana Ridge \u00b7 Coastline Kitchen",
+      "stretch": "nepenthe",
+      "at": [
+        -1143.53,
+        -1647.39
+      ],
+      "lat": 36.22691,
+      "lon": -121.759477,
+      "services": [
+        "food",
+        "water"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/186995359"
+      ],
+      "prices": {
+        "food": 875,
+        "water": 175
+      }
+    },
+    {
+      "id": "nepenthe_food_3",
+      "name": "Ventana Ridge \u00b7 Coastline Kitchen",
+      "stretch": "nepenthe",
+      "at": [
+        -368.96,
+        -601.86
+      ],
+      "lat": 36.217488,
+      "lon": -121.750863,
+      "services": [
+        "food",
+        "water"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/256296546"
+      ],
+      "prices": {
+        "food": 875,
+        "water": 175
+      }
+    },
+    {
+      "id": "nepenthe_lodging_1",
+      "name": "Ventana Ridge \u00b7 Cypress Lodge",
+      "stretch": "nepenthe",
+      "at": [
+        -1255.38,
+        -1882.58
+      ],
+      "lat": 36.22903,
+      "lon": -121.760721,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/9681044567"
+      ],
+      "prices": {
+        "rest_short": 1800,
+        "rest_long": 5400
+      }
+    },
+    {
+      "id": "nepenthe_lodging_2",
+      "name": "Ventana Ridge \u00b7 Cypress Lodge",
+      "stretch": "nepenthe",
+      "at": [
+        -314.39,
+        -581.6
+      ],
+      "lat": 36.217305,
+      "lon": -121.750256,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/256296540"
+      ],
+      "prices": {
+        "rest_short": 1800,
+        "rest_long": 5400
+      }
+    },
+    {
+      "id": "nepenthe_lodging_3",
+      "name": "Ventana Ridge \u00b7 Cypress Lodge",
+      "stretch": "nepenthe",
+      "at": [
+        -1581.22,
+        -1892.04
+      ],
+      "lat": 36.229115,
+      "lon": -121.764344,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/924795113"
+      ],
+      "prices": {
+        "rest_short": 1800,
+        "rest_long": 5400
+      }
+    },
+    {
+      "id": "nepenthe_camp_1",
+      "name": "Ventana Ridge \u00b7 Pine Camp",
+      "stretch": "nepenthe",
+      "at": [
+        -1189.58,
+        -2144.76
+      ],
+      "lat": 36.231392,
+      "lon": -121.759989,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/1226974145"
+      ],
+      "prices": {
+        "rest_short": 1200,
+        "rest_long": 3200
+      }
+    },
+    {
       "id": "mcway_restroom_1",
       "name": "McWay Terrace Restroom",
       "stretch": "mcway",
@@ -343,16 +837,22 @@
       "lat": 36.15656,
       "lon": -121.671517,
       "services": [
-        "restroom"
+        "restroom",
+        "lodging"
       ],
       "radius": 28.0,
       "osm": [
-        "node/2261970558"
-      ]
+        "node/2261970558",
+        "node/713921822"
+      ],
+      "prices": {
+        "rest_short": 1200,
+        "rest_long": 3200
+      }
     },
     {
       "id": "mcway_restroom_2",
-      "name": "McWay Terrace Restroom 2",
+      "name": "McWay Terrace Restroom",
       "stretch": "mcway",
       "at": [
         -1064.25,
@@ -361,12 +861,17 @@
       "lat": 36.15982,
       "lon": -121.668941,
       "services": [
-        "restroom"
+        "restroom",
+        "water"
       ],
       "radius": 28.0,
       "osm": [
-        "node/2261970596"
-      ]
+        "node/2261970596",
+        "node/10902819187"
+      ],
+      "prices": {
+        "water": 0
+      }
     },
     {
       "id": "big_creek_restroom_1",
@@ -388,6 +893,72 @@
       ]
     },
     {
+      "id": "big_creek_camp_1",
+      "name": "Big Creek \u00b7 Pine Camp",
+      "stretch": "big_creek",
+      "at": [
+        1274.23,
+        583.31
+      ],
+      "lat": 36.077032,
+      "lon": -121.591787,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/3216479552"
+      ],
+      "prices": {
+        "rest_short": 1200,
+        "rest_long": 3200
+      }
+    },
+    {
+      "id": "gamboa_camp_1",
+      "name": "Gamboa Bluff \u00b7 Pine Camp",
+      "stretch": "gamboa",
+      "at": [
+        983.43,
+        -1654.18
+      ],
+      "lat": 36.06259,
+      "lon": -121.571576,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/3216479551"
+      ],
+      "prices": {
+        "rest_short": 1200,
+        "rest_long": 3200
+      }
+    },
+    {
+      "id": "gamboa_camp_2",
+      "name": "Gamboa Bluff \u00b7 Pine Camp",
+      "stretch": "gamboa",
+      "at": [
+        -633.38,
+        -917.59
+      ],
+      "lat": 36.055952,
+      "lon": -121.589518,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/6532838285"
+      ],
+      "prices": {
+        "rest_short": 1200,
+        "rest_long": 3200
+      }
+    },
+    {
       "id": "lucia_restroom_1",
       "name": "Lucia Overlook Restroom",
       "stretch": "lucia",
@@ -406,6 +977,28 @@
       ]
     },
     {
+      "id": "lucia_lodging_1",
+      "name": "Lucia Overlook \u00b7 Cypress Lodge",
+      "stretch": "lucia",
+      "at": [
+        131.02,
+        -195.83
+      ],
+      "lat": 36.020031,
+      "lon": -121.551214,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/121811029"
+      ],
+      "prices": {
+        "rest_short": 1800,
+        "rest_long": 5400
+      }
+    },
+    {
       "id": "kirk_creek_restroom_1",
       "name": "Kirk Creek Restroom",
       "stretch": "kirk_creek",
@@ -416,16 +1009,22 @@
       "lat": 35.98993,
       "lon": -121.495709,
       "services": [
-        "restroom"
+        "restroom",
+        "lodging"
       ],
       "radius": 28.0,
       "osm": [
-        "node/2330796916"
-      ]
+        "node/2330796916",
+        "way/222438818"
+      ],
+      "prices": {
+        "rest_short": 1200,
+        "rest_long": 3200
+      }
     },
     {
       "id": "kirk_creek_restroom_2",
-      "name": "Kirk Creek Restroom 2",
+      "name": "Kirk Creek Restroom",
       "stretch": "kirk_creek",
       "at": [
         1074.2,
@@ -444,7 +1043,7 @@
     },
     {
       "id": "kirk_creek_restroom_3",
-      "name": "Kirk Creek Restroom 3",
+      "name": "Kirk Creek Restroom",
       "stretch": "kirk_creek",
       "at": [
         681.72,
@@ -462,7 +1061,7 @@
     },
     {
       "id": "kirk_creek_restroom_4",
-      "name": "Kirk Creek Restroom 4",
+      "name": "Kirk Creek Restroom",
       "stretch": "kirk_creek",
       "at": [
         -1339.46,
@@ -471,17 +1070,22 @@
       "lat": 36.01059,
       "lon": -121.518541,
       "services": [
-        "restroom"
+        "restroom",
+        "water"
       ],
       "radius": 28.0,
       "osm": [
         "node/9454049966",
-        "way/462802397"
-      ]
+        "way/462802397",
+        "node/4581447538"
+      ],
+      "prices": {
+        "water": 0
+      }
     },
     {
       "id": "kirk_creek_restroom_5",
-      "name": "Kirk Creek Restroom 5",
+      "name": "Kirk Creek Restroom",
       "stretch": "kirk_creek",
       "at": [
         -1363.28,
@@ -496,6 +1100,50 @@
       "osm": [
         "way/796353595"
       ]
+    },
+    {
+      "id": "kirk_creek_camp_3",
+      "name": "Kirk Creek \u00b7 Pine Camp",
+      "stretch": "kirk_creek",
+      "at": [
+        1806.7,
+        1307.4
+      ],
+      "lat": 35.987449,
+      "lon": -121.483647,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/5883278086"
+      ],
+      "prices": {
+        "rest_short": 1200,
+        "rest_long": 3200
+      }
+    },
+    {
+      "id": "kirk_creek_camp_5",
+      "name": "Kirk Creek \u00b7 Pine Camp",
+      "stretch": "kirk_creek",
+      "at": [
+        -1299.23,
+        -1197.37
+      ],
+      "lat": 36.010023,
+      "lon": -121.518095,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/222438819"
+      ],
+      "prices": {
+        "rest_short": 1200,
+        "rest_long": 3200
+      }
     },
     {
       "id": "plaskett_restroom_1",
@@ -517,7 +1165,7 @@
     },
     {
       "id": "plaskett_restroom_2",
-      "name": "Plaskett Creek Restroom 2",
+      "name": "Plaskett Creek Restroom",
       "stretch": "plaskett",
       "at": [
         200.44,
@@ -526,16 +1174,21 @@
       "lat": 35.915942,
       "lon": -121.467405,
       "services": [
-        "restroom"
+        "restroom",
+        "water"
       ],
       "radius": 28.0,
       "osm": [
-        "node/2710018860"
-      ]
+        "node/2710018860",
+        "node/2710018859"
+      ],
+      "prices": {
+        "water": 0
+      }
     },
     {
       "id": "plaskett_restroom_3",
-      "name": "Plaskett Creek Restroom 3",
+      "name": "Plaskett Creek Restroom",
       "stretch": "plaskett",
       "at": [
         225.32,
@@ -553,7 +1206,7 @@
     },
     {
       "id": "plaskett_restroom_4",
-      "name": "Plaskett Creek Restroom 4",
+      "name": "Plaskett Creek Restroom",
       "stretch": "plaskett",
       "at": [
         298.12,
@@ -568,6 +1221,114 @@
       "osm": [
         "node/6532838485"
       ]
+    },
+    {
+      "id": "plaskett_camp_1",
+      "name": "Plaskett Creek \u00b7 Pine Camp",
+      "stretch": "plaskett",
+      "at": [
+        255.6,
+        1247.32
+      ],
+      "lat": 35.918776,
+      "lon": -121.466794,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/6532838286",
+        "way/255485280"
+      ],
+      "prices": {
+        "rest_short": 1200,
+        "rest_long": 3200
+      }
+    },
+    {
+      "id": "plaskett_camp_2",
+      "name": "Plaskett Creek \u00b7 Pine Camp",
+      "stretch": "plaskett",
+      "at": [
+        204.78,
+        1507.84
+      ],
+      "lat": 35.916428,
+      "lon": -121.467357,
+      "services": [
+        "lodging"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "way/265336158"
+      ],
+      "prices": {
+        "rest_short": 1200,
+        "rest_long": 3200
+      }
+    },
+    {
+      "id": "plaskett_water_1",
+      "name": "Plaskett Creek \u00b7 Trailhead Water",
+      "stretch": "plaskett",
+      "at": [
+        125.24,
+        -318.03
+      ],
+      "lat": 35.932883,
+      "lon": -121.468238,
+      "services": [
+        "water"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/11333692369"
+      ],
+      "prices": {
+        "water": 0
+      }
+    },
+    {
+      "id": "plaskett_water_2",
+      "name": "Plaskett Creek \u00b7 Trailhead Water",
+      "stretch": "plaskett",
+      "at": [
+        187.3,
+        1369.13
+      ],
+      "lat": 35.917678,
+      "lon": -121.467551,
+      "services": [
+        "water"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/2710018880"
+      ],
+      "prices": {
+        "water": 0
+      }
+    },
+    {
+      "id": "plaskett_water_3",
+      "name": "Plaskett Creek \u00b7 Trailhead Water",
+      "stretch": "plaskett",
+      "at": [
+        342.33,
+        1290.94
+      ],
+      "lat": 35.918382,
+      "lon": -121.465833,
+      "services": [
+        "water"
+      ],
+      "radius": 28.0,
+      "osm": [
+        "node/2710018892"
+      ],
+      "prices": {
+        "water": 0
+      }
     }
   ]
 }
