@@ -4,6 +4,16 @@
 
 The local review branch keeps older city saves playable on Long Avenue and lets a road shed its landmarks, parcel and materials on departure. The web export avoids sending the three Bush Street cars' light copies twice. See [the review notes](docs/story-slice.md#fort-point-transition-review--28-december-2026). These changes still need the coordinating release's browser check.
 
+## The way to breakfast is furnished, and the bridge is real · 28 December 2026
+
+Branch `feat/to-the-bridge`, with Atum World #99. The streets from Dewey Street to Bubuey's have their poles and wires, lamps, signals, signs, 212 parked cars and the bridge of the I-10, from the laser survey and the map. The last stop before the hotel is Fort Point below the Golden Gate Bridge: the road down Long Avenue, the fort, the sea wall and the bridge from the laser survey, where a model street stood. One arrives facing the bridge, and at Bubuey's the car faces the café.
+
+| At work | Who | Where |
+| --- | --- | --- |
+| Berkeley Street to Ocean Avenue, the California Incline and the coast to Malibu Pier (22.3 km) | Opus | feat/dewey |
+| All 15 built stretches of Highway 1, 75 km, in the page | Neon | feat/one-trip |
+| Second pass at Fort Point: scanned rocks, sea wall, trees, the bridge's paint | Fable | feat/golden-gate |
+
 ## The trip is alive · 28 December 2026
 
 On the owner's links, with Atum World #98: the clock, food, water, restroom, rest, battery and purse of the older game run by its own numbers. Bubuey's serves, the car is charged at stops, `T` lists the stops, older saves are kept. The way to breakfast has trees, hedges and garden walls where the county's laser saw them; Bush Street has brick, plaster and scored pavements, the hotel its carpet and pictures.
