@@ -410,6 +410,7 @@ After the review of 28 December a saved trip more than `AFAR` (250 m) from a tow
 - The far sections of the town carry the colours of their ground and their gardens themselves (`tools/streets/carry.py`): 1.77 MB less in the first download, and what a stretch adds to the gardens no longer goes there.
 - Plain houses with a shadow up to 60 m instead of 45 were to save a second draw of every shape. At six places it changed 0, 0, -3, +8, +28 and 0 draws of some 400. It stays at 45.
 - `story_browser_check.mjs --on SSH_HOST --url PAGE` plays the check on another Mac, in a hidden Chrome with a temporary profile, over SSH. The page has to be served there. It asks that Mac for the memory, and leaves nothing behind. Without `--shots` it takes no pictures; each stops the page for about 0.9 s on a sharp screen.
+- A fresh profile is not a first visit: macOS keeps the Metal pipelines of Chrome outside it (`com.google.Chrome.helper/com.apple.metal` in the user's cache folder, also used by the owner's Chrome, so it stays). The first run on a Mac had 33 to 50 ms on Dewey Street and 28 stops over 100 ms, the third 16.7 and 4.
 
 ### Shops, offices and houses from 1,280 to 1,710 m · 28 December 2026
 - `sm_homes_4`: 430 m of the way, 22 houses, 0.7 MB to fetch (gzip; 0.5 with brotli). Large buildings line this stretch, so few of them are homes. The gardens add 0.15 MB, which travel with the far sections; `sm_houses` is 0.07 MB smaller than it was, the name boards included. The first download stays as it is.

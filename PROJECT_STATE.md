@@ -4,7 +4,7 @@
 
 Branch `feat/the-town-3` (Atum World #107). 122 more houses, 265 from Dewey Street on, among them a court of 41 bungalows that reads as one estate. Data only. 70 MB before one can play. Measured on the owner's MacBook too, on its sharp screen: [the log](DEVELOPMENT_LOG.md).
 
-Known: from 1,280 m to Bubuey's still plain houses; on the MacBook the page stops for up to a second several times, being looked into.
+Known: from 1,280 m to Bubuey's still plain houses; a first visit stutters on Dewey Street and at some places for up to 2.8 s while macOS makes the shaders; from the second on it is smooth, on the MacBook too.
 
 ## Houses from 420 to 850 m · 28 December 2026
 
