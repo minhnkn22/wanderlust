@@ -1,5 +1,7 @@
 # Wanderlust end to end: architecture and build plan
 
+> [release-one.md](release-one.md) goes before this where the two differ (29 December 2026).
+
 Written 27 December 2026 as a plan. No product code was changed. Reviewed once against the local game and engine sources. No builds or network requests in review.
 
 **Marks.** (M) measured: read in a named file, or returned by a request made today. (I) inferred from what was read. (G) guessed: a number to be replaced by a measurement in the slice that names it. Nothing was built, run in Godot or opened in a browser for this plan.

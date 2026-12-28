@@ -561,6 +561,8 @@ if (mode === 'road') {
     }
   }
   // Seen getting in, not set into the seat.
+  // The page notes a frame after the game says so.
+  await page.waitForFunction((n) => window.__past.slice(n).some((v) => v.crossing === 'in'), walked, { timeout: 2000 }).catch(() => {})
   const boarded = (await getPast(walked)).map((v) => v.crossing)
   assert(boarded.includes('in'), `Somebody gets in through the door (${boarded.join(' > ')})`)
   await sleep(700)
