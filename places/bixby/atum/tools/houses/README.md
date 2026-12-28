@@ -25,6 +25,11 @@ Each file says at its top what goes in and what comes out. 120 houses of a beach
 6. **`dress.py`**. Its styles are those of [tools/fronts](../fronts/README.md) and a few words more, listed at its top. Pick the style by what was measured: height, roof, colour,
    size. `named` is for the houses that you have seen in a photograph you may use.
 
+### Shops, offices and halls
+
+`massing.py` finds every step of a roof, which is right for homes. A shop of one storey becomes thirty boxes that way, two metres wide, and no window fits on their walls. Give such a house `ring`, `holes`, `high`, `fronts` and `soil` in place of `parts` (`dress.py` has the words): one block
+with straight walls. Ask the survey first whether it is one: Santa Monica takes those with seven tenths of the roof within a metre of one height, and finds 52 of 62. Styles are those of `tools/fronts`, with a `unit` of some seven metres for a row of shops, each with its own paint, window and name.
+
 ### Fronts that a camera comes close to
 
 A front in one flat paint with outlines reads as a model however right its sizes are. Three things make it a wall:

@@ -205,7 +205,7 @@ void fragment() {
 		}
 		if (abs(dot(normal, U)) < 0.5) normal = normalize(normal + (T * a.tilt.x + U * a.tilt.y) * 0.5);
 	}
-	if (cloth) color = mix(color, vec3(0.62, 0.60, 0.55), anka_stripe(p.x, 0.84, 0.42, pixel) * 0.9);
+	if (cloth && texelFetch(anka_front_kinds, ivec2(14, v_what.y), 0).z < 0.5) color = mix(color, vec3(0.62, 0.60, 0.55), anka_stripe(p.x, 0.84, 0.42, pixel) * 0.9);
 	if (under > 0.0) v_sunny *= 0.0;
 	if (railed && rail == 1) {
 		vec4 tint = texelFetch(anka_front_paint, ivec2(11, palette), 0);

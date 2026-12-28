@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## Houses, shops and offices from 1,280 to 1,710 m · 28 December 2026
+
+`feat/the-town-4`: Opus's fourth stretch (`7d83419c`, Atum World `a2f44503`, its #108). 22 houses, 287 altogether, since large buildings line this part; 61 shops, offices, halls and flats of the town as one block each on their outline, with fronts by rule and invented names. 0.7 MB to fetch, at most 47 draws more.
+
 ## Houses from 850 to 1,280 m · 28 December 2026
 
 `feat/the-town-3`: Opus's third stretch (`db244df4`, Atum World `c94ab026`), 122 houses, 265 with the two before, and data only: not a line of the game changed. A court of 41 bungalows reads as one estate; where crowns had torn 18 of them in the laser survey they stand on their outlines in the map with their neighbours' roof. Outlines, heights and roofs measured, kinds inferred, wall colours, windows and gardens invented. 4.3 MB to fetch (gzip), at most 37 draws more, 24 ms the longest frame at 25 mph on the M2 mini. Shade up to 60 m instead of 45 was measured and left: no fewer draws.

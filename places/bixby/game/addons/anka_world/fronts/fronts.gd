@@ -366,6 +366,12 @@ func signs(words: Array, faces := {}, tones := []) -> void:
 	boards.queue_free()
 
 
+## Boards that were drawn beforehand (tools/fronts/boards.py), so many rows of them: for a place that comes while somebody drives, and has no frame to give for drawing its own.
+func written(picture: Texture2D, rows: int) -> void:
+	tell("anka_front_words", picture)
+	tell("anka_front_word_rows", float(rows))
+
+
 ## What shops sell: pictures of shelves and of what stands at the front, by trade, from recipes/goods. Before signs().
 func goods(folder: String) -> void:
 	var walls := []

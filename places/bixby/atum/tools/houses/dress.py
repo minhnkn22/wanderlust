@@ -22,8 +22,11 @@ A part with `round` is a cylinder as broad as its box, with a flat roof or a `co
 
     "roofs": {"roof": [{"warm": [1.7, 99], "skin": "tile"}, {"skin": "shingle"}], "deck": [{"skin": "felt"}]}
                                                                                               the skin over the colour that tones.py read, by red over blue
-    "choose": [{"style": {"low": 1, "boards": 2}, "high": [0, 4.5], "pitched": true, "warm": [1.7, 99], "area": [0, 300], "round": false, "use": ["shed"], "id": [...]}, ...]    the first that fits, by dice
+    "choose": [{"style": {"low": 1, "boards": 2}, "high": [0, 4.5], "pitched": true, "warm": [1.7, 99], "area": [0, 300], "round": false, "block": true, "use": ["shed"], "id": [...]}, ...]    the first that fits, by dice
     "named": {"ID": {"style": "boards", "palette": "grey"}}                                    what somebody has seen goes before all rules
+
+A house with a `ring` in place of `parts` is one block with straight walls, as shops and offices are: `ring` and `holes` in metres of the town, `high` to its flat roof, `fronts`: [[x, z, x, z], ...] the walls that look at a
+street, and `soil` for each wall of the ring. Its style is one of `tools/fronts`, with `unit`, `parapet` and `crown`. The roles are those of that tool: `front`, `corner`, `side`, `back`, `party`.
 
 A house of `scattered.py` stands on ground of its own: `base` is the height of its floor, `deep` how far its lowest wall goes down below that, and `soil` of a part how high the ground
 stands before each of its walls: a window is never below the grass.
@@ -38,8 +41,10 @@ import zlib
 from pathlib import Path
 
 import numpy as np
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.strtree import STRtree
+
+from shapely.geometry.polygon import orient
 
 from tools.fronts.bake import Bake, save, taken
 from tools.houses.massing import basis, corners, top_at, within
@@ -173,6 +178,26 @@ class Walls(Bake):
             if len(self.edges.query(Polygon([middle - half + out * 0.1, middle + half + out * 0.1, middle + half + out * far, middle - half + out * far]), "intersects")): name = self.blank
         super().strip(section, name, palette, at, y, along, width, height, floors, seed, deep)
 
+    # A block (`ring`) goes the way of tools/fronts, and tells here how deep its foot goes and how high soil lies before each of its walls.
+    plinth, banks = None, ()
+
+    def zones(self, style, foot, top, dice):
+        style.setdefault("crown", {"front": style.get("plain", "blind")})
+        made, deck = super().zones(style, foot, top, dice)
+        if self.plinth is None: return made, deck
+        # Its lowest storey begins at the floor, and what is below is a plain foot.
+        _, high, floors, rows, paint = made[0]
+        plain = {"front": style.get("plain", "blind")}
+        return [(foot + 0.3 - self.plinth, self.plinth, 1, plain, None), (foot + 0.3, high - 0.3 / floors, floors, rows, paint), *made[1:]], deck
+
+    def wall(self, section, palette, a, b, zones, role, dice, turned=False):
+        if self.plinth is None: return super().wall(section, palette, a, b, zones, role, dice, turned)
+        middle = Point((np.asarray(a) + b) / 2)
+        soil = min(self.banks, key=lambda one: one[0].distance(middle), default=(None, 0.0))[1]
+        for zone in zones:
+            self.high, self.soil = zone[1], self.base + soil - zone[0] if zone[0] >= self.base - 1e-6 else 0.0
+            super().wall(section, palette, a, b, [zone], role, dice, turned)
+
     def fitting(self, name, wide):
         """`name`, or the kind named for a lower storey, or None where somebody would have to stoop."""
         for _ in range(3):
@@ -236,13 +261,17 @@ class Dress:
         seen = one.get("roof") or one.get("deck")
         warm = seen[0] / max(seen[2], 1e-3) if seen else None
         area = lambda p: (p["box"][2] - p["box"][0]) * (p["box"][3] - p["box"][1])
-        whole = sum(map(area, one["parts"]))
-        high = sum(area(p) * (p["eave"] + p["rise"] / 2) for p in one["parts"]) / whole
-        pitched = sum(area(p) for p in one["parts"] if p["roof"] != "flat") > 0.5 * whole
+        parts = one.get("parts", [])
+        if parts:
+            whole = sum(map(area, parts))
+            high = sum(area(p) * (p["eave"] + p["rise"] / 2) for p in parts) / whole
+            pitched = sum(area(p) for p in parts if p["roof"] != "flat") > 0.5 * whole
+        else: whole, high, pitched = Polygon(one["ring"], one.get("holes", [])).area, one["high"], False
         for rule in self.styles.get("choose", []):
             if "id" in rule and one["id"] not in rule["id"]: continue
             if "use" in rule and one.get("use") not in rule["use"]: continue
-            if "round" in rule and rule["round"] != all(p.get("round", False) for p in one["parts"]): continue
+            if "block" in rule and rule["block"] != ("ring" in one): continue
+            if "round" in rule and rule["round"] != bool(parts and all(p.get("round", False) for p in parts)): continue
             if "high" in rule and not rule["high"][0] <= high < rule["high"][1]: continue
             if "pitched" in rule and rule["pitched"] != pitched: continue
             if "warm" in rule and (warm is None or not rule["warm"][0] <= warm < rule["warm"][1]): continue
@@ -250,10 +279,31 @@ class Dress:
             return {**(named or {}), "style": dice.choices(list(rule["style"]), list(rule["style"].values()))[0]}
         return {**(named or {}), "style": self.styles["usual"]}
 
-    def house(self, one, tree, shapes, own):
+    def block(self, one, choice, style, tree, shapes, tops, own):
+        """A house that is an outline with a flat roof."""
+        work, base = self.work, one.get("base", 0.0)
+        # With the house to the left of each wall, as tools/fronts has them.
+        shape = orient(Polygon(one["ring"], one.get("holes", [])), -1.0)
+        rings = [np.array(r.coords)[:-1] for r in (shape.exterior, *shape.interiors)]
+        given = [np.array(p) for p in one["ring"]]
+        work.base, work.blank, work.most, work.spent = base, style.get("plain", "blind"), style.get("most", {}), {}
+        work.plinth = max(style.get("foot", 0.6), one.get("deep", 0.0) + 0.3)
+        work.banks = [(LineString([a, b]), s) for a, b, s in zip(given, given[1:] + given[:1], one.get("soil", []))]
+        row = {"id": one["id"], "foot": base - 0.3, "fronts": one.get("fronts", [])}
+        r = {"section": "h_%d_%d" % tuple(math.floor(v / TILE) for v in one.get("home", one["at"])), "ring": rings[0], "holes": rings[1:], "shape": shape, "top": base + one["high"] + style.get("parapet", 0.0)}
+
+        def near(probe, _):
+            return max((tops[i] for i in tree.query(probe, "intersects") if i not in own), default=None)
+        work.house(row, r, choice["style"], choice, near)
+        work.plinth = None
+
+    def house(self, one, tree, shapes, own, tops=()):
         work, dice = self.work, random.Random(f"{one['id']} {one['at']}")
         choice = self.choose(one, dice)
         style = taken(self.styles["styles"], choice["style"])
+        if "ring" in one:
+            self.block(one, {**choice, **({"palette": self.painted(choice.get("palette") or dice.choice(style["palettes"]), one)} if not style.get("unit") else {})}, style, tree, shapes, tops, own)
+            return choice["style"]
         palette = self.painted(choice.get("palette") or dice.choice(style["palettes"]), one)
         parts, turn, at = one["parts"], basis(one["yaw"]), np.array(one["at"])
         # Where a town goes on in the next one, each draws the sections in its own ground. So a house has to lie in the section that the town has it in, by the middle of its outline.
@@ -384,14 +434,15 @@ class Dress:
 def dress(said, styles, out, source=b""):
     styles = {**styles, "palettes": dict(styles["palettes"])}
     made = Dress(styles)
-    shapes, owner = [], []
+    shapes, owner, tops = [], [], []
     for i, one in enumerate(said["houses"]):
-        for part in one["parts"]: shapes.append(Polygon(footprint(part) @ basis(one["yaw"]) + one["at"] if part.get("round") else corners(one, part))), owner.append(i)
+        if "ring" in one: shapes.append(Polygon(one["ring"], one.get("holes", []))), owner.append(i), tops.append(one.get("base", 0.0) + one["high"])
+        for part in one.get("parts", []): tops.append(one.get("base", 0.0) + part["eave"]), shapes.append(Polygon(footprint(part) @ basis(one["yaw"]) + one["at"] if part.get("round") else corners(one, part))), owner.append(i)
     tree, count = STRtree(shapes), {}
     made.work.edges = STRtree([LineString([one["from"], one["to"]]).buffer(0.4) for one in said.get("edges", []) if one["from"] != one["to"]] + [LineString(one["line"]).buffer(float(np.mean(one["wide"])) / 2 + 0.2) for one in said.get("hedges", [])])
     for i, one in enumerate(said["houses"]):
         own = {k for k, o in enumerate(owner) if o == i}
-        name = made.house(one, tree, shapes, own)
+        name = made.house(one, tree, shapes, own, tops)
         count[name] = count.get(name, 0) + 1
     for k, one in enumerate(said.get("edges", [])): made.edge(one, k)
     did = save(made.work, styles, out, count, dict(houses=zlib.crc32(source), buildings=len(said["houses"])))
