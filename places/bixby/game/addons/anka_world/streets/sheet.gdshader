@@ -7,7 +7,7 @@ uniform sampler2D colours : source_color, hint_default_white, filter_linear_mipm
 uniform bool photographed = false;
 uniform vec3 place = vec3(0., 0., 64.);     // corner of the section and its size
 uniform vec2 along = vec2(1., 0.);          // how its streets run
-uniform int kinds[32];                      // 0 asphalt, 1 concrete, 2 kerb, 3 open ground, 4 paint, 5 steel
+uniform int kinds[32];                      // 0 asphalt, 1 concrete, 2 kerb, 3 open ground, 4 paint, 5 steel, 6 lanes of concrete
 uniform vec3 tints[32];                     // in linear light: of paint its own colour, of the rest what it has where there is no photograph
 uniform float light[32];                    // how much of the photograph's brightness each kind has
 uniform sampler2D grain : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;     // a scan of asphalt, `metres.x` across
@@ -17,6 +17,8 @@ uniform sampler2D cracks : hint_default_black, filter_linear_mipmap_anisotropic,
 uniform vec3 metres = vec3(.9, 1.6, 24.);
 uniform vec3 means = vec3(.17, .4, .5);     // of grain and slab, in linear light
 uniform float joints = 1.52;                // metres between those of a pavement: five feet
+uniform vec2 lanes = vec2(4.57, 3.66);      // and of lanes of concrete, along them and across: fifteen feet and twelve
+uniform float rim = 0.;                     // how much of the scan at each edge is a joint of its own, a share of its width: that is never shown
 uniform float age = 1.;
 varying flat int what;
 varying vec2 p;
@@ -29,6 +31,9 @@ vec3 as_asked(vec3 c) { return to_srgb(c); }
 vec3 seen_as_light(vec4 c) { return c.rgb; }
 vec3 as_asked(vec3 c) { return c; }
 #endif
+
+// The scan there and back again, without its edges: no seam and no joint that it brought along.
+vec2 inside(vec2 q) { return rim > 0. ? .5+(abs(fract(q/(metres.y*2.))*2.-1.)-.5)*(1.-2.*rim) : q/metres.y; }
 
 void vertex() {
 	what = int(UV.x+.5);
@@ -57,16 +62,19 @@ void fragment() {
 			c = mix(tint*mix(1., fine, .25), c, clamp(gone*age+.10, 0., .92));
 			rough = .7;
 		}
-	} else if (kind == 1 || kind == 2) {
-		vec3 stone = seen_as_light(texture(slab, p/metres.y))/means.y;
+	} else if (kind == 1 || kind == 2 || kind == 6) {
+		vec3 stone = seen_as_light(texture(slab, inside(q)))/means.y;
 		c = below*mix(vec3(1.), stone, .75)*mix(1., broad, .16);
-		if (kind == 1) {
-			vec2 j = abs(fract(q/joints)-.5)*joints, w = fwidth(q)*.7+.006;
-			vec2 cut = smoothstep(vec2(joints*.5-.006)-w, vec2(joints*.5-.002), j)*min(vec2(1.), .012/w);
+		if (kind != 2) {
+			vec2 slabs = kind == 6 ? lanes : vec2(joints);
+			vec2 j = abs(fract(q/slabs)-.5)*slabs, w = fwidth(q)*.7+.006;
+			vec2 cut = smoothstep(slabs*.5-.006-w, slabs*.5-.002, j)*min(vec2(1.), .012/w);
 			c *= 1.-.55*max(cut.x, cut.y);
 			c *= 1.-.35*worn.r;
+			// Rubber and oil lie on what is driven on.
+			if (kind == 6) c *= mix(1., .72+.28*broad, .75)*(1.-.22*worn.g);
 			// No slab is as old as the next one.
-			c *= .94+.12*fract(sin(dot(floor(q/joints), vec2(12.99, 78.23)))*43758.5);
+			c *= .94+.12*fract(sin(dot(floor(q/slabs), vec2(12.99, 78.23)))*43758.5);
 		} else if (high < .5) c *= mix(.55, 1., smoothstep(0., .07, fract(UV.y+.5)))*.92;
 		bumpy = .25; rough = .9; shine = .3;
 	} else if (kind == 3) {
@@ -77,7 +85,7 @@ void fragment() {
 		float tufts = mix(fine, broad, .6);
 		vec3 wild = below*mix(vec3(.62, .68, .5), vec3(1.42, 1.36, 1.05), smoothstep(.55, 1.5, tufts))*mix(1., fine, .5);
 		vec3 bare = below*mix(vec3(1.16, 1.06, .88), vec3(.74, .75, .72), smoothstep(.6, 1.5, broad))*mix(1., fine, .8);
-		c = mix(mix(bare, wild, grows), below*mix(1., seen_as_light(texture(slab, p/metres.y)).g/means.y, .8)*(1.-.3*worn.r), paved);
+		c = mix(mix(bare, wild, grows), below*mix(1., seen_as_light(texture(slab, inside(q))).g/means.y, .8)*(1.-.3*worn.r), paved);
 		bumpy = mix(1.5, .3, paved); rough = .97; shine = .12;
 	} else {
 		c = tint*mix(1., broad, .3);

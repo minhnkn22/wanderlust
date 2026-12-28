@@ -10,6 +10,7 @@
     "kerbs":   {"left": [[0, 5.2], [40, 5.6], ...], "right": [[0, -5.0], ...]}
     "backs":   {"left": [[0, 8.0], ...], "right": ...}  where the pavement ends. Without one there is none. `null` for a place without pavement: [[0, 8.0], [90, null], [120, 8.0]] has none from 90 on
     "corner":  5                                        how round a kerb goes into a side street
+    "surface": "concrete_road"                          what is driven on, where it is no asphalt. Without it: "road"
     "islands": [{"ring": [[s, left], ...], "top": "pavement"}]      raised, with any finish of the ground on top
     "paint":   [{"finish": "line_centre", "line": [[s, left], ...], "width": 0.1, "apart": 0.1, "dash": 3, "gap": 9},
                 {"finish": "line_green", "ring": [[s, left], ...]},
@@ -158,7 +159,7 @@ def shapes(rows, plane):
         first, end = (f(p[0] for p in (*left, *right)) for f in (min, max))
         ends = Polygon(np.concatenate([along.run([[first, 60], [end, 60]]), along.run([[first, -60], [end, -60]])[::-1]])).buffer(0)
         islands = [(along.ring(i["ring"]), i.get("top", "pavement")) for i in one.get("islands", [])]
-        out.append(dict(name=one["name"], ways=set(one.get("instead", {})), asphalt=asphalt, walks=walks, zone=shapely.union_all(zone).intersection(ends), islands=islands, corner=one.get("corner", 5.0), paint=[(p["finish"], painted(along, p)) for p in one.get("paint", [])]))
+        out.append(dict(name=one["name"], ways=set(one.get("instead", {})), asphalt=asphalt, walks=walks, zone=shapely.union_all(zone).intersection(ends), islands=islands, surface=one.get("surface", "road"), corner=one.get("corner", 5.0), paint=[(p["finish"], painted(along, p)) for p in one.get("paint", [])]))
     return out
 
 

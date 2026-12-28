@@ -57,7 +57,7 @@ func run() -> void:
 	var views := []
 	for n in ([] if free else names):
 		var s: Array = spots[n]
-		var at := Vector3(s[0], s[1], s[2])
+		var at := Vector3(s[0], s[1] if s[1] != null else town.footing.base(s[0], s[2]), s[2])
 		var way := Vector3(s[3], 0, s[4])
 		views.append([n, at + Vector3(0, 1.25, 0) - way.cross(Vector3.UP) * .35, at + way * 30.0 + Vector3(0, 1.0, 0)])
 		if words.has("above"): views.append([n + "_above", at + way * 20.0 + Vector3(0, 90, 0), at + way * 20.01])

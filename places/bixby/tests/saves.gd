@@ -258,13 +258,15 @@ func run() -> void:
 	var list0: Array = scene.journey.stop_list()
 	check(list0.size() == 17 and scene.hud.stops_rows.get_child_count() == 17, "Stops list displays all 17 stops (%d rows)" % scene.hud.stops_rows.get_child_count())
 	check(scene.hud.stop_buttons.has("dewey") and not scene.hud.stop_buttons.has("berkeley") and not scene.hud.stop_buttons.has("bixby"), "At start, only earned loadable stop (dewey) has 'Start here'")
-	# Earn berkeley, unbuilt incline, and bixby; refresh stops list.
+	# Earn berkeley, the incline that one can drive to, unbuilt cross-creek, and bixby; refresh stops list.
 	scene.journey.preview_stamps["berkeley"] = true
 	scene.journey.preview_stamps["incline"] = true
+	scene.journey.preview_stamps["cross-creek"] = true
 	scene.journey.preview_stamps["bixby"] = true
 	scene.hud.refresh_stops()
 	check(scene.hud.stop_buttons.has("berkeley") and scene.hud.stop_buttons.has("bixby"), "Earned loadable stops (berkeley, bixby) get 'Start here' buttons")
-	check(not scene.hud.stop_buttons.has("incline"), "Earned unbuilt cut (incline) has no 'Start here' button")
+	check(scene.hud.stop_buttons.has("incline"), "An earned stop on a built road (incline) gets one too")
+	check(not scene.hud.stop_buttons.has("cross-creek"), "Earned unbuilt cut (cross-creek) has no 'Start here' button")
 	check(not scene.hud.stop_buttons.has("bush"), "Unearned stop (bush) has no 'Start here' button")
 	# Click "Start here" on berkeley -> jumps to Bubuey's without charging cash or changing stamps.
 	var cash_before_jump: int = scene.journey.cash_cents
@@ -277,6 +279,13 @@ func run() -> void:
 	check(not scene.hud.stops_open(), "Clicking 'Start here' closes the stops list")
 	check(scene.ride.car.position.distance_to(bub_bay) < 2.0, "Start here (berkeley) placed car at Bubuey's bay")
 	check(scene.journey.cash_cents == cash_before_jump and absf(scene.journey.driven_metres - miles_before_jump) < 0.01, "Start here did not charge cash or add mileage")
+	# And on to the incline, further along in the same town.
+	_press(scene, "stops")
+	scene.hud.stop_buttons["incline"].pressed.emit()
+	await process_frame
+	var on_incline: Vector3 = scene.ride.car.position
+	check(Vector2(on_incline.x + 3975.1, on_incline.z - 229.9).length() < 10.0 and absf(on_incline.y - scene.town.footing.floor_height_at(on_incline)) < 0.3, "Start here (incline) placed the car on its road (%s)" % on_incline)
+	check(scene.journey.cash_cents == cash_before_jump and absf(scene.journey.driven_metres - miles_before_jump) < 0.01, "and cost nothing either")
 	# Give just one of the two stretches an extra, in its own metres.
 	scene.journey.data.scenes.big_sur.extras = [{"id": "fixture", "stretch": "bixby", "shell": "res://story/shells/sf_golden_gate.tscn", "at": [10, 0, 12]}]
 	# Click "Start here" on bixby -> switches cleanly to Big Sur / bixby stretch!

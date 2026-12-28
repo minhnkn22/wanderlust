@@ -1,1 +1,1 @@
-{"version": 2, "at": [-659.75, -1423.75], "step": 1.0, "columns": 0, "rows": 0, "bytes": 64896, "trees": 2704, "kinds": ["fan_palm", "pine", "gum", "fig", "pepper", "yew", "box", "rain", "jacaranda", "crape", "paper", "plane", "sweetgum", "garden"], "scrub": [], "file": "trees.bin"}
+{"version": 2, "at": [-659.75, -1423.75], "step": 1.0, "columns": 0, "rows": 0, "bytes": 131304, "trees": 5471, "kinds": ["fan_palm", "pine", "gum", "fig", "pepper", "yew", "box", "rain", "date_palm", "jacaranda", "crape", "paper", "plane", "sweetgum", "garden"], "scrub": [], "file": "trees.bin"}

@@ -291,7 +291,8 @@ func run() -> void:
 	var dup: Dictionary = scene.journey.pay_order("sm/bubueys")
 	check(not dup.ok and dup.get("already_paid", false) and scene.journey.cash_cents == cash_before - 2013, "No duplicate charge via pay_order")
 
-	# 5. Labelled advances through the 13 unbuilt legs, one named stop per action.
+	# 5. Labelled advances through 13 legs, one named stop per action. In Santa Monica two of them can be driven from the café, and N may still skip them.
+	var driven_stops := ["incline", "pch"]
 	var expected_cuts := [
 		"incline", "pch", "cross-creek", "santa-barbara", "pismo", "piedras-blancas",
 		"ragged-point", "gorda", "julia-pfeiffer", "bixby", "point-lobos", "santa-cruz", "san-francisco",
@@ -301,7 +302,7 @@ func run() -> void:
 	var hour_before_cuts: float = scene.journey.hour
 	for cp_id in expected_cuts:
 		var next_pin: Dictionary = scene.journey.active_pin()
-		check(next_pin.id == cp_id and next_pin.allow_cut, "Next cut is %s, got %s" % [cp_id, next_pin.get("id", "")])
+		check(next_pin.id == cp_id and next_pin.allow_cut and not (cp_id in driven_stops and next_pin.cut), "Next is %s, got %s" % [cp_id, next_pin])
 		if cp_id == "gorda":
 			var cp_row: Dictionary = scene.journey.next_unearned()
 			var saved_stretch_id: String = str(cp_row.get("stretch", ""))
@@ -338,6 +339,18 @@ func run() -> void:
 			check(road_saved.get("stretch", "") == expected_start and road_saved.get("journey", {}).get("active_scene", "") == "big_sur", "Streamed road saves active_scene and stretch for async reload restore")
 			scene.road.later = null
 			scene.keep.every = 12.0
+		if cp_id in driven_stops:
+			var on: float = scene.town.footing.floor_height_at(scene.walker.body)
+			check(next_pin.at.is_finite() and Vector2(scene.walker.body.x - next_pin.at.x, scene.walker.body.z - next_pin.at.z).length() < next_pin.radius, "N reaches %s (%s)" % [cp_id, scene.walker.body])
+			check(absf(scene.walker.body.y - on) < 0.3 and scene.ride.near(scene.walker.body), "and one stands there on the ground beside the car")
+			check(scene.road == null and scene.journey.active_scene == "sm", "still in the same town")
+			var pose: Transform3D = scene.ride.car.global_transform
+			var lane: Dictionary = scene.ride.traffic.net.nearest(pose.origin)
+			var way: Vector3 = scene.ride.traffic.net.way(lane.lane, lane.s)
+			check(absf(lane.off) < 0.5 and way.dot(-pose.basis.z) > 0.98, "The car stands in its lane and along it (%.2f m off, %.2f)" % [lane.off, way.dot(-pose.basis.z)])
+			var onward: Vector3 = scene._way_on(next_pin.at)
+			check(onward.normalized().dot(-pose.basis.z) > 0.3, "and faces the way the trip goes on")
+			check(scene._places_whole(), "All that one sees there stands before the curtain lifts")
 		if cp_id == "bixby":
 			check(scene.road.here.id == next_pin.stretch and scene.walker.body.distance_to(next_pin.at) < next_pin.radius and scene.ride.near(scene.walker.body), "N reaches Bixby in its own frame, beside the car")
 		if cp_id in ["point-lobos", "santa-cruz"]:

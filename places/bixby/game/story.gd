@@ -1171,10 +1171,11 @@ func act(id: String) -> void:
 			if pin.elsewhere or pin.stretch != "":
 				_travel(pin.scene, pin.stretch, _vec3(journey.next_unearned().get("at", [])), true)
 				return
+			if pin.venue != "" or pin.at.is_finite():
+				_jump_in_town(str(pin.venue), pin.at, func() -> String: return str(journey.advance_cut().message))
+				return
 			var res := journey.advance_cut()
 			_sync_clock_light(true)
-			if res.at.is_finite():
-				_move_to_point(res.at + Vector3(3.2, 0.0, 6.0), 0.0)
 			hud.say(str(res.message), 5.5)
 			_save_now()
 		"auto":
@@ -1311,6 +1312,7 @@ func _settled(at_most := 6.0) -> void:
 
 
 func _places_whole() -> bool:
+	if road == null and town and not town.complete_near(camera.global_position, 160.0): return false
 	for sh: Shell in shells.values() + extra_shells.values():
 		for one in [sh.root, sh.outside]:
 			if is_instance_valid(one) and one.is_inside_tree() and "around" in one and not one.around: return false
@@ -1342,16 +1344,53 @@ func start_at_stop(stop_id: String) -> bool:
 		sid = str(spec.start_stretch)
 		at = _vec3(spec.start_at)
 	if sc == _mounted_scene and road == null:
-		journey.trip.stop_charge()
-		if vid == "" and not at.is_finite():
-			_enter_scene(sc)
-		else:
-			_place_in_town(vid, at)
-		_release_aside_save()
-		hud.say("Started at %s" % str(chosen.name), 4.0)
-		_save_now()
+		_jump_in_town(vid, at, func() -> String:
+			journey.trip.stop_charge()
+			_release_aside_save()
+			return "Started at %s" % str(chosen.name))
 		return true
 	_travel(sc, sid, at, false, vid)
+	return true
+
+
+## To another place of the same town. Its streets are built behind the curtain, as after any other journey.
+func _jump_in_town(venue_id: String, at: Vector3, then: Callable) -> void:
+	hud.curtain.across(func() -> void:
+		var said: String = then.call()
+		if venue_id == "" and not at.is_finite(): _enter_scene(_mounted_scene)
+		else: _place_in_town(venue_id, at)
+		_sync_clock_light(true)
+		hud.say(said, 5.0)
+		_save_now()
+		# What the streets have here is built for where the eye is, and the eye follows in the next picture.
+		for i in 2: await get_tree().process_frame
+		for sh: Shell in extra_shells.values(): _light_place(sh)
+		await _settled())
+
+
+## The way a stop on the road is passed: towards the next stop of this town, or on from the last one.
+func _way_on(at: Vector3) -> Vector3:
+	var before := Vector3.INF
+	var here := false
+	for cp in journey.checkpoints:
+		if str(cp.get("scene", "")) != _mounted_scene: continue
+		var spot := venue_anchor(str(cp.get("venue", "")), "bay")
+		if not spot.is_finite(): spot = _vec3(cp.get("at", []))
+		if not spot.is_finite(): continue
+		if here: return spot - at
+		here = spot.distance_to(at) < 1.0
+		if not here: before = spot
+	return at - before if here and before.is_finite() else Vector3.ZERO
+
+
+## Into the lane nearest to a stop that has no bay of its own, facing onward.
+func _move_to_lane(at: Vector3) -> bool:
+	if ride == null or ride.traffic == null or ride.traffic.net == null: return false
+	var net = ride.traffic.net
+	var on: Dictionary = net.nearest(at, _way_on(at))
+	if on.is_empty(): return false
+	var pose := Basis.looking_at(net.way(on.lane, on.s))
+	_move_to_point(net.point(on.lane, on.s), pose.get_euler().y)
 	return true
 
 
@@ -1369,7 +1408,7 @@ func _place_in_town(venue_id: String, at: Vector3) -> void:
 			_show_places(door)
 			return
 	if at.is_finite():
-		_move_to_point(at + Vector3(3.2, 0.0, 6.0), 0.0)
+		if not _move_to_lane(at): _move_to_point(at + Vector3(3.2, 0.0, 6.0), 0.0)
 		_show_places(at)
 
 
@@ -1403,7 +1442,7 @@ func _move_to_point(car_at: Vector3, car_yaw: float) -> void:
 			walker.body = ride.car.position
 			yaw = 0.0
 		else:
-			var beside := car_at + Vector3(1.8, 0.0, 0.0)
+			var beside := car_at + Basis(Vector3.UP, car_yaw) * Vector3(1.8, 0.0, 0.0)
 			var h := town.footing.floor_height_at(beside)
 			if is_nan(h):
 				h = 0.0

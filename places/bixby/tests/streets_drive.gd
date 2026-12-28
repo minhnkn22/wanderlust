@@ -1,9 +1,10 @@
 extends Node
 ## The drive from Dewey Street to Berkeley Street in a real browser at 40 miles an hour, with nothing of the story: milliseconds a frame, the worst of them and where, the graphics card's memory, and pictures. As the main scene of a web
-## export it posts what it finds to the server that it came from: /log and /shot/NAME. The page may say which stretch: ?from=0&to=600 in metres, ?views=500,1000 for pictures alone, ?plants=0 for the way without its trees, hedges and shrubs, ?things=0 without poles, signals, cars and the bridge, and ?whole=0 without a whole parked car, whose model the story has for its player.
+## export it posts what it finds to the server that it came from: /log and /shot/NAME. The page may say which stretch: ?from=0&to=600 in metres, ?speed=17.9 in metres a second, ?way=sea for the one from Berkeley Street to the Pacific Coast Highway, ?views=500,1000 for pictures alone, ?plants=0 for the way without its trees, hedges and shrubs, ?things=0 without poles, signals, cars and the bridge, ?record=1 to write the page's list of shaders (tools/play/web/ahead.js) to the server under /list, and ?whole=0 without a whole parked car, whose model the story has for its player.
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
+const Later := preload("res://addons/anka_world/onward/later.gd")
 const SPEED := 17.9
 
 var town: Town
@@ -42,13 +43,26 @@ func memory() -> String:
 	return "%d draws, %d triangles, %.0f MB pictures, %.0f MB meshes" % [r.get_rendering_info(r.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), r.get_rendering_info(r.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), r.get_rendering_info(r.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, r.get_rendering_info(r.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0]
 
 
+# All that is near, however long it travels.
+func settle() -> void:
+	var began := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - began < 30000:
+		town.follow(camera.position)
+		streets._tend(camera.position)
+		await get_tree().process_frame
+		if not web or (town.complete(camera.position) and streets.parts.all(func(part): return part.whole() or part.away(camera.position) > streets.COMES)): break
+	town.fill(camera.position)
+	streets.arrive()
+	if streets.coast: streets.coast.arrive(camera.position)
+
+
 # What is drawn, to tell from two frames what came between them.
 func there() -> Array:
-	return [streets.houses.shown.size() if streets.houses else 0, streets.trees._shown if streets.trees else 0, streets.hedges.counts().hedges if streets.hedges else 0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
+	return [streets.parts.reduce(func(n, part): return n + (part.houses.shown.size() if part.houses else 0), 0), streets.trees._shown if streets.trees else 0, streets.hedges.counts().hedges if streets.hedges else 0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
 
 
 func _ready() -> void:
-	var numbers: Array = JSON.parse_string(FileAccess.get_file_as_string("res://streets_route.json")).at
+	var numbers: Array = JSON.parse_string(FileAccess.get_file_as_string("res://streets_route.json"))[asked("way", "at")]
 	for i in range(0, numbers.size(), 2): route.append(Vector2(numbers[i], numbers[i + 1]))
 	var rig := Rig.new()
 	add_child(rig)
@@ -63,6 +77,10 @@ func _ready() -> void:
 	var t := Time.get_ticks_msec()
 	town = Town.new()
 	add_child(town)
+	# What the page left out of its first download, as the story does it.
+	if web:
+		town.later = Later.new()
+		add_child(town.later)
 	town.open("res://data/story/sm")
 	var opened := Time.get_ticks_msec() - t
 	streets = load("res://story/places/sm_streets.tscn").instantiate()
@@ -84,20 +102,19 @@ func _ready() -> void:
 	var from := float(asked("from", "0"))
 	var to := float(asked("to", "600"))
 	stand(from)
-	town.fill(camera.position)
+	await settle()
 	var filled := Time.get_ticks_msec() - t
-	streets.arrive()
 	tell("log", "town open %d ms, dressed %d, sections within reach %d, houses %d" % [opened, dressed, filled, Time.get_ticks_msec() - t])
 	for s in asked("views", "").split(",", false):
 		stand(float(s))
-		town.fill(camera.position)
-		streets.arrive()
+		await settle()
 		for i in 6: await get_tree().process_frame
 		await shot("%04d" % int(s))
 		tell("log", "%s: %s" % [s, memory()])
 	if asked("views", ""):
 		await get_tree().create_timer(1.0).timeout
 		return tell("log", "END")
+	if web: JavaScriptBridge.eval("atumAhead.seen()")
 	for i in 40: await get_tree().process_frame
 	var spans := PackedFloat32Array()
 	var worst := []
@@ -119,7 +136,7 @@ func _ready() -> void:
 		if span > 25.0: worst.append([span, int(s), town.shown.size(), had, there()])
 		had = there()
 		most = [maxi(most[0], had[3]), maxi(most[1], int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)))]
-		s += SPEED * minf(span / 1000.0, .25)
+		s += float(asked("speed", str(SPEED))) * minf(span / 1000.0, .25)
 		stand(s)
 		town.follow(camera.position)
 	worst.sort_custom(func(a, b): return a[0] > b[0])
@@ -129,9 +146,11 @@ func _ready() -> void:
 		Array(spans).filter(func(x): return x > 33.4).size(), Array(spans).filter(func(x): return x > 50.0).size(), Array(spans).filter(func(x): return x > 100.0).size(), memory()])
 	tell("log", "at the most %d draws, %d triangles" % most)
 	tell("log", "the longest (ms, where, sections, and before and after them houses, trees, hedges, draws): " + str(worst.slice(0, 12)))
+	tell("log", "steps (ms): " + str(streets.took.map(func(one): return "%s %.0f" % one)))
 	for part in parts:
 		parts[part].sort()
 		tell("log", "from %d m: half within %.1f, 95 of 100 within %.1f, worst %.0f ms" % [part, parts[part][parts[part].size() / 2], parts[part][int(parts[part].size() * .95)], parts[part][-1]])
+	if asked("record", ""): JavaScriptBridge.eval("Promise.resolve(atumAhead.list()).then(l => fetch('/list', {method: 'POST', body: typeof l === 'string' ? l : JSON.stringify(l)}))")
 	# What is told arrives in any order, and the server goes home at the last word.
 	await get_tree().create_timer(1.0).timeout
 	tell("log", "END")
