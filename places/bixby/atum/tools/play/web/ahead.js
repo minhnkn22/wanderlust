@@ -468,7 +468,7 @@
             framebufferTexture2D.call(on, 36009, att, 3553, tex, 0)
           }
         }
-        if (Array.isArray(desc.bufs) && desc.bufs.length && typeof drawBuffers === 'function') {
+        if (Array.isArray(desc.bufs) && typeof drawBuffers === 'function') {
           drawBuffers.call(on, desc.bufs)
         }
         const ok = checkFramebufferStatus.call(on, 36009) === 36053 && (typeof getError !== 'function' || getError.call(on) === 0)

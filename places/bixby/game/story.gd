@@ -1775,7 +1775,7 @@ func _ahead_step() -> void:
 		tag = "bubueys"
 	elif from_home > 350.0:
 		tag = "town"
-	if sun_deg < 10.0:
+	if sun_deg < 0.0 and tag in ["drive", "town", "big_sur"]:
 		tag = "evening"
 	if journey.active_scene == "sm":
 		over.append("sf")

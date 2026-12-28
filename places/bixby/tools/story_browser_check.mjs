@@ -528,6 +528,12 @@ if (mode === 'road') {
     await page.evaluate(() => window.storyDebug?.goPoint(187.3, -1660.0, 0))
     s = await waitIdle((st) => st.stretches?.length === 1 && st.stretches[0] === 'bixby', 15000)
     assert(s.stretches?.length === 1 && s.stretches[0] === 'bixby', `Only bixby remains after eviction (${s.stretches})`)
+    if (recordOut) {
+      await page.evaluate(() => window.storyDebug?.setHour(20.5))
+      await sleep(1500)
+      await page.evaluate(() => window.storyDebug?.setHour(10.0))
+      await sleep(300)
+    }
   }
 
   if (!recordOut) {
