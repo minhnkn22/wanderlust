@@ -48,6 +48,10 @@ Both are for outlines, not for roads. An older file that has corners of houses i
 
 Where the whole map lies aside, because its picture did, say it once: `"frame": [{"ring": [[lon, lat], ...], "by": [0.73, 0.81]}]` moves every outline of a building inside the ring that has no correction of its own, and `"roads": {"way/14": [0.73, 0.81]}` whole roads with
 their joints. A joint in the middle of a street that stays slides along it. Compare a few dozen houses with a laser survey first: if all lie aside by as much, it is the picture.
+Drives and ways through car parks go along with the houses between which they lie, or they lead through a wall. `"way/15": [0.73, 0.81, 0]` leaves the joints of one where they are, for a gate beside a crossing: both become one crossing if they come too near.
+
+What was set beside the lanes does not move along. `envelope.py` knows what a car needs there: set trunks and posts with `Way(lanes).aside(place, thick, free)`, write everything solid down with `save(FILE, parts, tight(lanes, walls))`, and name that file as `stands` in the
+rules. Each build then compares, and says after it is done which lanes have less room for a car than the file knows, and for which trunk. A lane that was tight before is no error: a car parked in it closes it for traffic. `python3 -m tools.streets.envelope TOWN FILE` asks again without a build.
 
 Give it as the fourth word to `build`. A name that the map does not have is an error, so nothing is corrected in vain.
 `corners` names turns that a car cannot make because of a house, though the streets are wide enough. Cars then stay out of them, which can cut off a street:

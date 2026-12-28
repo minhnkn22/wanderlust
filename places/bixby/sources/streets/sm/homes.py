@@ -9,6 +9,7 @@ drawn one of them says so, and nothing is written. For one more: into SHOWS with
 What is measured: every slope of a roof with its height and its edges, chimneys, the colour of roofs, lawns, beds, drives and paths where no tree hides them. What is inferred: which side looks at the street (the nearest street that is no alley), where a wall
 stands below its eave, a garage where a drive ends at a wall, and the kind of house by its size, its height and its roof. What is invented: windows, doors, paint, sills, gutters, vents, meters. No house was looked at one by one, and there is no number, name or address.
 """
+import hashlib
 import json
 import math
 import os
@@ -34,6 +35,8 @@ from tools.houses import homes, planes                      # noqa: E402
 from tools.houses.scattered import Ground                   # noqa: E402
 from tools.streets import gardens                          # noqa: E402
 from tools.streets.town import Plane                        # noqa: E402
+import solid as stands                                      # noqa: E402
+from kerb import Beside, outlines as parts_of               # noqa: E402
 
 STORY = HERE / "../../../game/data/story"
 TOWN = STORY / "sm"
@@ -438,6 +441,7 @@ def planted(told, garden, kinds, yard, streets):
     rows = rows[:said["trees"] - said.get("beds", 0)]
     kind = said["kinds"].index("garden")
     away = shapely.unary_union([Polygon(r).buffer(0.55) for r in (*garden["drives"], *garden["paths"])])
+    cars = Beside().way
     solid = shapely.unary_union([Polygon(r).buffer(0.25) for t in told for r in t["outline"]])
     out = []
     for t in told:
@@ -495,17 +499,33 @@ def planted(told, garden, kinds, yard, streets):
         tone = np.array(FLOWERS[k % 4] if k == 6 and dice.random() < 0.7 else GREENS[k % 7]) * dice.uniform(0.86, 1.14)
         r, g, b_ = np.clip(tone, 0, 255).astype(int)
         out.append([q[0], q[1], high, high * dice.uniform(1.3, 2.1), kind, r * 65536 + g * 256 + b_])
-    rows = np.concatenate([rows, np.array(out, "<f4").reshape(-1, 6)]).astype("<f4")
+    # None where a car cuts the corner of a bed: its stem would stop it.
+    out = np.array(out, "<f4").reshape(-1, 6)
+    out = out[cars.far(out[:, :2]) >= .975 + stands.thick(out)[:, 2] / 2 + .1]
+    rows = np.concatenate([rows, out]).astype("<f4")
     said.update(trees=len(rows), beds=len(out), bytes=rows.nbytes)
     (folder / "trees.bin").write_bytes(zlib.compress(rows.tobytes(), 9))
     (folder / "trees.json").write_text(json.dumps(said))
     return len(out)
 
 
+def version(name):
+    """What a stretch was drawn with: these lines, the engine's for houses, and what was measured there. What an older one told no longer goes with the rest."""
+    files = [Path(__file__), *sorted((ATUM / "tools/houses").glob("*.py")), HERE / "homes" / name / "homes.json"]
+    return hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()[:16]
+
+
+def told_before(name):
+    file = WORK / f"told_{name}.json"
+    if not file.is_file(): return None
+    one = json.loads(file.read_text())
+    return one if one.get("version") == version(name) else None
+
+
 def draw(names):
-    hidden, never = [n for n in names if n not in SHOWS], [n for n in SHOWS if n not in names and not (WORK / f"told_{n}.json").is_file()]
+    hidden, never = [n for n in names if n not in SHOWS], [n for n in SHOWS if n not in names and told_before(n) is None]
     if hidden: raise SystemExit("SHOWS does not name stretch " + ", ".join(hidden))
-    if never: raise SystemExit(f"{WORK} does not know what stands along stretch {', '.join(never)}: draw that as well")
+    if never: raise SystemExit(f"{WORK} does not know what stands along stretch {', '.join(never)}, or an earlier homes.py drew it: draw that as well")
     _begin()
     _, streets, alleys = osm()
     yard = Yards()
@@ -531,7 +551,7 @@ def draw(names):
     told = {}
     for name in SHOWS:
         kept = WORK / ("told_%s.json" % name)
-        if name in names: kept.write_text(json.dumps({"ids": ids.get(name, []), "houses": [one for title, _, some in drawn if title.split("/")[0] == name for one in some]}, default=float))
+        if name in names: kept.write_text(json.dumps({"version": version(name), "ids": ids.get(name, []), "houses": [one for title, _, some in drawn if title.split("/")[0] == name for one in some]}, default=float))
         told[name] = json.loads(kept.read_text())
     every = [t for one in told.values() for t in one["houses"]]
     kinds = _kinds
@@ -583,7 +603,14 @@ def draw(names):
     for h in old["houses"]:
         by = aside.get("/".join((h["id"].split("/")[0], h["id"].split("/")[1].split("-")[0].rstrip("abcdefghijklmnop"))), (0, 0))
         for key in ("at", "home"): h[key] = [round(h[key][0] + by[0], 2), round(h[key][1] + by[1], 2)]
-    old["houses"] = [h for h in old["houses"] if h["id"].split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop") not in gone and not drawn_.contains(Point(h["home"]))]
+    old["houses"] = [h for h in old["houses"] if h["id"].split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop") not in gone]
+    # A house of several parts may have its middle beside a drawn one and a wing in it: each part that would be drawn is asked, and goes if more than a wall's breadth of it stands there already.
+    whole = [len(h["parts"]) for h in old["houses"]]
+    for h in old["houses"]:
+        ground_ = [Polygon(ring) for _, ring in parts_of(h)]
+        h["parts"] = [p for p, g in zip(h["parts"], ground_) if g.intersection(drawn_).area <= max(1.0, 0.05 * g.area)]
+    print(sum(n > len(h["parts"]) > 0 for n, h in zip(whole, old["houses"])), "plain houses lose a wing to a drawn one,", sum(not h["parts"] for h in old["houses"]), "go whole")
+    old["houses"] = [h for h in old["houses"] if h["parts"]]
     (WORK / "houses_left.json").write_text(json.dumps(old, separators=(",", ":")))
     # And the ground of the town knows these instead: rules.json names the file. An outline of the map that nobody draws any more goes too, as far as these stretches reach.
     source = json.loads((HERE / "map.json").read_text())
@@ -603,6 +630,7 @@ def draw(names):
     print(len(old["houses"]), "plain houses are left")
     kinds_ = [s["kind"] for _, some in jobs for _, s in some]
     print({k: kinds_.count(k) for k in sorted(set(kinds_))})
+    stands.check()
 
 
 if __name__ == "__main__":

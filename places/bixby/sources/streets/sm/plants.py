@@ -37,7 +37,8 @@ ATUM, WORK, STEP = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), sys
 OWN = HERE / sys.argv[4] if len(sys.argv) > 4 else HERE
 LEG = json.loads((OWN / "leg.json").read_text()) if OWN != HERE else {}
 sys.path.insert(0, str(ATUM))
-from kerb import aside, edges, survey
+from kerb import Beside, aside, edges, outlines, survey
+from solid import thick
 from tools.houses import bounds
 from tools.measuring import canopy
 from tools.streets import coloured
@@ -146,13 +147,6 @@ def high():
     print(f"{(h > 3).sum()} square metres are higher than 3 m")
 
 
-def outlines(one, more=0.0):
-    c, s = np.cos(one["yaw"]), np.sin(one["yaw"])
-    for p in one["parts"]:
-        a, b, e, g = np.array(p["box"]) + (-more, -more, more, more)
-        yield p, [(one["at"][0] + u * c + v * s, one["at"][1] - u * s + v * c) for u, v in ((a, b), (e, b), (e, g), (a, g))]
-
-
 def hedges():
     houses = [ring for one in json.loads((OWN / "houses_measured.json").read_text())["houses"] for _, ring in outlines(one)]
     tree = shapely.STRtree([Polygon(h) for h in houses])
@@ -236,6 +230,7 @@ def place():
     out = GAME / "sm_plants"
     parts = [(HERE, "", shapely.union_all(ROUTES[:2]), 60)] + [(HERE / n, n + "_", substring(ROUTES[2], *json.loads((HERE / n / "leg.json").read_text())["way"]), 62) for n in LEGS]
     room = shapely.box(*(SQUARE[0] - HALF, SQUARE[1] - HALF, SQUARE[0] + HALF, SQUARE[1] + HALF))
+    beside = Beside()
     before, books, lows, every, hedges_, singles, kinds = room, [], [], [], [], 0, None
     for own, word, way, wide in parts:
         shapely.prepare(before)
@@ -264,6 +259,14 @@ def place():
         # Where no kerb is near, the crown was that of something else, or an island is not drawn: no tree in the lanes.
         gone = inside[edge(trees[inside, :2]) > .2]
         trees = np.delete(trees, gone, 0)
+        # And where a car cuts a corner, or a street was moved, out of its way. A tree that finds no place there is none.
+        stems, none = thick(trees)[:, 2], []
+        for i in np.flatnonzero(beside.way.far(trees[:, :2]) < .975 + stems / 2 + .1):
+            to = beside(trees[i, :2], stems[i])
+            if to is None: none.append(i)
+            else: trees[i, :2] = to
+        trees = np.delete(trees, none, 0)
+        print(own.name, beside.told())
         print(own.name, len(trees), "trees;", len(inside), "trunks stood on drawn asphalt and stepped back,", len(gone), "of them left out")
         every.append(trees)
         singles += len(alone)

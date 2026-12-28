@@ -913,14 +913,21 @@ def openings(d, made, outer, look, style, f, rng, floor, ground, own, place, tol
                     break
 
 
-def lacking(walls, outlines, by=0.3):
-    """Those of the walls that a town does not have which knows these outlines: `drawn` in tools/streets makes walls of them, and nothing should be told twice. A wall along such an outline, up to `by` metres beside it, is the town's, and one inside stands behind it."""
+def lacking(walls, outlines, by=0.3, least=0.15):
+    """What of these walls a town does not have which knows these outlines: `drawn` in tools/streets makes walls of them, and nothing should be told twice. What of a wall runs along such an outline, up to
+    `by` metres beside it, is the town's, and what is inside stands behind it. The rest of it stays, if it is longer than `least`."""
     if not len(outlines): return list(walls)
-    solid, w = shapely.STRtree([Polygon(r) for r in outlines]), np.asarray(walls, float).reshape(-1, 5)
-    t = np.array([0.02, 0.25, 0.5, 0.75, 0.98])[:, None, None]
-    near, _ = solid.query(shapely.points(w[:, :2] * (1 - t) + w[:, 2:4] * t).ravel(), predicate="dwithin", distance=by)
-    known = np.isin(np.arange(5 * len(w)), near).reshape(5, len(w)).all(0)
-    return [one for one, has in zip(walls, known) if not has]
+    solid = [Polygon(r).buffer(by) for r in outlines]
+    tree, out = shapely.STRtree(solid), []
+    for one in walls:
+        line = LineString([one[:2], one[2:4]])
+        near = tree.query(line, predicate="intersects")
+        if not len(near):
+            out.append(one)
+            continue
+        left = line.difference(unary_union([solid[k] for k in near]))
+        out += [[*p.coords[0], *p.coords[-1], *one[4:]] for p in getattr(left, "geoms", [left]) if p.length > least]
+    return out
 
 
 def paints(drawn, side=32):

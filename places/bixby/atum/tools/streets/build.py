@@ -17,6 +17,7 @@ from shapely.ops import nearest_points
 from shapely.strtree import STRtree
 
 from tools.solids.glb import save
+from . import envelope
 from .ground import Mesh, Slope, compose, kerbs, paint, picture
 from .town import HERE, Map, buildings, cut, join, lanes, less, narrow, network, polygons, pull_back
 
@@ -70,15 +71,20 @@ def redrawn(houses, told, plane):
 
 
 def lost(rows, before, houses):
-    """Refuses houses that somebody drew where a car could drive before. One of the two is wrong, and a photograph tells which: the wall, or the line that the map draws for the lane."""
+    """Refuses houses that stand where a car could drive before, or over the middle of a lane that ran beside them: too narrow for a car it may have been, but no way leads through a wall. One of the two is
+    wrong, and a photograph tells which: the wall, or the line that the map draws for the lane. `before` are the lanes between the houses of the map as it came, without `frame` and `roads`."""
     said, tree = [], STRtree([h["shape"] for h in houses])
-    for now, was in zip(rows, before):
-        if now["swept"] >= ROOM or was["swept"] < ROOM: continue
-        line = LineString(now["points"])
-        near = min((houses[k] for k in tree.query(line, predicate="dwithin", distance=ROOM)), key=lambda h: h["shape"].distance(line), default=None)
-        at = near and [round(v, 1) for v in nearest_points(line, near["shape"])[0].coords[0]]
-        said.append(f"{now['name'] or 'unnamed'} (lane {now['id']}{', a turn' if 'junction' in now else ''}) had {was['swept']} m and has {now['swept']}" + (f", beside {near['id']} at {at}" if near else ""))
-    if said: raise SystemExit(f"{len(said)} lanes that had room for a car lose it to houses that somebody drew:\n  " + "\n  ".join(said))
+    for now, k in zip(rows, envelope.twins(envelope.marks(rows), envelope.marks(before)) if rows and before else ()):
+        if k < 0: continue
+        was, line = before[k], LineString(now["points"])
+        if now["swept"] < ROOM <= was["swept"]:
+            near = min((houses[k] for k in tree.query(line, predicate="dwithin", distance=ROOM)), key=lambda h: h["shape"].distance(line), default=None)
+            at = near and [round(v, 1) for v in nearest_points(line, near["shape"])[0].coords[0]]
+            said.append(f"{envelope.name(now)} had {was['swept']} m and has {now['swept']}" + (f", beside {near['id']} at {at}" if near else ""))
+        elif was["clear"] > 0 and now["clear"] == 0:
+            inside = [(h, line.intersection(h["shape"])) for h in (houses[k] for k in tree.query(line, predicate="intersects"))]
+            said += [f"{envelope.name(now)} ran beside the houses and runs {part.length:.2f} m through {h['id']} at {[round(v, 1) for v in part.centroid.coords[0]]}" for h, part in inside if part.length > 0.1]
+    if said: raise SystemExit(f"{len(said)} lanes lose their room to houses:\n  " + "\n  ".join(said))
 
 
 def fronts(houses, streets):
@@ -165,7 +171,20 @@ def build(folder, out, more=None, changes=None):
     for _ in range(4):
         if not pull_back(made, rows): break
         rows = network(town, made, rules, ground["solid"])
-    if rules["drawn"]: lost(rows, network(town, made, rules, join([h["shape"] for h in mapped])), houses)
+    if rules["drawn"] or town.changes.get("frame") or town.changes.get("roads"):
+        # The map as it came: what of it was moved since, streets or houses, may have run into the other.
+        raw, asis = town, {k: v for k, v in town.changes.items() if k not in ("frame", "roads")}
+        if len(asis) < len(town.changes):
+            raw = Map(folder / "map.osm", asis)
+            raw.place(source["box"], source.get("strip"))
+        there = buildings(raw, rules, laser) if raw is not town else mapped
+        if raw is not town and raw.changes.get("holes"): there = [h for h in there if h["shape"].intersection(hole).area < h["shape"].area / 2]
+        lost(rows, network(raw, lanes(raw, rules) if raw is not town else made, rules, join([h["shape"] for h in there])), houses)
+    in_the_way = []
+    if rules["stands"]:
+        if not (folder / rules["stands"]).is_file(): raise SystemExit(f"There is no {rules['stands']} beside the map, and the rules name it for what stands in the town")
+        walls_, what, known = envelope.read(folder / rules["stands"])
+        in_the_way = envelope.sentences(rows, walls_, what, envelope.blocked(rows, walls_, known))
     for row in rows: row.pop("on", None)
     overlap = narrow(rows)
     lines = paint(town, made, rules, ground["road"])
@@ -278,6 +297,8 @@ def build(folder, out, more=None, changes=None):
     if any((target / new.name).exists() and target / new.name not in old for new in out.iterdir()): raise SystemExit(f"{target} holds other files with the names of a town. The new one is in {out}")
     replace(old, out, target)
     out.rmdir()
+    # The town is there, for what stands in it is set again by its lanes.
+    if in_the_way: raise SystemExit(f"{target} is built, and a car does not get past what stands in {len(in_the_way)} of its lanes. Set those things again, then `stands`:\n  " + "\n  ".join(in_the_way))
     return report
 
 

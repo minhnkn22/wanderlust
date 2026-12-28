@@ -119,17 +119,20 @@ class Map:
                 elif same[1] and k < len(new) and new[k] not in joins: new[k] = n
                 else: new.insert(k, n)
             self.ways[name] = [nodes[0], *new, nodes[-1]]
-        # Whole roads that go so many metres east and south, for lines that were drawn over a picture lying beside the ground. Their joints come along: one in the middle of a street that stays slides along it.
-        roads, step = self.changes.get("roads", {}), {}
+        # Whole roads that go so many metres east and south, for lines that were drawn over a picture lying beside the ground. Their joints come along: one in the middle of a street that stays slides along it,
+        # or stays as well where a third number says 0: a drive bends to its gate then, and the crossing beside it keeps its shape.
+        roads, step, slide = self.changes.get("roads", {}), {}, {}
         for name, by in roads.items():
             if "highway" not in self.tags.get(name, {}) or name not in self.ways: raise SystemExit("The map has no road " + name)
-            for n in self.ways[name]: step.setdefault(n, []).append(by)
+            for n in self.ways[name]:
+                step.setdefault(n, []).append(by[:2])
+                slide.setdefault(n, []).append(by[2] if len(by) > 2 else 1.0)
         still = {n: (nodes[k - 1], nodes[k + 1]) for name, nodes in self.ways.items() if name not in roads and "highway" in self.tags.get(name, {}) for k, n in enumerate(nodes) if n in step and 0 < k < len(nodes) - 1}
-        gone_ = {}
+        others, gone_ = {n for name, nodes in self.ways.items() if name not in roads and "highway" in self.tags.get(name, {}) for n in nodes}, {}
         for n in step.keys() & self.nodes.keys():
             lon, lat = self.nodes[n]
             near = Plane(lat, lon)
-            p = Point(np.mean(step[n], 0))
+            p = Point(np.mean(step[n], 0) * (np.mean(slide[n]) if n in others else 1.0))
             beside = [near.metres(*self.nodes[m]) for m in still.get(n, ()) if m in self.nodes]
             if len(beside) == 2:
                 line = LineString([beside[0], (0, 0), beside[1]])
@@ -648,14 +651,12 @@ BODY, AXLES = 2.375, 1.445
 CAR = 2.25
 
 
-def swept(before, points, after, houses):
-    """How wide a car may be that goes along there: its body cuts a corner that the line itself goes round."""
-    if houses is None: return 9.0
+def bodies(before, points, after):
+    """The middle line of a car's body every quarter of a metre of the way along there, from its first touch to its last where the lanes beside it are longer than the car."""
     whole = np.concatenate([before, points, after])
     whole = whole[np.r_[True, np.hypot(*np.diff(whole, axis=0).T) > 1e-6]]
     line, inner = LineString(whole), LineString(points)
     start = LineString(np.concatenate([before, points[:1]])).length if len(before) else 0.0
-    # Where the lanes beside it are longer than the car, it is measured from its first touch to its last.
     middle = np.arange(max(start - BODY, 0.0), min(start + inner.length + BODY, line.length) + 0.25, 0.25)
     def at(s):
         out = shapely.get_coordinates(shapely.line_interpolate_point(line, np.clip(s, 0, line.length)))
@@ -664,8 +665,13 @@ def swept(before, points, after, houses):
     front, back = at(middle + AXLES), at(middle - AXLES)
     way = (front - back) / np.maximum(np.hypot(*(front - back).T), 1e-6)[:, None]
     centre = (front + back) / 2
-    bodies = shapely.linestrings(np.stack([centre - way * BODY, centre + way * BODY], axis=1))
-    near = houses.query_nearest(bodies, max_distance=4.5, return_distance=True, all_matches=False)[1]
+    return shapely.linestrings(np.stack([centre - way * BODY, centre + way * BODY], axis=1))
+
+
+def swept(before, points, after, houses):
+    """How wide a car may be that goes along there: its body cuts a corner that the line itself goes round."""
+    if houses is None: return 9.0
+    near = houses.query_nearest(bodies(before, points, after), max_distance=4.5, return_distance=True, all_matches=False)[1]
     return round(min(near.min() if len(near) else 4.5, 4.5) * 2, 2)
 
 
