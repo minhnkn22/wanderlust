@@ -281,7 +281,24 @@ static func _read_bytes(data: PackedByteArray, packed: bool) -> Node3D:
 	var state := GLTFState.new()
 	if packed: data = data.decompress_dynamic(-1, FileAccess.COMPRESSION_DEFLATE)
 	if data.is_empty() or doc.append_from_buffer(data, "", state) != OK: return null
-	return doc.generate_scene(state)
+	var node := doc.generate_scene(state)
+	var more := _carried(data)
+	if node and more: node.set_meta("carried", more)
+	return node
+
+
+# Pictures that a section brings along behind its meshes, by the four letters that tools/streets/carry.py gave them.
+static func _carried(data: PackedByteArray) -> Dictionary:
+	var out := {}
+	var at := 12
+	while at + 8 <= data.size():
+		var long := data.decode_u32(at)
+		if at + 8 + long > data.size(): break
+		var name := data.slice(at + 4, at + 8)
+		# The glTF's own two, "JSON" and "BIN".
+		if name[0] != 0x4A and name[3] != 0: out[name.get_string_from_ascii()] = data.slice(at + 8, at + 8 + long)
+		at += 8 + long
+	return out
 
 
 func _wait() -> void:

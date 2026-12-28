@@ -96,7 +96,7 @@ func _map(lay: bool) -> bool:
 	for j in range(int(low.y), int(high.y) + 1):
 		for i in range(int(low.x), int(high.x) + 1):
 			var id := "s_%d_%d" % [i, j]
-			there[id] = _kept[id] if _kept.has(id) else _picture.call(id)
+			there[id] = _kept[id] if _kept.get(id) else _picture.call(id)
 			var one: Image = there[id]
 			if one == null: continue
 			var per := one.get_width() / _size
