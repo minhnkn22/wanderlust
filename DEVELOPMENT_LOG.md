@@ -4,6 +4,10 @@
 
 `feat/lighter`: Neon's `feat/one-trip` (`61e492ea`, Atum World `6a1c14f5`, reviewed by Astra, its eight findings mended) put together with the houses. Two joints by hand: the light of a finish in `sheet.gd` may be three colours and comes from the bytes that were handed over; when the streets go, a part that was begun is shut and one that was not gives back what came.
 
+Two faults that only showed when both were together or in the engine's whole test run: trees went on growing on other threads on a ground that had been given back (`shell.gd`, 564 errors in a build with threads), and a road no longer ended before a broken stretch of its own (Atum World `6c098fa8`).
+
+In Chrome on the M2 mini: 43 + 31 checks, no errors, the pictures as before. Footprint after the story 1,049 + 952 MB (1,088 + 960 before), on Highway 1 950 + 951 MB (1,039 + 953). Dewey Street at most 50 ms a frame, the page opened again at the highway in 8.7 s (10.8). Still 72 MB before one can play; the next batch takes that to about 56.
+
 ## Every lane keeps its room · 28 December 2026
 
 Astra's second look at `feat/the-town-2`, mended by Opus (`5ed7d977`, Atum World `e0fef0f8`) and assembled with Atum World `5e5e269b`. All 5,576 lanes and turns of the town measured against what stops a car in the running game: 16 trunks and poles stepped aside, 39 parked cars moved to the kerb, 19 drives went along with the houses beside them. None has less room than on main but one gap of 8 cm, now 5, where no car fits. The build ends with an error if that changes. Plain houses are compared part by part with the measured ones, and none stands in one.

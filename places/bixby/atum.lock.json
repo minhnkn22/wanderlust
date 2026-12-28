@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "cc109ec92c11dd21a809e6109abf4c5fbc95f283",
+ "commit": "6c098fa8556af9a038af872d61b56f6089f96bcf",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -470,7 +470,7 @@
   "game/addons/anka_world/onward/README.md": "ea1e40fb06f1d3a617455ffb53b9aafc96489ebd44440eed23f6e02b47d6c61d",
   "game/addons/anka_world/onward/grown.gd": "4a6c73672d779e392b06b746273d7ca3d799c8aa0815e43d1d440fdbe8ef14b1",
   "game/addons/anka_world/onward/later.gd": "65648c52c58928f346630292284249461d64b9d29f4677ffbe752a9d0602bf94",
-  "game/addons/anka_world/onward/road.gd": "7f17fb7225dd721edd62794b0241f7120cfe1b277e626f2a1559c19c2b5a06f0",
+  "game/addons/anka_world/onward/road.gd": "7e79b58656e42920523aa07ebafe9a1a2a5b90a3147e3308b2fce8e7386d6cb7",
   "game/addons/anka_world/onward/stretch.gd": "b21a03f2134072a046b3db8661aa129e59d8a6670d7e0da4f870e0a5e0ce8941",
   "game/addons/anka_world/origin.gdshaderinc": "556cbe09fb5ad8820473435db13fd174e320f39fda7a1e475e4ac14502958bce",
   "game/addons/anka_world/outlook/README.md": "6b82dd347ad7646984a584d07801077336cbd620c52d17dc6252fc7628363930",
