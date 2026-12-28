@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "scale": 1.0460267908069492,
+  "stride": {
+    "Walk": 1.5235380208103213,
+    "Run": 2.2175767965107323
+  },
+  "seat": 0.43,
+  "sources": {
+    "cast.json": "497a673d717a124ba640f30300d2b03422ef0e2b26260de73c61abf3bd5f5206",
+    "pf.bin": "de92bb9a5593c6e1bf927bc620fc06134fef5c3a4eeae8807fbf6d73679e1d20",
+    "pf_body_color.webp.bin": "99069ed8dad92654a182ed3dd41c06e2069c0079a4b743b032f63511527472ef",
+    "f03_body_normal.webp.bin": "df8c9a58d0b3a684ccdc8ef3152e3f09edf887c3ba46e12f37aa78eac79eae89",
+    "pf_head_color.webp.bin": "5ea49e341d2937bf0dc93111496c849744d35b800b657bb6c1a9463e5a152e65",
+    "f03_head_normal.webp.bin": "2293ffd1ac6e7c4de81f3ed4a614cc20640b30670e025946bf678ff09016b1ff",
+    "pf_opacity_color.map.webp.bin": "739bd9df75e85728b04a8fbb634c8b5c5b5e1421f2ff2c44f6656bf548aa6cb4"
+  }
+}
