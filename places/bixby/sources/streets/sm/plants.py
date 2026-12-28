@@ -245,6 +245,8 @@ def place():
         for kind, (least, most, usual) in HEADS.items():
             its = trees[:, 4] == kinds.index(kind)
             trees[its, 3] = np.where(trees[its, 3] > 0, trees[its, 3].clip(least, most), usual)
+            # A young one that hardly stands over the ground has a smaller head.
+            trees[its, 3] = np.minimum(trees[its, 3], trees[its, 2] * (1.35 if kind == "fan_palm" else 1.6))
         found = [g for g in json.loads((own / "edges.json").read_text())["hedges"] if free(*np.mean(g["line"], 0))]
         alone = []
         for g in filter(single, found):
