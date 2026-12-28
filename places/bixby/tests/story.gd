@@ -44,11 +44,111 @@ func _walk(scene, to: Vector3) -> float:
 	return left
 
 
+# F, the few steps to the door, and through it. How long it took, in seconds.
+func _board(scene) -> float:
+	_press(scene, "enter")
+	var spent := 0.0
+	while scene.state() != "car" and spent < 6.0:
+		scene._walk_to_door(DT, Vector2.ZERO)
+		scene._show_you(DT)
+		spent += DT
+	var opened := 0.0
+	while scene._crossing != "" and spent < 9.0:
+		scene.ride.step(DT)
+		scene._show_you(DT)
+		opened = maxf(opened, scene.ride.car.doors["door-fl"])
+		spent += DT
+	check(opened > 0.9 and scene.ride.car.doors["door-fl"] == 0.0, "The door opens for them and shuts (%.2f)" % opened)
+	return spent
+
+
 # Until the light is back after another scene has come.
 func _curtain(scene) -> void:
 	await process_frame
 	while scene.hud.curtain.busy: await process_frame
 	await process_frame
+
+
+# Going to and fro on the way to the sea: what an independent review found there.
+func _the_sea(save_dir: String) -> void:
+	var scene := _open_story(save_dir.path_join("sea"))
+	await process_frame
+	while scene.journey.card_open(): _press(scene, "skip")
+	scene.journey.pay_order("sm/bubueys")
+	var stops := {}
+	for cp in scene.journey.checkpoints: stops[cp.id] = scene._vec3(cp.get("at", []))
+	var level := func(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length()
+
+	# Whoever presses N just before a stop gets that stop, and not the next one with it.
+	scene._move_to_lane(Vector3(-3905.0, 0.0, 330.0))
+	check(not scene.journey.preview_stamps.get("incline", false), "Not there yet")
+	_press(scene, "advance")
+	scene._move_to_lane(stops.incline)
+	await _curtain(scene)
+	check(scene.journey.preview_stamps.get("incline", false) and not scene.journey.preview_stamps.get("pch", false), "One press is one stop, wherever the car rolls to behind the curtain")
+	check(level.call(scene.walker.body, stops.incline) < 60.0 and scene._stood, "and one stands there, with all there is to see")
+	check(scene.camera.far > 50000.0, "One sees across the bay")
+
+	# To and fro a few times: the ground does not grow.
+	var walls := []
+	for i in 3:
+		for at in [stops.incline, Vector3(0, 0, 60)]:
+			scene._jump_in_town("", at, func() -> String: return "")
+			await _curtain(scene)
+		walls.append(scene.town.footing._walls.size())
+	check(walls[0] > 0 and walls[1] == walls[0] and walls[2] == walls[0], "Coming back adds no walls (%s)" % [walls])
+	check(scene.camera.far < 3000.0, "At home the eye is short again")
+
+	# A download that nobody comes for any more is let go, and asked for again when they do.
+	var streets: Node3D = scene.extra_shells["sm/streets"].root
+	var asked := Asked.new()
+	var had = streets.later
+	streets.later = asked
+	streets.coast.later = asked
+	var shore = streets.parts.filter(func(p): return p.word == "_shore")[0]
+	check(not shore.begun, "Nobody is at the sea")
+	for part in [shore, streets.coast]: part._asked = true
+	streets._tend(Vector3(0, 0, 60))
+	streets.coast.follow(Vector3(0, 0, 60), scene.camera, .016)
+	check(asked.left.size() == shore.folders().size() + 1 and not shore._asked and not streets.coast._asked, "Whoever turns back lets go of the shore and the bay (%s)" % [asked.left])
+	streets.later = had
+	streets.coast.later = had
+
+	# A trip saved by the sea opens there again, behind the curtain until its streets stand.
+	scene._jump_in_town("", stops.pch, func() -> String: return "")
+	await _curtain(scene)
+	var trip: Dictionary = scene.snapshot()
+	var there: Vector3 = scene.walker.body
+	check(trip.at.distance_to(scene._entry(scene.journey.scene_spec("sm"))) > scene.AFAR, "A page opens it like a journey")
+	# From there straight into another town, and back to a stop that has no house.
+	scene._travel("sf_bush")
+	await _curtain(scene)
+	check(scene._mounted_scene == "sf_bush" and scene.camera.far < 3000.0, "In the city the eye is short again (%.0f m)" % scene.camera.far)
+	scene.journey.preview_stamps["pch"] = true
+	check(scene.start_at_stop("pch"), "Back from the city to the highway")
+	await _curtain(scene)
+	check(scene._mounted_scene == "sm" and level.call(scene.walker.body, stops.pch) < 60.0, "One stands at the highway and not at the guest room (%s)" % scene.walker.body)
+	scene.free()
+
+	scene = _open_story(save_dir.path_join("sea-page"))
+	await process_frame
+	scene.kept = trip
+	scene.journey.restore(trip.journey)
+	scene._restoring_road = true
+	scene._stood = false
+	await scene._restore_road_async(trip, "sm", "", trip.at)
+	check(scene._stood and scene._places_whole(), "A trip saved by the sea opens when its streets stand")
+	check(scene.walker.body.distance_to(there) < 2.0 and scene._can_save(), "where it was left (%s)" % scene.walker.body)
+	scene.free()
+
+
+# Stands in for what fetches files.
+class Asked extends Node:
+	var left := []
+
+	func leave(folder: String) -> void: left.append(folder)
+
+	func bring(_folder: String, _then: Callable, _far := 0.0) -> void: pass
 
 
 func _open_story(save_prefix: String) -> Node3D:
@@ -205,8 +305,30 @@ func run() -> void:
 	var bay: Vector3 = scene.venue_anchor("sm/dewey", "bay")
 	check(scene.ride.car.position.distance_to(bay) < 0.6, "It stands in its bay (%s, %s)" % [scene.ride.car.position, bay])
 	check(scene.ride.near(scene.walker.body) or _walk(scene, scene.ride.car.global_transform * Vector3(1.7, 0, 0)) < 0.5, "One gets to it on foot")
-	_press(scene, "enter")
+	# Somebody is there to be seen, from over their shoulder first.
+	check(scene.you != null, "The player has a body")
+	scene._sync_camera(DT)
+	scene._show_you(DT)
+	var before_eye: Vector3 = scene.camera.global_transform.affine_inverse() * (scene.walker.body + Vector3.UP * 1.2)
+	check(scene.you.visible and before_eye.z < -0.4 and scene.camera.position.distance_to(scene.walker.eye(scene.yaw)) > 0.4, "One sees them from behind (%s)" % before_eye)
+	scene.act("view")
+	scene._sync_camera(DT)
+	check(scene.hud._notice == "Through your eyes" and scene.camera.position.distance_to(scene.walker.eye(scene.yaw)) < 0.01, "and C looks out of their eyes")
+	scene.act("view")
+	var took := _board(scene)
+	check(took < 6.0, "In the seat after %.1f s" % took)
 	check(scene.state() == "car", "Entered car on F")
+	check(scene.ride.view == "chase" and scene.hud.keys.hint("car").any(func(row): return "View" in str(row)) and scene.hud.keys.hint("foot").any(func(row): return "View" in str(row)), "One sees the car from behind, and the screen says how to change that")
+	var views := []
+	for i in 4:
+		scene.act("view")
+		views.append(scene.hud._notice)
+	check(views == ["Wide view", "Hood view", "Driver's seat", "Chase view"], "C goes through four views and names them: %s" % [views])
+	for i in 60: scene._sync_camera(DT)
+	var from_middle: Vector3 = scene.camera.position - scene.ride.car.position
+	check(from_middle.length() > 3.0 and from_middle.y > 1.0 and scene.ride.car.basis.z.dot(from_middle) > 2.0, "The eye stands off the car (%s)" % from_middle)
+	var sees: Dictionary = scene.snapshot().ride
+	check(sees.view == "chase", "and the saved game keeps the view")
 	for i in 260:
 		var before: Vector3 = scene.ride.car.position
 		scene.ride.step(DT, Vector2(0.0, 0.5), false, 0.0, before)
@@ -230,6 +352,8 @@ func run() -> void:
 	check(scene.shells["sm/bubueys"].drawn() and not home.drawn() and home.outside == null and scene.town.footing.places.is_empty(), "Near the café it is there, and the room has gone")
 	check(scene.journey.active_pin().at.is_equal_approx(scene.venue_anchor("sm/bubueys", "door")), "The pin is on the door of the place itself")
 	# Get out, walk in from the street on one's own feet, pay breakfast once, and never twice.
+	scene.act("who")
+	check(scene.who == "pm" and scene.snapshot().who == "pm", "8 lets somebody else take the trip, and the saved game knows")
 	_press(scene, "leave")
 	check(scene.state() == "foot", "Exited car at Bubuey's")
 	# Round the tail of the car and through the gap in the fence.
@@ -302,6 +426,13 @@ func run() -> void:
 			check(next_pin.at.is_finite() and Vector2(scene.walker.body.x - next_pin.at.x, scene.walker.body.z - next_pin.at.z).length() < next_pin.radius, "N reaches %s (%s)" % [cp_id, scene.walker.body])
 			check(absf(scene.walker.body.y - on) < 0.3 and scene.ride.near(scene.walker.body), "and one stands there on the ground beside the car")
 			check(scene.road == null and scene.journey.active_scene == "sm", "still in the same town")
+			var pose: Transform3D = scene.ride.car.global_transform
+			var lane: Dictionary = scene.ride.traffic.net.nearest(pose.origin)
+			var way: Vector3 = scene.ride.traffic.net.way(lane.lane, lane.s)
+			check(absf(lane.off) < 0.5 and way.dot(-pose.basis.z) > 0.98, "The car stands in its lane and along it (%.2f m off, %.2f)" % [lane.off, way.dot(-pose.basis.z)])
+			var onward: Vector3 = scene._way_on(next_pin.at)
+			check(onward.normalized().dot(-pose.basis.z) > 0.3, "and faces the way the trip goes on")
+			check(scene._places_whole(), "All that one sees there stands before the curtain lifts")
 		if cp_id == "bixby":
 			check(scene.road.here.id == next_pin.stretch and scene.walker.body.distance_to(next_pin.at) < next_pin.radius and scene.ride.near(scene.walker.body), "N reaches Bixby in its own frame, beside the car")
 		if cp_id in ["point-lobos", "santa-cruz"]:
@@ -444,6 +575,8 @@ func run() -> void:
 	check(scene._can_save() and scene.road != null and scene.road.here.id == trip.stretch and scene.walker.body.distance_to(trip.at) < 2.0, "Retry reopens the saved stretch and position")
 	check(scene.journey.preview_stamps == trip.journey.preview_stamps and scene.journey.cash_cents == trip.journey.cash_cents, "Retry does not advance a cut or change the wallet")
 	scene.free()
+
+	await _the_sea(save_dir)
 
 	# Clean up test save folder.
 	if DirAccess.dir_exists_absolute(save_dir):

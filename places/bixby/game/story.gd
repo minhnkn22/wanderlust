@@ -5,6 +5,9 @@ const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Dash := preload("res://addons/anka_world/streets/dash.gd")
 const Heard := preload("res://story/heard.gd")
+const Player := preload("res://addons/anka_world/people/player.gd")
+const CarBody := preload("res://addons/anka_world/vehicles/car.gd")
+const Shoulder := preload("res://addons/anka_world/camera/shoulder.gd")
 const Walker := preload("res://addons/anka_world/walking/walker.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
 const Ride := preload("res://addons/anka_world/streets/ride.gd")
@@ -38,8 +41,14 @@ const BUBUEYS_PARCELS := [
 const CAFE_SOUNDS := "res://assets/sounds/cafe"
 const ROAD_SCANS_PARCEL := "res://assets/road_scans"
 const ROAD_SCANS_MANIFEST := "res://data/road_scans.json"
+const FIGURES := ["pf", "pm"]
+const FIGURE := "res://assets/people/players/%s"
+const FOV := 62.0
+const VIEW_NAMES := {"chase": "Chase view", "wide": "Wide view", "hood": "Hood view", "seat": "Driver's seat"}
 const ROAD_SOON := 1200.0
 const NO_LINE := 8.0
+## Metres from the entry of a town beyond which a saved trip opens behind the curtain on a page.
+const AFAR := 250.0
 
 var saves := "user://story-preview-v1"
 var legacy_malibu_saves := ""
@@ -47,6 +56,8 @@ var legacy_road_saves := ""
 var journey_path := "res://data/journey.json"
 ## Milliseconds to wait for remote scans or stretch files before giving up and leaving the current scene playable.
 var road_load_timeout_ms := 60000
+# Whether all that one saw stood when the last curtain in a town lifted, for the check of the page.
+var _stood := true
 
 var rig := Rig.new()
 var clock := Clock.new(34.01, 20.0, 8.1)
@@ -69,6 +80,24 @@ var shells := {}
 var extra_shells := {}
 var yaw := PI * 0.5
 var pitch := 0.0
+# The view on foot: over the shoulder if there is somebody to see, else out of their eyes.
+var shoulder := Shoulder.new()
+var over_shoulder := true
+# The player's own figure, people/player.gd, or null.
+var you: Player
+var _foot_speed := 0.0
+var who := "pf"
+# On the way to the car's door, and then "in" or "out" while they pass through it.
+var _to_door := false
+var _door_way := []
+var _wished := false
+var _door_time := 0.0
+var _crossing := ""
+# The eye goes over to somebody who has got out.
+var _ease_from := Transform3D()
+var _ease := 1.0
+# Seconds since somebody last looked round by themselves.
+var _looked := 0.0
 var kept := {}
 var _cued := {}
 var _mounted_scene := ""
@@ -136,11 +165,19 @@ func _ready() -> void:
 	# One wakes looking at the door.
 	var door := venue_anchor(str(journey.data.get("origin", "")), "door")
 	if door.is_finite(): yaw = atan2(spawn.x - door.x, spawn.z - door.z)
+	walker.facing = yaw
 
 	_setup_car()
+	you = Player.new()
+	add_child(you)
+	you.finished.connect(func(_how): _crossing = "")
+	if not you.open(FIGURE % who):
+		push_error("Nobody to be seen: %s" % FIGURE % who)
+		you.queue_free()
+		you = null
 	var t_car := Time.get_ticks_msec()
 
-	camera.fov = 62.0
+	camera.fov = FOV
 	camera.near = 0.05
 	camera.far = 2000.0
 	add_child(camera)
@@ -702,6 +739,7 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF, 
 func _place_on_road(at: Vector3) -> void:
 	if road == null or road.here == null:
 		return
+	_let_go()
 	var placed := false
 	var net = road.here.net
 	var best_away := INF
@@ -926,6 +964,7 @@ func _setup_car() -> void:
 		ride.free()
 		ride = null
 		return
+	ride.view = "chase"
 	ride.arm = 2.6
 	ride.pulled_in.connect(_on_pulled_in)
 	ride.rejoined.connect(_on_rejoined)
@@ -1111,9 +1150,10 @@ func act(id: String) -> void:
 					_save_now()
 		"enter":
 			if ride and ride.near(walker.body):
-				ride.enter(camera)
-				yaw = 0.0
-				pitch = 0.0
+				_door_time = 0.0
+				_door_way = _way_to_door()
+				_to_door = not _door_way.is_empty()
+				if not _to_door: _get_in()
 		"leave":
 			if not ride or not ride.seated:
 				return
@@ -1122,7 +1162,13 @@ func act(id: String) -> void:
 				hud.say("Stop first" if absf(ride.driver.speed()) > 0.6 else "No room to get out", 2.5)
 				return
 			walker.place(at)
+			shoulder.reset()
 			yaw = ride.car.rotation.y
+			walker.facing = yaw
+			_ease_from = camera.global_transform
+			_ease = 0.0
+			_crossing = "out" if _by_the_door(false, 1.0) else ""
+			ride.swings_door = _crossing == ""
 			pitch = 0.0
 		"advance":
 			if not journey.can_advance_cut(): return
@@ -1130,10 +1176,11 @@ func act(id: String) -> void:
 			if pin.elsewhere or pin.stretch != "":
 				_travel(pin.scene, pin.stretch, _vec3(journey.next_unearned().get("at", [])), true)
 				return
+			if pin.venue != "" or pin.at.is_finite():
+				_jump_in_town(str(pin.venue), pin.at, func() -> String: return str(journey.advance_cut().message))
+				return
 			var res := journey.advance_cut()
 			_sync_clock_light(true)
-			if res.at.is_finite():
-				_move_to_point(res.at + Vector3(3.2, 0.0, 6.0), 0.0)
 			hud.say(str(res.message), 5.5)
 			_save_now()
 		"auto":
@@ -1171,8 +1218,20 @@ func act(id: String) -> void:
 			if to.is_finite() and ride.go(to): hud.say("Autopilot to %s. Steer or brake to take over" % pin.name, 4.0)
 			else: hud.say("No road leads there yet", 3.0)
 		"view":
-			if ride and ride.seated:
-				ride.outside = not ride.outside
+			if ride and ride.seated: hud.say(VIEW_NAMES[ride.next_view()], 1.8)
+			elif you:
+				over_shoulder = not over_shoulder
+				_ease = 1.0
+				shoulder.reset()
+				hud.say("Over the shoulder" if over_shoulder else "Through your eyes", 1.8)
+			else: return
+			if ride and ride.seated: yaw = 0.0
+			pitch = 0.0
+		"who":
+			if you == null: return
+			_be(FIGURES[(FIGURES.find(who) + 1) % FIGURES.size()])
+			hud.say("Someone else takes the trip", 1.8)
+			_save_now()
 		"rescue":
 			if ride and ride.seated:
 				if journey.battery <= 0.0:
@@ -1190,6 +1249,7 @@ func act(id: String) -> void:
 # Commit the cut only once the destination exists. Later and the curtain keep processing while play is paused.
 func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, venue_id := "") -> void:
 	if hud.curtain.busy: return
+	_let_go()
 	_save_now()
 	_travelling = true
 	ahead.ask(scene_id, true)
@@ -1246,7 +1306,24 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 
 # A place brings its house, then its neighbours and its street, each in a picture of its own, and the first pictures of a new
 # place take long whatever it is. Nobody needs to see that: the curtain stays until all is there and four pictures in a row came in time.
+# What a page still has to fetch is waited for as for any other place. Then `at_most` seconds for the pictures.
 func _settled(at_most := 6.0) -> void:
+	if road == null:
+		# What the streets have here is built for where the eye is, and the eye follows in the next picture.
+		for i in 2:
+			await get_tree().process_frame
+			if not is_inside_tree(): return
+		for sh: Shell in extra_shells.values(): _light_place(sh)
+		var began := Time.get_ticks_msec()
+		while not _places_whole() and _worth_waiting(began, road_load_timeout_ms):
+			# While a saved trip opens, _process() leaves the town alone.
+			if _restoring_road:
+				town.follow(camera.global_position)
+				_show_places(camera.global_position, true)
+			await get_tree().process_frame
+			if not is_inside_tree(): return
+		_stood = _places_whole()
+		if not _stood: hud.say("Some of the streets here have not come yet. They follow as soon as there is a line.", 8.0)
 	var until := Time.get_ticks_msec() + int(at_most * 1000.0)
 	var calm := 0
 	var last := Time.get_ticks_usec()
@@ -1259,6 +1336,11 @@ func _settled(at_most := 6.0) -> void:
 
 
 func _places_whole() -> bool:
+	if road == null and town:
+		var eye := camera.global_position
+		if not town.complete_near(eye, 160.0): return false
+		for sh: Shell in shells.values() + extra_shells.values():
+			if not sh.drawn() and Vector2(eye.x - sh.frame.origin.x, eye.z - sh.frame.origin.z).length() < sh.reach: return false
 	for sh: Shell in shells.values() + extra_shells.values():
 		for one in [sh.root, sh.outside]:
 			if is_instance_valid(one) and one.is_inside_tree() and "around" in one and not one.around: return false
@@ -1290,16 +1372,51 @@ func start_at_stop(stop_id: String) -> bool:
 		sid = str(spec.start_stretch)
 		at = _vec3(spec.start_at)
 	if sc == _mounted_scene and road == null:
-		journey.trip.stop_charge()
-		if vid == "" and not at.is_finite():
-			_enter_scene(sc)
-		else:
-			_place_in_town(vid, at)
-		_release_aside_save()
-		hud.say("Started at %s" % str(chosen.name), 4.0)
-		_save_now()
+		_jump_in_town(vid, at, func() -> String:
+			journey.trip.stop_charge()
+			_release_aside_save()
+			return "Started at %s" % str(chosen.name))
 		return true
 	_travel(sc, sid, at, false, vid)
+	return true
+
+
+## To another place of the same town. Its streets are built behind the curtain, as after any other journey.
+func _jump_in_town(venue_id: String, at: Vector3, then: Callable) -> void:
+	_let_go()
+	hud.curtain.across(func() -> void:
+		var said: String = then.call()
+		if venue_id == "" and not at.is_finite(): _enter_scene(_mounted_scene)
+		else: _place_in_town(venue_id, at)
+		_sync_clock_light(true)
+		hud.say(said, 5.0)
+		_save_now()
+		await _settled())
+
+
+## The way a stop on the road is passed: towards the next stop of this town, or on from the last one.
+func _way_on(at: Vector3) -> Vector3:
+	var before := Vector3.INF
+	var here := false
+	for cp in journey.checkpoints:
+		if str(cp.get("scene", "")) != _mounted_scene: continue
+		var spot := venue_anchor(str(cp.get("venue", "")), "bay")
+		if not spot.is_finite(): spot = _vec3(cp.get("at", []))
+		if not spot.is_finite(): continue
+		if here: return spot - at
+		here = spot.distance_to(at) < 1.0
+		if not here: before = spot
+	return at - before if here and before.is_finite() else Vector3.ZERO
+
+
+## Into the lane nearest to a stop that has no bay of its own, facing onward.
+func _move_to_lane(at: Vector3) -> bool:
+	if ride == null or ride.traffic == null or ride.traffic.net == null: return false
+	var net = ride.traffic.net
+	var on: Dictionary = net.nearest(at, _way_on(at))
+	if on.is_empty(): return false
+	var pose := Basis.looking_at(net.way(on.lane, on.s))
+	_move_to_point(net.point(on.lane, on.s), pose.get_euler().y)
 	return true
 
 
@@ -1308,21 +1425,26 @@ func _place_in_town(venue_id: String, at: Vector3) -> void:
 		var bay := venue_anchor(venue_id, "bay")
 		if bay.is_finite():
 			var turn: float = shells[venue_id].turn("bay") if shells.has(venue_id) else 0.0
-			_move_to_point(bay, turn)
+			# The place first: its ground is what they stand on.
 			_show_places(bay)
+			_move_to_point(bay, turn)
 			return
 		var door := venue_anchor(venue_id, "door")
 		if door.is_finite():
-			_move_to_point(door, 0.0)
 			_show_places(door)
+			_move_to_point(door, 0.0)
 			return
 	if at.is_finite():
-		_move_to_point(at + Vector3(3.2, 0.0, 6.0), 0.0)
+		if not _move_to_lane(at): _move_to_point(at + Vector3(3.2, 0.0, 6.0), 0.0)
 		_show_places(at)
 
 
 func _no_way(spec: Dictionary) -> String:
 	return "Could not load %s right now. Check connection and press N to try again." % str(spec.get("label", "the next place")).get_slice(" · ", 0)
+
+
+## Where the car stands for whoever comes into a town without a place in it to go to.
+func _entry(spec: Dictionary) -> Vector3: return _vec3(spec.get("entry_car", [3.2, 0.0, 64.9]))
 
 
 func _enter_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF, venue_id := "", allow_fallback := false) -> void:
@@ -1334,15 +1456,16 @@ func _enter_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF
 		var at := start_at if start_at.is_finite() else _vec3(spec.get("start_at", [0.0, 0.0, 0.0]))
 		_place_on_road(at)
 		return
-	if venue_id != "":
+	if venue_id != "" or start_at.is_finite():
 		_place_in_town(venue_id, start_at)
 		return
-	var entry := _vec3(spec.get("entry_car", [3.2, 0.0, 64.9]))
+	var entry := _entry(spec)
 	var entry_yaw := float(spec.get("entry_yaw", 0.0))
 	_move_to_point(entry, entry_yaw)
 
 
 func _move_to_point(car_at: Vector3, car_yaw: float) -> void:
+	_let_go()
 	if ride:
 		ride.driver.release()
 		ride.driver.drive.stop()
@@ -1351,7 +1474,7 @@ func _move_to_point(car_at: Vector3, car_yaw: float) -> void:
 			walker.body = ride.car.position
 			yaw = 0.0
 		else:
-			var beside := car_at + Vector3(1.8, 0.0, 0.0)
+			var beside := car_at + Basis(Vector3.UP, car_yaw) * Vector3(1.8, 0.0, 0.0)
 			var h := town.footing.floor_height_at(beside)
 			if is_nan(h):
 				h = 0.0
@@ -1383,9 +1506,10 @@ func _check_venue_cues() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_looked = 0.0
 		yaw -= event.relative.x * 0.0025
 		pitch = clampf(pitch - event.relative.y * 0.0025, -1.4, 1.4)
-		if state() == "car":
+		if state() == "car" and not ride.outside:
 			yaw = clampf(yaw, -2.6, 2.6)
 	elif event is InputEventMouseButton and event.pressed and not OS.has_feature("web"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -1420,6 +1544,7 @@ func _process(dt: float) -> void:
 	if not blocked:
 		var turn := (1.0 if Input.is_key_pressed(KEY_LEFT) else 0.0) - (1.0 if Input.is_key_pressed(KEY_RIGHT) else 0.0)
 		yaw += turn * dt * 1.8
+		if turn != 0.0: _looked = 0.0
 	var wish := Vector2.ZERO if blocked else hud.keys.way("move", state())
 	var seated := state() == "car"
 	var moved := 0.0
@@ -1437,12 +1562,15 @@ func _process(dt: float) -> void:
 				hud.say("Waiting for the next stretch of road", 2.0)
 			moved = Vector2(ride.car.position.x - before_car.origin.x, ride.car.position.z - before_car.origin.z).length()
 			walker.body = ride.car.position
+	_wished = wish != Vector2.ZERO
+	if seated: _to_door = false
 	if not seated and not blocked:
 		var before := walker.body
-		walker.step(dt, wish, yaw, RUN if hud.keys.held("run", "foot") else WALK)
+		if not (_to_door and _walk_to_door(dt, wish)) and _crossing == "": walker.step(dt, wish, yaw, RUN if hud.keys.held("run", "foot") else WALK)
 		if _waiting_for_ground(walker.body): walker.place(before)
 		elif dt > 0.0:
 			foot_speed = Vector2(walker.body.x - before.x, walker.body.z - before.z).length() / dt
+	_foot_speed = foot_speed
 	if not blocked:
 		var step_dt := minf(dt, 0.1)
 		var speed := absf(ride.driver.speed()) if (seated and ride) else foot_speed
@@ -1470,7 +1598,14 @@ func _process(dt: float) -> void:
 	if road != null and road.here != null:
 		road.occupy(_occupied_points())
 		did_cross = road.cross(walker.body)
+	# Behind a car that drives, the eye comes round again by itself.
+	_looked += dt
+	if seated and ride and ride.outside and _looked > 1.6 and absf(ride.driver.speed()) > 2.0:
+		var back := 1.0 - exp(-2.4 * dt)
+		yaw = lerpf(wrapf(yaw, -PI, PI), 0.0, back)
+		pitch = lerpf(pitch, 0.0, back)
 	_sync_camera(dt)
+	_show_you(dt)
 	if road != null and road.here != null:
 		if not did_cross:
 			road.follow(dt, camera.global_position)
@@ -1486,7 +1621,8 @@ func _process(dt: float) -> void:
 		ride.show_at(dt, camera, {"daylight": rig.day, "rain": 0.0, "page": dash.page()})
 		ride.car.light(rig)
 	ears.hear(dt)
-	var arrived := journey.check_proximity(walker.body, road.here.id if (road != null and road.here != null) else "")
+	# Behind the curtain of a jump the car still rolls on. Where it gets to does not count: the jump goes to a stop itself.
+	var arrived := {} if hud.curtain.busy else journey.check_proximity(walker.body, road.here.id if (road != null and road.here != null) else "")
 	if arrived.get("ok", false):
 		hud.say(str(arrived.get("message", "")), 7.0)
 		_save_now()
@@ -1524,6 +1660,9 @@ func _step_warm() -> void:
 			if ride:
 				ride.car.show_at(0.0, camera, {"daylight": rig.day, "rain": 0.0, "inside": false})
 				ride.car.light(rig)
+			if you and door.is_finite():
+				you.warm()
+				you.step(0.0, {"how": "foot", "at": Transform3D(Basis(), door + out * 3.0)})
 			if door.is_finite():
 				camera.look_at_from_position(door + out * 0.35 + Vector3.UP * 0.65, bay + Vector3.UP * 0.85 if bay.is_finite() else door + out * 8.0)
 		2:
@@ -1579,14 +1718,132 @@ func _sync_camera(dt: float) -> void:
 	if _filmed != -1: _cut_to(-1)
 	if state() == "car" and ride:
 		camera.global_transform = ride.eye(dt, yaw, pitch)
+		camera.fov = FOV + ride.widens()
+		return
+	camera.fov = FOV
+	if you and over_shoulder:
+		var to := shoulder.eye(walker, yaw, pitch, dt)
+		_ease = minf(1.0, _ease + dt / 0.8)
+		camera.global_transform = _ease_from.interpolate_with(to, smoothstep(0.0, 1.0, _ease)) if _ease < 1.0 else to
 	else:
 		camera.position = walker.eye(yaw)
 		camera.rotation = Vector3(pitch, yaw, 0.0)
 
 
+# Another figure. The one there was stays if it cannot be read.
+func _be(one: String) -> void:
+	if you == null or one == who: return
+	you.cut()
+	if you.open(FIGURE % one): who = one
+
+
+# Whoever plays, where they are, and as much of them as this view can show.
+# Whether they stand on the driver's side, no farther than this from where one gets in or has got out.
+func _by_the_door(entering: bool, far: float) -> bool:
+	if you == null: return false
+	var spot := you.beside(ride.car.global_transform, entering)
+	var there := ride.car.global_transform.affine_inverse()
+	return walker.body.distance_to(spot) < far and (there * walker.body).x * (there * spot).x > 0.5
+
+
+# Straight to the driver's door, or round the car by the shorter end that is free. Empty if no way leads there.
+func _way_to_door() -> Array:
+	if you == null: return []
+	var spot := you.beside(ride.car.global_transform)
+	var ways := [[spot]]
+	var half := Vector2(ride.car.sheet.size[1], ride.car.sheet.size[0]) * 0.5 + Vector2(0.55, 0.45)
+	var side := signf((ride.car.global_transform.affine_inverse() * walker.body).x)
+	for end in [-1.0, 1.0]:
+		var near_: Vector3 = ride.car.global_transform * Vector3(side * half.x, 0, end * half.y)
+		var far: Vector3 = ride.car.global_transform * Vector3(-side * half.x, 0, end * half.y)
+		ways.append([near_, far, spot])
+	var best := []
+	var least := 12.0
+	for way in ways:
+		var from := walker.body
+		var long := 0.0
+		for to: Vector3 in way:
+			var on := walker.ground.floor_height_at(Vector3(to.x, from.y, to.z)) as float
+			to = Vector3(to.x, on, to.z)
+			if is_nan(on) or not walker.opens(from, to):
+				long = INF
+				break
+			long += from.distance_to(to)
+			from = to
+		if long < least:
+			least = long
+			best = way
+	return best
+
+
+## Whoever is set down somewhere else is not on their way to a door any more, nor half through one, and the eye goes with them.
+func _let_go() -> void:
+	_to_door = false
+	_door_way = []
+	if you: you.cut()
+	_crossing = ""
+	if ride: ride.swings_door = true
+	_ease = 1.0
+	shoulder.reset()
+
+
+func _get_in() -> void:
+	_to_door = false
+	_crossing = "in" if _by_the_door(true, 1.0) else ""
+	ride.swings_door = _crossing == ""
+	ride.enter(camera)
+	yaw = 0.0
+	pitch = 0.0
+
+
+# Three steps to the door by themselves. Any key gives the feet back.
+func _walk_to_door(dt: float, wish: Vector2) -> bool:
+	_door_time += dt
+	if wish != Vector2.ZERO or ride == null or not ride.near(walker.body):
+		_to_door = false
+		return false
+	var way: Vector3 = _door_way[0] - walker.body
+	way.y = 0.0
+	if way.length() < (0.12 if _door_way.size() == 1 else 0.3):
+		_door_way.pop_front()
+		if _door_way.is_empty(): _get_in()
+		return true
+	if _door_time > 6.0:
+		_get_in()
+		return true
+	walker.step(dt, Vector2(0, 1), atan2(-way.x, -way.z), 3.4 if _door_way.size() > 1 else clampf(way.length() / 0.4, 0.3, 1.0) * 2.4)
+	return true
+
+
+func _show_you(dt: float) -> void:
+	if you == null: return
+	you.visible = not journey.opening_active() and _viewer == Transform3D()
+	if not you.visible: return
+	# Whoever steers or walks off is through the door at once, and so is whoever is somewhere else by now.
+	if _crossing != "" and ((_crossing == "in") != (state() == "car") or _wished or absf(ride.driver.speed()) > 0.5):
+		you.cut()
+		_crossing = ""
+	if _crossing != "":
+		you.step(dt, {"how": _crossing, "at": ride.car.global_transform, "car": ride.car, "wheel": CarBody.rim_angle(ride.car.wheel_angle), "floor": walker.ground.floor_height_at,
+			"landing": Transform3D(Basis(Vector3.UP, walker.facing), walker.body), "seen": "all" if (ride.outside if _crossing == "in" else over_shoulder) else "shadow"})
+		return
+	if state() == "car":
+		you.step(dt, {"how": "car", "at": ride.car.global_transform, "car": ride.car, "wheel": CarBody.rim_angle(ride.car.wheel_angle), "seen": "all" if ride.outside else "headless"})
+		return
+	var seen := "all"
+	# Nobody looks down their own collar.
+	if not over_shoulder or shoulder.close(): seen = "shadow"
+	# Out of their own eyes the body faces with the look.
+	if not over_shoulder: walker.facing = yaw
+	var feet := walker.body - Vector3.UP * (walker.lift + walker.rise)
+	you.step(dt, {"how": "foot", "at": Transform3D(Basis(Vector3.UP, walker.facing), feet), "speed": _foot_speed, "running": walker.stride.jogging, "lift": walker.lift, "load": walker.stride.load, "floor": walker.ground.floor_height_at, "seen": seen})
+
+
 # The eye is used to the light at once after a cut.
 func _cut_to(shot: int) -> void:
 	_filmed = shot
+	shoulder.reset()
+	_ease = 1.0
 	for sh: Shell in shells.values():
 		if sh.drawn() and sh.root.has_method("arrive"): sh.root.arrive()
 
@@ -1718,9 +1975,13 @@ func _publish_web_state() -> void:
 	var payload := {
 		"ready": not _restoring_road,
 		"changing": hud.curtain.busy or _restoring_road,
+		"stood": _stood,
 		"x": walker.body.x,
 		"z": walker.body.z,
 		"seated": state() == "car",
+		"view": (ride.view if state() == "car" else "shoulder" if you and over_shoulder else "eyes") if ride else "",
+		"who": who if you else "",
+		"crossing": _crossing,
 		"itself": ride != null and ride.driver.driving_itself(),
 		"insides": (camera.cull_mask & Surroundings.INSIDE) != 0,
 		"drawn": shells.keys().filter(func(id): return shells[id].drawn()),
@@ -1776,6 +2037,8 @@ func snapshot() -> Dictionary:
 		"yaw": yaw,
 		"doors": door_states,
 		"ride": ride.state() if ride else kept.get("ride", {}),
+		"over_shoulder": over_shoulder,
+		"who": who,
 		"journey": journey.snapshot(),
 	}, true)
 	if road != null and road.here != null:
@@ -1786,9 +2049,14 @@ func snapshot() -> Dictionary:
 
 
 func _restore(from: Dictionary) -> void:
+	_let_go()
 	if from.is_empty():
 		return
 	kept = from
+	# From before there were four views.
+	if from.get("ride") is Dictionary and not from.ride.has("view"): from.ride.view = "chase"
+	over_shoulder = bool(from.get("over_shoulder", true))
+	if from.get("who") in FIGURES: _be(from.who)
 	if from.get("journey") is Dictionary:
 		journey.restore(from.journey)
 	var saved_stretch := str(from.get("stretch", ""))
@@ -1809,7 +2077,9 @@ func _restore(from: Dictionary) -> void:
 			return
 	else:
 		saved_stretch = ""
-		if OS.has_feature("web") and spec.has("parcels"):
+		# A page has the first streets of a town from the start. What stands further on still has to come, as does a city with parcels.
+		var afar := saved_at.is_finite() and saved_at.distance_to(_entry(spec)) > AFAR
+		if OS.has_feature("web") and (spec.has("parcels") or afar):
 			_restoring_road = true
 			_restore_road_async.call_deferred(from, journey.active_scene, "", saved_at)
 			return
@@ -1828,7 +2098,7 @@ func _apply_saved_pose(from: Dictionary) -> void:
 	if road != null and str(from.get("stretch", "")).is_empty():
 		if ride and from.get("ride") is Dictionary:
 			ride.seated = from.ride.get("seated", false)
-			ride.outside = from.ride.get("outside", false)
+			ride.view = str(from.ride.view)
 		_place_on_road(_vec3(journey.scene_spec(_mounted_scene).start_at))
 		return
 	var saved_doors = from.get("doors", {})
@@ -1846,6 +2116,7 @@ func _apply_saved_pose(from: Dictionary) -> void:
 			_show_places(at)
 	if from.get("yaw") is float and is_finite(from.yaw):
 		yaw = from.yaw
+	walker.facing = yaw
 
 
 func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: String, saved_at: Vector3) -> void:

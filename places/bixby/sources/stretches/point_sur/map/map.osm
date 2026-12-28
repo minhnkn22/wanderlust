@@ -20119,7 +20119,6 @@
   <node id="2330797143" lat="36.2870697" lon="-121.8435312">
     <tag k="barrier" v="toll_booth"/>
     <tag k="name" v="Andrew Molera State Park Entrance Station"/>
-    <tag k="website" v="http://www.parks.ca.gov/?page_id=582"/>
   </node>
   <node id="2330797162" lat="36.2874591" lon="-121.8445598"/>
   <node id="2330797172" lat="36.2879393" lon="-121.8442515"/>
@@ -57238,7 +57237,6 @@
     <nd ref="1905003975"/>
     <nd ref="1905003973"/>
     <nd ref="1905003960"/>
-    <tag k="addr:county" v="Monterey"/>
     <tag k="attribution" v="Farmland Mapping and Monitoring Program"/>
     <tag k="description" v="prime farmland"/>
     <tag k="landuse" v="farmland"/>
@@ -57256,7 +57254,6 @@
     <nd ref="12272119580"/>
     <nd ref="2689409808"/>
     <nd ref="2689409797"/>
-    <tag k="addr:county" v="Monterey"/>
     <tag k="attribution" v="Farmland Mapping and Monitoring Program"/>
     <tag k="description" v="farmland of statewide importance"/>
     <tag k="landuse" v="farmland"/>
@@ -57556,7 +57553,6 @@
     <tag k="seamark:reference" v="USCG 280"/>
     <tag k="seamark:type" v="light_major"/>
     <tag k="source" v="bing"/>
-    <tag k="website" v="http://www.pointsur.org/"/>
     <tag k="wheelchair" v="no"/>
     <tag k="wikidata" v="Q7208173"/>
     <tag k="wikipedia" v="en:Point Sur Lighthouse"/>
@@ -76584,7 +76580,6 @@
     <tag k="operator" v="Ventana Wildlife Society"/>
     <tag k="operator:type" v="private"/>
     <tag k="tourism" v="museum"/>
-    <tag k="website" v="https://www.ventanaws.org/discovery_center.html"/>
   </way>
   <way id="995743419">
     <nd ref="373800378"/>
@@ -98577,7 +98572,6 @@
     <tag k="protect_class" v="21"/>
     <tag k="protection_title" v="State Park"/>
     <tag k="type" v="boundary"/>
-    <tag k="website" v="https://www.parks.ca.gov/?page_id=582"/>
     <tag k="wikidata" v="Q3819170"/>
     <tag k="wikipedia" v="en:Andrew Molera State Park"/>
   </relation>
@@ -99351,7 +99345,6 @@
     <tag k="source" v="https://www.ecfr.gov/cgi-bin/retrieveECFR?gp=&amp;SID=c5dc3424ae799143c42a14559dafc551&amp;mc=true&amp;r=PART&amp;n=pt15.3.922#se15.3.922_1130"/>
     <tag k="source:name" v="15 CFR §922.130 and Appendices A and F to Subpart M"/>
     <tag k="type" v="boundary"/>
-    <tag k="website" v="https://montereybay.noaa.gov/"/>
     <tag k="wikidata" v="Q5767000"/>
     <tag k="wikipedia" v="en:Monterey Bay National Marine Sanctuary"/>
   </relation>

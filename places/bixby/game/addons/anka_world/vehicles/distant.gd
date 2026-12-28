@@ -150,8 +150,26 @@ func plates(pictures: Array) -> void:
 	_plates.material_override.set_shader_parameter("cells", Vector2(ACROSS, down))
 
 
-## Every part and finish of a file in one surface, for distant.gdshader.
+## Its light copy and its plain one, for whoever wants them in memory before the first car comes, or while no car is there. All cars of a folder share them, wherever they stand.
+static func kept(folder: String) -> Array:
+	var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("sheet.json")))
+	return ["far.glb.bin", "plain.glb.bin"].map(func(name): return folder.path_join(name)).filter(FileAccess.file_exists).map(func(path): return whole(path, sheet))
+
+
+# path -> weakref of its mesh
+static var _read := {}
+
+
+## Every part and finish of a file in one surface, for distant.gdshader. The same mesh for everybody, as long as somebody has it.
 static func whole(path: String, sheet: Dictionary) -> ArrayMesh:
+	var there: ArrayMesh = _read[path].get_ref() if _read.has(path) else null
+	if there == null:
+		there = _whole(path, sheet)
+		_read[path] = weakref(there)
+	return there
+
+
+static func _whole(path: String, sheet: Dictionary) -> ArrayMesh:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	var error := doc.append_from_buffer(FileAccess.get_file_as_bytes(path), "", state)

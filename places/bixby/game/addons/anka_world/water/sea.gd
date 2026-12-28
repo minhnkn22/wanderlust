@@ -11,6 +11,7 @@ extends MeshInstance3D
 ## of the water is whose.
 
 const Look := preload("sea.gdshader")
+const Bits := preload("../display/bits.gd")
 const RINGS := 150
 const SPOKES := 192
 const HORIZON := 290000.0
@@ -27,9 +28,10 @@ static var _ripples: ImageTexture
 func setup(still: float, bed: Texture2D, frame: Rect2, photo: Texture2D = null, photo_frame := Rect2(0, 0, 1, 1)) -> void:
 	level = still
 	# The same for every sea.
-	if _round == null: _round = _sheet()
+	var bits := Bits.new()
+	ahead(bits)
+	bits.all()
 	mesh = _round
-	if _ripples == null: _ripples = ripples()
 	water.shader = Look
 	material_override = water
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -114,34 +116,70 @@ static func _corner(r: Rect2) -> Vector4:
 	return Vector4(r.position.x, r.position.y, 1.0 / r.size.x, 1.0 / r.size.y)
 
 
-static func _sheet() -> ArrayMesh:
+## What every sea needs and only the first one makes: half a second of a browser's time, a few milliseconds in each bit. Put it down while the coast is still far off, and setup() finds it done.
+static func ahead(bits: Bits) -> void:
+	if _round == null: _sheet(bits)
+	if _ripples == null: _make_ripples(bits)
+
+
+static func _sheet(bits: Bits) -> void:
 	var at := PackedVector3Array([Vector3.ZERO])
+	at.resize(1 + RINGS * SPOKES)
 	var index := PackedInt32Array()
-	for i in RINGS:
-		# Each ring is wider than the last by the same share.
-		var r := 1.5 * (pow(HORIZON / 1.5, float(i) / (RINGS - 1)))
-		for k in SPOKES: at.append(Vector3(cos(TAU * k / SPOKES) * r, 0, sin(TAU * k / SPOKES) * r))
-	for k in SPOKES: index.append_array([0, 1 + k, 1 + (k + 1) % SPOKES])
-	for i in RINGS - 1:
-		var a := 1 + i * SPOKES
-		for k in SPOKES:
-			var l := (k + 1) % SPOKES
-			index.append_array([a + k, a + SPOKES + k, a + l, a + l, a + SPOKES + k, a + SPOKES + l])
-	var normals := PackedVector3Array()
-	normals.resize(at.size())
-	normals.fill(Vector3.UP)
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = at
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_INDEX] = index
-	var made := ArrayMesh.new()
-	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return made
+	index.resize(3 * SPOKES + 6 * SPOKES * (RINGS - 1))
+	# In a row of its own, for a packed array would be copied for the one who writes into it.
+	var made := [at, index]
+	for from in range(0, RINGS, 5): bits.add(func():
+		var points: PackedVector3Array = made[0]
+		var corners: PackedInt32Array = made[1]
+		made[0] = null
+		made[1] = null
+		for i in range(from, from + 5):
+			# Each ring is wider than the last by the same share.
+			var r := 1.5 * (pow(HORIZON / 1.5, float(i) / (RINGS - 1)))
+			var a := 1 + i * SPOKES
+			var to := 3 * SPOKES + 6 * SPOKES * i
+			for k in SPOKES:
+				points[a + k] = Vector3(cos(TAU * k / SPOKES) * r, 0, sin(TAU * k / SPOKES) * r)
+				var l := (k + 1) % SPOKES
+				if i == 0:
+					corners[k * 3] = 0
+					corners[k * 3 + 1] = 1 + k
+					corners[k * 3 + 2] = 1 + l
+				if i == RINGS - 1: continue
+				corners[to] = a + k
+				corners[to + 1] = a + SPOKES + k
+				corners[to + 2] = a + l
+				corners[to + 3] = a + l
+				corners[to + 4] = a + SPOKES + k
+				corners[to + 5] = a + SPOKES + l
+				to += 6
+		made[0] = points
+		made[1] = corners)
+	bits.add(func():
+		var normals := PackedVector3Array()
+		normals.resize(made[0].size())
+		normals.fill(Vector3.UP)
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = made[0]
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_INDEX] = made[1]
+		var mesh_ := ArrayMesh.new()
+		mesh_.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		_round = mesh_)
 
 
 ## One square of wind sea that repeats: slopes in red and green around a half, height in blue. The same every time.
 static func ripples() -> ImageTexture:
+	if _ripples == null:
+		var bits := Bits.new()
+		_make_ripples(bits)
+		bits.all()
+	return _ripples
+
+
+static func _make_ripples(bits: Bits) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 7
 	var n := SQUARE
@@ -149,39 +187,64 @@ static func ripples() -> ImageTexture:
 	var dx := PackedFloat32Array()
 	var dz := PackedFloat32Array()
 	for a: PackedFloat32Array in [high, dx, dz]: a.resize(n * n)
-	var wide := TAU / n
+	var made := [high, dx, dz]
 	var turns := PackedFloat32Array()
 	turns.resize(n)
-	for i in n: turns[i] = sin(i * wide)
+	for i in n: turns[i] = sin(i * TAU / n)
 	for w in 48:
 		var long := pow(2.0, random.randf_range(1.0, 5.2))
 		var turn := random.randfn(0.0, 0.75)
 		var kx := roundi(cos(turn) * long)
 		var kz := roundi(sin(turn) * long)
 		if kx == 0 and kz == 0: continue
-		var k := Vector2(kx, kz).length()
-		var size := pow(k, -1.35)
+		var size := pow(Vector2(kx, kz).length(), -1.35)
 		var phase := random.randi_range(0, n - 1)
-		var at := 0
-		for j in n:
-			var row := phase + kz * j
-			for i in n:
-				var s := turns[posmod(row + kx * i, n)]
-				var c := turns[posmod(row + kx * i + n / 4, n)]
-				# Crests are sharper than troughs.
-				high[at] += size * (s + 0.25 * s * s)
-				dx[at] += size * kx * c
-				dz[at] += size * kz * c
-				at += 1
+		for from in range(0, n, 32): bits.add(func(): _wave(made, turns, kx, kz, size, phase, from, from + 32))
+	bits.add(func(): _paint(made, bits))
+
+
+static func _wave(made: Array, turns: PackedFloat32Array, kx: int, kz: int, size: float, phase: int, from: int, to: int) -> void:
+	var n := SQUARE
+	var high: PackedFloat32Array = made[0]
+	var dx: PackedFloat32Array = made[1]
+	var dz: PackedFloat32Array = made[2]
+	made.fill(null)
+	var at := from * n
+	for j in range(from, to):
+		var row := phase + kz * j
+		for i in n:
+			var s := turns[posmod(row + kx * i, n)]
+			var c := turns[posmod(row + kx * i + n / 4, n)]
+			# Crests are sharper than troughs.
+			high[at] += size * (s + 0.25 * s * s)
+			dx[at] += size * kx * c
+			dz[at] += size * kz * c
+			at += 1
+	made[0] = high
+	made[1] = dx
+	made[2] = dz
+
+
+static func _paint(made: Array, bits: Bits) -> void:
+	var n := SQUARE
 	var image := Image.create(n, n, false, Image.FORMAT_RGB8)
-	var most := 0.0
-	var top := 0.0
-	for i in n * n:
-		most += dx[i] * dx[i] + dz[i] * dz[i]
-		top += high[i] * high[i]
-	var slope := 0.12 / sqrt(most / (n * n) * 0.5)
-	var tall := 0.17 / sqrt(top / (n * n))
-	for i in n * n:
-		image.set_pixel(i % n, i / n, Color(clampf(0.5 + dx[i] * slope, 0, 1), clampf(0.5 + dz[i] * slope, 0, 1), clampf(0.45 + high[i] * tall, 0, 1)))
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
+	var sums := [0.0, 0.0]
+	for from in range(0, n, 32): bits.add(func():
+		var most := 0.0
+		var top := 0.0
+		for i in range(from * n, (from + 32) * n):
+			most += made[1][i] * made[1][i] + made[2][i] * made[2][i]
+			top += made[0][i] * made[0][i]
+		sums[0] += most
+		sums[1] += top)
+	for from in range(0, n, 16): bits.add(func():
+		var high: PackedFloat32Array = made[0]
+		var dx: PackedFloat32Array = made[1]
+		var dz: PackedFloat32Array = made[2]
+		var slope := 0.12 / sqrt(sums[0] / (n * n) * 0.5)
+		var tall := 0.17 / sqrt(sums[1] / (n * n))
+		for i in range(from * n, (from + 16) * n):
+			image.set_pixel(i % n, i / n, Color(clampf(0.5 + dx[i] * slope, 0, 1), clampf(0.5 + dz[i] * slope, 0, 1), clampf(0.45 + high[i] * tall, 0, 1))))
+	bits.add(func():
+		image.generate_mipmaps()
+		_ripples = ImageTexture.create_from_image(image))

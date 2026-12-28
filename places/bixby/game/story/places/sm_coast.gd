@@ -20,12 +20,29 @@ var later: Node
 var bits := Bits.new()
 var _begun := false
 var _was := 0.0
+var _camera: Camera3D
 var _asked := false
 
 
 # Whoever leaves the town while a part of it is being built.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE: bits.drop()
+	if what != NOTIFICATION_PREDELETE: return
+	bits.drop()
+	if is_instance_valid(later): _forget()
+	_see_as_before()
+
+
+# Somebody turned back before they got here.
+func _forget() -> void:
+	if not _asked or _begun: return
+	later.leave(HERE.trim_suffix("/"))
+	_asked = false
+
+
+# The camera is the game's: it sees on over the bay only while there is one.
+func _see_as_before() -> void:
+	if _was > 0.0 and is_instance_valid(_camera): _camera.far = _was
+	_was = 0.0
 
 
 func arrive(eye: Vector3) -> void:
@@ -41,15 +58,17 @@ func follow(eye: Vector3, camera: Camera3D, dt: float) -> void:
 	if later and eye.x < ASKS and not _asked and not _here() and (eye.x < BEGINS or not _left):
 		_asked = true
 		later.bring(HERE.trim_suffix("/"), func(): pass, eye.x - COMES)
+	elif later and eye.x > ASKS + 150.0: _forget()
 	if eye.x < BEGINS and not _begun and _here(): _begin()
 	elif _begun and eye.x > GOES:
-		_leave(camera)
+		_leave()
 		return
 	bits.more(3.0)
 	visible = _begun and bits.empty() and eye.x < COMES + 40.0
 	if not visible: return
 	if camera.far < FAR:
 		_was = camera.far
+		_camera = camera
 		camera.far = FAR
 	sea.show_at(dt, camera.global_position)
 
@@ -58,7 +77,7 @@ func follow(eye: Vector3, camera: Camera3D, dt: float) -> void:
 var _left := false
 
 
-func _leave(camera: Camera3D) -> void:
+func _leave() -> void:
 	for one in get_children(): one.queue_free()
 	sea = null
 	bits.drop()
@@ -66,8 +85,7 @@ func _leave(camera: Camera3D) -> void:
 	if later: Later.drop_pack(HERE.trim_suffix("/"))
 	_asked = false
 	_left = true
-	if _was > 0.0: camera.far = _was
-	_was = 0.0
+	_see_as_before()
 
 
 func _begin() -> void:

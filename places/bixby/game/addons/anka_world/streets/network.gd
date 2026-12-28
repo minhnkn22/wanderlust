@@ -15,6 +15,9 @@ var forks: Array[Dictionary] = []
 const CELL := 32.0
 var _near := {}
 var _boxes: Array[Rect2] = []
+# Cached endpoint per lane and inverse max speed for an admissible A* heuristic in route().
+var _end_at := PackedVector3Array()
+var _inv_max_speed := 0.0
 
 
 ## Incremental loader for Network.setup() so dense street networks (e.g. 4 MB JSON, 160k points) build in ~4 ms slices.
@@ -48,6 +51,8 @@ class Loader:
 		net.along.clear()
 		net._boxes.clear()
 		net._near.clear()
+		net._end_at = PackedVector3Array()
+		net._inv_max_speed = 0.0
 		net.forks.clear()
 		_beside.clear()
 		_idx = 0
@@ -103,6 +108,28 @@ class Loader:
 				_idx += 1
 				if budget_usec > 0 and Time.get_ticks_usec() - began >= budget_usec: return false
 			for row in lanes_: row.alone = _beside.get(row.get("road", -1), 1) == 1
+			var max_spd := 0.0
+			var end_at := PackedVector3Array()
+			end_at.resize(lanes_.size())
+			var chord_ok := true
+			for i in lanes_.size():
+				var spd: float = lanes_[i].speed
+				if spd > max_spd: max_spd = spd
+				var line: PackedVector3Array = net.at[i]
+				if line.size() > 0:
+					end_at[i] = line[line.size() - 1]
+					if line[0].distance_to(end_at[i]) > net.along[i][line.size() - 1] + 0.01:
+						chord_ok = false
+			if chord_ok and max_spd > 0.0:
+				for i in lanes_.size():
+					var ep := end_at[i]
+					for n in lanes_[i].next:
+						if ep.distance_to(net.at[n][0]) > 0.05:
+							chord_ok = false
+							break
+					if not chord_ok: break
+			net._end_at = end_at
+			net._inv_max_speed = (1.0 / max_spd) if (chord_ok and max_spd > 0.0) else 0.0
 			_beside.clear()
 			_idx = 0
 			_phase = 2
@@ -172,6 +199,8 @@ func release_memory() -> void:
 	forks.clear()
 	_near.clear()
 	_boxes.clear()
+	_end_at = PackedVector3Array()
+	_inv_max_speed = 0.0
 
 
 ## Whether a vehicle that wide belongs there: it fits between the walls, may drive there, and where others come towards it
@@ -354,24 +383,75 @@ func about(p: Vector3, within: float) -> PackedInt32Array:
 ## The quickest lanes and turns from one lane to another, both included. Empty if there is no way. `wide` leaves out
 ## what does not take a vehicle of that width, and `who` where its like may not drive.
 func route(from: int, to: int, wide := 0.0, who := "") -> PackedInt32Array:
-	var cost := {from: 0.0}
-	var back := {}
-	var open_ := [from]
-	while not open_.is_empty():
-		var k := 0
-		for i in open_.size():
-			if cost[open_[i]] < cost[open_[k]]: k = i
-		var here: int = open_.pop_at(k)
+	var count := lanes.size()
+	if from < 0 or from >= count or to < 0 or to >= count: return PackedInt32Array()
+	if from == to: return PackedInt32Array([to])
+	var g_cost := PackedFloat32Array()
+	g_cost.resize(count)
+	g_cost.fill(INF)
+	var parent := PackedInt32Array()
+	parent.resize(count)
+	parent.fill(-1)
+	g_cost[from] = 0.0
+	var use_h := _inv_max_speed > 0.0 and _end_at.size() == count
+	var goal_p := _end_at[to] if use_h else Vector3.ZERO
+	var inv_spd := _inv_max_speed
+	var heap_id := PackedInt32Array([from])
+	var heap_f := PackedFloat32Array([_end_at[from].distance_to(goal_p) * inv_spd if use_h else 0.0])
+	while not heap_id.is_empty():
+		var here := heap_id[0]
+		var hf := heap_f[0]
+		var last := heap_id.size() - 1
+		if last > 0:
+			var move_id := heap_id[last]
+			var move_f := heap_f[last]
+			heap_id.resize(last)
+			heap_f.resize(last)
+			var idx := 0
+			while true:
+				var left := idx * 2 + 1
+				if left >= last: break
+				var child := left
+				var right := left + 1
+				if right < last and heap_f[right] < heap_f[left]: child = right
+				if move_f <= heap_f[child]: break
+				heap_id[idx] = heap_id[child]
+				heap_f[idx] = heap_f[child]
+				idx = child
+			heap_id[idx] = move_id
+			heap_f[idx] = move_f
+		else:
+			heap_id.clear()
+			heap_f.clear()
+		var g_here := g_cost[here]
+		var h_here := _end_at[here].distance_to(goal_p) * inv_spd if use_h else 0.0
+		if hf > g_here + h_here + 1e-4: continue
 		if here == to:
 			var found := PackedInt32Array([to])
-			while back.has(found[-1]): found.append(back[found[-1]])
+			var cur := to
+			while parent[cur] >= 0:
+				cur = parent[cur]
+				found.append(cur)
 			found.reverse()
 			return found
-		for n in lanes[here].next:
+		var nexts: PackedInt32Array = lanes[here].next
+		for n in nexts:
 			if not takes(n, wide, who): continue
-			var c: float = cost[here] + length(n) / lanes[n].speed + (1.5 if is_turn(n) else 0.0)
-			if c < cost.get(n, INF):
-				if not open_.has(n): open_.append(n)
-				cost[n] = c
-				back[n] = here
+			var lane_n: Dictionary = lanes[n]
+			var c: float = g_here + along[n][-1] / lane_n.speed + (1.5 if lane_n.has("junction") else 0.0)
+			if c < g_cost[n]:
+				g_cost[n] = c
+				parent[n] = here
+				var nf: float = c + (_end_at[n].distance_to(goal_p) * inv_spd if use_h else 0.0)
+				var pos := heap_id.size()
+				heap_id.append(n)
+				heap_f.append(nf)
+				while pos > 0:
+					var p := (pos - 1) >> 1
+					if heap_f[p] <= nf: break
+					heap_id[pos] = heap_id[p]
+					heap_f[pos] = heap_f[p]
+					pos = p
+				heap_id[pos] = n
+				heap_f[pos] = nf
 	return PackedInt32Array()

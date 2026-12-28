@@ -6891,7 +6891,6 @@
     <tag k="ele" v="00"/>
     <tag k="historic" v="maritime"/>
     <tag k="man_made" v="pier"/>
-    <tag k="website" v="https://www.nps.gov/places/000/torpedo-wharf.htm"/>
   </way>
   <way id="25319217">
     <nd ref="14268240748"/>
@@ -7572,11 +7571,6 @@
     <nd ref="10815298366"/>
     <nd ref="369185405"/>
     <nd ref="369185402"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:housenumber" v="983"/>
-    <tag k="addr:postcode" v="94129"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Marine Drive"/>
     <tag k="amenity" v="cafe"/>
     <tag k="building" v="retail"/>
     <tag k="building:levels" v="2"/>
@@ -7873,10 +7867,6 @@
     <nd ref="3742028892"/>
     <nd ref="1274882521"/>
     <nd ref="1274882493"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:postcode" v="94129"/>
-    <tag k="addr:state" v="CA"/>
-    <tag k="addr:street" v="Golden Gate Bridge"/>
     <tag k="amenity" v="cafe"/>
     <tag k="building" v="yes"/>
     <tag k="building:colour" v="#ffccaa"/>
@@ -7893,9 +7883,7 @@
     <tag k="payment:cash" v="yes"/>
     <tag k="payment:mastercard" v="yes"/>
     <tag k="payment:visa" v="yes"/>
-    <tag k="phone" v="+1-415-603-0366"/>
     <tag k="roof:levels" v="1"/>
-    <tag k="website" v="https://presidio.gov/places/round-house-cafe"/>
     <tag k="wheelchair" v="yes"/>
     <tag k="wikidata" v="Q16255441"/>
     <tag k="wikimedia_commons" v="File:Roundhouse Cafe.jpg"/>
@@ -7997,9 +7985,6 @@
     <nd ref="10815359928"/>
     <nd ref="1274882559"/>
     <nd ref="1274882554"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:country" v="US"/>
-    <tag k="addr:state" v="CA"/>
     <tag k="building" v="yes"/>
     <tag k="building:levels" v="1"/>
     <tag k="check_date" v="2023-04-15"/>
@@ -8122,7 +8107,6 @@
     <tag k="opening_hours" v="09:00-18:00"/>
     <tag k="shop" v="gift"/>
     <tag k="tourism" v="attraction"/>
-    <tag k="website" v="https://www.parksconservancy.org/park-improvements/past-accomplishments/golden-gate-bridge-pavilion.html"/>
     <tag k="wikimedia_commons" v="File:The Golden Gate National Recreation Area, San Francisco, California LCCN2013630482.tif"/>
   </way>
   <way id="169193323">
@@ -8386,8 +8370,6 @@
     <nd ref="10815298373"/>
     <nd ref="369185407"/>
     <nd ref="2532556695"/>
-    <tag k="addr:housenumber" v="986"/>
-    <tag k="addr:street" v="Marine Drive"/>
     <tag k="building" v="yes"/>
     <tag k="building:levels" v="1"/>
     <tag k="height" v="5"/>
@@ -8404,8 +8386,6 @@
     <nd ref="369185408"/>
     <nd ref="369185409"/>
     <nd ref="2532556711"/>
-    <tag k="addr:housenumber" v="987"/>
-    <tag k="addr:street" v="Marine Drive"/>
     <tag k="building" v="toilets"/>
     <tag k="building:levels" v="1"/>
     <tag k="height" v="3"/>
@@ -8658,8 +8638,6 @@
     <nd ref="2918872339"/>
     <nd ref="2918872352"/>
     <nd ref="2918872356"/>
-    <tag k="addr:housenumber" v="959"/>
-    <tag k="addr:street" v="Lincoln Boulevard"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -8675,8 +8653,6 @@
     <nd ref="2918872171"/>
     <nd ref="2918872173"/>
     <nd ref="2918872193"/>
-    <tag k="addr:housenumber" v="963"/>
-    <tag k="addr:street" v="Lincoln Boulevard"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -8692,8 +8668,6 @@
     <nd ref="2918872305"/>
     <nd ref="2918872326"/>
     <nd ref="2918872334"/>
-    <tag k="addr:housenumber" v="961"/>
-    <tag k="addr:street" v="Lincoln Boulevard"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -8709,8 +8683,6 @@
     <nd ref="2918872134"/>
     <nd ref="2918872142"/>
     <nd ref="2918872136"/>
-    <tag k="addr:housenumber" v="953"/>
-    <tag k="addr:street" v="Lincoln Boulevard"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -8726,8 +8698,6 @@
     <nd ref="2918872195"/>
     <nd ref="2918872311"/>
     <nd ref="2918872196"/>
-    <tag k="addr:housenumber" v="956"/>
-    <tag k="addr:street" v="Lincoln Boulevard"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -8743,8 +8713,6 @@
     <nd ref="2918872321"/>
     <nd ref="2918872343"/>
     <nd ref="2918872349"/>
-    <tag k="addr:housenumber" v="960"/>
-    <tag k="addr:street" v="Lincoln Boulevard"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -8760,8 +8728,6 @@
     <nd ref="2918872123"/>
     <nd ref="2918872119"/>
     <nd ref="2918872126"/>
-    <tag k="addr:housenumber" v="952"/>
-    <tag k="addr:street" v="Lincoln Boulevard"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -8777,8 +8743,6 @@
     <nd ref="2918872164"/>
     <nd ref="2918872180"/>
     <nd ref="2918872167"/>
-    <tag k="addr:housenumber" v="955"/>
-    <tag k="addr:street" v="Lincoln Boulevard"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -8794,8 +8758,6 @@
     <nd ref="2918872161"/>
     <nd ref="2918872176"/>
     <nd ref="2918872183"/>
-    <tag k="addr:housenumber" v="964"/>
-    <tag k="addr:street" v="Lincoln Boulevard"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -8811,8 +8773,6 @@
     <nd ref="2918872147"/>
     <nd ref="2918872154"/>
     <nd ref="2918872148"/>
-    <tag k="addr:housenumber" v="954"/>
-    <tag k="addr:street" v="Lincoln Boulevard"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -8828,8 +8788,6 @@
     <nd ref="2918872329"/>
     <nd ref="2918872345"/>
     <nd ref="2918872332"/>
-    <tag k="addr:housenumber" v="957"/>
-    <tag k="addr:street" v="Lincoln Boulevard"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -8847,8 +8805,6 @@
     <nd ref="2918872348"/>
     <nd ref="2918872355"/>
     <nd ref="2918872354"/>
-    <tag k="addr:housenumber" v="958"/>
-    <tag k="addr:street" v="Lincoln Boulevard"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -8866,8 +8822,6 @@
     <nd ref="2918872190"/>
     <nd ref="2918872308"/>
     <nd ref="2918872316"/>
-    <tag k="addr:housenumber" v="962"/>
-    <tag k="addr:street" v="Lincoln Boulevard"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -8893,8 +8847,6 @@
     <nd ref="2918872104"/>
     <nd ref="2918872109"/>
     <nd ref="2918872112"/>
-    <tag k="addr:housenumber" v="951"/>
-    <tag k="addr:street" v="Hoffman Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="10"/>
   </way>
@@ -8904,8 +8856,6 @@
     <nd ref="2918872110"/>
     <nd ref="2918872121"/>
     <nd ref="2918872127"/>
-    <tag k="addr:housenumber" v="969"/>
-    <tag k="addr:street" v="Hoffman Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="2"/>
   </way>
@@ -8920,8 +8870,6 @@
     <nd ref="2918872133"/>
     <nd ref="2918872132"/>
     <nd ref="2918872150"/>
-    <tag k="addr:housenumber" v="966"/>
-    <tag k="addr:street" v="Lincoln Boulevard"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="6"/>
   </way>
@@ -8948,8 +8896,6 @@
     <nd ref="2918931255"/>
     <nd ref="2918931258"/>
     <nd ref="2918931249"/>
-    <tag k="addr:housenumber" v="937"/>
-    <tag k="addr:street" v="Mason Street"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="10"/>
   </way>
@@ -9151,8 +9097,6 @@
     <nd ref="2918931268"/>
     <nd ref="2918931273"/>
     <nd ref="2918931265"/>
-    <tag k="addr:housenumber" v="1659"/>
-    <tag k="addr:street" v="Merchant Road"/>
     <tag k="building" v="yes"/>
     <tag k="height" v="5"/>
   </way>
@@ -9177,8 +9121,6 @@
     <nd ref="2919386424"/>
     <nd ref="2919386426"/>
     <nd ref="2919386427"/>
-    <tag k="addr:housenumber" v="988"/>
-    <tag k="addr:street" v="Marine Drive"/>
     <tag k="building" v="yes"/>
     <tag k="building:levels" v="1"/>
     <tag k="height" v="4"/>
@@ -9197,8 +9139,6 @@
     <nd ref="2919386428"/>
     <nd ref="10815298382"/>
     <nd ref="2919386432"/>
-    <tag k="addr:housenumber" v="989"/>
-    <tag k="addr:street" v="Marine Drive"/>
     <tag k="building" v="yes"/>
     <tag k="building:levels" v="1"/>
     <tag k="height" v="5"/>
@@ -13775,8 +13715,6 @@
     <nd ref="7700873559"/>
     <nd ref="7700873558"/>
     <nd ref="7700873561"/>
-    <tag k="addr:housenumber" v="1211"/>
-    <tag k="addr:street" v="Ramsel Court"/>
     <tag k="building" v="yes"/>
   </way>
   <way id="824720141">
@@ -13785,8 +13723,6 @@
     <nd ref="7700873563"/>
     <nd ref="7700873562"/>
     <nd ref="7700873565"/>
-    <tag k="addr:housenumber" v="1234"/>
-    <tag k="addr:street" v="Ramsel Court"/>
     <tag k="building" v="yes"/>
   </way>
   <way id="824720142">
@@ -13795,8 +13731,6 @@
     <nd ref="7700873567"/>
     <nd ref="7700873566"/>
     <nd ref="7700873569"/>
-    <tag k="addr:housenumber" v="1235"/>
-    <tag k="addr:street" v="Ramsel Court"/>
     <tag k="building" v="yes"/>
   </way>
   <way id="824720143">
@@ -13805,8 +13739,6 @@
     <nd ref="7700873571"/>
     <nd ref="7700873570"/>
     <nd ref="7700873573"/>
-    <tag k="addr:housenumber" v="1236"/>
-    <tag k="addr:street" v="Ramsel Court"/>
     <tag k="building" v="yes"/>
   </way>
   <way id="824720144">
@@ -13815,8 +13747,6 @@
     <nd ref="7700873575"/>
     <nd ref="7700873574"/>
     <nd ref="7700873577"/>
-    <tag k="addr:housenumber" v="1238"/>
-    <tag k="addr:street" v="Ramsel Court"/>
     <tag k="building" v="yes"/>
   </way>
   <way id="824720145">
@@ -13825,8 +13755,6 @@
     <nd ref="7700873579"/>
     <nd ref="7700873578"/>
     <nd ref="7700873581"/>
-    <tag k="addr:housenumber" v="1251"/>
-    <tag k="addr:street" v="Armistead Road"/>
     <tag k="building" v="yes"/>
   </way>
   <way id="837812927">
@@ -17073,7 +17001,6 @@
     <tag k="covered" v="booth"/>
     <tag k="height" v="2"/>
     <tag k="payment:coins" v="yes"/>
-    <tag k="phone" v="+1-415-345-9785"/>
   </way>
   <way id="1564594100">
     <nd ref="65374006"/>
@@ -17425,7 +17352,6 @@
     <tag k="note" v="stands on pillars"/>
     <tag k="surface" v="asphalt"/>
     <tag k="type" v="multipolygon"/>
-    <tag k="website" v="https://www.nps.gov/places/000/torpedo-wharf.htm"/>
     <tag k="wikidata" v="Q66040792"/>
     <tag k="wikimedia_commons" v="Category:Torpedo Wharf"/>
     <tag k="wikipedia" v="en:Torpedo Wharf"/>
@@ -17441,8 +17367,6 @@
     <member type="way" ref="592952249" role="outer"/>
     <member type="way" ref="592952251" role="outer"/>
     <member type="way" ref="592952246" role="outer"/>
-    <tag k="addr:city" v="San Francisco"/>
-    <tag k="addr:state" v="CA"/>
     <tag k="alt_name" v="The Presidio"/>
     <tag k="communication:amateur_radio:pota" v="US-7889"/>
     <tag k="disused:landuse" v="military"/>
@@ -17456,7 +17380,6 @@
     <tag k="short_name" v="Presidio"/>
     <tag k="source:operator" v="https://presidio.gov/about/presidio-trust/partnership-for-the-presidio"/>
     <tag k="type" v="multipolygon"/>
-    <tag k="website" v="https://www.presidio.gov/"/>
     <tag k="wikidata" v="Q1755360"/>
     <tag k="wikimedia_commons" v="Category:Presidio of San Francisco"/>
     <tag k="wikipedia" v="en:Presidio of San Francisco"/>

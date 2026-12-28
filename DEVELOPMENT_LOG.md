@@ -1,5 +1,49 @@
 # Wanderlust development log
 
+## Astra's review of the way to the sea: nine faults mended · 28 December 2026
+
+Reviewed at `35540bd4` ("fix first"), PR #112. Atum World `1c4f2784` (its #103). What a headless test can see was seen to fail on the old code first (`tests/story.gd` `_the_sea`, 14 checks; `anka_bits.gd`, `anka_browser.gd`, `streets.py` in the engine).
+
+- "Start here" on the Incline or the highway from another city ended at the guest room. `_enter_scene` now goes to the place of the stop also when it has no house.
+- `N` pressed just before a stop gave two: the car rolled on behind the curtain into the radius, and then the jump went to the one after. Nothing counts behind the curtain.
+- The maps out of OpenStreetMap carried what people tag houses with: 1,027 parcel numbers of the county, addresses, some telephone numbers. No names of owners. No tool here reads them. Taken out of all seven maps and of `services_overpass.json`, and the engine's map tool keeps none any more. Outlines and names are unchanged. **They remain in the history of `main` since 27 December**; rewriting it is the owner's decision.
+- A trip saved by the sea opened on a page in a town without its streets, which then popped up. More than 250 m from a town's entry it opens behind the curtain, like a journey, and waits for what still has to be fetched. That wait counts as for other places (a minute, or eight seconds without a line), and it says so if something is still missing.
+- Downloads for a stretch that somebody turned back from ran on. `sm_streets.gd` and `sm_coast.gd` let go of them 150 m beyond where they ask, and when the town goes.
+- Railings and parked cars were added to the walls again at every return: 6,480 numbers each time. The ground knows them now.
+- The legs to the Incline and the highway counted 3.5 and 2.5 km. The route has 5,246 and 627 m.
+- After going from the sea straight to a city the eye still saw 60 km there. The bay gives the camera back its own reach when it goes.
+- The check in Chrome let `N` help when the car had not reached the highway by itself. It has to get there now, and the page is opened again there: the streets must stand when the curtain lifts.
+
+Found by the new test: a stretch being built kept the loop from letting go of those after it.
+
+## To the sea, assembled with the views · 28 December 2026
+
+`feat/to-the-sea`: `feat/dewey` at `ad7ffe60` (Berkeley Street to Ocean Avenue, the California Incline, Pacific Coast Highway) on top of `feat/views-and-you`, with Atum World `b939999a` (`feat/to-the-sea` there: `feat/guest-room` at `d5b97245` on main).
+
+Mended while assembling: `N` and "Start here" on the Incline and the highway set the car across the road facing north, and the streets were built while one watched. In the same town a jump now goes through the curtain (`_jump_in_town`), into the nearest lane that leads to the next stop (`_move_to_lane`, `_way_on`), and the curtain waits until the sections of the town, the stretches of street and the bay stand (`sm_streets.gd` `around`). The story test asks for the lane, the heading and that everything stands.
+
+The check in Chrome went from breakfast straight to San Francisco, so the new streets would have been published without a shader recorded or a picture seen. It now looks at six places on the way, jumps to the Incline, drives down to the highway and gets out there (`tools/story_browser_check.mjs`, 4b). 687 programs recorded anew. Page of 28 December, M2 mini: 40 story and 31 Highway 1 checks, no errors, none missed; 16.7 ms a frame on the Incline, one of 67; two of 150 to 167 ms where the eye was set down 2 km on; on Dewey Street 150 ms at 46 m and once 567 ms at the start (Neon has found and mended the cause, `feat/one-trip`, for the next assembly). Footprint of tab and graphics 1,087 + 980 MB after the story, 1,057 + 945 on Highway 1. 68 MB before one can play, 854 MB in all.
+
+## Astra's review of the views: six faults mended · 28 December 2026
+
+Reviewed at `1cc71769` ("fix first"); each was seen to fail in a test before it was mended. Atum World `1f1c927e` (its #102).
+
+- A jump by `T` or `N` while somebody walked to the car, got in or got out left them on their way to the old door: the figure stayed up to 2 km behind, or they were taken into the seat six seconds later. `story.gd` `_let_go()` ends the way, the crossing and the camera's easing wherever somebody is set down; `ride.set_down()` shuts the door.
+- The camera came flying from the old place when the shoulder view was chosen after a jump. Same cause; a change of view ends the easing too.
+- The eye went into the parked car on ground above sea level, and through a shut door at their back. Mended in the engine.
+- `V`, `8`, `F` and `N` worked under the open list of stops. The list has the keys to itself now.
+- Tests did not see any of it. New `tests/traveller_breaks.gd` (31 checks, 10 s) goes through all of these and a save half through the door; the check in Chrome asks that somebody is seen getting in.
+
+Found by that test: after a jump to a place not yet built one stood at height 0 and rose out of the ground for half a second. The place now comes before whoever stands in it. `tests/story_parcels.py` knows the players' folder.
+
+## Views and the player's figure, assembled and on the link · 28 December 2026
+
+`feat/views-and-you` with Atum World #101 (`89d1b69e`, merged as `34ffba4a`). Reused: the older game's distances, the engine's boom, the two Rocketbox figures Astra prepared, the engine's walker and ride. The first page (12:32) had nobody in it because `tools/story_web.py` did not name the new folder; 60 checks passed all the same, and only the pictures told. Checks now ask for the figure, for both travellers and all four views. 649 shader programs recorded anew. Second page: 34 + 31 checks, no errors, pictures looked at one by one (room, forecourt, both travellers, boarding, four views, the first bends). Frames and memory are in [the project state](PROJECT_STATE.md).
+
+## Two figures beside the story · 28 December 2026
+
+Pinned Atum World `145d8c1c` on feat/the-traveller. The [traveller test](places/bixby/tests/traveller.gd) sets each player on a 12 cm kerb. The engine tests cover planted feet, turns, the wheel and a cut during boarding. The [lab note](docs/traveller.md) records the fixed views, the ankle scale fix and the remaining checks.
+
 ## Houses and gardens on the first 300 m, whole · 28 December 2026
 
 Branch feat/dewey, with Atum World `feat/guest-room` (`263da1d8`). From Dewey Street along 23rd Street 66 houses in 18 squares stand under their own roofs, with windows, doors, steps, garages, chimneys and gutters, in gardens with lawns, beds, drives and paths where the photographs show them. [What is measured, inferred and invented](places/bixby/sources/streets/sm/README.md#houses-and-gardens-whole) · [pictures beside the photographs](places/bixby/docs/sunset_park.webp) · [what it costs](places/bixby/STATE.md).
@@ -29,6 +73,21 @@ Branch feat/dewey, with main of #109. The town of Santa Monica goes on for six k
 **A wrong claim put right.** This entry named `tests/story.gd` as passed when it was first committed (3f80eb90). It was not: a log from before this work had been read. The test, and `tests/saves.gd`, still held the Incline and the highway for unbuilt cuts. They say now that one drives to both, that N and "Start here" set one down on the road there, and that a stop still unbuilt has no such button.
 
 **Open.** The story's list of shaders has to be recorded anew. No people, traffic, trains or lifeguard towers. Not measured: a MacBook Air, Safari, the whole story on this drive. The coast to Malibu Pier.
+
+## Dewey Street spike diagnosis/fix and start-of-story footprint breakdown (`feat/one-trip`, Atum World `ccf35e57`) · 28 December 2026
+
+Merged `origin/feat/the-coast-alive` (`3e1adb8e`) and engine `origin/main` (`f9c00f03`, PR #100), diagnosed the deterministic ~117 ms warm (~350 ms cold) Dewey Street frame spike on the way to breakfast via Chrome CDP tracing + headless microsecond profiling, fixed all four CPU causes in Atum World (`6ccd2aa4`, `2d6e992e`, `ccf35e57`, pinned in `places/bixby/atum.lock.json`) with zero visual change, and measured the start-of-story memory footprint breakdown (`dpr=1`, measurement only, no code changes).
+
+- **Root causes of the Dewey Street spike (0–200 m)**:
+  1. `streets/network.gd:route()` ran unheuristic O(V²) linear-scan Dijkstra with Dictionary lookups over all 1,931 Santa Monica lanes (`7–13 ms` native, `25–40 ms` WASM per call), and `streets/traffic.gd:_lane_for()` called it for all 6 lanes within 24 m before sorting (`44.9 ms` native / `~140–159 ms` WASM on `KeyG` at `10.9 m`), then `_stray()` called `_lane_for()` again on the next frame, and `_stray()` + `_rejoin()` called `route()` twice back-to-back at `33.8 m` (`70.8 ms` WASM).
+  2. `streets/traffic.gd:fits()` ran lazy repeated O(V × passes) scans allocating `Array(next)` + closures (`7.4 ms` native / `~25 ms` WASM on the first `KeyG` because `cars = 0`), while `streets/driver.gd:go()` called `_ends(to)` twice (`_ends()` + `_aim()`).
+  3. `vehicles/way_back.gd:think(8)` ran 8 hybrid-A* steps (~400 calls to `footing.body_clear()` scanning 235 `blocks` with 2 `Vector2.length()` `sqrt`s each + per-wall `_stretches()` arrays) synchronously in one frame (`54.2 / 30.9 / 23.3 ms` native across the first 3 frames after `KeyG`).
+  4. `planting/hedges.gd:_piece()` built `_leaves()` (~1,000 twig quads) for a full 9 m hedge piece in one frame (`12–20 ms` native / `50–83 ms` WASM).
+- **Fixes (Atum World `6ccd2aa4`, `2d6e992e`, `ccf35e57`; Wanderlust `sm_streets.gd`, zero visual change)**: binary min-heap A* with flat typed arrays and guarded admissible Euclidean heuristic (`network.gd`), O(V+E) reverse-edge queue `fits()` + score-first lazy `_lane_for()` + deduped `_rejoin()` route + 3 ms `WayBack.think(8, 3000)` budget (`traffic.gd`, `way_back.gd`), `_ends` reuse + loose-lane caching (`driver.gd`), boot `fits()` warmup after `traffic.stand()` (`sm_streets.gd`), allocation-free `body_clear()` (`footing.gd`), and 3 ms incremental `_leaves_step()` emitting bit-for-bit identical hedge meshes (`hedges.gd`).
+- **Chrome verification (`--only-stretches bixby --no-pack`, `dpr=1`, `0` errors, `ahead.missed=0`)**:
+  - `10.9 m` (`KeyG` / 45 m bucket): **`117–158 ms` warm (`~350 ms` cold) → `50.0 ms` warm / `50.1 ms` cold** (`0–102 m` warm `top3 = [50.0, 33.3, 16.8]`, `0 > 50 ms`; `33.8 m` rejoin spike `70.8 → 16.8 ms`; hedge spikes gone). Residual `50.0 ms` at `10.9 m` is `hud.say()` rasterizing 8× `256×256` FreeType glyph atlas textures on the first toast plus `~9 ms` WASM `driver.go()`. Occasional `100–200 ms` `GPUTask` stalls still appeared non-deterministically at `100 m` cold / `159 m` warm in one run while flat `16.8 ms` in the other (shared-machine GPU/memory contention).
+  - Headless suites green: `engine.py`, `story_parcels.py`, `trip.gd`, `streets_solid.gd`, `fort_point.gd`, `saves.gd`, `story.gd` (132 checks); engine `circles.py`, `shader_pictures.py`, `page.mjs`, `anka_contact.gd`, `anka_hedges.gd`, `tests/run.sh streets`.
+- **Start-of-story footprint breakdown (`dpr=1`, Dewey room before driving, measurement only)**: `526 MB` Tab + `894 MB` GPU = **`1,420 MB`** (`glTex 191.7 MB` across 144 textures, `glBuf 80.4 MB` across 4,468 buffers, `glRb 28.1 MB` 4× MSAA, `203` pre-compiled programs, `92.0 MB` `index.pck` in MEMFS; see `docs/story-slice.md` for the top-10 table).
 
 ## 75 km of Highway 1 and Fort Point's second pass, assembled · 28 December 2026
 

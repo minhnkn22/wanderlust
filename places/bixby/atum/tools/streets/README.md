@@ -11,6 +11,8 @@ echo '{"side": "right"}' > ../sources/map/rules.json
 python3 -m tools.streets.build ../sources/map ../game/data/town ../sources/map/rules.json
 ```
 
+The map is kept without addresses, telephone numbers, web sites and parcel numbers, which people tag buildings with and nothing here reads. `python3 -m tools.streets.fetch --clean FOLDER` takes them out of a map fetched before.
+
 The starter's game stands in that town as soon as `game/data/town` exists. `addons/anka_world/streets/README.md` shows, walks and drives it.
 
 Keep `sources/map` with the place, `map.osm` included. The map changes every day, and a place must be able to be built again from what it
@@ -71,7 +73,7 @@ round a corner is. A place gives only what differs. Look the numbers up in the c
 
 A map knows a street as a line and a number of lanes. Where a place is to look like itself, `"traced": "traced.json"` among the corrections names what somebody read off an aerial photograph of it: both kerbs, where the pavements end, islands and verges,
 every painted line, arrow, word and crossing, each as metres along a line and metres to its left. The head of [traced.py](traced.py) lists what it can say. The ways of the map that the street stands for move onto it, so that traffic keeps to
-the real lanes, their own shapes and paint are left out there, and side streets open into the real kerb with a round corner. `python3 tests/traced.py` holds it to an avenue on the right and to a bending lane on the left.
+the real lanes, their own shapes and paint are left out there, and side streets open into the real kerb with a round corner. A `surface` makes it a street of concrete. `python3 tests/traced.py` holds it to an avenue on the right and to a bending lane on the left.
 
 To trace one: pull the photograph straight along the line, into a long picture with a scale, and read the numbers off it. Lay the finished lines over the photograph before you build. Kerbs under trees are a guess between two places where they show.
 
@@ -88,6 +90,12 @@ python3 -m tools.streets.cracks ../game/data/cracks.png
 
 gives each section a small picture of how worn, patched or dry its ground is, 1 kB each, from photographs that may be shipped (NAIP is in the public domain). Cars, crowns, shade and paint are taken out of it, and what is usual for asphalt changes from section
 to section without a step. `streets/sheet.gd` of the addon draws it, with grain, cracks, joints and tufts of its own. `"houses": false` leaves the plain boxes out, for a town that gets better houses.
+
+### Gardens
+
+`gardens.py` says what of the open ground is lawn, bed or paved. A survey (`seen`) knows that to half a metre and not below trees, so a drive is drawn straight from the gate of a garage to the asphalt, a path from the door to the pavement, a bed along the walls and the lawn between
+them, if the survey saw one. `apron` lowers the kerb at the end of a drive. Each section gets one picture of 256 points that holds the distance to the nearest edge, not the ground itself: edges stay sharp to a few centimetres from 2 to 4 KB a section. Give its folder to
+`sheet.gd` as `gardens` before `dress()`. One picture more in `sheet.gdshader`, black where nobody gives one.
 
 ## Only the way between two places
 
@@ -143,6 +151,16 @@ python3 -m tools.streets.gallery PLAN.json MAP_FOLDER TOWN OUT      # OUT is one
 ```
 
 `route.py` gives the line of a long road by its numbers, `{"CA 1": 1.0}`, for `tools/landscape/onward.py` to cut into stretches.
+
+### A bluff beside the street
+
+Eight metres between two heights are enough for streets, and make a ramp of a cliff. Two tools keep both true:
+
+- `tools/measuring/ground.py` lays the street in a bed that is level across. The bed has to be wider than the street by 1.4 steps of the grid on each side, or the cliff still pulls at the kerb. Where two such beds reach into each other, `edge`, half the width of each street, gives every point to the nearer one.
+- `python3 -m tools.streets.bank PLAN.json TOWN OUT` draws the cliff itself every metre and a half out of a laser survey, in a hole that `"holes"` among the corrections leaves for it. It comes down to the town's ground along its rim, or ends upright at a wall where the plan says `sheer`. The head of [bank.py](bank.py) has the keys;
+  `addons/anka_world/streets/bank.gd` shows it, tells the ground of its walls, and tells whoever plants on it how high it is.
+
+`python3 tests/bank.py WORK` holds both to a slope of 18 m in a flat town and to a hollow in a hilly one.
 
 ## What comes out
 

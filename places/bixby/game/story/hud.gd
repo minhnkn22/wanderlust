@@ -25,9 +25,10 @@ var keys := Keys.new([
 	{"id": "stops", "keys": [KEY_T], "shows": "T", "says": "Stops", "group": "Story", "hint": true},
 	{"id": "skip", "keys": [KEY_ENTER], "shows": "Enter", "says": "Continue", "group": "Story"},
 	{"id": "auto", "keys": [KEY_G], "shows": "G", "says": "Autopilot", "in": ["car"], "group": "Car", "hint": true},
-	{"id": "view", "keys": [KEY_V], "shows": "V", "says": "View", "in": ["car"], "group": "Car"},
+	{"id": "view", "keys": [KEY_C, KEY_V], "shows": "C", "says": "View", "in": ["car", "foot"], "group": "Move", "hint": true},
 	{"id": "rescue", "keys": [KEY_R], "shows": "R", "says": "Back on the road", "in": ["car"], "group": "Car"},
 	{"id": "photo", "keys": [KEY_7], "shows": "7", "says": "Photo", "group": "Story"},
+	{"id": "who", "keys": [KEY_8], "shows": "8", "says": "Change character", "group": "Story"},
 	{"id": "guide", "keys": [KEY_H], "shows": "H", "says": "All keys", "group": "Story", "hint": true},
 ])
 
@@ -101,6 +102,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.keycode == KEY_SPACE and game.card_open(): game.act("skip_all")
 	elif id == "guide": guide.visible = not guide.visible
 	elif id == "stops": toggle_stops()
+	# Nobody drives, boards or changes behind an open list.
+	elif stops_open(): return
 	else: game.act(id)
 
 

@@ -60,10 +60,12 @@ func _offer(pose: Transform3D, from: Dictionary, curve: float, gear: int, cost: 
 		"yaw": yaw, "score": cost + (miss + absf(yaw) * 5) * 1.65})
 
 
-## Look at some more steps. True once there is an answer, good or bad.
-func think(steps := 12) -> bool:
+## Look at some more steps (stopping early once `budget_usec` elapses if > 0). True once there is an answer, good or bad.
+func think(steps := 12, budget_usec := 0) -> bool:
+	var began := Time.get_ticks_usec() if budget_usec > 0 else 0
 	for i in steps:
 		if ready: return true
+		if i > 0 and budget_usec > 0 and Time.get_ticks_usec() - began >= budget_usec: return false
 		if open.is_empty() or left <= 0:
 			ready = true
 			return true
