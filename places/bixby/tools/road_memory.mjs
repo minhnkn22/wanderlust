@@ -430,7 +430,10 @@ page.on('pageerror', (e) => errors.push('PAGEERROR: ' + String(e).slice(0, 300))
 page.on('response', (r) => { if (r.status() === 200) transferBytes += Number(r.headers()['content-length'] ?? 0) })
 await page.addInitScript(INIT)
 // The road without plants and roadside, to measure what both cost: story.gd, _bare_road().
-if (args.includes('--bare')) await page.addInitScript('window.atumBare = true')
+if (args.includes('--bare')) {
+  const what = args[args.indexOf('--bare') + 1]
+  await page.addInitScript(['plants', 'roadside'].includes(what) ? `window.atumBare = '${what}'` : 'window.atumBare = true')
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const getState = () => page.evaluate(() => window.storyState ?? null)
@@ -547,6 +550,13 @@ if (mode === 'full-road') {
     snapEntry.maxStretches = joinMaxStretches
     snapEntry.crossed = s?.stretch === nxt.id
     stages.push(snapEntry)
+    if (shotPrefix) {
+      // As the player has it a moment after the join: the game's own view, its panels off.
+      await page.evaluate(() => window.storyDebug?._q('plain:1'))
+      await sleep(300)
+      await page.screenshot({ path: `${shotPrefix}_chase_${nxt.id}.png` })
+      await page.evaluate(() => window.storyDebug?._q('plain:0'))
+    }
     if (shotPrefix && nxt.id === 'point_sur') {
       await page.evaluate(() => window.storyDebug?.look?.(276, 130, 400, -1124, 60, 0))
       await sleep(1200)
@@ -610,10 +620,22 @@ if (mode === 'views') {
       await sleep(300)
       if (shotPrefix) await page.screenshot({ path: `${shotPrefix}_${row.id}_${view.id}.png` })
       await page.evaluate(() => window.storyDebug?._q('plain:0'))
+      await page.evaluate((a) => window.storyDebug?.look?.(...a), [...view.eye, ...view.look])
+      await sleep(500)
       const seen = (await getState())?.draws ?? 0
+      // What each part of the road's life costs there.
+      const parts = {}
+      for (const part of ['trees', 'scrub', 'under', 'roadside']) {
+        await page.evaluate((p) => window.storyDebug?._q('hide:' + p), part)
+        await sleep(400)
+        parts[part] = seen - ((await getState())?.draws ?? 0)
+      }
+      await page.evaluate(() => window.storyDebug?._q('hide:'))
+      await page.evaluate(() => window.storyDebug?.look?.())
       await page.evaluate(() => window.storyDebug?.look?.())
       const got = await snap(`${row.id}_${view.id}`)
       got.draws = seen
+      got.parts = parts
       got.onStretch = s?.stretch === row.id
       stages.push(got)
     }
@@ -703,7 +725,7 @@ for (const st of stages) {
   const ah = st.inPage.gl.ahead
   const ahStr = ah ? ` missed=${ah.missed} waited=${ah.waited}` : ''
   const xtra = st.crossed !== undefined ? ` cross=${st.crossed} waitG=${st.waitedGround} maxS=${st.maxStretches}` : ''
-  console.log(`${st.label} [${st.stretches.join('+')}]: tab=${st.os.tab?.footprintMB}MB gpu=${st.os.gpu?.footprintMB}MB sum=${st.os.combinedFootprintMB}MB | wasm=${w.allocMB}/${w.committedMB}MB js=${st.inPage.jsHeapMB.used}MB | glTex=${st.inPage.gl.texTotalMB}MB(${st.inPage.gl.texCount}) glBuf=${st.inPage.gl.bufTotalMB}MB draws=${st.draws} prog=${st.inPage.gl.programs}${ahStr} | frames=${st.frames.medianMs}/${st.frames.p95Ms}/${st.frames.maxMs}ms(>100:${st.frames.over100} >50:${st.frames.over50} of ${st.frames.count})${xtra}`)
+  console.log(`${st.label} [${st.stretches.join('+')}]: tab=${st.os.tab?.footprintMB}MB gpu=${st.os.gpu?.footprintMB}MB sum=${st.os.combinedFootprintMB}MB | wasm=${w.allocMB}/${w.committedMB}MB js=${st.inPage.jsHeapMB.used}MB | glTex=${st.inPage.gl.texTotalMB}MB(${st.inPage.gl.texCount}) glBuf=${st.inPage.gl.bufTotalMB}MB draws=${st.draws}${st.parts ? '(' + Object.entries(st.parts).map(([k, v]) => k + ' ' + v).join(', ') + ')' : ''} prog=${st.inPage.gl.programs}${ahStr} | frames=${st.frames.medianMs}/${st.frames.p95Ms}/${st.frames.maxMs}ms(>100:${st.frames.over100} >50:${st.frames.over50} of ${st.frames.count})${xtra}`)
   if (st.inPage.gl.linkStalls?.length) {
     console.log(`    linkStalls: ${st.inPage.gl.linkStalls.map((s) => `${s.phase}:${s.ms}ms`).join(', ')}`)
   }

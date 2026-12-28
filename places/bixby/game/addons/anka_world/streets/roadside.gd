@@ -13,6 +13,7 @@ extends Node3D
 ## sheet gives the same blades. Sizes are those of a region's rules and may be told in open(): the defaults are California's.
 
 const Stones := preload("../stones/stones.gd")
+const Bits := preload("../display/bits.gd")
 const DEFAULTS := {
 	"cell": 96.0,
 	# A steel beam of two waves on wooden posts with blocks, its top 31 inches over the road, a post every 6 feet 3 inches (the sheet has them),
@@ -40,32 +41,45 @@ var _tuft: ArrayMesh
 var _post: ArrayMesh
 ## How much was laid, for whoever counts: metres of rail and verge, posts, tufts, stones.
 var laid := {"rail": 0.0, "verge": 0.0, "posts": 0, "tufts": 0, "stones": 0}
+var _bits := Bits.new()
 
 
 ## For a road of onward/road.gd. A stretch's sheet is `roadside.json` in its folder, and its ground is its own.
 static func along(road: Node, look := {}) -> void:
 	var script: GDScript = load("res://addons/anka_world/streets/roadside.gd")
-	var lay_one := func(stretch: Node3D, sheet) -> void:
+	var lay_one := func(stretch: Node3D, sheet, later: bool) -> void:
 		if not sheet is Dictionary or stretch.has_node("Roadside"): return
 		var side: Node3D = script.new()
 		side.name = "Roadside"
 		stretch.add_child(side)
 		side.open(look)
-		side.lay(sheet, func(x: float, z: float) -> float: return stretch.land.height_at(x, z))
 		# Nobody drives through a steel rail. The walls go when the stretch's ground goes.
 		var town = stretch.get("town")
 		if town and town.get("footing"): town.footing.add_walls(side.walls(sheet))
-	var one := func(stretch: Node3D) -> void:
+		# A stretch that comes while somebody drives is laid a little in each frame, among the road's other work (all of it at once in road.fill(), behind a curtain);
+		# what is there at the beginning at once.
+		later = later and road.get("bits") != null
+		side.lay(sheet, func(x: float, z: float) -> float: return stretch.land.height_at(x, z) if is_instance_valid(stretch) and stretch.land != null else 0.0, later)
+		if later:
+			var pump := [Callable()]
+			pump[0] = func() -> void:
+				if not is_instance_valid(side) or not is_instance_valid(stretch) or stretch.land == null: return
+				# Ground that is still on its way has no heights yet where it is not drawn: a verge laid on it stood in the sky. Asked again in the next frame.
+				if stretch.land.has_method("complete") and not stretch.land.complete():
+					if road.is_inside_tree(): road.get_tree().process_frame.connect(func() -> void: if is_instance_valid(road): road.bits.add(pump[0]), CONNECT_ONE_SHOT)
+				elif side.more(): road.bits.add(pump[0])
+			road.bits.add(pump[0])
+	var one := func(stretch: Node3D, later := true) -> void:
 		var path: String = stretch.folder.path_join("roadside.json")
 		if stretch.has_node("Roadside"): return
-		if FileAccess.file_exists(path): lay_one.call(stretch, JSON.parse_string(FileAccess.get_file_as_string(path)))
+		if FileAccess.file_exists(path): lay_one.call(stretch, JSON.parse_string(FileAccess.get_file_as_string(path)), later)
 		# A stretch that travels piece by piece has its sheet where it came from: onward/road.gd knows whether, and onward/later.gd fetches it.
 		elif road.has_method("brings") and road.brings(stretch.id, "roadside.json"):
 			var id: String = stretch.id
 			road.later.ask(road.folder.path_join(id).path_join("roadside.json"), func(bytes: PackedByteArray) -> bool:
-				if is_instance_valid(stretch) and road.stretches.get(id) == stretch and stretch.land != null: lay_one.call(stretch, JSON.parse_string(bytes.get_string_from_utf8()))
+				if is_instance_valid(stretch) and road.stretches.get(id) == stretch and stretch.land != null: lay_one.call(stretch, JSON.parse_string(bytes.get_string_from_utf8()), true)
 				return true)
-	for stretch in road.stretches.values(): one.call(stretch)
+	for stretch in road.stretches.values(): one.call(stretch, false)
 	road.came.connect(one)
 
 
@@ -102,22 +116,32 @@ func open(more := {}) -> void:
 	_post = _marker()
 
 
-func lay(sheet: Dictionary, ground: Callable) -> bool:
+## With `later` nothing is laid yet: call more() in every frame until it says false, and a long road's edge holds no frame up (some 300 ms at once for 6 km).
+func lay(sheet: Dictionary, ground: Callable, later := false) -> bool:
 	if sheet.get("version") != 1.0:
 		push_error("No roadside of version 1")
 		return false
 	if profile.is_empty(): open()
 	_rails(sheet.get("rails", []), ground)
 	_verges(sheet.get("edges", []), ground)
-	_markers(sheet.get("posts", []), ground)
+	_bits.add(_markers.bind(sheet.get("posts", []), ground))
 	var rows: Array = sheet.get("stones", [])
 	if rows.size() and profile.stones != "":
-		var stones := Stones.new()
-		add_child(stones)
-		if stones.open(profile.stones):
-			stones.lay(rows, ground, profile.debris)
-			laid.stones += stones.laid.size()
+		_bits.add(func() -> void:
+			var stones := Stones.new()
+			add_child(stones)
+			if stones.open(profile.stones):
+				stones.lay(rows, ground, profile.debris)
+				laid.stones += stones.laid.size())
+	if not later: _bits.all()
 	return true
+
+
+## Some of what lay(..., true) left to do, at least one piece. Whether there is more.
+func more(ms := 0.0) -> bool: return _bits.more(ms)
+
+
+func _exit_tree() -> void: _bits.drop()
 
 
 static func _colour(told: Variant) -> Color:
@@ -220,46 +244,53 @@ func _rails(rails: Array, ground: Callable) -> void:
 	# The beam from its lower rim to its upper: how far towards the road, and how high over its middle.
 	var d: float = p.deep * 0.5
 	var wave := [Vector2(0.0, -d), Vector2(p.wave, -d * 0.72), Vector2(p.wave, -d * 0.4), Vector2(0.0, -d * 0.1), Vector2(0.0, d * 0.1), Vector2(p.wave, d * 0.4), Vector2(p.wave, d * 0.72), Vector2(0.0, d)]
-	for rail: Dictionary in rails:
-		var flat: Array = rail.points
-		var n := flat.size() / 3
-		if n < 3: continue
-		var at: Array[Vector3] = []
-		for i in n: at.append(Vector3(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]))
-		for i in n:
-			var way := (at[mini(i + 1, n - 1)] - at[maxi(i - 1, 0)])
-			way.y = 0.0
-			way = way.normalized()
-			# The road is to the left of the way the points run.
-			var face := Vector3(way.z, 0.0, -way.x)
-			var key := _cell(at[i].x, at[i].z, size)
-			if not parts.has(key): parts[key] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray()]
-			var part: Array = parts[key]
-			# How high the beam's middle is here: down to the ground at both ends.
-			var foot := Vector3(at[i].x, minf(ground.call(at[i].x, at[i].z), at[i].y), at[i].z)
-			var end := mini(i, n - 1 - i)
-			var high: float = (p.top - d) * minf(end / 2.0, 1.0) + d * 0.3
-			if end > 0:
-				_box(part, foot, way, face, p.post * 0.5, -0.1, at[i].y - foot.y + high + d * 0.6, p.wood)
-				_box(part, foot + face * (p.post.y * 0.5 + p.block * 0.5), way, face, Vector2(p.post.x, p.block) * 0.5, at[i].y - foot.y + high - d, at[i].y - foot.y + high + d, p.wood)
-			if i == n - 1: continue
-			var next := at[i + 1]
-			var way2 := (at[mini(i + 2, n - 1)] - at[i])
-			way2.y = 0.0
-			way2 = way2.normalized()
-			var face2 := Vector3(way2.z, 0.0, -way2.x)
-			var end2 := mini(i + 1, n - 2 - i)
-			var high2: float = (p.top - d) * minf(end2 / 2.0, 1.0) + d * 0.3
-			var out: float = p.post.y * 0.5 + p.block
-			for k in wave.size() - 1:
-				var a: Vector3 = at[i] + face * (out + wave[k].x) + Vector3.UP * (high + wave[k].y)
-				var b: Vector3 = next + face2 * (out + wave[k].x) + Vector3.UP * (high2 + wave[k].y)
-				var c: Vector3 = next + face2 * (out + wave[k + 1].x) + Vector3.UP * (high2 + wave[k + 1].y)
-				var e: Vector3 = at[i] + face * (out + wave[k + 1].x) + Vector3.UP * (high + wave[k + 1].y)
-				# A sheet, seen from the road and from behind: its material hides neither side.
-				_quad(part, a, e, c, b, p.steel)
-			laid.rail += at[i].distance_to(next)
-	_show(parts, _steel, p.reach, true, size)
+	for rail: Dictionary in rails: _bits.add(_rail.bind(rail, ground, parts, wave))
+	_bits.add(func() -> void:
+		for key: Vector2i in parts: _bits.add(_show.bind({key: parts[key]}, _steel, p.reach, true, size)))
+
+
+func _rail(rail: Dictionary, ground: Callable, parts: Dictionary, wave: Array) -> void:
+	var p: Dictionary = profile.rail
+	var size: float = profile.cell * 2.0
+	var d: float = p.deep * 0.5
+	var flat: Array = rail.points
+	var n := flat.size() / 3
+	if n < 3: return
+	var at: Array[Vector3] = []
+	for i in n: at.append(Vector3(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]))
+	for i in n:
+		var way := (at[mini(i + 1, n - 1)] - at[maxi(i - 1, 0)])
+		way.y = 0.0
+		way = way.normalized()
+		# The road is to the left of the way the points run.
+		var face := Vector3(way.z, 0.0, -way.x)
+		var key := _cell(at[i].x, at[i].z, size)
+		if not parts.has(key): parts[key] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray()]
+		var part: Array = parts[key]
+		# How high the beam's middle is here: down to the ground at both ends.
+		var foot := Vector3(at[i].x, minf(ground.call(at[i].x, at[i].z), at[i].y), at[i].z)
+		var end := mini(i, n - 1 - i)
+		var high: float = (p.top - d) * minf(end / 2.0, 1.0) + d * 0.3
+		if end > 0:
+			_box(part, foot, way, face, p.post * 0.5, -0.1, at[i].y - foot.y + high + d * 0.6, p.wood)
+			_box(part, foot + face * (p.post.y * 0.5 + p.block * 0.5), way, face, Vector2(p.post.x, p.block) * 0.5, at[i].y - foot.y + high - d, at[i].y - foot.y + high + d, p.wood)
+		if i == n - 1: continue
+		var next := at[i + 1]
+		var way2 := (at[mini(i + 2, n - 1)] - at[i])
+		way2.y = 0.0
+		way2 = way2.normalized()
+		var face2 := Vector3(way2.z, 0.0, -way2.x)
+		var end2 := mini(i + 1, n - 2 - i)
+		var high2: float = (p.top - d) * minf(end2 / 2.0, 1.0) + d * 0.3
+		var out: float = p.post.y * 0.5 + p.block
+		for k in wave.size() - 1:
+			var a: Vector3 = at[i] + face * (out + wave[k].x) + Vector3.UP * (high + wave[k].y)
+			var b: Vector3 = next + face2 * (out + wave[k].x) + Vector3.UP * (high2 + wave[k].y)
+			var c: Vector3 = next + face2 * (out + wave[k + 1].x) + Vector3.UP * (high2 + wave[k + 1].y)
+			var e: Vector3 = at[i] + face * (out + wave[k + 1].x) + Vector3.UP * (high + wave[k + 1].y)
+			# A sheet, seen from the road and from behind: its material hides neither side.
+			_quad(part, a, e, c, b, p.steel)
+		laid.rail += at[i].distance_to(next)
 
 
 func _verges(edges: Array, ground: Callable) -> void:
@@ -273,74 +304,90 @@ func _verges(edges: Array, ground: Callable) -> void:
 		var flat: Array = edge.points
 		var n := flat.size() / 4
 		if n < 2: continue
-		var rows := []
-		for i in n:
-			var here := Vector3(flat[i * 4], flat[i * 4 + 1], flat[i * 4 + 2])
-			var j := mini(i + 1, n - 1)
-			var h := maxi(i - 1, 0)
-			var way := Vector3(flat[j * 4] - flat[h * 4], 0.0, flat[j * 4 + 2] - flat[h * 4 + 2]).normalized()
-			# Beyond the asphalt is to the right of the way the points run.
-			var out := Vector3(-way.z, 0.0, way.x)
-			# It thins out towards its ends, where a side road or a bridge begins.
-			var wide: float = flat[i * 4 + 3] * minf(minf(i, n - 1 - i) / 2.0 + 0.3, 1.0)
-			var mid: Vector3 = here + out * wide * 0.45
-			var rim: Vector3 = here + out * wide
-			mid.y = ground.call(mid.x, mid.z) + v.lift
-			rim.y = ground.call(rim.x, rim.z) + v.lift
-			# From just inside the asphalt's rim, on the ground there or on the road, whichever is higher: gravel lies against the edge.
-			var inner: Vector3 = here - out * 0.06
-			inner.y = maxf(ground.call(inner.x, inner.z) + v.lift, here.y - 0.01)
-			rows.append([inner, mid, rim, out, wide])
-			# Grass: little at the asphalt, more farther out, and some beyond the gravel.
-			var count: float = g.thick * wide * here.distance_to(Vector3(flat[j * 4], flat[j * 4 + 1], flat[j * 4 + 2]))
-			for k in floori(count) + (1 if _dice(here.x, here.z, 90) < count - floorf(count) else 0):
-				var far: float = sqrt(_dice(here.x, here.z, k * 7 + 1)) * (wide + 0.5) + 0.15
-				var spot: Vector3 = here + out * far + way * _dice(here.x, here.z, k * 7 + 2) * 2.0
-				spot.y = ground.call(spot.x, spot.z)
-				var tall: bool = _dice(here.x, here.z, k * 7 + 3) < g.few
-				var span: Vector2 = g.tall if tall else g.high
-				var high: float = lerpf(span.x, span.y, _dice(here.x, here.z, k * 7 + 4))
-				var key := _cell(spot.x, spot.z, size)
-				if not tufts.has(key): tufts[key] = []
-				var tone: Color = g.tones[int(_dice(here.x, here.z, k * 7 + 5) * g.tones.size()) % g.tones.size()]
-				tufts[key].append([Transform3D(Basis(Vector3.UP, _dice(here.x, here.z, k * 7 + 6) * TAU).scaled(Vector3(high * (0.55 if tall else 0.9), high, high * (0.55 if tall else 0.9))), spot), tone])
-		for i in n - 1:
-			var a: Array = rows[i]
-			var b: Array = rows[i + 1]
-			var key := _cell(a[0].x, a[0].z, broad)
-			if not strips.has(key): strips[key] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
-			var part: Array = strips[key]
-			for q in [[a[0], b[0], b[1], a[1], 1.0, 1.0, 0.8, 0.8], [a[1], b[1], b[2], a[2], 0.8, 0.8, 0.0, 0.0]]:
-				var corners := [q[0], q[1], q[2], q[0], q[2], q[3]]
-				var cover := [q[4], q[5], q[6], q[4], q[6], q[7]]
-				for c in 6:
-					part[0].append(corners[c])
-					part[1].append(Vector3.UP)
-					part[2].append(Color(1, 1, 1, cover[c]))
-					part[3].append(Vector2(corners[c].x, corners[c].z))
-			laid.verge += a[0].distance_to(b[0])
-	_show(strips, _gravel, v.reach, false, broad)
-	for key: Vector2i in tufts:
-		var list: Array = tufts[key]
-		var middle := Vector3((key.x + 0.5) * size, list[0][0].origin.y, (key.y + 0.5) * size)
-		var many := MultiMesh.new()
-		many.transform_format = MultiMesh.TRANSFORM_3D
-		many.use_colors = true
-		many.mesh = _tuft
-		many.instance_count = list.size()
-		for i in list.size():
-			var put: Transform3D = list[i][0]
-			put.origin -= middle
-			many.set_instance_transform(i, put)
-			many.set_instance_color(i, list[i][1])
-		var node := MultiMeshInstance3D.new()
-		node.multimesh = many
-		node.material_override = _blades
-		node.position = middle
-		node.visibility_range_end = g.reach + size * 0.71
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(node)
-		laid.tufts += list.size()
+		for first in range(0, n - 1, 40): _bits.add(_verge.bind(flat, first, mini(first + 40, n - 1), ground, strips, tufts))
+	_bits.add(func() -> void:
+		for key: Vector2i in strips: _bits.add(_show.bind({key: strips[key]}, _gravel, v.reach, false, broad))
+		for key: Vector2i in tufts: _bits.add(_tufts.bind(key, tufts[key])))
+
+
+# Points `first` to `last` of one edge: their gravel and grass into the squares where they lie.
+func _verge(flat: Array, first: int, last: int, ground: Callable, strips: Dictionary, tufts: Dictionary) -> void:
+	var v: Dictionary = profile.verge
+	var g: Dictionary = profile.grass
+	var size: float = profile.cell
+	var broad: float = size * 2.0
+	var n := flat.size() / 4
+	var rows := []
+	for i in range(first, last + 1):
+		var here := Vector3(flat[i * 4], flat[i * 4 + 1], flat[i * 4 + 2])
+		var j := mini(i + 1, n - 1)
+		var h := maxi(i - 1, 0)
+		var way := Vector3(flat[j * 4] - flat[h * 4], 0.0, flat[j * 4 + 2] - flat[h * 4 + 2]).normalized()
+		# Beyond the asphalt is to the right of the way the points run.
+		var out := Vector3(-way.z, 0.0, way.x)
+		# It thins out towards its ends, where a side road or a bridge begins.
+		var wide: float = flat[i * 4 + 3] * minf(minf(i, n - 1 - i) / 2.0 + 0.3, 1.0)
+		var mid: Vector3 = here + out * wide * 0.45
+		var rim: Vector3 = here + out * wide
+		mid.y = ground.call(mid.x, mid.z) + v.lift
+		rim.y = ground.call(rim.x, rim.z) + v.lift
+		# From just inside the asphalt's rim, on the ground there or on the road, whichever is higher: gravel lies against the edge.
+		var inner: Vector3 = here - out * 0.06
+		inner.y = maxf(ground.call(inner.x, inner.z) + v.lift, here.y - 0.01)
+		rows.append([inner, mid, rim, out, wide])
+		# Grass: little at the asphalt, more farther out, and some beyond the gravel.
+		var count: float = g.thick * wide * here.distance_to(Vector3(flat[j * 4], flat[j * 4 + 1], flat[j * 4 + 2]))
+		# The last point of a piece is the first of the next, and the last of all has no way on.
+		for k in (floori(count) + (1 if _dice(here.x, here.z, 90) < count - floorf(count) else 0)) if i < last else 0:
+			var far: float = sqrt(_dice(here.x, here.z, k * 7 + 1)) * (wide + 0.5) + 0.15
+			var spot: Vector3 = here + out * far + way * _dice(here.x, here.z, k * 7 + 2) * 2.0
+			spot.y = ground.call(spot.x, spot.z)
+			var tall: bool = _dice(here.x, here.z, k * 7 + 3) < g.few
+			var span: Vector2 = g.tall if tall else g.high
+			var high: float = lerpf(span.x, span.y, _dice(here.x, here.z, k * 7 + 4))
+			var key := _cell(spot.x, spot.z, size)
+			if not tufts.has(key): tufts[key] = []
+			var tone: Color = g.tones[int(_dice(here.x, here.z, k * 7 + 5) * g.tones.size()) % g.tones.size()]
+			tufts[key].append([Transform3D(Basis(Vector3.UP, _dice(here.x, here.z, k * 7 + 6) * TAU).scaled(Vector3(high * (0.55 if tall else 0.9), high, high * (0.55 if tall else 0.9))), spot), tone])
+	for i in range(first, last):
+		var a: Array = rows[i - first]
+		var b: Array = rows[i + 1 - first]
+		var key := _cell(a[0].x, a[0].z, broad)
+		if not strips.has(key): strips[key] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
+		var part: Array = strips[key]
+		for q in [[a[0], b[0], b[1], a[1], 1.0, 1.0, 0.8, 0.8], [a[1], b[1], b[2], a[2], 0.8, 0.8, 0.0, 0.0]]:
+			var corners := [q[0], q[1], q[2], q[0], q[2], q[3]]
+			var cover := [q[4], q[5], q[6], q[4], q[6], q[7]]
+			for c in 6:
+				part[0].append(corners[c])
+				part[1].append(Vector3.UP)
+				part[2].append(Color(1, 1, 1, cover[c]))
+				part[3].append(Vector2(corners[c].x, corners[c].z))
+		laid.verge += a[0].distance_to(b[0])
+
+
+func _tufts(key: Vector2i, list: Array) -> void:
+	var g: Dictionary = profile.grass
+	var size: float = profile.cell
+	var middle := Vector3((key.x + 0.5) * size, list[0][0].origin.y, (key.y + 0.5) * size)
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_colors = true
+	many.mesh = _tuft
+	many.instance_count = list.size()
+	for i in list.size():
+		var put: Transform3D = list[i][0]
+		put.origin -= middle
+		many.set_instance_transform(i, put)
+		many.set_instance_color(i, list[i][1])
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = many
+	node.material_override = _blades
+	node.position = middle
+	node.visibility_range_end = g.reach + size * 0.71
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+	laid.tufts += list.size()
 
 
 func _markers(posts: Array, ground: Callable) -> void:

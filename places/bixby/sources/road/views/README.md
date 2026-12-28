@@ -187,6 +187,41 @@ The road at 110 mph from Plaskett to Bixby (`--mode full-road --speed 110`), wit
 
 On the wire for each stretch, MB (of which plants and roadside): bixby 34.2 (4.2), little_sur 36.8 (4.5), point_sur 56.6 (6.2), molera 53.0 (7.6), big_sur 76.9 (11.2), nepenthe 56.8 (6.1), partington 54.3 (7.1), mcway 50.2 (7.4), esalen 44.9 (5.6), big_creek 50.8 (6.0), gamboa 40.2 (4.8), lucia 31.5 (3.3), kirk_creek 54.7 (6.8), pacific_valley 30.9 (4.0), plaskett 38.4 (4.5).
 
+### Fourth step: arrival in pieces, a sparse survey, far trees in fewer draws (28 December 2026)
+
+Atum World `7bc0ea85`. The same page and drive as the third step: all 15 stretches, Chrome, 110 mph, device pixel ratio 1, at most two stretches at once, 14 joins crossed, no errors. `tools/road_memory.mjs --mode full-road --speed 110`, and with `--bare` for the page without plants and roadside (`--bare plants` or `--bare roadside` leaves one of them out).
+
+| Stretch | Graphics MB, with | without | Tab and graphics MB, with | without | Draws, with | without | Median ms, with | without | Worst frame ms, with | without | Frames over 100 ms, with |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| pacific_valley | 1147 | 1088 | 2198 | 2074 | 823 | 739 | 16.7 | 16.7 | 50 | 100 | 0 |
+| kirk_creek | 1133 | 1098 | 2343 | 2179 | 788 | 785 | 16.7 | 16.7 | 83 | 67 | 0 |
+| lucia | 1037 | 1025 | 2217 | 2102 | 547 | 563 | 16.7 | 16.7 | 67 | 50 | 0 |
+| gamboa | 1076 | 1042 | 2235 | 2108 | 796 | 792 | 16.7 | 16.7 | 133 | 83 | 1 |
+| big_creek | 1216 | 1151 | 2392 | 2178 | 1264 | 1162 | 16.7 | 16.7 | 150 | 33 | 1 |
+| esalen | 1149 | 1122 | 2344 | 2159 | 763 | 742 | 16.7 | 16.7 | 83 | 67 | 0 |
+| mcway | 1222 | 1158 | 2401 | 2196 | 1062 | 919 | 16.7 | 16.7 | 416 | 33 | 4 |
+| partington | 1260 | 1198 | 2434 | 2273 | 1359 | 1219 | 16.7 | 16.7 | 633 | 33 | 1 |
+| nepenthe | 1180 | 1150 | 2416 | 2256 | 926 | 906 | 16.7 | 16.7 | 100 | 83 | 0 |
+| big_sur | 1158 | 1130 | 2358 | 2190 | 1115 | 1093 | 16.7 | 16.7 | 117 | 83 | 1 |
+| molera | 1134 | 1102 | 2341 | 2202 | 873 | 872 | 16.7 | 16.7 | 117 | 83 | 1 |
+| point_sur | 1279 | 1206 | 2473 | 2304 | 1171 | 1030 | 16.7 | 16.7 | 367 | 50 | 1 |
+| little_sur | 1234 | 1159 | 2448 | 2280 | 963 | 830 | 16.7 | 16.7 | 50 | 33 | 0 |
+| bixby | 1179 | 1101 | 2435 | 2239 | 1149 | 1005 | 16.7 | 16.7 | 50 | 17 | 0 |
+
+What changed. A stretch's survey, its roadside and the squares of its plants are made a few milliseconds a frame (`road.bits`, `"spend"` in `plants_web`); a survey is planted when the ground under it is drawn; far trees stand in squares of 384 m with one form a kind; and the page holds each survey only within 500 m of the road's edges (`SURVEY_KEEP` in `tools/story_web.py`, the engine's `tools/landscape/thin.py`: 20.6 MB to about 6 MB a stretch in memory, 57 MB less on the wire in all).
+
+**Met:** the median is 16.7 ms on every stretch. Draws are at most 144 over the bare page (budget 200). The frame of 0.4 to 0.9 s at each join where the car waits for ground is gone (now 67 to 133 ms there; the bare page has 50 to 100 ms at the same joins).
+
+**Not met:**
+
+- Frames: five joins have one frame over 100 ms, and mcway (417 ms, four frames over 100), partington (633) and point_sur (367) have a long frame in the middle of the stretch, a different stretch from run to run (the run before: lucia 350, point_sur 483, little_sur 333). The page compiles 21 to 53 more shader programs on the way than the bare page (`missed` 57 to 89 against 36): the plants' and the roadside's programs are not in the recorded list, and a program compiled in Chrome costs such a frame. Not proven to be the whole cause.
+- Graphics: 12 to 78 MB over the bare page; over 60 on big_creek (+65), mcway (+64), partington (+62), point_sur (+73), little_sur (+75) and bixby (+78).
+- Tab and graphics together: 115 to 214 MB over the bare page, against a budget of 80. Measured apart on five joins: roadside alone +8 to +53 MB, plants alone +15 to +90, both together +127 to +204. The difference is one step of the page's heap: it grows by a fifth at a time, the bare page stays 30 MB under the step from 344 to 412 MB, and either of the two alone stays under it as well, both together do not (before the sparse survey there were two steps, to 495 MB). A heap never shrinks. So either plants and roadside together fit in about 25 MB of heap at their worst moment, or the web template grows its heap in smaller steps, or the bare page's own peak at a join comes down.
+
+Draws by part, in the thirty views (with the part hidden and shown): trees at most 69, scrub 36, ferns 17, roadside 29.
+
+`chase14.jpg`: the chase view, which is what a player sees, just after each of the 14 joins of that drive. Open faults seen in the chase view at the joins: at the southern start of kirk_creek the verge stands as two brown bands in the sky with tufts around them (not the sheet: no point of an edge lies far from the next, and all lie on the stretch's own ground; not ground that is still arriving: the roadside now waits for it; cause not found); at big_sur a slab of far ground stands in the sky to the north for a moment after the join.
+
 ### Two more stretches beside their photographs
 
 Looked at and measured, not kept: Point Sur from Highway 1, 19 September 2013 (Tuxyso, CC BY-SA 3.0) and 25 June 2005 (Hest6960, public domain); Highway 1's bridge over the Big Sur River, 11 March 2025 (Joe Mabel, CC BY-SA 4.0), all on Wikimedia Commons. Medians of patches, sRGB:

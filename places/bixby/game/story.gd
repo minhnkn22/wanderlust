@@ -355,7 +355,7 @@ func _plain_wet(colour: Color, how := {}) -> Material:
 ## rails and delineators as it comes. The stretch's page has to bring that file with it.
 func _lay_roadside() -> void:
 	var look: Dictionary = _road_place.get("look", {})
-	if road == null or not look.has("roadside") or _bare_road(): return
+	if road == null or not look.has("roadside") or _bare_road("roadside"): return
 	var edge: Dictionary = look.roadside.duplicate(true)
 	if _road_scans and _road_scans.has("gravel_road"): edge.gravel = _road_scans.picture("gravel_road", "diff")
 	if edge.has("stones") and not DirAccess.dir_exists_absolute(str(edge.stones)): edge.erase("stones")
@@ -401,7 +401,7 @@ func _road_look(place: Dictionary) -> Dictionary:
 	}
 	# What a place says of its own plants and of the cars that stand there, as onward/road.gd takes them.
 	for more: String in ["plants", "cars"]:
-		if look.has(more) and not (more == "plants" and _bare_road()): out[more] = look[more]
+		if look.has(more) and not (more == "plants" and _bare_road("plants")): out[more] = look[more]
 	# In a browser every draw counts: `plants_web` is laid over `plants` there, word by word (fewer variants, broader squares, a shorter reach).
 	if OS.has_feature("web") and out.has("plants") and look.has("plants_web"):
 		out.plants = out.plants.duplicate(true)
@@ -411,9 +411,10 @@ func _road_look(place: Dictionary) -> Dictionary:
 	return out
 
 
-# For whoever measures what plants and roadside cost: a page told `window.atumBare = true` before it starts has the road without both.
-func _bare_road() -> bool:
-	return OS.has_feature("web") and bool(JavaScriptBridge.eval("!!window.atumBare"))
+# For whoever measures what plants and roadside cost: a page told `window.atumBare = true` before it starts has the road without both, and told
+# "plants" or "roadside" without that one.
+func _bare_road(what: String) -> bool:
+	return OS.has_feature("web") and bool(JavaScriptBridge.eval("window.atumBare === true || window.atumBare === '%s'" % what))
 
 
 # Three numbers of a place's data as a tint, or none.
@@ -1964,6 +1965,14 @@ func _run_web_cmd(cmd: String) -> void:
 		if _debug_cruise > 0.0 and ride:
 			ride.driver.release()
 			ride.driver.drive.stop()
+	elif cmd.begins_with("hide:"):
+		# What a part of the road's life costs in draws: "hide:trees", "hide:scrub", "hide:under", "hide:roadside", and "hide:" shows all again.
+		var what := cmd.substr(5)
+		if road != null:
+			for name: String in ["trees", "scrub", "under"]:
+				if road.get(name) != null: road.get(name).visible = what != name
+			for one in road.stretches.values():
+				if one.has_node("Roadside"): one.get_node("Roadside").visible = what != "roadside"
 	elif cmd.begins_with("plain:"):
 		# Pictures for comparing with photographs: without the game's panels over them.
 		hud.visible = cmd.substr(6) != "1"

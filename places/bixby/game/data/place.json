@@ -60,7 +60,7 @@
   "trees": ["redwood", "tall_redwood", "cypress", "alder"],
   "under": ["fern"],
   "plants": {
-   "about": "What onward/road.gd plants along the road out of each stretch's growth.bin: the same folder as Fort Point's, so that one parcel serves both. plants_web is laid over it in a browser, where each variant of a kind costs up to twelve draws (the squares of trees stay 192 m wide, as the stretches' middles lie 192 m apart and plants move by whole squares only): measured in Chrome on the Bixby stretch, sources/road/views/README.md",
+   "about": "What onward/road.gd plants along the road out of each stretch's growth.bin: the same folder as Fort Point's, so that one parcel serves both. plants_web is laid over it in a browser, where each variant of a kind costs up to twelve draws (broader squares are fewer draws; `spend` is the milliseconds a frame in which squares are grown there, where no other thread does it): measured in Chrome on the Bixby stretch, sources/road/views/README.md",
    "folder": "res://assets/plants/big_sur",
    "scrub": ["coyote", "sage"],
    "trees": ["redwood", "tall_redwood", "cypress", "alder"],
@@ -70,9 +70,9 @@
    "close": {"tone": [0.6, 0.6, 0.6]}
   },
   "plants_web": {
-   "near": {"tile": 96, "variants": 1},
-   "far": {"far": 1600, "variants": 1},
-   "close": {"variants": 1}
+   "near": {"tile": 96, "variants": 1, "spend": 1.0},
+   "far": {"far": 1600, "tile": 384, "variants": 1, "spend": 1.0},
+   "close": {"variants": 1, "spend": 0.5}
   },
   "roadside": {
    "about": "The road's edge for streets/roadside.gd, laid from each stretch's roadside.json (sources/road/roadside.json has the rules). tone multiplies the scan of gravel so that its mean is the tan dirt beside this road: sRGB 150 130 100 in even light, by numbers from two photographs, sources/road/views/README.md",

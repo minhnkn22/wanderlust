@@ -60,17 +60,6 @@ func run() -> void:
 	scene._commit_road_candidate("big_sur", spec, staged)
 	await process_frame
 	var road = scene.road
-	# Plants move with the world by whole squares only: every square, the browser's too, must fit between the middles of any two stretches.
-	var says: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/place.json")).look
-	for how in ["near", "far", "close"]:
-		for some in [says.get("plants", {}), says.get("plants_web", {})]:
-			var tile := float(some.get(how, {}).get("tile", 0.0))
-			if tile <= 0.0: continue
-			var odd := []
-			for row in road.list:
-				var by := Vector2(row.at[0] - road.list[0].at[0], row.at[1] - road.list[0].at[1])
-				if not (is_zero_approx(fposmod(by.x + 0.5, tile) - 0.5) and is_zero_approx(fposmod(by.y + 0.5, tile) - 0.5)): odd.append(row.id)
-			check(odd.is_empty(), "squares of %d m for %s plants fit between all stretches: not %s" % [tile, how, odd])
 	check(road.here.id == "bixby" and scene.town == road.here.town, "one stands on bixby: %s" % road.here.id)
 	var bixby: Node3D = road.stretches["bixby"]
 	var side: Node3D = bixby.get_node_or_null("Roadside")

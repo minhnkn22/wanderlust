@@ -29,6 +29,7 @@ signal left(id: String)
 const Stretch := preload("stretch.gd")
 const Grown := preload("grown.gd")
 const Growth := preload("../planting/growth.gd")
+const Bits := preload("../display/bits.gd")
 const Later := preload("later.gd")
 const Land := preload("../landscape/land.gd")
 const Surface := preload("../landscape/ground.gd")
@@ -45,6 +46,11 @@ var max_stretches := 0
 ## Metres by which other hills have to be nearer than those that are there.
 var hold := 1500.0
 var look := {}
+## Work that comes with a stretch and would hold a frame up (its plants' survey, its roadside), done some milliseconds a frame in follow(): display/bits.gd.
+## Whoever lays something of their own on a stretch may put it here.
+var bits := Bits.new()
+## Milliseconds of it in a frame.
+var spend := 3.0
 ## Optional onward/later.gd for fetching remote stretches (manifest.json) and town sections from parts/.
 var later: Later = null
 ## When true, read incoming stretches incrementally over frames without WorkerThreadPool (default on web).
@@ -66,6 +72,8 @@ var trees: Thicket
 ## Ferns and their like, or null.
 var under: Thicket
 var _planted: Array[Thicket] = []
+# Surveys that have come and wait for their ground: [stretch, its name, the survey, where it came from].
+var _grown_waiting := []
 var hills: Land
 ## Whatever shows a pattern that lies still in the world and is not a stretch's own: finishes, bridges and what the game adds.
 var materials: Array[ShaderMaterial] = []
@@ -434,11 +442,15 @@ func fill(at: Vector3, within := INF) -> void:
 	_hidden.clear()
 	_lay_hills(at)
 	if hills: hills.fill(at)
+	bits.all()
+	if _grown_waiting: _plant_grown(at)
 	for thicket in _planted: thicket.fill(at)
 
 
 ## Every frame, with the eye's place in the world.
 func follow(dt: float, eye: Vector3) -> void:
+	if not bits.empty(): bits.more(spend)
+	if _grown_waiting: _plant_grown(eye)
 	if _task >= 0 and WorkerThreadPool.is_task_completed(_task): _wait()
 	elif _reader != null:
 		if _reader.is_remote() and _coming_away(eye) > drop:
@@ -574,6 +586,7 @@ func light(outside: Vector3, sun: Vector3, lit: float) -> void:
 
 
 func _exit_tree() -> void:
+	bits.drop()
 	if _task >= 0:
 		Threads.finish(_task)
 		_task = -1
@@ -746,14 +759,30 @@ func _grow_later(one: Stretch) -> void:
 			# It may have gone meanwhile, and come again: then it has asked anew.
 			if not is_instance_valid(one) or stretches.get(id) != one or one.land == null: return true
 			var grown := Growth.new()
-			if not grown.open_bytes(sheet, packed, one.land.heights, unpacked, from.path_join("growth.json")): return true
-			one.growth = grown
-			one.land.material.set_shader_parameter("scrub", Vector2(look.get("scrub", 0.0), 2.4))
-			_share_out()
-			for thicket in _planted: thicket.forget(one.box())
-			if grown.below: _floor_later(one, id, from, grown)
+			if not grown.open_bytes(sheet, packed, one.land.heights, unpacked, from.path_join("growth.json"), bits): return true
+			# After the survey's own bits it waits for its ground: see _plant_grown().
+			bits.add(func() -> void: _grown_waiting.append([one, id, grown, from]))
 			return true, away)
 		return true, away)
+
+
+# A survey that has come is planted when the ground under it is drawn as far as plants are seen: no tree stands in the air over ground that is still on its way.
+func _plant_grown(eye: Vector3) -> void:
+	var reach := 0.0
+	for thicket in _planted: reach = maxf(reach, thicket.profile.far)
+	for row: Array in _grown_waiting.duplicate():
+		var one: Stretch = row[0] if is_instance_valid(row[0]) else null
+		if one == null or stretches.get(row[1]) != one or one.land == null:
+			_grown_waiting.erase(row)
+			continue
+		if not one.visible or not one.land.near_complete(eye, reach): continue
+		_grown_waiting.erase(row)
+		var grown: Growth = row[2]
+		one.growth = grown
+		one.land.material.set_shader_parameter("scrub", Vector2(look.get("scrub", 0.0), 2.4))
+		_share_out()
+		for thicket in _planted: thicket.forget(one.box())
+		if grown.below: _floor_later(one, row[1], row[3], grown)
 
 
 func _floor_later(one: Stretch, id: String, from: String, grown: Growth) -> void:

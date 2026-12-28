@@ -402,3 +402,5 @@ Two faults found in the page and mended: tree squares of 384 m against stretches
 Checks: `tests/roadside.gd` 30, `tests/story.gd` 132, engine `tests/anka_browser.gd`, `tests/roadside.py`.
 
 - **Page of 28 December, 11:26 (`9cbeb298`)**: the review's faults mended. 29 story and 31 Highway 1 checks in Chrome without an error, the jump to `mcway` arrives, no shader missed. Numbers in PROJECT_STATE.md.
+
+Highway 1's plants and roadside, fourth step (28 December 2026, Atum World `7bc0ea85`): arrival in pieces, a survey kept only near the road, far trees in fewer draws. Median 16.7 ms and draws inside the budget on all 15 stretches; memory and a few long frames are not: the table, the causes and the open faults are in `places/bixby/sources/road/views/README.md`.

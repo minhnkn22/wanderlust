@@ -36,6 +36,8 @@ PARKED = {car["car"] for block in (BIXBY_GAME / "data/story").glob("*/block.json
 STRETCH_CACHE_VERSION = "v2"
 # Of a stretch: the plants that the laser found (planting/growth.gd) and the road's edge (streets/roadside.gd).
 ALIVE = ("growth.bin", "roadside.json")
+# Metres from the road's edges within which a page keeps the survey of scrub and ferns: thin_survey().
+SURVEY_KEEP = 500.0
 # Individual scan channels needed on Highway 1:
 #   surface scans (diff, nor_gl, arm), ground-only scans (diff, nor_gl), house scans (diff, nor_gl, keep_raw for Fronts Texture2DArray).
 ROAD_SCANS_SURFACE = (
@@ -152,6 +154,32 @@ def _skip_stretch_file(rel: Path) -> bool:
     return False
 
 
+def thin_survey(pdir: Path) -> None:
+    """The survey of what grows, kept within SURVEY_KEEP metres of the road's edges (the engine's tools/landscape/thin.py): scrub and ferns are
+    drawn within 420 m of the eye, and a browser holds two stretches' surveys in a heap that never shrinks. An app keeps the whole one."""
+    import zlib
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("atum_thin", ENGINE / "tools/landscape/thin.py")
+    thin = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(thin)
+    sheet = json.loads((pdir / "growth.json").read_text())
+    if sheet.get("version") != 2 or not sheet.get("columns"):
+        return
+    lines = []
+    for edge in json.loads((pdir / "roadside.json").read_text()).get("edges", []):
+        p = edge["points"]
+        lines += [(p[k], p[k + 2]) for k in range(0, len(p), 4)]
+    if not lines:
+        return
+    more, out = thin.thin(sheet, zlib.decompress((pdir / sheet["file"]).read_bytes()), lines, SURVEY_KEEP)
+    # The sheet in the staged folder is a link into the cache of packed stretches: a new file, never a change to that one.
+    for name in ("growth.json", "growth.json.br", sheet["file"], sheet["file"] + ".br"):
+        (pdir / name).unlink(missing_ok=True)
+    (pdir / "growth.json").write_text(json.dumps(more) + "\n")
+    (pdir / sheet["file"]).write_bytes(zlib.compress(out, 9))
+    print(f"  survey of {pdir.name}: {sheet['bytes'] / 1048576:.1f} MB to {more['bytes'] / 1048576:.1f} MB in memory")
+
+
 def stage_alive(src: Path, sid: str, sdir: Path, pdir: Path, brotli: bool) -> tuple[list[str], int]:
     """A stretch's plants and roadside into its staged folder: the names for its manifest, and their bytes on the wire.
 
@@ -167,6 +195,8 @@ def stage_alive(src: Path, sid: str, sdir: Path, pdir: Path, brotli: bool) -> tu
         shutil.copy2(one, to)
         (pdir / (name + ".br")).unlink(missing_ok=True)
         names.append(name)
+    if "growth.bin" in names and "roadside.json" in names and (pdir / "growth.json").is_file():
+        thin_survey(pdir)
     if names and brotli:
         _brotli_dir(pdir)
     for name in names:
