@@ -52,11 +52,14 @@ func blow(wind: float, way: Vector2, high := 1.2, long := 95.0) -> void:
 
 
 ## Water that is not the clear one of an open coast, such as a bay's, full of silt: any of `fades` (how fast red, green and blue go out in a metre of it),
-## `deep` (its colour where no bed shows) and `sand` (the bed's), each three numbers. What is not told stays.
+## `deep` (its colour where no bed shows) and `sand` (the bed's), each three numbers, and `white`: how bright the
+## aerial photograph is where white water begins and where all is white, [0.24, 0.42] untold; over a bed of pale sand that takes more. What is not told stays.
 func tint(how: Dictionary) -> void:
 	for name: String in ["fades", "deep", "sand"]:
 		var v = how.get(name)
 		if v is Array and v.size() == 3: water.set_shader_parameter(name, Vector3(v[0], v[1], v[2]))
+	var white = how.get("white")
+	if white is Array and white.size() == 2: water.set_shader_parameter("whitens", Vector2(white[0], white[1]))
 
 
 ## How the swell bends over this bed, from tools/landscape/swell.py: its picture of seconds and where that lies. `blow` has to say the same way and length as there.

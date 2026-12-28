@@ -3,6 +3,10 @@ extends RefCounted
 ##
 ##   land.material = Ground.surface(scans, load("res://data/ground.webp"), Rect2(-1100, -2400, 3500, 4800), {"plants": "grass_ground", "soil": "dry_ground_rocks", "rock": "rock_face_03", "cliff": "aerial_rocks_02"})
 ##
+## Two more words are numbers and not scans, both from photographs taken on the ground: "green": [r, g, b] multiplies the photograph where it is green, since scrub seen
+## from a road is darker than from an aeroplane, "dry": [r, g, b] does so where it is not, since haze turns dry grass and dirt grey, and "stone": [r, g, b] or [r, g, b, share] is the region's own rock, linear, and how much of a cliff is that.
+## "brightest": 0.42 is the most that the ground reflects, dry sand: what the photograph has brighter beside a road was paint or glare.
+##
 ## A fifth, "litter", is what lies below trees, where below() says that they stand and in the colour that its picture has there: {"litter": "forest_leaves_04"}. Without it the ground there is like that around.
 
 const Look := preload("ground.gdshader")
@@ -28,6 +32,12 @@ static func surface(scans: RefCounted, photo: Texture2D, frame: Rect2, names: Di
 		if i < 4: sizes[i] = scans.rows[names[kinds[i]]].metres[0]
 	mat.set_shader_parameter("sizes", sizes)
 	if names.has("litter"): mat.set_shader_parameter("litter_size", scans.rows[names.litter].metres[0])
+	for word: String in ["green", "dry"]:
+		var tone = names.get(word)
+		if tone is Array and tone.size() == 3: mat.set_shader_parameter(word + "_tone", Vector3(tone[0], tone[1], tone[2]))
+	if names.has("brightest"): mat.set_shader_parameter("brightest", float(names.brightest))
+	var stone = names.get("stone")
+	if stone is Array and stone.size() >= 3: mat.set_shader_parameter("stone_tone", Vector4(stone[0], stone[1], stone[2], stone[3] if stone.size() > 3 else 0.55))
 	return mat
 
 

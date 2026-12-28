@@ -317,3 +317,11 @@ What the story's page (`tools/story_web.py`) has to do, which is not done here:
 3. Record the shader list anew: `streets/roadside.gdshader` is new, and the plants' shaders now compile on the road.
 
 Nothing was changed in `onward/stretch.gd` or `landscape/land.gd`, and no hook is needed there: the roadside hangs on a stretch as a child and asks the road for heights.
+
+### Tones by numbers · 28 December 2026
+
+Atum World `081a2c41` (branch `feat/highway-alive`). Beside the photograph of 1 June 2016 from the lookout, the scrub on the hill was four times too bright, the sea turquoise, the cliffs grey, and a pale band lay beside the road. The engine's ground now takes `green`, `dry`, `stone` and `brightest`, its plants `tone`, its sea `white`; the place's numbers are in `game/data/place.json` (`look.ground`, `look.plants`, `look.concrete`, `look.dirt`, `sea`), each set so that a patch in Chrome has the photograph's numbers. The scrub on the hill is 68 72 61 where the photograph has 66 69 57 (before: 126 130 94). The verge thins out over 5 m, and the stones at the banks are out.
+
+No draw and no picture more: 76 to 138 draws and 26 to 27 MB of graphics memory in five views (29 MB at the drive's highest) over the page without plants and roadside, the drive at 55 mph with a median of 16.7 ms and no frame over 50 ms. `tests/story.gd` passed with 132 checks on the state before the verge was broadened, which changed data only. What is still wrong is listed in [the views' notes](../places/bixby/sources/road/views/README.md).
+
+`story.gd` reads two more words of the place for the highway's finishes, `look.concrete` and `look.dirt` (`_tone`). The story's page has nothing new to pack for this step.

@@ -1,7 +1,7 @@
 extends Node3D
 ## A stretch of the road as the story's page shows it, without the story: for pictures from named spots and for what a drive along it costs.
 ##
-##   godot --path VIEW res://road_look.tscn -- --stretch bixby [--capture FOLDER] [--hours 10,17] [--only north] [--plants 0] [--verge 0] [--stones 0] [--lean 0] [--plan JSON] [--hour 13] [--declination -21]
+##   godot --path VIEW res://road_look.tscn -- --stretch bixby [--capture FOLDER] [--hours 10,17] [--only north] [--plants 0] [--verge 0] [--stones 0] [--lean 0] [--plan JSON] [--tune JSON] [--hour 13] [--declination -21]
 ##
 ## VIEW is a folder with this script, road_look.tscn, views.json, Atum World's addons and the game's `data` and `assets` (road_page.sh makes it).
 ## In a browser the words come from the address, `?stretch=bixby&plants=0`, and the page may ask:
@@ -68,12 +68,22 @@ func _ready() -> void:
 		mat.roughness = 0.9
 		return mat
 	var look: Dictionary = facts.look
+	# To try numbers that the data does not have yet: --tune '{"ground": {"green": [0.3, 0.3, 0.4]}, "sea": {"deep": [...]}, "concrete": [...]}' is laid over
+	# the place's `look`, and "sea" over its sea.
+	var tune = JSON.parse_string(_word(args, "--tune", "{}"))
+	if tune is Dictionary:
+		for key: String in tune:
+			var onto: Dictionary = facts if key == "sea" else look
+			if tune[key] is Dictionary and onto.get(key) is Dictionary: onto[key].merge(tune[key], true)
+			else: onto[key] = tune[key]
+	var concrete: Array = look.get("concrete", [1.0, 1.0, 1.0])
+	var dirt: Array = look.get("dirt", [1.37, 1.68, 1.81])
 	# As story.gd's _road_look has it for a browser, less the rain.
 	road.look = {"scans": scans, "ground": look.ground, "sea": facts.sea, "bind": rig.bind, "reach": 1600.0 if OS.has_feature("web") else 4000.0, "hills": look.get("hills", []),
-		"finishes": {"road": scans.surface("clean_asphalt"), "dirt": scans.surface("gravel_road", Color(1.37, 1.68, 1.81)), "concrete_road": scans.surface("concrete_wall_008", Color(0.81, 0.82, 0.86)),
+		"finishes": {"road": scans.surface("clean_asphalt"), "dirt": scans.surface("gravel_road", Color(dirt[0], dirt[1], dirt[2])), "concrete_road": scans.surface("concrete_wall_008", Color(0.81, 0.82, 0.86)),
 			"line_centre": plain.call(Color(0.62, 0.40, 0.05)), "line_edge": plain.call(Color(0.66, 0.66, 0.63)), "pavement": plain.call(Color(0.42, 0.41, 0.39)),
 			"wall": scans.surface("weathered_plank_siding"), "roof": plain.call(Color(0.2, 0.18, 0.16))},
-		"bridges": {"concrete": scans.surface("concrete_wall_008"), "masonry": scans.surface("rustic_stone_wall_02"), "pale_concrete": scans.surface("concrete_wall_008", Color(1.2, 1.24, 1.39))}}
+		"bridges": {"concrete": scans.surface("concrete_wall_008", Color(concrete[0], concrete[1], concrete[2])), "masonry": scans.surface("rustic_stone_wall_02"), "pale_concrete": scans.surface("concrete_wall_008", Color(1.2, 1.24, 1.39))}}
 	if _word(args, "--plants", "1") != "0":
 		for more: String in ["plants", "cars"]:
 			if look.has(more): road.look[more] = look[more].duplicate(true) if look[more] is Dictionary else look[more]

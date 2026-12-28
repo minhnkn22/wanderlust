@@ -297,7 +297,7 @@ func _road_look(place: Dictionary) -> Dictionary:
 		"reach": 1600.0 if OS.has_feature("web") else 4000.0,
 		"finishes": {
 			"road": wet.over(_road_scans.surface("clean_asphalt"), {"level": true}),
-			"dirt": wet.over(_road_scans.surface("gravel_road", Color(1.37, 1.68, 1.81)), {"level": true}),
+			"dirt": wet.over(_road_scans.surface("gravel_road", _tone(look.get("dirt"), Color(1.37, 1.68, 1.81))), {"level": true}),
 			"concrete_road": wet.over(_road_scans.surface("concrete_wall_008", Color(0.81, 0.82, 0.86)), {"level": true}),
 			"line_centre": _plain_wet(Color(0.62, 0.40, 0.05), {"level": true}),
 			"line_edge": _plain_wet(Color(0.66, 0.66, 0.63), {"level": true}),
@@ -306,7 +306,7 @@ func _road_look(place: Dictionary) -> Dictionary:
 			"roof": _plain_wet(Color(0.2, 0.18, 0.16), {"puddles": 0.0}),
 		},
 		"bridges": {
-			"concrete": wet.over(_road_scans.surface("concrete_wall_008"), {"puddles": 0.0}),
+			"concrete": wet.over(_road_scans.surface("concrete_wall_008", _tone(look.get("concrete"))), {"puddles": 0.0}),
 			"masonry": wet.over(_road_scans.surface("rustic_stone_wall_02"), {"puddles": 0.0}),
 			"pale_concrete": wet.over(_road_scans.surface("concrete_wall_008", Color(1.2, 1.24, 1.39)), {"puddles": 0.0}),
 			"ashlar": wet.over(_road_scans.surface("seaworn_stone_tiles", Color(1.19, 1.28, 1.4), true, 4.0), {"puddles": 0.0}),
@@ -314,7 +314,7 @@ func _road_look(place: Dictionary) -> Dictionary:
 			"slate_blue": wet.over(_road_scans.surface("rock_face_03", Color(0.6, 0.81, 1.13), true), {"puddles": 0.0}),
 			"slate_red": wet.over(_road_scans.surface("rock_face_03", Color(0.82, 0.81, 0.93), true), {"puddles": 0.0}),
 			"sandstone": wet.over(_road_scans.surface("rock_face_03", Color(0.94, 0.98, 1.06), true), {"puddles": 0.0}),
-			"cover": wet.over(_road_scans.surface("gravel_road", Color(1.37, 1.68, 1.81))),
+			"cover": wet.over(_road_scans.surface("gravel_road", _tone(look.get("dirt"), Color(1.37, 1.68, 1.81)))),
 			"steel": _plain_wet(Color(0.5, 0.51, 0.52), {"puddles": 0.0, "porous": 0.0}),
 		},
 	}
@@ -328,6 +328,11 @@ func _road_look(place: Dictionary) -> Dictionary:
 			if look.plants_web[word] is Dictionary and out.plants.get(word) is Dictionary: out.plants[word].merge(look.plants_web[word], true)
 			else: out.plants[word] = look.plants_web[word]
 	return out
+
+
+# Three numbers of a place's data as a tint, or none.
+func _tone(told, untold := Color.WHITE) -> Color:
+	return Color(told[0], told[1], told[2]) if told is Array and told.size() == 3 else untold
 
 
 func _unmount_road(next_road := {}) -> void:

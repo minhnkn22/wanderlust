@@ -5,8 +5,8 @@
    "primary"
   ],
   "verge": {
-   "wide": 2.2,
-   "from": "V: unpaved shoulders of 2 to 8 ft on this road, by eye from the photographs in sources/road/views/README.md"
+   "wide": 5.0,
+   "from": "V: unpaved shoulders of 2 to 8 ft on this road, by eye from the photographs in sources/road/views/README.md: the gravel is whole for the first 2.2 m and thins out grain by grain to 5 m. That far the ground's picture has no colour of its own: colour.json takes 6 m beside the lanes out of the photograph and fills them from beyond, which came out pale"
   },
   "rail": {
    "drop": 4.0,

@@ -96,3 +96,57 @@ By numbers, sRGB medians of patches in the photographs: the dirt beside the road
 - **The sea** is turquoise where the photograph is a deep blue green, the bridge's concrete too yellow, the far ground blurred. Not part of this step.
 - **Delineators** have no reflector that answers headlights at night.
 - **Not measured:** the story's own page with Neon's compressed ground (footprint), a MacBook Air, the other 14 stretches, night.
+
+## Second step: tones by numbers · 28 December 2026
+
+Game `feat/highway-alive`, Atum World `081a2c41`. Same page, same views, same sun. Nothing here adds a draw or a picture: all of it is numbers in `game/data/place.json`, which the engine's ground, plants and sea now take.
+
+Medians of patches (sRGB) in the photograph of 1 June 2016 and in view `lookout`:
+
+| Patch | Photograph | Before | Now |
+| --- | --- | --- | --- |
+| Scrub on the hill behind the bridge | 66 69 57 | 126 130 94 | 68 72 61 |
+| Sunlit cliff | 143 130 101 | 176 163 149 | 141 122 94 |
+| Deep sea | 71 87 108 | 108 160 148 | 74 98 101 |
+| Sea near the shore | 63 71 64 | 104 155 144 | 60 80 86 |
+| The field | 203 169 120 | 199 185 171 | 202 182 158 |
+| Sand of the beach | 212 206 182 | 187 180 170 | 168 156 137 |
+| Sky | 146 176 223 | 115 153 190 | 113 151 190 |
+
+Sand and sky say that the photograph is exposed 1.4 to 1.8 times brighter than the game; the tones were set so that the dark things agree as they stand, since a telephone's picture also deepens its darks. I.
+
+What was wrong, and which word sets it right:
+
+- **Green ground** was four times too bright. The aerial photograph looks down on lit crowns through haze; the ground's picture has green ground at 0.09 0.11 0.06 of all light. `look.ground.green` multiplies it. The bushes took their tone from the same picture: `look.plants.near.tone`, `far.tone` (trees), `close.tone` (ferns).
+- **Cover on the hill.** `growth.bin` has a bush in 8 of 10 green cells on that hill: nothing was missing but the tone. Bushes stood as bright dots on pale ground; they now differ little from it. At middle distance a pattern of dots is still seen.
+- **Dry ground** was grey and blue: `look.ground.dry`. `brightest` caps the ground at what dry sand reflects.
+- **Cliffs** were half a fixed grey stone: `look.ground.stone` is this coast's tan.
+- **The sea**: `fades`, `deep`, `sand` in `sea`, as the Golden Gate has them for its bay. The surf was broad because pale sand under shallow water was as bright in the aerial photograph as foam: `white` says where white begins.
+- **The bridge's concrete**: its hue was within a few hundredths of the photograph's, but it was half as bright against the sand: `look.concrete`.
+- **The pale band beside the road** was not the shoulder's gravel (`look.dirt` now takes that from the data all the same) but the ground's picture: `colour.json` takes 6 m beside the lanes out of the aerial photograph and fills them from beyond, pale. The verge's gravel is whole for 2.2 m and thins out to 5 m (`sources/road/roadside.json`), with half as many tufts on a square metre.
+- **Stones at the banks** are out (`stones` gone from `look.roadside`): 7 MB and 17 draws less.
+
+Against the same page with `plants=0&verge=0`:
+
+| View | Draws before | Now | Graphics memory before | Now |
+| --- | --- | --- | --- | --- |
+| `lookout` | 595 | 671 | 548.7 MB | 574.6 MB |
+| `sights` | 753 | 851 | 550.2 | 577.3 |
+| `verge` | 286 | 418 | 547.7 | 574.7 |
+| `cut` | 294 | 402 | 549.2 | 574.7 |
+| `rail` | 510 | 648 | 549.1 | 575.4 |
+
+The drive at 55 mph, 5,781 m: median 16.7 ms, 99 of 100 frames within 18.1 ms, none over 50 ms (worst 49.8), 579.6 MB at its highest against 550.2 (+29.4), 970 draws at most against 866. The run before this one, with the same plants, had one frame of 66.4 ms, and the page without plants one of 82.4 ms in the same turn: joins, which differ from run to run.
+
+Pairs, in the scratch folder: `pair2_lookout.jpg` (now, and before the tones), `pair2_verge.jpg`.
+
+Still wrong:
+
+- The cut above the bridge's north end is orange earth in the photograph and tan rock with scrub here. The ground's picture has no orange there; it wants a kind of ground of its own for fresh cuts.
+- The cliffs have less contrast than in the photograph, and the far hills are bluer.
+- The field is the photograph's brightness but greyer: 202 182 158 against 203 169 120. More `dry` would turn the beach yellow.
+- The surf is still broader than on that day.
+- The bush at the eye in `lookout` has pale leaves a hand long; the photograph has knee-high plants and a dirt path there (next step).
+- Tufts are thin on the broader verge, and the verge is one even brown.
+- Fort Point takes the same words in its own `place.json`, and has none yet: its photographs have to be measured in the same way.
+- Not measured: the story's own page (footprint), a MacBook Air, the other stretches, night, rain.
