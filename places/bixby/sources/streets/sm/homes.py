@@ -1,7 +1,9 @@
 """The houses and gardens along the first part of the way, whole: roofs out of the laser's points, their colours out of the photograph, what grows and what is paved between them out of its infrared.
 
-    python3 homes.py ATUM WORK measure      # WORK/homes_points.npz (USGS, Los Angeles 2023) and WORK/homes_photo.npz (NAIP 2020, 2022, 2024) -> homes.json and yards.webp beside this file. 1 minute
-    python3 homes.py ATUM WORK draw         # -> game/data/story/sm_homes. 1 minute
+    python3 homes.py ATUM WORK measure 1        # WORK/s1/homes_points.npz (USGS, Los Angeles 2023) and WORK/s1/homes_photo.npz (NAIP 2020, 2022, 2024) -> homes/1. 20 s
+    python3 homes.py ATUM WORK draw 1 2         # -> game/data/story/sm_homes, sm_homes_2 ... and the gardens of all stretches that were ever drawn into WORK. Half a minute each
+
+The way is cut into stretches, STRETCHES. The first travels with the first download, each of the others as a parcel of its own.
 
 What is measured: every slope of a roof with its height and its edges, chimneys, the colour of roofs, lawns, beds, drives and paths where no tree hides them. What is inferred: which side looks at the street (the nearest street that is no alley), where a wall
 stands below its eave, a garage where a drive ends at a wall, and the kind of house by its size, its height and its roof. What is invented: windows, doors, paint, sills, gutters, vents, meters. No house was looked at one by one, and there is no number, name or address.
@@ -32,8 +34,12 @@ from tools.houses.scattered import Ground                   # noqa: E402
 from tools.streets import gardens                          # noqa: E402
 from tools.streets.town import Plane                        # noqa: E402
 
-TOWN = HERE / "../../../game/data/story/sm"
-OUT = HERE / "../../../game/data/story/sm_homes"
+STORY = HERE / "../../../game/data/story"
+TOWN = STORY / "sm"
+# Metres of the way, from the guest room on.
+STRETCHES = {"1": (0, 420), "2": (420, 850), "3": (850, 1280), "4": (1280, 1710), "5": (1710, 2140), "6": (2140, 2560)}
+NAMES = [n for n in sys.argv[4:] if n in STRETCHES]
+folder = lambda name: STORY / ("sm_homes" if name == "1" else "sm_homes_" + name)
 CELL = 0.25                                                 # metres of yards.webp
 GARDEN = 26.0                                               # metres from a house to where its garden ends at the latest
 # How far each photograph lies beside the laser, in metres: where their infrared agrees best with the laser's brightness.
@@ -64,6 +70,31 @@ def osm():
     return houses, streets, alleys
 
 
+def uses():
+    """What the map says that a building is: "apartments", "retail" ... by the number of its outline."""
+    root = ET.parse(HERE / "map.osm").getroot()
+    return {e.get("id"): g.get("v") for what in ("way", "relation") for e in root.iter(what) for g in e.iter("tag") if g.get("k") == "building"}
+
+
+def fits(h):
+    """Whether tools/houses/homes.py can draw it. Shops, offices, halls and schools it cannot: they stay as they are in sm_houses, with the fronts of styles.py."""
+    return h["use"] not in ("commercial", "retail", "industrial", "office", "school", "college", "university", "church", "warehouse", "public", "hotel") and h["area"] < (620 if not h["use"] else 1500)
+
+
+def along():
+    """The way, a place every five metres."""
+    return np.array(json.loads((HERE / "../../../tests/streets_route.json").read_text())["at"]).reshape(-1, 2)
+
+
+def belongs(places):
+    """Of which stretch each place is: that whose piece of the way is nearest. "" beyond the last."""
+    way = along()
+    nearest = cKDTree(way).query(np.asarray(places).reshape(-1, 2))[1] * 5
+    out = np.full(len(nearest), "", "U2")
+    for name, (a, b) in STRETCHES.items(): out[(nearest >= a) & (nearest < b)] = name
+    return out
+
+
 def bare(d):
     """The ground of the survey itself, every metre."""
     g = d["kind"] == 2
@@ -89,8 +120,8 @@ class Photo:
         return np.stack([ndimage.map_coordinates(self.d[year][c].astype("f4"), spots, order=1) for c in range(4)], -1)
 
 
-def points():
-    d = np.load(WORK / "homes_points.npz")
+def points(name):
+    d = np.load(WORK / ("s" + name) / "homes_points.npz")
     keep = d["kind"] != 7
     return {k: d[k][keep].astype(float) for k in d.files}
 
@@ -100,8 +131,10 @@ def linear(rgb):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 
 
-def measure():
-    d, photo = points(), Photo(WORK / "homes_photo.npz")
+def measure(name):
+    own = HERE / "homes" / name
+    own.mkdir(parents=True, exist_ok=True)
+    d, photo = points(name), Photo(WORK / ("s" + name) / "homes_photo.npz")
     ground = bare(d)
     houses, _, _ = osm()
     x0, z0, x1, z1 = d["x"].min(), d["z"].min(), d["x"].max(), d["z"].max()
@@ -147,12 +180,15 @@ def measure():
                           "tone": None if v is None else np.round(linear(v[:3]) * 0.8 + 0.01, 3).tolist()})
         if not roofs: continue
         out.append({"id": h["id"], "at": np.round(h["at"], 2).tolist(), "yaw": round(h["yaw"], 5), "true": round(h["true"], 2), "roofs": roofs, "stacks": h.get("stacks", [])})
-    (HERE / "homes.json").write_text("[\n" + ",\n".join(json.dumps(h, separators=(",", ":")) for h in out) + "\n]\n")
+    # A house at the seam of two stretches is measured twice and kept once.
+    mine = belongs([h["at"] for h in out]) == name
+    found_, out = out, [h for h, m in zip(out, mine) if m]
+    (own / "homes.json").write_text("[\n" + ",\n".join(json.dumps(h, separators=(",", ":")) for h in out) + "\n]\n")
     print(len(out), "houses,", sum(len(h["roofs"]) for h in out), "slopes, of the survey's cells on them within 15 cm:", np.median([h["true"] for h in out]))
-    yards(d, over, photo, out, (x0, z0, x1, z1))
+    yards(own, d, over, photo, found_, (x0, z0, x1, z1))
 
 
-def yards(d, over, photo, found, bounds):
+def yards(own, d, over, photo, found, bounds):
     """What the ground is: red a lawn, green a bed, blue paved, alpha where no tree hid it. What is left is bare earth."""
     x0, z0 = np.floor(bounds[0] / 64) * 64, np.floor(bounds[1] / 64) * 64
     w, h = int(np.ceil((bounds[2] - x0) / 64) * 64 / CELL), int(np.ceil((bounds[3] - z0) / 64) * 64 / CELL)
@@ -211,42 +247,78 @@ def yards(d, over, photo, found, bounds):
     far = np.kron(far, np.ones((4, 4)))
     kind[far > GARDEN + 3 * (ndimage.gaussian_filter(np.random.default_rng(1).normal(size=far.shape), 12) * 40).clip(-1, 1)] = 3
     picture = np.stack([(kind == k) * 255 for k in range(3)] + [np.where(under, 0, 255)], -1).astype("u1")
-    Image.fromarray(picture).save(HERE / "yards.webp", lossless=True, exact=True)
-    (HERE / "yards.json").write_text(json.dumps({"at": [float(x0), float(z0)], "cell": CELL}) + "\n")
+    Image.fromarray(picture).save(own / "yards.webp", lossless=True, exact=True)
+    (own / "yards.json").write_text(json.dumps({"at": [float(x0), float(z0)], "cell": CELL}) + "\n")
+    # The strip between kerb and pavement: what most of it is within a few steps, where no crown hides it. Under crowns the next place that one can see counts.
+    strip, _ = gardens.verges(gardens.Kinds(TOWN)(gx, gz), CELL)
+    clear = strip & (high < 1.0) & (bright > 5)
+    near = lambda v: ndimage.gaussian_filter(np.where(clear, v, 0).astype("f4"), 2.2 / CELL) / np.maximum(ndimage.gaussian_filter(clear.astype("f4"), 2.2 / CELL), 1e-4)
+    g, b = near(green), near(bright)
+    known = ndimage.gaussian_filter(clear.astype("f4"), 2.2 / CELL) > 0.004
+    print("verges: %.0f square metres, green" % (strip.sum() * CELL * CELL), np.round(np.percentile(g[clear], [5, 25, 50, 75, 95]), 3), "bright", np.round(np.percentile(b[clear], [5, 25, 50, 75, 95])))
+    lies = np.where(~known, 2, np.where(g > 0.02, 0, np.where(b > 125, 2, 1)))
+    Image.fromarray(np.stack([(strip & (lies == k)) * 255 for k in range(3)], -1).astype("u1")).save(own / "verges.webp", lossless=True)
     print("yards", picture.shape, [round(float((kind == k).mean()), 3) for k in range(4)])
 
 
 class Yards:
-    def __init__(self):
-        said = json.loads((HERE / "yards.json").read_text())
-        self.at, self.cell, self.what = said["at"], said["cell"], np.asarray(Image.open(HERE / "yards.webp").convert("RGBA"))
+    """What the surveys of all stretches say of the ground."""
+
+    def __init__(self, picture="yards.webp"):
+        self.rows = []
+        for name in STRETCHES:
+            own = HERE / "homes" / name
+            if not (own / picture).is_file(): continue
+            said = json.loads((own / "yards.json").read_text())
+            self.rows.append((said["at"], said["cell"], np.asarray(Image.open(own / picture).convert("RGBA"))))
 
     def __call__(self, x, z):
         """The share of lawn, bed and paving at places."""
-        spots = [(np.asarray(z) - self.at[1]) / self.cell - 0.5, (np.asarray(x) - self.at[0]) / self.cell - 0.5]
-        return np.stack([ndimage.map_coordinates(self.what[..., k].astype("f4") / 255, spots, order=1, cval=0) for k in range(3)], -1)
+        out = np.zeros((*np.shape(x), 3))
+        for at, cell, what in self.rows:
+            spots = [(np.asarray(z) - at[1]) / cell - 0.5, (np.asarray(x) - at[0]) / cell - 0.5]
+            if np.max(spots[0]) < 0 or np.max(spots[1]) < 0 or np.min(spots[0]) > what.shape[0] or np.min(spots[1]) > what.shape[1]: continue
+            for k in range(3): out[..., k] = np.maximum(out[..., k], ndimage.map_coordinates(what[..., k].astype("f4") / 255, spots, order=1, cval=0))
+        return out
 
     def share(self, middle, way, wide, long, band):
         """How much of a rectangle that begins at `middle` and runs `long` metres along `way` is of one kind."""
         out = np.array([-way[1], way[0]])
         s, t = np.meshgrid(np.linspace(0.3, long, 9), np.linspace(-wide / 2, wide / 2, 9))
         p = np.asarray(middle) + s[..., None] * way + t[..., None] * out
-        i, j = ((p[..., 0] - self.at[0]) / self.cell).astype(int), ((p[..., 1] - self.at[1]) / self.cell).astype(int)
-        m = (i >= 0) & (j >= 0) & (i < self.what.shape[1]) & (j < self.what.shape[0])
-        return float((self.what[j[m], i[m], band] > 127).mean()) if m.any() else 0.0
+        best = 0.0
+        for at, cell, what in self.rows:
+            i, j = ((p[..., 0] - at[0]) / cell).astype(int), ((p[..., 1] - at[1]) / cell).astype(int)
+            m = (i >= 0) & (j >= 0) & (i < what.shape[1]) & (j < what.shape[0])
+            if m.any(): best = max(best, float((what[j[m], i[m], band] > 127).mean()))
+        return best
 
 
-# Linear shares of the light that paint sends back: a wall called white has some 0.6, the greys and greens of these streets 0.1 to 0.4.
+# Linear shares of the light that paint sends back: a wall called white has some 0.6, the greys and greens of these streets 0.1 to 0.4. The mixture is that of the freely licensed pictures of Santa Monica's houses that SOURCES names: cream and ochre lead,
+# white is one in eight.
 WALLS = {
-    "bungalow": [(0.55, 0.49, 0.37), (0.6, 0.57, 0.5), (0.4, 0.33, 0.22), (0.27, 0.31, 0.24), (0.5, 0.38, 0.26), (0.24, 0.3, 0.34), (0.62, 0.61, 0.57), (0.36, 0.36, 0.33), (0.52, 0.44, 0.26)],
-    "cottage": [(0.6, 0.6, 0.57), (0.2, 0.27, 0.32), (0.3, 0.36, 0.3), (0.48, 0.44, 0.33), (0.1, 0.13, 0.16), (0.53, 0.48, 0.3), (0.33, 0.35, 0.36)],
-    "ranch": [(0.5, 0.46, 0.38), (0.34, 0.28, 0.2), (0.58, 0.56, 0.51), (0.26, 0.28, 0.26), (0.42, 0.34, 0.24), (0.3, 0.33, 0.35)],
-    "spanish": [(0.63, 0.59, 0.51), (0.57, 0.47, 0.33), (0.5, 0.36, 0.24), (0.64, 0.62, 0.57), (0.55, 0.42, 0.31)],
-    "modern": [(0.63, 0.63, 0.6), (0.33, 0.33, 0.31), (0.52, 0.5, 0.44), (0.09, 0.09, 0.092), (0.42, 0.4, 0.36), (0.22, 0.21, 0.19)],
-    "flats": [(0.55, 0.5, 0.4), (0.6, 0.58, 0.54), (0.42, 0.36, 0.26), (0.45, 0.47, 0.43)],
+    "bungalow": [(0.55, 0.47, 0.32), (0.47, 0.35, 0.17), (0.38, 0.31, 0.2), (0.23, 0.28, 0.19), (0.46, 0.32, 0.2), (0.2, 0.27, 0.32), (0.58, 0.57, 0.53), (0.32, 0.32, 0.29), (0.5, 0.42, 0.24), (0.16, 0.2, 0.14), (0.3, 0.16, 0.1)],
+    "cottage": [(0.58, 0.57, 0.53), (0.17, 0.24, 0.29), (0.26, 0.33, 0.26), (0.48, 0.42, 0.28), (0.08, 0.11, 0.14), (0.52, 0.44, 0.23), (0.3, 0.32, 0.33), (0.2, 0.24, 0.16), (0.42, 0.33, 0.2)],
+    "ranch": [(0.5, 0.44, 0.33), (0.33, 0.26, 0.17), (0.56, 0.53, 0.46), (0.23, 0.26, 0.2), (0.42, 0.31, 0.19), (0.27, 0.31, 0.33), (0.45, 0.36, 0.2)],
+    "spanish": [(0.6, 0.53, 0.4), (0.54, 0.41, 0.22), (0.47, 0.31, 0.18), (0.6, 0.57, 0.5), (0.52, 0.36, 0.24), (0.42, 0.19, 0.11), (0.5, 0.34, 0.14)],
+    "modern": [(0.58, 0.57, 0.53), (0.31, 0.3, 0.27), (0.48, 0.44, 0.35), (0.09, 0.09, 0.092), (0.38, 0.35, 0.29), (0.21, 0.19, 0.16), (0.27, 0.29, 0.24)],
+    "flats": [(0.54, 0.46, 0.32), (0.56, 0.52, 0.44), (0.42, 0.34, 0.21), (0.36, 0.39, 0.32), (0.46, 0.33, 0.2)],
 }
 DOORS = [(0.3, 0.05, 0.04), (0.05, 0.1, 0.16), (0.16, 0.08, 0.04), (0.04, 0.12, 0.09), (0.02, 0.02, 0.022), (0.55, 0.36, 0.08), (0.7, 0.7, 0.68)]
-WHITE, BRONZE, WOOD = (0.68, 0.68, 0.65), (0.035, 0.03, 0.027), (0.17, 0.09, 0.05)
+SHUTTERS = [(0.03, 0.07, 0.05), (0.03, 0.05, 0.09), (0.1, 0.04, 0.03), (0.025, 0.025, 0.027), (0.12, 0.17, 0.15)]
+CLOTHS = [(0.05, 0.13, 0.08), (0.42, 0.13, 0.07), (0.5, 0.44, 0.33), (0.06, 0.08, 0.16), (0.3, 0.05, 0.04)]
+WHITE, BRONZE, WOOD, CREAM = (0.66, 0.65, 0.6), (0.035, 0.03, 0.027), (0.17, 0.09, 0.05), (0.56, 0.51, 0.4)
+
+
+def barriers():
+    """The hedges and garden walls that the laser saw, as wide as they are."""
+    out = []
+    for one in json.loads((STORY / "sm_plants/hedges.json").read_text()):
+        p, wide = one["line"], one["wide"]
+        out += [LineString([a, b]).buffer(max(u, v) / 2) for a, b, u, v in zip(p, p[1:], wide, wide[1:])]
+    for own in (HERE, HERE / "olympic", HERE / "shore"):
+        out += [LineString([e["from"], e["to"]]).buffer(0.15) for e in json.loads((own / "edges.json").read_text())["edges"] if e["high"] > 0.35 and e["from"] != e["to"]]
+    return out
 
 
 def looks(h, whole, ground, streets, alleys, yard, all_):
@@ -271,6 +343,7 @@ def looks(h, whole, ground, streets, alleys, yard, all_):
     steep = [r for r, p in own if math.hypot(*r["plane"][:2]) >= 0.07 and r["tone"] and p.area > 4]
     red = np.median([r["tone"][0] / max(r["tone"][2], 0.02) for r in steep]) if steep else 1
     if small: kind = "shed"
+    elif h["use"] == "apartments" and area > 150: kind = "flats"
     elif flat > 0.6: kind = "flats" if high > 5 and area > 330 else "modern" if high > 5 or dice.random() < 0.45 else "spanish"
     elif red > 1.75: kind = "spanish"
     elif area > 190 and high < 5: kind = "ranch"
@@ -278,10 +351,22 @@ def looks(h, whole, ground, streets, alleys, yard, all_):
     else: kind = pick(["bungalow", "bungalow", "cottage", "ranch"])
     walls = WALLS.get(kind) or WALLS["bungalow"]
     wall = tuple(float(np.clip(c * dice.uniform(0.92, 1.05), 0, 0.66)) for c in pick(walls))
-    trim = {"modern": wall, "spanish": wall, "flats": WHITE}.get(kind, WHITE)
+    trim = {"modern": wall, "spanish": pick([wall, CREAM, WOOD])}.get(kind, pick([WHITE, WHITE, CREAM, tuple(0.45 * c for c in wall)]))
     frame = {"modern": BRONZE, "spanish": pick([WOOD, BRONZE, WHITE])}.get(kind, pick([WHITE, WHITE, WHITE, BRONZE]))
     said = dict(kind=kind, seed=int(seed), front=front, wall=wall, trim=trim, frame=frame, door=pick(DOORS) if kind != "spanish" else WOOD, garage=pick([WHITE, WHITE, wall, WOOD if kind in ("modern", "spanish") else wall]),
-                skin={"cottage": "boards", "modern": pick(["smooth", "stucco"]), "shed": pick(["stucco", "boards"])}.get(kind, "stucco"), overhang={"modern": 0.35, "spanish": 0.3, "shed": 0.25}.get(kind, 0.45))
+                skin={"cottage": "boards", "modern": pick(["smooth", "stucco"]), "shed": pick(["stucco", "boards"])}.get(kind, "stucco"), overhang={"modern": 0.4, "spanish": 0.42, "shed": 0.25, "cottage": 0.45}.get(kind, 0.6))
+    # Which other sides a street runs by, and how far it is from the front to the pavement.
+    edge_ = np.asarray(place.exterior.coords if isinstance(place, Polygon) else place.convex_hull.exterior.coords)
+    reach = lambda o, p=None: min((v for v in gardens.ray(_kinds, at + o * ((edge_ - at) @ o).max() if p is None else p, o, 17.0) if v is not None), default=None)
+    barred = lambda p, o, long, wide: len(_barriers.query(Polygon(gardens.strip(p + o * 0.5, o, long, wide, back=0)), predicate="intersects")) > 0
+    said["seen"] = tuple(k for k, o in enumerate(outs) if k != front and kind != "shed" and reach(o) is not None)
+    said["room"] = reach(outs[front]) or 8.0
+    if kind != "shed":
+        said["porch"] = {"modern": "slab", "flats": "slab", "spanish": "shed"}.get(kind) or pick(["shed", "shed", "gable"])
+        said["bay"] = kind in ("bungalow", "cottage", "ranch") and dice.random() < 0.4
+        if kind in ("bungalow", "cottage", "ranch") and dice.random() < 0.4: said["shutters"] = pick(SHUTTERS)
+        elif kind != "modern" and dice.random() < 0.4: said["cloth"] = pick(CLOTHS)
+        if kind in ("bungalow", "ranch", "cottage") and dice.random() < 0.42: said["base"] = pick([("brick", (0.26, 0.11, 0.07), 0.62), ("brick", (0.33, 0.25, 0.17), 0.7), ("boards", tuple(0.6 * c for c in wall), 0.75), ("brick", (0.3, 0.29, 0.26), 0.62)])
     tone = lambda some, other: tuple(np.median([r["tone"] for r in some], 0).tolist()) if some else other
     said["roof"] = ("tile" if red > 1.75 else "metal" if kind == "modern" and steep and min(tone(steep, (0,))) > 0.4 else "shingle", tone(steep, (0.14, 0.13, 0.12)))
     flats = [r for r, _ in own if math.hypot(*r["plane"][:2]) < 0.07 and r["tone"]]
@@ -295,20 +380,29 @@ def looks(h, whole, ground, streets, alleys, yard, all_):
         if side == (front + 2) % 4 and not small: continue
         ring = np.asarray(place.exterior.segmentize(1.0).coords) if isinstance(place, Polygon) else np.zeros((0, 2))
         free = ~shapely.intersects(inner, shapely.linestrings(np.stack([ring + o * 0.4, ring + o * 5], 1))) if len(ring) else []
+        # No gate where a hedge or a wall stands across the drive.
+        if len(ring): free &= np.array([not f or not barred(p, o, reach(o, p) or 5.0, 2.6) for f, p in zip(free, ring)])
         for p in ring[free]:
             open_ = yard.share(p, o, 3.4, 5.0, 2)
             if open_ > best[0]: best = (open_, p.tolist())
     if best[0] > 0.72 and (small or area < 330): said["garage_at"] = best[1]
     elif small and alley is not None and alley.distance(place) < 9: said["garage_at"] = (at + toward(alley) * 0.9).tolist()
+    if kind != "shed":
+        # The door where one gets to it from the pavement: as near to the middle of the front as hedges allow.
+        o, side = outs[front], np.array([-outs[front][1], outs[front][0]])
+        ring = np.asarray(place.exterior.segmentize(0.8).coords) if isinstance(place, Polygon) else np.zeros((0, 2))
+        ring = ring[(ring - at) @ o > ((ring - at) @ o).max() - 2.5] if len(ring) else ring
+        clear = [p for p in ring if not shapely.intersects(inner, LineString([p + o * 0.4, p + o * 5])) and not barred(p, o, reach(o, p) or 5.0, 1.3)]
+        if clear: said["walk_at"] = min(clear, key=lambda p: abs((p - at) @ side - 1.5 * (seed % 3 - 1))).tolist()
     return said
 
 
-_ground = None
+_ground = _kinds = _barriers = None
 
 
 def _begin():
-    global _ground
-    _ground = Ground(TOWN)
+    global _ground, _kinds, _barriers
+    _ground, _kinds, _barriers = Ground(TOWN), gardens.Kinds(TOWN), shapely.STRtree(barriers())
 
 
 def _one(job):
@@ -327,13 +421,13 @@ def _one(job):
     return name, d, told
 
 
-GREENS = [(58, 78, 38), (84, 94, 58), (44, 62, 34), (108, 116, 90), (74, 88, 40), (66, 74, 46), (96, 100, 52)]
-FLOWERS = [(170, 62, 112), (122, 106, 152), (172, 172, 152), (176, 92, 60)]
+GREENS = [(58, 78, 38), (98, 108, 74), (40, 56, 32), (128, 134, 108), (92, 102, 44), (66, 74, 46), (112, 112, 60)]
+FLOWERS = [(158, 66, 108), (128, 112, 152), (172, 170, 146), (160, 88, 56)]
 
 
 def planted(told, garden, kinds, yard, streets):
     """Shrubs in the beds along the fronts, behind the trees of plants.py in sm_plants. Each front has a hand of its own: clipped and even, or this and that. All of it is invented but for where a bed can be."""
-    folder = HERE / "../../../game/data/story/sm_plants"
+    folder = STORY / "sm_plants"
     said = json.loads((folder / "trees.json").read_text())
     rows = np.frombuffer(zlib.decompress((folder / "trees.bin").read_bytes(), 15), "<f4").reshape(-1, 6)
     rows = rows[:said["trees"] - said.get("beds", 0)]
@@ -366,15 +460,26 @@ def planted(told, garden, kinds, yard, streets):
     dice = np.random.default_rng(23)
     way = shapely.unary_union(streets)
     shapely.prepare(way); shapely.prepare(away); shapely.prepare(solid)
-    x0, z0 = yard.at
-    h, w = yard.what.shape[:2]
-    gx, gz = np.meshgrid(np.arange(x0, x0 + w * yard.cell, 1.05), np.arange(z0, z0 + h * yard.cell, 1.05))
+    x0, z0 = np.min([at for at, _, _ in yard.rows], 0)
+    x1, z1 = np.max([(at[0] + what.shape[1] * cell, at[1] + what.shape[0] * cell) for at, cell, what in yard.rows], 0)
+    gx, gz = np.meshgrid(np.arange(x0, x1, 1.05), np.arange(z0, z1, 1.05))
     p = np.stack([gx.ravel(), gz.ravel()], -1) + dice.uniform(-0.42, 0.42, (gx.size, 2))
     p = p[(yard(*p.T)[:, 1] > 0.6)]
     p = p[shapely.dwithin(way, shapely.points(p), 24)]
     p = p[(kinds(*p.T) == "ground") & ~shapely.contains_xy(away, *p.T) & ~shapely.contains_xy(solid, *p.T)]
     # Not in a trunk, nor over the edge of a pavement.
     for dx, dz in ((0.45, 0), (-0.45, 0), (0, 0.45), (0, -0.45)): p = p[kinds(p[:, 0] + dx, p[:, 1] + dz) == "ground"]
+    # In the beds of the strip at the kerb, low enough that a car door opens over it.
+    strips = garden["strips"]
+    q = strips[dice.permutation(len(strips))]
+    q = q[~shapely.contains_xy(away, *q.T)]
+    kept = []
+    for one in q:
+        if all(np.hypot(*(one - o)) > 0.62 for o in kept[-400:]) and (not kept or np.min(np.hypot(*(np.array(kept) - one).T)) > 0.62): kept.append(one)
+    for q in kept:
+        high = float(dice.uniform(0.18, 0.42))
+        r, g, b_ = np.clip(np.array(GREENS[dice.integers(7)]) * dice.uniform(0.86, 1.14), 0, 255).astype(int)
+        out.append([q[0], q[1], high, high * dice.uniform(1.4, 2.0), kind, r * 65536 + g * 256 + b_])
     others = np.array([[*r[:2]] for r in out] + rows[:, :2].tolist())
     p = p[cKDTree(others).query(p)[0] > 0.85]
     drift = lambda q, s: np.sin(q[:, 0] / s + 3 * np.sin(q[:, 1] / s / 1.7)) + np.sin(q[:, 1] / s * 1.3 + 2 * np.sin(q[:, 0] / s / 2.1))
@@ -392,50 +497,95 @@ def planted(told, garden, kinds, yard, streets):
     return len(out)
 
 
-def draw():
+def draw(names):
     _begin()
     _, streets, alleys = osm()
-    yard, all_ = Yards(), json.loads((HERE / "homes.json").read_text())
+    yard = Yards()
+    all_ = [{**h, "of": name} for name in STRETCHES if (HERE / "homes" / name / "homes.json").is_file() for h in json.loads((HERE / "homes" / name / "homes.json").read_text())]
     shapes = [shapely.unary_union([Polygon(r["shape"][0], r["shape"][1:]).buffer(0.01) for r in h["roofs"]]) for h in all_]
-    for h, s in zip(all_, shapes): h["area"] = s.area
-    squares = {}
+    use = uses()
+    for h, s in zip(all_, shapes): h.update(area=s.area, use=use.get((h["id"] or "").split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop")))
+    squares, ids = {}, {}
     for h, s in zip(all_, shapes):
         x, z = h["at"]
-        if SQUARE[0] < x < SQUARE[2] and SQUARE[1] < z < SQUARE[3]: continue
-        squares.setdefault("%d_%d" % (x // 64, z // 64), []).append((h, looks(h, s, _ground, streets, alleys, yard, all_)))
+        if h["of"] not in names or not fits(h) or SQUARE[0] < x < SQUARE[2] and SQUARE[1] < z < SQUARE[3]: continue
+        squares.setdefault(h["of"] + "/%d_%d" % (x // 64, z // 64), []).append((h, looks(h, s, _ground, streets, alleys, yard, all_)))
+        if h["id"]: ids.setdefault(h["of"], []).append(h["id"].split("/")[-1])
     jobs = sorted(squares.items(), key=lambda s: -len(s[1]))
     with Pool(3, _begin) as pool: drawn = pool.map(_one, jobs, chunksize=1)
-    kinds = gardens.Kinds(TOWN)
-    garden = gardens.plan(kinds, [t for _, _, some in drawn for t in some], yard)
-    by = {name: d for name, d, _ in drawn}
+    # The gardens and the plain houses that go are those of every stretch: what the others told when they were drawn lies in WORK.
+    told = {}
+    for name in STRETCHES:
+        kept = WORK / ("told_%s.json" % name)
+        if name in names: kept.write_text(json.dumps({"ids": ids.get(name, []), "houses": [{k: v for k, v in one.items() if k != "bay"} for title, _, some in drawn if title.split("/")[0] == name for one in some]}, default=float))
+        if kept.is_file(): told[name] = json.loads(kept.read_text())
+    every = [t for one in told.values() for t in one["houses"]]
+    kinds = _kinds
+    said = json.loads((STORY / "sm_plants/trees.json").read_text())
+    trees = np.frombuffer(zlib.decompress((STORY / "sm_plants/trees.bin").read_bytes(), 15), "<f4").reshape(-1, 6)[:said["trees"] - said.get("beds", 0)]
+    trees = trees[trees[:, 4] != said["kinds"].index("garden")][:, :2]
+    # What the survey took for a wall may be the edge of the house itself.
+    solid = shapely.unary_union([Polygon(r).buffer(0.6) for t in every for r in t["outline"]])
+    across = [s for s in (b.difference(solid) for b in barriers()) if s.area > 0.05]
+    garden = gardens.plan(kinds, every, yard, verge=Yards("verges.webp"), trees=trees.tolist(), barriers=across)
     kerb = kinds.plan["kerb"]
-    for one in garden["aprons"]:
-        d = by.get("%d_%d" % (one["at"][0] // 64, one["at"][1] // 64)) or drawn[0][1]
-        gardens.apron(d.base, d.paint((0.33, 0.32, 0.29)), one, lambda x, z: _ground(np.array([x]), np.array([z]))[0], kerb)
-    size = gardens.write(HERE / "../../../game/data/story/sm_streets", garden)
+    where = belongs([a["at"] for a in garden["aprons"]]) if garden["aprons"] else []
+    size = gardens.write(STORY / "sm_streets", garden)
     print("gardens: %d drives, %d paths, %.2f MB" % (len(garden["drives"]), len(garden["paths"]), size / 1e6))
-    palette, picture = homes.paints([d for _, d, _ in drawn])
     from tools.kerbside.mesh import write
-    groups = {}
-    for name, d, _ in drawn:
-        for part, mesh in (("base", d.base), ("fine", d.fine)):
-            if mesh.parts: groups[f"{name}/{part}"] = [(finish, *row, None) for finish, row in d.surfaces(mesh, palette, picture.shape[0]).items()]
-    size = write(OUT / "homes.glb.bin", groups)
-    told = [t for _, _, some in drawn for t in some]
-    (OUT / "homes.json").write_text(json.dumps({"version": 1, "palette": picture.ravel().tolist(), "walls": [[round(float(v), 2) for v in w] for t in told for w in t["walls"]]}, separators=(",", ":")))
-    print(len(told), "houses in", len(jobs), "squares,", sum(d.base.triangles() for _, d, _ in drawn), "+", sum(d.fine.triangles() for _, d, _ in drawn), "triangles, %.1f MB," % (size / 1e6), len(palette), "paints",
-          sum(len(t["gates"]) for t in told), "gates", sum(len(t["doors"]) for t in told), "doors")
-    print(planted(told, garden, kinds, yard, streets), "shrubs along the walls and in the beds")
+    for name in names:
+        mine = [(title.split("/")[1], d, some) for title, d, some in drawn if title.split("/")[0] == name]
+        by = {title: d for title, d, _ in mine}
+        for one, of in zip(garden["aprons"], where):
+            if of != name: continue
+            d = by.get("%d_%d" % (one["at"][0] // 64, one["at"][1] // 64)) or mine[0][1]
+            gardens.apron(d.base, d.paint((0.33, 0.31, 0.27)), one, lambda x, z: _ground(np.array([x]), np.array([z]))[0], kerb)
+        palette, picture = homes.paints([d for _, d, _ in mine])
+        groups = {}
+        for title, d, _ in mine:
+            for part, mesh in (("base", d.base), ("fine", d.fine)):
+                if mesh.parts: groups[f"{title}/{part}"] = [(finish, *row, None) for finish, row in d.surfaces(mesh, palette, picture.shape[0]).items()]
+        folder(name).mkdir(exist_ok=True)
+        size = write(folder(name) / "homes.glb.bin", groups)
+        some = [t for _, _, s in mine for t in s]
+        (folder(name) / "homes.json").write_text(json.dumps({"version": 1, "palette": picture.ravel().tolist(), "walls": [[round(float(v), 2) for v in w] for t in some for w in t["walls"]]}, separators=(",", ":")))
+        print(name, len(some), "houses in", len(mine), "squares,", sum(d.base.triangles() for _, d, _ in mine), "+", sum(d.fine.triangles() for _, d, _ in mine), "triangles, %.1f MB," % (size / 1e6), len(palette), "paints",
+              sum(len(t["gates"]) for t in some), "gates", sum(len(t["doors"]) for t in some), "doors")
+    # Where each stretch runs: sm_streets.gd brings its houses when somebody comes near.
+    way = along()
+    (STORY / "sm_streets/homes.json").write_text(json.dumps({"" if name == "1" else "_" + name: way[STRETCHES[name][0] // 5:STRETCHES[name][1] // 5 + 1:4].round(1).tolist() for name in told}, separators=(",", ":")) + "\n")
+    print(planted(every, garden, kinds, yard, streets), "shrubs along the walls and in the beds")
     # The plain houses of the same places go: houses_left.json is what tools/houses/dress.py is told for sm_houses.
     old = json.loads((HERE / "houses_measured.json").read_text())
-    drawn_ = shapely.unary_union([Polygon(r) for t in told for r in t["outline"]])
+    drawn_ = shapely.unary_union([Polygon(r) for t in every for r in t["outline"]])
     shapely.prepare(drawn_)
-    ids = {h["id"].split("/")[-1] for some in squares.values() for h, _ in some if h["id"]}
-    old["houses"] = [h for h in old["houses"] if h["id"].split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop") not in ids and not drawn_.contains(Point(h["home"]))]
+    gone = {i for one in told.values() for i in one["ids"]}
+    old["houses"] = [h for h in old["houses"] if h["id"].split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop") not in gone and not drawn_.contains(Point(h["home"]))]
     (WORK / "houses_left.json").write_text(json.dumps(old, separators=(",", ":")))
+    # And the ground of the town knows these instead: rules.json names the file. An outline of the map that nobody draws any more goes too, as far as these stretches reach.
+    from tools.streets.build import merged
+    from tools.streets.town import Map, buildings
+    town = Map(HERE / "map.osm", json.loads((HERE / "changes.json").read_text()))
+    source = json.loads((HERE / "map.json").read_text())
+    town.place(source["box"], source.get("strip"))
+    bare_ = lambda i: i.split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop")
+    plain = {bare_(h["id"]) for h in old["houses"]} | {bare_(h["id"]) for leg in ("olympic", "shore") for h in json.loads((HERE / leg / "houses_measured.json").read_text())["houses"]}
+    mapped = buildings(town, merged(json.loads((ATUM / "tools/streets/rules.json").read_text()), json.loads((HERE / "rules.json").read_text())))
+    where = belongs([b["shape"].centroid.coords[0] for b in mapped])
+    line = LineString(along())
+    nobody = [b["id"] for b, of in zip(mapped, where) if b["id"].split("/")[-1] in gone or of in told and bare_(b["id"]) not in plain and line.distance(b["shape"]) < 70
+              and not (SQUARE[0] < b["shape"].centroid.x < SQUARE[2] and SQUARE[1] < b["shape"].centroid.y < SQUARE[3])]
+    pl = plane()
+    degrees = lambda p: [round(pl.lon + p[0] / pl.east, 7), round(pl.lat - p[1] / pl.north, 7)]
+    (HERE / "homes/drawn.json").write_text(json.dumps({"gone": sorted(nobody), "houses": [{"id": "home/%d" % k, "rings": [[degrees(p) for p in r[:-1]] for r in t["outline"]], "height": round(max((w[4] for w in t["walls"]), default=t["floor"] + 3) - t["floor"], 1)}
+                                                                                          for k, t in enumerate(every)]}, separators=(",", ":")) + "\n")
+    print(len(nobody), "outlines of the map go,", len(every), "come")
     print(len(old["houses"]), "plain houses are left")
-    kinds = [s["kind"] for _, some in jobs for _, s in some]
-    print({k: kinds.count(k) for k in sorted(set(kinds))})
+    kinds_ = [s["kind"] for _, some in jobs for _, s in some]
+    print({k: kinds_.count(k) for k in sorted(set(kinds_))})
 
 
-if __name__ == "__main__": {"measure": measure, "draw": draw}[sys.argv[3]]()
+if __name__ == "__main__":
+    if sys.argv[3] == "measure":
+        for one in NAMES: measure(one)
+    elif sys.argv[3] == "draw": draw(NAMES)

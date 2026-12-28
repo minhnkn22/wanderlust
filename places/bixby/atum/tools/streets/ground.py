@@ -163,6 +163,12 @@ def compose(town, made, houses, rules):
     elif rules["country"]: raised = less(pave, wet)
     else: raised = cut(join([p for p in polygons(close(less(free, wet))) if p.intersection(walk).area > 0.05]), free)
     if islands: raised = join([raised, cut(join([i for i, _ in islands]), free)])
+    built = solid
+    if not rules["houses"]:
+        # Whoever draws the houses knows better than the map where their walls stand. The ground goes on below them, or one would look through it beside such a wall.
+        below = less(solid, road)
+        left, built = join([left, below]), Polygon()
+        if not raised.is_empty: raised = join([raised] + [p for p in polygons(below) if p.distance(raised) < 0.05])
     # A yard that one drives onto without a kerb, or ground that a place brings itself.
     flush = join([Polygon([town.plane.metres(*p) for p in ring]) for ring in town.changes.get("flush", [])])
     raised = less(raised, flush)
@@ -175,7 +181,7 @@ def compose(town, made, houses, rules):
     if not slab.is_empty: layers["concrete_road"], layers["road"] = tidy(less(slab, stone)), tidy(less(layers["road"], slab))
     layers["kerb"] = tidy(stone)
     if not wet.is_empty: layers["water"] = tidy(wet)
-    return dict(layers=layers, raised=raised, road=road, solid=solid, wet=wet, low=less(raised.buffer(0.5), join([raised, solid])) if rules["country"] else join([road, less(cut(flush, town.own), solid)]))
+    return dict(layers=layers, raised=raised, road=road, solid=solid, built=built, wet=wet, low=less(raised.buffer(0.5), join([raised, solid])) if rules["country"] else join([road, less(cut(flush, town.own), solid)]))
 
 
 def paint(town, made, rules, asphalt):
@@ -320,7 +326,7 @@ def kerbs(ground, slope, cell):
     # Only what is near: a whole network grown by three centimetres, once for each tile, was two thirds of all the time it took to make a stretch of road.
     edge = ground["raised"].boundary.intersection(cell)
     if edge.is_empty: return
-    low, solid = (ground[k].intersection(cell.buffer(1)) for k in ("low", "solid"))
+    low, solid = (ground[k].intersection(cell.buffer(1)) for k in ("low", "built"))
     edge = edge.intersection(low.buffer(0.03)).difference(solid.buffer(0.05))
     for line in [l for l in (edge.geoms if hasattr(edge, "geoms") else [edge]) if l.geom_type == "LineString"]:
         line = shapely.segmentize(line, slope.cell if slope.flat else slope.cell / 4)

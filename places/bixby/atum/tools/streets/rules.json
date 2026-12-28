@@ -9,6 +9,7 @@
   "country": null,
   "sheet": false,
   "houses": true,
+  "drawn": null,
   "dirt_roads": false,
   "storey": 3.2,
   "storeys": [2, 4],

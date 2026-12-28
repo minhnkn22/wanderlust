@@ -216,7 +216,9 @@ def grow():
     for shape in (hedge, WAY.buffer(42)): shapely.prepare(shape)
     ok &= shapely.contains_xy(WAY.buffer(42), gx.ravel(), gz.ravel()).reshape(h.shape)
     # On the bluff all that the laser saw standing is scrub, dry and grey more often than green. No higher than what growth.py takes for a crown.
-    for ring in json.loads((HERE / "bluff.json").read_text())["outline"]: ok |= shapely.contains_xy(shapely.Polygon(ring), gx, gz) & (h > 0.4)
+    # So it is on slopes where nobody gardens.
+    for file, least in (("bluff.json", 0.4), ("slopes.json", 0.3)):
+        for ring in json.loads((HERE / file).read_text())["outline"]: ok |= shapely.contains_xy(shapely.Polygon(ring), gx, gz) & (h > least) & (h < (99 if file == "bluff.json" else 3.4))
     h = np.minimum(h, 2.5)
     ok &= ~shapely.contains_xy(hedge, gx.ravel(), gz.ravel()).reshape(h.shape)
     cells = lambda a: a.reshape(DEEP // 2, 2, WIDE // 2, 2).sum((1, 3))

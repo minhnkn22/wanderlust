@@ -21,15 +21,17 @@ built from this folder. Zero is 34.0207775 N, 118.461037 W, x to the east, z to 
 | `trees.json`, `plants.json` | What `tools/landscape/growth.py` is told, and the fifteen kinds that `tools/planting/grow.py` grows, each street tree slender and broad |
 | `street.py`, `street.json` | What stands beside the way: poles and wires, lamps, signs, bus stops, the masts of the signals, cars at the kerb, the bridge. The plan of `tools/kerbside/street.py`, and `sm_street/block.json` for the game |
 | `kerb.py` | How far a place is inside the drawn asphalt, and where somebody steps back to who stands in it |
-| `homes_fetch.py`, `homes.py` | The first 420 m of the way whole: fetches the laser's points and three aerial photographs, measures roofs and ground, draws houses and gardens. What is measured, inferred and invented stands in the head of `homes.py` and below |
-| `homes.json`, `yards.webp`, `yards.json` | What was measured there: 552 slopes of 81 houses with their colours and chimneys; and the ground in cells of a quarter of a metre, red a lawn, green a bed, blue paved, clear where a tree hid it |
+| `homes_fetch.py`, `homes.py` | The way to Berkeley Street whole, in stretches of some 430 m: fetches the laser's points and three aerial photographs, measures roofs and ground, draws houses and gardens. What is measured, inferred and invented stands in the head of `homes.py` and below |
+| `homes/N/`: `homes.json`, `yards.webp`, `verges.webp`, `yards.json` | What was measured in stretch N, 3,715 slopes of 552 houses in all six, with their colours and chimneys; the ground in cells of a quarter of a metre, red a lawn, green a bed, blue paved, clear where a tree hid it; and in the same colours the strip between kerb and pavement |
+| `homes/drawn.json` | Written by `homes.py draw`, read by the build of the town (`rules.json`, `drawn`): where the houses stand that are drawn, and which outlines of OpenStreetMap nobody draws any more. The ground is solid there and nowhere else. Outlines only, numbered from 0 |
+| `slopes.json` | Slopes where nobody gardens: all that the laser saw standing there is scrub (`plants.py grow`) |
 | `styles.py`, `houses_styles.json` | The kinds of houses, their windows, doors, garages and paint: inferred or invented, none of them looked at one by one |
 
 ```sh
 cd places/bixby/atum          # or a checkout of Atum World, with npm ci --prefix tools/streets once
 python3 tools/measuring/ground.py ../sources/streets/sm/ground.json ../sources/streets/sm/heights.npz      # only if the plan changed
 python3 -m tools.streets.build ../sources/streets/sm ../game/data/story/sm ../sources/streets/sm/rules.json ../sources/streets/sm/changes.json     # one minute
-python3 -m tools.streets.coloured ../game/data/story/sm PHOTOS --pixels 128 --known road=0.113,0.122,0.125 pavement=0.33 kerb=0.33 path=0.3      # PHOTOS: NAIP 2022, one I_J.webp for each section
+python3 -m tools.streets.coloured ../game/data/story/sm PHOTOS --pixels 128 --known road=0.113,0.122,0.125 concrete_road=0.34,0.335,0.32 pavement=0.325,0.295,0.25 kerb=0.31,0.29,0.255 path=0.3      # PHOTOS: NAIP 2022, one I_J.webp for each section
 python3 -m tools.streets.cracks ../game/data/story/sm_streets/cracks.png
 python3 -m tools.houses.scattered ../sources/streets/sm/houses.json ../build/sm/houses        # one minute. index.json, styles.json and the three .bin of it go to game/data/story/sm_houses
 cd ../sources/streets/sm                                                                      # trees, hedges, shrubs. ATUM: the engine. WORK: see the head of plants.py
@@ -87,9 +89,10 @@ driver's seat and from above.
 ## Houses and gardens, whole
 
 ```sh
-python3 homes_fetch.py ATUM WORK 0 420 75      # 40 s
-python3 homes.py ATUM WORK measure             # 15 s. homes.json, yards.webp
-python3 homes.py ATUM WORK draw                # 15 s. game/data/story/sm_homes, sm_streets/yards.*, shrubs behind the trees in sm_plants, and WORK/houses_left.json
+python3 homes_fetch.py ATUM WORK/s1 0 420 75   # 20 s for each stretch: s2 420 850, s3 850 1280, s4 1280 1710, s5 1710 2140, s6 2140 2560
+python3 homes.py ATUM WORK measure 1 2 3 4 5 6 # 30 s each. homes/N
+python3 homes.py ATUM WORK draw 1 2 3 4 5 6   # 30 s each. game/data/story/sm_homes, sm_homes_2 ..., sm_streets/yards.* and homes.json, shrubs behind the trees in sm_plants, and WORK/houses_left.json
+# homes/drawn.json has changed with it: build the town and its colours as above, then `draw` once more, for the gardens look at the ground of the town
 (cd ATUM; python3 -m tools.houses.dress WORK/houses_left.json .../sm/houses_styles.json OUT)      # the plain houses that are left: OUT goes to game/data/story/sm_houses
 ```
 
@@ -101,6 +104,8 @@ python3 homes.py ATUM WORK draw                # 15 s. game/data/story/sm_homes,
   low ranch house, white Spanish house with tiles, box of the last years, garage or shed behind.
 - **Invented**: windows, doors, paint, sills, gutters, vents, meters, lamps, and which shrub stands in a bed. No house was looked at one by one. No address, parcel, name or tax row was asked for or kept, and nothing here shows how somebody lives.
 - The square round the guest room keeps the houses of `sm_dewey_block.gd`.
+- **Where it does not fit:** `fits()` in `homes.py` leaves out what the map calls a shop, an office, a school or a hall, and anything without a word that covers more than 620 m². Those stay as they were in `sm_houses`, with fronts by `styles.py`. What the map calls apartments and covers more than 150 m² is drawn as flats.
+- **Parcels:** stretch 1 comes with the first download, each of the others (`sm_homes_2` ...) on the way (`on_the_way` in `journey.json`). `sm_streets.gd` brings one from 400 m on and lets it go at 440 m, so there are two or three at a time.
 - **Beds** are planted as far as one sees into a garden from the street, 24 m from its middle: low shrubs in drifts of one kind, 5,727 with those along the walls. Where a bed is comes from the photographs and the laser, what grows in it is invented.
 - **Not there yet:** trees and houses farther than some 90 m from the way, where the extract of the map and the tree survey end. One sees it from above and at the end of a side street, not from the way. Blades on the lawns.
 
