@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## Two figures beside the story · 28 December 2026
+
+Pinned Atum World `145d8c1c` on feat/the-traveller. The [traveller test](places/bixby/tests/traveller.gd) sets each player on a 12 cm kerb. The engine tests cover planted feet, turns, the wheel and a cut during boarding. The [lab note](docs/traveller.md) records the fixed views, the ankle scale fix and the remaining checks.
+
 ## 75 km of Highway 1 and Fort Point's second pass, assembled · 28 December 2026
 
 `feat/the-coast-alive`, with Atum World #100 (`ae806ce2`). Neon's 15 stretches and pull-ins, Fable's second pass at Fort Point, 583 shaders recorded anew. Two reviews by Astra, thirteen faults mended (entries below). Found while assembling: Fort Point and Bush Street share a parked car whose parcel was thrown away on leaving the first (`_detach_road(next_road, next)`); the page's check listened to the café for a third of a second; the engine's suites `streets` and `country` say SKIP and pass where `npm ci --prefix tools/streets` was not run, and `country` was in fact red. Stops carry no numbers in their names. Chrome: 29 story and 31 Highway 1 checks, no errors; numbers in PROJECT_STATE.md.

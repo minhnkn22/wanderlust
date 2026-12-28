@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Story camera figure candidate · 28 December 2026
+
+Both native Rocketbox players are available in the Bixby pin, including the articulated grip and separate entry and exit recordings. See [the figure checks](docs/traveller.md) for the render budget and limits. Story integration, shader recording and Chrome verification belong to the assembled camera change.
+
 ## Fort Point review candidate · 28 December 2026
 
 The local review branch keeps older city saves playable on Long Avenue and lets a road shed its landmarks, parcel and materials on departure. The web export avoids sending the three Bush Street cars' light copies twice. See [the review notes](docs/story-slice.md#fort-point-transition-review--28-december-2026). These changes still need the coordinating release's browser check.
