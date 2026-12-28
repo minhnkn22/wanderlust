@@ -226,6 +226,13 @@ func complete(at: Vector3) -> bool:
 	return _task < 0 and not _rows.keys().any(func(id): return not shown.has(id) and distance(id, at) < reach)
 
 
+## True when every section within `near_reach` metres of `at` is already shown.
+func complete_near(at: Vector3, near_reach: float) -> bool:
+	if is_inside_tree(): at -= global_position
+	var lim := minf(reach, near_reach)
+	return _task < 0 and not _rows.keys().any(func(id): return not shown.has(id) and distance(id, at) < lim)
+
+
 func _start(id: String) -> void:
 	_loading = id
 	var path := folder.path_join(id + ".glb.bin")

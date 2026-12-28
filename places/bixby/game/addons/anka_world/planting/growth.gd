@@ -74,7 +74,12 @@ func open(path: String, ground: Object) -> bool:
 ## Read only the JSON header (footprint and `floor.webp` name) without decompressing `growth.bin`,
 ## for callers that draw the tree-floor picture without spawning 3D plants.
 func open_floor(path: String) -> bool:
-	var sheet = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return open_floor_text(FileAccess.get_file_as_string(path))
+
+
+## Same as open_floor(), from an already-fetched JSON string.
+func open_floor_text(text: String) -> bool:
+	var sheet = JSON.parse_string(text)
 	if not sheet is Dictionary or sheet.get("version") not in [1.0, 2.0]: return false
 	_columns = int(sheet.columns)
 	_rows = int(sheet.rows)

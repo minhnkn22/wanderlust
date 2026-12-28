@@ -202,3 +202,9 @@ On an upright face, a kerb or a low wall, the scan lies in the face.
 
 Hundreds of cars along a road are the same: `place(rows, models)` makes them solid without a picture, `draw(plates)` shows them. With `reach` those further off are not drawn, and beyond `plain` (90 m) a car has a tenth of
 its triangles and no shadow. Beside a wide road in Malibu 341 cars cost 1.5 to 3.5 ms a frame on an M2 at 1280 x 720, half of it for the three or four whole ones: with `near` at 14 m on foot and 9 m at the wheel nobody saw a difference to 30. `blocked` looks only at the cars in its own square of the ground, so it costs the same for ten and for a thousand.
+
+## Pulling off the lane (`parking.gd`)
+
+`parking.gd` represents a roadside stop as plain data (`{lane, leave_s, bay_s, join_lane, join_s, bay, offset, kerb, clear_of_lane}`) or derives the nearest clear kerb-side shoulder turnout from a point (`Parking.turnout()`), checking `ground.body_clear()`, water, cross-slope, grade, parked cars (`traffic.parked`), and driving lanes. When no clear shoulder exists and traffic is behind, it declines (`no_shoulder`) rather than stopping in a busy lane.
+
+`driver.pull_in(target, opts)` approaches on-lane, signals toward the kerb, transitions smoothly off-lane along a $C^3$ septic Frenet curve (bounded lateral acceleration and jerk, zero steering jump) while `driver.seen()` keeps traffic informed so following cars pass cleanly. `driver.rejoin(to)` signals back toward the lane, waits for a safe TTC gap in `traffic`, and merges smoothly back onto the lane. Any manual input immediately hands the wheel back to the player. Verified by `tests/anka_parking.gd` on right-hand straight and left-hand sloped winding networks.

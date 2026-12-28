@@ -79,27 +79,36 @@ var _looked := Vector3.INF         # where nothing was missing
 
 
 func setup(styles: Dictionary, folder: String, scans: RefCounted = null) -> bool:
-	var read = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("index.json")))
+	var idx_text := FileAccess.get_file_as_string(folder.path_join("index.json"))
+	var rec_bytes := FileAccess.get_file_as_bytes(folder.path_join("records.bin"))
+	var roof_bytes := FileAccess.get_file_as_bytes(folder.path_join("roofs.bin"))
+	var box_bytes := FileAccess.get_file_as_bytes(folder.path_join("boxes.bin")) if FileAccess.file_exists(folder.path_join("boxes.bin")) else PackedByteArray()
+	return setup_from_bytes(styles, idx_text, rec_bytes, roof_bytes, box_bytes, scans)
+
+
+## Same as setup(), from already-fetched buffers (avoids MEMFS on web). Pass `defer_far = true` to build far tiles incrementally via step_far().
+func setup_from_bytes(styles: Dictionary, idx_text: String, rec_bytes: PackedByteArray, roof_bytes: PackedByteArray, box_bytes: PackedByteArray, scans: RefCounted = null, defer_far := false) -> bool:
+	var read = JSON.parse_string(idx_text)
 	if not read is Dictionary or read.get("version") != 1.0 or read.fields != FIELDS:
-		push_error("No fronts of version 1 in " + folder)
+		push_error("No fronts of version 1")
 		return false
 	index = read
 	if Array(index.kinds) != styles.kinds.keys() or Array(index.palettes) != styles.palettes.keys():
-		push_error("The records in %s were made with other styles. Run tools/fronts/bake.py again" % folder)
+		push_error("The records were made with other styles. Run tools/fronts/bake.py again")
 		# Nothing is drawn then. Reading on would run out of the records on another thread, and the game would never end.
 		index = {}
 		return false
-	_records = FileAccess.get_file_as_bytes(folder.path_join("records.bin")).to_float32_array()
-	var roofs := FileAccess.get_file_as_bytes(folder.path_join("roofs.bin")).to_float32_array()
+	_records = rec_bytes.to_float32_array()
+	var roofs := roof_bytes.to_float32_array()
 	var rows := 0
 	var corners := 0
 	for row in index.sections:
 		rows = maxi(rows, int(maxf(row.strips[0] + row.strips[1], row.blocks[0] + row.blocks[1])))
 		corners = maxi(corners, int(row.flats[0] + row.flats[1]))
-	_walls = FileAccess.get_file_as_bytes(folder.path_join("boxes.bin")).to_float32_array() if FileAccess.file_exists(folder.path_join("boxes.bin")) else PackedFloat32Array()
+	_walls = box_bytes.to_float32_array() if not box_bytes.is_empty() else PackedFloat32Array()
 	# Older records do not say how many boxes there are.
 	if _records.size() != rows * FIELDS or roofs.size() != corners * 4 or _walls.size() != int(index.get("boxes", _walls.size() / 6)) * 6:
-		push_error("The records in %s are not whole. Run tools/fronts/bake.py again" % folder)
+		push_error("The records are not whole. Run tools/fronts/bake.py again")
 		index = {}
 		_records = PackedFloat32Array()
 		_walls = PackedFloat32Array()
@@ -117,8 +126,31 @@ func setup(styles: Dictionary, folder: String, scans: RefCounted = null) -> bool
 	var shared := Cells.shared(index.kinds.map(func(k): return styles.kinds[k].merged(bare, true)))
 	_worn = shared[0]
 	_kinds = shared[1]
-	_far(roofs)
+	if defer_far:
+		_pending_roofs = roofs
+	else:
+		_far(roofs)
 	return true
+
+
+var _pending_roofs := PackedFloat32Array()
+var _pending_boxes := false
+
+
+## Release heavy arrays immediately on stretch eviction.
+func release_memory() -> void:
+	if _task >= 0:
+		Threads.finish(_task)
+		_task = -1
+	_records = PackedFloat32Array()
+	_walls = PackedFloat32Array()
+	_pending_roofs = PackedFloat32Array()
+	shown.clear()
+	_all.clear()
+	_boxes.clear()
+	_strips.clear()
+	_grid.clear()
+	index = {}
 
 
 var _styles := {}
@@ -655,7 +687,30 @@ func _cast(one: Dictionary) -> void:
 	for part in one.node.get_children(): part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+func ready_far() -> bool:
+	return _pending_roofs.is_empty() and not _pending_boxes
+
+
+## Finish deferred far tiles & shadow boxes one phase per frame (called by Stretch.follow() when incremental).
+func step_far() -> bool:
+	if not _pending_roofs.is_empty():
+		var r := _pending_roofs
+		_pending_roofs = PackedFloat32Array()
+		_far(r)
+		return false
+	if _pending_boxes:
+		_pending_boxes = false
+		boxes()
+		return true
+	return true
+
+
+func queue_boxes() -> void:
+	_pending_boxes = true
+
+
 func fill(at: Vector3) -> void:
+	while not ready_far(): step_far()
 	while true:
 		if _task >= 0: _finish()
 		_step(at)

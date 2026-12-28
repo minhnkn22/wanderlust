@@ -39,6 +39,8 @@ const PAST := 16.0
 ## Metres to a stretch from which on it is fetched, and let go.
 var fetch := 3000.0
 var drop := 4200.0
+## Maximum stretches held simultaneously (0 = unlimited). On web, 2 prevents 3-stretch memory overlaps by evicting behind before reading ahead.
+var max_stretches := 2 if OS.has_feature("web") else 0
 ## Metres by which other hills have to be nearer than those that are there.
 var hold := 1500.0
 var look := {}
@@ -46,6 +48,8 @@ var look := {}
 var later: Later = null
 ## When true, read incoming stretches incrementally over frames without WorkerThreadPool (default on web).
 var incremental := OS.has_feature("web")
+## Per-stretch incremental load timing summaries (populated when Reader finishes).
+var perf_log := []
 ## What tools/landscape/onward.py listed.
 var list: Array = []
 var folder := ""
@@ -80,9 +84,11 @@ var _reader: Stretch.Reader = null
 var _manifest := {}
 var _stage_root := ""
 var _staged := {}
+var _staged_textures := {}
 var _staging := {}
 var _stage_gen := {}
 var _stage_failed := {}
+var _evict_wait := 0
 # Of all seas, or waves would break off at the line between two.
 var _clock := 0.0
 
@@ -211,32 +217,49 @@ func _begin_stage(one: Dictionary, away: float) -> void:
 	Later.clear_dir(dir)
 	var gen := int(_stage_gen.get(id, 0)) + 1
 	_stage_gen[id] = gen
+	_staged_textures.erase(id)
 	var paths := []
 	_staging = {"id": id, "row": one, "dir": dir, "need": files.size(), "done": 0, "paths": paths, "gen": gen}
+	var stage_tex := {}
 	for rel_v in files:
 		var rel := String(rel_v)
 		var rpath := folder.path_join(id).path_join(rel)
 		paths.append(rpath)
-		later.ask(rpath, func(bytes: PackedByteArray) -> bool:
-			if int(_stage_gen.get(id, 0)) != gen or _staging.get("id", "") != id: return true
-			if bytes.is_empty(): return false
-			if rel.ends_with(".json") and JSON.parse_string(bytes.get_string_from_utf8()) == null: return false
-			var dst := dir.path_join(rel)
-			DirAccess.make_dir_recursive_absolute(dst.get_base_dir())
-			var f := FileAccess.open(dst, FileAccess.WRITE)
-			if f == null: return false
-			var ok := f.store_buffer(bytes) and f.get_error() == OK
-			f.close()
-			if not ok: return false
-			_staging.done += 1
-			if _staging.done >= _staging.need:
-				_staged[id] = dir
-				_staging = {}
-			return true, away)
+		var is_big_tex := rel in ["ground.webp", "ground.atex", "floor.webp", "floor.atex"]
+		if is_big_tex:
+			later.ask_texture(rpath, func(tex: ImageTexture) -> bool:
+				if int(_stage_gen.get(id, 0)) != gen or _staging.get("id", "") != id: return true
+				if tex == null: return false
+				stage_tex[rel] = tex
+				_staging.done += 1
+				if _staging.done >= _staging.need:
+					_staged[id] = dir
+					_staged_textures[id] = stage_tex
+					_staging = {}
+				return true, away)
+		else:
+			later.ask(rpath, func(bytes: PackedByteArray) -> bool:
+				if int(_stage_gen.get(id, 0)) != gen or _staging.get("id", "") != id: return true
+				if bytes.is_empty(): return false
+				if rel.ends_with(".json") and JSON.parse_string(bytes.get_string_from_utf8()) == null: return false
+				var dst := dir.path_join(rel)
+				DirAccess.make_dir_recursive_absolute(dst.get_base_dir())
+				var f := FileAccess.open(dst, FileAccess.WRITE)
+				if f == null: return false
+				var ok := f.store_buffer(bytes) and f.get_error() == OK
+				f.close()
+				if not ok: return false
+				_staging.done += 1
+				if _staging.done >= _staging.need:
+					_staged[id] = dir
+					if not stage_tex.is_empty(): _staged_textures[id] = stage_tex
+					_staging = {}
+				return true, away)
 
 
 func _cancel_stage(id: String) -> void:
 	_stage_gen[id] = int(_stage_gen.get(id, 0)) + 1
+	_staged_textures.erase(id)
 	if _staging.get("id", "") == id:
 		if later:
 			for rpath in _staging.get("paths", []): later.cancel(String(rpath))
@@ -245,6 +268,7 @@ func _cancel_stage(id: String) -> void:
 
 # A read consumes the staged files even if a later part fails. Only a fresh download can retry it.
 func _reject_staged(id: String) -> bool:
+	_staged_textures.erase(id)
 	if not _staged.has(id): return false
 	Later.clear_dir(str(_staged[id]))
 	_staged.erase(id)
@@ -266,7 +290,9 @@ func start(id: String, at: Vector3, within := INF) -> bool:
 		if dir.is_empty():
 			push_error("The stretch called %s is not staged yet" % id)
 			return false
-		var got := Stretch.read(dir, one, _stretch_look())
+		var pre_tex: Dictionary = _staged_textures.get(id, {})
+		_staged_textures.erase(id)
+		var got := Stretch.read(dir, one, _stretch_look(), pre_tex)
 		if not _is_local(id): Stretch.drop_staged_core(dir)
 		if not got.is_empty() and not _is_local(id):
 			got.remote_town = folder.path_join(id + "/town")
@@ -283,7 +309,7 @@ func start(id: String, at: Vector3, within := INF) -> bool:
 ## All that can be seen from there, behind a curtain: also the stretches next to it, as far as `fetch` or `within` says. Others come while somebody is there already, as they do on the way.
 func fill(at: Vector3, within := INF) -> void:
 	_wait()
-	while _next(at, minf(fetch, within), true): _wait()
+	while (max_stretches <= 0 or stretches.size() < max_stretches) and _next(at, minf(fetch, within), true): _wait()
 	for one in stretches.values(): one.fill(at)
 	for one in _hidden.values(): _show(one)
 	_hidden.clear()
@@ -296,7 +322,11 @@ func fill(at: Vector3, within := INF) -> void:
 func follow(dt: float, eye: Vector3) -> void:
 	if _task >= 0 and WorkerThreadPool.is_task_completed(_task): _wait()
 	elif _reader != null:
-		if _reader.step(): _finish_reader()
+		if _reader.is_remote() and _coming_away(eye) > drop:
+			_reader.cancel()
+			_reader = null
+		elif _reader.step():
+			_finish_reader()
 	for id in stretches.keys():
 		var one: Stretch = stretches[id]
 		if one.sea: one.sea.clock = _clock
@@ -308,9 +338,21 @@ func follow(dt: float, eye: Vector3) -> void:
 			_hidden.erase(id)
 			break
 	_clock += dt
-	if _task < 0 and _reader == null: _next(eye)
+	if _evict_wait > 0:
+		_evict_wait -= 1
+	elif _task < 0 and _reader == null:
+		_next(eye)
 	if _all_hills: _follow_hills(eye)
 	for thicket in _planted: thicket.follow(eye)
+
+
+func _coming_away(eye: Vector3) -> float:
+	if _coming.is_empty(): return 0.0
+	var from := Vector2(_coming.at[0] - origin.x, _coming.at[1] - origin.y)
+	var low := from + Vector2(_coming.own[0], _coming.own[1])
+	var high := from + Vector2(_coming.own[2], _coming.own[3])
+	var p := Vector2(eye.x, eye.z)
+	return p.distance_to(p.clamp(low, high))
 
 
 ## Whether somebody has gone over an end by now, into the next stretch. If so, everything has moved, and `moved` has told by how much.
@@ -319,9 +361,10 @@ func cross(body: Vector3) -> bool:
 	for go in 2:
 		for one: Stretch in stretches.values():
 			if one == here or one.away(body) > 0.0: continue
-			# Somebody was faster than the threads. A pause is better than no ground.
+			# Somebody was faster than the threads. On web build only the ground underfoot so crossing never freezes for seconds.
 			if _hidden.has(one.id):
-				one.fill(body)
+				if incremental: one.fill_near(body, 64.0)
+				else: one.fill(body)
 				_hidden.erase(one.id)
 				_show(one)
 			var by := Vector3(origin.x - one.at.x, 0, origin.y - one.at.y)
@@ -329,7 +372,7 @@ func cross(body: Vector3) -> bool:
 			_move_to(one.at)
 			moved.emit(by)
 			return true
-		if _task < 0 and _reader == null: break
+		if _task < 0 and (_reader == null or _reader.is_remote()): break
 		_wait()
 	return false
 
@@ -426,6 +469,10 @@ func _exit_tree() -> void:
 	if _reader != null:
 		_reader.cancel()
 		_reader = null
+	for one: Stretch in stretches.values():
+		if is_instance_valid(one): one.release_memory()
+	stretches.clear()
+	_hidden.clear()
 	if not _staging.is_empty():
 		_cancel_stage(str(_staging.get("id", "")))
 	if _hills_task >= 0:
@@ -434,10 +481,11 @@ func _exit_tree() -> void:
 	if not _stage_root.is_empty():
 		Later.clear_dir(_stage_root)
 		_staged.clear()
+	_staged_textures.clear()
 	Threads.settle()
 
 
-# The nearest one that is missing is read on another thread, or staged and read incrementally when threadless. False if none is ready to start.
+# The nearest one that is missing is read on another thread, or streamed directly when threadless. False if none is ready to start.
 func _next(eye: Vector3, near := fetch, local_only := false) -> bool:
 	if _task >= 0 or _reader != null: return true
 	var best := {}
@@ -453,19 +501,39 @@ func _next(eye: Vector3, near := fetch, local_only := false) -> bool:
 			best_away = away
 			best = one
 	if best.is_empty(): return false
+	# Never hold more than max_stretches: drop the farthest stretch behind BEFORE fetching/reading the one ahead.
+	if max_stretches > 0 and stretches.size() >= max_stretches:
+		var farthest: Stretch = null
+		var far_away := -1.0
+		for one: Stretch in stretches.values():
+			if one == here: continue
+			var d := one.away(eye)
+			if d > far_away:
+				far_away = d
+				farthest = one
+		if farthest == null or far_away <= best_away: return false
+		_leave(farthest.id)
+		return false
 	var id: String = best.id
 	var dir := _stretch_dir(id)
+	var how := _stretch_look()
 	if dir.is_empty():
 		if local_only or later == null or not _manifest.has(id): return false
+		if incremental:
+			if not _staging.is_empty(): _cancel_stage(str(_staging.id))
+			_coming = best
+			_reader = Stretch.Reader.begin_remote(folder.path_join(id), best, how, later, _manifest[id], best_away)
+			return true
 		if _staging.get("id", "") != id:
 			if not _staging.is_empty(): _cancel_stage(str(_staging.id))
 			_begin_stage(best, best_away)
 		return false
 	_coming = best
-	var how := _stretch_look()
 	var remote_town := "" if _is_local(id) else folder.path_join(id + "/town")
 	if incremental:
-		_reader = Stretch.Reader.begin(dir, best, how, remote_town, not _is_local(id))
+		var pre_tex: Dictionary = _staged_textures.get(id, {})
+		_staged_textures.erase(id)
+		_reader = Stretch.Reader.begin(dir, best, how, remote_town, not _is_local(id), pre_tex)
 		return true
 	var box := [{}]
 	_box = box
@@ -478,7 +546,8 @@ func _next(eye: Vector3, near := fetch, local_only := false) -> bool:
 
 func _wait() -> void:
 	if _reader != null:
-		while not _reader.step(): pass
+		if _reader.is_remote(): return
+		while not _reader.step(0): pass
 		_finish_reader()
 		return
 	if _task < 0: return
@@ -491,8 +560,22 @@ func _wait() -> void:
 
 func _finish_reader() -> void:
 	var got: Dictionary = _reader.result
+	var timings: Dictionary = _reader.timings
+	var was_remote := _reader.is_remote()
+	var cid := str(_coming.get("id", ""))
 	_reader = null
+	var t_join := Time.get_ticks_usec()
+	if got.is_empty() and was_remote:
+		_stage_failed[cid] = true
+		push_warning("The streamed stretch %s cannot be read." % cid)
+		return
 	_accept_stretch(got)
+	var join_ms := (Time.get_ticks_usec() - t_join) * 0.001
+	timings["take"] = {"calls": 1, "total_ms": join_ms, "max_ms": join_ms}
+	var entry := {"id": cid, "parts": timings}
+	perf_log.append(entry)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.__onwardPerf = window.__onwardPerf || []; window.__onwardPerf.push(%s);" % JSON.stringify(entry))
 
 
 func _accept_stretch(got: Dictionary) -> void:
@@ -537,12 +620,14 @@ func _show(one: Stretch) -> void:
 func _leave(id: String) -> void:
 	_cancel_stage(id)
 	var box: Rect2 = stretches[id].box()
+	stretches[id].release_memory()
 	stretches[id].queue_free()
 	stretches.erase(id)
 	_hidden.erase(id)
 	if _staged.has(id):
 		Later.clear_dir(str(_staged[id]))
 		_staged.erase(id)
+	_evict_wait = 2
 	_share_out()
 	for thicket in _planted: thicket.forget(box)
 	left.emit(id)

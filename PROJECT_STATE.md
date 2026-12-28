@@ -31,7 +31,7 @@ In main (PR #104): one wakes in the guest room on Dewey Street, drives 3.7 km of
 | At work | Who | Where |
 | --- | --- | --- |
 | Poles, wires, lamps, signs and parked cars on the way to breakfast, then the I-10 bridge | Opus | feat/dewey |
-| The car pulls off the road into a stop (done, comes with the next version); then all 15 built stretches of Highway 1, 75 km, in the page | Neon | feat/one-trip |
+| The car pulls off the road into a stop and all 15 built stretches of Highway 1, 75 km, in the page (done, Chrome 75 km measured) | Neon | feat/one-trip |
 | Golden Gate Bridge and Fort Point | Fable | feat/golden-gate |
 
 Next in [the plan](docs/end-to-end.md): the Incline and the coast to Malibu (5, 9), the Golden Gate Bridge with Fort Point (11).

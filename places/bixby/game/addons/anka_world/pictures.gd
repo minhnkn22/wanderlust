@@ -143,6 +143,27 @@ static func texture_from_bytes(bytes: PackedByteArray, mipmaps := true) -> Image
 	return tex
 
 
+## Create an ImageTexture from a split 16-byte ATEX header and payload buffer (avoids duplicating a large payload via slice() in WASM).
+static func texture_from_atex_parts(head: PackedByteArray, payload: PackedByteArray) -> ImageTexture:
+	if not is_packed(head) or head[4] != 1: return null
+	var fmt := head[5]
+	var mips := head[6] != 0
+	var dark := (head[7] & FLAG_DARK) != 0
+	var is_raw := (head[7] & FLAG_RAW) != 0
+	var w := head.decode_u16(8)
+	var h := head.decode_u16(10)
+	var raw_len := head.decode_u32(12)
+	var raw: PackedByteArray = payload if is_raw else payload.decompress(raw_len, FileAccess.COMPRESSION_ZSTD)
+	if not is_raw: payload.clear()
+	if raw.size() != raw_len: return null
+	var img := _image_from_atex(w, h, mips, fmt, raw)
+	raw.clear()
+	if img == null: return null
+	var tex := ImageTexture.create_from_image(img)
+	tex.set_meta(&"dark", dark)
+	return tex
+
+
 ## Build-time encoder (editor / headless): compress `image` into an ATEX buffer.
 ## Returns empty PackedByteArray if dimensions are not divisible by 4 or compression fails.
 static func encode_image(image: Image, compress_mode := Image.COMPRESS_S3TC, dark := false, flipped := false, zstd_bin := "", uncompressed := false) -> PackedByteArray:
