@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "dbd8004208411cb8a2058c82a3f73a402fefc7e4",
+ "commit": "2a87afdc202dfec0515e7f04502c6f9479f66bba",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -21,7 +21,8 @@
   "assets/sounds/central_california": "game/assets/sounds/central_california",
   "assets/sounds/falling_water": "game/assets/sounds/falling_water",
   "assets/sounds/cafe": "game/assets/sounds/cafe",
-  "assets/stones/boulders": "game/assets/stones/boulders"
+  "assets/stones/boulders": "game/assets/stones/boulders",
+  "assets/people/players": "game/assets/people/players"
  },
  "files": {
   "atum/AGENTS.md": "23c7e64fe7c09e6f67541d736b536f3bf3dbd5944a0ce511341546a0e82cc014",
@@ -125,6 +126,7 @@
   "atum/tools/people/__init__.py": "baaadecb6823c2728c6b87c270a23b31e0e112a5cef496764763ba4f33d6ffa5",
   "atum/tools/people/gathering.py": "bd6c263ec59bb71615c5bd190a0143220449952dd52f5a42b9377811b5c15c7b",
   "atum/tools/people/person_view.gd": "f1c121c7962590f5bbf203620b7c036c8ffee718954a6ed6bdb74ed39e4929db",
+  "atum/tools/people/player.py": "10befa8e61132d781e94f7defe61283cc83a06dae8317e39abfaa86bf0417a0c",
   "atum/tools/people/read_fbx.py": "c2e90603f581735c63396ebbf6d6f49ebe2a11cefa60f491dff05f1650b54036",
   "atum/tools/people/read_motion.py": "ee0c3f5b99600964871ba4cb1a0e66729c6ec7e32a773965969aadf23389a76e",
   "atum/tools/people/seat.py": "83806b33c8425fd5ebf52c332989d62f43d441712383c9de5bebd7d99a70f781",
@@ -468,6 +470,7 @@
   "game/addons/anka_world/outlook/outlook_haze.gdshader": "8103d1567f60a3ebc46b9a83730c1008975a2378441003a809ac13bda1d3bc32",
   "game/addons/anka_world/outlook/outlook_near.gdshader": "af1851f034e5603174641201247a86702a04a8022d2ce382109a0125ad061100",
   "game/addons/anka_world/outlook/outlook_near.gdshaderinc": "ecc233ae0c515faf00492cc496a6c7bd31252f746f605a3c9cbdd64df88abaff",
+  "game/addons/anka_world/people/PLAYER.md": "c459c5abec7be43af577e48bd03e8ab7f66ed692d3782d197d8b57530bc1c7d3",
   "game/addons/anka_world/people/README.md": "9f8c854354173b182d3e420e5452660fa9d28d99118628d62b7c9bf09480a908",
   "game/addons/anka_world/people/bake.gd": "30b59d30813e6a81a7439716e2f89c483e339cd1a9ffef91bf0f35eed1a9a394",
   "game/addons/anka_world/people/body.gd": "538ecb51e3b4bf71922769c2038349a11851913b680fa2e7668924680974e4a5",
@@ -477,6 +480,7 @@
   "game/addons/anka_world/people/gathering.gd": "00d797cc2c6868ab636227c46c93f6984d6191394603e2df53f08f016e01b40f",
   "game/addons/anka_world/people/person.gd": "148d31dc81db26454b4f7b85d6cc3991c8ef6108f35490a2cc3bf72ee89cb3cc",
   "game/addons/anka_world/people/person.gdshaderinc": "d45f6a8ce4ef27fd2659da89f27778804bf552ca5bb5d9339462abeccd4e7da2",
+  "game/addons/anka_world/people/player.gd": "d8e49a443dc00258be9d7031f173c2d8dcceddba019c76a3373fd18121e175f7",
   "game/addons/anka_world/people/refine.gd": "289133cb00cb26ca87f590d7c5bde2235646393bda4893c42bb57522ccd6057a",
   "game/addons/anka_world/people/seated.gd": "e408f9f5d9ee0132cdf07be50876b1b11aedbfc65f227383b3e1e6af12a9d95f",
   "game/addons/anka_world/people/seated.gdshader": "b5231e7a8a4cedadd688e9d7387d9d363cf60a6bed970849e788dc04ae27e923",
@@ -812,6 +816,14 @@
   "game/assets/people/lookout/m16/standing.json": "ad194ffd9e8dc065b557506af89a9404c4c28f6f0cd843c3ba52e4c83f56cb1d",
   "game/assets/people/lookout/m16/standing.motion.bin": "60ac66b977ab1e5f33f4c4c0724f5b0856f6a418e5f12b7524329c665086da26",
   "game/assets/people/lookout/m16/standing.webp.bin": "99fb9fde0e6d237893d00e5d4eda40bbcf1318481a6b48690fadae7f2e50ab99",
+  "game/assets/people/players/CREDITS.md": "93fa57e7f3c440be6b9a10e125cbbc9d397c1c9c35b1a976554024a90b2637aa",
+  "game/assets/people/players/pf/body_map.webp.bin": "99069ed8dad92654a182ed3dd41c06e2069c0079a4b743b032f63511527472ef",
+  "game/assets/people/players/pf/body_normalMap.webp.bin": "df8c9a58d0b3a684ccdc8ef3152e3f09edf887c3ba46e12f37aa78eac79eae89",
+  "game/assets/people/players/pf/head_map.webp.bin": "91dbd182d9c9e235b3e5cce861ad2b3332c883cc21d59f3c24d658aad5a8f302",
+  "game/assets/people/players/pf/head_normalMap.webp.bin": "2293ffd1ac6e7c4de81f3ed4a614cc20640b30670e025946bf678ff09016b1ff",
+  "game/assets/people/players/pf/opacity_map.webp.bin": "2d83f03875b517c773024c1d574e71a9129c66e9fe2fd5643349ff595f8c77bc",
+  "game/assets/people/players/pf/player.json": "6efdaffda549c2ef131952b127bd35dcb19138705ed85a312d3ada99cc345aa5",
+  "game/assets/people/players/pf/rig.glb.bin": "d6951fdb919c7787d7aa759b59593da0f4e479de452ac5c635784bc6a273bd31",
   "game/assets/sounds/cafe/CREDITS.md": "68491f6e231d614760d8ed07a52131358f8a51e466d8fcc275c5f66d46984b21",
   "game/assets/sounds/cafe/README.md": "a28fe2b45e3c1dda7c4239dd7675833f7ae380e3e247a8cfbbd330048b463325",
   "game/assets/sounds/cafe/recipe.json": "a52b2ddd20b3a54037cf7e099848c2c36522aea88e3140efe24f23d0d0e289a8",

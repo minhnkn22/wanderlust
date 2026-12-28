@@ -5,6 +5,8 @@ const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Dash := preload("res://addons/anka_world/streets/dash.gd")
 const Heard := preload("res://story/heard.gd")
+const Player := preload("res://addons/anka_world/people/player.gd")
+const CarBody := preload("res://addons/anka_world/vehicles/car.gd")
 const Shoulder := preload("res://addons/anka_world/camera/shoulder.gd")
 const Walker := preload("res://addons/anka_world/walking/walker.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
@@ -39,6 +41,7 @@ const BUBUEYS_PARCELS := [
 const CAFE_SOUNDS := "res://assets/sounds/cafe"
 const ROAD_SCANS_PARCEL := "res://assets/road_scans"
 const ROAD_SCANS_MANIFEST := "res://data/road_scans.json"
+const YOU := "res://assets/people/players/pf"
 const FOV := 62.0
 const VIEW_NAMES := {"chase": "Chase view", "wide": "Wide view", "hood": "Hood view", "seat": "Driver's seat"}
 const ROAD_SOON := 1200.0
@@ -76,7 +79,8 @@ var pitch := 0.0
 var shoulder := Shoulder.new()
 var over_shoulder := true
 # The player's own figure, people/player.gd, or null.
-var you: Node3D
+var you: Player
+var _foot_speed := 0.0
 # Seconds since somebody last looked round by themselves.
 var _looked := 0.0
 var kept := {}
@@ -148,6 +152,11 @@ func _ready() -> void:
 	if door.is_finite(): yaw = atan2(spawn.x - door.x, spawn.z - door.z)
 
 	_setup_car()
+	you = Player.new()
+	add_child(you)
+	if not you.open(YOU):
+		you.queue_free()
+		you = null
 	var t_car := Time.get_ticks_msec()
 
 	camera.fov = FOV
@@ -1133,7 +1142,9 @@ func act(id: String) -> void:
 				hud.say("Stop first" if absf(ride.driver.speed()) > 0.6 else "No room to get out", 2.5)
 				return
 			walker.place(at)
+			shoulder.reset()
 			yaw = ride.car.rotation.y
+			walker.facing = yaw
 			pitch = 0.0
 		"advance":
 			if not journey.can_advance_cut(): return
@@ -1462,6 +1473,7 @@ func _process(dt: float) -> void:
 		if _waiting_for_ground(walker.body): walker.place(before)
 		elif dt > 0.0:
 			foot_speed = Vector2(walker.body.x - before.x, walker.body.z - before.z).length() / dt
+	_foot_speed = foot_speed
 	if not blocked:
 		var step_dt := minf(dt, 0.1)
 		var speed := absf(ride.driver.speed()) if (seated and ride) else foot_speed
@@ -1496,6 +1508,7 @@ func _process(dt: float) -> void:
 		yaw = lerpf(wrapf(yaw, -PI, PI), 0.0, back)
 		pitch = lerpf(pitch, 0.0, back)
 	_sync_camera(dt)
+	_show_you(dt)
 	if road != null and road.here != null:
 		if not did_cross:
 			road.follow(dt, camera.global_position)
@@ -1549,6 +1562,9 @@ func _step_warm() -> void:
 			if ride:
 				ride.car.show_at(0.0, camera, {"daylight": rig.day, "rain": 0.0, "inside": false})
 				ride.car.light(rig)
+			if you and door.is_finite():
+				you.warm()
+				you.step(0.0, {"how": "foot", "at": Transform3D(Basis(), door + out * 3.0)})
 			if door.is_finite():
 				camera.look_at_from_position(door + out * 0.35 + Vector3.UP * 0.65, bay + Vector3.UP * 0.85 if bay.is_finite() else door + out * 8.0)
 		2:
@@ -1611,6 +1627,23 @@ func _sync_camera(dt: float) -> void:
 	else:
 		camera.position = walker.eye(yaw)
 		camera.rotation = Vector3(pitch, yaw, 0.0)
+
+
+# Whoever plays, where they are, and as much of them as this view can show.
+func _show_you(dt: float) -> void:
+	if you == null: return
+	var stands := _viewer != Transform3D()
+	you.visible = not journey.opening_active() or stands
+	if not you.visible: return
+	if state() == "car":
+		you.step(dt, {"how": "car", "at": ride.car.global_transform, "car": ride.car, "wheel": CarBody.rim_angle(ride.car.wheel_angle), "seen": "all" if ride.outside or stands else "headless"})
+		return
+	var seen := "all"
+	if not stands: seen = "headless" if not over_shoulder else "shadow" if shoulder.close() else "all"
+	# Out of their own eyes the body faces with the look.
+	if not over_shoulder: walker.facing = yaw
+	var feet := walker.body - Vector3.UP * (walker.lift + walker.rise)
+	you.step(dt, {"how": "foot", "at": Transform3D(Basis(Vector3.UP, walker.facing), feet), "speed": _foot_speed, "running": walker.stride.jogging, "lift": walker.lift, "load": walker.stride.load, "floor": walker.ground.floor_height_at, "seen": seen})
 
 
 # The eye is used to the light at once after a cut.

@@ -457,6 +457,9 @@ def stage_game(
     # What one hears belongs to the first minute.
     shutil.copytree(src / "assets/sounds/everyday", dst / "assets/sounds/everyday")
 
+    # The player's own figure is there from the first step.
+    shutil.copytree(src / "assets/people/players", dst / "assets/people/players")
+
     # Parcel Bubuey's scans, plants, guests, and the café crowd into parts/ (3.7 km from start).
 
     # Stage all resolved Highway 1 stretches into parts/data/stretches/ via content-hashed cache (hard-linked, zero re-pack on cache hit).

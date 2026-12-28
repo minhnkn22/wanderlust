@@ -205,20 +205,27 @@ func run() -> void:
 	var bay: Vector3 = scene.venue_anchor("sm/dewey", "bay")
 	check(scene.ride.car.position.distance_to(bay) < 0.6, "It stands in its bay (%s, %s)" % [scene.ride.car.position, bay])
 	check(scene.ride.near(scene.walker.body) or _walk(scene, scene.ride.car.global_transform * Vector3(1.7, 0, 0)) < 0.5, "One gets to it on foot")
+	# Somebody is there to be seen, from over their shoulder first.
+	check(scene.you != null, "The player has a body")
+	scene._sync_camera(DT)
+	scene._show_you(DT)
+	var before_eye: Vector3 = scene.camera.global_transform.affine_inverse() * (scene.walker.body + Vector3.UP * 1.2)
+	check(scene.you.visible and before_eye.z < -0.4 and scene.camera.position.distance_to(scene.walker.eye(scene.yaw)) > 0.4, "One sees them from behind (%s)" % before_eye)
+	scene.act("view")
+	scene._sync_camera(DT)
+	check(scene.hud._notice == "Through your eyes" and scene.camera.position.distance_to(scene.walker.eye(scene.yaw)) < 0.01, "and C looks out of their eyes")
+	scene.act("view")
 	_press(scene, "enter")
 	check(scene.state() == "car", "Entered car on F")
-	check(scene.ride.view == "chase" and scene.hud.keys.hint("car").any(func(row): return "View" in str(row)), "One sees the car from behind, and the screen says how to change that")
+	check(scene.ride.view == "chase" and scene.hud.keys.hint("car").any(func(row): return "View" in str(row)) and scene.hud.keys.hint("foot").any(func(row): return "View" in str(row)), "One sees the car from behind, and the screen says how to change that")
 	var views := []
 	for i in 4:
 		scene.act("view")
 		views.append(scene.hud._notice)
 	check(views == ["Wide view", "Hood view", "Driver's seat", "Chase view"], "C goes through four views and names them: %s" % [views])
-	scene._looked = 9.0
-	scene.yaw = 3.0
-	scene._sync_camera(DT)
+	for i in 60: scene._sync_camera(DT)
 	var from_middle: Vector3 = scene.camera.position - scene.ride.car.position
-	check(from_middle.length() > 3.0 and from_middle.y > 1.0, "The eye stands off the car (%s)" % from_middle)
-	scene.yaw = 0.0
+	check(from_middle.length() > 3.0 and from_middle.y > 1.0 and scene.ride.car.basis.z.dot(from_middle) > 2.0, "The eye stands off the car (%s)" % from_middle)
 	var sees: Dictionary = scene.snapshot().ride
 	check(sees.view == "chase", "and the saved game keeps the view")
 	for i in 260:
