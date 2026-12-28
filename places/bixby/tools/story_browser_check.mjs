@@ -46,6 +46,10 @@ const mode = arg('--mode', 'room')
 const shotDir = arg('--shots', '')
 const dpr = Number(arg('--dpr', '1'))
 const recordOut = arg('--record', '')
+const cold = args.includes('--cold')
+const coldSeed = cold
+  ? Number(arg('--cold-seed', String((((Date.now() ^ (process.pid * 2654435761)) >>> 0) % 899999) + 100001)))
+  : 0
 const host = arg('--on', '')
 const atum = process.env.ATUM ?? join(process.env.HOME, 'anka-world')
 if (!['room', 'story', 'road'].includes(mode)) throw new Error('Unknown mode ' + mode)
@@ -110,8 +114,83 @@ page.on('response', (r) => {
   }
 })
 
-await page.addInitScript((rec) => {
+// Track cumulative MTLCompilerService CPU seconds across transient macOS XPC workers without touching com.apple.metal.
+function parsePsTimeSec(s) {
+  const parts = s.trim().split(':').map(Number)
+  if (parts.some(Number.isNaN)) return 0
+  if (parts.length === 2) return parts[0] * 60 + parts[1]
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2]
+  return 0
+}
+const mtlBase = new Map()
+const mtlPeak = new Map()
+const sampleMtl = (isInit = false) => {
+  try {
+    const raw = run('ps', ['-axo', 'pid=,time=,comm='])
+    for (const line of raw.split('\n')) {
+      if (!line.includes('MTLCompilerService')) continue
+      const m = line.trim().match(/^(\d+)\s+([\d:.]+)\s+(.*)$/)
+      if (!m) continue
+      const pid = Number(m[1])
+      const sec = parsePsTimeSec(m[2])
+      if (isInit) mtlBase.set(pid, sec)
+      const prev = mtlPeak.get(pid) ?? 0
+      if (sec > prev) mtlPeak.set(pid, sec)
+    }
+  } catch {}
+}
+const mtlCpuSec = () => {
+  sampleMtl(false)
+  let sum = 0
+  for (const [pid, peak] of mtlPeak) {
+    sum += Math.max(0, peak - (mtlBase.get(pid) ?? 0))
+  }
+  return Number(sum.toFixed(2))
+}
+sampleMtl(true)
+const mtlTimer = setInterval(() => sampleMtl(false), 400)
+const mtlPhases = {}
+let mtlPrev = 0
+const markMtlPhase = (name) => {
+  const now = mtlCpuSec()
+  mtlPhases[name] = Number((now - mtlPrev).toFixed(2))
+  mtlPrev = now
+}
+
+await page.addInitScript(({ rec, seed }) => {
   if (rec) window.atumAheadRecord = true
+  // First-visit simulation (--cold): salt every vertex and color fragment shader AFTER ahead.js & renderer.js
+  // have seen the original source, so ahead.js matching is unchanged while Metal's pipeline/library cache misses.
+  if (seed > 0) {
+    const salt = (seed * 1e-9).toFixed(9)
+    const proto = WebGL2RenderingContext.prototype
+    const origCreateShader = proto.createShader
+    const origShaderSource = proto.shaderSource
+    const kinds = new WeakMap()
+    const stats = window.__coldStats = { seed, salt, vsSalted: 0, fsSalted: 0, skipped: 0 }
+    proto.createShader = function (kind) {
+      const sh = origCreateShader.call(this, kind)
+      if (sh) kinds.set(sh, kind)
+      return sh
+    }
+    proto.shaderSource = function (shader, text) {
+      if (typeof text === 'string' && (text.match(/\bvoid\s+main\s*\(\s*\)\s*\{/g) ?? []).length === 1) {
+        const k = kinds.get(shader)
+        if (k === 35633 && text.includes('gl_Position')) {
+          text = text.replace(/\bvoid\s+main\s*\(\s*\)\s*\{/, 'void _cold_main() {') +
+            `\nvoid main() { _cold_main(); if (gl_Position.w < -1.0e35) gl_Position.w += ${salt}; }\n`
+          stats.vsSalted++
+        } else if (k === 35632 && /\bout\s+(?:highp\s+|mediump\s+|lowp\s+)?vec4\s+frag_color\s*;/.test(text)) {
+          text = text.replace(/\bvoid\s+main\s*\(\s*\)\s*\{/, 'void _cold_main() {') +
+            `\nvoid main() { _cold_main();\n#if !defined(MODE_RENDER_DEPTH) && !defined(RENDER_MATERIAL) && !defined(RENDER_MOTION_VECTORS)\nif (gl_FragCoord.w < -1.0e35) frag_color.a += ${salt};\n#endif\n}\n`
+          stats.fsSalted++
+        } else {
+          stats.skipped++
+        }
+      }
+      return origShaderSource.call(this, shader, text)
+    }
+  }
   if (!sessionStorage.getItem('storyKeepSave')) {
     indexedDB.deleteDatabase('/userfs')
     indexedDB.deleteDatabase('/home/web_user')
@@ -136,14 +215,15 @@ await page.addInitScript((rec) => {
     requestAnimationFrame(tick)
   }
   requestAnimationFrame(tick)
-}, Boolean(recordOut))
+}, { rec: Boolean(recordOut), seed: coldSeed })
 
 const tStart = Date.now()
 await page.goto(url, { waitUntil: 'commit' })
 await page.waitForFunction(() => window.curtain === 'open' && window.storyState?.ready === true, null, {
-  timeout: 90000,
+  timeout: 180000,
 })
 const readyMs = Date.now() - tStart
+markMtlPhase('boot')
 firstMoveBytes = transferBytes
 // Reset frame samples once the first card is visible so post-start frame times exclude boot.
 await page.evaluate(() => { window.__frames = [] })
@@ -548,6 +628,7 @@ if (mode === 'road') {
   assert(s.crossing === '', `Through the door by now (${s.crossing})`)
   assert(s.seated === true, `Entered car, got seated=${s.seated} at x=${s.x}, z=${s.z}`)
   console.error('room and forecourt:', await frames())
+  markMtlPhase('room_forecourt')
 
   // 3. Off the forecourt by hand, then the car drives itself along the real street for a while.
   const seen = []
@@ -580,6 +661,7 @@ if (mode === 'road') {
   // Out of the drive to the left, to 23rd Street: x falls from 432. To the right it goes round the island and is back at 452 by now.
   assert(s.x < 415, `It left the drive the short way (x=${s.x?.toFixed(0)})`)
   assert(s.drivenMetres > setOff + 90 && s.itself, `It gets on (${(s.drivenMetres - setOff).toFixed(0)} m in 32 s)`)
+  markMtlPhase('dewey_drive')
 
   // The houses and gardens of the first streets, along the road and to its sides.
   for (const [name, at] of Object.entries({
@@ -644,6 +726,7 @@ if (mode === 'road') {
   await sleep(300)
   s = await getState()
   assert(s.cashCents === cashBefore - 2013, `No duplicate charge on repeat order (cash=${s.cashCents})`)
+  markMtlPhase('town_bubueys')
 
   // 4b. On to the sea: Olympic Boulevard, 14th Street, the boulevard and Ocean Avenue as whoever drives there finds them.
   await page.evaluate(() => { window.__frames = [] })
@@ -708,6 +791,7 @@ if (mode === 'road') {
     assert(s.stood && s.previewCount === 4 && Math.hypot(s.x - left.x, s.z - left.z) < 5, `The page opened again at the highway, whole (${s.stood}, ${s.previewCount}, ${Math.hypot(s.x - left.x, s.z - left.z).toFixed(1)} m off)`)
     drives.push(`opened again at the highway in ${((Date.now() - t) / 1000).toFixed(1)} s`)
   }
+  markMtlPhase('sea_incline_reload')
   // The rest is skipped on foot.
   await page.keyboard.press('KeyF')
   await sleep(2500)
@@ -748,6 +832,7 @@ if (mode === 'road') {
   }
   await page.evaluate(() => window.storyDebug.look())
   drives.push('Fort Point: ' + await frames())
+  markMtlPhase('hwy1_fort_point')
 
   // 6. N leaves Fort Point for the hotel's street: its parcels come first.
   await page.evaluate(() => { window.__frames = [] })
@@ -780,6 +865,7 @@ if (mode === 'road') {
   await sleep(300)
   s = await getState()
   assert(s.endCardOpen === false && s.freeRoam === true, `Free roam active after closing end card (endCard=${s.endCardOpen}, freeRoam=${s.freeRoam})`)
+  markMtlPhase('bush_hotel')
 }
 
 // Measure steady frames over 3 seconds
@@ -806,6 +892,9 @@ if (recordOut) {
   assert(JSON.parse(listJson).programs?.length > 0, 'Recorded a nonempty shader list')
   if (!errors.length) writeFileSync(recordOut, listJson)
 }
+clearInterval(mtlTimer)
+const totalMtlCpuSec = mtlCpuSec()
+const coldStats = await page.evaluate(() => window.__coldStats ?? null)
 const mem = sampleChromeMemoryMb(profileDir)
 const scenes = logs.filter((l) => /^(SCENE|PART|STORY BOOT|DASH) /.test(l))
 
@@ -813,6 +902,9 @@ const report = {
   mode,
   url,
   dpr,
+  cold: coldSeed ? (coldStats ?? { seed: coldSeed }) : null,
+  mtlCompilerCpuSec: totalMtlCpuSec,
+  mtlPhases,
   readyMs,
   elapsedSec: Math.round((Date.now() - tStart) / 1000),
   bytesBeforeMove: firstMoveBytes,
