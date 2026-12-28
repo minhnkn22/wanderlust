@@ -246,15 +246,21 @@ func run() -> void:
 	check(not scene.hud.stops_open(), "Clicking 'Start here' closes the stops list")
 	check(scene.ride.car.position.distance_to(bub_bay) < 2.0, "Start here (berkeley) placed car at Bubuey's bay")
 	check(scene.journey.cash_cents == cash_before_jump and absf(scene.journey.driven_metres - miles_before_jump) < 0.01, "Start here did not charge cash or add mileage")
+	# Give just one of the two stretches an extra, in its own metres.
+	scene.journey.data.scenes.big_sur.extras = [{"id": "fixture", "stretch": "bixby", "shell": "res://story/shells/sf_golden_gate.tscn", "at": [10, 0, 12]}]
 	# Click "Start here" on bixby -> switches cleanly to Big Sur / bixby stretch!
 	_press(scene, "stops")
 	scene.hud.stop_buttons["bixby"].pressed.emit()
 	await _curtain(scene)
 	check(scene.journey.active_scene == "big_sur" and scene.road != null and scene.road.here != null and scene.road.here.id == "bixby", "Start here (bixby) loaded Highway 1 bixby stretch")
+	var old_ground = scene.town.footing
+	var old_extra := weakref(scene.extra_shells.fixture.root) as WeakRef
+	check(old_ground.blocks.has("fixture:WallBack"), "Road extra has no walls")
 	scene.journey.preview_stamps["julia-pfeiffer"] = true
 	scene.journey.trip.start_charge()
 	scene.start_at_stop("julia-pfeiffer")
 	await _curtain(scene)
+	check(old_extra.get_ref() == null and not old_ground.blocks.has("fixture:WallBack") and not scene.extra_shells.has("fixture"), "Road extra left behind in a different stretch's frame")
 	check(scene.road.here.id == "point_sur" and not scene.journey.trip.is_charging(), "Returning to the highway entry from Bixby places the car there unplugged")
 	check(scene.journey.cash_cents == cash_before_jump and absf(scene.journey.driven_metres - miles_before_jump) < 0.01, "Highway revisits preserve miles and pay")
 	scene._restoring_road = true

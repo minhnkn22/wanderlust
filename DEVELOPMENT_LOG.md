@@ -1,5 +1,24 @@
 # Wanderlust development log
 
+## Fort Point transition review · 28 December 2026
+
+A model street save left its walker off the new map. A headless trip now checks entry, the drive to the fort, exit on foot, a current save, returning from Dewey Street and T jumps without extra pay. Weak references caught a retained road material. A second fixture puts an extra on Bixby and leaves it for Point Sur. A miniature export fixture caught duplicate parked car files. [The handoff](docs/story-slice.md#fort-point-transition-review--28-december-2026) records the scan lifetime and limits of this local review.
+
+## What stands beside the way to breakfast · 28 December 2026
+
+Branch feat/dewey, with main of #108. The streets between the guest room and Bubuey's have [their poles and wires, lamps, signals, stop signs, bus stops, 212 parked cars and the bridge of the I-10](places/bixby/sources/streets/sm/README.md), from the laser survey, the map and the National Bridge Inventory. A car can no longer drive through a trunk, a hedge, a post or a parked car.
+
+**Found on the way.** Stewart Street had a hump of up to 2.8 m under the freeway, because the hole that the laser left there was closed from the freeway's rim. Every third pole, a signal and 125 trunks stood on drawn asphalt: a car that drives the way by itself found it, and they stepped back behind the kerb. The browser made its shaders when the first signal, lamp and parked car came near, up to three
+seconds long; they are rehearsed behind the curtain now. And the one long frame that had wandered along the way since the hedges came was a hedge, made whole at once; hedges now grow a little in each frame.
+
+**New in Atum World** (branch `feat/guest-room`, not pinned yet): `tools/kerbside/street.py` with `kerbside/street.gd`, `display/rehearsal.gd`, `streets/signal_cycle.gd`, posts and boxes as walls of `footing.gd`, light shadows and reused whole cars in `lot_cars.gd`.
+
+**Parked cars looked dented and, further off, stood without wheels.** Both came from how Atum World thins a car. A corner in the gap between two doors gave its direction and its dark to the whole door, and beyond some 45 m the engine's own thinning took wheels, glass and lamps. The light copies are made anew and each car has a `plain.glb.bin` beside them, which `tools/story_web.py` now ships.
+
+**Checked.** In Chrome over all 3.27 km at 40 miles an hour: half of all frames within 16.7 ms, the longest 25 ms, none over 33; [the costs](places/bixby/STATE.md). `tests/streets_solid.gd`: 17,533 walls, to Berkeley Street and back without touching one, then five hits each of a car, a signal, a trunk and a hedge. The story's test: 131 checks. The engine's parts `streets`, `things` and `country`, and its vehicle tools. The engine's `picture` and `light` parts were not run.
+
+**Next:** Olympic Boulevard, Ocean Avenue, the California Incline and the coast to Malibu Pier, 22.3 km. [The facts](places/bixby/sources/streets/sm_coast/README.md) are looked up. Open for the owner: is that coast shown as it was before the fire of January 2025?
+
 ## Trip review · 28 December 2026
 
 Arriving: the curtain now stays until a place has brought all that is round it and four pictures in a row came in time (`_settled` in `story.gd`, six seconds at most); before, Bush Street's row and parked cars were built in sight of the player (683 and 400 ms). Skipping a road with `N` includes the stops on it: `skip_leaves` in `journey.json` names what is left at least (battery 60 %), by the engine's new `trip.raise_to`; before, one arrived in San Francisco with an empty battery and every gauge red. The browser check now tells the time behind the curtain from the time after it, and no longer counts the warnings of the road it held back itself as errors. The shader list was recorded anew: 502 programs. Astra's review is in (saves, pay on both ways into San Francisco, charging while driving, a parcel overwritten).

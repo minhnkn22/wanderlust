@@ -1,0 +1,15 @@
+{
+ "about": "Where the place's frame (grid.py: metres east and north of the fort) lies in the town's, whose middle is that of the map's box, z to the south",
+ "town": [
+  -122.47470000000001,
+  37.8095
+ ],
+ "metres": [
+  88059.18143249152,
+  110992.87487056546
+ ],
+ "place_in_town": [
+  -202.536,
+  -110.993
+ ]
+}

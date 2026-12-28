@@ -966,7 +966,7 @@ mesh = SubResource("b134")
 [node name="Anchors" type="Node3D" parent="."]
 
 [node name="bay" type="Marker3D" parent="Anchors"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 12.448, 0.000, -12.412)
+transform = Transform3D(-0.696818, 0, 0.717248, 0, 1, 0, -0.717248, 0, -0.696818, 12.448, 0.000, -12.412)
 
 [node name="spawn" type="Marker3D" parent="Anchors"]
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 9.796, 0.000, -14.855)

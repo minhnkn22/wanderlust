@@ -43,6 +43,8 @@ var _noted: Array[Dictionary] = []
 var _standing := {}
 var _looked := Vector3.INF
 var _queue := PackedInt32Array()
+# The noted one that is growing, a little in each frame: what _begin() gave, and `index`.
+var _growing := {}
 # The part of the picture that the kind at hand has.
 var _page := Rect2(0, 0, 1, 1)
 
@@ -66,6 +68,7 @@ func clear() -> void:
 	_standing = {}
 	_looked = Vector3.INF
 	_queue = PackedInt32Array()
+	_growing = {}
 	_panes = 0
 	_twigs = 0
 	_hedges = 0
@@ -89,7 +92,7 @@ func note(kind: String, line: PackedVector3Array, wide: PackedFloat32Array, high
 	return true
 
 
-## Every frame, for those that were noted. Returns whether one was made.
+## Every frame, for those that were noted. One long hedge at once took a tenth of a second in a browser, so each call makes a third of a piece of one. Returns whether it made anything.
 func follow(eye: Vector3) -> bool:
 	update(eye)
 	if eye.distance_to(_looked) > 4.0:
@@ -102,19 +105,23 @@ func follow(eye: Vector3) -> bool:
 			elif away < profile.far: wanted.append([away, i])
 		wanted.sort_custom(func(a, b): return a[0] > b[0])
 		_queue = PackedInt32Array(wanted.map(func(w): return w[1]))
-	if _queue.is_empty(): return false
-	var next := _queue[-1]
-	_queue.resize(_queue.size() - 1)
-	var one: Dictionary = _noted[next]
+	if _growing.is_empty():
+		if _queue.is_empty(): return false
+		var next := _queue[-1]
+		_queue.resize(_queue.size() - 1)
+		var looks := _materials.size()
+		_growing = _begin.callv(_noted[next].row)
+		if _growing.is_empty(): return true
+		_growing.index = next
+		_noted[next].looks = _materials.slice(looks)
+		for mat: ShaderMaterial in _noted[next].looks:
+			mat.set_shader_parameter("eye", Grove.in_world(self, eye))
+			mat.set_shader_parameter("daylight", _day)
+		_standing[next] = true
 	var children := get_child_count()
-	var looks := _materials.size()
-	plant.callv(one.row)
-	one.nodes = get_children().slice(children)
-	one.looks = _materials.slice(looks)
-	for mat: ShaderMaterial in one.looks:
-		mat.set_shader_parameter("eye", Grove.in_world(self, eye))
-		mat.set_shader_parameter("daylight", _day)
-	_standing[next] = true
+	var more := _piece(_growing)
+	_noted[_growing.index].nodes.append_array(get_children().slice(children))
+	if not more: _growing = {}
 	return true
 
 
@@ -154,6 +161,7 @@ func _away(box: Rect2, eye: Vector3) -> float:
 
 
 func _fell(i: int) -> void:
+	if _growing.get("index", -1) == i: _growing = {}
 	var one: Dictionary = _noted[i]
 	for node: Node in one.nodes: node.free()
 	for mat in one.looks: _materials.erase(mat)
@@ -185,36 +193,50 @@ func plant(kind: String, line: PackedVector3Array, wide: PackedFloat32Array, hig
 	if line.size() < 2 or wide.size() != line.size() or high.size() != line.size():
 		push_error("A hedge needs two places at least, and its breadth and height at each")
 		return false
+	var work := _begin(kind, line, wide, high, tone)
+	if work.is_empty(): return false
+	while _piece(work): pass
+	return true
+
+
+# All of a hedge but its meshes. Nothing without the picture of its leaves.
+func _begin(kind: String, line: PackedVector3Array, wide: PackedFloat32Array, high: PackedFloat32Array, tone := Color.TRANSPARENT) -> Dictionary:
 	var row: Dictionary = book.plants[kind]
-	var rings := _rings(line, wide, high)
-	var many: int = rings.at.size()
 	var leaf := Grove.picture(_folder.path_join(row.leaf))
-	if not leaf: return false
-	_page = Rect2(row.cell[0], row.cell[1], row.cell[2], row.cell[2]) if row.has("cell") else Rect2(0, 0, 1, 1)
+	if not leaf: return {}
 	if row.has("mean"): _means[kind] = Vector3(row.mean[0], row.mean[1], row.mean[2]).max(Vector3.ONE * 0.004)
 	var tint := _tint(kind, leaf, tone)
-	var near := _material(leaf, tint, 0.0, profile.near)
-	var full := _material(leaf, tint, profile.near, 1e7)
-	var shade := _material(leaf, tint, 0.0, 1e7)
-	var twig: float = row.get("twig", 0.32)
-	var per := maxi(1, roundi(profile.piece / 0.5))
-	var dice := RandomNumberGenerator.new()
-	dice.seed = hash(Vector2i(roundi(line[0].x * 10.0), roundi(line[0].z * 10.0)))
-	for a in range(0, many - 1, per):
-		var b := mini(a + per, many - 1)
-		# No crumb at the end.
-		if many - 1 - b < per / 3: b = many - 1
-		var middle: Vector3 = (rings.at[a] + rings.at[b]) * 0.5
-		var core := _body(rings, a, b, DEEP, middle)
-		_show(core, near, middle, profile.near + profile.piece)
-		_show(_leaves(rings, a, b, twig, middle, dice), near, middle, profile.near + profile.piece)
-		_show(_body(rings, a, b, 0.97, middle), full, middle, profile.far)
-		var dark := _show(core, shade, middle, profile.shade)
-		dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		if b == many - 1: break
+	var work := {"rings": _rings(line, wide, high), "from": 0, "step": 0, "twig": row.get("twig", 0.32), "page": Rect2(row.cell[0], row.cell[1], row.cell[2], row.cell[2]) if row.has("cell") else Rect2(0, 0, 1, 1),
+		"near": _material(leaf, tint, 0.0, profile.near), "full": _material(leaf, tint, profile.near, 1e7), "shade": _material(leaf, tint, 0.0, 1e7), "dice": RandomNumberGenerator.new()}
+	work.dice.seed = hash(Vector2i(roundi(line[0].x * 10.0), roundi(line[0].z * 10.0)))
 	_hedges += 1
-	_metres += rings.long
-	return true
+	_metres += work.rings.long
+	return work
+
+
+# The next third of the next piece of it: its dark inside, which throws the shadow, its twigs, its skin from afar. Whether there is more.
+func _piece(work: Dictionary) -> bool:
+	var rings: Dictionary = work.rings
+	var many: int = rings.at.size()
+	var per := maxi(1, roundi(profile.piece / 0.5))
+	var a: int = work.from
+	var b := mini(a + per, many - 1)
+	# No crumb at the end.
+	if many - 1 - b < per / 3: b = many - 1
+	_page = work.page
+	var middle: Vector3 = (rings.at[a] + rings.at[b]) * 0.5
+	match work.step:
+		0:
+			_show(_body(rings, a, b, 0.97, middle), work.full, middle, profile.far)
+		1:
+			var core := _body(rings, a, b, DEEP, middle)
+			_show(core, work.near, middle, profile.near + profile.piece)
+			_show(core, work.shade, middle, profile.shade).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		2:
+			_show(_leaves(rings, a, b, work.twig, middle, work.dice), work.near, middle, profile.near + profile.piece)
+			work.from = b
+	work.step = (work.step + 1) % 3
+	return work.step > 0 or b < many - 1
 
 
 func _show(mesh: ArrayMesh, look: ShaderMaterial, at: Vector3, far: float) -> MeshInstance3D:
