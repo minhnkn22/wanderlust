@@ -9,6 +9,8 @@ const Wayfinder := preload("wayfinder.gd")
 const FRAME := 0.066
 const RADIUS := 0.184
 const STEP := 0.2
+# How soon the body faces where it goes, in 1/s.
+const TURNS := 11.0
 # Sway and rise of the eye in metres.
 const BOB := Vector2(0.004, 0.010)
 
@@ -28,6 +30,8 @@ var eye_height := 1.57
 # One footstep in metres. `phase` runs from 0 to 2 over a left and a right one.
 var step_length := 0.62
 var phase := 0.0
+# Which way the body faces, as `yaw`: it turns to where it goes, for a figure that is seen.
+var facing := 0.0
 # What the eye still has to rise, or to sink if negative, after an edge.
 var rise := 0.0
 var reduced_motion := false
@@ -114,6 +118,7 @@ func step(dt: float, wish: Vector2, yaw: float, pace: float) -> float:
 	stride.moved(Vector3(body.x - was.x, 0, body.z - was.z), dt)
 	way.walked(body, change.length(), did, dt)
 	if not stride.air: phase = fmod(phase + did / step_length, 2.0)
+	if did > 0.0005: facing = lerp_angle(facing, atan2(was.x - body.x, was.z - body.z), 1.0 - exp(-TURNS * dt))
 	return did
 
 

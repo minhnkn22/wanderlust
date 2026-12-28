@@ -99,6 +99,7 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **People do not move backwards in time.** Getting into a car is not getting out reversed. Watch footage, count seconds, then use captured motion.
 - **Ease the hand, not the key.** Keys drive a target, the wheel and the view follow.
 - **A camera should feel ahead.** Cutting between near and far at each obstacle was the most disliked thing in the café. Use `camera/boom.gd`.
+- **What no hint names is not in the game.** A view from behind the car lay on V for days, in the list of all keys only. The player said there was none. Whatever changes how the whole game is seen belongs on the screen, says its name when it changes, and the first view is the one most people want.
 - **A person who is in the way steps aside, and so do two of them.** Walkers that reversed on contact locked for good after half an hour. Run crowds for 30
   simulated minutes and count turns.
 - **Never trap the player.** When a thing moves in an update, an older save can stand inside it. On load, step to the nearest open place.
