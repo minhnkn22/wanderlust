@@ -4,7 +4,7 @@ extends RefCounted
 ##   var sheet := Sheet.new()
 ##   sheet.dress(town, {"grain": asphalt, "relief": asphalt_n, "slab": concrete, "cracks": cracks})       # before or after town.open()
 ##
-## Each section brings its colours along and takes them away again. Without colours.json everything has the plain ones of `TINTS`.
+## Each section brings its colours along and takes them away again. Without colours.json everything has the plain ones of `TINTS`. What tools/streets/carry.py put into the file of a section itself is read from there.
 
 const SHADER := preload("sheet.gdshader")
 ## By finish: what sheet.gdshader makes of it, and its colour in linear light.
@@ -25,27 +25,51 @@ var _yards := {}
 var _yard_pixels: FileAccess
 var _rows := {}
 var _pixels: FileAccess
+var _pixels_bytes := PackedByteArray()
+var _told_light := {}
+var _external := false
 var _folder := ""
+# What the sections that are there have carried here themselves, by their ids.
+var _brought := {}
 var _looks := {}
 var _base: ShaderMaterial
+
+
+## Supplies colours.json text and colours.bin bytes directly (avoids keeping colours.bin in browser MEMFS).
+func set_colours(colours_json_text: String, colours_bytes: PackedByteArray) -> void:
+	_external = true
+	_pixels = null
+	_pixels_bytes = colours_bytes
+	_rows = {}
+	_told_light = {}
+	var told = JSON.parse_string(colours_json_text)
+	if told is Dictionary:
+		_rows = told.get("sections", {})
+		_told_light = told.get("light", {})
+	_base = null
 
 
 func dress(town, looks := {}) -> void:
 	_town = town
 	_looks = looks
 	if not town.came.is_connected(_came): town.came.connect(_came)
+	if not town.left.is_connected(_went): town.left.connect(_went)
 	for id in town.shown: _came(id, town.shown[id])
 
 
 func _open() -> void:
 	if _folder == _town.folder and _base: return
 	_folder = _town.folder
-	_rows = {}
-	_pixels = null
-	var told = JSON.parse_string(FileAccess.get_file_as_string(_folder.path_join("colours.json"))) if FileAccess.file_exists(_folder.path_join("colours.json")) else null
-	if told is Dictionary:
-		_rows = told.sections
-		_pixels = FileAccess.open(_folder.path_join("colours.bin"), FileAccess.READ)
+	var light_map := _told_light
+	if not _external:
+		_rows = {}
+		_pixels = null
+		_pixels_bytes = PackedByteArray()
+		var told = JSON.parse_string(FileAccess.get_file_as_string(_folder.path_join("colours.json"))) if FileAccess.file_exists(_folder.path_join("colours.json")) else null
+		if told is Dictionary:
+			_rows = told.sections
+			_pixels = FileAccess.open(_folder.path_join("colours.bin"), FileAccess.READ)
+			light_map = told.get("light", {})
 	_yards = {}
 	if gardens != "" and FileAccess.file_exists(gardens.path_join("yards.json")):
 		var laid = JSON.parse_string(FileAccess.get_file_as_string(gardens.path_join("yards.json")))
@@ -68,8 +92,8 @@ func _open() -> void:
 		var one: Array = tints.get(finish, TINTS.get(finish, [3, Color(0.2, 0.2, 0.2)]))
 		kinds[i] = one[0]
 		colours[i] = Vector3(one[1].r, one[1].g, one[1].b)
-		if told is Dictionary:
-			var much = told.get("light", {}).get("road" if one[0] == 4 else finish, 1.0)
+		if not light_map.is_empty():
+			var much = light_map.get("road" if one[0] == 4 else finish, 1.0)
 			light[i] = bright * (Vector3(much[0], much[1], much[2]) if much is Array else Vector3.ONE * float(much))
 		i += 1
 	_base.set_shader_parameter("kinds", kinds)
@@ -78,23 +102,33 @@ func _open() -> void:
 
 
 ## The colours of a section as a picture, or null.
-func picture(id: String) -> Image: return _read(_pixels, _rows, id)
+func picture(id: String) -> Image: return _read(_pixels, _rows, id, "COLR", _pixels_bytes)
 
 
 ## Its lawns, beds and paved ground, or null.
-func yard(id: String) -> Image: return _read(_yard_pixels, _yards, id)
+func yard(id: String) -> Image: return _read(_yard_pixels, _yards, id, "YARD")
 
 
-static func _read(file: FileAccess, rows: Dictionary, id: String) -> Image:
-	if file == null or not rows.has(id): return null
-	file.seek(int(rows[id][0]))
+func _read(file: FileAccess, rows: Dictionary, id: String, name: String, bytes := PackedByteArray()) -> Image:
+	if not rows.has(id): return null
+	var data: PackedByteArray
+	if int(rows[id][1]) == 0: data = _brought.get(id, {}).get(name, data)
+	elif file:
+		file.seek(int(rows[id][0]))
+		data = file.get_buffer(int(rows[id][1]))
+	else: data = bytes.slice(int(rows[id][0]), int(rows[id][0]) + int(rows[id][1]))
+	if data.is_empty(): return null
 	var image := Image.new()
-	if image.load_webp_from_buffer(file.get_buffer(int(rows[id][1]))) != OK: return null
+	if image.load_webp_from_buffer(data) != OK: return null
 	return image
+
+
+func _went(id: String) -> void: _brought.erase(id)
 
 
 func _came(id: String, node: Node3D) -> void:
 	_open()
+	if node.has_meta("carried"): _brought[id] = node.get_meta("carried")
 	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count():
 			if mesh.mesh.surface_get_material(i).resource_name != "sheet": continue

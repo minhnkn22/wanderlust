@@ -51,6 +51,8 @@ var look := {}
 var bits := Bits.new()
 ## Milliseconds of it in a frame.
 var spend := 3.0
+var _eye := Vector3.INF
+var _giving := false
 ## Optional onward/later.gd for fetching remote stretches (manifest.json) and town sections from parts/.
 var later: Later = null
 ## When true, read incoming stretches incrementally over frames without WorkerThreadPool (default on web).
@@ -186,7 +188,9 @@ func _stretch_dir(id: String) -> String:
 
 ## True when stretch `id` is already local or staged and ready for start().
 func ready_stretch(id: String) -> bool:
-	return stretches.has(id) or _is_local(id) or _staged.has(id)
+	if stretches.has(id): return true
+	if _stage_failed.has(id): return false
+	return _is_local(id) or _staged.has(id)
 
 
 ## True when staging remote stretch `id` failed permanently.
@@ -408,12 +412,16 @@ func start(id: String, at: Vector3, within := INF) -> bool:
 			return false
 		var pre_tex: Dictionary = _staged_textures.get(id, {})
 		_staged_textures.erase(id)
-		var got := Stretch.read(dir, one, _stretch_look(), pre_tex)
-		if not _is_local(id): Stretch.drop_staged_core(dir)
-		if not got.is_empty() and not _is_local(id):
-			got.remote_town = folder.path_join(id + "/town")
+		var got := {}
+		if not _is_local(id):
+			var reader := Stretch.Reader.begin(dir, one, _stretch_look(), folder.path_join(id + "/town"), true, pre_tex)
+			while not reader.step(0): pass
+			got = reader.result
+		else:
+			got = Stretch.read(dir, one, _stretch_look(), pre_tex)
 		if not _join(got):
 			if _reject_staged(id): return false
+			_stage_failed[id] = true
 			push_error("The stretch called %s cannot be read" % id)
 			return false
 	here = stretches[id]
@@ -449,6 +457,8 @@ func fill(at: Vector3, within := INF) -> void:
 
 ## Every frame, with the eye's place in the world.
 func follow(dt: float, eye: Vector3) -> void:
+	_eye = eye
+	if _giving and hills: _give_way()
 	if not bits.empty(): bits.more(spend)
 	if _grown_waiting: _plant_grown(eye)
 	if _task >= 0 and WorkerThreadPool.is_task_completed(_task): _wait()
@@ -617,7 +627,7 @@ func _next(eye: Vector3, near := fetch, local_only := false) -> bool:
 	var best := {}
 	var best_away := near
 	for one in list:
-		if stretches.has(one.id) or _stage_failed.has(one.id): continue
+		if stretches.has(one.id) or (_stage_failed.has(one.id) and not _is_local(one.id)): continue
 		var from := Vector2(one.at[0] - origin.x, one.at[1] - origin.y)
 		var low := from + Vector2(one.own[0], one.own[1])
 		var high := from + Vector2(one.own[2], one.own[3])
@@ -801,6 +811,8 @@ func _floor_later(one: Stretch, id: String, from: String, grown: Growth) -> void
 func _leave(id: String) -> void:
 	_cancel_stage(id)
 	var box: Rect2 = stretches[id].box()
+	# What grows on other threads asks this ground for its heights: it ends before the ground is given back.
+	for thicket in _planted: thicket.forget(box)
 	stretches[id].release_memory()
 	stretches[id].queue_free()
 	stretches.erase(id)
@@ -811,7 +823,6 @@ func _leave(id: String) -> void:
 	if incremental or max_stretches > 0:
 		_evict_wait = 2
 	_share_out()
-	for thicket in _planted: thicket.forget(box)
 	left.emit(id)
 
 
@@ -853,8 +864,23 @@ static func _meet(a: Rect2, b: Rect2, side: int) -> bool:
 
 func _give_way() -> void:
 	var boxes := []
+	_giving = false
 	for one: Stretch in stretches.values():
-		if one.visible and boxes.size() < 4: boxes.append(Vector4(one.box().position.x, one.box().position.y, one.box().end.x, one.box().end.y))
+		if not one.visible or boxes.size() >= 4: continue
+		var box: Rect2 = one.box()
+		# A stretch that is shown while its ground still arrives has it around the eye first. The hills give way only as far as that ground is drawn,
+		# or there is sky where neither is: follow() asks again until it is whole.
+		if one.land != null and not one.land.complete() and _eye.is_finite():
+			_giving = true
+			var reach := 64.0
+			for wide: float in [8192.0, 4096.0, 2048.0, 1024.0, 512.0, 256.0, 128.0]:
+				if one.land.near_complete(_eye, wide):
+					reach = wide
+					break
+			# A square inside that circle.
+			box = box.intersection(Rect2(_eye.x - reach * 0.7, _eye.z - reach * 0.7, reach * 1.4, reach * 1.4))
+			if not box.has_area(): continue
+		boxes.append(Vector4(box.position.x, box.position.y, box.end.x, box.end.y))
 	hills.material.set_shader_parameter("gives", boxes.size())
 	hills.material.set_shader_parameter("gives_cell", hills.cell)
 	while boxes.size() < 4: boxes.append(Vector4.ZERO)

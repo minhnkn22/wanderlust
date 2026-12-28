@@ -53,17 +53,19 @@ static func along(road: Node, look := {}) -> void:
 		side.name = "Roadside"
 		stretch.add_child(side)
 		side.open(look)
+		# Sheets of neighbours overlap as their grounds do, and each ground is drawn only on its own part: what a sheet has beyond that would lie on ground nobody sees.
+		if stretch.get("own") is Rect2: side.only = stretch.own
 		# Nobody drives through a steel rail. The walls go when the stretch's ground goes.
 		var town = stretch.get("town")
 		if town and town.get("footing"): town.footing.add_walls(side.walls(sheet))
 		# A stretch that comes while somebody drives is laid a little in each frame, among the road's other work (all of it at once in road.fill(), behind a curtain);
 		# what is there at the beginning at once.
 		later = later and road.get("bits") != null
-		side.lay(sheet, func(x: float, z: float) -> float: return stretch.land.height_at(x, z) if is_instance_valid(stretch) and stretch.land != null else 0.0, later)
+		side.lay(sheet, func(x: float, z: float) -> float: return stretch.land.height_at(x, z) if is_instance_valid(stretch) and stretch.land != null and stretch.land.heights != null else 0.0, later)
 		if later:
 			var pump := [Callable()]
 			pump[0] = func() -> void:
-				if not is_instance_valid(side) or not is_instance_valid(stretch) or stretch.land == null: return
+				if not is_instance_valid(side) or not is_instance_valid(stretch) or stretch.land == null or stretch.land.heights == null or stretch.is_queued_for_deletion(): return
 				# Ground that is still on its way has no heights yet where it is not drawn: a verge laid on it stood in the sky. Asked again in the next frame.
 				if stretch.land.has_method("complete") and not stretch.land.complete():
 					if road.is_inside_tree(): road.get_tree().process_frame.connect(func() -> void: if is_instance_valid(road): road.bits.add(pump[0]), CONNECT_ONE_SHOT)
@@ -116,6 +118,13 @@ func open(more := {}) -> void:
 	_post = _marker()
 
 
+## Set before lay() and walls(): only what begins in this rectangle is laid, for a sheet that reaches over a neighbour's ground, where the neighbour lays its own. None: all of it.
+var only := Rect2()
+
+
+func _mine(x: float, z: float) -> bool: return not only.has_area() or only.has_point(Vector2(x, z))
+
+
 ## With `later` nothing is laid yet: call more() in every frame until it says false, and a long road's edge holds no frame up (some 300 ms at once for 6 km).
 func lay(sheet: Dictionary, ground: Callable, later := false) -> bool:
 	if sheet.get("version") != 1.0:
@@ -125,7 +134,7 @@ func lay(sheet: Dictionary, ground: Callable, later := false) -> bool:
 	_rails(sheet.get("rails", []), ground)
 	_verges(sheet.get("edges", []), ground)
 	_bits.add(_markers.bind(sheet.get("posts", []), ground))
-	var rows: Array = sheet.get("stones", [])
+	var rows: Array = sheet.get("stones", []).filter(func(row: Array) -> bool: return _mine(row[0], row[1]))
 	if rows.size() and profile.stones != "":
 		_bits.add(func() -> void:
 			var stones := Stones.new()
@@ -230,6 +239,7 @@ func walls(sheet: Dictionary) -> Array:
 	var out := []
 	for rail: Dictionary in sheet.get("rails", []):
 		var flat: Array = rail.points
+		if flat.size() >= 3 and not _mine(flat[0], flat[2]): continue
 		for i in range(1, flat.size() / 3 - 2):
 			var a := Vector3(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2])
 			var b := Vector3(flat[i * 3 + 3], flat[i * 3 + 4], flat[i * 3 + 5])
@@ -255,7 +265,7 @@ func _rail(rail: Dictionary, ground: Callable, parts: Dictionary, wave: Array) -
 	var d: float = p.deep * 0.5
 	var flat: Array = rail.points
 	var n := flat.size() / 3
-	if n < 3: return
+	if n < 3 or not _mine(flat[0], flat[2]): return
 	var at: Array[Vector3] = []
 	for i in n: at.append(Vector3(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]))
 	for i in n:
@@ -338,7 +348,7 @@ func _verge(flat: Array, first: int, last: int, ground: Callable, strips: Dictio
 		# Grass: little at the asphalt, more farther out, and some beyond the gravel.
 		var count: float = g.thick * wide * here.distance_to(Vector3(flat[j * 4], flat[j * 4 + 1], flat[j * 4 + 2]))
 		# The last point of a piece is the first of the next, and the last of all has no way on.
-		for k in (floori(count) + (1 if _dice(here.x, here.z, 90) < count - floorf(count) else 0)) if i < last else 0:
+		for k in (floori(count) + (1 if _dice(here.x, here.z, 90) < count - floorf(count) else 0)) if i < last and _mine(here.x, here.z) else 0:
 			var far: float = sqrt(_dice(here.x, here.z, k * 7 + 1)) * (wide + 0.5) + 0.15
 			var spot: Vector3 = here + out * far + way * _dice(here.x, here.z, k * 7 + 2) * 2.0
 			spot.y = ground.call(spot.x, spot.z)
@@ -352,6 +362,7 @@ func _verge(flat: Array, first: int, last: int, ground: Callable, strips: Dictio
 	for i in range(first, last):
 		var a: Array = rows[i - first]
 		var b: Array = rows[i + 1 - first]
+		if not _mine(flat[i * 4], flat[i * 4 + 2]): continue
 		var key := _cell(a[0].x, a[0].z, broad)
 		if not strips.has(key): strips[key] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 		var part: Array = strips[key]
@@ -395,6 +406,7 @@ func _markers(posts: Array, ground: Callable) -> void:
 	var cells := {}
 	for i in posts.size() / 4:
 		var at := Vector3(posts[i * 4], 0.0, posts[i * 4 + 2])
+		if not _mine(at.x, at.z): continue
 		at.y = minf(ground.call(at.x, at.z), posts[i * 4 + 1])
 		var key := _cell(at.x, at.z, size)
 		if not cells.has(key): cells[key] = []

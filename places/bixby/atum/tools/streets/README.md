@@ -106,6 +106,10 @@ A lane that a car could take between the houses of the map has to have that room
 them, if the survey saw one. `apron` lowers the kerb at the end of a drive. Each section gets one picture of 256 points that holds the distance to the nearest edge, not the ground itself: edges stay sharp to a few centimetres from 2 to 4 KB a section. Give its folder to
 `sheet.gd` as `gardens` before `dress()`. One picture more in `sheet.gdshader`, black where nobody gives one. `verge` and `trees` plant the strip between kerb and pavement. `barriers` are the hedges and garden walls that stand there: no drive and no path goes through one.
 
+### A page that fetches its sections on the way
+
+`colours.bin` and `yards.bin` hold the pictures of the whole town. Where a page moves the files of far sections out of its first download, `python3 -m tools.streets.carry TOWN FOLDER GARDENS` moves their pictures along, into the files of the sections in FOLDER, and leaves those of the near ones. In Wanderlust that was 1.7 MB of the first download.
+
 ## Only the way between two places
 
 Where a drive leads through a town, build the streets it takes and what one sees from them, not the district. First all of it on the level, to find the way that cars can really take, there and back; then a strip beside it:

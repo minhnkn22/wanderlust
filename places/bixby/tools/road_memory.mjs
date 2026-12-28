@@ -555,6 +555,9 @@ if (mode === 'full-road') {
       await page.evaluate(() => window.storyDebug?._q('plain:1'))
       await sleep(300)
       await page.screenshot({ path: `${shotPrefix}_chase_${nxt.id}.png` })
+      // And four seconds on, when what arrives late at this speed has arrived.
+      await sleep(4000)
+      await page.screenshot({ path: `${shotPrefix}_chase4_${nxt.id}.png` })
       await page.evaluate(() => window.storyDebug?._q('plain:0'))
     }
     if (shotPrefix && nxt.id === 'point_sur') {

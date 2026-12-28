@@ -32,8 +32,9 @@ func play(name: String, level: float, at = null, bus := &"Master", vary := 0.04,
 	if at != null: level -= Bank.spread(listener.distance_to(at))
 	var volume := Bank.gain(level)
 	if volume < -58.0: return null
-	var player := _free(_placed if at != null else _near)
 	var clip := bank.take(name)
+	if clip.stream == null: return null
+	var player := _free(_placed if at != null else _near)
 	player.stream = clip.stream
 	player.volume_db = volume
 	player.pitch_scale = 1.0 + randf_range(-vary, vary)
