@@ -1,169 +1,278 @@
 {
  "_start": {
-  "ready_ms": 7811
+  "ready_ms": 7792
  },
- "shore_81": {
-  "draws": 106,
+ "wall_81": {
+  "draws": 337,
   "frame_ms": 1000,
   "hour": 8.1,
-  "triangles": 1223532,
-  "video_mb": 221.3,
-  "view": "shore",
-  "heap_mb": 90
+  "triangles": 3205760,
+  "video_mb": 250,
+  "view": "wall",
+  "heap_mb": 124
  },
- "shore_184": {
-  "draws": 137,
-  "frame_ms": 16.9,
+ "wall_184": {
+  "draws": 408,
+  "frame_ms": 23.3,
   "hour": 18.4,
-  "triangles": 1292862,
-  "video_mb": 221.3,
-  "view": "shore",
-  "heap_mb": 91
+  "triangles": 3215192,
+  "video_mb": 250,
+  "view": "wall",
+  "heap_mb": 125
  },
- "shore_22": {
-  "draws": 45,
-  "frame_ms": 17.5,
+ "wall_22": {
+  "draws": 124,
+  "frame_ms": 27.8,
   "hour": 22,
-  "triangles": 552840,
-  "video_mb": 221.3,
-  "view": "shore",
-  "heap_mb": 93
+  "triangles": 1538350,
+  "video_mb": 250,
+  "view": "wall",
+  "heap_mb": 116
+ },
+ "heap_81": {
+  "draws": 384,
+  "frame_ms": 16.9,
+  "hour": 8.1,
+  "triangles": 3255182,
+  "video_mb": 250,
+  "view": "heap",
+  "heap_mb": 116
+ },
+ "heap_184": {
+  "draws": 488,
+  "frame_ms": 30.3,
+  "hour": 18.4,
+  "triangles": 3261241,
+  "video_mb": 250,
+  "view": "heap",
+  "heap_mb": 117
+ },
+ "heap_22": {
+  "draws": 158,
+  "frame_ms": 31.3,
+  "hour": 22,
+  "triangles": 1574572,
+  "video_mb": 250,
+  "view": "heap",
+  "heap_mb": 119
  },
  "fort_81": {
-  "draws": 103,
+  "draws": 221,
   "frame_ms": 16.7,
   "hour": 8.1,
-  "triangles": 1518720,
-  "video_mb": 221.3,
+  "triangles": 2068648,
+  "video_mb": 248.7,
   "view": "fort",
-  "heap_mb": 93
+  "heap_mb": 119
  },
  "fort_184": {
-  "draws": 96,
+  "draws": 216,
   "frame_ms": 16.7,
   "hour": 18.4,
-  "triangles": 1386250,
-  "video_mb": 221.3,
+  "triangles": 1875159,
+  "video_mb": 248.7,
   "view": "fort",
-  "heap_mb": 94
+  "heap_mb": 119
  },
  "fort_22": {
-  "draws": 34,
+  "draws": 69,
   "frame_ms": 16.7,
   "hour": 22,
-  "triangles": 617953,
-  "video_mb": 221.3,
+  "triangles": 869511,
+  "video_mb": 248.7,
   "view": "fort",
-  "heap_mb": 89
+  "heap_mb": 120
+ },
+ "lot_81": {
+  "draws": 334,
+  "frame_ms": 16.7,
+  "hour": 8.1,
+  "triangles": 4173591,
+  "video_mb": 249.2,
+  "view": "lot",
+  "heap_mb": 120
+ },
+ "lot_184": {
+  "draws": 291,
+  "frame_ms": 16.7,
+  "hour": 18.4,
+  "triangles": 3977916,
+  "video_mb": 249.2,
+  "view": "lot",
+  "heap_mb": 115
+ },
+ "lot_22": {
+  "draws": 101,
+  "frame_ms": 16.7,
+  "hour": 22,
+  "triangles": 1917829,
+  "video_mb": 249.2,
+  "view": "lot",
+  "heap_mb": 116
  },
  "under_81": {
-  "draws": 63,
+  "draws": 97,
   "frame_ms": 16.7,
   "hour": 8.1,
-  "triangles": 1221896,
-  "video_mb": 221.3,
+  "triangles": 1292538,
+  "video_mb": 247.9,
   "view": "under",
-  "heap_mb": 88
+  "heap_mb": 116
  },
  "under_184": {
-  "draws": 63,
+  "draws": 95,
   "frame_ms": 16.7,
   "hour": 18.4,
-  "triangles": 1195282,
-  "video_mb": 221.3,
+  "triangles": 1257974,
+  "video_mb": 247.9,
   "view": "under",
-  "heap_mb": 89
+  "heap_mb": 115
  },
  "under_22": {
-  "draws": 27,
-  "frame_ms": 16.9,
-  "hour": 22,
-  "triangles": 615752,
-  "video_mb": 221.3,
-  "view": "under",
-  "heap_mb": 88
- },
- "bend_81": {
-  "draws": 142,
-  "frame_ms": 16.9,
-  "hour": 8.1,
-  "triangles": 1606256,
-  "video_mb": 221.3,
-  "view": "bend",
-  "heap_mb": 89
- },
- "bend_184": {
-  "draws": 215,
+  "draws": 37,
   "frame_ms": 16.7,
-  "hour": 18.4,
-  "triangles": 1945212,
-  "video_mb": 221.3,
-  "view": "bend",
-  "heap_mb": 80
- },
- "bend_22": {
-  "draws": 67,
-  "frame_ms": 16.4,
   "hour": 22,
-  "triangles": 745510,
-  "video_mb": 221.3,
-  "view": "bend",
-  "heap_mb": 81
+  "triangles": 638866,
+  "video_mb": 247.9,
+  "view": "under",
+  "heap_mb": 116
  },
  "drive_81": {
-  "draws": 131,
-  "frame_ms": 16.4,
+  "draws": 381,
+  "frame_ms": 18.9,
   "hour": 8.1,
-  "triangles": 1463855,
-  "video_mb": 221.3,
+  "triangles": 3655974,
+  "video_mb": 250,
   "view": "drive",
-  "heap_mb": 80
+  "heap_mb": 116
  },
  "drive_184": {
-  "draws": 154,
-  "frame_ms": 16.9,
+  "draws": 450,
+  "frame_ms": 20,
   "hour": 18.4,
-  "triangles": 1525828,
-  "video_mb": 221.3,
+  "triangles": 3817076,
+  "video_mb": 250,
   "view": "drive",
-  "heap_mb": 81
+  "heap_mb": 116
  },
  "drive_22": {
-  "draws": 48,
-  "frame_ms": 16.7,
+  "draws": 142,
+  "frame_ms": 19.6,
   "hour": 22,
-  "triangles": 651472,
-  "video_mb": 221.3,
+  "triangles": 1829303,
+  "video_mb": 250,
   "view": "drive",
-  "heap_mb": 81
+  "heap_mb": 116
  },
  "_said": [
   "No shaders ahead: TypeError: plan.extensions is not iterable\n    at Object.begin (http://127.0.0.1:8047/ahead.js:178:29)\n    at http://127.0.0.1:8047/:48:115"
  ],
- "_photo_hours": {
-  "_start": {
-   "ready_ms": 4848
+ "_steel": {
+  "photo_morning": {
+   "points": 5813,
+   "sky": "#8ab6e1",
+   "lit": {
+    "srgb": "#f79a79",
+    "hue": 15.6,
+    "red_to_green": 2.9,
+    "beside_sky": 1.0
+   },
+   "middle": {
+    "srgb": "#ea8869",
+    "hue": 14.4,
+    "red_to_green": 3.3,
+    "beside_sky": 0.82
+   },
+   "shaded": {
+    "srgb": "#b76752",
+    "hue": 12.3,
+    "red_to_green": 3.5,
+    "beside_sky": 0.46
+   }
   },
-  "shore_99": {
-   "draws": 126,
-   "frame_ms": 1000,
-   "hour": 9.9,
-   "triangles": 1547094,
-   "video_mb": 221.3,
-   "view": "shore",
-   "heap_mb": 88
+  "game_morning": {
+   "points": 6411,
+   "sky": "#789cc0",
+   "lit": {
+    "srgb": "#c57457",
+    "hue": 15.8,
+    "red_to_green": 3.2,
+    "beside_sky": 0.8
+   },
+   "middle": {
+    "srgb": "#c16e50",
+    "hue": 15.9,
+    "red_to_green": 3.4,
+    "beside_sky": 0.73
+   },
+   "shaded": {
+    "srgb": "#ab5741",
+    "hue": 12.1,
+    "red_to_green": 4.3,
+    "beside_sky": 0.5
+   }
   },
-  "shore_164": {
-   "draws": 144,
-   "frame_ms": 16.7,
-   "hour": 16.4,
-   "triangles": 1597981,
-   "video_mb": 221.3,
-   "view": "shore",
-   "heap_mb": 88
+  "photo_evening": {
+   "points": 8872,
+   "sky": "#a2b5d2",
+   "lit": {
+    "srgb": "#c66551",
+    "hue": 10.3,
+    "red_to_green": 4.4,
+    "beside_sky": 0.48
+   },
+   "middle": {
+    "srgb": "#87443c",
+    "hue": 6.4,
+    "red_to_green": 4.2,
+    "beside_sky": 0.21
+   },
+   "shaded": {
+    "srgb": "#5b2e2c",
+    "hue": 1.8,
+    "red_to_green": 3.9,
+    "beside_sky": 0.09
+   }
   },
-  "_said": [
-   "No shaders ahead: TypeError: plan.extensions is not iterable\n    at Object.begin (http://127.0.0.1:8047/ahead.js:178:29)\n    at http://127.0.0.1:8047/?declination=-21:48:115"
-  ]
+  "game_evening": {
+   "points": 5665,
+   "sky": "#7d97bd",
+   "lit": {
+    "srgb": "#903c21",
+    "hue": 14.7,
+    "red_to_green": 6.2,
+    "beside_sky": 0.31
+   },
+   "middle": {
+    "srgb": "#86351e",
+    "hue": 13.3,
+    "red_to_green": 6.7,
+    "beside_sky": 0.26
+   },
+   "shaded": {
+    "srgb": "#51231e",
+    "hue": 6.2,
+    "red_to_green": 4.7,
+    "beside_sky": 0.1
+   }
+  }
+ },
+ "wall_99": {
+  "draws": 393,
+  "frame_ms": 1000,
+  "hour": 9.9,
+  "triangles": 3513453,
+  "video_mb": 250,
+  "view": "wall",
+  "heap_mb": 130
+ },
+ "heap_164": {
+  "draws": 421,
+  "frame_ms": 71.4,
+  "hour": 16.4,
+  "triangles": 3550453,
+  "video_mb": 249.8,
+  "view": "heap",
+  "heap_mb": 129
  }
 }
