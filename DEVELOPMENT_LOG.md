@@ -6,6 +6,8 @@
 
 Mended while assembling: `N` and "Start here" on the Incline and the highway set the car across the road facing north, and the streets were built while one watched. In the same town a jump now goes through the curtain (`_jump_in_town`), into the nearest lane that leads to the next stop (`_move_to_lane`, `_way_on`), and the curtain waits until the sections of the town, the stretches of street and the bay stand (`sm_streets.gd` `around`). The story test asks for the lane, the heading and that everything stands.
 
+The check in Chrome went from breakfast straight to San Francisco, so the new streets would have been published without a shader recorded or a picture seen. It now looks at six places on the way, jumps to the Incline, drives down to the highway and gets out there (`tools/story_browser_check.mjs`, 4b). 687 programs recorded anew. Page of 28 December, M2 mini: 40 story and 31 Highway 1 checks, no errors, none missed; 16.7 ms a frame on the Incline, one of 67; two of 150 to 167 ms where the eye was set down 2 km on; on Dewey Street 150 ms at 46 m and once 567 ms at the start (Neon has found and mended the cause, `feat/one-trip`, for the next assembly). Footprint of tab and graphics 1,087 + 980 MB after the story, 1,057 + 945 on Highway 1. 68 MB before one can play, 854 MB in all.
+
 ## Astra's review of the views: six faults mended · 28 December 2026
 
 Reviewed at `1cc71769` ("fix first"); each was seen to fail in a test before it was mended. Atum World `1f1c927e` (its #102).

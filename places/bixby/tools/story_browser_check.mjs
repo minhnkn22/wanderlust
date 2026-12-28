@@ -595,6 +595,58 @@ if (mode === 'road') {
   s = await getState()
   assert(s.cashCents === cashBefore - 2013, `No duplicate charge on repeat order (cash=${s.cashCents})`)
 
+  // 4b. On to the sea: Olympic Boulevard, 14th Street, the boulevard and Ocean Avenue as whoever drives there finds them.
+  await page.evaluate(() => { window.__frames = [] })
+  for (const [name, at] of Object.entries({
+    olympic: [-959.4, 48.9, -757.24, -1004.4, 49.7, -735.5],
+    colorado: [-1640.02, 37.5, -60.92, -1675.2, 38.3, -25.4],
+    boulevard: [-2999.96, 30.0, 325.95, -3036.0, 30.8, 360.6],
+    ocean: [-3771.17, 31.9, 372.92, -3805.9, 32.7, 336.9],
+    pier: [-3928.41, 29.7, 282.66, -3906.9, 30.5, 327.8],
+    incline: [-4110.72, 14.7, 111.39, -4151.4, 15.5, 82.3],
+  })) {
+    await page.evaluate((v) => window.storyDebug.look(...v), at)
+    await sleep(5000)
+    await shoot('sea-' + name)
+  }
+  await page.evaluate(() => window.storyDebug.look())
+  drives.push('looks along the way to the sea: ' + await frames())
+  // N sets one down on the Incline, in the lane and behind the curtain. Then the car drives itself down to the highway.
+  await page.keyboard.press('KeyN')
+  await page.waitForFunction(() => window.storyState.previewCount === 3 && !window.storyState.changing, null, { timeout: 30000 }).catch(() => {})
+  s = await getState()
+  assert(s.previewCount === 3 && s.activeScene === 'sm' && Math.hypot(s.x + 3975.1, s.z - 229.9) < 15, `N reaches the California Incline (${s.previewCount}, ${s.x}, ${s.z})`)
+  await shoot('sea-arrive')
+  if (!s.seated) await page.keyboard.press('KeyF')
+  for (let i = 0; i < 80 && !(await getState()).seated; i++) await sleep(100)
+  await sleep(2500)
+  await page.evaluate(() => { window.__frames = [] })
+  await page.keyboard.press('KeyG')
+  await sleep(400)
+  s = await getState()
+  assert(s.seated && s.itself, 'The car knows the way down to the highway')
+  const top = s.drivenMetres
+  for (let part = 0; part < 5; part++) {
+    await sleep(7000)
+    await shoot(`sea-drive-${part}`)
+    s = await getState()
+    drives.push(`Incline ${(s.drivenMetres - top).toFixed(0)} m: ${await frames()}`)
+  }
+  assert(s.drivenMetres > top + 120, `and gets on (${(s.drivenMetres - top).toFixed(0)} m in 35 s)`)
+  s = await getState()
+  if (s.previewCount === 3) {
+    await page.keyboard.press('KeyN')
+    await page.waitForFunction(() => window.storyState.previewCount === 4 && !window.storyState.changing, null, { timeout: 30000 }).catch(() => {})
+    s = await getState()
+  }
+  assert(s.previewCount === 4 && s.activeScene === 'sm', `Pacific Coast Highway (${s.previewCount})`)
+  await sleep(1500)
+  await shoot('sea-highway')
+  // The rest is skipped on foot.
+  await page.keyboard.press('KeyF')
+  await sleep(2500)
+  assert((await getState()).seated === false, 'Out of the car beside the highway')
+
   // 5. Advance through the 13 unbuilt legs + Fort Point (14 presses of N)
   const drivenBeforeCuts = s.drivenMetres
   const cashBeforeCuts = s.cashCents

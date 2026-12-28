@@ -351,3 +351,7 @@ Passed locally with Godot 4.7.2 using an existing import cache and the loose For
 - **Chrome `2.0 MB/s` 5-scenario run (`126.0 s`, `0` errors)**: S1 `0.94 s`, S2 `15.11 s`, S3 `15.77 s`, S4 hungry `G` food stop (`33.87 s`, `food 15 -> 45.2`, `cash 5000 -> 4775`, rejoined), S5 Big Sur 2 resident → Fort Point (`14.38 s`, `trimmedTo1=true`, `peakBothRoads=2`); `maxStretchesSeen = 2`, `maxCurtain = 15.77 s <= 20 s`, `maxNonCurtainFrame = 66.6 ms`.
 - A stop is named by its place and kind (`Big Sur Valley · Pine Camp`), without a number: `services.py` tells them apart by `id`.
 - **Page of 28 December, 11:26 (`9cbeb298`)**: the review's faults mended. 29 story and 31 Highway 1 checks in Chrome without an error, the jump to `mcway` arrives, no shader missed. Numbers in PROJECT_STATE.md.
+
+### From Bubuey's to the sea, assembled · 28 December 2026
+- Berkeley Street, Olympic Boulevard, 14th Street, Santa Monica Boulevard, Ocean Avenue, the California Incline and the first kilometre of Pacific Coast Highway are driven in the page (`v-9ed640f4a912`), from the streets' own data (`sources/streets/sm/README.md`). A jump inside a town goes behind the curtain, into the lane that leads on. `tools/story_browser_check.mjs` (4b) looks at the way, so that its shaders are recorded: a new part of the trip has to be added there, or it ships with neither shaders nor pictures.
+- **Page of 28 December, 14:30, Chrome on the M2 mini**: 40 story and 31 Highway 1 checks, no errors, none of 687 programs missed.
