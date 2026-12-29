@@ -2,6 +2,10 @@
 
 **Read [release one](docs/release-one.md) first:** the owner's word of 29 December 2026 on where the real place counts, the "next stop" line, the small actions, and what is missing before somebody else can play.
 
+## Road journal · 29 December 2026
+
+The story's photo album is local to each trip. P pauses to browse, Shift 6 frames a view and 7 takes a photo. Completed stops earn a stamped photograph. The journal keeps 32 pictures and protects stamped ones. Clearing the site's data removes the photos. Existing saves open without invented pictures.
+
 ## Street directions · 29 December 2026
 
 The car sign reads 2.1 miles from Dewey Street to Bubuey's and 3.3 miles from the café to the California Incline. G and the sign both aim for the venue's marked bay or the checkpoint. Arrows and feet appear in the last 160 m before a turn. Arrival within 160 m takes precedence. Walking and Highway 1 keep their own signs.

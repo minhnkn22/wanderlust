@@ -1,5 +1,15 @@
 # Wanderlust development log
 
+## Local road journal · 29 December 2026
+
+Atum World gains `interface/shutter.gd` for clean frames and `interface/prints.gd` for bounded local albums. These reuse Godot's viewport readback, JPEG encoder and Atum's checksummed `Keep`. The older `photo.gd` sends the player a file. The journal keeps its own pages beside the trip. The guide, controls, stop captions, clock and stamp stay in the story. Each album holds 32 pictures up to 960 × 540 and 96 KiB each before metadata and backups. It reads one slot at a time. The game decodes only the displayed page. Taking a picture reads the full frame and compresses on the main thread.
+
+Add `Album.new()` after the HUD and stop line are ready, then call `setup(self)`. For 7 call `album.take(here)` with the nearby stop IDs before `journey.take_photo(here)` and proceed only if accepted. The stop signal turns a simultaneous shutter press into one stamped picture. P calls `toggle()` and Shift 6 calls `toggle_film()`. The journal handles its own navigation. A stop can provide a `caption` string. Repeated visits keep the first stamped photograph. A skipped or restored stop never creates a picture of an unrelated view. Headless tests still record a logical photo action.
+
+From `places/bixby`, run `"$GODOT" --headless --path game --script ../tests/album.gd`. On a display use `"$GODOT" --path game --script ../tests/album.gd -- FOLDER --proof` with an existing temporary folder to see the empty book, finder, stamped and loose pages. Replace `--proof` with `--dark` and add `--disable-render-loop` before `--script` for the stopped-renderer check. The fixture uses a drawn horizon with known colours and a solid magenta HUD. The two saved views must decode to identical pixels with sky above sea.
+
+The isolated fixture passed headless, with an actual stopped renderer, and with native GL at 1280 × 720 and 640 × 360. The first two full-resolution test files used 13,764 and 13,680 bytes. A 320 × 180 WebGL export using the story project name in Chromium wrote the stamped and loose files in IndexedDB, 3,640 and 3,636 bytes. Both pictures survived reload. Turning a page left the trip paused and Esc resumed play. These results use invented test artwork. They do not measure a full town. Forward+ fell back to GL on this host. Integrated story checks belong with the pin and controls.
+
 ## Turn signs in town · 29 December 2026
 
 The route, decision at a junction and road distance go into Atum World in `streets/directions.gd`. The game keeps the stop names, choice of parking bay, miles and feet and when to show the arrow. It uses the existing sign, icons and lane network. A separate navigation graph would lose the driver's lane and vehicle restrictions.

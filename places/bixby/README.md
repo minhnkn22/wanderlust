@@ -9,6 +9,12 @@ $GODOT --path game        # W A S D to walk, mouse to look, H for all keys, Esca
 You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive south by itself, over the bridge, across the Little Sur River, past Point Sur, through the redwoods of Big Sur, with ferns and needles below them, past Nepenthe, along the high coast below Partington Ridge past McWay Falls, Esalen and Big Creek, through the rock shed at Rain Rocks, and past Limekiln and Pacific Valley to Plaskett, some 75 km without a stop. Rocky Creek Bridge, the smaller sister of
 the same year, lies some 900 m to the north.
 
+## Road journal in the story
+
+Press **7** for a photograph of the current view. **Shift 6** opens and closes the viewfinder. Both let you keep moving. Finishing a stop earns a stamped picture. **P** pauses the trip to open your journal. Use the arrow keys or scroll wheel to turn the pages. **P** or **Esc** closes it.
+
+Your trip has room for 32 pictures. The oldest unstamped photo makes way for a new one when it fills. The journal shows the local calendar date and the day and time in the trip. Photos stay on this device. Clearing site data removes them.
+
 ## A road of stretches
 
 Highway 1 is cut into stretches of about 4 km, and this is on its way to Malibu, 476 km to the south. Each has a folder in `sources/stretches/` with what it is made from, and one in `game/data/stretches/` with what the game reads.
