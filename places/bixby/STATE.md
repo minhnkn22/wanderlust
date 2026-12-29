@@ -1,5 +1,7 @@
 # Where the work stands
 
+**29 December 2026.** The combined browser recording added 119 programs across four Chrome runs. The 130,188-byte compressed list covers 898 programs. Story checks passed 52/52 twice and road checks 28/28 twice, at 1× and 2×. See [the recording and its limits](docs/story-slice.md). The MacBook measurement is outstanding.
+
 - **29 December 2026.** The sign follows real turns. Use I for tips, 7 for a photograph, Shift + 6 for the film camera and P for the road journal. Walk upstairs at Bush Street after collecting the key. See [Next stop](../../docs/next-stop.md) for the story tests. The shared pin includes Atum's typed WebGL input fix.
 
 - **29 December 2026.** The same two Atum players now carry food, sit down to eat, and use the window and sill. See [the controls and capture procedure](../../docs/hands.md) and run the hands, servings and trip tests. Recheck the court planting when rebuilding the street survey.

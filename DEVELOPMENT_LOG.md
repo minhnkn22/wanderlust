@@ -1,5 +1,7 @@
 # Wanderlust development log
 
+**29 December 2026.** The combined browser recording added 119 programs across four Chrome runs. The 130,188-byte compressed list covers 898 programs. Story checks passed 52/52 twice and road checks 28/28 twice, at 1× and 2×. See [the recording and its limits](docs/story-slice.md). The MacBook measurement is outstanding.
+
 ## The turn, the journal and the last window · 29 December 2026
 
 The sign, driver and trip now use the same road search. The passenger can put an arm out of the window, eat and drink at the table, and keep a picture of the sea. Ellis asks for the photograph of McWay Falls. Upstairs a guest can find the print. The room key leaves the last view to find. The hotel card waits for the shutter and offers free roam.
