@@ -40,3 +40,7 @@ Run `hands.gd`, `servings.gd` and `trip.gd` with Godot headless against the stor
 The default captures the meal, the driver's side and a sip in the car. The motion option captures ten poses per second.
 
 The prior driving checks found the man's sleeve could brush through the door cap by 37 mm at full lock. The figure does not touch the glass. The native Malibu project keeps its original gesturing code until its cabin and rig have been checked against these clips.
+
+## A bite followed by a sip
+
+You can press **4** before the hand finishes bringing the sandwich back to the table. The drink waits until that gesture ends. Repeated presses during the same gesture still request one drink. Leaving the stop or restoring a save clears the pending action. The portion counts only at contact. The reverse sequence works the same way.
