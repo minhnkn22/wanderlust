@@ -1,0 +1,28 @@
+LINE pacific_valley 55mph asked - joined 3.6 shown 5.25 crossed 29.31 s after the start 700 m before the join
+ARRIVE pacific_valley 55mph edge=13 first 0.01 s most 0.01 s last 0.01 s; scrub=58077 first 0.01 s most 0.01 s last 6.17 s; trees=183 first 0.01 s most 0.01 s last 5.86 s; under=51 first 0.01 s most 0.01 s last 5.86 s
+LINE kirk_creek 55mph asked - joined 5.23 shown 5.3 crossed 5.3 s after the start 700 m before the join
+ARRIVE kirk_creek 55mph edge=23 first 12.14 s most 13.98 s last 13.98 s; scrub=62814 first 3.94 s most 6.33 s last 6.89 s; trees=651 first 3.94 s most 4.06 s last 5.74 s; under=689 first 3.94 s most 4.06 s last 5.74 s
+LINE lucia 55mph asked - joined 3.69 shown 3.69 crossed 3.69 s after the start 700 m before the join
+ARRIVE lucia 55mph edge=17 first 7.12 s most 7.36 s last 7.36 s; scrub=79378 first 3.12 s most 7.48 s last 8.72 s; trees=1814 first 3.12 s most 3.24 s last 6.22 s; under=3125 first 3 s most 5.65 s last 7 s
+LINE gamboa 55mph asked - joined 3.53 shown 3.53 crossed 3.53 s after the start 700 m before the join
+ARRIVE gamboa 55mph edge=25 first 7.89 s most 9.16 s last 9.16 s; scrub=50289 first 3.46 s most 5.93 s last 6.26 s; trees=1865 first 3.35 s most 3.57 s last 5.93 s; under=531 first 3.35 s most 5.36 s last 5.71 s
+LINE big_creek 55mph asked - joined 4.11 shown 5.67 crossed 30.16 s after the start 700 m before the join
+ARRIVE big_creek 55mph edge=16 first 0.03 s most 0.03 s last 0.03 s; scrub=45807 first 0.03 s most 0.03 s last 6 s; trees=929 first 0.03 s most 0.03 s last 6.11 s; under=117 first 0.03 s most 0.03 s last 6.11 s
+LINE esalen 55mph asked - joined 4.49 shown 4.49 crossed 4.49 s after the start 700 m before the join
+ARRIVE esalen 55mph edge=17 first 10.04 s most 10.25 s last 10.25 s; scrub=55147 first 0.05 s most 6.83 s last 7.28 s; trees=1637 first 3.56 s most 3.67 s last 5.88 s; under=1050 first 3.56 s most 4.66 s last 6.14 s
+LINE mcway 55mph asked - joined 4.48 shown 6.09 crossed 30.03 s after the start 700 m before the join
+ARRIVE mcway 55mph edge=12 first 0.03 s most 0.03 s last 0.03 s; scrub=61775 first 0.03 s most 0.03 s last 6.18 s; trees=2000 first 0.03 s most 0.03 s last 5.95 s; under=2306 first 0.03 s most 1.08 s last 6.07 s
+LINE partington 55mph asked - joined 4.26 shown 5.31 crossed 30.02 s after the start 700 m before the join
+ARRIVE partington 55mph edge=13 first 0.03 s most 0.03 s last 0.03 s; scrub=55779 first 0.03 s most 0.03 s last 6.06 s; trees=1367 first 0.03 s most 0.03 s last 6.17 s; under=1290 first 0.03 s most 0.03 s last 6.17 s
+LINE nepenthe 55mph asked - joined 4.96 shown 4.96 crossed 4.96 s after the start 700 m before the join
+ARRIVE nepenthe 55mph edge=29 first 10.96 s most 13.17 s last 13.17 s; scrub=33181 first 0.04 s most 5.73 s last 6.53 s; trees=1151 first 3.39 s most 3.5 s last 6.07 s; under=309 first 3.39 s most 5.17 s last 6.07 s
+LINE big_sur 55mph asked - joined 5.31 shown 5.41 crossed 5.41 s after the start 700 m before the join
+ARRIVE big_sur 55mph edge=0 first - s most - s last 0.06 s; scrub=14468 first 6.21 s most 9.13 s last 10.17 s; trees=4667 first 6.34 s most 6.83 s last 6.83 s; under=4650 first 6.21 s most 6.96 s last 6.96 s
+LINE molera 55mph asked - joined 14.95 shown 15.17 crossed 15.17 s after the start 700 m before the join
+ARRIVE molera 55mph edge=24 first 15.57 s most 17.34 s last 17.34 s; scrub=24895 first 0.08 s most 8.79 s last 10.04 s; trees=6614 first 6.13 s most 7.05 s last 7.05 s; under=3021 first 5.87 s most 6.69 s last 6.81 s
+LINE point_sur 55mph asked - joined 18.41 shown 21.7 crossed 30.48 s after the start 700 m before the join
+ARRIVE point_sur 55mph edge=9 first 2.46 s most 2.78 s last 2.78 s; scrub=30679 first 0.08 s most 0.08 s last 6.09 s; trees=2190 first 0.08 s most 0.08 s last 6.21 s; under=486 first 0.08 s most 0.08 s last 6.21 s
+LINE little_sur 55mph asked - joined 12.6 shown 14.52 crossed 30.19 s after the start 700 m before the join
+ARRIVE little_sur 55mph edge=15 first 0.03 s most 0.03 s last 0.03 s; scrub=52812 first 0.03 s most 0.03 s last 6 s; trees=570 first 0.03 s most 0.03 s last 6 s; under=625 first 0.03 s most 5.58 s last 6 s
+LINE bixby 55mph asked - joined 3.81 shown 6.01 crossed 30.22 s after the start 700 m before the join
+ARRIVE bixby 55mph edge=16 first 0.03 s most 0.03 s last 0.03 s; scrub=43855 first 0.03 s most 0.03 s last 0.03 s; trees=308 first 0.03 s most 0.03 s last 0.03 s; under=82 first 0.03 s most 0.03 s last 0.03 s

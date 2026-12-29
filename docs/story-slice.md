@@ -1,5 +1,13 @@
 # Story Slice 1
 
+## Arriving on a new stretch · 29 December 2026
+
+The previous road benchmark sometimes started outside the measured stretch. The point used to choose the lane is near the centre of the road. On the installed coast, 24 of 56 starts selected the wrong direction or a short side route. The test now traces incoming lanes back from the boundary, rejects driveways, and checks both directions 700 and 1,200 m before each of the fourteen joins. All 56 approaches passed. Results made with the earlier starting points cannot establish a streaming time. The browser probe retains the tested lane chain as it accelerates.
+
+Atum World [#112](https://github.com/anka-ventures-labs/atum-world/pull/112) advances the landscape work according to speed and the approaching join. Growth nearest the next entrance has priority. Its edge and the ground must arrive together. At a change of plan the queues can be abandoned without replacing the current ground. Roads use a 300 m roadside ring until a larger allocation demonstrates a memory saving. The fixed camera and story use the same yellow centre line.
+
+`tools/road_memory.mjs --mode full-road --speed 110 --arrive 20` tracks the request, first visible neighbour and crossing. The counts after the join belong to the new stretch. Compare with 55 mph and with `--bare`. Representative frame timing and GPU memory still need the Mac. A local software-rendered browser can check that a view draws and that a save returns to the same ground.
+
 Slice 1 delivers the playable California story logic in `places/bixby/game` without renaming the folder or modifying Bixby's scene, tests, or saves. No visual dressing was authored; every venue is a plain untextured block shell with collision and named anchors in its own scene file.
 
 ## What works
@@ -270,6 +278,14 @@ The headless story now checks the lamps after dark, sleeping across midnight and
 - Pinned to Atum World `feat/golden-gate` as a candidate (`engine.py candidate`): `streets/suspension.gd`, `sea.tint()`.
 - Checked: `tests/story.gd`, STORY OK with 131 checks. The other checks and the story's page in a browser are still to run.
 
+### Second pass · 28 December 2026
+
+- A place says its own plants and parked cars in `place.json` under `look` (`plants`, `cars`), and `story.gd`'s `_road_look` hands both on to the road as `onward/road.gd` takes them. Fort Point's are the coast's pack with cypress and coyote brush, and `res://assets/cars`. A place without these words gets what it had.
+- The scene's `parcels` grew by `res://assets/stones/boulders` (the engine's pack, carried here with `engine.py add`), `res://assets/plants/big_sur` and two cars, `defender_110` and `wrangler_jk`.
+- For the page: these packs hold pictures that are read at run time (`*.webp.bin`, `*_relief.jpg.bin`, `far.bin`, `far_n.bin`, `*.leaf.bin`, `*.bark.bin`, the fort's `brick.jpg.bin`). Unpacked they cost 336 MB of graphics memory in Chrome; packed with the engine's `pictures_pack.gd -- --pad4 FOLDER...` the place alone needs the number in `sources/stretches/sf_gate/README.md`. `sources/stretches/sf_gate/views/place_page.sh` shows the call. It also halves the plants' far picture there (`--resize far.bin:768:1280 --resize far_n.bin:768:1280`), which is 8 MB. `tools/story_web.py` does not yet do it for these folders.
+- The place script reads the fort's brick through `pictures.gd`, plain or packed.
+
+
 ## Fort Point, below the bridge · 28 December 2026
 
 - Scene `sf` is the real place now: a stretch of open country of its own (`data/story/sf_fort`, made by `sources/stretches/sf_gate`), which travels as one parcel of a scene. The model street is gone; both stops keep their ids.
@@ -293,6 +309,32 @@ Passed locally with Godot 4.7.2 using an existing import cache and the loose For
 - Astra's review of this batch is in: old saves of the model street wake on Long Avenue, extras of a road follow their own stretch, parcels and materials go with the road. Of the ground's pictures that were let go only those come again that the next place's `look.ground` names.
 - How one arrives is part of a stop. Set down on foot at a stop, somebody stands at the stop itself and faces what `look` names in `journey.json`: at Fort Point the bridge from the sea wall. The car waits 13 m off on the loop, from where the fort's corner hides the bridge. The bay at Bubuey's gives its own direction to the anchor (`make.py`), so a car set down there looks at the café and not into the side of a parked van. `tests/story.gd` and `tests/fort_point.gd` hold both.
 - The browser's shader list was recorded anew for this version (538 programs), and the pin is Atum World's main, #99.
+
+## Highway 1 has plants and a roadside · 28 December 2026
+
+On branch `feat/highway-alive`, Atum World `bc976d11` (its branch `feat/highway-alive`, not yet in its `main`). It stands on the Bixby stretch only; the other 14 follow when this one is accepted. Views, photographs, every number and what is still wrong: [the views' notes](../places/bixby/sources/road/views/README.md).
+
+- **Plants.** `look.plants` in `game/data/place.json` names the Big Sur plants for the road again, and `look.plants_web` lays a leaner profile over it in a browser: scrub in squares of 96 m, trees to 1,600 m in squares of 384 m, one variant of each kind (`variants`, new in the engine's grove). `story.gd` merges the two in `_road_look`. Far cover stays with the far pictures.
+- **The roadside** is new in the engine: `tools/streets/roadside.py` writes a stretch's `roadside.json` from its network and its ground (`sh sources/rebuild.sh STRETCH verge`), and `streets/roadside.gd` lays it: a gravel verge with a ragged edge, grass tufts, W-beam rails on wood posts where the ground falls 4 m within 9 m, delineators closer in curves, stones at the feet of cut banks. `story.gd` calls `Roadside.along(road, look.roadside)` in `_lay_roadside`. OpenStreetMap has no rail on these stretches, so rails stand by rule (I, V), not by survey. The rules with their sources are in `sources/road/roadside.json`.
+- **Measured** in Chrome on the Mac mini at 1280 × 720, Bixby, against the same page without both: 76 to 152 more draws in five views, at most 161 more at any place on the drive (allowed 200); 32 to 36 MB more graphics memory (allowed 60); 55 mph over 5,781 m with a median of 16.7 ms and no frame over 50 ms (worst 49.8). The parcel is 15 MB of plants, shared with Fort Point, and 6.3 MB of stones (allowed 25).
+- **Not measured:** the footprint of the story's own page with the compressed ground, the other stretches, a MacBook Air.
+
+What the story's page (`tools/story_web.py`) has to do, which is not done here:
+
+1. Ship each stretch's `growth.bin` and `roadside.json` with the stretch, and name both where a stretch's files are listed for the store.
+2. Give the highway scene the parcels `res://assets/plants/big_sur` and `res://assets/stones/boulders`, pictures packed as at Fort Point with the far atlas at half size (`ATLAS=768:1280` in `sources/road/views/road_page.sh` is what was measured).
+3. Record the shader list anew: `streets/roadside.gdshader` is new, and the plants' shaders now compile on the road.
+
+Nothing was changed in `onward/stretch.gd` or `landscape/land.gd`, and no hook is needed there: the roadside hangs on a stretch as a child and asks the road for heights.
+
+### Tones by numbers · 28 December 2026
+
+Atum World `081a2c41` (branch `feat/highway-alive`). Beside the photograph of 1 June 2016 from the lookout, the scrub on the hill was four times too bright, the sea turquoise, the cliffs grey, and a pale band lay beside the road. The engine's ground now takes `green`, `dry`, `stone` and `brightest`, its plants `tone`, its sea `white`; the place's numbers are in `game/data/place.json` (`look.ground`, `look.plants`, `look.concrete`, `look.dirt`, `sea`), each set so that a patch in Chrome has the photograph's numbers. The scrub on the hill is 68 72 61 where the photograph has 66 69 57 (before: 126 130 94). The verge thins out over 5 m, and the stones at the banks are out.
+
+No draw and no picture more: 76 to 138 draws and 26 to 27 MB of graphics memory in five views (29 MB at the drive's highest) over the page without plants and roadside, the drive at 55 mph with a median of 16.7 ms and no frame over 50 ms. `tests/story.gd` passed with 132 checks on the state before the verge was broadened, which changed data only. What is still wrong is listed in [the views' notes](../places/bixby/sources/road/views/README.md).
+
+`story.gd` reads two more words of the place for the highway's finishes, `look.concrete` and `look.dirt` (`_tone`). The story's page has nothing new to pack for this step.
+
 
 ### Second pass · 28 December 2026
 
@@ -350,8 +392,26 @@ Passed locally with Godot 4.7.2 using an existing import cache and the loose For
 - Merged `5fb0c8aa` (preserving shared parcels in `_detach_road`) and fixed A–G across Atum World `ae806ce2` and Wanderlust `feat/one-trip`: cross-road `trim_to_current()` before staging Fort Point, occupied-ground protection in the 16 m seam band (`road.occupy()`), `Keep.aside()` + autosave resumption after deliberate travel with plain-word notice, `_prepare_town()` before detaching on failure, `E` guard during active automatic service (unplug kept), ordered `Trip.urgent_needs()` fallback, native threaded `_evict_wait` fix (`country` 185 s + `streets` 166 s green with 0 skips), and **61 drivable OSM Highway 1 stops** (7 off-road dropped by `Parking.turnout()`).
 - **Chrome `2.0 MB/s` 5-scenario run (`126.0 s`, `0` errors)**: S1 `0.94 s`, S2 `15.11 s`, S3 `15.77 s`, S4 hungry `G` food stop (`33.87 s`, `food 15 -> 45.2`, `cash 5000 -> 4775`, rejoined), S5 Big Sur 2 resident → Fort Point (`14.38 s`, `trimmedTo1=true`, `peakBothRoads=2`); `maxStretchesSeen = 2`, `maxCurtain = 15.77 s <= 20 s`, `maxNonCurtainFrame = 66.6 ms`.
 - A stop is named by its place and kind (`Big Sur Valley · Pine Camp`), without a number: `services.py` tells them apart by `id`.
+
+### The roadside under Astra's road, and rails that stop a car · 28 December 2026
+
+Merged `origin/feat/the-coast-alive` of the game and of Atum World (`ae806ce2`); the pin is Atum World `ee64371e` on `feat/highway-alive`. `_lay_roadside` is called where both `_commit_road_candidate` and `_open_road` take the new road, after `_detach_road`. A roadside is a child of its stretch, so it goes when the stretch is let go and is laid anew when `came` tells of it; nothing of it is kept by the story.
+
+Rails are walls now: `Roadside.along` hands each stretch's rails to its ground (`footing.add_walls`), one wall for each span between two posts, as high as the beam. The two spans at each end, which go down into the ground, stop nobody.
+
+`tests/roadside.gd` (in `tests/checks.json`) holds the story's road to two stretches as a browser does and checks: Bixby has one roadside and no stones; the car, driven at five rails at 12 m/s from the lanes, is stopped by each and gets no further than a metre; after a jump to Little Sur and one to Point Sur at most two stretches are held, each has one roadside if it has a sheet and none else, and Bixby's is gone with Bixby; back on Bixby it is laid again with the same counts; when the road goes, no roadside is left. 29 checks.
+
+## Plants and the road's edge on all 15 stretches of the story's page (`feat/highway-alive`, Atum World `aabb2c1d`) · 28 December 2026
+
+Every stretch has a `roadside.json` in Git (`.gitignore` lets it through, `store.json` leaves it out of the packs) and its `growth.bin`. `tools/story_web.py` lays both beside each packed stretch outside its cache key and adds the plants' folder as a parcel of `big_sur` (`journey.json`). `tools/road_memory.mjs` has `--bare` (the same page without plants and roadside, `window.atumBare`), `--mode views` (stills from `views.json`, the game's panels off with the debug word `plain:1`) and prints draws.
+
+Two faults found in the page and mended: tree squares of 384 m against stretches 192 m apart (now 192, checked in `tests/roadside.gd`), and streamed stretches that came without plants and roadside (Atum World `aabb2c1d`). The 110 mph drive runs without an error and holds two stretches, but **does not meet the budget**: numbers, the sheet and what two more photographs say are in [sources/road/views/README.md](../places/bixby/sources/road/views/README.md), third step. Next: spread the arrival of plants and roadside over frames, fewer draws for far trees, a tone for Point Sur's plain, more blue in the leaves.
+
+Checks: `tests/roadside.gd` 30, `tests/story.gd` 132, engine `tests/anka_browser.gd`, `tests/roadside.py`.
+
 - **Page of 28 December, 11:26 (`9cbeb298`)**: the review's faults mended. 29 story and 31 Highway 1 checks in Chrome without an error, the jump to `mcway` arrives, no shader missed. Numbers in PROJECT_STATE.md.
 
+Highway 1's plants and roadside, fourth step (28 December 2026, Atum World `7bc0ea85`): arrival in pieces, a survey kept only near the road, far trees in fewer draws. Median 16.7 ms and draws inside the budget on all 15 stretches; memory and a few long frames are not: the table, the causes and the open faults are in `places/bixby/sources/road/views/README.md`.
 ### From Bubuey's to the sea, assembled · 28 December 2026
 - Berkeley Street, Olympic Boulevard, 14th Street, Santa Monica Boulevard, Ocean Avenue, the California Incline and the first kilometre of Pacific Coast Highway are driven in the page (`v-9ed640f4a912`), from the streets' own data (`sources/streets/sm/README.md`). A jump inside a town goes behind the curtain, into the lane that leads on. `tools/story_browser_check.mjs` (4b) looks at the way, so that its shaders are recorded: a new part of the trip has to be added there, or it ships with neither shaders nor pictures.
 - **Page of 28 December, 14:30, Chrome on the M2 mini**: 40 story and 31 Highway 1 checks, no errors, none of 687 programs missed.

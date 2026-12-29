@@ -34,6 +34,10 @@
   ],
   "swell": 1.6,
   "length": 110,
+  "fades": [0.5, 0.3, 0.36],
+  "deep": [0.02, 0.024, 0.03],
+  "sand": [0.2, 0.19, 0.15],
+  "white": [0.45, 0.7],
   "from": "mean sea level at the Monterey tide gauge, 9413450, 0.905 m in NAVD88 over the years 1983 to 2001. The Pacific swell comes from the west-north-west"
  },
  "look": {
@@ -43,11 +47,38 @@
    "soil": "dry_ground_rocks",
    "rock": "rock_face_03",
    "cliff": "aerial_rocks_02",
-   "litter": "forest_leaves_04"
+   "litter": "forest_leaves_04",
+   "green": [0.27, 0.28, 0.27],
+   "dry": [1.0, 0.92, 0.7],
+   "brightest": 0.45,
+   "stone": [0.17, 0.135, 0.085, 0.55]
   },
+  "tones": "I: green, dry, stone, brightest in ground, concrete, dirt, the tones of plants and the sea's fades, deep, sand and white are set so that patches of view lookout in Chrome have the numbers of the same patches in a photograph from that spot on 1 June 2016, 16:22: sources/road/views/README.md has both",
+  "concrete": [1.27, 1.32, 1.4],
+  "dirt": [0.82, 1.1, 1.25],
   "scrub": ["coyote", "sage"],
   "trees": ["redwood", "tall_redwood", "cypress", "alder"],
   "under": ["fern"],
+  "plants": {
+   "about": "What onward/road.gd plants along the road out of each stretch's growth.bin: the same folder as Fort Point's, so that one parcel serves both. plants_web is laid over it in a browser, where each variant of a kind costs up to twelve draws (broader squares are fewer draws; `spend` is the milliseconds a frame in which squares are grown there, where no other thread does it): measured in Chrome on the Bixby stretch, sources/road/views/README.md",
+   "folder": "res://assets/plants/big_sur",
+   "scrub": ["coyote", "sage"],
+   "trees": ["redwood", "tall_redwood", "cypress", "alder"],
+   "under": ["fern"],
+   "near": {"tone": [0.33, 0.31, 0.33]},
+   "far": {"near": 24.0, "tone": [0.62, 0.6, 0.58]},
+   "close": {"tone": [0.6, 0.6, 0.6]}
+  },
+  "plants_web": {
+   "near": {"tile": 96, "variants": 1, "spend": 1.0},
+   "far": {"far": 1600, "tile": 384, "variants": 1, "spend": 1.0},
+   "close": {"variants": 1, "spend": 0.5}
+  },
+  "roadside": {
+   "about": "The road's edge for streets/roadside.gd, laid from each stretch's roadside.json (sources/road/roadside.json has the rules). tone multiplies the scan of gravel so that its mean is the tan dirt beside this road: sRGB 150 130 100 in even light, by numbers from two photographs, sources/road/views/README.md",
+   "verge": {"tone": [0.78, 1.08, 1.25]},
+   "grass": {"thick": 1.1}
+  },
   "hills": [
    {"file": "res://data/far", "at": [0, 0]}
   ]

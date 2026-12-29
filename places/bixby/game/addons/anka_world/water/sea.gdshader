@@ -29,6 +29,8 @@ uniform vec3 deep = vec3(0.006, 0.030, 0.042);
 uniform vec3 sand = vec3(0.30, 0.27, 0.21);
 // An aerial photograph on the frame below: where it is white, the sea breaks there on most days.
 uniform sampler2D photo : source_color, filter_linear_mipmap, repeat_disable, hint_default_black;
+// How bright the photograph is where white water begins, and where it is all white. Pale sand under shallow water is nearly as bright as foam.
+uniform vec2 whitens = vec2(0.24, 0.42);
 uniform vec4 photo_frame = vec4(0.0, 0.0, 0.001, 0.001);
 
 
@@ -129,7 +131,7 @@ void fragment() {
 	float some = smoothstep(0.25, 0.6, texture(ripples, anka_tile(at.xz, 171.0) + clock * 0.004).b);
 	float breaks = (1.0 - smoothstep(0.5, 2.6, d)) * mix(0.15, 1.0, beat * mix(0.35, 1.0, some));
 	vec3 real = textureLod(photo, (at.xz - photo_frame.xy) * photo_frame.zw, 2.0).rgb;
-	float seen = smoothstep(0.24, 0.42, min(real.r, real.b)) * (1.0 - smoothstep(6.0, 14.0, d));
+	float seen = smoothstep(whitens.x, whitens.y, min(real.r, real.b)) * (1.0 - smoothstep(6.0, 14.0, d));
 	float white = max(breaks, seen * mix(0.55, 1.0, beat));
 	float foam = smoothstep(1.0 - white, 1.0 - white + 0.35, lace + 0.12 * white) * smoothstep(0.0, 0.05, white);
 	// The last hand's breadth of water at the edge is always white somewhere.

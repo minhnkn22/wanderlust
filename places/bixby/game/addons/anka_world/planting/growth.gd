@@ -18,13 +18,20 @@ var _at := Vector2.ZERO
 var _step := 1.0
 var _columns := 0
 var _rows := 0
+# The file as it was unpacked, once: where in it the scrub's heights begin, the colours and the cover. Nothing of it is held twice.
 var _data := PackedByteArray()
+var _high_at := 0
 var _tone_at := 0
 var _cover_at := 0
 var _cover_len := 0
 var _trees := PackedFloat32Array()
 var _cover_high := Vector2(0.4, 0.9)
 var _blocks := {}
+# A survey of version 3 (tools/landscape/thin.py) has its ground in squares of so many cells, and only those where somebody comes: for each square
+# its place in the three rows of bytes, or less than nothing. 0 cells: the whole ground, row by row.
+var _cells := 0
+var _across := 0
+var _where := PackedInt32Array()
 
 # Metres to a side of the squares by which trees are found.
 const Underfoot := preload("../underfoot.gd")
@@ -36,33 +43,62 @@ const STEEPEST := 1.8
 
 func open(path: String, ground: Object) -> bool:
 	var sheet = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not sheet is Dictionary or sheet.get("version") not in [1.0, 2.0]:
-		push_error("No growth of version 1 or 2 in " + path)
+	if not sheet is Dictionary or sheet.get("version") not in [1.0, 2.0, 3.0]:
+		push_error("No growth of version 1, 2 or 3 in " + path)
 		return false
-	var packed := FileAccess.get_file_as_bytes(path.get_base_dir().path_join(sheet.file))
-	var data := packed.decompress(int(sheet.bytes), FileAccess.COMPRESSION_DEFLATE)
-	packed.clear()
+	return open_bytes(sheet, FileAccess.get_file_as_bytes(path.get_base_dir().path_join(sheet.file)), ground, false, path)
+
+
+## The same out of what has travelled: growth.json as it was read, and the file it names, packed or `unpacked` already (onward/later.gd: ask_inflated).
+## With `bits` (display/bits.gd) the trees are sorted into their squares a few thousand at a time, and the survey is whole when those bits are done.
+func open_bytes(sheet: Dictionary, packed: PackedByteArray, ground: Object, unpacked := false, path := "growth.json", bits: Object = null) -> bool:
+	if sheet.get("version") not in [1.0, 2.0, 3.0]:
+		push_error("No growth of version 1, 2 or 3 in " + path)
+		return false
+	var data := packed if unpacked else packed.decompress(int(sheet.bytes), FileAccess.COMPRESSION_DEFLATE)
 	_columns = int(sheet.columns)
 	_rows = int(sheet.rows)
 	var cells := _columns * _rows
 	var half := (_columns / 2) * (_rows / 2) * 4
 	count = int(sheet.trees)
-	var trees_end := cells + half + count * TREE * 4
 	shaded = sheet.get("under", [])
-	var cover_len := half / 4 if shaded else 0
-	if data.size() != trees_end + cover_len:
+	_cells = 0
+	_where = PackedInt32Array()
+	var first := 0
+	if sheet.version == 3.0:
+		_cells = int(sheet.blocks.cells)
+		_across = int(sheet.blocks.across)
+		first = _across * int(sheet.blocks.down)
+		cells = int(sheet.blocks.kept) * _cells * _cells
+		half = cells
+		if data.size() < first:
+			push_error("%s is not what %s says" % [sheet.file, path])
+			return false
+		_where.resize(first)
+		var k := 0
+		for i in first:
+			_where[i] = k if data[i] else -1
+			if data[i]: k += 1
+		if k != int(sheet.blocks.kept): cells = -1
+	var cover := half / 4 if shaded else 0
+	var trees_end := first + cells + half + cover + count * TREE * 4 if _cells else cells + half + count * TREE * 4
+	if cells < 0 or data.size() != (trees_end if _cells else trees_end + cover):
 		push_error("%s is not what %s says" % [sheet.file, path])
 		return false
 	_ground = Underfoot.grid(ground)
 	_at = Vector2(sheet.at[0], sheet.at[1])
 	_step = sheet.step
-	_trees = data.slice(cells + half, trees_end).to_float32_array() if count > 0 else PackedFloat32Array()
-	_tone_at = cells
-	_cover_at = trees_end
-	_cover_len = cover_len
-	# Keep the single decompressed buffer in place instead of duplicating _high/_tone/_cover via slice().
-	# Drop it completely when only trees are present (cells == 0 and cover_len == 0).
-	_data = data if (cells > 0 or cover_len > 0) else PackedByteArray()
+	_high_at = first
+	_tone_at = first + cells
+	_cover_len = cover
+	if _cells:
+		_cover_at = first + cells + half
+		_trees = data.slice(first + cells + half + cover, trees_end).to_float32_array()
+	else:
+		_cover_at = trees_end
+		_trees = data.slice(cells + half, trees_end).to_float32_array() if count > 0 else PackedFloat32Array()
+	# Without scrub and cover there are trees alone, and nothing of the file is kept.
+	_data = data if cells > 0 or cover > 0 else PackedByteArray()
 	if sheet.has("under_high"): _cover_high = Vector2(sheet.under_high[0], sheet.under_high[1])
 	# Version 1 has crowns as broad as they are counted from above. Since 2 the tool makes them ready, so that what it keeps out of the lanes stays out.
 	if sheet.version == 1.0:
@@ -71,11 +107,17 @@ func open(path: String, ground: Object) -> bool:
 	low = sheet.scrub
 	below = sheet.get("floor", "")
 	_blocks.clear()
-	for i in range(0, _trees.size(), TREE):
+	if bits == null: _sort_trees(0, _trees.size())
+	else:
+		for from in range(0, _trees.size(), TREE * 2000): bits.add(_sort_trees.bind(from, mini(from + TREE * 2000, _trees.size())))
+	return true
+
+
+func _sort_trees(from: int, to: int) -> void:
+	for i in range(from, to, TREE):
 		var key := Vector2i(floori(_trees[i] / BLOCK), floori(_trees[i + 1] / BLOCK))
 		if not _blocks.has(key): _blocks[key] = PackedInt32Array()
 		_blocks[key].append(i)
-	return true
 
 
 ## Read only the JSON header (footprint and `floor.webp` name) without decompressing `growth.bin`,
@@ -87,7 +129,7 @@ func open_floor(path: String) -> bool:
 ## Same as open_floor(), from an already-fetched JSON string.
 func open_floor_text(text: String) -> bool:
 	var sheet = JSON.parse_string(text)
-	if not sheet is Dictionary or sheet.get("version") not in [1.0, 2.0]: return false
+	if not sheet is Dictionary or sheet.get("version") not in [1.0, 2.0, 3.0]: return false
 	_columns = int(sheet.columns)
 	_rows = int(sheet.rows)
 	_at = Vector2(sheet.at[0], sheet.at[1])
@@ -110,10 +152,12 @@ func span() -> Rect2:
 
 ## How high the scrub stands there, in metres.
 func height(x: float, z: float) -> float:
-	if _data.is_empty(): return 0.0
 	var i := floori((x - _at.x) / _step + 0.5)
 	var j := floori((z - _at.y) / _step + 0.5)
-	return _data[j * _columns + i] * 0.02 if i >= 0 and j >= 0 and i < _columns and j < _rows else 0.0
+	if _data.is_empty() or i < 0 or j < 0 or i >= _columns or j >= _rows: return 0.0
+	if _cells == 0: return _data[j * _columns + i] * 0.02
+	var k := _where[(j / _cells) * _across + i / _cells]
+	return _data[_high_at + k * _cells * _cells + (j % _cells) * _cells + i % _cells] * 0.02 if k >= 0 else 0.0
 
 
 # Many threads ask these two at once: see threads.gd about types.
@@ -139,10 +183,15 @@ func scrub(part: Rect2) -> PackedFloat32Array:
 	var i1 := mini(ceili((part.end.x - _at.x) / _step), _columns)
 	var j1 := mini(ceili((part.end.y - _at.y) / _step), _rows)
 	var half := _columns / 2
+	var side := _cells / 2
 	if _data.is_empty(): return out
 	for j in range(j0, j1):
 		for i in range(i0, i1):
-			var high := _data[j * _columns + i] * 0.02
+			var k := -1
+			if _cells:
+				k = _where[(j / _cells) * _across + i / _cells]
+				if k < 0: continue
+			var high := (_data[_high_at + k * _cells * _cells + (j % _cells) * _cells + i % _cells] if _cells else _data[j * _columns + i]) * 0.02
 			if high <= 0.0: continue
 			var dice := hash(Vector2i(i, j))
 			var a := (dice & 1023) / 1023.0
@@ -150,7 +199,7 @@ func scrub(part: Rect2) -> PackedFloat32Array:
 			var c := ((dice >> 20) & 1023) / 1023.0
 			var x := _at.x + (i + (a - 0.5) * 0.95) * _step
 			var z := _at.y + (j + (b - 0.5) * 0.95) * _step
-			var t := _tone_at + (mini(j >> 1, _rows / 2 - 1) * half + mini(i >> 1, half - 1)) * 4
+			var t := _tone_at + (k * side * side + ((j >> 1) % side) * side + (i >> 1) % side if _cells else mini(j >> 1, _rows / 2 - 1) * half + mini(i >> 1, half - 1)) * 4
 			var kind := 1.0 if low.size() > 1 and c * 255.0 < _data[t + 3] else 0.0
 			high *= 0.8 + 0.45 * fposmod(a * 7.0 + b, 1.0)
 			var wide := maxf(high * 1.5, 2.1) * (0.85 + 0.4 * fposmod(b * 5.0 + c, 1.0))
@@ -167,6 +216,7 @@ func under(part: Rect2) -> PackedFloat32Array:
 	if _cover_len == 0 or _data.is_empty(): return out
 	var wide := 2.0 * _step
 	var half := _columns / 2
+	var side := _cells / 2
 	# So many to a side of a cell.
 	var many := maxi(roundi(wide), 1)
 	var from := _at - Vector2.ONE * _step * 0.5
@@ -174,7 +224,11 @@ func under(part: Rect2) -> PackedFloat32Array:
 	var high_ := Vector2i(((part.end - from) / wide).ceil()).min(Vector2i(half, _rows / 2))
 	for j in range(low_.y, high_.y):
 		for i in range(low_.x, high_.x):
-			var cover := _data[_cover_at + j * half + i]
+			var cover := 0
+			if _cells:
+				var k := _where[(j / side) * _across + i / side]
+				if k >= 0: cover = _data[_cover_at + k * side * side + (j % side) * side + i % side]
+			else: cover = _data[_cover_at + j * half + i]
 			if cover == 0: continue
 			for k in many * many:
 				var dice := hash(Vector3i(i, j, k))

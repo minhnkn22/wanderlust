@@ -15,6 +15,12 @@ const DEFAULTS := {
 	# How far the eye moves before the plants around it are sorted again.
 	"step": 3.0,
 	"bodies": 900.0, "cell": 48.0, "block": 320.0, "breeze": 0.1,
+	# No more than so many variants of each kind, 0 for all. Each variant is drawn by itself, near, farther and as shade: where every draw counts, as in a
+	# browser, one of each is a third of them, and turn, size and tone still tell two plants apart.
+	"variants": 0,
+	# Its leaves against the pictures they were grown with, three numbers that multiply red, green and blue: the same kinds stand darker on a foggy coast
+	# than in a garden, and photographs of the place tell by how much. Wood keeps its own.
+	"tone": [1.0, 1.0, 1.0],
 	# Whether plants in the second form throw shade.
 	"mid_shadows": true,
 	# Whether far plants stand in the fog of the scene's Environment. Else in lighting/air.gdshaderinc, for which their materials have to be bound.
@@ -60,6 +66,8 @@ func open(folder: String, more := {}) -> bool:
 		push_error("No plants of version 1 in " + folder)
 		return false
 	book = read
+	if int(profile.variants) > 0:
+		for kind: Dictionary in book.plants.values(): kind.variants = kind.variants.slice(0, int(profile.variants))
 	return true
 
 
@@ -88,6 +96,8 @@ func _material(shader: Shader, from: float, to: float) -> ShaderMaterial:
 	mat.set_shader_parameter("span", Vector2(from, to))
 	mat.set_shader_parameter("band", profile.band)
 	mat.set_shader_parameter("breeze", profile.breeze)
+	var tone: Array = profile.tone
+	mat.set_shader_parameter("hue", Vector3(tone[0], tone[1], tone[2]))
 	_materials.append(mat)
 	return mat
 

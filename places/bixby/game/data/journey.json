@@ -207,6 +207,7 @@
       "fallback_at": [1490.0, 35.0, 876.0],
       "way": -1,
       "shadows": true,
+      "parcels": ["res://assets/plants/big_sur"],
       "venues": [],
       "extras": []
     },
