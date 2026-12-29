@@ -12,5 +12,5 @@ for g,n in c.items():
     if g>=0: w=[i for i in range(len(H)) if e[i]==g]; print(g,n,"stretch",collections.Counter(H[i]["of"] for i in w),"at",np.mean([H[i]["at"] for i in w],0).round(),"area",np.percentile([P[i].area for i in w],[0,50,100]).round(),"tone",np.mean([T[i] for i in w],0).round(2))
 for at in ([75,445],[245,335]):
   w=[i for i in range(len(H)) if np.hypot(*(np.array(H[i]["at"])-at))<42]
-  for i in w: 
+  for i in w:
     m=np.array(P[i].minimum_rotated_rectangle.exterior.coords); print(e[i],np.round(H[i]["at"]),"size",sorted(np.hypot(*(m[1:3]-m[:2]).T).round(1)),"pitch",round(float(K[i]),2),"tone",None if T[i] is None else round(float(np.mean(T[i])),2))

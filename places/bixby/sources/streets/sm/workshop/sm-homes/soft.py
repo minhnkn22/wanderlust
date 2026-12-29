@@ -19,12 +19,12 @@ W,H=1280,720; out=[]
 for k,v in enumerate(sys.argv[2:]):
     v=np.array(list(map(float,v.split(",")))); e,t=v[:3],v[3:]; fw=(t-e)/np.linalg.norm(t-e); r=np.cross(fw,[0,1,0]); r/=np.linalg.norm(r); u=np.cross(r,fw); F=H/2/math.tan(math.radians(29))
     mid=X.mean(1)-e; d=np.linalg.norm(mid,axis=1); area=np.linalg.norm(np.cross(X[:,1]-X[:,0],X[:,2]-X[:,0]),axis=1)/2; vis=(mid@fw>-8)&(d<220)&(np.einsum("ij,ij->i",N,-mid)>0)
-    X_,N_,C_,ar,d_=X[vis],N[vis],C[vis],area[vis],np.maximum(d[vis],2.5); cnt=np.clip(ar*(F/d_)**2*1.6,1,60000); cnt=(cnt+rng.random(len(cnt))).astype(int); idx=np.repeat(np.arange(len(cnt)),cnt); 
+    X_,N_,C_,ar,d_=X[vis],N[vis],C[vis],area[vis],np.maximum(d[vis],2.5); cnt=np.clip(ar*(F/d_)**2*1.6,1,60000); cnt=(cnt+rng.random(len(cnt))).astype(int); idx=np.repeat(np.arange(len(cnt)),cnt);
     if len(idx)>16e6: idx=rng.choice(idx,16000000)
     a,b=rng.random((2,len(idx))); s=a+b>1; a[s],b[s]=1-a[s],1-b[s]; P=X_[idx,0]+a[:,None]*(X_[idx,1]-X_[idx,0])+b[:,None]*(X_[idx,2]-X_[idx,0]); L_=np.clip(N_@sun,0,1)*2.2+.55+.25*N_[:,1]; col=(C_*L_[:,None])[idx]
     gx,gz=np.meshgrid(np.arange(g[2],g[2]+2*(w-1),.12),np.arange(g[3],g[3]+2*(h-1),.12)); near=np.hypot(gx-e[0],gz-e[2])<90; gx,gz=gx[near],gz[near]; i=((gx-g[2])/2); j=((gz-g[3])/2); a_,b_=i%1,j%1; i,j=i.astype(int),j.astype(int); gy=(Y[j,i]*(1-a_)+Y[j,i+1]*a_)*(1-b_)+(Y[j+1,i]*(1-a_)+Y[j+1,i+1]*a_)*b_
     P=np.r_[P,np.c_[gx,gy,gz]]; col=np.r_[col,np.tile([.3,.29,.2],(len(gx),1))]; q=P-e; z=q@fw; m=z>.4; q,z,col=q[m],z[m],col[m]; px=(W/2+q@r/z*F).astype(int); py=(H/2-q@u/z*F).astype(int); m=(px>=0)&(px<W)&(py>=0)&(py<H); key=py[m]*W+px[m]; o=np.argsort(-z[m],kind="stable"); im=np.full((H*W,3),np.nan); im[key[o]]=col[m][o]
-    im=im.reshape(H,W,3); bad=np.isnan(im[...,0]); 
+    im=im.reshape(H,W,3); bad=np.isnan(im[...,0]);
     for _ in range(3):
         for s in ((0,1),(1,0),(0,-1),(-1,0)): qq=np.roll(im,s,(0,1)); mm=np.isnan(im[...,0])&~np.isnan(qq[...,0]); im[mm]=qq[mm]
     im=np.where(np.isnan(im),[.45,.6,.8],im); im=im/(1+im*.35); out.append(Image.fromarray((np.clip(im,0,1)**(1/2.2)*255).astype("u1")))

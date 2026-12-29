@@ -16,7 +16,7 @@ for g,rows in G.items():
             v=P[(np.hypot(*(P[:,:2]-p).T)<L+6)]; s=(v[:,:2]-p)@u; o=(v[:,:2]-p)@w
             k=(abs(o)<(.9,.6,.4)[it])&(s>-1.2)&(s<L+3.5)&(v[:,2]>4.7)&(v[:,2]<8.3)
             if k.sum()<4: break
-            m=v[k][:,:2].mean(0); vt=np.linalg.svd(v[k][:,:2]-m,full_matrices=False)[2][0]; vt=vt*np.sign(vt@u); 
+            m=v[k][:,:2].mean(0); vt=np.linalg.svd(v[k][:,:2]-m,full_matrices=False)[2][0]; vt=vt*np.sign(vt@u);
             if abs(vt@u)>.95: u=vt; w=np.array([-u[1],u[0]]); p=m+u*((p-m)@u)
         s=(v[:,:2]-p)@u; o=(v[:,:2]-p)@w; k=(abs(o)<.45)&(s>-1.5)&(s<L+4)&(v[:,2]>4.7)&(v[:,2]<8.3)
         # contiguous tip

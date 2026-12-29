@@ -11,6 +11,6 @@ new=blocks(d["houses"],B,H.osm()[1],H._ground)
 print(sum("ring" in h for h in new),"blocks")
 for h,o in zip(new,d["houses"]):
     if "ring" in h and h["id"] in ("relation/6181701","relation/6562617","way/1106419302","way/440810259","way/440810444","way/440811071","way/440810504","way/440810357","way/440810469"): print(h["id"],h.get("use"),h["base"],h["deep"],h["high"],len(h["ring"]),"fronts",len(h["fronts"]),"soil",max(h["soil"]),"was",o["base"],level(o))
-    elif o.get("use") in ("commercial","retail","industrial","office"): 
+    elif o.get("use") in ("commercial","retail","industrial","office"):
         if "ring" not in h: print("stays",o["id"],o["use"],level(o))
 d["houses"]=new; (W/"houses_blocks.json").write_text(json.dumps(d,separators=(",",":")))

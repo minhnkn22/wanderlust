@@ -1,7 +1,7 @@
 from common import *; from PIL import Image,ImageDraw
 from scipy.ndimage import map_coordinates as mc
 r=np.array(json.load(open(R+'tests/streets_route.json'))['at']).reshape(-1,2); e=r[-45:]; print(len(r),e[0],e[-1])
-x0,z0=e.min(0)-25; x1,z1=e.max(0)+25; F=8; X,Z=np.meshgrid(np.arange(x0,x1,1/F),np.arange(z0,z1,1/F)); 
+x0,z0=e.min(0)-25; x1,z1=e.max(0)+25; F=8; X,Z=np.meshgrid(np.arange(x0,x1,1/F),np.arange(z0,z1,1/F));
 def shot(folder,n=None):
     I=np.zeros((*X.shape,3),'u1'); ii=np.floor(X/64).astype(int); jj=np.floor(Z/64).astype(int)
     for a,b in set(zip(ii.ravel(),jj.ravel())):

@@ -5,7 +5,7 @@ from pathlib import Path
 from shapely.geometry import Polygon,box
 from tools.streets import build as b
 from tools.streets.town import Map,buildings,lanes,network,join,pull_back,less
-R="/Users/nmmacmini/.t3/worktrees/wanderlust/t3-6bf3f795-8f990a1364807b1d"; S=Path("/Users/nmmacmini/Wanderlust-native/work/snap3/sources/streets/sm"); 
+R="/Users/nmmacmini/.t3/worktrees/wanderlust/t3-6bf3f795-8f990a1364807b1d"; S=Path("/Users/nmmacmini/Wanderlust-native/work/snap3/sources/streets/sm");
 rules=b.merged(json.load(open(b.HERE/"rules.json")),json.load(open(S/"rules.json"))); ch=json.load(open(S/"changes.json"))
 if "--unmoved" in sys.argv: ch.pop("roads",None)
 src=json.load(open(S/"map.json")); t=Map(S/"map.osm",ch); t.place(src["box"],src.get("strip")); made=lanes(t,rules); mapped=buildings(t,rules,None)

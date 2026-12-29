@@ -12,7 +12,7 @@ def body(one):
         x0,z0,x1,z1=p["box"]; out.append(Polygon([(one["at"][0]+x*c+z*s_,one["at"][1]-x*s_+z*c) for x,z in((x0,z0),(x1,z0),(x1,z1),(x0,z1))]).buffer(0))
     return shapely.unary_union(out)
 for h in left:
-    o=old.get(h["id"]) 
+    o=old.get(h["id"])
     if o is None or o.distance(line)>200: continue
     g=body(h); best=max((shapely.affinity.translate(o,x,z).intersection(g).area,-abs(x)-abs(z),x,z) for x in np.arange(-2,2.1,.25) for z in np.arange(-2,2.1,.25))
     off.append((best[2],best[3],o.intersection(g).area/o.union(g).area))

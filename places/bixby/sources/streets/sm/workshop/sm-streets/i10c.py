@@ -9,7 +9,7 @@ for u in range(-20,21,4):
 # walls: points .4 to 4.5 above the deck near the edges
 for side in(-1,1):
     for c in range(-60,61,10):
-        q=(abs(s-c)<5)&(o*side>19.5)&(o*side<24)&(y>53.6); 
+        q=(abs(s-c)<5)&(o*side>19.5)&(o*side<24)&(y>53.6);
         if q.sum()>5: print(side,c,"wall o %.2f..%.2f top %.2f n%d"%(*np.percentile(o[q]*side,(10,90)),np.percentile(y[q],95),q.sum()), end=" | ")
     print()
 q=(abs(o)<2)&(y>53.35)&(abs(s)<40); print("median o",np.percentile(o[q],(5,50,95)),"top",np.percentile(y[q],95))

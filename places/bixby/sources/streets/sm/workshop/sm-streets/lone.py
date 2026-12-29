@@ -3,8 +3,8 @@ import numpy as np
 from scipy.spatial import cKDTree
 from PIL import Image,ImageDraw
 P=np.load("pw/up.npy").astype("f8"); Q=P[P[:,2]>6.8]; t=cKDTree(Q); n2=np.array([len(x) for x in t.query_ball_point(Q,2.0)]); D=n2
-low=cKDTree(P[(P[:,2]>4)&(P[:,2]<30)]); 
-F=Q[D<22]; 
+low=cKDTree(P[(P[:,2]>4)&(P[:,2]<30)]);
+F=Q[D<22];
 # a wire runs on: within 7 m there are others on one straight line with it
 tf=cKDTree(F); keep=np.zeros(len(F),bool); dirs=np.zeros((len(F),2))
 for i,n in enumerate(tf.query_ball_point(F,15.0)):

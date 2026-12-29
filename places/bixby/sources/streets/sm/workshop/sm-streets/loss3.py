@@ -7,7 +7,7 @@ L=(lost&(d<6)).astype(float); from scipy import ndimage
 S=ndimage.uniform_filter(L,100); out=[]
 for _ in range(4):
     j,i=np.unravel_index(S.argmax(),S.shape); out.append((i,j)); S[max(j-110,0):j+110,max(i-110,0):i+110]=0
-o=Image.new("RGB",(1840,920)); 
+o=Image.new("RGB",(1840,920));
 for n,(i,j) in enumerate(out):
     s=np.s_[max(j-55,0):j+55,max(i-55,0):i+55]; p=ph[s].copy(); q=p.copy(); q[lost[s]&(gr[s]>.1)]=(255,0,0); q[lost[s]&(gr[s]<=.1)]=(255,160,0); q[(drawn&c)[s]]=(0,220,0); q[(drawn&~c)[s]]=(0,90,255); q[(d<.6)[s]]=(255,255,255)
     for k,a in enumerate((p,q)): o.paste(Image.fromarray(a.astype("u1")).resize((460,460),0),(n%2*920+k*460,n//2*460))

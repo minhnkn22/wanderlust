@@ -1,7 +1,7 @@
 # crop.py OUT x0 z0 x1 z1 [lines.json]: a piece of seam_plain.jpg with a grid every 5 m
 import sys,json
 from PIL import Image,ImageDraw,ImageEnhance
-o,x0,z0,x1,z1=sys.argv[1],*map(float,sys.argv[2:6]); H,K=115,8; S=int(1100/max(x1-x0,z1-z0)); 
+o,x0,z0,x1,z1=sys.argv[1],*map(float,sys.argv[2:6]); H,K=115,8; S=int(1100/max(x1-x0,z1-z0));
 im=Image.open("seam_plain.jpg").crop([int((v+H)*K) for v in (x0,z0,x1,z1)]).resize((int((x1-x0)*S),int((z1-z0)*S)),Image.LANCZOS)
 im=ImageEnhance.Contrast(im).enhance(1.35); d=ImageDraw.Draw(im)
 v=int(x0//5+1)*5

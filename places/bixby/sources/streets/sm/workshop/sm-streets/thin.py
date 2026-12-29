@@ -2,7 +2,7 @@ from common import *
 import numpy as np,shapely,collections
 from scipy.spatial import cKDTree
 from scipy.sparse.csgraph import connected_components
-exec(open("posts_find.py").read().split("# seeds")[0].split("t2=")[0]); 
+exec(open("posts_find.py").read().split("# seeds")[0].split("t2=")[0]);
 hm=json.load(open(R+"sources/streets/sm/houses_measured.json"))["houses"]
 def outl(one,more=0):
     c,s=np.cos(one["yaw"]),np.sin(one["yaw"])
@@ -12,7 +12,7 @@ HO=shapely.union_all([q for o in hm for q in outl(o,1.0)]); shapely.prepare(HO)
 Q=P[P[:,2]>4.6]; Q=Q[~shapely.contains_xy(HO,Q[:,0],Q[:,1])]
 t=cKDTree(Q)
 # straight and thin where it stands: neighbours within 1.6 m lie on a line
-nb=t.query_ball_point(Q,1.5); ok=np.zeros(len(Q),bool); 
+nb=t.query_ball_point(Q,1.5); ok=np.zeros(len(Q),bool);
 for i,n in enumerate(nb):
     if len(n)<3 or len(n)>70: continue
     v=Q[n]-Q[n].mean(0); w=np.linalg.svd(v,compute_uv=False)/np.sqrt(len(n)); ok[i]=w[1]<.2 and w[0]>.35

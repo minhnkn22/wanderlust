@@ -7,7 +7,7 @@ for side in (-1,1):
     for b in np.arange(18,25,.25):
         n=(abs(o*side-b-.125)<.125)&(abs(s)<12)
         if n.sum()>3: print(" %.2f"%b,n.sum(),np.percentile(y[n],[5,50,95,100]).round(2),sorted(set(q["kind"][n].tolist())))
-n=(abs(o)<1.5)&(abs(s)<30); 
+n=(abs(o)<1.5)&(abs(s)<30);
 for b in np.arange(-1.5,1.5,.25):
     m=n&(abs(o-b-.125)<.125); print("mid %.2f"%b,m.sum(),np.percentile(y[m],[5,50,95]).round(2))
 # the walls' tops along the way

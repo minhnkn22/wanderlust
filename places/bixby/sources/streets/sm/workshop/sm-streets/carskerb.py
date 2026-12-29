@@ -8,7 +8,7 @@ edge=np.where(road,ndimage.distance_transform_edt(road),-ndimage.distance_transf
 i=np.rint(P[:,0]-at[0]).astype(int).clip(0,road.shape[1]-1); j=np.rint(P[:,1]-at[1]).astype(int).clip(0,road.shape[0]-1); e=edge[j,i]
 Q=P[(e>-.6)&(e<3.9)]; print(len(Q)); out=[]; F=3
 for nw,way in enumerate(WAYS):
-    if nw: way=way.difference(WAYS[0].buffer(14)); 
+    if nw: way=way.difference(WAYS[0].buffer(14));
     for line in getattr(way,"geoms",[way]):
         if line.length<20: continue
         ss=np.arange(0,line.length,1.0); c=np.array([line.interpolate(s).coords[0] for s in ss]); t=np.gradient(c,axis=0); t=ndimage.uniform_filter1d(t,9,axis=0,mode="nearest"); t/=np.hypot(*t.T)[:,None]

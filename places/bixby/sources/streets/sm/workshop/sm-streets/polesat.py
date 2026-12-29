@@ -9,7 +9,7 @@ def side(a,b,name,wide=2.2,up=22,k=9):
     for x,y,z in zip(s,o,h):
         c=tuple(int(q) for q in (255*(y+wide)/2/wide,200,255*(wide-y)/2/wide)); p=((x+2)*k,(up-z)*k); d.ellipse((p[0]-1.5,p[1]-1.5,p[0]+1.5,p[1]+1.5),fill=c)
         if z>7: q=((x+2)*k,(up+2+(y+wide))*k); d.point(q,fill=(255,255,255) if z>10 else (120,160,255))
-    for g in range(0,int(L),10): d.text(((g+2)*k,0),str(g),fill="white"); 
+    for g in range(0,int(L),10): d.text(((g+2)*k,0),str(g),fill="white");
     for g in range(0,up,5): d.line((0,(up-g)*k,im.size[0],(up-g)*k),fill=(50,50,50))
     im.save(name); print(name,im.size,L)
 side((-385,-1044),(-174,-1249),"nb.png",3,20,6.5)

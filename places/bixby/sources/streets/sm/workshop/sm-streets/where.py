@@ -8,7 +8,7 @@ for n,a in A.items():
     print(n,round(a.length),[ [round(float(v)) for v in a.p[0]],[round(float(v)) for v in a.p[-1]]])
     out=[]
     for x in r:
-        L=LineString(x["line"]); 
+        L=LineString(x["line"]);
         if L.distance(a.line)<9:
             q=[f(n,x["line"][0]),f(n,x["line"][-1])]; out.append((min(q[0][0],q[1][0]),x["name"][:18],x["ways"],q,x["half"]))
-    for v in sorted(out,key=str): print("   ",*v[1:]) 
+    for v in sorted(out,key=str): print("   ",*v[1:])

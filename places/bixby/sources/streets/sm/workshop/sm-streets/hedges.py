@@ -13,7 +13,7 @@ for one in json.load(open(B+"sources/streets/sm/houses_measured.json"))["houses"
 from shapely.geometry import Polygon
 H=[Polygon(h) for h in houses]; tree=shapely.STRtree(H)
 def points(line):
-    X=[]; 
+    X=[];
     for n in os.listdir(W+"laser"):
         a,b=map(int,n[:-4].split("_"))
         if box(a*128,b*128,a*128+128,b*128+128).distance(line)>22: continue

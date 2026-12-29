@@ -18,6 +18,6 @@ def follow(st,g,sign,band=1.3,tol=.1,least=.018):
     for i in range(len(s)-1,0,-1): j[i-1]=back[i,j[i]]
     e=E[np.arange(len(s)),j]; seen=ndimage.uniform_filter1d((e>least).astype(float),13)>.5
     o=o0+off[j]
-    if seen.sum()>3: o=np.interp(s,s[seen],o[seen]) 
+    if seen.sum()>3: o=np.interp(s,s[seen],o[seen])
     o=ndimage.gaussian_filter1d(o,6); line=np.array(LS(np.c_[s,o]).simplify(tol).coords)
     return [[round(float(a),1),round(float(b),2)] for a,b in line],seen,s

@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## Measured homes through Berkeley Street · 29 December 2026
+
+The last 850 m to Bubuey's now use the survey, the mobile home court, the motorway bridge, new frontages, and the corrected Lincoln crossing. The build places 75 of the 107 measured homes, including 36 mobile homes. Building footprints and heights come from the survey. Doors, façades and paint use local rules. See [the street review](docs/story-slice.md#from-the-motorway-bridge-to-bubueys-2560-to-3410-m--29-december-2026).
+
+The clearance test reproduced two overlong parked cars encroaching on five lanes or turns. Shorter cars clear both sites, with a 20 cm adjustment on the shore. Both directions and the 5,576 lane checks pass, including all 45 tight cases. The last five desktop views show the road through the housing and workshops. Browser timing on Apple hardware is still outstanding.
+
+Atum World [#111](https://github.com/anka-ventures-labs/atum-world/pull/111) supplies the obstruction query, the common home rules and the bridge improvements. Wanderlust owns the measured locations. The engine passed on GitHub and `engine.py landed` verified the candidate on main.
+
 ## Restore a trip with or without the optional road packs · 29 December 2026
 
 The three-stretch checkout passed 58 save checks. With all 15 packs installed, the same test mistook a successful restore at Plaskett for a lost save and expected a return to the falls to end at Point Sur. The story test made the same assumption on retry. The missing-pack case now registers a known stretch without installing it, while keeping the fallback available. A retry and a reload must reach McWay if it is installed.

@@ -4,7 +4,7 @@ from points import square
 from scipy import ndimage
 from scipy.spatial import cKDTree
 key=sys.argv[1]; HALF=float(sys.argv[2]) if len(sys.argv)>2 else 32; p=np.array(json.load(open("lines.json"))[key]); L=LineString(p); s_=np.r_[0,np.cumsum(np.hypot(*np.diff(p,axis=0).T))]
-A,B=.25,.1; n,m=int(L.length/A),int(2*HALF/B); tot=np.zeros((n,m)); cnt=np.zeros((n,m)); hi=np.zeros((n,m),"f4"); 
+A,B=.25,.1; n,m=int(L.length/A),int(2*HALF/B); tot=np.zeros((n,m)); cnt=np.zeros((n,m)); hi=np.zeros((n,m),"f4");
 s=np.arange(0,L.length,.5); c=np.stack([np.interp(s,s_,p[:,k]) for k in(0,1)],-1); t=np.gradient(c,axis=0); t/=np.hypot(*t.T)[:,None]; tree=cKDTree(c); a,b,cc,d=L.buffer(HALF).bounds
 for i in range(int(a//128),int(cc//128)+1):
     for j in range(int(b//128),int(d//128)+1):

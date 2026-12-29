@@ -10,7 +10,7 @@ for k in range(len(s)):
     g=np.median(y[m&(kk==2)&(abs(o)<14)]) if (m&(kk==2)).any() else np.nan
     c=m&(abs(o)<1); top=np.median(y[c]) if c.any() else np.nan
     q=m&(abs(y-top)<.9); b=np.arange(-14,14,.5); h=np.histogram(o[q],b)[0]>1
-    i=int((0+14)/.5); 
+    i=int((0+14)/.5);
     l=i
     while l>0 and h[l-1:l+1].any(): l-=1
     t=i

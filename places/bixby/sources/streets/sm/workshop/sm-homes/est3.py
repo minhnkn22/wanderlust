@@ -11,7 +11,7 @@ e=planes.estates(P,T,K); c=collections.Counter(e.tolist())
 for g,n in c.items():
     if g>=0: w=[i for i in range(len(H)) if e[i]==g]; print(g,n,"stretch",collections.Counter(H[i]["of"] for i in w),"at",np.mean([H[i]["at"] for i in w],0).round(),"area",np.percentile([P[i].area for i in w],[0,50,100]).round(),"tone",np.mean([T[i] for i in w],0).round(2))
 import xml.etree.ElementTree as ET
-R=S.parent; sys.path.insert(0,str(R)); 
+R=S.parent; sys.path.insert(0,str(R));
 from tools.streets.town import Map
 from tools.streets.build import merged
 t=Map(R/"map.osm",json.loads((R/"changes.json").read_text())); src=json.loads((R/"map.json").read_text()); t.place(src["box"],src.get("strip"))
@@ -19,5 +19,5 @@ g=[k for k,n in c.items() if k>=0][0]
 for i in range(len(H)):
     if e[i]!=g: continue
     s=P[i]; o=(H[i]["id"] or "").split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop"); w=t.ways.get("way/"+o) or t.ways.get(o); ring=Polygon([t.at[n] for n in w]) if w else None
-    m=s.minimum_rotated_rectangle; full=s.area/m.area; 
+    m=s.minimum_rotated_rectangle; full=s.area/m.area;
     if full<.93: print(np.round(H[i]["at"]).astype(int),H[i]["id"],"area",round(s.area),"of rect",round(full,2),"ring",round(ring.area) if ring else None,round(ring.area/ring.minimum_rotated_rectangle.area,2) if ring else None,"iou",round(s.intersection(ring).area/s.union(ring).area,2) if ring else None,"roofs",len(H[i]["roofs"]))

@@ -23,7 +23,7 @@ def shot(kind):
         return out
     return get
 def pull(line,s0,s1,half,step,get):
-    s=np.arange(s0,s1,step); 
+    s=np.arange(s0,s1,step);
     p=np.array([line.interpolate(v).coords[0] for v in s]); a=np.array([line.interpolate(max(v-4,0)).coords[0] for v in s]); b=np.array([line.interpolate(min(v+4,line.length)).coords[0] for v in s])
     t=b-a; t/=np.linalg.norm(t,axis=1)[:,None]; left=np.stack([t[:,1],-t[:,0]],-1)
     o=np.arange(half,-half,-step); q=p[None]+o[:,None,None]*left[None]

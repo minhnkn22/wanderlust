@@ -8,7 +8,7 @@ known=len(json.load(open("trees_known.json"))["trees"])
 d.update(trees=len(t),bytes=t.nbytes); json.dump(d,open(O+"trees.json","w")); open(O+"trees.bin","wb").write(zlib.compress(t.tobytes(),9))
 d=json.load(open("low.json")); raw=bytearray(zlib.decompress(open("low.bin","rb").read())); c,r,s=d["columns"],d["rows"],d["step"]
 high=np.frombuffer(raw,"u1",c*r).reshape(r,c).copy(); x=d["at"][0]+np.arange(c)*s; z=d["at"][1]+np.arange(r)*s; gx,gz=np.meshgrid(x,z); high[inn(gx,gz,1)]=0
-raw[:c*r]=high.tobytes(); 
+raw[:c*r]=high.tobytes();
 two=np.frombuffer(raw,"u1",(r//2)*(c//2)*4,c*r).reshape(r//2,c//2,4).copy(); full=high[:r//2*2,:c//2*2].reshape(r//2,2,c//2,2).max((1,3)); two[full==0]=0; raw[c*r:c*r+two.size]=two.tobytes()
 json.dump(d,open(O+"low.json","w")); open(O+"low.bin","wb").write(zlib.compress(bytes(raw),9))
 h=[g for g in json.load(open("hedges.json"))["hedges"] if not inn(*np.mean(g["line"],0))]

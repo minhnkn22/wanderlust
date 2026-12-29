@@ -5,11 +5,11 @@ z=np.load(f"s{n}/homes_photo.npz"); a,st,im=z["at"],float(z["step"]),z["y2022"];
 w=way[A//5-6:A//5+92]; lo=w.min(0)-75; hi=w.max(0)+75; i=((lo-a)/st).astype(int).clip(0); j=((hi-a)/st).astype(int)
 pic=Image.fromarray(np.moveaxis(im[:3,i[1]:j[1],i[0]:j[0]],0,2).astype("u1")); k=2; pic=pic.resize((pic.width*k,pic.height*k)); g=ImageDraw.Draw(pic); o=a+i*st; f=lambda p:((p[0]-.6-o[0])/st*k,(p[1]-.7-o[1])/st*k)
 import math; from shapely.geometry import Polygon
-sys.argv=["x","/Users/nmmacmini/Wanderlust-native/work/dewey-engine","."]; 
+sys.argv=["x","/Users/nmmacmini/Wanderlust-native/work/dewey-engine","."];
 import xml.etree.ElementTree as ET
 root=ET.parse(R+"/sources/streets/sm/map.osm").getroot(); tags={e.get("id"):{q.get("k"):q.get("v") for q in e.iter("tag")} for e in list(root.iter("way"))+list(root.iter("relation"))}
 for h in json.load(open("houses_left.json"))["houses"]:
-    d=np.hypot(*(way-np.array(h["at"])).T); 
+    d=np.hypot(*(way-np.array(h["at"])).T);
     if d.min()>70 or not A-20<=d.argmin()*5<A+450: continue
     t=tags.get(h["id"].split("/")[-1].split("-")[0].rstrip("abcdefghijklmnop"),{}); g.text(f(h["at"]),t.get("building","?")[:5]+" "+str(t.get("height","")),fill=(255,255,0),stroke_width=1,stroke_fill=(0,0,0))
 g.line([f(p) for p in w],fill=(0,230,230),width=2)

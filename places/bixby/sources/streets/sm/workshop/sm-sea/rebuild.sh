@@ -9,7 +9,7 @@ python3 -m tools.streets.coloured $G/sm $X/photo/naip2022 --pixels 128 --known r
 fi
 for l in "" olympic shore; do python3 $S/plants.py $E $X/pw lanes $l & done; wait
 mkdir -p $X/pw/pw; ln -sfn ../lanes.npz $X/pw/pw/lanes.npz
-python3 $S/plants.py $E $X/pw place & 
+python3 $S/plants.py $E $X/pw place &
 python3 $S/street.py $E $HOME/Wanderlust-native/work/sm-streets & for l in olympic shore; do python3 $S/street.py $E $X/pw $l & done; wait
 python3 -m tools.kerbside.street $S/street.json $G/sm $G/sm_street & for l in olympic shore; do python3 -m tools.kerbside.street $S/$l/street.json $G/sm $G/sm_street_$l & done; wait
 PYTHONPATH=$E python3 -m tools.streets.bank $S/bluff.json $G/sm $G/sm_bluff & GAME=$G python3 $S/sea.py $E $X & wait
