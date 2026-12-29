@@ -1,7 +1,8 @@
 // Run in the page with page.evaluate. The command is queued, and Godot syncs to IDBFS
 // asynchronously after closing the file. A reload needs both halves to have finished.
 export function saveForReload(timeoutMs) {
-  const file = '/userfs/story-preview-v1.auto'
+  // Godot 4.7 mounts /userfs, then puts user:// inside the exported project's directory.
+  const file = '/userfs/godot/app_userdata/Wanderlust/story-preview-v1.auto'
   return new Promise((resolve) => {
     let db, before, sent, poll, finished = false
     let stage = 'opening /userfs'

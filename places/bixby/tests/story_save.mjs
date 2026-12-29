@@ -16,11 +16,14 @@ try {
       open.onerror = () => reject(open.error)
       open.onsuccess = () => resolve(open.result)
     })
-    const put = (timestamp, suffix = '') => new Promise((resolve, reject) => {
+    // The exported project is named Wanderlust. Its actual user:// directory
+    // lies below the Emscripten mount. A fresh file at the root is unrelated.
+    const project = '/userfs/godot/app_userdata/Wanderlust/'
+    const put = (timestamp, suffix = '', base = project) => new Promise((resolve, reject) => {
       const tx = db.transaction('FILE_DATA', 'readwrite')
       const contents = new Uint8Array(64)
       contents.set(new TextEncoder().encode('ATUMKEEP'))
-      tx.objectStore('FILE_DATA').put({ timestamp, contents }, '/userfs/story-preview-v1.auto' + suffix)
+      tx.objectStore('FILE_DATA').put({ timestamp, contents }, base + 'story-preview-v1.auto' + suffix)
       tx.oncomplete = resolve
       tx.onabort = () => reject(tx.error)
     })
@@ -32,9 +35,10 @@ try {
       if (window.stuck) return
       setTimeout(() => {
         window.__storyCmds.shift()
-        // A previous write arrives late. Only the backup has the new date.
+        // A previous write arrives late. The backup and a file outside this project are fresh.
         put(new Date(+old + 100))
         put(new Date(), '.old')
+        put(new Date(), '', '/userfs/')
         if (!window.drop) setTimeout(() => put(new Date()), 1500)
       }, 25)
     } }
@@ -42,7 +46,7 @@ try {
   const began = Date.now()
   const saved = await page.evaluate(saveForReload, 8000)
   assert.ok(saved.ok, saved.message)
-  assert.ok(Date.now() - began >= 1500, 'accepted an old file or backup')
+  assert.ok(Date.now() - began >= 1500, 'accepted an old file, backup or wrong project')
   assert.equal(await page.evaluate(() => sessionStorage.getItem('storyKeepSave')), '1')
   await page.evaluate(() => { window.drop = true })
   const lost = await page.evaluate(saveForReload, 600)
