@@ -1,6 +1,7 @@
 extends Node3D
 ## The story on a model street: a journey out of data, places that are still plain blocks, Atum World's Walker and Ride and its panels, and saves of its own.
 
+const Approach := preload("res://story/approach.gd")
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Sheet := preload("res://addons/anka_world/streets/sheet.gd")
@@ -1674,6 +1675,8 @@ func _process(dt: float) -> void:
 	var foot_speed := 0.0
 	if ride:
 		var before_car := ride.car.transform
+		var before_lane := _debug_route_idx
+		var before_s := _debug_route_s
 		if _debug_cruise > 0.0 and seated and road != null and road.here != null:
 			_step_debug_cruise(minf(dt, 0.05))
 		else:
@@ -1681,6 +1684,8 @@ func _process(dt: float) -> void:
 		if seated:
 			if _waiting_for_ground(ride.car.position):
 				_debug_waited_ground = true
+				_debug_route_idx = before_lane
+				_debug_route_s = before_s
 				ride.set_down(before_car)
 				hud.say("Waiting for the next stretch of road", 2.0)
 			moved = Vector2(ride.car.position.x - before_car.origin.x, ride.car.position.z - before_car.origin.z).length()
@@ -2241,8 +2246,9 @@ func _run_web_cmd(cmd: String) -> void:
 		_place_before_join(maxf(50.0, float(cmd.substr(12))))
 	elif cmd.begins_with("cruise:"):
 		_debug_cruise = maxf(0.0, float(cmd.substr(7)))
-		_debug_route = PackedInt32Array()
-		_debug_route_stretch = ""
+		if _debug_cruise <= 0.0:
+			_debug_route = PackedInt32Array()
+			_debug_route_stretch = ""
 		_debug_waited_ground = false
 		if _debug_cruise > 0.0 and ride:
 			ride.driver.release()
@@ -2717,83 +2723,18 @@ func _place_before_join(dist_m: float) -> void:
 	var goal := road.onward(_road_way)
 	if not goal.is_finite():
 		return
-	var own_rect: Rect2 = road.here.own
-	var max_dist := maxf(400.0, 0.42 * minf(own_rect.size.x, own_rect.size.y))
-	var want := minf(dist_m, max_dist)
-	# Find the lane nearest the join target going toward the exit.
-	var end_lane := -1
-	var end_s := 0.0
-	var best_d := INF
-	for id in net.lanes.size():
-		if net.is_turn(id): continue
-		var on: Dictionary = net.project(id, goal)
-		if on.away < best_d:
-			best_d = on.away
-			end_lane = id
-			end_s = on.s
-	if end_lane < 0:
-		return
-	# Build reverse adjacency (next -> incoming lanes).
-	var prev_map := {}
-	for id in net.lanes.size():
-		for nxt in net.lanes[id].next:
-			if not prev_map.has(nxt): prev_map[nxt] = []
-			prev_map[nxt].append(id)
-	var cur := end_lane
-	var s := end_s
-	var left := want
-	var inside_own := false
-	var chain := [cur]
-	var visited := {cur: true}
-	while left > 0.0:
-		var step := minf(25.0, s)
-		if step > 0.0:
-			var next_s := s - step
-			var p: Vector3 = net.point(cur, next_s)
-			var now_in := own_rect.has_point(Vector2(p.x, p.z))
-			if inside_own:
-				if step >= left:
-					s -= left
-					left = 0.0
-					break
-				left -= step
-			elif now_in:
-				inside_own = true
-			s = next_s
-			continue
-		var inc: Array = prev_map.get(cur, [])
-		var best_p := -1
-		var best_score := -INF
-		var cur_dir: Vector3 = net.way(cur, 0.0)
-		for p in inc:
-			if visited.has(p): continue
-			var p_len: float = net.length(p)
-			var p_dir: Vector3 = net.way(p, p_len)
-			var align: float = p_dir.dot(cur_dir)
-			var score: float = align * 10.0 + (2.0 if not net.is_turn(p) else 0.0) + minf(p_len * 0.002, 2.0)
-			if score > best_score:
-				best_score = score
-				best_p = p
-		if best_p < 0:
-			s = 0.0
-			break
-		cur = best_p
-		visited[cur] = true
-		chain.append(cur)
-		s = net.length(cur)
-	chain.reverse()
-	var pt: Vector3 = net.point(cur, s)
-	var way: Vector3 = net.way(cur, s)
+	var run := Approach.before(net, road.here.own, goal, dist_m)
+	if run.is_empty(): return
 	ride.driver.release()
 	ride.driver.drive.stop()
-	ride.set_down(Transform3D(Basis.looking_at(way), pt))
+	ride.set_down(Transform3D(Basis.looking_at(run.way), run.at))
 	if ride.seated:
 		walker.body = ride.car.position
 		yaw = 0.0
-	_debug_route = PackedInt32Array(chain)
+	_debug_route = run.route
 	_debug_route_stretch = road.here.id
 	_debug_route_idx = 0
-	_debug_route_s = s
+	_debug_route_s = run.s
 	_debug_waited_ground = false
 
 

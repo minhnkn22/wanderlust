@@ -2,6 +2,8 @@
 
 ## Arriving on a new stretch · 29 December 2026
 
+The previous road benchmark sometimes started outside the measured stretch. The point used to choose the lane is near the centre of the road. On the installed coast, 24 of 56 starts selected the wrong direction or a short side route. The test now traces incoming lanes back from the boundary, rejects driveways, and checks both directions 700 and 1,200 m before each of the fourteen joins. All 56 approaches passed. Results made with the earlier starting points cannot establish a streaming time. The browser probe retains the tested lane chain as it accelerates.
+
 Atum World [#112](https://github.com/anka-ventures-labs/atum-world/pull/112) advances the landscape work according to speed and the approaching join. Growth nearest the next entrance has priority. Its edge and the ground must arrive together. At a change of plan the queues can be abandoned without replacing the current ground. Roads use a 300 m roadside ring until a larger allocation demonstrates a memory saving. The fixed camera and story use the same yellow centre line.
 
 `tools/road_memory.mjs --mode full-road --speed 110 --arrive 20` tracks the request, first visible neighbour and crossing. The counts after the join belong to the new stretch. Compare with 55 mph and with `--bare`. Representative frame timing and GPU memory still need the Mac. A local software-rendered browser can check that a view draws and that a save returns to the same ground.
