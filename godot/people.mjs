@@ -31,8 +31,13 @@ mkdirSync(dir, { recursive: true })
 // tools/people/gestures.py. Nothing else changes with it.
 const apart = process.argv[3]
 if (apart) mkdirSync(apart, { recursive: true })
+// Quick rebuild of just the two players' arms. Never overwrite a full cast
+// or a base animation when producing the optional gesture library.
+const armsOnly = process.argv[4] === '--arms-only'
+if (armsOnly) assert(apart)
 let bytes = 0
 function save(file, data) {
+  if (armsOnly) return
   writeFileSync(join(dir, 'people-' + file), data)
   bytes += data.byteLength
 }
@@ -282,6 +287,46 @@ function capture(name, model, cup, frames, duration, sample) {
 
 const WAVES = 7,
   TURNS = 7
+
+// A single rigid grip, from the real palm and finger lengths, from reaching
+// open to closing on the object. Store the object's frame in the wrist.
+// The game fits the elbow to the live shoulder, holder and lips every frame.
+async function grips(key) {
+  const model = clone(await template(key))
+  const bones = {}
+  model.traverse((o) => {
+    if (o.isBone) bones[o.name] = o
+  })
+  const arm = limb(model, bones, 'R')
+  const scale = hip / at(bones.Bip01_Pelvis).y
+  const idle = await clip(presents(key) + '_idle')
+  const rack = snackRack(new T.Group())
+  // The cabin's actors are at natural scale. At the table and on foot
+  // they have a fitted height, while the things in their hands stay the
+  // same size. Solve again with the right radius in each skeleton's units.
+  return [1, scale].flatMap((size) => [rack.coffee, rack.meal].map((prop, i) => {
+    const name = (i ? 'TakeMeal' : 'TakeCup') + (size === 1 ? '' : 'Scaled')
+    let grip
+    const animation = capture(name, model, null, 2, 1, (closed) => {
+      applyClip(model, idle, 0)
+      // In this bake the actor faces +Z. The drinking opening and the bite
+      // on the bun face back towards the wearer. Keep fingers off the plate.
+      prop.position.set(-0.145, at(arm.upper).y - arm.a * 0.8, 0.32)
+      prop.rotation.set(0, Math.PI, 0)
+      const target = holdOf(prop, { scale: 1 / size, at: i ? 0.009 : prop.userData.hold.at })
+      const got = grasp(arm, { ...target, closure: closed })
+      assert(got.miss.length() < 0.002)
+      const inverse = arm.hand.getWorldQuaternion(new T.Quaternion()).invert()
+      grip = [
+        ...prop.position.clone().add(got.miss).sub(at(arm.hand)).applyQuaternion(inverse).toArray(),
+        ...inverse.multiply(prop.quaternion).toArray(),
+      ]
+    })
+    animation.grip = grip
+    return animation
+  }))
+}
+
 async function driving(key, cup) {
   const parent = new T.Group(),
     wheel = new T.Group()
@@ -716,22 +761,7 @@ async function exportActor(key) {
       }),
     )
   }
-  if (isPlayer && apart) {
-    const own = animations.filter((a) => /^Drive(Out|Raise|Sill)$/.test(a.name))
-    writeFileSync(
-      join(apart, key + '.json'),
-      JSON.stringify({
-        waves: WAVES,
-        turns: TURNS,
-        clips: own.map((a) => ({
-          name: a.name,
-          duration: a.duration,
-          tracks: a.tracks.map((t) => ({ name: t.name, times: [...t.times], values: [...t.values] })),
-        })),
-      }),
-    )
-    for (const a of own) if (a.name !== 'DriveSill') animations.splice(animations.indexOf(a), 1)
-  }
+  if (isPlayer && apart) await writeArms(key, animations)
   applyClip(model, await clip(presents(key) + '_idle'), 0)
   model.updateMatrixWorld(true)
   model.traverse((o) => {
@@ -777,7 +807,30 @@ async function exportActor(key) {
   console.log(key, glb.byteLength, 'bytes', animations.length, 'animations')
 }
 
-for (const key of new Set([...playerKeys, ...data.crew.map((c) => c.key)]))
-  await exportActor(key)
+async function writeArms(key, animations) {
+  const own = animations.filter((a) => /^Drive(Out|Raise|Sill)$/.test(a.name))
+  for (const a of own) if (a.name !== 'DriveSill') animations.splice(animations.indexOf(a), 1)
+  own.push(...(await grips(key)))
+  writeFileSync(
+    join(apart, key + '.json'),
+    JSON.stringify({
+      waves: WAVES,
+      turns: TURNS,
+      clips: own.map((a) => ({
+        name: a.name,
+        duration: a.duration,
+        grip: a.grip,
+        tracks: a.tracks.map((t) => ({ name: t.name, times: [...t.times], values: [...t.values] })),
+      })),
+    }),
+  )
+}
+
+if (armsOnly) {
+  for (const key of playerKeys) await writeArms(key, await driving(key, drink()))
+} else {
+  for (const key of new Set([...playerKeys, ...data.crew.map((c) => c.key)]))
+    await exportActor(key)
+}
 save('cast.json', Buffer.from(JSON.stringify(data)))
 console.log('People bytes', bytes)
