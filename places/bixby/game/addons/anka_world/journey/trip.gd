@@ -132,24 +132,28 @@ const DEFAULT_RULES := {
 	],
 	"items": {
 		"food": {
+			"action": "eat",
 			"name": "Sea salt chips",
 			"price": 225,
 			"portions": 1,
 			"per_portion": {"food": 32.0, "water": -3.0},
 		},
 		"water": {
+			"action": "sip",
 			"name": "Spring water",
 			"price": 175,
 			"portions": 4,
 			"per_portion": {"water": 11.0, "comfort": -1.75},
 		},
 		"meal": {
+			"action": "eat",
 			"name": "Fresh meal",
 			"price": 875,
 			"portions": 3,
 			"per_portion": {"food": 24.0},
 		},
 		"coffee": {
+			"action": "sip",
 			"name": "Cold brew",
 			"price": 350,
 			"portions": 3,
@@ -174,6 +178,7 @@ var needs := {}
 var power := 78.0
 var caffeine := 0.0
 var charging := {}
+var _provisions: Array[Dictionary] = []
 var _was_low := {}
 var _was_empty := false
 
@@ -223,6 +228,7 @@ func reset() -> void:
 		needs[str(d.id)] = clampf(float(d.get("start", 100.0)), 0.0, 100.0)
 	power = clampf(float(pwr.get("start", 100.0)), 0.0, 100.0)
 	caffeine = 0.0
+	_provisions.clear()
 	charging = {}
 	_sync_low_memory()
 
@@ -423,6 +429,54 @@ func consume(kind: String, portions := -1) -> bool:
 			apply_caffeine()
 	_sync_low_memory()
 	return true
+
+
+## Keep items for later. The caller owns the bill, including any repeat-order policy.
+## The most recent order goes in front, retaining menu order within one purchase.
+func pack_order(rows: Array, source := "") -> int:
+	var batch: Array[Dictionary] = []
+	for row in rows:
+		var kind := str(row.get("item", "")) if row is Dictionary else str(row)
+		var item: Dictionary = rules.items.get(kind, {})
+		if str(item.get("action", "")).is_empty(): continue
+		var label := str(item.get("name", kind))
+		if row is Dictionary: label = str(row.get("name", label))
+		batch.append({"kind": kind, "name": label, "source": source, "remaining": maxi(1, int(item.get("portions", 1)))})
+	_provisions.assign(batch + _provisions)
+	return batch.size()
+
+
+## A copy for the HUD or for placing a prop. An empty dictionary means there is none.
+func serving(action: String) -> Dictionary:
+	for row in _provisions:
+		if rules.items[row.kind].action == action: return row.duplicate()
+	return {}
+
+
+## Call once on contact. The returned serving has its new count, including zero for the last bite.
+func take_portion(action: String) -> Dictionary:
+	for i in _provisions.size():
+		var row: Dictionary = _provisions[i]
+		if rules.items[row.kind].action != action: continue
+		if not consume(row.kind, 1): return {}
+		row.remaining -= 1
+		if row.remaining <= 0: _provisions.remove_at(i)
+		return row.duplicate()
+	return {}
+
+
+func _restore_provisions(saved) -> void:
+	_provisions.clear()
+	if not saved is Array: return
+	for row in saved:
+		if not row is Dictionary: continue
+		var kind := str(row.get("kind", ""))
+		var item: Dictionary = rules.items.get(kind, {})
+		if str(item.get("action", "")).is_empty(): continue
+		var left = row.get("remaining", 0)
+		if not (left is int or left is float) or not is_finite(left) or left < 1: continue
+		_provisions.append({"kind": kind, "name": str(row.get("name", item.get("name", kind))),
+			"source": str(row.get("source", "")), "remaining": int(minf(left, maxi(1, int(item.get("portions", 1)))))})
 
 
 ## Applies a list of ordered menu rows (each with optional `item` matching `rules.items`).
@@ -730,6 +784,7 @@ func snapshot() -> Dictionary:
 		"power": power,
 		"caffeine": caffeine,
 		"charging": charging.duplicate(true),
+		"provisions": _provisions.duplicate(true),
 	}
 
 
@@ -755,6 +810,7 @@ func restore(from: Dictionary) -> void:
 		power = clampf(float(from.power), 0.0, 100.0)
 	if from.has("caffeine") and is_finite(float(from.caffeine)):
 		caffeine = clampf(float(from.caffeine), 0.0, float(rules.caffeine.get("cap", 18.0)))
+	_restore_provisions(from.get("provisions", []))
 	if from.get("charging") is Dictionary and from.charging.has("left") and float(from.charging.left) > 0.0:
 		charging = from.charging.duplicate(true)
 	else:

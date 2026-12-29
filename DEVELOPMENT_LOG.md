@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## A table in the court · 29 December 2026
+
+The first sip counts when the lid reaches the lips. Changing seats, carrying the cup to the car or reopening the save keeps the remaining portions. [Hands](docs/hands.md) records where the gestures, poses and picnic furniture come from. A pass over the town planting clears trees that grew through the court. Three guests occupy their own places and 29 remain available.
+
+The combined Godot tests passed 22 window and exit checks, 20 ordering and portion checks, and 63 trip checks. Atum World passed its 81 trip checks and the gesture fixtures with both fitted bodies. Inspected native camera frames for both travellers, including the cup in its holder, a bite, a sip and the left arm at the window. A sleeve can still clip the door cap at full steering lock. The browser check now also operates the table, cup, window and sill with real key events.
+
 ## Returning to a street at dusk · 29 December 2026
 
 Adopted [Atum World #113](https://github.com/anka-ventures-labs/atum-world/pull/113) after #121. The browser now prioritises the saved scene and hour, can draw a progress curtain and can defer optional pipelines. A restored evening street uncovered a wait on a missing planting worker. The engine now handles this case in every place. The deferral suite passed 48 checks. Linux software graphics confirmed browser save and restore but give no reliable Mac startup measurement. See the conditions and outstanding measurements in [the story notes](docs/story-slice.md).

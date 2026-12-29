@@ -13,6 +13,7 @@ const Voices := preload("res://addons/anka_world/audio/voices.gd")
 const Outdoors := preload("res://addons/anka_world/audio/outdoors.gd")
 const AirSound := preload("res://addons/anka_world/audio/air_sound.gd")
 const CarSound := preload("res://addons/anka_world/audio/car_sound.gd")
+const CoastSound := preload("res://addons/anka_world/audio/coast_sound.gd")
 const PlaceSound := preload("res://addons/anka_world/audio/place_sound.gd")
 const BANK := "res://assets/sounds/%s/sounds"
 const STEP := 50.0
@@ -21,6 +22,9 @@ var bank: Bank
 var voices := Voices.new()
 var air := AirSound.new()
 var car := CarSound.new()
+## The sea, along the shore of a road's stretches, or of a town whose place says where it breaks.
+var coast := CoastSound.new()
+var _shore = null
 var places := {}
 ## dB that walls take from what is outside, at the ear.
 var loss := 0.0
@@ -35,12 +39,13 @@ var _prefetched := false
 
 func setup(game) -> void:
 	_game = game
-	for node in [voices, air, car]: add_child(node)
+	for node in [voices, air, car, coast]: add_child(node)
 	bank = _open("everyday")
 	if bank == null: return
 	Bank.protect()
 	voices.setup(bank)
 	air.setup(bank)
+	coast.setup(bank, {"level": 0.0, "shore": []}, Flat.new())
 	if game.ride:
 		car.setup(bank, voices, game.ride.car)
 		game.ride.bumped.connect(func(closing): car.knock(closing, _inside()))
@@ -60,6 +65,40 @@ func _open(name: String) -> Bank:
 	if name == "everyday" and _game != null and _game.later != null and FileAccess.file_exists(at + ".json"):
 		return open_deferred_everyday(_game.later)
 	return null
+
+
+class Flat extends RefCounted:
+	func height_at(_x: float, _z: float) -> float: return 0.0
+
+
+# Whose shore it is now. Told apart by what of it is there, so that the ear hears on while stretches come and go.
+func _sea(dt: float, ear: Vector3, all: float) -> void:
+	var road = _game.road
+	var beach = null
+	if road != null and road.here == null: road = null
+	if road == null:
+		for id in _game.extra_shells:
+			var root = _game.extra_shells[id].root
+			if is_instance_valid(root) and "coast" in root and is_instance_valid(root.coast) and root.coast.shore: beach = root.coast
+	var now := [road.get_instance_id(), road.stretches.keys(), road.origin] if road != null else [beach.get_instance_id()] if beach != null else []
+	if now != _shore:
+		# The same road goes on under the ear. Anything else is another sea.
+		var by := Vector3.INF
+		if road != null and _shore and _shore[0] == now[0]:
+			var moved: Vector2i = _shore[2] - now[2]
+			by = Vector3(moved.x, 0, moved.y)
+		_shore = now
+		if road != null:
+			var line: Dictionary = road.shore()
+			if by.is_finite(): coast.carry_over(line, road, by)
+			else: coast.along(line, road)
+			var waves: Dictionary = road.look.get("sea", {})
+			coast.swell(float(waves.get("swell", 1.6)), float(waves.get("length", 110.0)))
+		elif beach != null:
+			coast.along(beach.shore, beach.shore.ground)
+			coast.swell(beach.swell.x, beach.swell.y)
+		else: coast.along({"level": 0.0, "shore": []}, Flat.new())
+	coast.sync(dt, ear, all)
 
 
 func _inside() -> bool: return _game.ride and _game.ride.seated and not _game.ride.outside
@@ -152,6 +191,7 @@ func hear(dt: float) -> void:
 	if not _inside(): Outdoors.muffle(clampf(loss / 30.0, 0.0, 1.0), dt)
 	var all := loss + car.loss
 	air.sync(dt, {"night": 1.0 - _game.rig.day, "leaves": 0.6, "loss": all})
+	_sea(dt, ear, all)
 	_asked -= dt
 	if _to_come and _asked < 0.0:
 		_asked = 2.0

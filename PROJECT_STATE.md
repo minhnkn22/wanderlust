@@ -1,5 +1,7 @@
 # Wanderlust · Project state
 
+**29 December 2026.** [Breakfast and the open window](docs/hands.md) work with both playable people from Atum World. A receipt, a seat at the table, and the portions left in the cup travel with a save. Press Q to order at the counter, E to sit, 3 to eat, 4 to sip, J to roll down the window and K to rest the arm. The sign and journal are the next integration.
+
 **29 December 2026.** The browser prepares shaders for the saved place and hour and can report progress while it waits. The shared planting loader accepts an early visit during model loading. See [first visit](docs/story-slice.md#first-visit-and-a-return-at-dusk--29-december-2026). The next step is to connect food, seats and the car window to the journey.
 
 **29 December 2026.** All fifteen Highway 1 stretches can load their own planting and road edges. The engine now asks for the next landscape early and cancels unfinished work when a player leaves. See [the streaming notes](docs/story-slice.md). The next integration is the first-visit shader work.

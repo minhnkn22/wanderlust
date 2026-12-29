@@ -112,3 +112,103 @@ static func pouch(film := Color("d9a441"), stripe := Color("f4ead6")) -> ArrayMe
 	crisp.cull_mode = BaseMaterial3D.CULL_DISABLED
 	heap.add_to(mesh, crisp)
 	return mesh
+
+
+## Paper takeaway cup, 90 mm mouth, at the right-hand grip used by gestures/serving.gd.
+## +Z faces the drinker. Package sizes and colours from the studio's refreshments recipe.
+static func cup(sleeve := Color("065640")) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	var shape := Shapes.new()
+	var up := _up()
+	shape.turned(up, PackedVector2Array([
+		Vector2(0, -0.0735), Vector2(0.030, -0.0735), Vector2(0.0305, -0.076),
+		Vector2(0.032, -0.076), Vector2(0.032, -0.0735), Vector2(0.045, 0.0735),
+		Vector2(0.044, 0.075), Vector2(0, 0.075)]), 36, Color("ede6db"))
+	shape.turned(up, PackedVector2Array([
+		Vector2(0.035, -0.0345), Vector2(0.037, -0.0345), Vector2(0.0425, 0.0265),
+		Vector2(0.040, 0.0265)]), 36, sleeve)
+	# A rolled rim, recessed lid, and a dark oval sip slot on the raised near side.
+	shape.turned(up, PackedVector2Array([
+		Vector2(0.043, 0.071), Vector2(0.047, 0.071), Vector2(0.048, 0.072),
+		Vector2(0.048, 0.079), Vector2(0.047, 0.080), Vector2(0.046, 0.080),
+		Vector2(0.044, 0.089), Vector2(0.042, 0.091), Vector2(0.025, 0.091),
+		Vector2(0.023, 0.085), Vector2(0.021, 0.084), Vector2(0, 0.084)]), 36, Color("28262a"))
+	var slot := Transform3D(Basis.from_scale(Vector3(1.4, 1, 0.7)) * up.basis, Vector3(0, 0.0912, 0.0285))
+	shape.turned(slot, PackedVector2Array([Vector2(0.005, 0), Vector2(0.0045, 0.0004), Vector2(0, 0.0004)]), 16, Color("0e0c09"))
+	# The seam and two short paper-coloured bands round the sleeve.
+	for height in [-0.030, 0.022]:
+		var r := lerpf(0.037, 0.0425, (height + 0.0345) / 0.061) + 0.0003
+		shape.turned(up, PackedVector2Array([Vector2(r, height), Vector2(r + 0.0001, height + 0.001)]), 36, Color("eee3bf"))
+	shape.bar(Transform3D(Basis(Vector3.RIGHT, -0.09), Vector3(0, -0.004, -0.0399)), Vector3(0.002, 0.058, 0.001), sleeve.lightened(0.1), 0.0002)
+	shape.add_to(mesh, _plain(0.55))
+	return mesh
+
+
+## Soft roll at the palm. The player turns the untouched slope towards the mouth after each bite.
+## The section eaten away is behind the grip and the forward edge stays on the measured bite mark.
+static func sandwich(fraction := 1.0, crust := Color("d38b42"), filling := Color("873921")) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	var shape := Shapes.new()
+	# Height, radius, tint and ripple. The cheese melts over the filling and the egg curls at its edges.
+	for layer in [
+		[[-0.046, 0], [-0.046, 0.052], [-0.044, 0.058], [-0.038, 0.061], [-0.023, 0.061], [-0.022, 0]],
+		[[-0.022, 0], [-0.022, 0.063], [-0.012, 0.064], [-0.010, 0.061], [-0.010, 0]],
+		[[-0.011, 0], [-0.011, 0.064], [-0.006, 0.066], [-0.005, 0.062], [-0.005, 0]],
+		[[-0.006, 0], [-0.005, 0.062], [0.001, 0.065], [0.010, 0.063], [0.012, 0.058], [0.012, 0]],
+		[[0.009, 0], [0.010, 0.060], [0.017, 0.064], [0.020, 0.057], [0.020, 0]],
+		[[0.018, 0], [0.018, 0.059], [0.022, 0.062], [0.024, 0.062], [0.024, 0]],
+		[[0.023, 0], [0.023, 0.060], [0.026, 0.062], [0.038, 0.057], [0.050, 0.042], [0.057, 0.024], [0.060, 0.007], [0.060, 0]]]:
+		var y: float = layer[0][0]
+		var colour: Color = crust
+		var ripple := 0.00065
+		if y < -0.04: colour = crust.darkened(0.11)
+		elif y < -0.018:
+			colour = filling.darkened(0.28)
+			ripple = 0.0017
+		elif y < -0.008:
+			colour = Color("ffaf1d")
+			ripple = 0.0019
+		elif y < 0.0:
+			colour = Color("fae6bc")
+			ripple = 0.0014
+		elif y < 0.014:
+			colour = filling
+			ripple = 0.002
+		elif y < 0.021: colour = Color("ce6033")
+		_food_layer(shape, layer, colour, ripple, fraction)
+	var seed := PackedVector2Array([Vector2(0, -0.001), Vector2(0.0014, 0), Vector2(0.0012, 0.0006), Vector2(0, 0.001)])
+	for i in 22:
+		var angle := i * 2.4
+		var r := 0.043 * sqrt(i / 22.0)
+		var at := Vector3(cos(angle) * r, 0.024 + 0.036 * sqrt(1.0 - (r / 0.062) ** 2), sin(angle) * r)
+		if at.z < _bite(at.x, fraction): continue
+		var axis := Basis(Vector3.UP, angle) * Basis.from_scale(Vector3(1.0, 1.0, 1.75)) * _up().basis
+		shape.turned(Transform3D(axis, at), seed, 6, Color("ffdeaa"))
+	shape.add_to(mesh, _plain(0.78))
+	return mesh
+
+
+static func _bite(x: float, fraction: float) -> float:
+	var taken := 1.0 - clampf(fraction, 0.0, 1.0)
+	return -0.073 + taken * (0.100 + 0.008 * cos(168 * x) - 4.8 * x * x)
+
+
+static func _food_layer(shape: Shapes, profile: Array, tint: Color, ripple: float, fraction: float) -> void:
+	var rows := []
+	var colours := []
+	for point in profile:
+		var row := PackedVector3Array()
+		var tones := PackedColorArray()
+		var radius: float = point[1]
+		for i in 37:
+			var a := i * TAU / 36
+			var wave := sin(5 * a) + 0.6 * sin(11 * a)
+			var p := Vector3(radius * cos(a), point[0] + ripple * wave * radius * 15.0, -radius * sin(a))
+			var edge := _bite(p.x, fraction)
+			var inside := p.z < edge
+			if inside: p.z = edge
+			row.append(p)
+			tones.append(tint.lightened(0.16) if inside else tint.darkened(0.045 * (1.0 + sin(9 * a))))
+		rows.append(row)
+		colours.append(tones)
+	shape.skin(rows, tint, true, colours)

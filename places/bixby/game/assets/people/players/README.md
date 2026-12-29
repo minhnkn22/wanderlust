@@ -12,6 +12,7 @@ you.step(dt, {"how": "foot", "at": feet, "speed": speed, "floor": height})
 | Each | 2 MB, some 19 MB of graphics memory, three surfaces and a soft shadow under the soles |
 | Origin | On the floor between the feet, metres, facing +Z in the file and -Z once `player.gd` has turned them |
 | Moves | Seven recorded motions, planted feet, hands on a wheel, eyelids |
+| `gestures.bin` | What an arm does besides, for `addons/anka_world/gestures`: 11 kB |
 
 - Bodies, faces, clothes and motions are the real scans and recordings of [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox). The clothes were given other colours.
 - The way they sit and hold the wheel was fitted to the Model Y of `assets/cars/model_y`. Another cabin needs its own.
