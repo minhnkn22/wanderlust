@@ -4,6 +4,9 @@ One row for each source. "Use" is measured, stand-in, estimated or reference onl
 
 | What | Maker | Address | Date | Licence | Use |
 | --- | --- | --- | --- | --- | --- |
+| Willow Creek and Gorda street extracts | © OpenStreetMap contributors | https://overpass-api.de/api/interpreter, boxes and hashes in each map/map.json | 29 December 2026 | [ODbL 1.0](https://www.openstreetmap.org/copyright) | measured |
+| Willow Creek ground, paint, tree heights and roofs | USDA NAIP, USGS 3DEP and NOAA CoNED | [Survey addresses and terms](../../docs/coast-south.md), exact sheets in sources/stretches/willow_creek | 18 May 2022, 4 June 2024, laser 2016 and 2018, ground 2017, accessed 29 December 2026 | public domain | measured, two roofs inferred |
+| Willow Creek Bridge | FHWA National Bridge Inventory 44 0066 | https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0 | 1961, retrieved 29 December 2026 | public domain | length, width and spans measured, supports and railing inferred |
 | Ground and sea bed, 1 m | USGS, NOAA: Central California CoNED model | noaa-nos-coastal-lidar-pds, `CA_Central_CoNED_DEM_2017_8657` | 2017 | public domain | measured |
 | Hills inland, 10 m | USGS 3DEP, 1/3 arc second | prd-tnm, `USGS_13_n37w122` and `n36w122` | current | public domain | measured |
 | Decks, arches, columns and towers of both bridges | USGS laser points, `USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017` | rockyweb.usgs.gov | 2016 | public domain | measured |

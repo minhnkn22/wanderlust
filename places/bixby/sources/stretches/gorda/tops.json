@@ -1,0 +1,37 @@
+{
+ "about": "The highest that lasers saw, plants, roofs and rock alike, for tools/landscape/crags.py: USGS 3DEP, CA_FEMA_Z4_B2_2018, USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017, public domain, worked out by Microsoft's Planetary Computer",
+ "model": [
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/CA_FEMA_Z4_B2_2018/dsm/CA_FEMA_Z4_B2_2018-dsm-2m-5-12.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/CA_FEMA_Z4_B2_2018/dsm/CA_FEMA_Z4_B2_2018-dsm-2m-4-12.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017/dsm/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017-dsm-2m-32-19.tif",
+  "sign:https://usgslidareuwest.blob.core.windows.net/usgs-3dep-cogs/usgs-cogs/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017/dsm/USGS_LPC_CA_WestCoastElNinoUTM10_2016_LAS_2017-dsm-2m-33-19.tif"
+ ],
+ "sign": "https://planetarycomputer.microsoft.com/api/sas/v1/token/usgslidareuwest/usgs-3dep-cogs",
+ "frame": {
+  "at": [
+   -121.45261254011177,
+   35.88329634256054
+  ],
+  "is": [
+   0,
+   0
+  ],
+  "metres": [
+   90296.34456336369,
+   110956.8387420483
+  ]
+ },
+ "grid": {
+  "at": [
+   -2240,
+   -1856
+  ],
+  "step": 2,
+  "size": [
+   2241,
+   1857
+  ]
+ },
+ "fit": false,
+ "else": 9999
+}
