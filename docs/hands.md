@@ -33,7 +33,7 @@ Atum World provides the two licensed Rocketbox players, steering and seated clip
 
 ## Regenerating and checking
 
-After the town's `plants.py place` and `homes.py` steps, run `python3 sources/streets/sm/court.py` from `places/bixby`, then repeat with `--check`. The court, yard and café have their own planting. This removes duplicate LiDAR interpretations underneath the sails and canopies. Both rendering and collision read the same corrected data. The first meal view showed a bush covering the table, and the check caught two trunks and four low cells in the earlier survey.
+After the town's `plants.py place` and `homes.py` steps, run `python3 sources/streets/sm/court.py` from `places/bixby`, then repeat with `--check`. The court, yard and café have their own planting. This removes duplicate LiDAR interpretations underneath the sails and canopies. Both rendering and collision read the same corrected data. The first meal view showed a bush covering the table, and the check caught two trunks and four low cells in the earlier survey. The combined town pass removed twelve conflicting trees and four low cells.
 
 Run `hands.gd`, `servings.gd` and `trip.gd` with Godot headless against the story project. The controls, ordering and partial save tests use isolated storage. To inspect the movements, run
 `godot --disable-render-loop --path game --script ../tests/serving_views.gd -- OUT [pm] [small] [motion]`.

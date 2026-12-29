@@ -283,7 +283,9 @@ func follow(eye: Vector3) -> void:
 
 ## All that is in sight, at once: for a first picture, behind a curtain.
 func fill(eye: Vector3) -> void:
-	if _from == null or failed or _exited: return
+	# During a restore the loading curtain can ask before the first
+	# species arrives. Only begin_bits owns that unfinished setup.
+	if _from == null or _preparing or failed or _exited: return
 	_wait()
 	_gathered = Vector3.INF
 	follow(eye)
@@ -294,7 +296,7 @@ func fill(eye: Vector3) -> void:
 	if _sort >= 0: _lay_near()
 	_gathered = Vector3.INF
 	follow(eye)
-	_lay_near()
+	if _sort >= 0: _lay_near()
 
 
 func _wait() -> void:

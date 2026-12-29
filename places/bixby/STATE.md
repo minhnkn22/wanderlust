@@ -1,5 +1,9 @@
 # Where the work stands
 
+- **29 December 2026.** The same two Atum players now carry food, sit down to eat, and use the window and sill. See [the controls and capture procedure](../../docs/hands.md) and run the hands, servings and trip tests. Recheck the court planting when rebuilding the street survey.
+
+- **First visit, 29 December 2026.** The story shares Atum World’s bounded shader scheduling and safe early planting. Headless deferral passed 48 checks. Use the browser runner on a copy of the saved trip. Refresh the shader recording after the interaction and directions work, then repeat the first-visit timing on the target device.
+
 - **Highway 1, 29 December 2026.** Atum World `1bc370a6` on main. Run `tests/roadside.gd` on the installed road, `tests/road_finishes.gd` on either length, and `tests/verge.py` on Bixby. The full fifteen-stretch export builds with restored packs and the local sheets. The smaller web manifest can identify its fallback even when the authoring list includes Plaskett.
 
 - **Approach to Bubuey's, 29 December 2026.** New homes through 3,410 m. `tests/parked.py` recreates and repairs both obstructions. The two-way run cleared 129,220 walls. All 109,968 roadside walls matched in both directions and no lane became narrower. Atum World `d956605c` is on main.

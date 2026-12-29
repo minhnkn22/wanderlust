@@ -249,7 +249,10 @@
 
   const told = window.atumAhead = {
     all: 0, done: 0, taken: 0, waited: 0, hurried: 0, missed: 0, again: 0,
-    pipesAll: 0, pipesDone: 0, pipesWarmed: 0, pipesSkipped: 0, bootBudgetMs: 4000, syncTimeoutMs: 2000,
+    pipesAll: 0, pipesDone: 0, pipesWarmed: 0, pipesSkipped: 0,
+    // Only the early links block entry. Leave spare time inside a quarter
+    // second for the final batch and the event-loop turn that follows it.
+    bootBudgetMs: 180, syncTimeoutMs: 2000,
     list, begin, at, soon, over, prefer, pending, progress, readyFor,
     seen: () => { watching = false; if (!recording) setTimeout(() => over('early'), 22000) },
     ready: Promise.resolve(),
