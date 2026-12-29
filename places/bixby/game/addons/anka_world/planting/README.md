@@ -81,3 +81,7 @@ Ferns below those trees, up to one on a square metre and drawn for 80 m, cost 0.
 weather. Between 27 and 34 m two forms share the pixels, which shows as grain in a still picture without anti-aliasing over time.
 
 Checked by `tests/planting.py` and `tests/anka_planting.gd` on invented leaves. Never compared with a filmed tree in wind.
+
+## Revisiting a growing square
+
+While a square grows in steps, a second request from the moving eye leaves that work in place. Clearing the thicket forgets the active square and its offset. The next visit may begin in that same square, even on a different ground.

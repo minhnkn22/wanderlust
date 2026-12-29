@@ -42,6 +42,9 @@ var _post: ArrayMesh
 ## How much was laid, for whoever counts: metres of rail and verge, posts, tufts, stones.
 var laid := {"rail": 0.0, "verge": 0.0, "posts": 0, "tufts": 0, "stones": 0}
 var _bits := Bits.new()
+# [x, z, r, g, b, ...] of the sheet, and the verge's materials by tint.
+var _tints := PackedFloat32Array()
+var _toned := {}
 
 
 ## For a road of onward/road.gd. A stretch's sheet is `roadside.json` in its folder, and its ground is its own.
@@ -65,39 +68,78 @@ static func along(road: Node, look := {}) -> void:
 		var stretch_id := stretch.get_instance_id()
 		var side_id := side.get_instance_id()
 		var road_id := road.get_instance_id()
+		# lay() groups pieces by distance while reading the sheet.
+		if later:
+			var eye = road.get("_eye")
+			if eye is Vector3 and eye.is_finite(): side.near = eye - stretch.position
 		side.lay(sheet, func(x: float, z: float) -> float:
 			var on := instance_from_id(stretch_id) as Node3D
 			return on.land.height_at(x, z) if on != null and on.land != null and on.land.heights != null else 0.0, later)
 		if later:
-			var pump := [Callable()]
-			pump[0] = func() -> void:
+			# Nearest to whoever is on the way first, each ring when the ground under it is drawn.
+			side.drawn = func(places: PackedVector2Array) -> bool:
 				var on := instance_from_id(stretch_id) as Node3D
-				var edge := instance_from_id(side_id) as Node3D
-				var way := instance_from_id(road_id) as Node
-				if on == null or edge == null or way == null or on.land == null or on.land.heights == null or on.is_queued_for_deletion(): return
-				# Ground that is still on its way has no heights yet where it is not drawn. Asked again in the next frame.
-				if on.land.has_method("complete") and not on.land.complete():
-					if way.is_inside_tree(): way.get_tree().process_frame.connect(func() -> void:
-						var still := instance_from_id(road_id) as Node
-						if still != null: still.bits.add(pump[0]), CONNECT_ONE_SHOT)
-				elif edge.more(): way.bits.add(pump[0])
-			road.bits.add(pump[0])
+				if on == null or on.land == null: return false
+				if not on.land.has_method("complete") or on.land.complete(): return true
+				if places.is_empty() or not on.land.has_method("near_complete"): return false
+				for place in places:
+					if not on.land.near_complete(Vector3(place.x, 0.0, place.y) + on.position, 24.0): return false
+				return true
+			road.bits.add(_pump.bind(stretch_id, side_id, road_id))
+	# Sheets of stretches that travel: asked for when the stretch begins to arrive, so that its edge can be laid the moment it is seen. By id: the sheet, or true while it is on its way.
+	var sheets := {}
+	var ask := func(id: String) -> void:
+		if sheets.has(id) or not road.has_method("brings") or not road.brings(id, "roadside.json"): return
+		sheets[id] = true
+		var road_id := road.get_instance_id()
+		road.later.ask(road.folder.path_join(id).path_join("roadside.json"), func(bytes: PackedByteArray) -> bool:
+			var way := instance_from_id(road_id) as Node
+			if way == null: return true
+			var sheet = JSON.parse_string(bytes.get_string_from_utf8())
+			if not sheet is Dictionary: return false
+			var on = way.stretches.get(id)
+			# Its stretch is seen already: laid now. Or it is still on its way: kept for it. Or it was given up.
+			if on != null and on.visible and on.land != null:
+				sheets.erase(id)
+				lay_one.call(on, sheet, true)
+			elif on != null or (way.get("_coming") is Dictionary and way._coming.get("id", "") == id): sheets[id] = sheet
+			else: sheets.erase(id)
+			return true)
 	var one := func(stretch: Node3D, later := true) -> void:
 		var path: String = stretch.folder.path_join("roadside.json")
 		if stretch.has_node("Roadside"): return
 		if FileAccess.file_exists(path): lay_one.call(stretch, JSON.parse_string(FileAccess.get_file_as_string(path)), later)
 		# A stretch that travels piece by piece has its sheet where it came from: onward/road.gd knows whether, and onward/later.gd fetches it.
-		elif road.has_method("brings") and road.brings(stretch.id, "roadside.json"):
-			var id: String = stretch.id
-			var stretch_id := stretch.get_instance_id()
-			var road_id := road.get_instance_id()
-			road.later.ask(road.folder.path_join(id).path_join("roadside.json"), func(bytes: PackedByteArray) -> bool:
-				var on := instance_from_id(stretch_id) as Node3D
-				var way := instance_from_id(road_id) as Node
-				if on != null and way != null and way.stretches.get(id) == on and on.land != null: lay_one.call(on, JSON.parse_string(bytes.get_string_from_utf8()), true)
-				return true)
+		elif sheets.get(stretch.id) is Dictionary:
+			var sheet: Dictionary = sheets[stretch.id]
+			sheets.erase(stretch.id)
+			lay_one.call(stretch, sheet, true)
+		else: ask.call(stretch.id)
 	for stretch in road.stretches.values(): one.call(stretch, false)
 	road.came.connect(one)
+	if road.has_signal("coming"): road.coming.connect(ask)
+	if road.has_signal("cancel_extras"):
+		road.cancel_extras.connect(func(id: String) -> void:
+			if sheets.get(id) is bool and is_instance_valid(road.later):
+				road.later.cancel(road.folder.path_join(id).path_join("roadside.json"))
+			sheets.erase(id))
+	if road.has_signal("left"): road.left.connect(func(id: String) -> void: sheets.erase(id))
+
+
+# The queue can outlive any of these nodes. A new bound call for each piece
+# avoids a closure holding its own reference after the work is finished.
+static func _pump(stretch_id: int, side_id: int, road_id: int) -> void:
+	var on := instance_from_id(stretch_id) as Node3D
+	var edge := instance_from_id(side_id) as Node3D
+	var way := instance_from_id(road_id) as Node
+	if on == null or edge == null or way == null or on.land == null or on.land.heights == null or on.is_queued_for_deletion(): return
+	if not edge.more(): return
+	var next := _pump.bind(stretch_id, side_id, road_id)
+	if not edge.waiting: way.bits.add(next)
+	elif way.is_inside_tree():
+		way.get_tree().process_frame.connect(func() -> void:
+			var still := instance_from_id(road_id) as Node
+			if still != null: still.bits.add(next), CONNECT_ONE_SHOT)
 
 
 func open(more := {}) -> void:
@@ -140,14 +182,79 @@ var only := Rect2()
 func _mine(x: float, z: float) -> bool: return not only.has_area() or only.has_point(Vector2(x, z))
 
 
+## Set before lay(..., true), for a sheet that comes while somebody is on the way: what is nearest to `near` is laid first and stands before anything farther is begun,
+## in rings: the first ends `rings[0]` metres beyond the sheet's nearest point, each next one as much farther as `rings` says, and on in steps of its last number.
+## So the first metres are there at once, and never more than one ring's corners are held in memory before they are shown (a whole stretch's are some 30 MB).
+## `drawn` is asked for each ring with some of the places it stands on, x and z in the sheet's metres (none: whether all the ground is there), and the ring
+## waits while it says no: more() then does nothing, and `waiting` is true. Heights are known before ground is drawn, and an edge would hang in the air.
+var near := Vector3.INF
+var rings := [300.0]
+var drawn := Callable()
+var waiting := false
+
+
 ## With `later` nothing is laid yet: call more() in every frame until it says false, and a long road's edge holds no frame up (some 300 ms at once for 6 km).
 func lay(sheet: Dictionary, ground: Callable, later := false) -> bool:
 	if sheet.get("version") != 1.0:
 		push_error("No roadside of version 1")
 		return false
 	if profile.is_empty(): open()
-	_rails(sheet.get("rails", []), ground)
-	_verges(sheet.get("edges", []), ground)
+	_tints = PackedFloat32Array(sheet.get("tints", {}).get("at", []))
+	var rails: Array = sheet.get("rails", [])
+	var edges: Array = sheet.get("edges", [])
+	# Pieces of an edge: [points, first, last].
+	var slices := []
+	for edge: Dictionary in edges:
+		var flat: Array = edge.points
+		var n := flat.size() / 4
+		if n < 2: continue
+		for first in range(0, n - 1, 40): slices.append([flat, first, mini(first + 40, n - 1)])
+	if not later or not near.is_finite():
+		_ring(rails, slices, ground)
+	else:
+		# How far each piece is: its first point tells in which ring it is, its farthest how much ground it needs.
+		var here := Vector2(near.x, near.z)
+		var least := INF
+		var rail_far := []
+		for rail: Dictionary in rails:
+			var span := _span(rail.points, 3, 0, rail.points.size() / 3 - 1, here)
+			rail_far.append(span)
+			least = minf(least, span.x)
+		var slice_far := []
+		for slice: Array in slices:
+			var span := _span(slice[0], 4, slice[1], slice[2], here)
+			slice_far.append(span)
+			least = minf(least, span.x)
+		var most := 0.0
+		for span: Vector2 in rail_far + slice_far: most = maxf(most, span.x)
+		# Where each ring ends: the first ones as `rings` says, then on in steps of the last.
+		var ends := []
+		var end := least
+		while is_finite(least) and (ends.is_empty() or end < most):
+			end += rings[mini(ends.size(), rings.size() - 1)]
+			ends.append(end)
+		var from := -INF
+		for k in ends.size():
+			var to: float = ends[k]
+			var some_rails := []
+			var some_slices := []
+			# Where this ring stands: some of its points, a few tens of metres apart.
+			var places := PackedVector2Array()
+			for i in rails.size():
+				if rail_far[i].x <= from or rail_far[i].x > to: continue
+				some_rails.append(rails[i])
+				var flat: Array = rails[i].points
+				for j in range(0, flat.size() / 3, 16): places.append(Vector2(flat[j * 3], flat[j * 3 + 2]))
+				places.append(Vector2(flat[-3], flat[-1]))
+			for i in slices.size():
+				if slice_far[i].x <= from or slice_far[i].x > to: continue
+				some_slices.append(slices[i])
+				for j: int in [slices[i][1], (slices[i][1] + slices[i][2]) / 2, slices[i][2]]: places.append(Vector2(slices[i][0][j * 4], slices[i][0][j * 4 + 2]))
+			from = to
+			if some_rails.is_empty() and some_slices.is_empty(): continue
+			_bits.add(_gate.bind(places))
+			_bits.add(_ring.bind(some_rails, some_slices, ground))
+		_bits.add(_gate.bind(PackedVector2Array()))
 	_bits.add(_markers.bind(sheet.get("posts", []), ground))
 	var rows: Array = sheet.get("stones", []).filter(func(row: Array) -> bool: return _mine(row[0], row[1]))
 	if rows.size() and profile.stones != "":
@@ -161,8 +268,34 @@ func lay(sheet: Dictionary, ground: Callable, later := false) -> bool:
 	return true
 
 
+# Metres from `here` to the first of points `first` to `last` (each `step` numbers, x and z its first and third), and to the farthest of them.
+static func _span(flat: Array, step: int, first: int, last: int, here: Vector2) -> Vector2:
+	var far := 0.0
+	for i in range(first, last + 1): far = maxf(far, here.distance_to(Vector2(flat[i * step], flat[i * step + 2])))
+	return Vector2(here.distance_to(Vector2(flat[first * step], flat[first * step + 2])), far)
+
+
+# Stands before a ring's work and lets it through when its ground is there.
+func _gate(places: PackedVector2Array) -> void:
+	if not drawn.is_valid() or drawn.call(places): return
+	waiting = true
+	_bits.add(_gate.bind(places))
+
+
+# Rails and pieces of edges, gathered into their squares and then shown: one ring is whole before the next begins.
+func _ring(rails: Array, slices: Array, ground: Callable) -> void:
+	_rails(rails, ground)
+	_verges(slices, ground)
+
+
 ## Some of what lay(..., true) left to do, at least one piece. Whether there is more.
-func more(ms := 0.0) -> bool: return _bits.more(ms)
+func more(ms := 0.0) -> bool:
+	waiting = false
+	return _bits.more(ms)
+
+
+func more_left() -> bool:
+	return not _bits.empty()
 
 
 func _exit_tree() -> void: _bits.drop()
@@ -318,21 +451,44 @@ func _rail(rail: Dictionary, ground: Callable, parts: Dictionary, wave: Array) -
 		laid.rail += at[i].distance_to(next)
 
 
-func _verges(edges: Array, ground: Callable) -> void:
+func _verges(slices: Array, ground: Callable) -> void:
 	var v: Dictionary = profile.verge
-	var g: Dictionary = profile.grass
 	var size: float = profile.cell
 	var broad: float = size * 2.0
 	var strips := {}
 	var tufts := {}
-	for edge: Dictionary in edges:
-		var flat: Array = edge.points
-		var n := flat.size() / 4
-		if n < 2: continue
-		for first in range(0, n - 1, 40): _bits.add(_verge.bind(flat, first, mini(first + 40, n - 1), ground, strips, tufts))
+	for slice: Array in slices: _bits.add(_verge.bind(slice[0], slice[1], slice[2], ground, strips, tufts))
 	_bits.add(func() -> void:
-		for key: Vector2i in strips: _bits.add(_show.bind({key: strips[key]}, _gravel, v.reach, false, broad))
+		for key: Vector2i in strips: _bits.add(_show.bind({key: strips[key]}, _gravel_at(key, broad), v.reach, false, broad))
 		for key: Vector2i in tufts: _bits.add(_tufts.bind(key, tufts[key])))
+
+
+# The verge's material for a square: the place's own tone times what the sheet has for there ("tints" of tools/streets/verge_tone.py, the photograph's
+# colour place by place), those within a square's breadth of its middle weighed by how near they are, or else the nearest. The same shader and
+# pictures with other numbers: no new program, and no draw more.
+func _gravel_at(key: Vector2i, size: float) -> ShaderMaterial:
+	if _tints.size() < 5: return _gravel
+	var middle := Vector2((key.x + 0.5) * size, (key.y + 0.5) * size)
+	var sum := Vector3.ZERO
+	var weight := 0.0
+	var nearest := Vector3.ONE
+	var least := INF
+	for i in _tints.size() / 5:
+		var far := middle.distance_to(Vector2(_tints[i * 5], _tints[i * 5 + 1]))
+		var tint := Vector3(_tints[i * 5 + 2], _tints[i * 5 + 3], _tints[i * 5 + 4])
+		if far < least:
+			least = far
+			nearest = tint
+		if far < size:
+			sum += tint * (1.0 - far / size)
+			weight += 1.0 - far / size
+	var tint := (sum / weight if weight > 0.0 else nearest).snappedf(0.02)
+	if not _toned.has(tint):
+		var one: ShaderMaterial = _gravel.duplicate()
+		var tone: Color = profile.verge.tone
+		one.set_shader_parameter("tone", Vector3(tone.r, tone.g, tone.b) * tint)
+		_toned[tint] = one
+	return _toned[tint]
 
 
 # Points `first` to `last` of one edge: their gravel and grass into the squares where they lie.

@@ -77,6 +77,8 @@ func clear() -> void:
 	_sorting = []
 	_gathered = Vector3.INF
 	_queue = []
+	_slow = {}
+	_grid = Vector2.ZERO
 	_listed = Vector3.INF
 	_pane = null
 	_look = null
@@ -332,7 +334,7 @@ func _ask(eye: Vector3, spend := -1.0) -> void:
 		for i in range(-n, n + 1):
 			for j in range(-n, n + 1):
 				var key := middle + Vector2i(i, j)
-				if _tiles.has(key): continue
+				if _tiles.has(key) or (_slow and _slow.key == key): continue
 				var away := _away(key, eye)
 				if away < profile.far: wanted.append([away, key])
 		wanted.sort_custom(func(a, b): return a[0] > b[0])

@@ -53,6 +53,8 @@ Drives and ways through car parks go along with the houses between which they li
 What was set beside the lanes does not move along. `envelope.py` knows what a car needs there: set trunks and posts with `Way(lanes).aside(place, thick, free)`, write everything solid down with `save(FILE, parts, tight(lanes, walls))`, and name that file as `stands` in the
 rules. Each build then compares, and says after it is done which lanes have less room for a car than the file knows, and for which trunk. A lane that was tight before is no error: a car parked in it closes it for traffic. `python3 -m tools.streets.envelope TOWN FILE` asks again without a build.
 
+When choosing props, `way = envelope.Way(lanes)` can also find **every** wall that makes a lane tighter. For example, after picking parked cars, try shorter ones for the indices in `np.unique(way.obstructions(envelope.boxes(cars), known) // 4)`. Recheck after moving them. Use the same rounding as `save` for comparison with a saved plan. The query reuses the body's swept paths and keeps one integer per sample to identify the lane. Its temporary memory grows with the number of nearby wall and sample pairs, so query one block at a time. It only checks clearance in plan. The caller supplies height filtering and the rules about kerbs and fixed objects.
+
 Give it as the fourth word to `build`. A name that the map does not have is an error, so nothing is corrected in vain.
 `corners` names turns that a car cannot make because of a house, though the streets are wide enough. Cars then stay out of them, which can cut off a street:
 correct the outline or the lane if real cars turn there. `overlap` names streets that the map draws closer together than their lanes are wide, as the two halves of an
