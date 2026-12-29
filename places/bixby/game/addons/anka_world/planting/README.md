@@ -85,3 +85,7 @@ Checked by `tests/planting.py` and `tests/anka_planting.gd` on invented leaves. 
 ## Revisiting a growing square
 
 While a square grows in steps, a second request from the moving eye leaves that work in place. Clearing the thicket forgets the active square and its offset. The next visit may begin in that same square, even on a different ground.
+
+### Restoring a view during setup
+
+A browser may reach the saved view before the last step of `begin_bits`. Both `follow` and `fill` leave the partial species alone. Keep advancing the bits and following the eye. The first call after setup can safely populate the view.

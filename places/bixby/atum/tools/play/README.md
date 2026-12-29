@@ -68,3 +68,7 @@ laptop. It suits somebody who is to look at a build today, without a package to 
 **When preparation stops.** Ending an occasion also releases anyone awaiting its cancelled work. A link refused by this graphics card is left for Godot to report. If a parallel link has still not completed after 60 seconds, the page releases its unclaimed programs and lets Godot continue. The game's curtain and sky holds each use `hold_limit_ms` (20 seconds by default).
 
 **A page for one computer** needs no more than `node web/serve.mjs FOLDER`. No special headers are needed, because the export has no threads.
+
+### Time for optional draws
+
+After the early programs link, `atumAhead.bootBudgetMs` allows 180 ms by default for optional pipeline warm-up. Outstanding work carries on after boot. This budget is checked between batches. It bounds neither the earlier linking stage nor the cost of one graphics call. Compare repeated visits on the same graphics device at the same density.

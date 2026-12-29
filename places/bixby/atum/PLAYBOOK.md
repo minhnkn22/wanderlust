@@ -353,6 +353,8 @@ Keep shared light state authoritative across surfaces. A different city should c
 
 ### A build for the browser
 
+For each web export, record the programs from a complete route at ordinary and high density. Compare repeat loads with the same device and scene. The web player spends up to 180 ms between batches on optional pipeline draws after the early links finish, then continues behind the opening scene. A saved view can arrive while a plant parcel is still being unpacked. Keep advancing the parcel during that transition.
+
 One Godot project gives both an app with the full picture and a page that runs on the player's own computer. Start on this early: it shows which shaders ask for too much. [tools/play](tools/play/README.md#a-game-in-the-browser) has every tool named here.
 
 1. **Look first.** Export, open and lay the same six views beside the full renderer's.

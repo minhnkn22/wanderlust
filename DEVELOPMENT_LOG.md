@@ -1,5 +1,9 @@
 # Wanderlust development log
 
+## Returning to a street at dusk · 29 December 2026
+
+Adopted [Atum World #113](https://github.com/anka-ventures-labs/atum-world/pull/113) after #121. The browser now prioritises the saved scene and hour, can draw a progress curtain and can defer optional pipelines. A restored evening street uncovered a wait on a missing planting worker. The engine now handles this case in every place. The deferral suite passed 48 checks. Linux software graphics confirmed browser save and restore but give no reliable Mac startup measurement. See the conditions and outstanding measurements in [the story notes](docs/story-slice.md).
+
 ## Arriving on Highway 1 · 29 December 2026
 
 The approach to Bubuey's now connects to the restored fifteen-stretch road. The package list retains growth made separately from the larger terrain packs. All 28 roadside checks passed. Five drives into the rails stopped at five rails. A regeneration test checks that later road edits keep the colour samples and take new ones only when the underlying photograph is available.
