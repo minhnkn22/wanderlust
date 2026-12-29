@@ -1057,7 +1057,7 @@ func _setup_car() -> void:
 		return
 	ride = Ride.new()
 	add_child(ride)
-	if not ride.setup(town, {"own": CAR, "cars": 0, "models": [], "drivers": [], "with": {"probe": false}}):
+	if not ride.setup(town, {"own": CAR, "cars": 0, "models": [], "drivers": [], "with": {"probe": false, "glow_day": false}}):
 		ride.free()
 		ride = null
 		return
@@ -1355,7 +1355,8 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 	_let_go()
 	_save_now()
 	_travelling = true
-	ahead.ask(scene_id, true)
+	var occ := _scene_occasions(scene_id, at, venue_id, journey.hour)
+	ahead.ask(occ, true)
 	hud.curtain.across(func() -> void:
 		var spec := journey.scene_spec(scene_id)
 		var arrived := true
@@ -1380,14 +1381,24 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 			else:
 				arrived = await _prepare_parcels(spec)
 			if arrived:
-				while ahead.wait_curtain(scene_id, true):
+				while ahead.wait_curtain(occ, true):
+					if ahead.curtain_elapsed_ms() > 2000:
+						var prog := ahead.progress(occ)
+						hud.curtain.show_progress("Preparing the picture, %d of %d" % [int(prog.done), int(prog.total)] if int(prog.total) > 0 else "Preparing the picture…")
 					await get_tree().process_frame
+				hud.curtain.show_progress("")
 				if spec.has("road"):
 					_commit_road_candidate(scene_id, spec, staged, true)
 				else:
 					_enter_scene(scene_id, sid, at, venue_id, true)
 				arrived = _mounted_scene == scene_id
 		elif venue_id != "" or at.is_finite():
+			while ahead.wait_curtain(occ, true):
+				if ahead.curtain_elapsed_ms() > 2000:
+					var prog := ahead.progress(occ)
+					hud.curtain.show_progress("Preparing the picture, %d of %d" % [int(prog.done), int(prog.total)] if int(prog.total) > 0 else "Preparing the picture…")
+				await get_tree().process_frame
+			hud.curtain.show_progress("")
 			_place_in_town(venue_id, at)
 		_travelling = false
 		if not arrived:
@@ -1789,28 +1800,105 @@ func _step_warm() -> void:
 	hud.show_now(0.0)
 
 
+func _scene_latitude(spec: Dictionary) -> float:
+	if spec.has("latitude"):
+		return float(spec.latitude)
+	if spec.has("road"):
+		var place_path := str(spec.road).get_base_dir().path_join("place.json")
+		if FileAccess.file_exists(place_path):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(place_path))
+			if parsed is Dictionary and parsed.get("latitude") is Dictionary:
+				return float(parsed.latitude.get("value", 34.01))
+	return 34.01
+
+
+func _scene_occasions(scene_id: String, at := Vector3.INF, venue_id := "", hour := NAN) -> String:
+	var names := PackedStringArray()
+	var spec: Dictionary = journey.scene_spec(scene_id)
+	if scene_id == "sm":
+		var origin_id := str(journey.data.get("origin", ""))
+		var home_bay := venue_anchor(origin_id, "bay")
+		var origin_pt := home_bay if home_bay.is_finite() else _entry(spec)
+		var away := Vector2(at.x - origin_pt.x, at.z - origin_pt.z).length() if at.is_finite() else 0.0
+		if venue_id == "sm/bubueys":
+			names.append("town")
+			names.append("bubueys")
+		elif away > 350.0:
+			names.append("town")
+			var bub_at := Vector3.INF
+			if shells.has("sm/bubueys"):
+				bub_at = shells["sm/bubueys"].frame.origin
+			else:
+				for v in journey.data.get("venues", []):
+					if v is Dictionary and str(v.get("id", "")) == "sm/bubueys":
+						bub_at = _vec3(v.get("at", []))
+						break
+			if bub_at.is_finite() and Vector2(at.x - bub_at.x, at.z - bub_at.z).length() < 600.0:
+				names.append("bubueys")
+		else:
+			names.append("drive")
+	elif scene_id != "":
+		names.append(scene_id)
+	var lat := _scene_latitude(spec)
+	var hr := journey.hour if is_nan(hour) else hour
+	var sun_y := Clock.Atmosphere.sun_direction(lat, hr, clock.declination).y
+	if rad_to_deg(asin(clampf(sun_y, -1.0, 1.0))) < 10.0:
+		names.append("evening")
+	return " ".join(names)
+
+
 func _ahead_step() -> void:
 	if not ahead.enabled: return
 	var tag := "drive"
 	var soon := []
 	var over := []
-	if journey.active_scene in ["sf", "sf_bush"]:
-		tag = journey.active_scene
+	var sun_deg := rad_to_deg(asin(clampf(clock.sun().y, -1.0, 1.0)))
+	var home_bay := venue_anchor(str(journey.data.get("origin", "")), "bay")
+	var from_home := Vector2(camera.global_position.x - home_bay.x, camera.global_position.z - home_bay.z).length() if home_bay.is_finite() else 0.0
+	if sun_deg < 10.0:
+		soon.append("evening")
+	elif sun_deg > 15.0:
+		over.append("evening")
+	if journey.active_scene == "sf_bush":
+		tag = "sf_bush"
+		over.append("drive")
+		over.append("town")
+		over.append("bubueys")
+		over.append("big_sur")
+		over.append("sf")
+	elif journey.active_scene == "sf":
+		tag = "sf"
+		over.append("drive")
+		over.append("town")
 		over.append("bubueys")
 		over.append("big_sur")
 	elif journey.active_scene == "big_sur":
 		tag = "big_sur"
+		over.append("drive")
+		over.append("town")
 		over.append("bubueys")
+		over.append("sf_bush")
 	elif shells.has("sm/bubueys") and shells["sm/bubueys"].drawn():
 		tag = "bubueys"
-	if journey.active_scene == "sm" and shells.has("sm/bubueys"):
-		var b_at: Vector3 = shells["sm/bubueys"].frame.origin
-		var away := Vector2(camera.global_position.x - b_at.x, camera.global_position.z - b_at.z).length()
-		if away < 2000.0:
-			soon.append("bubueys")
+	elif from_home > 350.0:
+		tag = "town"
+	if sun_deg < 0.0 and tag in ["drive", "town", "big_sur"]:
+		tag = "evening"
+	if journey.active_scene == "sm":
+		over.append("sf")
+		over.append("sf_bush")
+		if from_home <= 350.0:
+			soon.append("drive")
+		if state() == "car" or from_home > 80.0:
+			soon.append("town")
+		if shells.has("sm/bubueys"):
+			var b_at: Vector3 = shells["sm/bubueys"].frame.origin
+			var away := Vector2(camera.global_position.x - b_at.x, camera.global_position.z - b_at.z).length()
+			if away < 2000.0:
+				soon.append("bubueys")
 	if journey.active_scene == "sm" and journey.earned_preview_count() >= 5:
 		soon.append("big_sur")
-	if journey.active_scene == "big_sur" or journey.earned_preview_count() >= 10:
+	if journey.active_scene == "big_sur":
 		soon.append("sf")
 	if journey.active_scene == "sf":
 		soon.append("sf_bush")
@@ -2324,6 +2412,7 @@ func _can_save() -> bool:
 
 func _save_now() -> void:
 	if _can_save():
+		ahead.prefer(_scene_occasions(journey.active_scene, walker.body, "", journey.hour))
 		keep.write("auto", snapshot())
 
 
@@ -2373,13 +2462,15 @@ func _restore(from: Dictionary) -> void:
 	var saved_stretch := str(from.get("stretch", ""))
 	var saved_at: Vector3 = from.get("at", Vector3.INF) if from.get("at") is Vector3 else Vector3.INF
 	var spec: Dictionary = journey.scene_spec(journey.active_scene)
+	var restore_occ := _scene_occasions(journey.active_scene, saved_at, "", journey.hour)
+	var need_occ := ahead.enabled and ahead.pending(restore_occ) > 0
 	if spec.has("road"):
 		if saved_stretch == "":
 			# A former town has no position in the new road's frame.
 			saved_stretch = str(spec.get("start_stretch", ""))
 			saved_at = _vec3(spec.get("start_at", []))
-		if OS.has_feature("web"):
-			# Defer remote road restore behind the initial curtain so scans and stretch finish staging before road.start().
+		if OS.has_feature("web") or need_occ:
+			# Defer remote road restore behind the initial curtain so scans, stretch, and shaders finish staging before road.start().
 			_restoring_road = true
 			_restore_road_async.call_deferred(from, journey.active_scene, saved_stretch, saved_at)
 			return
@@ -2388,9 +2479,9 @@ func _restore(from: Dictionary) -> void:
 			return
 	else:
 		saved_stretch = ""
-		# A page has the first streets of a town from the start. What stands further on still has to come, as does a city with parcels.
+		# A page has the first streets of a town from the start. What stands further on still has to come, as does a city with parcels or evening shaders.
 		var afar := saved_at.is_finite() and saved_at.distance_to(_entry(spec)) > AFAR
-		if OS.has_feature("web") and (spec.has("parcels") or afar or need_fig):
+		if (OS.has_feature("web") and (spec.has("parcels") or afar or need_fig)) or need_occ:
 			_restoring_road = true
 			_restore_road_async.call_deferred(from, journey.active_scene, "", saved_at)
 			return
@@ -2437,15 +2528,21 @@ func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: Stri
 		if await _prepare_figure(wanted_who):
 			_try_open_figure(wanted_who, false)
 	var spec: Dictionary = journey.scene_spec(scene_id)
-	ahead.ask(scene_id, true)
+	var occ := _scene_occasions(scene_id, saved_at, "", journey.hour)
+	ahead.ask(occ, true)
 	var staged: Dictionary = await _stage_road_candidate(spec, saved_stretch, saved_at) if spec.has("road") else {"ok": await _prepare_parcels(spec)}
 	if staged.get("ok", false):
-		while ahead.wait_curtain(scene_id, true):
+		while ahead.wait_curtain(occ, true):
+			if ahead.curtain_elapsed_ms() > 2000:
+				var prog := ahead.progress(occ)
+				hud.curtain.show_progress("Preparing the picture, %d of %d" % [int(prog.done), int(prog.total)] if int(prog.total) > 0 else "Preparing the picture…")
 			await get_tree().process_frame
+		hud.curtain.show_progress("")
 		if spec.has("road"):
 			_commit_road_candidate(scene_id, spec, staged, false)
 		else:
-			_mount_scene(scene_id)
+			if scene_id != _mounted_scene:
+				_mount_scene(scene_id)
 			hud.show_streets()
 		journey.active_scene = scene_id
 		_apply_saved_pose(from)

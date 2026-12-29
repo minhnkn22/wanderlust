@@ -36,14 +36,15 @@ else {
   const engine = new Engine(config)
   let come = 0
   const show = () => {
-    const { all, done } = atumAhead
+    const { all, done, pipesAll = 0, pipesDone = 0 } = atumAhead
+    const tot = all + pipesAll, cur = done + pipesDone
     if (come < 1) { bar.value = come * 0.9; say.textContent = `Loading, ${Math.round(come * 100)} %${atumSteady.waits ? ' · The connection broke. Trying again …' : ''}` }
-    else if (done < all) { bar.value = 0.9 + 0.1 * done / all; say.textContent = `Preparing the picture, ${done} of ${all}` }
+    else if (cur < tot) { bar.value = 0.9 + 0.1 * cur / tot; say.textContent = `Preparing the picture, ${cur} of ${tot}` }
     else { bar.value = 1; say.textContent = 'Starting' }
   }
   const shown = setInterval(show, 100)
   // The shaders are made while the files travel. No list, or one the browser cannot use: then Godot makes them itself, later.
-  const paint = fetch('programs.json').then((r) => (r.ok ? r.text() : null)).then((text) => { if (text) atumAhead.begin(document.getElementById('canvas'), text) }).catch((why) => console.warn('No shaders ahead:', why))
+  const paint = atumSteady.once('programs.json').then((text) => { if (text) atumAhead.begin(document.getElementById('canvas'), text) }).catch((why) => console.warn('No shaders ahead:', why))
   const boot = Object.hasOwn(window.atumPieces ?? {}, 'boot.pck') ? engine.preloadFile('boot.pck', 'boot.pck', window.atumPieces['boot.pck'].reduce((a, [, n]) => a + n, 0)) : Promise.resolve()
   const start = engine.start
   engine.start = (...how) => Promise.all([paint.then(() => atumAhead.ready), boot]).then(async () => {
