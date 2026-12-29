@@ -81,6 +81,8 @@ credit beside the app: pass both on together.
 
 The first morning is one in late May (`start.declination` 20 in `journey.json`): Bubuey's court is 3.5 m wide beside a hall of 6.6 m, and in autumn no sun reaches its floor. Dewey Street's light is baked for the same season (`DECLINATION` in `sources/venues/sm_dewey/block.py`): change both together. The café's dishes have our own names, `sources/venues/sm_bubueys/names.json`.
 
+Before reloading, both browser checks wait up to 30 seconds for the save command and a fresh primary file in IndexedDB. A timeout fails the check and reports whether the command is still queued or the file is late. From this folder, `CHROMIUM=/path/to/chromium node tests/story_save.mjs` exercises a delayed write, an older save, a fresh backup and two timeouts in a disposable browser. It needs Playwright and no game export.
+
 What one hears (`game/story/heard.gd`; `tools/story_browser_check.mjs` listens whether it leaves the page): the car, the air, steps, doors, and what a place's venue file lists under `heard`, muffled by the walls it gives under `rooms`. Recordings are the shared bank `assets/sounds/everyday`. Still without a recording: voices at the café, cutlery, the steam wand, a grinder, a fan (`sources/venues/sm_bubueys/sounds.json`).
 
 ```sh
