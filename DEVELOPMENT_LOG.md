@@ -1,5 +1,7 @@
 # Wanderlust development log
 
+**29 December 2026.** The car crossed the Willow Creek and Gorda join both ways with 27 cars in the northbound run. A saved trip reopens in Gorda on its own when parked beyond the 1,200 m preload radius. The test now looks for a lane inside that stretch and confirms its distance from the join. Gorda’s survey origin is close enough to request Willow Creek, so the old fixture also loaded the neighbour.
+
 ## 29 December 2026 · Gorda and Willow Creek
 
 Extended the detailed road south with two measured sections. Atum World now fits variable stretch lengths and grades large roads in bounded batches. Gorda uses USGS ground and photography, a laser check on the building outlines and one deck across the line to Willow Creek. The registered colour transition, reconstruction and rights are in the [recipe](places/bixby/sources/stretches/gorda/rebuild/GORDA.md). Recomputed the swell from the entire road, including the new boundary at Plaskett.

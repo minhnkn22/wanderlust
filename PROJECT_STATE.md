@@ -1,5 +1,7 @@
 # Wanderlust · Project state
 
+**29 December 2026.** The car crossed the Willow Creek and Gorda join both ways with 27 cars in the northbound run. A saved trip reopens in Gorda on its own when parked beyond the 1,200 m preload radius. The test now looks for a lane inside that stretch and confirms its distance from the join. Gorda’s survey origin is close enough to request Willow Creek, so the old fixture also loaded the neighbour.
+
 **29 December 2026.** The [Big Sur drive](docs/coast-south.md) continues south across Willow Creek to Gorda. Seventeen installed stretches cover 82.5 km by the lane survey. Use the private Gorda runtime pack with the Git assets, or rebuild it from the measurements and recipe.
 
 **29 December 2026.** The [Next stop line](docs/next-stop.md) connects the room at Dewey Street to a photograph for Ellis at the Golden Gate Hotel. The sign follows the lanes and shows the next turn. The road journal keeps local pictures. The first pass joins the eight playable stops of the preview, including breakfast, to the story. The nine surveyed replacements for the remaining stops follow the coastal road work.

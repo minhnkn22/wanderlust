@@ -1,5 +1,7 @@
 # Where the work stands
 
+**29 December 2026.** The car crossed the Willow Creek and Gorda join both ways with 27 cars in the northbound run. A saved trip reopens in Gorda on its own when parked beyond the 1,200 m preload radius. The test now looks for a lane inside that stretch and confirms its distance from the join. Gorda’s survey origin is close enough to request Willow Creek, so the old fixture also loaded the neighbour.
+
 - **29 December 2026.** The [southern drive](../../docs/coast-south.md) now reaches Gorda. Check all 17 road sections with the profile tool and the last three with `tests/south_coast.gd`. The Gorda archive contains 329 files. The map, houses, roadside and swell arrive separately.
 
 - **29 December 2026.** The sign follows real turns. Use I for tips, 7 for a photograph, Shift + 6 for the film camera and P for the road journal. Walk upstairs at Bush Street after collecting the key. See [Next stop](../../docs/next-stop.md) for the story tests. The shared pin includes Atum's typed WebGL input fix.

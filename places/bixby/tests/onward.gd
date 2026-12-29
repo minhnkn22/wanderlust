@@ -217,9 +217,18 @@ func hills(rows: Array) -> void:
 func goes_on(last: String) -> void:
 	scene.ride.driver.release()
 	scene.ride.driver.drive.stop()
-	if scene.road.here.id != last: check(scene.open_at(last, Vector3.ZERO), "The last stretch is there")
-	var lane := lane_at(scene.road.here.net, Vector3.ZERO)
-	check(scene.ride.park(scene.road.here.net.point(lane.lane, lane.s)), "It stands on the road in " + last)
+	# Save well inside this stretch, where a second one cannot be in the
+	# first picture. The map origin can be closer to a join than SOON.
+	var before: Dictionary = scene.road.list[-2]
+	var here: Dictionary = scene.road.row(last)
+	var away := Vector3(here.at[0] - before.at[0], 0.0, here.at[1] - before.at[1]).normalized()
+	var middle := away * 500.0
+	if scene.road.here.id != last: check(scene.open_at(last, middle), "The last stretch is there")
+	var lane := lane_at(scene.road.here.net, middle)
+	var at: Vector3 = scene.road.here.net.point(lane.lane, lane.s)
+	check(scene.road.here.away(at) == 0.0, "The save belongs to " + last)
+	check(scene.road._row_away(before, at) > scene.SOON, "The previous stretch is outside the first view")
+	check(scene.ride.park(at), "It stands on the road in " + last)
 	scene.ride.enter(scene.camera)
 	scene._process(DT)
 	var stood: Vector3 = scene.ride.car.position
