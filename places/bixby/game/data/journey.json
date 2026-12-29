@@ -154,24 +154,28 @@
     ],
     "items": {
       "food": {
+        "action": "eat",
         "name": "Sea salt chips",
         "price": 225,
         "portions": 1,
         "per_portion": {"food": 32.0, "water": -3.0}
       },
       "water": {
+        "action": "sip",
         "name": "Spring water",
         "price": 175,
         "portions": 4,
         "per_portion": {"water": 11.0, "comfort": -1.75}
       },
       "meal": {
+        "action": "eat",
         "name": "Fresh meal",
         "price": 875,
         "portions": 3,
         "per_portion": {"food": 24.0}
       },
       "coffee": {
+        "action": "sip",
         "name": "Cold brew",
         "price": 350,
         "portions": 3,

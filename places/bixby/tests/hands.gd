@@ -2,7 +2,7 @@ extends SceneTree
 ## What hands do on the way, played with keys: $GODOT --headless --path game --script ../tests/hands.gd
 
 const DT := 1.0 / 60.0
-const SAVES := "user://test-hands"
+var slot := OS.get_cache_dir().path_join("story-hands-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()])
 var ok := true
 var checks := 0
 
@@ -37,7 +37,7 @@ func _on(scene, seconds: float) -> void:
 
 func _open_story() -> Node3D:
 	var scene: Node3D = load("res://story.tscn").instantiate()
-	scene.saves = SAVES
+	scene.saves = slot
 	root.add_child(scene)
 	# Time goes on only when the test says so.
 	scene.set_process(false)
@@ -52,8 +52,6 @@ func _bone(scene, name: String) -> Vector3:
 
 
 func run() -> void:
-	for f in DirAccess.get_files_at("user://"):
-		if f.begins_with("test-hands"): DirAccess.remove_absolute("user://" + f)
 	var scene := _open_story()
 	var hands = scene.hands
 	check(hands.words().keys() == hands.WORDS, "Every word has an answer")

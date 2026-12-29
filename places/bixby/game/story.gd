@@ -959,6 +959,8 @@ func _show_places(eye: Vector3, gently := false) -> void:
 				if not _bubueys_parcels_ready(): continue
 		if sh.near(eye, gently):
 			_light_place(sh)
+			if sh.drawn() and hands.waiting.get("venue") == sh.venue_id:
+				_sit(sh.venue_id, hands.waiting.key, true)
 			if sh.venue_id == "sm/bubueys" and sh.drawn() and OS.has_feature("web"):
 				for p in BUBUEYS_PARCELS:
 					Later.drop_pack(p)
@@ -1065,9 +1067,29 @@ func credit_text() -> String:
 	return town.credit() if not town.plan.is_empty() else "Model street (not the real place)"
 
 
+func _seats(venue: String) -> Dictionary:
+	var sh: Shell = shells.get(venue)
+	if sh and sh.drawn() and "seats" in sh.root: return sh.root.seats
+	return {}
+
+
+func _sit(venue: String, key: String, restoring := false) -> void:
+	# In the browser the furniture is a separate download. The address
+	# stays in the save until the room arrives, or the player moves on.
+	if restoring and state() == "foot" and shells.has(venue) and not shells[venue].drawn():
+		hands.waiting = {"venue": venue, "key": key}
+		return
+	hands.waiting = {}
+	var seat: Dictionary = _seats(venue).get(key, {})
+	if seat.is_empty() or state() != "foot": return
+	if walker.body.distance_to(seat.seat.origin) > 2.1: return
+	hands.sit(venue, key, seat, restoring)
+
+
 func _nearest_interaction() -> Dictionary:
 	if journey.card_open():
 		return {}
+	if not hands.chair.is_empty(): return {"kind": "stand", "label": "Stand up"}
 	if journey.trip.is_charging():
 		return {"kind": "service", "stop": {}, "label": "Unplug (%d%%)" % roundi(journey.battery)}
 	if road != null and road.here != null:
@@ -1096,15 +1118,28 @@ func _nearest_interaction() -> Dictionary:
 					best = {"kind": "door", "venue": vid, "label": "Close door" if sh.door_open() else "Open door"}
 		var kind := str(v.get("kind", ""))
 		if kind == "cafe":
-			for aname in ["counter", "seat"]:
+			for aname in ["counter", "order"]:
 				var ap: Vector3 = sh.anchors.get(aname, Vector3.INF)
-				if not ap.is_finite():
-					continue
+				if not ap.is_finite(): continue
 				var d := Vector2(walker.body.x - ap.x, walker.body.z - ap.z).length()
 				if d < best_d:
 					best_d = d
 					var paid := journey.paid_venues.has(vid)
-					best = {"kind": "order", "venue": vid, "label": "Already paid" if paid else str(v.get("action_label", "Order here"))}
+					var label := "Already paid"
+					if not paid:
+						var bill := journey.bill(vid)
+						if bill.is_empty(): continue
+						label = "%s · %s" % [v.get("action_label", "Order"), journey.money_text(bill.total)]
+					best = {"kind": "order", "venue": vid, "label": label}
+			if walker.body.distance_squared_to(sh.frame.origin) < 1800.0:
+				var seats := _seats(vid)
+				for key in seats:
+					var delta: Vector3 = walker.body - seats[key].seat.origin
+					if absf(delta.y) > 1.0: continue
+					var d := Vector2(delta.x, delta.z).length()
+					if d < minf(best_d, 1.75):
+						best_d = d
+						best = {"kind": "sit", "venue": vid, "key": key, "label": "Sit at the table"}
 		elif kind == "hotel":
 			var ap: Vector3 = sh.anchors.get("desk", Vector3.INF)
 			if ap.is_finite():
@@ -1130,7 +1165,8 @@ func hud_dict() -> Dictionary:
 	else:
 		var inter := _nearest_interaction()
 		if not inter.is_empty():
-			extra.append(["E", str(inter.label)])
+			extra.append(["Q" if inter.kind == "order" else "E", str(inter.label)])
+		hands.hints(extra)
 		if state() == "foot" and ride and ride.near(walker.body):
 			extra.append(["F", "Get in"])
 		if state() == "car" and journey.battery <= 0.0:
@@ -1178,18 +1214,26 @@ func act(id: String) -> void:
 		return
 
 	match id:
-		"use":
+		"use", "order":
 			var inter := _nearest_interaction()
-			if inter.is_empty():
+			if inter.is_empty() or (id == "order" and inter.kind != "order"):
 				return
 			match str(inter.kind):
+				"sit":
+					_sit(inter.venue, inter.key)
+					_save_now()
+				"stand":
+					hands.stand()
+					_save_now()
 				"door":
 					var sh: Shell = shells[str(inter.venue)]
 					var opened := sh.toggle_door(town.footing)
 					hud.say("Door opened" if opened else "Door closed", 2.0)
 				"order":
 					var res := journey.pay_order(str(inter.venue))
-					if res.get("ok", false): ears.say("till", 58.0, venue_anchor(str(inter.venue), "order"))
+					if res.get("ok", false):
+						hands.pack()
+						ears.say("till", 58.0, venue_anchor(str(inter.venue), "order"))
 					hud.say(str(res.get("message", "")), 5.0)
 					_save_now()
 				"checkin":
@@ -1211,6 +1255,7 @@ func act(id: String) -> void:
 					_save_now()
 		"enter":
 			if ride and ride.near(walker.body):
+				hands.stand()
 				_door_time = 0.0
 				_door_way = _way_to_door()
 				_to_door = not _door_way.is_empty()
@@ -1291,7 +1336,7 @@ func act(id: String) -> void:
 			else: return
 			if ride and ride.seated: yaw = 0.0
 			pitch = 0.0
-		"window": hands.act(id)
+		"window", "arm", "eat", "sip": hands.act(id)
 		"who":
 			if you == null: return
 			_switch_figure(FIGURES[(FIGURES.find(who) + 1) % FIGURES.size()])
@@ -1632,7 +1677,8 @@ func _process(dt: float) -> void:
 	if seated: _to_door = false
 	if not seated and not blocked:
 		var before := walker.body
-		if not (_to_door and _walk_to_door(dt, wish)) and _crossing == "": walker.step(dt, wish, yaw, RUN if hud.keys.held("run", "foot") else WALK)
+		if wish != Vector2.ZERO: hands.stand()
+		if hands.chair.is_empty() and not (_to_door and _walk_to_door(dt, wish)) and _crossing == "": walker.step(dt, wish, yaw, RUN if hud.keys.held("run", "foot") else WALK)
 		if _waiting_for_ground(walker.body): walker.place(before)
 		elif dt > 0.0:
 			foot_speed = Vector2(walker.body.x - before.x, walker.body.z - before.z).length() / dt
@@ -1792,6 +1838,14 @@ func _sync_camera(dt: float) -> void:
 		camera.fov = FOV + ride.widens()
 		return
 	camera.fov = FOV
+	if not hands.chair.is_empty():
+		var eye: Vector3 = hands.chair.seat.origin + Vector3.UP * 0.72
+		var glance: float = hands.chair.get("glance", 0.0)
+		var side := 0.42 if glance == 0.0 else 0.42 * signf(glance)
+		var offset := Vector3(side, 0.22, 1.28) if over_shoulder else Vector3(0, 0.0, -0.13)
+		camera.rotation = Vector3(pitch, yaw, 0.0)
+		camera.position = eye + camera.basis * offset
+		return
 	if you and over_shoulder:
 		var to := shoulder.eye(walker, yaw, pitch, dt)
 		_ease = minf(1.0, _ease + dt / 0.8)
@@ -1935,6 +1989,7 @@ func _way_to_door() -> Array:
 
 ## Whoever is set down somewhere else is not on their way to a door any more, nor half through one, and the eye goes with them.
 func _let_go() -> void:
+	hands.clear()
 	_to_door = false
 	_to_leave = false
 	_door_way = []
@@ -1946,6 +2001,7 @@ func _let_go() -> void:
 
 
 func _get_in() -> void:
+	hands.clear()
 	_to_door = false
 	_crossing = "in" if _by_the_door(true, 1.0) else ""
 	ride.swings_door = _crossing == ""
@@ -1976,18 +2032,25 @@ func _walk_to_door(dt: float, wish: Vector2) -> bool:
 func _show_you(dt: float) -> void:
 	if you == null: return
 	you.visible = not journey.opening_active() and _viewer == Transform3D()
-	if not you.visible: return
+	if not you.visible:
+		hands.hide()
+		return
 	# Whoever steers or walks off is through the door at once, and so is whoever is somewhere else by now.
 	if _crossing != "" and ((_crossing == "in") != (state() == "car") or _wished or absf(ride.driver.speed()) > 0.5):
 		you.cut()
 		_crossing = ""
 	if _crossing != "":
+		hands.hide()
 		you.step(dt, {"how": _crossing, "at": ride.car.global_transform, "car": ride.car, "wheel": CarBody.rim_angle(ride.car.wheel_angle), "floor": walker.ground.floor_height_at,
 			"landing": Transform3D(Basis(Vector3.UP, walker.facing), walker.body), "seen": "all" if (ride.outside if _crossing == "in" else over_shoulder) else "shadow"})
 		return
 	if state() == "car":
 		you.step(dt, {"how": "car", "at": ride.car.global_transform, "car": ride.car, "wheel": CarBody.rim_angle(ride.car.wheel_angle), "seen": "all" if ride.outside else "headless"})
 		hands.lay()
+		return
+	if not hands.chair.is_empty():
+		you.step(dt, {"how": "seat", "at": hands.chair.seat, "seen": "all" if over_shoulder else "headless"})
+		hands.lay("seat")
 		return
 	var seen := "all"
 	# Nobody looks down their own collar.
@@ -1996,6 +2059,7 @@ func _show_you(dt: float) -> void:
 	if not over_shoulder: walker.facing = yaw
 	var feet := walker.body - Vector3.UP * (walker.lift + walker.rise)
 	you.step(dt, {"how": "foot", "at": Transform3D(Basis(Vector3.UP, walker.facing), feet), "speed": _foot_speed, "running": walker.stride.jogging, "lift": walker.lift, "load": walker.stride.load, "floor": walker.ground.floor_height_at, "seen": seen})
+	hands.lay("foot")
 
 
 # The eye is used to the light at once after a cut.
@@ -2225,9 +2289,9 @@ func _restore(from: Dictionary) -> void:
 			need_fig = false
 	else:
 		_saved_who = ""
-	hands.restore(from.get("hands"))
 	if from.get("journey") is Dictionary:
 		journey.restore(from.journey)
+	hands.restore(from.get("hands"))
 	var saved_stretch := str(from.get("stretch", ""))
 	var saved_at: Vector3 = from.get("at", Vector3.INF) if from.get("at") is Vector3 else Vector3.INF
 	var spec: Dictionary = journey.scene_spec(journey.active_scene)
@@ -2286,6 +2350,9 @@ func _apply_saved_pose(from: Dictionary) -> void:
 	if from.get("yaw") is float and is_finite(from.yaw):
 		yaw = from.yaw
 	walker.facing = yaw
+	if from.get("hands") is Dictionary and from.hands.get("chair") is Dictionary:
+		var chair: Dictionary = from.hands.chair
+		_sit(str(chair.get("venue", "")), str(chair.get("key", "")), true)
 
 
 func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: String, saved_at: Vector3) -> void:
