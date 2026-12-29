@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## Restore a trip with or without the optional road packs · 29 December 2026
+
+The three-stretch checkout passed 58 save checks. With all 15 packs installed, the same test mistook a successful restore at Plaskett for a lost save and expected a return to the falls to end at Point Sur. The story test made the same assumption on retry. The missing-pack case now registers a known stretch without installing it, while keeping the fallback available. A retry and a reload must reach McWay if it is installed.
+
+A trip whose road directory and download manifest are both missing returns to the current scene before preparing a second landscape. This keeps the normal offline message and retry path while avoiding an engine error and texture work. The 53 trip and 31 traveller-break checks passed on the full checkout before this change.
+
+The availability policy and route-specific fixtures stay in Wanderlust. A second place with the same manifest and fallback rules would justify a shared helper in Atum World.
+
 ## Checkpoint · 29 December 2026
 
 At the owner's word everything was brought to a stop, committed and pushed: [the handoff](docs/handoff-2026-12-29.md). Six lanes rest as `wip` on their own branches in both repositories: houses to Bubuey's, highway, first visit, next stop, hands, coast. Only the houses to 2,560 m are in main. The scripts that lay on one disk are in `records/workshop`, two old drafts of the plan in `refs/archive/t3`, three packs of the new coast in the store on Drive. The sweep of every 90 minutes is paused. Nothing new was built for this entry, so the checks are those of the entry below.
