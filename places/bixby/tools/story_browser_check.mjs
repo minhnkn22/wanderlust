@@ -936,6 +936,11 @@ if (mode === 'road') {
   await page.evaluate(() => window.storyDebug?.view('', ''))
 
   // 7. Collect the key before going upstairs to the last view.
+  if ((await getState()).seated) {
+    await page.keyboard.press('KeyF')
+    await page.waitForFunction(() => !window.storyState.seated)
+    await sleep(1300)
+  }
   await page.evaluate(() => window.storyDebug?.walkToAnchor('sf/golden-gate', 'checkin'))
   await sleep(300)
   await page.keyboard.press('KeyE')

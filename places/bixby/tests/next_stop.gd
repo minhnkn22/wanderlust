@@ -115,6 +115,7 @@ func run() -> void:
 	if selected.is_empty() or "save" in selected: await test_saves_at_each_stop(base.path_join("per-stop"))
 	if selected.is_empty() or "older" in selected: await test_old_saves(base.path_join("old-saves"))
 	if selected.is_empty() or "skip" in selected: await test_skip_by_n(base.path_join("skip-n"))
+	if selected.is_empty() or "window" in selected: await test_window(base.path_join("window"))
 
 	_clean_dir(base)
 	if ok and checks > 0:
@@ -622,4 +623,40 @@ func test_skip_by_n(prefix: String) -> void:
 		if not line.stop_by_id(expected_id).is_empty():
 			check(line.is_stop_done(expected_id), "N marked stop %s done so it is never asked again" % expected_id)
 	check(line.current_stop().id == "fort-point" and scene.journey.active_scene == "sf", "After skipping with N, Fort Point is next")
+	scene.free()
+
+
+## Follow exactly the five browser actions. The window anchor describes
+## the view outside the glass. A guest should still be inside the room.
+func test_window(save_prefix: String) -> void:
+	var scene := _open_story(save_prefix)
+	await _curtain(scene)
+	await _skip_opening(scene)
+	scene._travel("sf_bush")
+	await _curtain(scene)
+	if scene.state() == "car": _press(scene, "leave")
+	await _tick(scene)
+	var line = scene.journey.line
+	for at in ["checkin", "stairs", "stairs_top", "room", "window"]:
+		scene._run_web_cmd("anchor:sf/golden-gate:" + at)
+		await _tick(scene, 8)
+		if at == "checkin":
+			_press(scene, "use")
+			await _tick(scene)
+			check(line.is_step_done("bush", "checkin"), "Ellis hands over a key")
+		if at == "room":
+			check(line.is_step_done("bush", "upstairs"), "Reached the guest room at %s" % [scene.walker.body])
+	var win: Vector3 = scene.venue_anchor("sf/golden-gate", "window")
+	check(line.is_stop_done("bush"), "View from %s at %s did not register" % [scene.walker.body, win])
+	var floor_at: Vector3 = scene.venue_anchor("sf/golden-gate", "room")
+	check(absf(scene.walker.body.y - floor_at.y) < 0.15, "Stay upstairs at the window")
+	await _tick(scene, 10)
+	check(scene.journey.end_card_open, "Hotel card opens after the photograph")
+	_press(scene, "skip")
+	scene.walker.place(scene.venue_anchor("sf/golden-gate", "bedside"))
+	var bedside: Vector3 = scene.walker.body
+	_press(scene, "use")
+	await _tick(scene)
+	var door: Vector3 = scene.venue_anchor("sf/golden-gate", "room_door")
+	check(_walk(scene, door) < 0.32 and scene.walker.body.distance_to(bedside) > 1.4, "Clear way from bed to room door")
 	scene.free()

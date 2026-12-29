@@ -72,3 +72,13 @@ laptop. It suits somebody who is to look at a build today, without a package to 
 ### Time for optional draws
 
 After the early programs link, `atumAhead.bootBudgetMs` allows 180 ms by default for optional pipeline warm-up. Outstanding work carries on after boot. This budget is checked between batches. It bounds neither the earlier linking stage nor the cost of one graphics call. Compare repeated visits on the same graphics device at the same density.
+
+### Vertex inputs on first visit
+
+A recorded pipeline can have a disabled array for an integer input. WebGL 2
+uses a context-wide constant there, even on a new vertex array object. During
+preparation, `web/ahead.js` consults the linked shader, uses a floating point, signed or
+unsigned constant where needed and puts the original typed value back
+after each draw. It skips incompatible enabled arrays. No extra fields are
+required in a recording. Run `node tests/page.mjs` at the repository root to
+exercise the constant, mismatch and restoration cases.

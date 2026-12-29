@@ -2343,6 +2343,12 @@ func _run_web_cmd(cmd: String) -> void:
 		if parts.size() >= 3:
 			if parts[1] == "sm/bubueys" and not (shells.has("sm/bubueys") and shells["sm/bubueys"].drawn()): _bring_bubueys()
 			var target := venue_anchor(parts[1], parts[2])
+			# The window marker can be at eye height, outside the glass.
+			# Approach from this room, retaining its floor on an upper storey.
+			if parts[2] == "window" and target.is_finite():
+				var room := venue_anchor(parts[1], "room")
+				if room.is_finite():
+					target = Vector3(target.x, room.y, target.z).move_toward(room, 1.25)
 			if target.is_finite() and parts[2] == "bay" and state() == "car":
 				ride.set_down(Transform3D(Basis(Vector3.UP, shells[parts[1]].turn("bay")), target))
 			elif target.is_finite():

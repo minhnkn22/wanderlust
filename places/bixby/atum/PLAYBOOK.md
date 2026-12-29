@@ -392,3 +392,11 @@ Prove the change in two contexts, including a synthetic fixture without game con
 - Upstream change and tests, or local reason and extraction trigger
 - Two-context evidence, performance, fallback and known regressions
 - Consumer pin, package verification, rollback revision and next decision
+
+### Check integer inputs when preparing WebGL draws
+
+Record both the landscape and animated people. Check the browser console on
+a fresh load as well as the number of pipelines prepared. A successful link
+and a complete frame buffer alone cannot tell whether an integer vertex input
+got a floating point value. The play tools describe how to keep the drawing
+context intact even when the game left a vertex array disabled.

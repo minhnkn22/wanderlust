@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## The turn, the journal and the last window · 29 December 2026
+
+The sign, driver and trip now use the same road search. The passenger can put an arm out of the window, eat and drink at the table, and keep a picture of the sea. Ellis asks for the photograph of McWay Falls. Upstairs a guest can find the print. The room key leaves the last view to find. The hotel card waits for the shutter and offers free roam.
+
+The line, directions, shutter, print store and typed WebGL state restoration are in Atum World. California retains the itinerary, writing, meal and camera interactions, and which picture goes over the bed. The foundation pin includes [#115](https://github.com/anka-ventures-labs/atum-world/pull/115) and [#116](https://github.com/anka-ventures-labs/atum-world/pull/116). Chromium with Mesa replayed 764 recorded draws with zero errors or skips after 45 errors before the change.
+
+Godot 4.7.2 ran 256 in-order, saved and skipped-stop checks and 23 checks of detours and earlier saves. A separate final-room test reproduced the browser driver's attempt to stand outside the window on the ground floor. The driver now approaches the glass from inside the room. Six checks include the key, room, window, photograph, end card and passage back to the door after sleeping. A focused Chromium trip into the hotel earned its single stamp and opened the end card with no invalid WebGL draws. These CPU-only checks use on-demand rendering. They do not measure the Air's frame rate.
+
 ## Local road journal · 29 December 2026
 
 Atum World gains `interface/shutter.gd` for clean frames and `interface/prints.gd` for bounded local albums. These reuse Godot's viewport readback, JPEG encoder and Atum's checksummed `Keep`. The older `photo.gd` sends the player a file. The journal keeps its own pages beside the trip. The guide, controls, stop captions, clock and stamp stay in the story. Each album holds 32 pictures up to 960 × 540 and 96 KiB each before metadata and backups. It reads one slot at a time. The game decodes only the displayed page. Taking a picture reads the full frame and compresses on the main thread.
