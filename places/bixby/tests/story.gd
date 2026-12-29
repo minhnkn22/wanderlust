@@ -612,7 +612,8 @@ func run() -> void:
 	scene.road_load_timeout_ms = 60000
 	_press(scene, "advance")
 	await _curtain(scene)
-	check(scene.journey.active_scene == "big_sur" and scene.road != null and scene.road.here != null and scene.road.here.id == "point_sur", "Retry into Big Sur succeeded on point_sur")
+	var falls := "mcway" if FileAccess.file_exists(saved_stretches.path_join("mcway/town/town.json")) else "point_sur"
+	check(scene.journey.active_scene == "big_sur" and scene.road != null and scene.road.here != null and scene.road.here.id == falls, "Retry into Big Sur succeeded on %s" % falls)
 	# Bug (d): ears.settle() leaves zero stale SM places/rooms on Highway 1.
 	check(scene.ears.places.is_empty() and scene.ears._rooms.is_empty(), "ears.settle() left stale places or rooms on Highway 1")
 	# Bug (a): save while on Highway 1 and reload -> restores big_sur + stretch + position cleanly.
@@ -622,7 +623,7 @@ func run() -> void:
 	scene = _open_story(road_save_prefix)
 	await process_frame
 	while scene._restoring_road: await process_frame
-	check(scene.journey.active_scene == "big_sur" and scene.road != null and scene.road.here != null and scene.road.here.id == "point_sur", "Reload on Highway 1 restored big_sur and point_sur")
+	check(scene.journey.active_scene == "big_sur" and scene.road != null and scene.road.here != null and scene.road.here.id == falls, "Reload on Highway 1 restored big_sur and %s" % falls)
 	check(scene.walker.body.distance_to(road_pos) < 2.0, "Reload on Highway 1 preserved position")
 	var trip: Dictionary = scene.snapshot()
 	scene.free()
@@ -638,6 +639,7 @@ func run() -> void:
 	scene.journey.data.scenes.big_sur.stretches = "res://data/does_not_exist"
 	await scene._restore_road_async(trip, "big_sur", trip.stretch, trip.at)
 	scene._save_now()
+	check(scene._retry_restore.is_valid() and scene._aside_save.is_empty(), "A listed but offline road stays on N rather than becoming a missing save")
 	check(not scene._can_save() and scene.keep.read("auto", {}).get("stretch") == trip.stretch, "An offline reload cannot overwrite the saved stretch with the opening town")
 	scene.journey.data.scenes.big_sur.stretches = saved_stretches
 	_press(scene, "advance")

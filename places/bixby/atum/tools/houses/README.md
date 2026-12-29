@@ -115,6 +115,17 @@ drawn.write("homes.glb.bin", palette, picture.shape[0])
 - What `draw` tells of doors and gates is what [tools/streets/gardens.py](../streets/gardens.py) lays paths and drives from.
 - 66 houses take 17 s with three processes, 850 triangles each from afar and 1,100 more from near, and 36 KB each in a packed download.
 
+### Homes on piers
+
+For a narrow home raised above the ground, pass these options to `homes.draw` with the measured roof and ground.
+
+```python
+look = dict(kind="mobile", skin="boards", overhang=0.12, eaves=True,
+            skirt=("boards", (0.11, 0.23, 0.31)))
+```
+
+The preset puts the floor 0.62 m above the ground and spaces sliding windows along the sides. These are estimates. Set `eaves` for a fascia on a flat roof without a parapet. A `skirt` takes a finish and linear RGB colour. It adds panels and a trim strip to the existing base and fine meshes, leaving gate openings clear. The piers underneath are hidden and the crawl space is inaccessible. No extra material pass is required. See the flat and sloped fixtures in `tests/homes.py`.
+
 ## A house in a row
 
 [`terrace.py`](terrace.py) draws what `plain.py` cannot: the house of an inner town of about 1900, of which one sees the front and little else. `terrace.build(mesh, plan, at, along)`

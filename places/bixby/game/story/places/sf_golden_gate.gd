@@ -172,11 +172,10 @@ func _light(on: bool) -> void:
 	_on = on
 	for lamp in _lamps: lamp.visible = on or lamp.light_cull_mask == 2
 	for lamp in _street_lamps: lamp.visible = on
-	if _bulb: _bulb.emission_enabled = on
+	if _bulb: _bulb.emission_energy_multiplier = 3.0 if on else 0.0
 	if _lit:
 		# By day a window with a lamp behind it is a pane like the others.
-		_lit.emission_enabled = on
-		_lit.emission_energy_multiplier = 1.25
+		_lit.emission_energy_multiplier = 1.25 if on else 0.0
 		_lit.albedo_color = Color(0.9, 0.78, 0.5) if on else Color(0.16, 0.19, 0.22)
 		_lit.metallic = 0.0 if on else 0.6
 		_lit.roughness = 0.2 if on else 0.06
@@ -321,8 +320,9 @@ func _street() -> void:
 		_town().add_child(scene)
 		_bulb = StandardMaterial3D.new()
 		_bulb.albedo_color = Color(0.8, 0.8, 0.78)
+		_bulb.emission_enabled = true
 		_bulb.emission = Color(1.0, 0.9, 0.72)
-		_bulb.emission_energy_multiplier = 3.0
+		_bulb.emission_energy_multiplier = 3.0 if _on else 0.0
 		_looks["lamp.glass"] = _bulb
 		# Mended asphalt and driveways lie on scans, under the tone their points carry.
 		for row: Array in [["asphalt", "asphalt_04", Color(0.6, 0.6, 0.62)], ["concrete", "concrete_floor_worn_001", Color(2.9, 2.8, 2.7)]]:
@@ -417,6 +417,7 @@ func _dress(scene: Node3D, colours: Dictionary) -> void:
 		_lit.roughness = 0.2
 		_lit.emission_enabled = true
 		_lit.emission = WARM
+		_lit.emission_energy_multiplier = 1.25 if _on else 0.0
 		for k in ["window.pane", "window.lit", "door.glass"]: _looks[k] = _glass if k != "window.lit" else _lit
 	if not _looks.has("plain"):
 		# Everything of one plain colour is one surface whose points carry it.

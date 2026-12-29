@@ -27,8 +27,17 @@ const { sill, feet: pedals, cup: holder } = car.cabin.rests
 
 const dir = process.argv[2]
 mkdirSync(dir, { recursive: true })
+// Where the arms' own clips go besides, for Atum World's
+// tools/people/gestures.py. Nothing else changes with it.
+const apart = process.argv[3]
+if (apart) mkdirSync(apart, { recursive: true })
+// Quick rebuild of just the two players' arms. Never overwrite a full cast
+// or a base animation when producing the optional gesture library.
+const armsOnly = process.argv[4] === '--arms-only'
+if (armsOnly) assert(apart)
 let bytes = 0
 function save(file, data) {
+  if (armsOnly) return
   writeFileSync(join(dir, 'people-' + file), data)
   bytes += data.byteLength
 }
@@ -276,6 +285,48 @@ function capture(name, model, cup, frames, duration, sample) {
   return new T.AnimationClip(name, duration, tracks)
 }
 
+const WAVES = 7,
+  TURNS = 7
+
+// A single rigid grip, from the real palm and finger lengths, from reaching
+// open to closing on the object. Store the object's frame in the wrist.
+// The game fits the elbow to the live shoulder, holder and lips every frame.
+async function grips(key) {
+  const model = clone(await template(key))
+  const bones = {}
+  model.traverse((o) => {
+    if (o.isBone) bones[o.name] = o
+  })
+  const arm = limb(model, bones, 'R')
+  const scale = hip / at(bones.Bip01_Pelvis).y
+  const idle = await clip(presents(key) + '_idle')
+  const rack = snackRack(new T.Group())
+  // The cabin's actors are at natural scale. At the table and on foot
+  // they have a fitted height, while the things in their hands stay the
+  // same size. Solve again with the right radius in each skeleton's units.
+  return [1, scale].flatMap((size) => [rack.coffee, rack.meal].map((prop, i) => {
+    const name = (i ? 'TakeMeal' : 'TakeCup') + (size === 1 ? '' : 'Scaled')
+    let grip
+    const animation = capture(name, model, null, 2, 1, (closed) => {
+      applyClip(model, idle, 0)
+      // In this bake the actor faces +Z. The drinking opening and the bite
+      // on the bun face back towards the wearer. Keep fingers off the plate.
+      prop.position.set(-0.145, at(arm.upper).y - arm.a * 0.8, 0.32)
+      prop.rotation.set(0, Math.PI, 0)
+      const target = holdOf(prop, { scale: 1 / size, at: i ? 0.009 : prop.userData.hold.at })
+      const got = grasp(arm, { ...target, closure: closed })
+      assert(got.miss.length() < 0.002)
+      const inverse = arm.hand.getWorldQuaternion(new T.Quaternion()).invert()
+      grip = [
+        ...prop.position.clone().add(got.miss).sub(at(arm.hand)).applyQuaternion(inverse).toArray(),
+        ...inverse.multiply(prop.quaternion).toArray(),
+      ]
+    })
+    animation.grip = grip
+    return animation
+  }))
+}
+
 async function driving(key, cup) {
   const parent = new T.Group(),
     wheel = new T.Group()
@@ -417,6 +468,49 @@ async function driving(key, cup) {
         root.quaternion.premultiply(q)
       }),
     )
+  }
+  if (apart) result.push(raised(), outside())
+  // On the way between the wheel and the sill: the elbow up, and still
+  // inside the glass. `DriveLift` has it out of the window already.
+  function raised() {
+    return capture('DriveRaise', model, cup, 31, 1, (t) => {
+      const turn = (t - 0.5) * 1.5
+      driver.seat(vec(...driverSeat.eye), 0, 0, false, feet, false, turn * 0.24, turn * 0.16)
+      driver.rest('L', 'raise', vec(-0.61, 1.265, -0.345), down, 1, 0, vec(-0.61, 1.2, -0.05), vec(-0.1, 0, -1))
+      driver.wheel('R', turn + 0.273, 1, 0)
+      root.position.add(body.position.clone().applyQuaternion(body.quaternion.clone().invert()))
+    })
+  }
+  // The left arm held out in the wind: the elbow over the door's cap, the
+  // palm down and the thumb leading. Row by row, the wind lifts it from low
+  // to high, each row over the wheel's whole turn as in the clips above.
+  function outside() {
+    const wide = { reach: 0, bend: 0, deviation: 0, low: 9 }
+    const out = capture('DriveOut', model, cup, WAVES * TURNS, 1, (t) => {
+      const i = Math.round(t * (WAVES * TURNS - 1))
+      const turn = ((i % TURNS) / (TURNS - 1) - 0.5) * 1.5
+      const up = Math.floor(i / TURNS) / (WAVES - 1) - 0.5
+      driver.seat(vec(...driverSeat.eye), 0, 0, false, feet, false, turn * 0.24, turn * 0.16)
+      const tilt = 0.12 + 0.5 * up
+      const got = driver.rest(
+        'L',
+        'wind',
+        vec(-1.05 + 0.03 * Math.abs(up), 1.215 + 0.13 * up, -0.115),
+        vec(0, -Math.cos(tilt), -Math.sin(tilt)),
+        1,
+        0,
+        vec(-0.81, 1.165 + 0.02 * up, 0.045),
+        vec(-1, 0.1 + 0.4 * up, -0.42),
+      )
+      driver.wheel('R', turn + 0.273, 1, 0)
+      wide.reach = Math.max(wide.reach, got.miss.length())
+      wide.bend = Math.max(wide.bend, Math.abs(got.bend))
+      wide.deviation = Math.max(wide.deviation, Math.abs(got.deviation))
+      wide.low = Math.min(wide.low, parent.worldToLocal(at(model.getObjectByName('Bip01_L_Forearm'))).y)
+      root.position.add(body.position.clone().applyQuaternion(body.quaternion.clone().invert()))
+    })
+    console.log(key, 'arm in the wind (m, radians)', wide)
+    return out
   }
   console.log(key, 'window contact (m, radians)', errors)
   assert(errors.wheel < 0.012 && errors.rest < 0.012)
@@ -667,6 +761,7 @@ async function exportActor(key) {
       }),
     )
   }
+  if (isPlayer && apart) await writeArms(key, animations)
   applyClip(model, await clip(presents(key) + '_idle'), 0)
   model.updateMatrixWorld(true)
   model.traverse((o) => {
@@ -712,7 +807,30 @@ async function exportActor(key) {
   console.log(key, glb.byteLength, 'bytes', animations.length, 'animations')
 }
 
-for (const key of new Set([...playerKeys, ...data.crew.map((c) => c.key)]))
-  await exportActor(key)
+async function writeArms(key, animations) {
+  const own = animations.filter((a) => /^Drive(Out|Raise|Sill)$/.test(a.name))
+  for (const a of own) if (a.name !== 'DriveSill') animations.splice(animations.indexOf(a), 1)
+  own.push(...(await grips(key)))
+  writeFileSync(
+    join(apart, key + '.json'),
+    JSON.stringify({
+      waves: WAVES,
+      turns: TURNS,
+      clips: own.map((a) => ({
+        name: a.name,
+        duration: a.duration,
+        grip: a.grip,
+        tracks: a.tracks.map((t) => ({ name: t.name, times: [...t.times], values: [...t.values] })),
+      })),
+    }),
+  )
+}
+
+if (armsOnly) {
+  for (const key of playerKeys) await writeArms(key, await driving(key, drink()))
+} else {
+  for (const key of new Set([...playerKeys, ...data.crew.map((c) => c.key)]))
+    await exportActor(key)
+}
 save('cast.json', Buffer.from(JSON.stringify(data)))
 console.log('People bytes', bytes)

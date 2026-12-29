@@ -33,6 +33,6 @@ For an independent local backup run `git bundle create ../Wanderlust.bundle --al
 
 ### What else lies on GitHub
 
-- `refs/archive/t3/*` holds 43 worker branches of 18 to 22 December 2026, one commit each. Their work was assembled into main in other commits, and until 27 December they lay on one disk only. They are not in the list of branches. `git fetch origin 'refs/archive/*:refs/archive/*'` brings them.
+- `refs/archive/t3/*` holds 43 worker branches of 18 to 22 December 2026, one commit each, and since 29 December `end-to-end-game-plan` and `end-to-end-review`, the two drafts behind `docs/end-to-end.md`. Their work was assembled into main in other commits, and until 27 December they lay on one disk only. They are not in the list of branches. `git fetch origin 'refs/archive/*:refs/archive/*'` brings them.
 - [records/workshop](records/workshop/README.md) holds the scripts with which the native game is built, tested, photographed and streamed on the owner's Mac.
 - Downloaded surveys and photographs stay out of Git. The road's own store is in the owner's Google Drive, and the recipes in `godot/regions` and `places/bixby` fetch the rest again.

@@ -53,6 +53,12 @@ func run() -> void:
 	j.caffeine = 0.0
 	var order := j.pay_order("sm/bubueys")
 	check(order.ok, "Bubuey's order succeeds")
+	check(j.food == 25.0 and j.water == 40.0, "Payment leaves breakfast to eat")
+	check(j.trip.serving("sip").get("name") == "Mushroom Mocha", "A labelled takeaway cup")
+	for action in ["eat", "sip"]:
+		for i in 3:
+			check(j.trip.take_portion(action).get("remaining", -1) == 2 - i, "%s, one portion" % action)
+		check(j.trip.take_portion(action).is_empty(), "No more %s" % action)
 	check(absf(j.food - 97.0) < 1e-3, "Small Fry (meal) restores +72 food (got %.2f)" % j.food)
 	check(absf(j.water - 58.0) < 1e-3, "Mushroom Mocha (coffee) restores +18 water (got %.2f)" % j.water)
 	check(absf(j.comfort - 67.0) < 1e-2, "Coffee costs -13 comfort (got %.2f)" % j.comfort)

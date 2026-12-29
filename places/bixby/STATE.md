@@ -1,5 +1,11 @@
 # Where the work stands
 
+- **Highway 1, 29 December 2026.** Atum World `1bc370a6` on main. Run `tests/roadside.gd` on the installed road, `tests/road_finishes.gd` on either length, and `tests/verge.py` on Bixby. The full fifteen-stretch export builds with restored packs and the local sheets. The smaller web manifest can identify its fallback even when the authoring list includes Plaskett.
+
+- **Approach to Bubuey's, 29 December 2026.** New homes through 3,410 m. `tests/parked.py` recreates and repairs both obstructions. The two-way run cleared 129,220 walls. All 109,968 roadside walls matched in both directions and no lane became narrower. Atum World `d956605c` is on main.
+
+- **Road pack coverage, 29 December 2026.** The story can be tested on the three stretches in Git and on the restored coast. The save test keeps Point Sur available during its missing-pack case. A native retry reaches McWay when installed. An absent road and manifest take the offline path before loading a second landscape.
+
 - **Trip review, 28 December 2026.** The headless story passed 131 checks including a night at the hotel and reload. Keep the engine and story fixes together. After pinning Atum World `65780b4c`, try returning to Bubuey's from the highway in the exported page.
 
 - **Hotel review, 28 December 2026.** The headless story passed 126 checks including an offline reload followed by two presses of N. The browser keeps the save until restore succeeds. Recheck the exported page after pinning the engine's remote stretch retry fix.

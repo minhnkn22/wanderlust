@@ -34,6 +34,7 @@ var plan := {}
 var scans: RefCounted
 var room: Node3D
 var yard: Node3D
+var seats := {}
 var grove: Node3D
 var people: Array[MeshInstance3D] = []
 var guests: Array[MeshInstance3D] = []
@@ -338,6 +339,7 @@ func _furniture() -> void:
 					_wood(plain, finish)
 	yard = _furnished("yard")
 	if yard:
+		_benches(yard.data)
 		var paint := {}
 		for node: MeshInstance3D in yard.find_children("*", "MeshInstance3D", true, false):
 			# What the plan calls void, and the walls of a room that is the open air, are left out: a mesh of the rest.
@@ -385,6 +387,37 @@ func _outdoors(m: BaseMaterial3D, finish: String) -> void:
 	elif finish == "accent.soil":
 		m.albedo_color = Color(0.16, 0.12, 0.09)
 		m.roughness = 1.0
+
+
+# Anchor in the actual picnic furniture, not in the decoration or a guest.
+# Both tables and seats have their own stable names in the interior plan.
+func _benches(data: Dictionary) -> void:
+	seats.clear()
+	var index := {}
+	for row in data.interactions:
+		if row.kind != "sit" or not "table_" in row.owner: continue
+		var owner := str(row.owner)
+		index[owner] = index.get(owner, 0) + 1
+		var local := Vector3(row.at[0], row.at[1], row.at[2])
+		var taken := false
+		for guest in place.get("guests", []):
+			if Vector2(guest.at[0] - local.x, guest.at[2] - local.z).length() < 0.36:
+				taken = true
+				break
+		if taken: continue
+		var face := Vector3(row.target[0], local.y, row.target[2]) - local
+		var seat := court.global_transform * Transform3D(Basis.looking_at(face), local)
+		# Picnic table surface is at 0.75, bench at 0.44 (yard.json).
+		var key := "%s_%d" % [owner, index[owner]]
+		# Look along the court between the two walls, as in the reference
+		# view from the first bench. Keep a little of the table in frame.
+		var glance := 0.0
+		if local.x > 0.0:
+			var along: Vector3 = seat.basis.inverse() * court.global_basis.x
+			glance = -signf(along.x) * deg_to_rad(64.0)
+		seats[key] = {"seat": seat, "glance": glance,
+			"cup_rest": seat.translated_local(Vector3(0.19, 0.386, -0.40)),
+			"food_rest": seat.translated_local(Vector3(0.03, 0.356, -0.42))}
 
 
 func _furnished(name: String) -> Node3D:

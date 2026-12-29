@@ -33,13 +33,14 @@ LOOK = dict(
     wall=(0.62, 0.58, 0.5), trim=(0.75, 0.75, 0.72), door=(0.1, 0.05, 0.03), garage=(0.7, 0.7, 0.67), frame=(0.75, 0.75, 0.72),
     skin="stucco",          # of the walls: smooth, brick, stucco, boards
     base=None,              # [finish skin, colour, metres high]: a wainscot of brick or boards below the windows of the front
+    skirt=None,             # [finish skin, colour]: boards or sheet from the ground up to the floor, all the way round, where a house stands on piers
     porch=None,             # over the door: None, "shed" a sloping roof on two posts, "gable" one with a gable, "slab" a flat one
     bay=False,              # a window that stands out of the front, where a wall is long enough
     shutters=None,          # their colour, beside windows of one light
     cloth=None,             # the colour of awnings over some windows
     roof=("shingle", (0.12, 0.11, 0.1)),    # what a pitched roof is covered with
     flat=("felt", (0.5, 0.5, 0.48)),        # and a flat one
-    overhang=0.45, parapet=0.35,
+    overhang=0.45, parapet=0.35, eaves=False,       # `eaves`: flat roofs end in a board as pitched ones do, and have no parapet
     garage_at=None,         # (x, z) of the place: a drive ends there, and the wall behind it has the gate
     walk_at=None,           # (x, z): a path ends there, and the door is as near to it as a wall allows
     stacks=(),              # chimneys that the survey saw: [x, z, wide, deep, top] in the house's frame
@@ -53,6 +54,8 @@ KINDS = {
     "spanish": dict(front=(1.4, 1.45, 2.15, 3.8, "cross"), side=(0.8, 1.15, 2.15, 3.6, "cross"), floor=0.35, casing=0.0, deep=0.16, vents=False),
     "modern": dict(front=(2.4, 1.9, 2.5, 4.0, "plain"), side=(1.2, 1.3, 2.5, 4.4, "plain"), floor=0.15, casing=0.0, deep=0.1, vents=False),
     "flats": dict(front=(1.8, 1.25, 2.1, 3.4, "slide"), side=(1.2, 1.0, 2.1, 3.5, "slide"), floor=0.12, casing=0.0, deep=0.08, vents=False),
+    # A home that came on wheels: narrow, on piers behind a skirt, a small window for every room along its sides. For it: skirt, eaves, skin="boards", a small overhang.
+    "mobile": dict(front=(1.6, 1.05, 2.0, 2.6, "slide"), side=(1.0, 0.95, 2.0, 2.7, "slide"), floor=0.62, casing=0.05, deep=0.04, vents=False),
     "shed": dict(front=(0.8, 0.7, 2.0, 6.0, "slide"), side=(0.8, 0.7, 2.0, 7.0, "slide"), floor=0.05, casing=0.08, deep=0.05, vents=True),
 }
 SKINS = {"smooth": 0.0, "brick": 0.25, "stucco": 0.5, "boards": 1.0}
@@ -629,6 +632,7 @@ def draw(d, house, soil, look):
     f.update(wall=keep.paint(look["wall"], look["skin"], seed), trim=keep.paint(look["trim"]), door=keep.paint(look["door"]), garage=keep.paint(look["garage"]), frame=keep.paint(look["frame"]))
     look["tails"] = look["kind"] in ("bungalow", "cottage", "spanish") and look["overhang"] > 0.28
     if look["base"]: f["base"] = keep.paint(look["base"][1], look["base"][0], seed)
+    if look["skirt"]: f["skirt"] = keep.paint(look["skirt"][1], look["skirt"][0], seed)
     if look["shutters"]: f["shutters"] = keep.paint(look["shutters"])
     if look["cloth"]: f["cloth"] = keep.paint(look["cloth"])
     pieces, edges = shell(house, look)
@@ -783,6 +787,15 @@ def facing(w, wide, tall, every, storey, look, style, busy, rng):
     return out
 
 
+def skirt(d, w, holes, f, floor):
+    """What hides the piers: from below the ground to a hand below the floor, and a strip over it. Only a gate goes through it."""
+    gates = sorted((h[0] - 0.05, h[1] + 0.05) for h in holes if h[2] < floor - 0.2)
+    for u0, u1 in zip([w.a] + [g[1] for g in gates], [g[0] for g in gates] + [w.b]):
+        if u1 - u0 < 0.1: continue
+        w.box(d.base, f["skirt"], u0, u1, w.foot - 0.45, floor - 0.1, 0.0, 0.03, sides=ends(w))
+        w.box(d.fine, f["trim"], u0, u1, floor - 0.1, floor - 0.04, 0.0, 0.045, sides=ends(w))
+
+
 def openings(d, made, outer, look, style, f, rng, floor, ground, own, place, told):
     """Doors, gates and windows into the walls, and what hangs on them."""
     grounds = [w for w in made if w.ground]
@@ -848,6 +861,7 @@ def openings(d, made, outer, look, style, f, rng, floor, ground, own, place, tol
         front = w.side in looks_on
         wide, tall, head, every, bars = style["front" if front else "side"]
         if long(w) < 1.3 or long(w) * (w.least(w.a, w.b) - (w.foot if w.ground else w.low(w.a))) < 2.0:
+            if look["skirt"] and w.ground: skirt(d, w, holes[id(w)], f, floor)
             wall(d.base, f["wall"], w, holes[id(w)])
             continue
         level = floor
@@ -890,6 +904,7 @@ def openings(d, made, outer, look, style, f, rng, floor, ground, own, place, tol
                     w.box(d.base, f["base"], u0, u1, w.foot - 0.45, y1, 0.0, 0.05, sides=ends(w))
                     w.box(d.base, f["stone"], u0, u1, y1, y1 + 0.05, 0.0, 0.075, sides=ends(w))
             if storeys > 1 and look["kind"] in ("spanish", "flats", "bungalow"): w.box(d.base, f["trim"], w.a, w.b, floor + STOREY - 0.12, floor + STOREY + 0.06, 0.0, 0.045, sides=ends(w))
+        if look["skirt"] and w.ground: skirt(d, w, holes[id(w)], f, floor)
         wall(d.base, f["wall"], w, holes[id(w)])
         middle = [r for r in zip(w.rows, w.rows[1:]) if r[0][5] > r[0][4] + 0.2 and r[1][4] > r[1][5] + 0.2]
         if style["vents"] and middle:

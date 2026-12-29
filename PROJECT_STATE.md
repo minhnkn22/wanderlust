@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+**29 December 2026.** All fifteen Highway 1 stretches can load their own planting and road edges. The engine now asks for the next landscape early and cancels unfinished work when a player leaves. See [the streaming notes](docs/story-slice.md). The next integration is the first-visit shader work.
+
+**29 December 2026.** The survey and parking fixes now reach Bubuey's. [The street review](docs/story-slice.md) lists measured and inferred details and the five tight movements the shorter cars cleared. The full installed road passed 175 story checks and 59 save checks on the preceding town merge. Highway 1 planting and verge streaming are next.
+
 **Read [release one](docs/release-one.md) first:** the owner's word of 29 December 2026 on where the real place counts, the "next stop" line, the small actions, and what is missing before somebody else can play.
 
 ## Road journal · 29 December 2026
@@ -9,6 +13,12 @@ The story's photo album is local to each trip. P pauses to browse, Shift 6 frame
 ## Street directions · 29 December 2026
 
 The car sign reads 2.1 miles from Dewey Street to Bubuey's and 3.3 miles from the café to the California Incline. G and the sign both aim for the venue's marked bay or the checkpoint. Arrows and feet appear in the last 160 m before a turn. Arrival within 160 m takes precedence. Walking and Highway 1 keep their own signs.
+
+**Then the [handoff of 29 December 2026](docs/handoff-2026-12-29.md):** it records the checkpoint and has the owner's directions, the six branches with their next command, known faults and open questions.
+
+## Houses from 2,140 to 2,560 m · 29 December 2026
+
+On the owner's links (PR #119). 63 more, 433 from Dewey Street on; 55 MB before one can play. The last 850 m to Bubuey's are drawn on `feat/dewey`, not yet driven.
 
 ## Houses from 1,710 to 2,140 m · 29 December 2026
 

@@ -123,6 +123,7 @@ Copy the pinned addon as described in the [README](README.md). The stable Godot 
 | Rain | Falling drops, ground and walls that get wet and dry, puddles, an overcast sky, roofs that shelter. See [weather](addons/anka_world/weather/README.md) | When and how hard it rains, which surfaces drain, roof geometry |
 | Props, water and boats | Benches, lamps, sloops and packs from dimensions, hulls that ride the drawn waves, averaged ripples | Photographs and published sizes, moorings, wind and swell |
 | Cabins, cameras and keys | Light through measured glass, a follow boom for rooms, prompts and key lists | Glass corners, wall tests, words and actions |
+| Gestures | What hands do while the body drives, walks or sits: a window that sinks, an arm on its sill and out in the wind. See [gestures](addons/anka_world/gestures/README.md) | A figure with its clips, the cabin they were fitted to, the keys |
 | Handling | Doors, sliding panels, curtains that hang free, are tied back or let daylight through, taps, seats and things to pick up, with the rules that keep them out of walls and walkers | The model's nodes, points and colliders, the prompts' look and the keys |
 | Walking | A body moved by keys or by a tap on the floor, its way round things and through doors, low steps, jumps, shoes on uneven ground, gait and an eye that follows | Floors, blocks, the moving leaves, the start, the keys and where the eye looks |
 | Measuring | What a finger points at, a tape that finds corners and straightens, and a verdict on furniture: room, doors, the open side and the way to it | The model's triangles by thing, floors, things, doors and panels, the pieces on offer, the words and the buttons |
@@ -211,6 +212,8 @@ beside each other in numbers: `tests/anka_onward.gd` shows how.
 
 What people come to see stands on such a road too: an arch, a hung bridge, a shed for falling rock, a waterfall. Each has its maker already (`bridge.py`, `suspension.py`, `gallery.py`, `falls.py`), which wants only its measures: from laser points what the sky sees, from the builders' own journal what it does not, and a
 photograph to check against.
+
+Between the asphalt and the country lies the road's own edge, which no map has: gravel, grass, rails over a drop, posts with reflectors, rock at the foot of a cut. `tools/streets/roadside.py` sets it by the region's rules for every stretch alike, and `Roadside.along(road)` lays it as stretches come. Without it a drive passes smooth painted ground, however good the hills are.
 
 After every build lay a ruler down the whole road: `python3 -m tools.streets.profile` names each piece that is missing and each place steeper than a road can be. No picture from beside a bridge shows that its last metres dive.
 

@@ -1,0 +1,2 @@
+. ~/Wanderlust-native/tools/build-1480c48.env; P=${BIXBY:-$HOME/.t3/worktrees/wanderlust/t3-6bf3f795-8f990a1364807b1d/places/bixby}; F=$HOME/Wanderlust-native/work/sm-streets/full
+for t in saves trip start fort_point pull_in; do L=$HOME/Wanderlust-native/work/sm-streets/t_$t.log; rm -f $L; timeout 200 $GODOT --headless --path $F --script $P/tests/$t.gd > $L 2>&1; echo "== $t rc $?"; grep -nE "OK|FAIL|SCRIPT ERROR|^ERROR" $L | grep -v 'is not imported' | cut -c1-260 | head -12; done

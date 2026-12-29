@@ -40,6 +40,7 @@ What stands, grows, moves or is met, each for itself.
 | [architecture](architecture/README.md) | Frames, panes, walls and lit windows for buildings whose shape is known |
 | [breaking](breaking/README.md) | Panes, crates and walls that come apart where they are hit |
 | [fronts](fronts/README.md) | Fronts and roofs for every building of a town |
+| [gestures](gestures/README.md) | What hands do beside driving, walking and sitting: a window, an arm on the sill |
 | [handling](handling/README.md) | Doors, curtains, taps, seats and small things to pick up |
 | [kerbside](kerbside/README.md) | Poles, wires, lamps, signs, bins and bridges beside the streets of a town, and its pavement |
 | [landscape](landscape/README.md) | Ground from a grid of heights, as far as one sees |

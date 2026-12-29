@@ -60,6 +60,51 @@ class RecordingFooting extends RefCounted:
 	func add_boxes(rows: Array) -> void: boxes_count += rows.size()
 
 
+class AheadRecBridge extends RefCounted:
+	var counts := {}
+	var calls := []
+	var prefers := []
+	var curtain_events := []
+	var pending_before_open := {}
+	var polls := {}
+
+	func at(tag: String) -> void:
+		calls.append(["at", tag])
+
+	func soon(names: String, urgent: bool) -> void:
+		calls.append(["soon", names, urgent])
+
+	func over(names: String) -> void:
+		calls.append(["over", names])
+
+	func prefer(names: String) -> void:
+		prefers.append(names)
+		calls.append(["prefer", names])
+
+	func progress(needed: String) -> Dictionary:
+		var p := pending(needed)
+		return {"done": 0 if p > 0 else 1, "total": 1}
+
+	func pending(needed: String) -> int:
+		var total := 0
+		for name in needed.split(" ", false):
+			var c := int(counts.get(name, 0))
+			if c > 0:
+				var n := int(polls.get(name, 0)) + 1
+				polls[name] = n
+				if n >= 2:
+					counts[name] = 0
+					c = 0
+			total += c
+		calls.append(["pending", needed, total])
+		return total
+
+	func curtain(open: bool, first_open: bool) -> void:
+		curtain_events.append([open, first_open])
+		if open:
+			pending_before_open = counts.duplicate()
+
+
 class DelayedClipLater extends Node:
 	var asked := {}
 
@@ -162,6 +207,12 @@ func run() -> void:
 
 	# 8. Broken sm_plants retry + synchronous tree exit during Thicket.begin_bits() with real PCK drop.
 	_test_sm_plants_resilience(tmp_dir)
+
+	# 9. F2: Santa Monica occasions mapped (never "sm"), drive dropped on departure and urgently requested on return after Bixby reload.
+	await _test_f2_sm_occasions_and_return(tmp_dir)
+
+	# 10. F3: Evening save on Dewey Street and Bush Street asks & waits for "evening" behind curtain BEFORE first picture.
+	await _test_f3_evening_restore(tmp_dir)
 
 	_rm_tree(tmp_dir)
 	await process_frame
@@ -443,3 +494,102 @@ func _test_sm_plants_resilience(tmp_dir: String) -> void:
 		check(t_ref._exited and not t_ref._preparing, "Tree exit stopped Thicket.begin_bits() synchronously")
 		t_ref.follow(Vector3.ZERO)
 	st_exit.free()
+
+
+func _test_f2_sm_occasions_and_return(tmp_dir: String) -> void:
+	var save_dir := tmp_dir.path_join("save_f2")
+	DirAccess.make_dir_recursive_absolute(save_dir)
+	var packed: PackedScene = load("res://story.tscn")
+	var scene := packed.instantiate()
+	scene.saves = save_dir.path_join("story-f2")
+	root.add_child(scene)
+	await process_frame
+	var stub := AheadRecBridge.new()
+	stub.counts = {"drive": 10, "town": 8, "bubueys": 12, "big_sur": 0, "sf_bush": 0, "evening": 0}
+	scene.ahead.enabled = true
+	scene.ahead.bridge = stub
+	# Simulate being on Highway 1 (Bixby) after a reload where `drive` was deferred.
+	scene._mounted_scene = "big_sur"
+	scene.journey.active_scene = "big_sur"
+	scene._ahead_step()
+	var dropped_drive := stub.calls.any(func(c): return c[0] == "over" and str(c[1]).split(" ").has("drive"))
+	check(dropped_drive, "F2: leaving SM for big_sur releases 'drive' via ahead.over(): %s" % [stub.calls])
+	stub.calls.clear()
+	stub.polls.clear()
+	stub.counts["drive"] = 10
+	# Return from Bixby to Santa Monica (Dewey Street): must ask urgently for 'drive' (NEVER 'sm') and wait until 0 pending!
+	scene._travel("sm", "", Vector3.INF, false, "sm/dewey")
+	for _i in 240:
+		await process_frame
+		if not scene.hud.curtain.busy and not scene._travelling and scene._mounted_scene == "sm":
+			break
+	var asked_sm := stub.calls.any(func(c): return c[0] == "soon" and str(c[1]).split(" ").has("sm"))
+	var asked_drive := stub.calls.any(func(c): return c[0] == "soon" and bool(c[2]) == true and str(c[1]).split(" ").has("drive"))
+	check(not asked_sm, "F2: returning to Santa Monica must NEVER ask for unrecorded occasion 'sm': %s" % [stub.calls])
+	check(asked_drive, "F2: returning from Bixby to SM Dewey must urgently ask for 'drive': %s" % [stub.calls])
+	check(int(stub.counts.get("drive", -1)) == 0, "F2: curtain must wait until deferred 'drive' finishes compiling (left=%d)" % int(stub.counts.get("drive", -1)))
+	# Return to Bubuey's from sf_bush: must ask for 'bubueys' (and 'town'), never 'sm'.
+	stub.calls.clear()
+	stub.polls.clear()
+	stub.counts["bubueys"] = 12
+	stub.counts["town"] = 8
+	scene._mounted_scene = "sf_bush"
+	scene.journey.active_scene = "sf_bush"
+	scene._travel("sm", "", Vector3.INF, false, "sm/bubueys")
+	for _i in 240:
+		await process_frame
+		if not scene.hud.curtain.busy and not scene._travelling and scene._mounted_scene == "sm":
+			break
+	var asked_bub := stub.calls.any(func(c): return c[0] == "soon" and bool(c[2]) == true and str(c[1]).split(" ").has("bubueys"))
+	check(asked_bub, "F2: returning to SM Bubuey's must urgently ask for 'bubueys': %s" % [stub.calls])
+	scene.free()
+
+
+func _test_f3_evening_restore(tmp_dir: String) -> void:
+	var save_dir := tmp_dir.path_join("save_f3")
+	DirAccess.make_dir_recursive_absolute(save_dir)
+	var packed: PackedScene = load("res://story.tscn")
+	# 1. Evening save on Dewey Street (20:30, sun < 0 deg, not afar, no parcels): _restore must defer and wait for 'evening' BEFORE curtain opens!
+	var s1 := packed.instantiate()
+	s1.saves = save_dir.path_join("story-f3-dewey")
+	root.add_child(s1)
+	await process_frame
+	s1.journey.trip.hour = 20.5
+	s1._sync_clock_light(true)
+	var dewey_eve: Dictionary = s1.snapshot()
+	var stub1 := AheadRecBridge.new()
+	stub1.counts = {"drive": 0, "evening": 15}
+	s1.ahead.enabled = true
+	s1.ahead.bridge = stub1
+	s1._restore(dewey_eve)
+	for _i in 240:
+		await process_frame
+		if not s1._restoring_road and stub1.curtain_events.any(func(e): return bool(e[0])):
+			break
+	var asked_eve_dewey := stub1.calls.any(func(c): return c[0] == "soon" and bool(c[2]) == true and str(c[1]).split(" ").has("evening"))
+	check(asked_eve_dewey, "F3: evening save on Dewey Street must urgently ask for 'evening' before first picture: %s" % [stub1.calls])
+	check(int(stub1.pending_before_open.get("evening", -1)) == 0, "F3: Dewey evening save must hold curtain until 'evening' reaches 0 pending (at open=%s)" % [stub1.pending_before_open])
+	s1._save_now()
+	check(stub1.prefers.any(func(p): return str(p).split(" ").has("evening")), "F3: saving in the evening records 'evening' in ahead.prefer(): %s" % [stub1.prefers])
+	s1.free()
+
+	# 2. Evening save at Bush Street (20:30): _restore_road_async must ask & wait for BOTH 'sf_bush' and 'evening' BEFORE curtain opens!
+	var s2 := packed.instantiate()
+	s2.saves = save_dir.path_join("story-f3-bush")
+	root.add_child(s2)
+	await process_frame
+	var bush_eve: Dictionary = dewey_eve.duplicate(true)
+	bush_eve.journey["active_scene"] = "sf_bush"
+	bush_eve["at"] = Vector3(-88.0, 51.9, 37.8)
+	var stub2 := AheadRecBridge.new()
+	stub2.counts = {"sf_bush": 10, "evening": 15}
+	s2.ahead.enabled = true
+	s2.ahead.bridge = stub2
+	s2.journey.restore(bush_eve.journey)
+	await s2._restore_road_async(bush_eve, "sf_bush", "", bush_eve.at)
+	var asked_eve_bush := stub2.calls.any(func(c): return c[0] == "soon" and bool(c[2]) == true and str(c[1]).split(" ").has("evening"))
+	var asked_bush := stub2.calls.any(func(c): return c[0] == "soon" and bool(c[2]) == true and str(c[1]).split(" ").has("sf_bush"))
+	check(asked_bush and asked_eve_bush, "F3: evening save at Bush Street must urgently ask for both 'sf_bush' and 'evening': %s" % [stub2.calls])
+	check(int(stub2.pending_before_open.get("evening", -1)) == 0 and int(stub2.pending_before_open.get("sf_bush", -1)) == 0,
+		"F3: Bush Street evening save must wait for both 'sf_bush' and 'evening' before curtain opens (at open=%s)" % [stub2.pending_before_open])
+	s2.free()

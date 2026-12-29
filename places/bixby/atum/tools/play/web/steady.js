@@ -4,7 +4,7 @@
 //
 //   atumSteady.broken   how often it broke     atumSteady.waits   whether it waits now, for the page to say so
 (() => {
-  const plain = window.fetch, state = window.atumSteady = { broken: 0, waits: false, patience: 20000, tries: 40, pause: 1000 }
+  const plain = window.fetch, state = window.atumSteady = { broken: 0, waits: false, patience: 20000, optionalPatience: 8000, tries: 40, pause: 1000 }
   const rest = (ms) => new Promise((then) => setTimeout(then, ms))
   // One look at a piece: hands over what is new in it. True if all of it has come.
   const look = async (address, size, given, take) => {
@@ -43,6 +43,15 @@
       out.close()
     },
   })
+  // Optional single-try text fetch with its own short deadline, outside the retry loop (e.g. programs.json).
+  state.once = async (address, ms = state.optionalPatience) => {
+    const line = new AbortController()
+    const clock = setTimeout(() => line.abort(), ms)
+    try {
+      const answer = await plain(address, { signal: line.signal })
+      return answer.ok ? await answer.text() : null
+    } finally { clearTimeout(clock) }
+  }
   window.fetch = (what, how) => {
     const [, folder, name] = typeof what === 'string' ? what.match(/^([^?]*\/)?([^/?]+)$/) ?? [] : []
     const pieces = Object.hasOwn(window.atumPieces ?? {}, name ?? '') ? window.atumPieces[name] : null

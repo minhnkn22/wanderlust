@@ -840,7 +840,7 @@ func bill(venue_id: String, item_ids := [], tip_percent := -1) -> Dictionary:
 	}
 
 
-## Pays the default (or selected) order once per venue and restores the exact old-game nutrition/coffee effects.
+## Pays the default (or selected) order once per venue and packs the portions. Their effect comes at the mouth.
 ## Repeat calls never charge again.
 func pay_order(venue_id: String, item_ids := [], tip_percent := -1) -> Dictionary:
 	if not venues.has(venue_id):
@@ -862,7 +862,7 @@ func pay_order(venue_id: String, item_ids := [], tip_percent := -1) -> Dictionar
 	var saved_receipt := receipt.duplicate(true)
 	saved_receipt.erase("rows")
 	paid_venues[venue_id] = saved_receipt
-	trip.apply_order(receipt.rows)
+	trip.pack_order(receipt.rows, venue_id)
 	var earned_id := ""
 	for cp in checkpoints:
 		if str(cp.get("rule", "")) == "order" and str(cp.get("venue", "")) == venue_id:

@@ -68,6 +68,8 @@ def deck(put, plan, height):
       bents      where its columns stand, as shares of the way from end to end; `column` [how thick, from one to the next]
       barrier    how high the rail of concrete at both edges is; `middle` o of one between the carriageways
       walls      [{"line": [[s, o], ...], "top": y, "side"}] walls against the noise, on the deck and past its ends on the ground
+      joints     how wide the gaps are that let a bridge grow in the sun, across edge, rail and wall over every row of columns and at both ends; without it none are drawn
+      panels     {"long", "wide", "foot"}: the walls are laid in lengths with a finer gap between, on a foot of concrete so high. Gaps are lines a centimetre off the face: they take no other finish
     Gives back what stops feet and wheels: posts [x, z, how thick] and walls [x, z, x, z, top, foot]."""
     zero, way = np.array(plan["zero"], float), np.array(plan["way"], float) / np.hypot(*plan["way"])
     side = np.array([-way[1], way[0]])
@@ -181,6 +183,31 @@ def deck(put, plan, height):
             for v, e in ((p, -1), (q, 1)):
                 if (i == 0 and e < 0) or (i == len(s) - 2 and e > 0): quad("deck.wall", y(v + n, foot[0]), y(v - n, foot[0]), y(v - n, top), y(v + n, top), unit(q - p) * e)
             walls.append([float(p[0]), float(p[2]), float(q[0]), float(q[2]), top, foot[0] + .3])
+    gap, panels = plan.get("joints", 0), plan.get("panels")
+
+    def line(o, s, faces, low, high, wide):
+        """A gap across what stands along the road at o, on each of its two faces: [how far out, to which side]."""
+        for off, f in faces:
+            quad("deck.deep", *(at(s + a * wide / 2, o(s) + off, y) for a, y in ((-1, low), (1, low), (1, high), (-1, high))), at(0, f, 0) - at(0, 0, 0))
+    joints = lambda o: [first(o) + (last(o) - first(o)) * k for k in (0, *plan["bents"], 1)]
+    if gap:
+        for e, f in ((e0, -1), (e1, 1)):
+            for s in joints(e): line(lambda s: e, s, [(f * .01, f)], road(s) - deep, road(s) + high, gap)
+    for wall in plan.get("walls", []):
+        marks_ = np.array(wall["line"], float)
+        o = lambda s: np.interp(s, marks_[:, 0], marks_[:, 1])
+        cuts = joints(marks_[:, 1].mean()) if gap else []
+        both = [(.11, 1), (-.11, -1)]
+        for s in cuts: line(o, s, both, road(s), wall["top"], gap)
+        if not panels: continue
+        ends = marks_[0, 0], *cuts, marks_[-1, 0]
+        for a, b in zip(ends, ends[1:]):
+            for s in np.linspace(a, b, max(1, round((b - a) / panels["long"])) + 1)[1:-1]: line(o, s, both, carried(s, o(s)), wall["top"], panels["wide"])
+            for p, q in zip((c := np.linspace(a, b, max(1, round((b - a) / 6)) + 1)), c[1:]):
+                y = [carried(v + d, o(v)) + panels["foot"] for v, d in ((p, .3), (q, -.3))]
+                for f in (1, -1):
+                    quad("deck.concrete", at(p, o(p) + f * .16, y[0] - panels["foot"] - .3), at(q, o(q) + f * .16, y[1] - panels["foot"] - .3), at(q, o(q) + f * .16, y[1]), at(p, o(p) + f * .16, y[0]), at(0, f, 0) - at(0, 0, 0))
+                    quad("deck.concrete", at(p, o(p) + f * .16, y[0]), at(q, o(q) + f * .16, y[1]), at(q, o(q) + f * .1, y[1]), at(p, o(p) + f * .1, y[0]), (0, 1, 0))
     return posts, walls
 
 

@@ -31,3 +31,11 @@ var text := Line.format_actions(line.current_lesson().get("text", ""), keys.cap)
 - No failure states, timers that lock progress, or branching combat/stealth rules: steps complete in any order of arrival, unplayable stops stay dormant data until turned on, and lessons can be disabled and saved.
 
 Verified by `tests/anka_trip.gd` (coastal EV drive in USD, Hokkaido winter drive in JPY, 100 km assisted simulation) and `tests/anka_line.gd` (a harbour ferry run and a pottery kiln workshop).
+
+## Takeaway portions
+
+Give each eligible item in the rules an `action`, for example `"sip"`, `"eat"` or `"warm"`. A custom item table replaces the default one. Call `pack_order(rows, source)` once after payment. Each row is an item key or a dictionary with `item` and optional display `name`. The method returns the number packed. Rows without a known action are skipped. The caller controls payment and repeat purchases.
+
+`serving(action)` returns a detached copy of the first matching provision with its kind, source, name and remaining count. Fresh orders come first. Call `take_portion(action)` at the gesture's point of contact. It applies one set of effects, returning the new count including zero on the last taste. Both lookups return an empty dictionary for an empty bag. `apply_order` still consumes an entire meal on the spot.
+
+The bag takes one small record per serving and a lookup walks it in order. Save the trip as usual. Old receipts never turn into free second meals. A restore skips an unknown item and clamps its count to the current recipe. The `anka_trip` checks also try a second rule set with a different action.

@@ -44,12 +44,14 @@ if `assets/people/rocketbox` is there. Without anybody the glass is dark.
 | `worn.gd` | The surface of a real road off a photograph, by `tools/streets/worn.py`: `worn.open(path)`, `worn.bind(material)`. `worn_road.gdshader` is a road with it, a mesh whose UV is metres along and metres to the left. A shader of your own includes `worn.gdshaderinc` and multiplies by `anka_worn(at)` |
 | `kerb.gd` | Gutter, kerb and pavement along a line, lowered for driveways and for people (with yellow bumps), and painted red, yellow or any colour with as much of it left as you say: `kerb.open(path)`, `kerb.height(x, z)` (the top begins at the foot of the face, for one steps up), `kerb.weather(rain)`. For a road that is drawn by itself. A town of `town.gd` has its own pavements |
 | `suspension.gd` | A hung bridge made by `tools/streets/suspension.py`: `bridge.open(folder)`, then turn and place the node (x across, y up, -z along). Solids are one painted surface; ropes, rails and far bars are strands. `bridge.strand` is their material: `lamps` lights the lamps among them at night. `bridge.lamps` and `bridge.beacons` say where real light may stand, `bridge.measures` what it measures |
+| `roadside.gd` | The edge of a country road as `tools/streets/roadside.py` wrote it: gravel that thins out grain by grain (`roadside.gdshader`), tufts of grass, steel rails on posts over a drop, delineators, loose rock at the foot of a cut bank (`stones/stones.gd`, if a folder of stones is told). `side.open({"gravel": picture, "stones": folder})`, `side.lay(sheet, ground)`; `Roadside.along(road, {...})` gives every stretch of an `onward/road.gd` that brings a `roadside.json` its own, as it comes. Squares of 96 m, one mesh a kind, none drawn beyond its `reach`; sizes and tones are words of `DEFAULTS`, California's unless told. `laid` counts what was made Its rails are walls of the stretch's ground (`walls(sheet)`, handed over by `along`): nobody drives through one. |
 | `strand.gdshader` | Thin things far off without flicker: two triangles a strand, turned to the eye, never thinner than `least` dots of the screen and fainter instead. NORMAL is the way it runs, UV.x its side, UV2.x half its thickness, UV2.y 1 for a lamp, COLOR its paint. It writes no depth and throws no shadow: before something that reads the picture behind it, such as clear water, it may be painted over |
 | `kerb_standards.json` | How high, how steep and how broad: `caltrans A2-6`. Any number can be another in the plan's `style`, down to a granite edge without a gutter. Add your road authority's as another entry |
 | `letters.json` | Words as American roads have them, eight feet long, as strokes |
 | `town.gd` | The picture. `came(id, node)` and `left(id)` tell when a section is there, to dress it with fronts, trees and lamps |
 | `sheet.gd` | All ground of a town that was built with `"sheet": true`, in one draw call for each section, with the colours of an aerial photograph and grain, cracks, joints and tufts on top: `Sheet.new().dress(town, {"grain": ..., "relief": ..., "slab": ..., "cracks": ...})` |
 | `footing.gd` | The ground for a walker. `kind(x, z)` says what lies there. A room inside a house is a rectangle in `floors`, and its door an opening in `gaps`. `room(at)` says whether somebody can stand there among walls, blocks and cars. `places` are grounds of their own in a hole of the town. What it answers, and what a ground of your own has to for `driver.gd` and `traffic.gd`: [underfoot.gd](../underfoot.gd), `WHEELS`. Hundreds of trunks and posts go into `add_posts`, what has four sides into `add_boxes`: they cost nothing until somebody is beside them. What comes and goes stays in `blocks` |
+| `directions.gd` | Metres left by road, and the side, distance and street of the next turn. Shares the driver's choice of lanes. |
 | `network.gd` | Lanes and turns. `nearest(point, heading)` finds the lane somebody is in, `route(from, to, wide)` the quickest way, `pace(lane, s)` how fast one drives there |
 | `traffic.gd` | Who drives. No drawing, no nodes |
 | `signals.gd` | Traffic lights: masts with arms, heads, walk signs, buttons and street lamps, from rows, or for every crossing of a town that has lights: `signals.setup(Signals.of_town(town.network()))`, then `follow(traffic)`. Also amber lamps that blink and signs with a walker |
@@ -105,6 +107,21 @@ anywhere, or 45 s of standing by itself. Then darken the picture, call `driver.r
 
 After two rescues on one trip the third sets it down at the goal. It stops with its nose behind the end of a lane, so up to 4.4 m short of a point at the very end. It
 does not go round corners where its body would touch a house, which can leave narrow old streets without a way.
+
+For a sign, keep one `Directions.new()` per driver and call `follow(driver, goal, dt)` with the same point as `go(goal)`.
+The result gives `left` in metres to the stop and the next turn's `side` (`left` or `right`), `distance` in metres and `street`
+(empty if unnamed). With no turn left, the side is empty and distance infinite. No reachable lane, or a goal of
+`Vector3.INF`, gives an empty dictionary. For the path alone, `driver.route_to(goal)` gives lane IDs in `path` and
+how many metres along the last lane in `stop`. Neither starts the car.
+
+The driver and sign use the same lane search. The sign stores a distance per lane and a record per turn.
+With the wheel in hand it projects onto at most five nearby parts of that path each step. Once in traffic it
+reads the actual route and position. Changing goal or network takes effect immediately. Off course, a new
+search waits until the previous one is a second old. The 4 m tolerance, a 2 m change of position or about
+26 degrees of heading to search again, and the 8 degree minimum for a shallow fork are estimates for city streets.
+The sign counts lanes and junctions, omitting the way out of a driveway and across a car park. It skips
+same-name bends and straight crossings, and combines two turns in the same direction through an unnamed
+link shorter than 30 m. It gives no instructions for reversing or going round a roundabout.
 
 In `tests/anka_driver.gd` a careless player holds random keys for half a minute, asks to be driven somewhere, and does so six times in a row. In the two invented quarters
 and on the maps of Naples, London, Amsterdam and Saigon it always arrived.
@@ -208,3 +225,7 @@ its triangles and no shadow. Beside a wide road in Malibu 341 cars cost 1.5 to 3
 `parking.gd` represents a roadside stop as plain data (`{lane, leave_s, bay_s, join_lane, join_s, bay, offset, kerb, clear_of_lane}`) or derives the nearest clear kerb-side shoulder turnout from a point (`Parking.turnout()`), checking `ground.body_clear()`, water, cross-slope, grade, parked cars (`traffic.parked`), and driving lanes. When no clear shoulder exists and traffic is behind, it declines (`no_shoulder`) rather than stopping in a busy lane.
 
 `driver.pull_in(target, opts)` approaches on-lane, signals toward the kerb, transitions smoothly off-lane along a $C^3$ septic Frenet curve (bounded lateral acceleration and jerk, zero steering jump) while `driver.seen()` keeps traffic informed so following cars pass cleanly. `driver.rejoin(to)` signals back toward the lane, waits for a safe TTC gap in `traffic`, and merges smoothly back onto the lane. Any manual input immediately hands the wheel back to the player. Verified by `tests/anka_parking.gd` on right-hand straight and left-hand sloped winding networks.
+
+## A roadside on the way
+
+Set `near` before `lay(sheet, ground, true)` to assemble the nearest pieces first. Both a single rail and a sheet with multiple edges use the same ground check. Rings default to 300 m. Use `more_left()` to count pending work, including a ring awaiting a piece of ground. `Roadside.along` arranges this and cancels outstanding requests if the road abandons the stretch.

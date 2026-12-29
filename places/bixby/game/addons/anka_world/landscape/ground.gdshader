@@ -23,6 +23,16 @@ uniform vec3 cliff_mean = vec3(0.1);
 // The normal's upward part where rock begins to show, and where nothing else is left.
 uniform vec2 steep = vec2(0.80, 0.62);
 uniform float wet = 0.0;
+// What green ground reflects against what the photograph says, three numbers. A photograph from the air has the haze below the aeroplane in it and looks straight
+// down on lit crowns: from a road the same scrub is seen from its side, with its own shade in it, and is far darker. Photographs from the ground tell by how much.
+uniform vec3 green_tone = vec3(1.0);
+// The same for ground that is not green: the haze makes dry grass and dirt grey and blue.
+uniform vec3 dry_tone = vec3(1.0);
+// The most that open ground reflects there: dry sand gives back 0.42 of all light. A photograph has white lines, roofs and glare beside a road that are brighter, and
+// with the road taken out they would lie there as snow.
+uniform float brightest = 1.0;
+// The region's stone, linear, and how much of a cliff is that and not what the photograph has there.
+uniform vec4 stone_tone = vec4(0.17, 0.15, 0.125, 0.55);
 // Height of still water: what the waves reach is dark.
 uniform float water = -1000.0;
 
@@ -147,6 +157,8 @@ void fragment() {
 		hidden = under.a * (1.0 - smoothstep(0.8 * below_to, below_to, far));
 		seen.rgb = mix(seen.rgb, under.rgb, hidden);
 	}
+	seen.rgb *= mix(dry_tone, green_tone, smoothstep(0.12, 0.5, seen.a));
+	seen.rgb *= min(1.0, brightest / max(dot(seen.rgb, vec3(0.3, 0.59, 0.11)), 1e-3));
 	vec3 share = pow(abs(up), vec3(6.0));
 	share /= share.x + share.y + share.z;
 	vec3 lean = vec3(0.0);
@@ -200,7 +212,7 @@ void fragment() {
 		vec3 close = vec3(1.0);
 		if (near > 0.0) close = mix(vec3(1.0), grain_of(laid(ROCK, sizes.z, share, 0.8 * near, lie), rock_mean), 0.8 * near);
 		// A cliff takes up few pixels of a picture from above, and its colour there is that of its edges. Half of it is the stone's own.
-		vec3 stone = mix(seen.rgb, vec3(0.17, 0.15, 0.125) * mix(1.0, bright / 0.12, 0.5), 0.55);
+		vec3 stone = mix(seen.rgb, stone_tone.rgb * mix(1.0, bright / 0.12, 0.5), stone_tone.a);
 		colour = mix(colour, stone * whole * close, bare);
 		lean += bare * lie;
 	}

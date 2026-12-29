@@ -18,6 +18,8 @@ node_modules/
 /game/data/stretches/*/*
 !/game/data/stretches/*/houses/
 !/game/data/stretches/*/swell.*
+# The road's edge of each stretch is small and made from the lanes (sources/rebuild.sh STRETCH verge): it lies here.
+!/game/data/stretches/*/roadside.json
 !/game/data/stretches/bixby/*
 !/game/data/stretches/little_sur/*
 !/game/data/stretches/point_sur/*

@@ -80,6 +80,7 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **A new rule for traffic is a new kind of standing still.** The car that drives by itself crept through its first red light: what frees a stuck car took waiting for being stuck. Look for everything that watches for a car that does not move.
 - **Work out braking from the line, not from the car before.** A light treated as a standing car made drivers crawl up to it from a hundred metres away. An even braking to the line, begun half a second early, looks like a person.
 
+- **A pose is checked at its ends, an arm goes wrong between them.** An arm on a window sill touched to the millimetre, and its elbow went 10 cm through door and glass on the way there: the one pose in between had been fitted to the woman and tried on the man. Measure the drawn skin on every few frames of the way, for every figure.
 - **Between two frames blend points, not a turn and a way.** Where a bone's turn is told about the feet, half a turn with half a way throws the hand aside: 22 cm here, unseen in still pictures of whole frames. Look between the frames too.
 - **Look at how a recorded motion begins and ends.** Motions of one set are said to share a stance, and one of them held a hand 79 degrees off it. Measure that for every bone, and lead over the ends.
 - **Move bodies every drawn frame, not every physics tick.** At 55 frames a second a 60 Hz tick made clips change 20 times in two seconds and speed swing between 4 and 8 m/s.
