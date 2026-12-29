@@ -103,8 +103,10 @@ page.on('console', (m) => {
 })
 page.on('pageerror', (e) => errors.push('PAGEERROR: ' + String(e).slice(0, 300)))
 page.on('crash', () => errors.push('CRASHED'))
+let arrivals = null
 page.on('response', (r) => {
   if (r.status() === 200) {
+    if (arrivals) arrivals.push([Date.now(), r.url().split('/').slice(-3).join('/')])
     const cl = Number(r.headers()['content-length'] ?? 0)
     if (cl > 0) transferBytes += cl
   }
@@ -129,9 +131,14 @@ await page.addInitScript((rec) => {
     return out
   }
   window.__frames = []
+  // What the story passed through, noted by the page itself: over a slow line whoever asks from outside comes too late.
+  const past = window.__past = []
   let last = 0
   const tick = (t) => {
     if (last) window.__frames.push(t - last)
+    const s = window.curtain === 'open' && window.storyState?.ready ? window.storyState : null
+    const was = past.at(-1)
+    if (s && ['cardIndex', 'crossing', 'seated', 'changing'].some((k) => s[k] !== was?.[k])) past.push({ t, cardIndex: s.cardIndex, crossing: s.crossing, seated: s.seated, changing: s.changing })
     last = t
     requestAnimationFrame(tick)
   }
@@ -150,6 +157,7 @@ await page.evaluate(() => { window.__frames = [] })
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const getState = () => page.evaluate(() => window.storyState ?? null)
+const getPast = (from = 0) => page.evaluate((n) => window.__past.slice(n), from)
 
 function footprintMb(pid) {
   try {
@@ -348,11 +356,18 @@ if (mode === 'road') {
     const blockRoad = (route) => route.abort()
     heldBack = true
     await page.route(roadFiles, blockRoad)
+    const before = (await getPast()).length, began = Date.now()
+    arrivals = []
     await page.evaluate(() => window.storyDebug?.jumpScene('big_sur'))
     await waitIdle((st) => st?.changing, 5000)
-    const dark = Date.now()
     s = await waitIdle((st) => st && !st.changing, 40000)
-    assert(!s.changing && Date.now() - dark < 14000, `Without a line the player is told soon (${Date.now() - dark} ms)`)
+    const since = await getPast(before), from = since.find((v) => v.changing), to = since.find((v) => from && v.t > from.t && !v.changing)
+    const dark = from && to ? Math.round(to.t - from.t) : null
+    // The game gives a line 8 s (NO_LINE) from the last thing that came, which may be a file of the town asked for before the jump; then the curtain.
+    const seen = Date.now(), last = arrivals.at(-1), quiet = last ? Math.min(dark, seen - last[0]) : dark
+    console.error(`without a line: told after ${dark} ms, ${quiet} ms after the last of ${arrivals.length} files (${arrivals.slice(-3).map(([t, f]) => `${f} ${t - began}`).join(', ')})`)
+    arrivals = null
+    assert(!s.changing && dark !== null && quiet < 12000 && dark < 20000, `Without a line the player is told soon (${dark} ms, ${quiet} after the last file)`)
     assert(s.activeScene === 'sm' && s.drawn?.includes('sm/dewey'), `Offline road failure kept player in sm with room drawn (scene=${s.activeScene}, drawn=${s.drawn})`)
     assert(String(s.notice || '').includes('Could not load Highway 1'), `Offline road failure showed plain notice (${s.notice})`)
     await page.unroute(roadFiles, blockRoad)
@@ -472,7 +487,8 @@ if (mode === 'road') {
   // 1. Opening cards (3 cards)
   let s = await getState()
   assert(s.insides === true, `Camera renders insides layer after warm-up (insides=${s.insides})`)
-  assert(s.cardIndex === 0, `Starts on opening card 1 (index 0), got ${s.cardIndex}`)
+  const first = (await getPast())[0]
+  assert(first?.cardIndex === 0, `Starts on opening card 1 (index 0), got ${first?.cardIndex}`)
   assert(s.previewCount === 1, `Starts with 1 preview flag (dewey), got ${s.previewCount}`)
   for (let i = 0; i < 3; i++) {
     await page.keyboard.press('Enter')
@@ -524,6 +540,7 @@ if (mode === 'road') {
   await sleep(400)
   assert((await getState()).insides, 'The eye sees the inside of a car and of a place')
   await listen('steps')
+  const walked = (await getPast()).length
   // While shaders are made for the first time seconds pass in which nobody walks: whoever is not at the car yet goes on, and asks again.
   for (let tries = 0; tries < 8 && !(await getState()).seated; tries++) {
     if (tries) {
@@ -544,7 +561,10 @@ if (mode === 'road') {
     }
   }
   // Seen getting in, not set into the seat.
-  assert((await getState()).crossing === 'in', `Somebody gets in through the door (${(await getState()).crossing})`)
+  // The page notes a frame after the game says so.
+  await page.waitForFunction((n) => window.__past.slice(n).some((v) => v.crossing === 'in'), walked, { timeout: 2000 }).catch(() => {})
+  const boarded = (await getPast(walked)).map((v) => v.crossing)
+  assert(boarded.includes('in'), `Somebody gets in through the door (${boarded.join(' > ')})`)
   await sleep(700)
   await shoot('dewey-boarding')
   await sleep(2500)
@@ -600,6 +620,8 @@ if (mode === 'road') {
     '1520-shops': [472.28, 49.81, 214.24, 452.48, 50.2, 176.6],
     '1880-on': [270.99, 51.65, -80.82, 245.44, 52.15, -117.79],
     '2040-on': [179.14, 53.42, -211.75, 153.19, 54.03, -248.51],
+    '2240-on': [61.67, 54.48, -373.66, 30.01, 55.17, -405.62],
+    '2440-on': [-78.56, 52.15, -516.22, -109.53, 51.26, -548.83],
   })) {
     await page.evaluate((v) => window.storyDebug.look(...v), at)
     await sleep(3000)

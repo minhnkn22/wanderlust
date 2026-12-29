@@ -28,7 +28,7 @@ OWN = HERE / sys.argv[3] if len(sys.argv) > 3 else HERE
 LEG = json.loads((OWN / "leg.json").read_text()) if OWN != HERE else {}
 READ = json.loads((OWN / "stands.json").read_text())
 sys.path.insert(0, str(ATUM))
-from kerb import Beside, aside, edges, survey
+from kerb import Beside, aside, edges, garden_walls, survey
 from tools.measuring import canopy
 from tools.streets.town import Plane
 
@@ -334,7 +334,9 @@ if __name__ == "__main__":
     text = json.dumps(plan, separators=(",", ":")).replace('],"', '],\n"').replace("},{", "},\n{")
     (OWN / "street.json").write_text(text + "\n")
     # What the engine's other parts set up in the game: lights, cars, and what stops whoever leaves the road. tools/story_web.py brings the cars that a block.json names.
-    walls = [[*w["from"], *w["to"], w["high"]] for w in json.loads((OWN / "edges.json").read_text())["edges"]]
+    seen = json.loads((OWN / "edges.json").read_text())["edges"]
+    walls = [[*w["from"], *w["to"], w["high"]] for w in garden_walls(seen)]
+    print(len(walls), "garden walls,", len(seen) - len(walls), "boards left out")
     into = GAME / ("sm_street" + (f"_{OWN.name}" if LEG else ""))
     into.mkdir(exist_ok=True)
     (into / "block.json").write_text(json.dumps({"cars": stand, "signals": masts, "walls": walls}, separators=(",", ":")) + "\n")

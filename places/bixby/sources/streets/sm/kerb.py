@@ -87,6 +87,14 @@ def outlines(one, more=0.0):
         yield p, [(one["at"][0] + u * c + v * s, one["at"][1] - u * s + v * c) for u, v in ((a, b), (e, b), (e, g), (a, g))]
 
 
+def garden_walls(pieces):
+    """The pieces of wall that bounds.py found, without those that are none. A garden wall goes along a yard: what touches no other piece, is shorter than 5 m and higher than a parapet was a van,
+    a cabinet or a clipped bush on the day of the flight, and drawn it is a grey board on the pavement. street.py tells the cars, homes.py draws them and keeps the paths clear of them."""
+    if not pieces: return []
+    lines = shapely.linestrings([[w["from"], w["to"]] for w in pieces])
+    return [w for i, w in enumerate(pieces) if w["high"] <= 1.2 or shapely.length(lines[i]) >= 5 or (np.delete(shapely.distance(lines, lines[i]), i) <= 1).any()]
+
+
 def survey(file):
     """A square of 128 m of the survey's points, in metres. The later ones are kept in centimetres from the square's corner, which takes half the room."""
     with np.load(file) as d: one = {k: d[k] for k in d.files}

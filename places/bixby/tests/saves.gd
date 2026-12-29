@@ -50,8 +50,9 @@ func _clean_dir(dir_path: String) -> void:
 	DirAccess.remove_absolute(dir_path)
 
 
-func _open_story(save_prefix: String, malibu_prefix := "", road_prefix := "") -> Node3D:
+func _open_story(save_prefix: String, malibu_prefix := "", road_prefix := "", journey_path := "res://data/journey.json") -> Node3D:
 	var scene: Node3D = load("res://story.tscn").instantiate()
+	scene.journey_path = journey_path
 	scene.saves = save_prefix
 	scene.legacy_malibu_saves = malibu_prefix
 	scene.legacy_road_saves = road_prefix
@@ -126,18 +127,36 @@ func run() -> void:
 	check(scene.keep.trouble == Keep.SHUT and FileAccess.get_file_as_bytes(missing.file("auto")) == original, "An absent native stretch cannot overwrite the road save with the opening town")
 	scene.free()
 
-	# Finding 4 + Point C: a save on a real road.json stretch ("plaskett") absent from a 3-stretch local checkout
+	# Finding 4 + Point C: a save on a known road.json stretch absent from the current install
 	# must NOT silently fall back to point_sur or overwrite the save; must set aside the original via Keep.aside(),
 	# tell the player in plain words (no stretch id, no quotes), keep .auto untouched until deliberate travel,
 	# and resume autosaving as soon as the player deliberately travels on successfully.
 	var missing_plaskett := Keep.new(base.path_join("missing-plaskett"), 2)
 	var plaskett_save := v1_body.duplicate(true)
 	plaskett_save.journey.active_scene = "big_sur"
-	plaskett_save["stretch"] = "plaskett"
+	# Name a stretch in the list whose pack is absent even on a complete install.
+	# Point Sur stays installed, so an accidental fallback would still be observable.
+	var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/journey.json"))
+	var spec: Dictionary = fixture.scenes.big_sur
+	var installed: String = spec.stretches
+	var listed: String = spec.road
+	var rows: Array = JSON.parse_string(FileAccess.get_file_as_string(listed))
+	var lost: Dictionary = rows.filter(func(row): return row.id == "plaskett")[0].duplicate(true)
+	lost.id = "plaskett_missing"
+	rows.append(lost)
+	spec.road = base.path_join("road.json")
+	var path := base.path_join("short-install.json")
+	for pair in [[spec.road, rows], [path, fixture]]:
+		var file := FileAccess.open(pair[0], FileAccess.WRITE)
+		file.store_string(JSON.stringify(pair[1]))
+		file.close()
+	plaskett_save["stretch"] = lost.id
 	plaskett_save["at"] = Vector3(220.7, 60.8, 1950.0)
-	check(missing_plaskett.write("auto", plaskett_save), "Wrote a v2 story on plaskett (absent in 3-stretch checkout)")
+	check(missing_plaskett.write("auto", plaskett_save), "Wrote a v2 story on a missing stretch")
 	var orig_plaskett := FileAccess.get_file_as_bytes(missing_plaskett.file("auto"))
-	scene = _open_story(base.path_join("missing-plaskett"))
+	scene = _open_story(base.path_join("missing-plaskett"), "", "", path)
+	check(not scene._is_road_local(spec, lost.id) and scene._is_road_local(spec, lost.id, true), "Only a deliberate journey could fall back to Point Sur")
+	scene.journey.data.scenes.big_sur.road = listed
 	scene._save_now()
 	check(scene.road == null and scene._mounted_scene == "sm", "Finding 4: restore of missing stretch plaskett must stay on safe town, not fall back to point_sur (got scene=%s stretch=%s)" % [scene._mounted_scene, scene.road.here.id if (scene.road and scene.road.here) else "none"])
 	check(scene.keep.trouble != "" and FileAccess.get_file_as_bytes(missing_plaskett.file("auto")) == orig_plaskett, "Finding 4: missing stretch restore must protect save without overwriting while idle")
@@ -302,7 +321,8 @@ func run() -> void:
 	scene.start_at_stop("julia-pfeiffer")
 	await _curtain(scene)
 	check(old_extra.get_ref() == null and not old_ground.blocks.has("fixture:WallBack") and not scene.extra_shells.has("fixture"), "Road extra left behind in a different stretch's frame")
-	check(scene.road.here.id == "point_sur" and not scene.journey.trip.is_charging(), "Returning to the highway entry from Bixby places the car there unplugged")
+	var expected := "mcway" if FileAccess.file_exists(installed.path_join("mcway/town/town.json")) else "point_sur"
+	check(scene.road.here.id == expected and not scene.journey.trip.is_charging(), "Revisiting the falls from Bixby leaves the car unplugged on %s" % expected)
 	check(scene.journey.cash_cents == cash_before_jump and absf(scene.journey.driven_metres - miles_before_jump) < 0.01, "Highway revisits preserve miles and pay")
 	scene._restoring_road = true
 	_press(scene, "stops")
