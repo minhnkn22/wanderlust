@@ -3,6 +3,7 @@ extends Node3D
 
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
+const Sheet := preload("res://addons/anka_world/streets/sheet.gd")
 const Dash := preload("res://addons/anka_world/streets/dash.gd")
 const Heard := preload("res://story/heard.gd")
 const Player := preload("res://addons/anka_world/people/player.gd")
@@ -368,7 +369,7 @@ func _drop_bubueys_packs() -> void:
 	_bringing_bubueys = false
 
 
-func _plain_wet(colour: Color, how := {}) -> Material:
+static func _plain_wet(colour: Color, how := {}) -> Material:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = colour
 	mat.roughness = 0.9
@@ -384,6 +385,11 @@ func _lay_roadside() -> void:
 	if _road_scans and _road_scans.has("gravel_road"): edge.gravel = _road_scans.picture("gravel_road", "diff")
 	if edge.has("stones") and not DirAccess.dir_exists_absolute(str(edge.stones)): edge.erase("stones")
 	Roadside.along(road, edge)
+
+
+# The highway plan calls its double yellow line "line_centre". Town plans may mean white.
+static func _centre_line() -> Material:
+	return _plain_wet(Sheet.TINTS.line_yellow[1], {"level": true})
 
 
 func _road_look(place: Dictionary) -> Dictionary:
@@ -404,7 +410,7 @@ func _road_look(place: Dictionary) -> Dictionary:
 			"road": wet.over(_road_scans.surface("clean_asphalt"), {"level": true}),
 			"dirt": wet.over(_road_scans.surface("gravel_road", _tone(look.get("dirt"), Color(1.37, 1.68, 1.81))), {"level": true}),
 			"concrete_road": wet.over(_road_scans.surface("concrete_wall_008", Color(0.81, 0.82, 0.86)), {"level": true}),
-			"line_centre": _plain_wet(Color(0.62, 0.40, 0.05), {"level": true}),
+			"line_centre": _centre_line(),
 			"line_edge": _plain_wet(Color(0.66, 0.66, 0.63), {"level": true}),
 			"pavement": _plain_wet(Color(0.42, 0.41, 0.39), {"level": true}),
 			"wall": wet.over(_road_scans.surface("weathered_plank_siding"), {"puddles": 0.0}),
@@ -521,9 +527,31 @@ func _is_road_local(spec: Dictionary, start_stretch := "", allow_fallback := fal
 	return false
 
 
-## `ground` ({kind: scan}) is what the place that comes lays in one: of the channels that were let go only its own come again.
+# The ground also carries colour triples, scale factors and a brightness limit.
+static func _ground_scans(ground: Dictionary) -> Array:
+	var names := []
+	for value in ground.values():
+		if value is String and value != "" and value not in names: names.append(value)
+	return names
+
+
+# Layer textures once, then release the compressed buffers before decoding the next terrain.
+func _warm_road_textures(ground: Dictionary) -> void:
+	if not OS.has_feature("web") or _road_scans == null or ground.is_empty(): return
+	var pile := Surface.warm(_road_scans, ground)
+	if pile.get("tones") == null or pile.get("reliefs") == null: return
+	_warm_ground = pile
+	var names := _ground_scans(ground)
+	_road_scans.release_raw_names(names)
+	for key in _scans_loaded.keys():
+		if _scans_loaded[key] and key.get_slice("/", 0) in names:
+			_scans_loaded.erase(key)
+			_scans_let_go[key] = true
+
+
 func _ensure_road_scans(timeout_ms: int, ground := {}) -> bool:
-	var gone := func(key: String) -> bool: return not _scans_loaded.has(key) and key.get_slice("/", 0) in ground.values()
+	var wanted := _ground_scans(ground)
+	var gone := func(key: String) -> bool: return not _scans_loaded.has(key) and key.get_slice("/", 0) in wanted
 	if _scans_ready and _road_scans != null and not _scans_let_go.keys().any(gone):
 		return true
 	if not OS.has_feature("web") or FileAccess.file_exists("res://assets/scans/clean_asphalt/clean_asphalt_diff.jpg"):
@@ -538,7 +566,6 @@ func _ensure_road_scans(timeout_ms: int, ground := {}) -> bool:
 		if _road_scans == null:
 			_road_scans = Scanned.open("res://assets/scans")
 		var base := str(parsed.get("base", ROAD_SCANS_PARCEL))
-		var wanted := ground.values()
 		var missing := func(row: Dictionary) -> bool:
 			var key := "%s/%s" % [str(row.scan), str(row.part)]
 			return not _scans_loaded.has(key) and (not _scans_let_go.has(key) or str(row.scan) in wanted)
@@ -651,17 +678,7 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 		return {"ok": false, "reason": "scans"}
 	var candidate := Road.new()
 	candidate.look = _road_look(place_raw)
-	# Warm the layered ground Texture2DArray AFTER _road_look() creates individual textures (e.g. rock_face_03),
-	# then release raw ground scan bytes BEFORE candidate.start() decodes land.bin.
-	if OS.has_feature("web") and _road_scans != null and not place_raw.look.ground.is_empty():
-		var pile := Surface.warm(_road_scans, place_raw.look.ground)
-		if pile.get("tones") != null and pile.get("reliefs") != null:
-			_warm_ground = pile
-			_road_scans.release_raw_names(place_raw.look.ground.values())
-			for key in _scans_loaded.keys():
-				if _scans_loaded[key] and key.get_slice("/", 0) in place_raw.look.ground.values():
-					_scans_loaded.erase(key)
-					_scans_let_go[key] = true
+	_warm_road_textures(place_raw.look.ground)
 	if OS.has_feature("web") or not _is_road_local(spec, start_stretch, allow_fallback):
 		candidate.later = later
 		candidate.incremental = true
@@ -767,17 +784,7 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF, 
 		road.trim_to_current(_occupied_points())
 	var candidate := Road.new()
 	candidate.look = _road_look(place_raw)
-	# Warm the layered ground Texture2DArray AFTER _road_look() creates individual textures (e.g. rock_face_03),
-	# then release raw ground scan bytes BEFORE candidate.start() decodes land.bin.
-	if OS.has_feature("web") and _road_scans != null and not place_raw.look.ground.is_empty():
-		var pile := Surface.warm(_road_scans, place_raw.look.ground)
-		if pile.get("tones") != null and pile.get("reliefs") != null:
-			_warm_ground = pile
-			_road_scans.release_raw_names(place_raw.look.ground.values())
-			for key in _scans_loaded.keys():
-				if _scans_loaded[key] and key.get_slice("/", 0) in place_raw.look.ground.values():
-					_scans_loaded.erase(key)
-					_scans_let_go[key] = true
+	_warm_road_textures(place_raw.look.ground)
 	if OS.has_feature("web"):
 		candidate.later = later
 		candidate.incremental = true
@@ -2175,10 +2182,20 @@ func _run_web_cmd(cmd: String) -> void:
 			_travel(_mounted_scene, sid, pt)
 
 
-# Pieces of the edge of the stretch somebody is on, and plants of each thicket, whose box is within `_debug_near` metres of where "near:" was said.
+# Only a patch wholly inside the new stretch and the requested circle may be counted as one.
+static func _inside_count(own: Rect2, patch: Rect2, centre: Vector2, within: float) -> bool:
+	if not own.encloses(patch): return false
+	var far := (patch.get_center() - centre).abs() + patch.size * 0.5
+	return far.length_squared() <= within * within
+
+
+# Edge pieces in view, and nearby trunks on the stretch where the probe was requested.
 func _near_counts() -> Dictionary:
 	var out := {"edge": 0, "edgeBits": false, "plants": {}}
 	if road == null or road.here == null or road.here.id != _debug_near_here: return out
+	var own: Rect2 = road.here.box()
+	var centre := Vector2(_debug_near_at.x, _debug_near_at.z)
+	var range2 := _debug_near * _debug_near
 	var count := func(under: Node, what: String) -> int:
 		var sum := 0
 		var todo: Array[Node] = [under]
@@ -2189,7 +2206,19 @@ func _near_counts() -> Dictionary:
 			var box: AABB = one.global_transform * one.get_aabb()
 			var p := Vector3(clampf(_debug_near_at.x, box.position.x, box.end.x), 0.0, clampf(_debug_near_at.z, box.position.z, box.end.z))
 			if p.distance_to(_debug_near_at) > _debug_near: continue
-			if what == "plants" and one is MultiMeshInstance3D and one.multimesh: sum += maxi(0, one.multimesh.visible_instance_count if one.multimesh.visible_instance_count >= 0 else one.multimesh.instance_count)
+			if what == "plants" and one is MultiMeshInstance3D and one.multimesh:
+				# A thicket covers both stretches. At their common edge count trunks on this side only.
+				var mm: MultiMesh = one.multimesh
+				var n := mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
+				var patch := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+				if _inside_count(own, patch, centre, _debug_near):
+					sum += n
+				elif own.intersects(patch, true):
+					var frame: Transform3D = one.global_transform
+					for i in n:
+						var base: Vector3 = frame * mm.get_instance_transform(i).origin
+						var trunk := Vector2(base.x, base.z)
+						if own.has_point(trunk) and trunk.distance_squared_to(centre) <= range2: sum += 1
 			elif what == "edge": sum += 1
 		return sum
 	if road.here.has_node("Roadside"):

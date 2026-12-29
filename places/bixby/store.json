@@ -10,7 +10,7 @@
    ],
    "leave": [
     "houses",
-    "roadside.json",
+    "game/data/stretches/big_creek/roadside.json",
     "swell.*"
    ],
    "sha256": "d8bfd6b430a3468cc886799becc4ef220d156e2e0b1c1f7eb2225430b8ac81b7",
@@ -38,7 +38,7 @@
    ],
    "leave": [
     "houses",
-    "roadside.json",
+    "game/data/stretches/big_sur/roadside.json",
     "swell.*"
    ],
    "sha256": "07f0e9caf2b394fa2c9a067bd0dc322179d1694ac42d464e3e90429ef3421529",
@@ -66,7 +66,7 @@
    ],
    "leave": [
     "houses",
-    "roadside.json",
+    "game/data/stretches/esalen/roadside.json",
     "swell.*"
    ],
    "sha256": "ab1ff0133595779d4114e3747aefafd3ff8ca10665d51b88e9b23a8a6409d3eb",
@@ -94,7 +94,7 @@
    ],
    "leave": [
     "houses",
-    "roadside.json",
+    "game/data/stretches/gamboa/roadside.json",
     "swell.*"
    ],
    "sha256": "6be2180b883b4355e8a4a52f0bb6aac8bfee359ecc64ceb5beb5370eea83f726",
@@ -122,7 +122,7 @@
    ],
    "leave": [
     "houses",
-    "roadside.json",
+    "game/data/stretches/kirk_creek/roadside.json",
     "swell.*"
    ],
    "sha256": "62422e87867330a9bfff2554efc377236017bfc8815fd35a29de58999c07087c",
@@ -150,7 +150,7 @@
    ],
    "leave": [
     "houses",
-    "roadside.json",
+    "game/data/stretches/lucia/roadside.json",
     "swell.*"
    ],
    "sha256": "7200d6f5367ae36eca276a64cee54d2d14f9a3b2021776e9489dfa3c3e363f7d",
@@ -178,7 +178,7 @@
    ],
    "leave": [
     "houses",
-    "roadside.json",
+    "game/data/stretches/mcway/roadside.json",
     "swell.*"
    ],
    "sha256": "56ba130a69521da11453e2dfb64339913050fef500826064f1e67973bb6ac143",
@@ -206,7 +206,7 @@
    ],
    "leave": [
     "houses",
-    "roadside.json",
+    "game/data/stretches/molera/roadside.json",
     "swell.*"
    ],
    "sha256": "b8698d31fed9d55eb8def1c923e07a648857100a15c930859f43da958f678846",
@@ -234,7 +234,7 @@
    ],
    "leave": [
     "houses",
-    "roadside.json",
+    "game/data/stretches/nepenthe/roadside.json",
     "swell.*"
    ],
    "sha256": "54dd056297651c1e6714b37a9d484714f0f5b685cac55636718ad53fcebb8b0a",
@@ -262,7 +262,7 @@
    ],
    "leave": [
     "houses",
-    "roadside.json",
+    "game/data/stretches/pacific_valley/roadside.json",
     "swell.*"
    ],
    "sha256": "2fc0afb9abd03b2c1ddc0d6ecf540a7d38d938d327571f73ac3c8950f85cecfc",
@@ -290,7 +290,7 @@
    ],
    "leave": [
     "houses",
-    "roadside.json",
+    "game/data/stretches/partington/roadside.json",
     "swell.*"
    ],
    "sha256": "60aeb35ac534dddd2bb9a1e9338db35fdaeeb1d3e024a0a5492f9f5c43ea7897",
@@ -318,7 +318,7 @@
    ],
    "leave": [
     "houses",
-    "roadside.json",
+    "game/data/stretches/plaskett/roadside.json",
     "swell.*"
    ],
    "sha256": "274307a5be3fed9ea254ff2631797208d04fdf90b0c8258239c95381b545180b",

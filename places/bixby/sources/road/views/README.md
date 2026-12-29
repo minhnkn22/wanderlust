@@ -307,3 +307,11 @@ REPO=$REPO sh sources/road/views/checkpoint/mem.sh on110 --mode full-road --spee
 The scripts are copies of what stood in `~/Wanderlust-native/work/hw` with the paths made relative; they were not run from here. Only on the mini's disk, not in Git: `~/Wanderlust-native/work/hw/slab` (57 MB of pictures of the hiding, `four.png`, `six.png`, `pub2.png`), `hw/mem/*/out.txt` in full, `hw/verge/*.plan.json`.
 
 Kept for the batch after: burnt decks (kirk_creek b, mcway), the grey block at mcway a, the edge line at big_creek a, asphalt patches and tyre tracks, the lucia view, Point Sur's plain, blue in leaves, the valley's conifers, orange road cuts, the lookout's path.
+
+### Rebuilding the edge and verifying a download · 29 December 2026
+
+Road paint in the story and standalone drive now comes from the same shared yellow sample. Rebuilding the verge uses the real corner of the source colour grid, including the cropped Bixby sheet. Without the licensed input image the recipe keeps the earlier samples at their existing coordinates. Once the layered terrain is in graphics memory only the five distinct texture names are eligible for release. Numeric exposure and colour controls never go to the file cache.
+
+Run `PYTHONPATH=atum python3 tests/verge.py` from the Bixby folder for an offline rebuild and a second, freshly sampled rebuild. The test uses the installed ground image as a fixture. It checks geometry, the bounds of the colour grid and the manifest's exclusion of the separate roadside sheets. A bare filename there used to make the twelve unmodified packs fail verification. All 24 entries now pass `python3 atum/tools/play/store.py check store.json`.
+
+The browser probe counts ground positions inside both the new section and the requested radius. It checks individual trees for a patch touching either boundary. A whole batch counts at once only when entirely inside both. Keep the check off during timing runs. The engine's default ring is 300 m. No reduction above 30 MB on the target machine has been demonstrated.

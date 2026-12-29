@@ -3,6 +3,7 @@ extends Node3D
 # traffic, a clock and rain, keys with their hints, photographs, sounds and saves. What stretches there are says data/road.json, and addons/anka_world/onward/road.gd brings and takes them.
 #   -- --capture FOLDER   draws data/views.json into FOLDER and leaves. --views FILE draws others
 
+const Sheet := preload("res://addons/anka_world/streets/sheet.gd")
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Rain := preload("res://addons/anka_world/weather/rain.gd")
@@ -104,7 +105,7 @@ func build() -> void:
 			"dirt": wet.over(scans.surface("gravel_road", Color(1.37, 1.68, 1.81)), {"level": true}),
 			# The decks of the old bridges, darker than their walls: wheels have gone over them for ninety years.
 			"concrete_road": wet.over(scans.surface("concrete_wall_008", Color(0.81, 0.82, 0.86)), {"level": true}),
-			"line_centre": plain(Color(0.62, 0.40, 0.05), {"level": true}), "line_edge": plain(Color(0.66, 0.66, 0.63), {"level": true}),
+			"line_centre": plain(Sheet.TINTS.line_yellow[1], {"level": true}), "line_edge": plain(Color(0.66, 0.66, 0.63), {"level": true}),
 			"pavement": plain(Color(0.42, 0.41, 0.39), {"level": true}), "wall": wet.over(scans.surface("weathered_plank_siding"), {"puddles": 0.0}),
 			"roof": plain(Color(0.2, 0.18, 0.16), {"puddles": 0.0})},
 		"bridges": {"concrete": wet.over(scans.surface("concrete_wall_008"), {"puddles": 0.0}), "masonry": wet.over(scans.surface("rustic_stone_wall_02"), {"puddles": 0.0}),

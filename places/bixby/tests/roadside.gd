@@ -61,6 +61,8 @@ func run() -> void:
 	await process_frame
 	var road = scene.road
 	check(road.here.id == "bixby" and scene.town == road.here.town, "one stands on bixby: %s" % road.here.id)
+	var paint: ShaderMaterial = road.look.finishes.line_centre
+	check(paint.get_shader_parameter("albedo").is_equal_approx(scene.Sheet.TINTS.line_yellow[1]), "The mounted road uses the measured yellow")
 	var bixby: Node3D = road.stretches["bixby"]
 	var side: Node3D = bixby.get_node_or_null("Roadside")
 	check(side != null and side.laid.rail > 500.0 and side.laid.verge > 5000.0 and side.laid.posts > 100, "bixby has its roadside: %s" % [side.laid if side else "none"])

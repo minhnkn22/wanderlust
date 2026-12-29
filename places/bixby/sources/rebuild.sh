@@ -100,7 +100,7 @@ for step in ${*:-heights above photo roads streets houses colour bridges falls g
 		# How the waves of data/place.json bend over the beds that `streets` made. Always along the whole road, or crests break off at the lines.
 		swell) tool landscape.swell game/data/place.json game/data/road.json game/data/stretches ;;
 		# The road's own edge by California's rules, on the ground as `streets` left it: gravel, grass, rails over a drop, delineators, rock at a cut.
-		verge) tool streets.roadside $to/town/network.json $to/town $to/roadside.json sources/road/roadside.json ;;
+		verge) python3 sources/road/verge.py "$from" "$to" ;;
 		# What a photograph shows beside the road.
 		beside) for what in parked people; do
 				[ -f $from/$what.json ] || continue
