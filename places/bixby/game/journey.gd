@@ -670,6 +670,14 @@ func active_pin() -> Dictionary:
 	return out
 
 
+## The town driver and the sign both aim at a venue's parking bay, if it has one.
+func town_goal(pin: Dictionary) -> Vector3:
+	if pin.get("elsewhere", false) or pin.get("stretch", "") != "": return Vector3.INF
+	var venue: Dictionary = venues.get(pin.get("venue", ""), {})
+	var bay := _vec3(venue.get("bay", []))
+	return bay if bay.is_finite() else pin.get("at", Vector3.INF)
+
+
 func can_advance_cut() -> bool:
 	if card_open() or free_roam:
 		return false

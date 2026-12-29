@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## Turn signs in town · 29 December 2026
+
+The route, decision at a junction and road distance go into Atum World in `streets/directions.gd`. The game keeps the stop names, choice of parking bay, miles and feet and when to show the arrow. It uses the existing sign, icons and lane network. A separate navigation graph would lose the driver's lane and vehicle restrictions.
+
+In `places/bixby`, `"$GODOT" --headless --path game --script ../tests/directions.gd` checked 683 places on the 3,409.1 m to the café and 1,059 on the 5,285.7 m from there to the Incline. Every five metres and at both ends the distance fell as it should. Both routes matched the driver. The check counts five turns and seven respectively. Follow Stewart Street through its bend. The short unnamed link from Berkeley to Olympic is part of one right turn.
+
+The same test restores the pins in both directions and misses a turn on purpose by driving across Ocean Park Boulevard. The next search waits a second. The check on the story scene, 32 m before 23rd Street, reads “100 ft · 23rd Street”. To take that picture run `"$GODOT" --path game --script ../tests/directions.gd -- --turn-shot /tmp/turn.png`. Tests here ran headless with a candidate engine and the stop line. The rendered picture and pin are part of integration.
+
 ## Houses from 2,140 to 2,560 m · 29 December 2026
 
 `feat/the-town-6`: Opus's sixth stretch (`e3c4dce6`, Atum World `0f46f286`, unchanged). 63 houses, shops and flats, 433 altogether; 2.4 MB to fetch, at most 31 draws more. A strip of pavement in our lane at 2,250 m, a finger of it in the turn at 848 m, six crossings painted twice and 33 boards standing alone are gone.

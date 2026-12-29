@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## The screen of the story, out of Atum World's panels: the hour and how one is, what comes next, a map of the streets, a card about the place, the speed, and film titles at the beginning and the end.
 
+const Directions := preload("res://addons/anka_world/streets/directions.gd")
 const Keys := preload("res://addons/anka_world/interface/keys.gd")
 const Line := preload("res://addons/anka_world/journey/line.gd")
 const Legend := preload("res://addons/anka_world/interface/legend.gd")
@@ -53,6 +54,7 @@ var stops_title := Label.new()
 var stops_rows := VBoxContainer.new()
 var stop_buttons := {}
 var game
+var _directions := Directions.new()
 var _notice := ""
 var _notice_left := 0.0
 
@@ -86,6 +88,7 @@ func setup(for_game) -> void:
 
 ## After another town has come.
 func show_streets() -> void:
+	_directions = Directions.new()
 	var ground := {"roads": []}
 	if game.ride and game.ride.traffic and game.ride.traffic.net: ground.roads = Chart.lanes(game.ride.traffic.net)
 	chart.show_ground(ground)
@@ -202,6 +205,18 @@ static func far(metres: float) -> String:
 	return "%d ft" % roundi(snappedf(metres / 0.3048, 10.0)) if metres < 160.0 else "%.1f mi" % (metres / 1609.344)
 
 
+static func town_cue(sign: Cue, route: Dictionary, title: String, below: String) -> void:
+	if route.left < 160.0:
+		sign.show_cue("arrive", "Next stop", title, below)
+		return
+	var icon := "straight"
+	if route.distance < 160.0:
+		icon = route.side
+		var street: String = route.street if route.street else "Turn " + icon
+		below = "%s · %s" % [far(route.distance), street]
+	sign.show_cue(icon, "Next stop", "%s · %s" % [title, far(route.left)], below)
+
+
 func show_now(dt: float) -> void:
 	_notice_left = maxf(0.0, _notice_left - dt)
 	var info: Dictionary = game.hud_dict()
@@ -218,6 +233,9 @@ func show_now(dt: float) -> void:
 	stats.show_state(info.clock, [["food", level.food], ["water", level.water], ["comfort", level.comfort], ["rest", level.energy], ["battery", level.battery]], info.purse)
 	var pin: Dictionary = info.pin
 	var ns: Dictionary = info.get("next_stop", {})
+	var route := {}
+	if seated and game.road == null and game.ride and not pin.is_empty():
+		route = _directions.follow(game.ride.driver, game.journey.town_goal(pin), dt)
 	if not ns.is_empty():
 		var stop: Dictionary = ns.stop
 		var step: Dictionary = ns.step
@@ -229,12 +247,15 @@ func show_now(dt: float) -> void:
 			cue.show_cue("straight", "Next stop", str(stop.name), "Not built yet · N goes there")
 		elif str(ns_pin.get("stretch", "")) != "" and (game.road == null or game.road.here == null or game.road.here.id != str(ns_pin.stretch)):
 			cue.show_cue("straight", "Next stop", str(stop.name), step_text if step_text != "" else "Highway 1 North · G drives on")
+		elif route and ns_pin.id == pin.id:
+			town_cue(cue, route, str(stop.name), step_text if step_text != "" else info.area)
 		else:
 			var left: float = Vector2(game.walker.body.x - ns_pin.at.x, game.walker.body.z - ns_pin.at.z).length() if ns_pin.at.is_finite() else 0.0
 			if ns_pin.at.is_finite() and left >= 160.0:
 				cue.show_cue("straight", "Next stop", "%s · %s" % [str(stop.name), far(left)], step_text if step_text != "" else info.area)
 			else:
 				cue.show_cue("arrive", "Next stop", str(stop.name), step_text if step_text != "" else info.area)
+	elif route: town_cue(cue, route, pin.name, info.area)
 	elif pin.is_empty(): cue.show_cue("")
 	elif pin.elsewhere: cue.show_cue("straight", "Next stop", pin.name, "No road there yet · N goes there")
 	elif pin.cut and not pin.at.is_finite(): cue.show_cue("straight", "Next stop", pin.name, "Not built yet · N goes there")

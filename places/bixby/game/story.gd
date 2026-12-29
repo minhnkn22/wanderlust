@@ -1279,8 +1279,7 @@ func act(id: String) -> void:
 					hud.say("No road leads there yet", 3.0)
 				return
 			var pin: Dictionary = journey.active_pin()
-			var to := venue_anchor(str(pin.get("venue", "")), "bay")
-			if not to.is_finite(): to = pin.get("at", Vector3.INF)
+			var to := journey.town_goal(pin)
 			if to.is_finite() and ride.go(to):
 				journey.line.did("autopilot")
 				hud.say("Autopilot to %s. Steer or brake to take over" % pin.name, 4.0)
