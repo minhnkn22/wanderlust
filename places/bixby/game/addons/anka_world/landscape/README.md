@@ -5,6 +5,7 @@
 - `ground.gd`, `ground.gdshader`: its surface. The colour comes from an aerial photograph, the grain near the eye from four scans that change with slope and green. `scrub` lets domes stand in for bushes too far off to be drawn.
   `below()` gives it `floor.webp` of `tools/landscape/growth.py`: under trees that are drawn, the ground has the colour of the open ground around and not that of their crowns.
   A fifth scan, `litter`, lies there: needles, dead leaves, twigs. Its colour comes from `floor.webp`, where every kind of tree may have its own (`litter` in the plan of the tool). It never shows its tiles, as from place to place another part of the scan lies there. Without it nothing changes.
+  Two words among the names are numbers from photographs taken on the ground, not scans. `"green": [r, g, b]` multiplies the photograph where it is green: scrub seen from a road is darker than from an aeroplane. `"dry": [r, g, b]` does the same where it is not green: haze turns dry grass and dirt grey and blue. `"stone": [r, g, b]` or `[r, g, b, share]` is the region's own rock, linear, and how much of a cliff is that and not what the photograph has (0.55 untold, with a grey stone). `"brightest": 0.42` is the most that the ground reflects, as dry sand does: brighter spots of the photograph beside a road were paint, roofs or glare, and lay there like snow.
 
 Along a road of many stretches `own` keeps a land to its part, hills give way to the finer ground that is there (`gives_way`), and [onward](../onward/README.md) sees to both.
 

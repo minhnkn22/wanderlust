@@ -28,6 +28,7 @@ var clock := Callable()
 
 var _at := ""
 var _asked := {}
+var _released := {}
 var _ready_cache := {}
 var _seen := false
 var _shown := {}
@@ -49,7 +50,7 @@ func at(tag: String) -> void:
 	elif OS.has_feature("web"): JavaScriptBridge.eval("window.atumAhead?.at('%s')" % tag.c_escape())
 
 
-## How many standby/in-flight programs for `needed` (space-separated names) are not ready yet.
+## How many standby/in-flight programs or pipelines for `needed` (space-separated names) are not ready yet.
 func pending(needed: String) -> int:
 	if not enabled or needed.is_empty(): return 0
 	if _ready_cache.get(needed, false): return 0
@@ -58,6 +59,31 @@ func pending(needed: String) -> int:
 	elif OS.has_feature("web"): count = int(JavaScriptBridge.eval("window.atumAhead ? atumAhead.pending('%s') : 0" % needed.c_escape()))
 	if count == 0: _ready_cache[needed] = true
 	return count
+
+
+## Progress `{done, total}` across links and pipeline warms for `needed` (space-separated names).
+func progress(needed: String) -> Dictionary:
+	if not enabled or needed.is_empty(): return {"done": 0, "total": 0}
+	if bridge and bridge.has_method("progress"):
+		return bridge.progress(needed)
+	if OS.has_feature("web"):
+		var raw: Variant = JavaScriptBridge.eval("(() => { const p = window.atumAhead?.progress?.('%s'); return p ? p.done + ':' + p.total : '0:0'; })()" % needed.c_escape())
+		var parts := str(raw).split(":")
+		if parts.size() == 2:
+			return {"done": int(parts[0]), "total": int(parts[1])}
+	return {"done": 0, "total": 0}
+
+
+## Remember the current place so a page reload prepares its shaders and pipelines first.
+func prefer(name: String) -> void:
+	if not enabled: return
+	if bridge and bridge.has_method("prefer"): bridge.prefer(name)
+	elif OS.has_feature("web"): JavaScriptBridge.eval("window.atumAhead?.prefer?.('%s')" % name.c_escape())
+
+
+## Milliseconds spent holding the current curtain key, or 0 when not holding.
+func curtain_elapsed_ms() -> int:
+	return _now_ms() - _curtain_since if _curtain_key != "" and _curtain_since > 0 else 0
 
 
 ## True when every program in `needed` is ready.
@@ -71,8 +97,9 @@ func ask(names: String, urgent := false) -> void:
 	var level := 2 if urgent else 1
 	var fresh := PackedStringArray()
 	for name in names.split(" ", false):
-		if name == base_name: continue
+		if name == base_name and not urgent and not _released.has(name): continue
 		if int(_asked.get(name, 0)) >= level: continue
+		_released.erase(name)
 		_asked[name] = level
 		fresh.append(name)
 	if fresh.is_empty(): return
@@ -86,8 +113,10 @@ func drop(names: String) -> void:
 	if not enabled or names.is_empty(): return
 	var ended := PackedStringArray()
 	for name in names.split(" ", false):
-		if not _asked.has(name): continue
+		var can_drop: bool = _asked.has(name) or (name == base_name and not _released.has(name))
+		if not can_drop: continue
 		_asked.erase(name)
+		if name == base_name: _released[name] = true
 		ended.append(name)
 	if ended.is_empty(): return
 	# Only the page knows which other occasions shared the programs it just let go.

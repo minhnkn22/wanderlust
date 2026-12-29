@@ -47,7 +47,7 @@ from=sources/stretches/$which
 work=build/$which
 to=game/data/stretches/$which
 mkdir -p "$work" "$to"
-for step in ${*:-heights above photo roads streets houses colour bridges falls growth shore hills swell beside}; do
+for step in ${*:-heights above photo roads streets houses colour bridges falls growth shore hills swell beside verge}; do
 	echo "-- $step"
 	case $step in
 		map) tool streets.fetch $from/map $(python3 -c "import json,sys; print(*next(s['box'] for s in json.load(open('game/data/road.json')) if s['id'] == sys.argv[1]))" "$which") ;;
@@ -99,6 +99,8 @@ for step in ${*:-heights above photo roads streets houses colour bridges falls g
 			tool landscape.shore $from/shore.json $to/shore.json ;;
 		# How the waves of data/place.json bend over the beds that `streets` made. Always along the whole road, or crests break off at the lines.
 		swell) tool landscape.swell game/data/place.json game/data/road.json game/data/stretches ;;
+		# The road's own edge by California's rules, on the ground as `streets` left it: gravel, grass, rails over a drop, delineators, rock at a cut.
+		verge) python3 sources/road/verge.py "$from" "$to" ;;
 		# What a photograph shows beside the road.
 		beside) for what in parked people; do
 				[ -f $from/$what.json ] || continue

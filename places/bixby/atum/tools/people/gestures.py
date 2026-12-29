@@ -13,7 +13,9 @@ from pathlib import Path
 
 LEFT, RIGHT = "L", "R"
 # Name here, name in the bake, whose arm, how many columns, and whether its rows are the heights of the wind.
-WANTED = [("lift", "DriveRaise", LEFT, 13, False), ("sill", "DriveSill", LEFT, 13, False), ("wind", "DriveOut", LEFT, 0, True)]
+WANTED = [("lift", "DriveRaise", LEFT, 13, False), ("sill", "DriveSill", LEFT, 13, False), ("wind", "DriveOut", LEFT, 0, True),
+          ("sip", "TakeCup", RIGHT, 2, False), ("eat", "TakeMeal", RIGHT, 2, False),
+          ("sip_scaled", "TakeCupScaled", RIGHT, 2, False), ("eat_scaled", "TakeMealScaled", RIGHT, 2, False)]
 
 
 def arm(names, side):
@@ -55,6 +57,12 @@ def cut(source):
         high = source["waves"] if wind else 1
         wide = source["turns"] if wind else columns
         rows[name] = {"bones": [bones.index(b) for b in own], "rows": high, "columns": wide, "at": len(data)}
+        if side == RIGHT:
+            # Prop centre and rotation relative to the palm, metres then xyzw.
+            grip = clip["grip"]
+            assert len(grip) == 7 and all(math.isfinite(x) for x in grip)
+            assert abs(sum(x*x for x in grip[3:]) - 1) < 1e-4
+            rows[name]["grip"] = [round(x, 7) for x in grip]
         for i in range(high * wide):
             t = clip["duration"] * i / (high * wide - 1)
             for bone in own:

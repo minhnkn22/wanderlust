@@ -14,6 +14,8 @@ uniform vec3 through = vec3(0.34, 0.42, 0.12);
 uniform vec3 daylight = vec3(0.0);
 // Each plant brings its own tone in INSTANCE_CUSTOM.w: three bytes, 128 for a share of one.
 uniform bool toned = false;
+// As in leaf.gdshader.
+uniform vec3 hue = vec3(1.0);
 // How far each spot is lit like level ground instead of like a ball. Plants that close into a cover shade each other's sides.
 uniform float level = 0.0;
 varying vec2 share;
@@ -80,6 +82,7 @@ void vertex() {
 		tint = mix(vec3(1.0), tint, 0.5) * vec3(floor(told / 65536.0), mod(floor(told / 256.0), 256.0), mod(told, 256.0)) / 128.0;
 #endif
 	}
+	tint *= hue;
 	// Another form draws all of it: no pane needs to be filled.
 	if (share.x <= 0.0 || share.y >= 1.0 || level > 0.0 && UV2.x > 0.5) VERTEX = root;
 }

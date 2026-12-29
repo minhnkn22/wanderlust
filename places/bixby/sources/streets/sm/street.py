@@ -10,6 +10,7 @@ import glob
 import json
 import os
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -28,9 +29,10 @@ OWN = HERE / sys.argv[3] if len(sys.argv) > 3 else HERE
 LEG = json.loads((OWN / "leg.json").read_text()) if OWN != HERE else {}
 READ = json.loads((OWN / "stands.json").read_text())
 sys.path.insert(0, str(ATUM))
-from kerb import Beside, aside, edges, garden_walls, survey
+from kerb import Beside, Cycling, aside, edges, garden_walls, on_yards, survey
 from tools.measuring import canopy
 from tools.streets.town import Plane
+from tools.streets.traced import Along
 
 town = json.loads((GAME / "sm/town.json").read_text())
 plane = Plane(town["latitude"], town["longitude"])
@@ -224,13 +226,43 @@ HIGH, LOW = [("defender_110", 3), ("wrangler_jk", 5), ("vw_t1", 1)], [("model_y"
 PAINT = [("#e6e7e6", 25), ("#17181a", 19), ("#6d7175", 17), ("#a9adb0", 13), ("#2b4262", 9), ("#6e1d1f", 6), ("#3c4a3e", 4), ("#8a7f6c", 4), ("#4f6f83", 3)]
 
 
-def choose(rows, rng):
+def choose(rows, seed):
+    """Each by its own place, so that one car more or less at a kerb changes no other."""
     for r in rows:
+        rng = np.random.default_rng([seed, *(int(v) + 9999 for v in r["at"])])
         kinds = HIGH if r.pop("top") > 1.78 else LOW
         for key, of in (("car", kinds), ("paint", PAINT)):
             w = np.array([v for _, v in of], float)
             if key not in r: r[key] = of[rng.choice(len(of), p=w / w.sum())][0]
     return rows
+
+
+def fit_parked(stand, beside, fixed=()):
+    """Keep the survey and the paint. Change an inferred model only if a lane lost room.
+
+    Some cars were measured in a lane which traffic already closes. Use the same
+    per-lane limits and rounding as solid.py, so those cars stay where they were.
+    """
+    from tools.streets import envelope
+    from solid import size
+
+    known = envelope.read(HERE / "solid.npz")[2]
+    sizes = {name: size(name)[:2] for name in {r["car"] for r in stand} | dict(HIGH + LOW).keys()}
+    boxes = envelope.boxes([(*r["at"], *sizes[r["car"]][::-1], r["yaw"]) for r in stand])
+    bad = beside.way.obstructions(np.round(boxes * 64) / 64, known)
+    changed = []
+    for i in np.unique(bad // 4):
+        r = stand[i]
+        if i in fixed: continue
+        long, wide = sizes[r["car"]]
+        family = HIGH if r["car"] in dict(HIGH) else LOW
+        smaller = [name for name, _ in family if sizes[name][0] < long and sizes[name][1] <= wide]
+        if not smaller: continue
+        model = min(smaller, key=sizes.get)
+        clear, to = beside.park(r["at"], r["yaw"], *sizes[model][::-1])
+        r.update(car=model, at=to.round(2).tolist())
+        changed.append((i, clear))
+    return changed
 
 
 def mapped(edge):
@@ -285,8 +317,9 @@ def mapped(edge):
 
 # The I-10 over Stewart Street. Heights, outline, walls and the barrier between the carriageways out of the laser. National Bridge Inventory, structure 53 1600: concrete tee beams in three spans, the
 # longest 21 m, 41.8 m long, 42.9 m wide, skewed, 4.64 m clear, of 1965. How many columns and beams there are nobody wrote down.
+# It has no railing: at both edges the laser shows the wall, 3 m high, and nothing beside it. That it stands on a foot of concrete, is laid in lengths and is parted where the deck is, is how the state builds them, not measured.
 BRIDGE = {"zero": [-167.0, -605.75], "way": [.95578, -.29409], "edge": [-21.4, 21.4], "ends": [[-37.6, 13.0], [-13.1, 32.9]], "deck": [[-40, 52.95], [-15, 53.08], [0, 53.15], [15, 53.2], [40, 53.3]],
-          "slab": .2, "beam": [1.3, .36, 2.45], "bents": [.25, .75], "column": [.9, 6.1], "barrier": .75, "middle": 0.0, "clear": 4.64,
+          "slab": .2, "beam": [1.3, .36, 2.45], "bents": [.25, .75], "column": [.9, 6.1], "barrier": .75, "middle": 0.0, "clear": 4.64, "joints": .05, "panels": {"long": 7.3, "wide": .02, "foot": .81},
           "walls": [{"side": -1, "line": [[-75, -22.9], [-50, -21.9], [-40, -21.3], [-30, -20.9], [-20, -20.85], [0, -21.1], [10, -21.4], [20, -21.8], [30, -22.8], [40, -23.3], [75, -23.4]], "top": 56.2},
                     {"side": 1, "line": [[-75, 23.2], [-50, 22.9], [-30, 22.3], [-20, 22.0], [0, 21.6], [20, 21.3], [30, 21.2], [40, 21.5], [50, 21.85], [75, 22.6]], "top": 56.1}]}
 
@@ -305,7 +338,9 @@ if __name__ == "__main__":
     ends = READ.get("no_parking")
     rows_ = [r for r in cars(p, edge) if not ends or not ends[0] < WAY.project(Point(r["at"])) < ends[1]]
     seen = [{"top": 1.5, **r} for r in READ.get("cars", [])]
-    stand = choose([r for r in rows_ if not any(np.hypot(*np.subtract(r["at"], q["at"])) < 5.5 for q in seen)] + seen, np.random.default_rng(1965))
+    stand = [r for r in rows_ if not any(np.hypot(*np.subtract(r["at"], q["at"])) < 5.5 for q in seen)] + seen
+    fixed = {i for i, r in enumerate(stand) if "car" in r}
+    choose(stand, 1965)
     signs, stops = mapped(edge)
     beside = Beside()
     masts = []
@@ -322,21 +357,36 @@ if __name__ == "__main__":
         for r in some:
             to = beside(r["at"], thick)
             if to is not None: r["at"] = to.round(2).tolist()
-    over, in_lane = [], 0
+    over, in_lane, lanes, green = [], 0, Cycling(json.loads((HERE / "traced.json").read_text()), plane, Along), []
     for r in stand:
         long, wide = json.loads((GAME.parents[1] / "assets/cars" / r["car"] / "sheet.json").read_text())["size"][:2]
+        off = lanes.off(r["at"], r["yaw"], wide, long)
+        if (far := float(np.hypot(*np.subtract(off, r["at"])))) > .01: green.append(far); r["at"] = off.round(2).tolist()
         out, to = beside.park(r["at"], r["yaw"], wide, long)
         in_lane += not out
         if to is not r["at"] and np.hypot(*np.subtract(to, r["at"])) > .01:
             over.append(float(np.hypot(*np.subtract(to, r["at"]))))
             r["at"] = to.round(2).tolist()
+    fitted = fit_parked(stand, beside, fixed)
+    in_lane -= sum(clear for _, clear in fitted)
+    print(len(fitted), "shorter cars at tight turns")
     plan = {"about": __doc__.split("\n")[0], "tile": 64, "poles": rows, "wires": pairs, "lamps": lights, "stops": signs, "buses": stops, "signals": masts, "cars": stand, "decks": READ.get("decks", []) if LEG else [BRIDGE], "rails": READ.get("rails", []), "footbridges": READ.get("footbridges", []), "viaducts": READ.get("viaducts", [])}
     text = json.dumps(plan, separators=(",", ":")).replace('],"', '],\n"').replace("},{", "},\n{")
     (OWN / "street.json").write_text(text + "\n")
     # What the engine's other parts set up in the game: lights, cars, and what stops whoever leaves the road. tools/story_web.py brings the cars that a block.json names.
     seen = json.loads((OWN / "edges.json").read_text())["edges"]
-    walls = [[*w["from"], *w["to"], w["high"]] for w in garden_walls(seen)]
-    print(len(walls), "garden walls,", len(seen) - len(walls), "boards left out")
+    kept = garden_walls(seen)
+    if LEG:
+        # What stops a car is seen: the parcel with the plain houses draws the same walls.
+        from tools.houses import dress, scattered
+        kept = on_yards(kept, beside, READ.get("rails", []), stops)
+        drawn = GAME / f"sm_houses_{OWN.name}"
+        raw = json.dumps({**json.loads((OWN / "houses_measured.json").read_text()), **scattered.bordered({"edges": kept}, scattered.Ground(GAME / "sm"))})
+        with tempfile.TemporaryDirectory() as made:
+            dress.dress(json.loads(raw), json.loads((drawn / "styles.json").read_text()), made, raw.encode())
+            for name in ("index.json", "records.bin", "roofs.bin", "boxes.bin"): (drawn / name).write_bytes((Path(made) / name).read_bytes())
+    walls = [[*w["from"], *w["to"], w["high"]] for w in kept]
+    print(len(green), f"cars moved off the cycle lane to the kerb, by up to {max(green, default=0):.2f} m;", len(walls), "garden walls,", len(seen) - len(walls), "boards left out")
     into = GAME / ("sm_street" + (f"_{OWN.name}" if LEG else ""))
     into.mkdir(exist_ok=True)
     (into / "block.json").write_text(json.dumps({"cars": stand, "signals": masts, "walls": walls}, separators=(",", ":")) + "\n")

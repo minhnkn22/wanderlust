@@ -35,6 +35,10 @@ const mode = arg('--mode', 'road')
 const speedMph = Number(arg('--speed', '55'))
 const approachM = Number(arg('--approach', speedMph >= 90 ? '1200' : '700'))
 const onlyJoins = arg('--joins', '') ? new Set(arg('--joins', '').split(',').map((s) => s.trim()).filter(Boolean)) : null
+const arriveS = Number(arg('--arrive', '0'))
+const whole = args.includes('--whole')
+const probe = arg('--probe', '') ? arg('--probe', '').split(',').map(Number) : null
+const probeOff = arg('--probe-off', '') ? arg('--probe-off', '').split(',') : []
 const shotPrefix = arg('--shots', '') // e.g. ~/Wanderlust-native/work/neon/ground/before
 const atum = process.env.ATUM ?? join(homedir(), 'anka-world')
 if (!pageDir || !outDir) {
@@ -429,6 +433,11 @@ page.on('console', (m) => { const t = m.text(); logs.push(t); if (/^(ERROR:|SCRI
 page.on('pageerror', (e) => errors.push('PAGEERROR: ' + String(e).slice(0, 300)))
 page.on('response', (r) => { if (r.status() === 200) transferBytes += Number(r.headers()['content-length'] ?? 0) })
 await page.addInitScript(INIT)
+// The road without plants and roadside, to measure what both cost: story.gd, _bare_road().
+if (args.includes('--bare')) {
+  const what = args[args.indexOf('--bare') + 1]
+  await page.addInitScript(['plants', 'roadside'].includes(what) ? `window.atumBare = '${what}'` : 'window.atumBare = true')
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const getState = () => page.evaluate(() => window.storyState ?? null)
@@ -443,12 +452,12 @@ const snap = async (label) => {
   // Read frames BEFORE sampleOs() so `footprint -p` CPU pause is never attributed to game frame times.
   const frames = await page.evaluate(() => {
     const f = window.__mem.frames.splice(0).sort((a, b) => a - b)
-    if (!f.length) return { count: 0, medianMs: 0, p95Ms: 0, maxMs: 0, over100: 0 }
-    return { count: f.length, medianMs: +f[f.length >> 1].toFixed(1), p95Ms: +f[Math.floor(f.length * 0.95)].toFixed(1), maxMs: +f[f.length - 1].toFixed(1), over100: f.filter((v) => v > 100).length }
+    if (!f.length) return { count: 0, medianMs: 0, p95Ms: 0, maxMs: 0, over100: 0, over50: 0 }
+    return { count: f.length, medianMs: +f[f.length >> 1].toFixed(1), p95Ms: +f[Math.floor(f.length * 0.95)].toFixed(1), maxMs: +f[f.length - 1].toFixed(1), over100: f.filter((v) => v > 100).length, over50: f.filter((v) => v > 50).length }
   })
   const inPage = await page.evaluate(() => window.__memSnapshot())
   const os = sampleOs(profileDir)
-  return { label, stretch: st?.stretch ?? '', stretches: st?.stretches ?? [], transferMB: +(transferBytes / 1048576).toFixed(1), frames, os, inPage }
+  return { label, draws: st?.draws ?? 0, stretch: st?.stretch ?? '', stretches: st?.stretches ?? [], transferMB: +(transferBytes / 1048576).toFixed(1), frames, os, inPage }
 }
 
 const tStart = Date.now()
@@ -523,28 +532,97 @@ if (mode === 'full-road') {
     // Clear frame/perf counters BEFORE placing before the join so eviction + full stretch streaming + crossing + dash are all measured.
     await setPhase(`join_${cur.id}_to_${nxt.id}`)
     await page.evaluate(() => { window.__mem.frames = []; window.__mem.slowFrames = []; window.__mem.gl.linkStalls = []; if (window.__onwardPerf) window.__onwardPerf.length = 0 })
-    await page.evaluate(([d, v]) => { window.storyDebug?.goBeforeJoin(d); window.storyDebug?.cruise(v) }, [approachM, speedMps])
+    // --whole: as a player drives it, all the way without being set down before each join (75 km take 25 minutes at 110 mph).
+    if (whole) await page.evaluate((v) => window.storyDebug?.cruise(v), speedMps)
+    else await page.evaluate(([d, v]) => { window.storyDebug?.goBeforeJoin(d); window.storyDebug?.cruise(v) }, [approachM, speedMps])
     // Drive at constant speed across the join; track maxStretchesSeen every 150 ms.
-    const crossEnd = Date.now() + 75000
+    const crossEnd = Date.now() + (whole ? 600000 : 75000)
     let waitedGround = false
     let joinMaxStretches = 0
+    const line = { t0: Date.now() }
     while (Date.now() < crossEnd) {
       s = await getState()
       trackStretches(s)
+      const tl = +((Date.now() - line.t0) / 1000).toFixed(2)
+      if (line.asked === undefined && s?.coming === nxt.id) line.asked = tl
+      if (line.joined === undefined && s?.stretches?.includes(nxt.id)) line.joined = tl
+      if (line.shown === undefined && s?.visibleStretches?.includes(nxt.id)) line.shown = tl
+      if (s?.stretch === nxt.id) line.crossed = tl
       joinMaxStretches = Math.max(joinMaxStretches, s?.stretches?.length ?? 0)
       if (s?.waitedGround) waitedGround = true
       if (s?.stretch === nxt.id) break
-      await sleep(150)
+      await sleep(arriveS > 0 ? 50 : 150)
     }
-    // Keep driving 1.5 s into the new stretch so dash rebuild & any post-cross work finishes under measurement.
-    await sleep(1500)
-    await page.evaluate(() => window.storyDebug?.cruise(0))
+    let arrive = null
+    if (arriveS > 0) console.log(`LINE ${nxt.id} ${speedMph}mph asked ${line.asked ?? '-'} joined ${line.joined ?? '-'} shown ${line.shown ?? '-'} crossed ${line.crossed ?? '-'} s after the start ${approachM} m before the join`)
+    if (arriveS > 0 && s?.stretch === nxt.id) {
+      // --arrive SECONDS: how long after the join the road's edge and the plants stand within 300 m of where the car came in (story.gd, "near:").
+      // The car drives on for six seconds and then stands. Each number's time is when it last changed.
+      const t0 = Date.now()
+      await page.evaluate(() => window.storyDebug?._q('near:300'))
+      const last = {}
+      let driving = true
+      while (Date.now() - t0 < (whole ? 6 : arriveS) * 1000) {
+        const st = await getState()
+        const t = +((Date.now() - t0) / 1000).toFixed(2)
+        if (driving && t >= 6) { driving = false; await page.evaluate(() => window.storyDebug?.cruise(0)) }
+        const now = { edge: st?.near?.edge ?? 0, ...(st?.near?.plants ?? {}) }
+        for (const [k, v] of Object.entries(now)) {
+          if (!last[k] || last[k].n !== v) last[k] = { n: v, t, first: last[k]?.first ?? (v > 0 ? t : null), all: last[k]?.all ?? [] }
+          last[k].all.push([t, v])
+        }
+        await sleep(100)
+      }
+      // Plants near the eye are drawn in other forms as it moves, so their number wavers: `most` is when nine tenths of the last number stood.
+      for (const v of Object.values(last)) { v.most = v.n > 0 ? v.all.find(([, n]) => n >= 0.9 * v.n)[0] : null; delete v.all }
+      await page.evaluate(() => window.storyDebug?._q('near:0'))
+      arrive = last
+      console.log(`ARRIVE ${nxt.id} ${speedMph}mph ` + Object.entries(last).map(([k, v]) => `${k}=${v.n} first ${v.first ?? '-'} s most ${v.most ?? '-'} s last ${v.t} s`).join('; '))
+    } else {
+      // Keep driving 1.5 s into the new stretch so dash rebuild & any post-cross work finishes under measurement.
+      await sleep(1500)
+    }
+    if (!whole) await page.evaluate(() => window.storyDebug?.cruise(0))
+    if (probe && shotPrefix) {
+      // Who draws what stands at --probe U,V of the picture (story.gd, "ray:"): the pieces on that ray at once and every half second for five,
+      // with a picture each time; then each piece named by --probe-off (a part of its path) hidden in turn, with a picture.
+      await page.evaluate(() => window.storyDebug?._q('plain:1'))
+      const seen = []
+      for (let k = 0; k <= (probeOff.length ? 0 : 10); k++) {
+        await page.evaluate(([u, v]) => { window.storyRay = null; window.storyDebug?._q(`ray:${u}:${v}`) }, probe)
+        await sleep(k ? 450 : 120)
+        seen.push({ t: k * 0.5, ray: await page.evaluate(() => window.storyRay) })
+        await page.screenshot({ path: `${shotPrefix}_probe_${nxt.id}_${k}.png` })
+      }
+      const first = seen[0].ray?.pieces ?? []
+      for (const part of probeOff) {
+        const hit = first.filter((one) => one.path.includes(part))
+        for (const one of hit) await page.evaluate((path) => window.storyDebug?._q('off:' + path), one.path)
+        await sleep(150)
+        await page.screenshot({ path: `${shotPrefix}_probe_${nxt.id}_off_${part.replace(/[^A-Za-z0-9]+/g, '_')}.png` })
+        for (const one of hit) await page.evaluate((path) => window.storyDebug?._q('on:' + path), one.path)
+        seen.push({ off: part, hidden: hit.map((one) => one.path) })
+      }
+      writeFileSync(`${shotPrefix}_probe_${nxt.id}.json`, JSON.stringify(seen, null, 1))
+      await page.evaluate(() => window.storyDebug?._q('plain:0'))
+    }
     const snapEntry = await snap(`${String(i + 2).padStart(2, '0')}_${nxt.id}`)
     snapEntry.speedMph = speedMph
     snapEntry.waitedGround = waitedGround
     snapEntry.maxStretches = joinMaxStretches
     snapEntry.crossed = s?.stretch === nxt.id
+    if (arrive) snapEntry.arrive = arrive
     stages.push(snapEntry)
+    if (shotPrefix) {
+      // As the player has it a moment after the join: the game's own view, its panels off.
+      await page.evaluate(() => window.storyDebug?._q('plain:1'))
+      await sleep(300)
+      await page.screenshot({ path: `${shotPrefix}_chase_${nxt.id}.png` })
+      // And four seconds on, when what arrives late at this speed has arrived.
+      await sleep(4000)
+      await page.screenshot({ path: `${shotPrefix}_chase4_${nxt.id}.png` })
+      await page.evaluate(() => window.storyDebug?._q('plain:0'))
+    }
     if (shotPrefix && nxt.id === 'point_sur') {
       await page.evaluate(() => window.storyDebug?.look?.(276, 130, 400, -1124, 60, 0))
       await sleep(1200)
@@ -576,6 +654,58 @@ if (mode === 'full-road') {
     stages.push(await snap('final_bixby_evicted'))
   }
   console.log(`maxStretchesSeen=${maxStretchesSeen}`)
+}
+
+if (mode === 'views') {
+  // Stills of every stretch from where --views FILE.json says (as sources/road/views/views.json: {stretch: [{id, eye, look}]}, here those
+  // whose id begins with --only, "drive_" untold), at --hour, into --shots PREFIX_STRETCH_ID.png. One travel for each stretch.
+  const book = JSON.parse(readFileSync(arg('--views', ''), 'utf8'))
+  const begins = arg('--only', 'drive_')
+  const hour = Number(arg('--hour', '14'))
+  const roadList = JSON.parse(readFileSync(join(process.cwd(), 'places/bixby/game/data/road.json'), 'utf8'))
+  await page.evaluate(() => window.storyDebug?.jumpScene('big_sur'))
+  let s = await waitIdle((st) => st?.activeScene === 'big_sur' && !st.changing && !!st.stretch, 90000)
+  await page.evaluate((h) => window.storyDebug?.setHour(h), hour)
+  for (const row of [...roadList].reverse()) {
+    if (onlyJoins && !onlyJoins.has(row.id)) continue
+    const views = (book[row.id] ?? []).filter((v) => v.id.startsWith(begins) && v.eye)
+    for (const [n, view] of views.entries()) {
+      await setPhase(`view_${row.id}_${view.id}`)
+      // The car stands some metres behind the eye, so that the picture is the road's and not the dashboard's.
+      const back = Math.hypot(view.look[0] - view.eye[0], view.look[2] - view.eye[2]) || 1
+      const px = view.eye[0] - (view.look[0] - view.eye[0]) / back * 14, pz = view.eye[2] - (view.look[2] - view.eye[2]) / back * 14
+      if (n === 0) await page.evaluate(([id, x, z]) => window.storyDebug?.goStretch(id, x, z), [row.id, px, pz])
+      else await page.evaluate(([x, z]) => window.storyDebug?.goPoint(x, z, 0), [px, pz])
+      await sleep(700)
+      s = await waitIdle((st) => st?.stretch === row.id && !st.changing, 90000)
+      // Until what streams in around the new place is there.
+      await sleep(n === 0 ? 6000 : 9000)
+      await page.evaluate((a) => window.storyDebug?.look?.(...a), [...view.eye, ...view.look])
+      await sleep(2500)
+      await page.evaluate(() => window.storyDebug?._q('plain:1'))
+      await sleep(300)
+      if (shotPrefix) await page.screenshot({ path: `${shotPrefix}_${row.id}_${view.id}.png` })
+      await page.evaluate(() => window.storyDebug?._q('plain:0'))
+      await page.evaluate((a) => window.storyDebug?.look?.(...a), [...view.eye, ...view.look])
+      await sleep(500)
+      const seen = (await getState())?.draws ?? 0
+      // What each part of the road's life costs there.
+      const parts = {}
+      for (const part of ['trees', 'scrub', 'under', 'roadside']) {
+        await page.evaluate((p) => window.storyDebug?._q('hide:' + p), part)
+        await sleep(400)
+        parts[part] = seen - ((await getState())?.draws ?? 0)
+      }
+      await page.evaluate(() => window.storyDebug?._q('hide:'))
+      await page.evaluate(() => window.storyDebug?.look?.())
+      await page.evaluate(() => window.storyDebug?.look?.())
+      const got = await snap(`${row.id}_${view.id}`)
+      got.draws = seen
+      got.parts = parts
+      got.onStretch = s?.stretch === row.id
+      stages.push(got)
+    }
+  }
 }
 
 if (mode === 'road' || mode === 'full') {
@@ -661,7 +791,7 @@ for (const st of stages) {
   const ah = st.inPage.gl.ahead
   const ahStr = ah ? ` missed=${ah.missed} waited=${ah.waited}` : ''
   const xtra = st.crossed !== undefined ? ` cross=${st.crossed} waitG=${st.waitedGround} maxS=${st.maxStretches}` : ''
-  console.log(`${st.label} [${st.stretches.join('+')}]: tab=${st.os.tab?.footprintMB}MB gpu=${st.os.gpu?.footprintMB}MB sum=${st.os.combinedFootprintMB}MB | wasm=${w.allocMB}/${w.committedMB}MB js=${st.inPage.jsHeapMB.used}MB | glTex=${st.inPage.gl.texTotalMB}MB(${st.inPage.gl.texCount}) glBuf=${st.inPage.gl.bufTotalMB}MB prog=${st.inPage.gl.programs}${ahStr} | frames=${st.frames.medianMs}/${st.frames.p95Ms}/${st.frames.maxMs}ms(>100:${st.frames.over100})${xtra}`)
+  console.log(`${st.label} [${st.stretches.join('+')}]: tab=${st.os.tab?.footprintMB}MB gpu=${st.os.gpu?.footprintMB}MB sum=${st.os.combinedFootprintMB}MB | wasm=${w.allocMB}/${w.committedMB}MB js=${st.inPage.jsHeapMB.used}MB | glTex=${st.inPage.gl.texTotalMB}MB(${st.inPage.gl.texCount}) glBuf=${st.inPage.gl.bufTotalMB}MB draws=${st.draws}${st.parts ? '(' + Object.entries(st.parts).map(([k, v]) => k + ' ' + v).join(', ') + ')' : ''} prog=${st.inPage.gl.programs}${ahStr} | frames=${st.frames.medianMs}/${st.frames.p95Ms}/${st.frames.maxMs}ms(>100:${st.frames.over100} >50:${st.frames.over50} of ${st.frames.count})${xtra}`)
   if (st.inPage.gl.linkStalls?.length) {
     console.log(`    linkStalls: ${st.inPage.gl.linkStalls.map((s) => `${s.phase}:${s.ms}ms`).join(', ')}`)
   }

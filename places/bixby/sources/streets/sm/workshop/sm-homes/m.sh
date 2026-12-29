@@ -1,0 +1,1 @@
+cd /Users/nmmacmini/.t3/worktrees/wanderlust/t3-6bf3f795-8f990a1364807b1d/places/bixby/sources/streets/sm; time $HOME/Wanderlust-native/tools/py/bin/python3 -W ignore homes.py $HOME/Wanderlust-native/work/dewey-engine $HOME/Wanderlust-native/work/sm-homes measure 2>&1 | tail -3

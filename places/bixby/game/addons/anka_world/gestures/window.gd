@@ -144,6 +144,14 @@ func pose(rig: Skeleton3D, rim := 0.0) -> void:
 		elif reach < 1.0: out[k] = Limbs.ease(b, c, through, past * 0.5, reach * 2.0 - 1.0)
 		else: out[k] = Limbs.ease(c, d, past, Vector4.ZERO, reach - 1.0)
 	limbs.lay(rig, "sill", out)
+	# The loose sleeve reaches the door before the palm, especially at full
+	# lock. Draw the elbow in by up to five degrees during the first lift.
+	# -Z in the Rocketbox spine is down and slightly forward in the cabin.
+	if reach < 0.5:
+		var shoulder := limbs.bones(rig, "lift")[0]
+		var pose_ := rig.get_bone_global_pose(shoulder)
+		pose_.basis = Basis(Vector3.FORWARD, 0.085 * pow(sin(TAU * reach), 2)) * pose_.basis
+		rig.set_bone_global_pose(shoulder, pose_)
 
 
 func state() -> Dictionary: return {"window": wanted, "arm": mini(_rest, SILL)}

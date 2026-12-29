@@ -14,6 +14,8 @@ uniform float shine = 0.16;
 uniform vec3 daylight = vec3(0.0);
 // Each plant brings its own tone in INSTANCE_CUSTOM.rgb, as thicket.gd reads it from a photograph.
 uniform bool toned = false;
+// What a place's photographs say of all its plants against the pictures they were grown with: grove.gd, "tone".
+uniform vec3 hue = vec3(1.0);
 // One long body, such as a hedge: its tone, and 1. It changes its form and moves by where a leaf is, not by where the plant is rooted.
 uniform vec4 whole = vec4(0.0);
 varying vec2 share;
@@ -30,6 +32,7 @@ void vertex() {
 	tint = mix(vec3(0.86, 0.9, 0.84), vec3(1.14, 1.08, 1.02), dice.x) * mix(0.9, 1.08, dice.y);
 	if (toned) tint = mix(vec3(1.0), tint, 0.5) * INSTANCE_CUSTOM.rgb;
 	if (whole.a > 0.0) tint = whole.rgb;
+	tint *= hue;
 }
 
 void fragment() {
