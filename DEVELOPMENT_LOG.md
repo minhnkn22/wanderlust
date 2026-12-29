@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## Arriving on Highway 1 · 29 December 2026
+
+The approach to Bubuey's now connects to the restored fifteen-stretch road. The package list retains growth made separately from the larger terrain packs. All 28 roadside checks passed. Five drives into the rails stopped at five rails. A regeneration test checks that later road edits keep the colour samples and take new ones only when the underlying photograph is available.
+
+A three-stretch browser test restored the same position on the Pacific Coast Highway, then requested a southern stretch omitted from that export. Deliberate travel can use the fallback if the manifest positively identifies the shorter road. The same test excludes listed downloads that fail, unknown names and reloading a save. Large and small exports share that logic.
+
 ## Measured homes through Berkeley Street · 29 December 2026
 
 The last 850 m to Bubuey's now use the survey, the mobile home court, the motorway bridge, new frontages, and the corrected Lincoln crossing. The build places 75 of the 107 measured homes, including 36 mobile homes. Building footprints and heights come from the survey. Doors, façades and paint use local rules. See [the street review](docs/story-slice.md#from-the-motorway-bridge-to-bubueys-2560-to-3410-m--29-december-2026).

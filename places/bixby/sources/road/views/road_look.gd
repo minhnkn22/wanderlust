@@ -13,6 +13,7 @@ const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Scanned := preload("res://addons/anka_world/environment/scanned.gd")
 const Road := preload("res://addons/anka_world/onward/road.gd")
 const Roadside := preload("res://addons/anka_world/streets/roadside.gd")
+const Sheet := preload("res://addons/anka_world/streets/sheet.gd")
 const DATA := "res://data/"
 const HOURS := [10.0, 17.0]
 # Where a driver's eye is over the lane.
@@ -81,7 +82,7 @@ func _ready() -> void:
 	# As story.gd's _road_look has it for a browser, less the rain.
 	road.look = {"scans": scans, "ground": look.ground, "sea": facts.sea, "bind": rig.bind, "reach": 1600.0 if OS.has_feature("web") else 4000.0, "hills": look.get("hills", []),
 		"finishes": {"road": scans.surface("clean_asphalt"), "dirt": scans.surface("gravel_road", Color(dirt[0], dirt[1], dirt[2])), "concrete_road": scans.surface("concrete_wall_008", Color(0.81, 0.82, 0.86)),
-			"line_centre": plain.call(Color(0.62, 0.40, 0.05)), "line_edge": plain.call(Color(0.66, 0.66, 0.63)), "pavement": plain.call(Color(0.42, 0.41, 0.39)),
+			"line_centre": plain.call(Sheet.TINTS.line_yellow[1]), "line_edge": plain.call(Color(0.66, 0.66, 0.63)), "pavement": plain.call(Color(0.42, 0.41, 0.39)),
 			"wall": scans.surface("weathered_plank_siding"), "roof": plain.call(Color(0.2, 0.18, 0.16))},
 		"bridges": {"concrete": scans.surface("concrete_wall_008", Color(concrete[0], concrete[1], concrete[2])), "masonry": scans.surface("rustic_stone_wall_02"), "pale_concrete": scans.surface("concrete_wall_008", Color(1.2, 1.24, 1.39))}}
 	if _word(args, "--plants", "1") != "0":

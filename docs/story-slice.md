@@ -1,5 +1,11 @@
 # Story Slice 1
 
+## Arriving on a new stretch · 29 December 2026
+
+Atum World [#112](https://github.com/anka-ventures-labs/atum-world/pull/112) advances the landscape work according to speed and the approaching join. Growth nearest the next entrance has priority. Its edge and the ground must arrive together. At a change of plan the queues can be abandoned without replacing the current ground. Roads use a 300 m roadside ring until a larger allocation demonstrates a memory saving. The fixed camera and story use the same yellow centre line.
+
+`tools/road_memory.mjs --mode full-road --speed 110 --arrive 20` tracks the request, first visible neighbour and crossing. The counts after the join belong to the new stretch. Compare with 55 mph and with `--bare`. Representative frame timing and GPU memory still need the Mac. A local software-rendered browser can check that a view draws and that a save returns to the same ground.
+
 Slice 1 delivers the playable California story logic in `places/bixby/game` without renaming the folder or modifying Bixby's scene, tests, or saves. No visual dressing was authored; every venue is a plain untextured block shell with collision and named anchors in its own scene file.
 
 ## What works

@@ -1,5 +1,7 @@
 # Wanderlust · Project state
 
+**29 December 2026.** All fifteen Highway 1 stretches can load their own planting and road edges. The engine now asks for the next landscape early and cancels unfinished work when a player leaves. See [the streaming notes](docs/story-slice.md). The next integration is the first-visit shader work.
+
 **29 December 2026.** The survey and parking fixes now reach Bubuey's. [The street review](docs/story-slice.md) lists measured and inferred details and the five tight movements the shorter cars cleared. The full installed road passed 175 story checks and 59 save checks on the preceding town merge. Highway 1 planting and verge streaming are next.
 
 **Read [release one](docs/release-one.md) first:** the owner's word of 29 December 2026 on where the real place counts, the "next stop" line, the small actions, and what is missing before somebody else can play.
