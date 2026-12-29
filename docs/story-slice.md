@@ -1,5 +1,13 @@
 # Story Slice 1
 
+## Combined shader recording · 29 December 2026
+
+After the houses, highway, first-visit work, hands and next-stop line came together, four Chrome passes extended the 779 saved programs. Story at 1× and 2× added 72 and 25. Highway 1 at 2× and 1× added 11 and 11. The new version 2 list keeps eight occasions, 898 programs and a first group of 198. There are 1,556 shaders in the shared table.
+
+Both story checks passed 52 assertions each. Both road checks passed 28 each. Each road session entered all 15 stretches, visited the McWay viewpoint and tested the Little Sur to Bixby join and eviction. The recorded high viewpoint above McWay has branches across the foreground. Check the path by the water separately. The last 1× session resumed from the result of the preceding three when the test machine restarted.
+
+These are coverage runs on Linux, Chromium and Mesa with on-demand pictures at a fixed tick. Their frame and memory figures say little about the MacBook. The recorder saw program misses and kept the resulting shaders. Recheck on a fresh profile with normal presentation at both densities before making a performance claim. Recording again after the new coast and venues remains part of the release checks. Use `sh places/bixby/tools/story_record.sh PAGE` for each set of new materials.
+
 ## Arriving on a new stretch · 29 December 2026
 
 The previous road benchmark sometimes started outside the measured stretch. The point used to choose the lane is near the centre of the road. On the installed coast, 24 of 56 starts selected the wrong direction or a short side route. The test now traces incoming lanes back from the boundary, rejects driveways, and checks both directions 700 and 1,200 m before each of the fourteen joins. All 56 approaches passed. Results made with the earlier starting points cannot establish a streaming time. The browser probe retains the tested lane chain as it accelerates.
