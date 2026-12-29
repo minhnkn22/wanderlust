@@ -4,7 +4,7 @@
 
 The three-stretch checkout passed 58 save checks. With all 15 packs installed, the same test mistook a successful restore at Plaskett for a lost save and expected a return to the falls to end at Point Sur. The story test made the same assumption on retry. The missing-pack case now registers a known stretch without installing it, while keeping the fallback available. A retry and a reload must reach McWay if it is installed.
 
-A trip whose road directory and download manifest are both missing returns to the current scene before preparing a second landscape. This keeps the normal offline message and retry path while avoiding an engine error and texture work. The 53 trip and 31 traveller-break checks passed on the full checkout before this change.
+A trip whose road directory and download manifest are both missing returns to the current scene before preparing a second landscape. The first full run showed that classifying an offline road as a missing entry disabled retry. Only a stretch removed from the catalogue may use that path during async restore. A known stretch stays on N with the original coordinates, progress and wallet, and the opening town cannot autosave over it. The 53 trip and 31 traveller-break checks passed on the full checkout before this change.
 
 The availability policy and route-specific fixtures stay in Wanderlust. A second place with the same manifest and fallback rules would justify a shared helper in Atum World.
 
