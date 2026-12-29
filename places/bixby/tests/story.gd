@@ -628,6 +628,7 @@ func run() -> void:
 	scene.journey.data.scenes.big_sur.stretches = "res://data/does_not_exist"
 	await scene._restore_road_async(trip, "big_sur", trip.stretch, trip.at)
 	scene._save_now()
+	check(scene._retry_restore.is_valid() and scene._aside_save.is_empty(), "A listed but offline road stays on N rather than becoming a missing save")
 	check(not scene._can_save() and scene.keep.read("auto", {}).get("stretch") == trip.stretch, "An offline reload cannot overwrite the saved stretch with the opening town")
 	scene.journey.data.scenes.big_sur.stretches = saved_stretches
 	_press(scene, "advance")
