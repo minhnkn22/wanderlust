@@ -193,6 +193,20 @@ func _lamp(p: Vector3, reach: float, energy: float, layer: int) -> void:
 	_lamps.append(lamp)
 
 
+## The gilt frame over the bed holds the guest's print. The lobby has a
+## second copy of the original painting and keeps it.
+func hang_print(photo: Texture2D) -> bool:
+	if not upper or not photo: return false
+	for node: MeshInstance3D in upper.find_children("*", "MeshInstance3D", true, false):
+		for i in node.mesh.get_surface_count():
+			if node.mesh.surface_get_material(i).resource_name != "accent.print_b": continue
+			var material := node.get_active_material(i) as ShaderMaterial
+			if not material: continue
+			material.set_shader_parameter("picture", photo)
+			return true
+	return false
+
+
 func _furnished(name: String, up: float) -> Node3D:
 	var made: Node3D = Furnished.new()
 	made.name = name.capitalize()

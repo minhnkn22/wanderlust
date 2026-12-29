@@ -4,7 +4,7 @@
 // Modes:
 //   --mode room    First proof: open guest room, press W to move, verify position changed.
 //   --mode story   Full story: opening cards -> door -> car -> manual drive -> Bubuey's order (single charge)
-//                  -> 13 labelled cuts -> Fort Point -> drive/walk to 775 Bush St -> check in -> end card (17/17) -> free roam.
+//                  -> skip ahead to Fort Point -> walk to 775 Bush St -> check in -> end card (17/17) -> free roam.
 //
 // Usage:
 //   PLAYWRIGHT_BROWSERS_PATH=~/Wanderlust-native/tools/playwright node places/bixby/tools/story_browser_check.mjs \
@@ -13,6 +13,7 @@
 // On another Mac, in a Chrome of its own that nobody sees, on the page that this Mac serves itself:
 //   node places/bixby/tools/story_browser_check.mjs --on SSH_HOST --url http://localhost:8765/story/index.html --mode story --dpr 2
 
+import { saveForReload } from './story_save.mjs'
 import { createServer } from 'node:http'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -304,6 +305,12 @@ const assert = (ok, msg) => {
   if (!ok) errors.push('ASSERT FAILED: ' + msg)
 }
 
+const saved = async () => {
+  const result = await page.evaluate(saveForReload, 30000)
+  assert(result.ok, result.message)
+  return result.ok
+}
+
 if (mode === 'road') {
   // Visit all Highway 1 stretches in the page (all 15 on the full page, or 3 on a short checkout) south->north,
   // looking at McWay Falls, bridges, and houses wherever a stretch has them so shader recording is complete (< 3 min).
@@ -551,9 +558,7 @@ if (mode === 'road') {
     }
   }
 
-  if (!recordOut) {
-    await page.evaluate(() => { sessionStorage.setItem('storyKeepSave', '1'); window.storyDebug?.saveNow?.() })
-    await sleep(1200)
+  if (!recordOut && await saved()) {
     await page.reload({ waitUntil: 'commit' })
     await page.waitForFunction(() => window.curtain === 'open' && window.storyState?.ready === true, null, { timeout: 90000 })
     const reloaded = await getState()
@@ -778,6 +783,7 @@ if (mode === 'road') {
   await page.keyboard.press('KeyE')
   await sleep(450)
   s = await getState()
+  assert(s.nextStep === 'berkeley/eat', 'Sitting leaves the meal to enjoy')
   assert(s.hands?.seated_at_table, 'A seat at the picnic table')
   await page.keyboard.press('Digit3')
   await sleep(800)
@@ -790,6 +796,7 @@ if (mode === 'road') {
   await shoot('court-coffee')
   await sleep(1850)
   s = await getState()
+  assert(s.nextStop === 'incline', 'Breakfast leaves the Incline ahead')
   assert(s.hands.ate && s.hands.sipped, 'The two portions reach the player')
   await page.keyboard.press('KeyE')
   await sleep(400)
@@ -819,7 +826,9 @@ if (mode === 'road') {
   assert(s.previewCount === 3 && s.activeScene === 'sm' && Math.hypot(s.x + 3975.1, s.z - 229.9) < 15, `N reaches the California Incline (${s.previewCount}, ${s.x}, ${s.z})`)
   assert(s.stood, 'and all that one sees there stands')
   await shoot('sea-arrive')
-  if (!s.seated) await page.keyboard.press('KeyF')
+  if (!s.seated) {
+    await page.keyboard.press('KeyF')
+  }
   for (let i = 0; i < 80 && !(await getState()).seated; i++) await sleep(100)
   await sleep(2500)
   await page.keyboard.press('KeyJ')
@@ -854,11 +863,9 @@ if (mode === 'road') {
   await page.keyboard.up('Space')
   s = await getState()
   assert(!s.itself && s.speed <= 0.1, `The wheel is back, and the car stands (itself=${s.itself}, ${s.speed})`)
-  if (!recordOut) {
+  if (!recordOut && await saved()) {
     // Whoever opens the page again here finds the streets standing when the curtain lifts.
     aheadBefore = await page.evaluate(() => { const a = window.atumAhead; return a && { all: a.all, done: a.done, missed: a.missed } })
-    await page.evaluate(() => { sessionStorage.setItem('storyKeepSave', '1'); window.storyDebug.saveNow() })
-    await sleep(1200)
     const left = await getState()
     const t = Date.now()
     await page.reload({ waitUntil: 'commit' })
@@ -874,7 +881,7 @@ if (mode === 'road') {
   await sleep(2500)
   assert((await getState()).seated === false, 'Out of the car beside the highway')
 
-  // 5. Advance through the 13 unbuilt legs + Fort Point (14 presses of N)
+  // 5. N skips ahead to Fort Point, where the hotel checkpoint is still open.
   const drivenBeforeCuts = s.drivenMetres
   const cashBeforeCuts = s.cashCents
   // The curtain between two scenes takes no keys.
@@ -928,14 +935,26 @@ if (mode === 'road') {
   }
   await page.evaluate(() => window.storyDebug?.view('', ''))
 
-  // 7. Move to Golden Gate Hotel desk at 775 Bush Street, check in, verify end card (17/17) and free roam
-  await page.evaluate(() => window.storyDebug?.walkToAnchor('sf/golden-gate', 'desk'))
+  // 7. Collect the key before going upstairs to the last view.
+  if ((await getState()).seated) {
+    await page.keyboard.press('KeyF')
+    await page.waitForFunction(() => !window.storyState.seated)
+    await sleep(1300)
+  }
+  await page.evaluate(() => window.storyDebug?.walkToAnchor('sf/golden-gate', 'checkin'))
   await sleep(300)
   await page.keyboard.press('KeyE')
   await sleep(300)
   s = await getState()
-  assert(s.previewCount === 17, `Checked in with 17 preview stamps (${s.previewCount})`)
-  assert(s.productionCount === 0, `Production stamps remain 0 for preview cuts (${s.productionCount})`)
+  assert(!s.endCardOpen && s.previewCount === 16, 'Collecting the key leaves the view to find')
+  for (const target of ['stairs','stairs_top','room','window']) {
+    await page.evaluate((name) => window.storyDebug?.walkToAnchor('sf/golden-gate', name), target)
+    await sleep(400)
+  }
+  await page.waitForFunction(() => window.storyState.endCardOpen, null, { timeout: 30000 })
+  s = await getState()
+  assert(s.previewCount === 17, `The last view at the hotel (${s.previewCount})`)
+  assert(s.productionCount >= 1 && s.productionCount < 16, `The last view earns a stamp, skipped stops do not (${s.productionCount})`)
   assert(s.endCardOpen === true, `End card shown (${s.endCardOpen})`)
 
   await page.keyboard.press('Enter')

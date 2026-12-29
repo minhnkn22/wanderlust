@@ -141,6 +141,7 @@ Copy the pinned addon as described in the [README](README.md). The stable Godot 
 | Fixtures | A charging post and a petrol pump, and one script that stands such things in a place, with parts that come and go, pictures of the place's own and lamps that follow the night. See [assets](assets/README.md) | Where they stand, prices and names, who uses them |
 | Closed solids | Cups, vases, basins, boards and handles as watertight meshes with a real inside, and a check that finds the ones without | Profiles, wall thickness and finishes |
 | Sound | Banks made from recordings with their credits, continuous beds, passing cars timed to the drawn car, footsteps from the pose, outdoors heard through glass, surf along the real shore as loud as its waves are high, and birds that live somewhere | Licensed recordings and a recipe, levels in dB(A), and which event plays what |
+| Journey and stops | Needs, scaled clock, wallet, range, rest, and a line of stops, out-of-order steps and contextual lessons in plain words (`journey/trip.gd`, `journey/line.gd`). No place names, drawing or key names | Stop/step/lesson data, `ask` / `perform` callbacks, and `{action}` key caps |
 | Quality lab | Camera measurements, capture records, image comparisons, and the exposure and white balance that photographs have ([look.py](tools/measuring/README.md)) | Route, reference frames, motion paths and acceptance criteria |
 
 Start each visible thing from a photograph, a scan, a survey or a published dimension, and write the source beside the number. The first playtest of Malibu found that the parts players called odd (hovering boats, a sitter inside a bench, a plastic cabin, a still sky) were the parts made by eye. Compare drawn frames with photographs of the same kind of place before calling them finished.
@@ -391,3 +392,11 @@ Prove the change in two contexts, including a synthetic fixture without game con
 - Upstream change and tests, or local reason and extraction trigger
 - Two-context evidence, performance, fallback and known regressions
 - Consumer pin, package verification, rollback revision and next decision
+
+### Check integer inputs when preparing WebGL draws
+
+Record both the landscape and animated people. Check the browser console on
+a fresh load as well as the number of pipelines prepared. A successful link
+and a complete frame buffer alone cannot tell whether an integer vertex input
+got a floating point value. The play tools describe how to keep the drawing
+context intact even when the game left a vertex array disabled.

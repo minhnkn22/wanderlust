@@ -330,6 +330,18 @@ func _dist_to_park_leave() -> float:
 	return INF
 
 
+## The lanes go(to) would choose from here and how far into the last to stop. Never starts the car.
+func route_to(to: Vector3) -> Dictionary:
+	if not to.is_finite(): return {}
+	var trial := {"kind": kind, "loose": {"pose": pose, "tries": 0}}
+	for end in _ends(to):
+		trial.to = end.lane
+		trial.to_s = end.s
+		var path := traffic._way_for(trial)
+		if not path.is_empty(): return {"path": path, "stop": end.s}
+	return {}
+
+
 ## Self-driving to the lane nearest to a point. False if no lane leads there.
 func go(to: Vector3) -> bool:
 	release()

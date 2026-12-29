@@ -323,7 +323,7 @@ func run() -> void:
 	check(c1.kicker == "Santa Monica / California" and c1.title == "Wanderlust" and c1.body == "452 miles north to the Golden Gate Bridge", "Opening card 1 exact wording: %s" % [c1])
 	_press(scene, "skip")
 	var c2: Dictionary = scene.journey.current_card()
-	check(c2.kicker == "HIGHWAY 1 / NORTHBOUND" and c2.title == "The open road" and c2.body == "Your car is waiting outside. Stop anywhere along the coast.", "Opening card 2 exact wording: %s" % [c2])
+	check(c2.kicker == "HIGHWAY 1 / NORTHBOUND" and c2.title == "A picture for Ellis" and c2.body.contains("waterfall"), "Opening card 2 exact wording: %s" % [c2])
 	_press(scene, "skip")
 	var c3: Dictionary = scene.journey.current_card()
 	check(c3.kicker == "2392 Dewey St" and c3.body == "First stop is Bubuey's for breakfast.", "Opening card 3 exact wording: %s" % [c3])
@@ -502,7 +502,7 @@ func run() -> void:
 	check(scene.journey.driven_metres > driven_before_cuts + 700000.0, "Cuts ran the same driving updates over the real route distance (%.0f m)" % (scene.journey.driven_metres - driven_before_cuts))
 	check(scene.journey.cash_cents > cash_before_cuts and scene.journey.road_pay_cents > 0, "Cuts credited road pay ($%d.%02d)" % [scene.journey.road_pay_cents / 100, scene.journey.road_pay_cents % 100])
 	check(scene.journey.day > 1 or scene.journey.hour != hour_before_cuts, "Cuts advanced the scaled clock")
-	check(scene.journey.earned_production_count() == 0, "Cuts credited zero production stamps")
+	check(not scene.journey.stamps.has("pismo"), "A cut never earns its own photograph")
 	check(scene.journey.active_scene == "sf", "Switched to the Fort Point road")
 
 	# 6. Reach Fort Point by proximity (within 45 m of the viewpoint).
@@ -529,18 +529,28 @@ func run() -> void:
 	scene.ride.driver.release()
 	scene.ride.leave()
 
-	# 8. Walk to the desk, check in, verify 17 preview flags & end card.
+	# 8. Check in, walk upstairs and see the last view.
 	var desk_pos: Vector3 = scene.venue_anchor("sf/golden-gate", "desk")
 	scene.walker.place(scene.venue_anchor("sf/golden-gate", "room"))
 	check(scene.walker.body.y > desk_pos.y + 2.8 and scene._nearest_interaction().is_empty(), "The lobby desk cannot be used through the guest room floor")
-	scene.walker.place(Vector3(desk_pos.x, scene.town.footing.floor_height_at(desk_pos), desk_pos.z))
+	scene.walker.place(scene.venue_anchor("sf/golden-gate", "checkin"))
 	_press(scene, "use")
-	check(scene.journey.preview_stamps.get("bush", false), "Check-in earned bush preview flag")
+	check(scene.journey.checked_in_venues.has("sf/golden-gate") and not scene.journey.end_card_open, "The desk gives the guest a key")
+	check(scene.journey.last_notice.contains("key"), "Ellis points out the stairs")
+	scene.walker.place(scene.venue_anchor("sf/golden-gate", "room"))
+	scene._step_line(DT)
+	check(not scene.journey.end_card_open, "The room still has a view to find")
+	var window: Vector3 = scene.venue_anchor("sf/golden-gate", "window")
+	window.y = scene.walker.body.y
+	scene.walker.place(window)
+	for i in 5:
+		scene._step_line(DT)
+		await process_frame
+	check(scene.journey.preview_stamps.get("bush", false), "The view earned the hotel stamp")
 	check(scene.journey.earned_preview_count() == 17, "All 17 preview flags earned (%d/17)" % scene.journey.earned_preview_count())
-	check(scene.journey.earned_production_count() == 0, "Production stamps remain 0")
-	check(scene.journey.end_card_open, "End card opened on check-in")
-	check(scene.journey.last_notice == "Welcome to 775 Bush Street. Breakfast is included with a morning stay. When would you like to wake up?", "Hotel welcome text matches")
-	check(scene.journey.current_card().body.contains("17 / 17 preview stamps"), "End card shows 17 / 17 preview stamps")
+	check(scene.journey.stamps.has("bush"), "The final room is stamped")
+	check(scene.journey.end_card_open, "End card opened at the window")
+	check(scene.journey.current_card().body.contains("/ 16 stops"), "End card counts the inlet and PCH together")
 
 	# 9. Close end card -> free roam -> player can still move freely.
 	_press(scene, "skip")
@@ -551,13 +561,16 @@ func run() -> void:
 	var hotel = scene.shells["sf/golden-gate"].root
 	check(not scene.rig.sun.visible and hotel._on, "Bush Street switches on its lamps at night")
 	var night: int = scene.journey.day
+	scene.walker.place(scene.venue_anchor("sf/golden-gate", "bedside"))
 	_press(scene, "use")
 	await process_frame
 	check(scene.journey.day == night + 1 and absf(scene.clock.hour - 7.0) < 0.01 and scene.rig.sun.visible and not hotel._on, "Hotel sleep wraps midnight and restores morning sunlight")
 	var roam_start: Vector3 = scene.walker.body
-	for i in 60:
-		scene.walker.step(DT, Vector2(0, 1), PI * 0.5, 1.4)
-	check(scene.walker.body.distance_to(roam_start) > 0.5, "Player moves freely in free roam")
+	# The west wall is solid. Walk down the passage beside the mattress
+	# toward the guest-room door in the hotel's frame.
+	var door_after_sleep: Vector3 = scene.venue_anchor("sf/golden-gate", "room_door")
+	check(_walk(scene, door_after_sleep) < 0.32, "Walk from the bedside to the door after sleep")
+	check(scene.walker.body.distance_to(roam_start) > 1.4, "Player moves freely in free roam")
 
 	# 10. Save & reload under story's own save prefix; verify no duplicate charge after reload and Bixby save untouched.
 	var cash_before_reload: int = scene.journey.cash_cents

@@ -1029,6 +1029,12 @@ func _none_there(v: Dictionary, p: Transform3D, half: Vector2) -> bool:
 
 # The lane to go back to: near, going its way, and leading to where it wants.
 func _lane_for(v: Dictionary) -> int:
+	var path := _way_for(v)
+	return -1 if path.is_empty() else path[0]
+
+
+# Keep the route as well as its first lane for a driver asking for directions.
+func _way_for(v: Dictionary) -> PackedInt32Array:
 	var here := _on_lane(v.loose)
 	var way: Vector3 = -v.loose.pose.basis.z
 	var near := []
@@ -1048,15 +1054,15 @@ func _lane_for(v: Dictionary) -> int:
 			if row[1] == v.to and row[2] >= v.to_s + 1.0: continue
 			from.append(row[1])
 			already.append(row[0] / PER_SECOND + (net.length(row[1]) - row[2]) / net.lanes[row[1]].speed)
-		var way_on := net.quickest(from, already, v.to, v.kind.width, v.kind.as)
-		return way_on[0] if not way_on.is_empty() else -1
+		return net.quickest(from, already, v.to, v.kind.width, v.kind.as)
 	var pick := maxi(0, v.loose.tries - 1)
 	var found := []
 	for row in near:
-		if not _leads(v, row[1], row[2]): continue
-		found.append(row[1])
-		if found.size() > pick: return row[1]
-	return found[pick % found.size()] if found else -1
+		var route: Variant = _route_for(v, row[1], row[2])
+		if route == null: continue
+		found.append(PackedInt32Array([row[1]]) if route.is_empty() else route)
+		if found.size() > pick: return found[-1]
+	return found[pick % found.size()] if found else PackedInt32Array()
 
 
 # Route to v.to (PackedInt32Array), empty PackedInt32Array when no routing is needed, or null when unreachable.

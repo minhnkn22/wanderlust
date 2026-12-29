@@ -9,12 +9,40 @@ What a game needs between its world and the player. The starter uses all of it: 
 | `marks.gd` | Marks over things that can be used. `show_marks(camera, [{"at": point, "key": "E", "label": "Order", "near": 1.0}])`. Below 1 a mark is a dot that fades with distance |
 | `dial.gd` | A small panel for the time of day and the rain, over `lighting/clock.gd` |
 | `photo.gd` | Photographs without the panels, into the player's pictures, written on another thread. In a browser each is a download |
+| `shutter.gd` | One clean frame of this viewport. Hides overlays for the exposure and puts them back even if the renderer stops |
+| `prints.gd` | A local album for each save. Keeps one picture per stamp and the most recent loose photographs |
 | `keep.gd` | Saved games: read back before they replace the last one, which stays in reserve. One from a newer version, or that cannot be opened, is never touched. An old one goes through your `upgrade`, and what it lacks comes from `like`, the second argument of `read`. `refuse(slot, why)` keeps a game safe that you cannot use today. `all(slots)` gives every one that can be read, the newest first, and `foreign` reads the files of before |
 | `away.gd` | In a browser: tells the game that its page is out of sight, so that it saves and pauses, and turns off the sound meanwhile |
 | `curtain.gd` | Dark for a moment, while something jumps |
 
 The game decides what is near, what is allowed and which words to use, in the player's language. No mark is hidden behind a wall, so leave out what the player cannot see.
 Key caps show what is printed on the player's keyboard. No gamepad yet. A save holds plain values only, never objects: it is somebody else's file.
+
+## Local photographs
+
+Godot already has viewport readback and a JPEG encoder. Use these with `Keep` when pictures belong in the game. A browser stores them with the other files under `user://` in IndexedDB. Clearing the site's data removes them. They never need a download, an account or access to the player's pictures folder.
+
+```gdscript
+var camera := Shutter.new()
+var album := Prints.new("user://hike", 24)
+
+func setup():
+    add_child(camera)
+    camera.taken.connect(keep_picture)
+
+func shoot():
+    if not camera.take([hud, finder]): say("Camera unavailable")
+
+func keep_picture(frame: Image):
+    if not album.add(frame, {"stamp": "gate", "title": "East Gate"}): return
+    var i := album.pages.size() - 1
+    title.text = album.pages[i].title
+    print_view.texture = ImageTexture.create_from_image(album.image(i))
+```
+
+Only call `take` when the world is in view. It returns false when busy, outside the tree or headless. While in the tree it reports one image, or null after two idle frames without a draw. Leaving the tree cancels the shot. A stamp is an optional stable string ID. Pick a capacity with room for every stamp and any extra shots. At capacity the oldest unstamped picture makes way. `add` returns false for a duplicate stamp, a full book of stamps, an empty image or a failed write. `image(i)` returns null if that page has gone or is unreadable.
+
+Each of the 32 slots by default stores one JPEG up to 960 × 540 and 96 KiB, plus up to 240 characters each of title, caption, stamp, date and clock. The active JPEGs use at most 3 MiB. Each slot can have one reserve, with a temporary or damaged file during recovery. Pictures stay outside normal autosaves. Opening reads and checks one slot at a time and retains only the text and page order. Decode just the page on display. Capturing reads a full frame and compresses on the main thread, so use it for stills. `tests/anka_prints.gd -- FOLDER` exercises a survey and portraits. `tests/anka_shutter.gd` checks capture and cancellation. Run the latter with a display to check pixels, or add `--disable-render-loop -- --dark` to test the timeout.
 
 ## Panels
 

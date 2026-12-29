@@ -51,6 +51,7 @@ if `assets/people/rocketbox` is there. Without anybody the glass is dark.
 | `town.gd` | The picture. `came(id, node)` and `left(id)` tell when a section is there, to dress it with fronts, trees and lamps |
 | `sheet.gd` | All ground of a town that was built with `"sheet": true`, in one draw call for each section, with the colours of an aerial photograph and grain, cracks, joints and tufts on top: `Sheet.new().dress(town, {"grain": ..., "relief": ..., "slab": ..., "cracks": ...})` |
 | `footing.gd` | The ground for a walker. `kind(x, z)` says what lies there. A room inside a house is a rectangle in `floors`, and its door an opening in `gaps`. `room(at)` says whether somebody can stand there among walls, blocks and cars. `places` are grounds of their own in a hole of the town. What it answers, and what a ground of your own has to for `driver.gd` and `traffic.gd`: [underfoot.gd](../underfoot.gd), `WHEELS`. Hundreds of trunks and posts go into `add_posts`, what has four sides into `add_boxes`: they cost nothing until somebody is beside them. What comes and goes stays in `blocks` |
+| `directions.gd` | Metres left by road, and the side, distance and street of the next turn. Shares the driver's choice of lanes. |
 | `network.gd` | Lanes and turns. `nearest(point, heading)` finds the lane somebody is in, `route(from, to, wide)` the quickest way, `pace(lane, s)` how fast one drives there |
 | `traffic.gd` | Who drives. No drawing, no nodes |
 | `signals.gd` | Traffic lights: masts with arms, heads, walk signs, buttons and street lamps, from rows, or for every crossing of a town that has lights: `signals.setup(Signals.of_town(town.network()))`, then `follow(traffic)`. Also amber lamps that blink and signs with a walker |
@@ -106,6 +107,21 @@ anywhere, or 45 s of standing by itself. Then darken the picture, call `driver.r
 
 After two rescues on one trip the third sets it down at the goal. It stops with its nose behind the end of a lane, so up to 4.4 m short of a point at the very end. It
 does not go round corners where its body would touch a house, which can leave narrow old streets without a way.
+
+For a sign, keep one `Directions.new()` per driver and call `follow(driver, goal, dt)` with the same point as `go(goal)`.
+The result gives `left` in metres to the stop and the next turn's `side` (`left` or `right`), `distance` in metres and `street`
+(empty if unnamed). With no turn left, the side is empty and distance infinite. No reachable lane, or a goal of
+`Vector3.INF`, gives an empty dictionary. For the path alone, `driver.route_to(goal)` gives lane IDs in `path` and
+how many metres along the last lane in `stop`. Neither starts the car.
+
+The driver and sign use the same lane search. The sign stores a distance per lane and a record per turn.
+With the wheel in hand it projects onto at most five nearby parts of that path each step. Once in traffic it
+reads the actual route and position. Changing goal or network takes effect immediately. Off course, a new
+search waits until the previous one is a second old. The 4 m tolerance, a 2 m change of position or about
+26 degrees of heading to search again, and the 8 degree minimum for a shallow fork are estimates for city streets.
+The sign counts lanes and junctions, omitting the way out of a driveway and across a car park. It skips
+same-name bends and straight crossings, and combines two turns in the same direction through an unnamed
+link shorter than 30 m. It gives no instructions for reversing or going round a roundabout.
 
 In `tests/anka_driver.gd` a careless player holds random keys for half a minute, asks to be driven somewhere, and does so six times in a row. In the two invented quarters
 and on the maps of Naples, London, Amsterdam and Saigon it always arrived.

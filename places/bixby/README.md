@@ -9,6 +9,12 @@ $GODOT --path game        # W A S D to walk, mouse to look, H for all keys, Esca
 You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive south by itself, over the bridge, across the Little Sur River, past Point Sur, through the redwoods of Big Sur, with ferns and needles below them, past Nepenthe, along the high coast below Partington Ridge past McWay Falls, Esalen and Big Creek, through the rock shed at Rain Rocks, and past Limekiln and Pacific Valley to Plaskett, some 75 km without a stop. Rocky Creek Bridge, the smaller sister of
 the same year, lies some 900 m to the north.
 
+## Road journal in the story
+
+Press **7** for a photograph of the current view. **Shift 6** opens and closes the viewfinder. Both let you keep moving. Finishing a stop earns a stamped picture. **P** pauses the trip to open your journal. Use the arrow keys or scroll wheel to turn the pages. **P** or **Esc** closes it.
+
+Your trip has room for 32 pictures. The oldest unstamped photo makes way for a new one when it fills. The journal shows the local calendar date and the day and time in the trip. Photos stay on this device. Clearing site data removes them.
+
 ## A road of stretches
 
 Highway 1 is cut into stretches of about 4 km, and this is on its way to Malibu, 476 km to the south. Each has a folder in `sources/stretches/` with what it is made from, and one in `game/data/stretches/` with what the game reads.
@@ -80,6 +86,8 @@ credit beside the app: pass both on together.
 `game/story.tscn` (`story.gd`) plays the California story: one wakes in the guest room on Dewey Street, drives 3.7 km of real streets to Bubuey's in its court off Berkeley Street, and goes on. Legs that are not built yet are still cut across, and San Francisco is still a model street. It uses its own save prefix (`user://story-preview-v1`) and leaves `main.tscn` and `user://game` saves untouched.
 
 The first morning is one in late May (`start.declination` 20 in `journey.json`): Bubuey's court is 3.5 m wide beside a hall of 6.6 m, and in autumn no sun reaches its floor. Dewey Street's light is baked for the same season (`DECLINATION` in `sources/venues/sm_dewey/block.py`): change both together. The café's dishes have our own names, `sources/venues/sm_bubueys/names.json`.
+
+Before reloading, both browser checks wait up to 30 seconds for the save command and a fresh primary file in IndexedDB. A timeout fails the check and reports whether the command is still queued or the file is late. From this folder, `CHROMIUM=/path/to/chromium node tests/story_save.mjs` exercises a delayed write, an older save, a fresh backup and two timeouts in a disposable browser. It needs Playwright and no game export.
 
 What one hears (`game/story/heard.gd`; `tools/story_browser_check.mjs` listens whether it leaves the page): the car, the air, steps, doors, and what a place's venue file lists under `heard`, muffled by the walls it gives under `rooms`. Recordings are the shared bank `assets/sounds/everyday`. Still without a recording: voices at the café, cutlery, the steam wand, a grinder, a fan (`sources/venues/sm_bubueys/sounds.json`).
 
