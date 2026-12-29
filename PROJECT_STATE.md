@@ -1,8 +1,10 @@
 # Wanderlust · Project state
 
+**Resumed on 29 December 2026.** Check the town branch with the short checkout and the restored highway. See [the development log](DEVELOPMENT_LOG.md) for how the offline test exercises the missing-pack case on both. The next integration is the last 850 m to Bubuey's.
+
 **Read [release one](docs/release-one.md) first:** the owner's word of 29 December 2026 on where the real place counts, the "next stop" line, the small actions, and what is missing before somebody else can play.
 
-**Then the [handoff of 29 December 2026](docs/handoff-2026-12-29.md):** work rests at the owner's word. It has the owner's directions, the six branches with their next command, known faults and open questions.
+**Then the [handoff of 29 December 2026](docs/handoff-2026-12-29.md):** it records the checkpoint and has the owner's directions, the six branches with their next command, known faults and open questions.
 
 ## Houses from 2,140 to 2,560 m · 29 December 2026
 
