@@ -526,3 +526,44 @@ After the review of 28 December a saved trip more than `AFAR` (250 m) from a tow
 - The town calls the drawn houses by their number, which follows the place of a house now and not the square it is drawn in, so that other squares do not change the town.
 - Measured: outlines, courts, heights, ground, roofs, street trees. Inferred: the kind of each house. Invented: windows, balconies, doors, paint, gardens. No shop or office stands along these 430 m. [Three places on the stretch](../places/bixby/docs/streets_1710.webp).
 - The whole story and Highway 1 played with it in Chrome on the mini: 43 + 31 checks, no error, 55 MB before one can play, 1,948 and 1,967 MB of memory. No new kind of surface, so the list of shaders stays as it was. The lanes were not measured again (`tests/envelope.py`); no lane was moved.
+- On the MacBook (M2 Air, sharp screen, the published page, two visits one after the other). First visit to this version: Dewey Street 30 frames a second in the middle, longest stop 967 ms, 13 over 100 ms. Second visit: 60 nearly everywhere, longest 567 ms in the room, 5 over 100 ms. Memory 2,560 MB after the story, 2,372 on Highway 1.
+- `story_browser_check.mjs` played from another Mac asked for the state over a line of 0.34 s and came too late for what is short (the first card, getting in through the door). The page now notes its own past (`window.__past`), and the check reads that. The notice that Highway 1 cannot be loaded came after 14.1 s there: files of the town, asked for before, arrived until 5.8 s after the jump, and the game gives a line 8 s (`NO_LINE`) from the last thing that came. The check measures from the last file now: under 12 s, and under 20 s in all.
+
+### The houses from 2,140 to 2,560 m, and the whole way looked at · 29 December 2026
+- `sm_homes_6`: 420 m of the way up to the motorway bridge, 63 houses, shops and blocks of flats in place of the plain ones, 2.4 MB to fetch (gzip). The gardens add 0.13 MB, which travel with the far sections. The first download gets no larger by this stretch. 433 houses are drawn in six parcels now.
+- Draws: at most 31 more than before, at 2,350 m (426 to 457); at five of eleven places there are fewer.
+- The whole way at 25 mph in Chrome on the mini, 0 to 3,400 m in three drives: half the frames within 16.7 ms, 95 of 100 within 18.5, none over 50. Driven twice: the longest frame was 23 ms the first time and 38 the second. An earlier drive had a single frame of 53 ms at 1,639 m, where nothing came or went.
+- **Bubuey's is at 3,410 m, not at 2,560.** From the bridge on, about 60 houses are still plain, most of them between 2,600 and 2,800 m. That is a seventh stretch; its survey is fetched.
+- A picture each 100 m found faults older than the houses. Put right:
+  - At 2,250 m a strip of pavement with two kerbs lay across our lane on Pico Boulevard, at 848 m a finger of it reached into the corner of 23rd Street and Ocean Park Boulevard. Where the trace of one street ended before the next began, pavement was left between them. The traces run on into the crossing now, along the kerb in the photograph.
+  - Six zebras were painted twice, one from each of two crossing streets, and gave a zigzag: at 848, 1,518 and 3,000 m, and three by Lincoln and Santa Monica Boulevard.
+  - 33 grey boards stood alone on the pavement, one of them in sight of Bubuey's. The laser had seen something there that is no wall, perhaps a van, a cabinet or a clipped bush. What stands alone, is shorter than 5 m and higher than 1.2 m is no garden wall any more, neither drawn nor told to the cars (`garden_walls` in `kerb.py`). On the road to the sea 18 more go the same way.
+- What is left: the plain houses beyond the bridge; bare halls without doors or signs from 3,100 m on; the motorway bridge without joints or railings; at 1,660 m a ledge of a house that sticks out of a tall hedge; one crossing on the road to the sea, Lincoln at Olympic Boulevard, where two zebras overlap by a third.
+- Found, not yet put right: the 178 garden walls that are left along the road to the sea (`olympic`, `shore`) stop a car, but no file that is drawn has them.
+- Bubuey's from nine places (yard, alley, both ways along the street, across it, from above): nothing stands twice, and no plain house is within 100 m. Over the hedge the upper floors of a few show, 110 to 125 m away; they belong to the seventh stretch.
+- Measured: outlines, heights, ground, roofs, street trees, kerbs of the photograph. Inferred: the kind of each house, which walls of a shop look at a street. Invented: windows, doors, paint, gardens, the names of shops. [Three places on the stretch](../places/bixby/docs/streets_2140.webp).
+
+### From the motorway bridge to Bubuey's, 2,560 to 3,410 m · 29 December 2026
+- The original desktop review used Forward+. The Linux compatibility run checked the street at 2,650, 2,750, 3,000, 3,150 and 3,250 m, in daylight with shadows. Desktop GL overexposes sunlit plaster, and the rule-built commercial frontage still reads plainly. The screen and memory targets on the M2 Air remain open.
+- `sm_homes_7`: 75 houses are drawn of 107 measured, 36 of them mobile homes, 2.0 MB to fetch (gzip). At most 33 draws more than before at the places counted (limit 100).
+- The halls from 3,100 m on have fronts by rule: workshops, studios, stores (`halls()` in `styles.py`). Windows, doors, gates and paint are invented; outline and height are measured.
+- The motorway bridge at 2,565 m: joints over the columns and at both ends, the wall laid in lengths on a foot of concrete. The laser shows no railing, only the wall. The joints are inferred from how the state builds, and need a matching view from below.
+- Hedges end half a metre from a house (`beside_homes` in `plants.py`), so no ledge sticks out at 1,660 m. Lincoln at Olympic Boulevard: the false zebra is out, a missing one is in, from the photograph.
+- 178 garden walls by the road to the sea stopped a car and were not drawn. 78 bound a yard and are drawn, the others stop nobody (`on_yards` in `kerb.py`).
+- 28th Street is up to 0.8 m wider between some 1,560 and 1,850 m, by the laser. Of 250 parked cars 7 still stand partly on the cycle lane; it was 28.
+- The per-position choice of parked models made two cars too long for five lanes and turns. `street.fit_parked` checks the full box of each model against Atum World's lane envelopes, takes a shorter model from the same class only where clearance fell, then asks `Beside.park` for the kerb position. The shore car moved 20 cm. A surveyed model stays fixed. `tests/parked.py` puts both longer cars back to prove the repair. `solid.py` found no loss across 109,968 walls with all 45 existing allowances unchanged.
+- Other kerbs may lie up to a metre too near the road, mostly between 450 and 1,300 m, but that measure is rough (`workshop/sm-homes/kerbfit.py`). Not touched.
+
+
+#### Road clearance after the house build
+
+From `places/bixby`, with `ATUM` pointing to the engine checkout and the source dependencies installed, run:
+
+```sh
+python3 tests/parked.py "$ATUM"
+godot --headless --path game --script ../tests/streets_solid.gd -- way
+godot --headless --path game --script ../tests/solids.gd -- /tmp/sm-solids.bin
+python3 tests/envelope.py "$ATUM" /tmp/sm-solids.bin
+```
+
+With the final parked-car choices, both directions pass against 129,220 active walls. The build and runtime agree on all 109,968 walls within two metres of a car. Across 5,576 lanes and turns none has less room than the baseline, which already allowed 45 tight cases. No clearance allowance was added. Atum World supplies the obstruction query. The surveyed kerbs, cars and alternatives belong to this town.

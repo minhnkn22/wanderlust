@@ -1,8 +1,18 @@
 # Wanderlust · Project state
 
+**29 December 2026.** The survey and parking fixes now reach Bubuey's. [The street review](docs/story-slice.md) lists measured and inferred details and the five tight movements the shorter cars cleared. The full installed road passed 175 story checks and 59 save checks on the preceding town merge. Highway 1 planting and verge streaming are next.
+
+**Read [release one](docs/release-one.md) first:** the owner's word of 29 December 2026 on where the real place counts, the "next stop" line, the small actions, and what is missing before somebody else can play.
+
+**Then the [handoff of 29 December 2026](docs/handoff-2026-12-29.md):** it records the checkpoint and has the owner's directions, the six branches with their next command, known faults and open questions.
+
+## Houses from 2,140 to 2,560 m · 29 December 2026
+
+On the owner's links (PR #119). 63 more, 433 from Dewey Street on; 55 MB before one can play. The last 850 m to Bubuey's are drawn on `feat/dewey`, not yet driven.
+
 ## Houses from 1,710 to 2,140 m · 29 December 2026
 
-On the owner's links (Atum World #110). 83 more houses and blocks of flats, 370 from Dewey Street on; every stretch in fewer pieces. Only the last 420 m to Bubuey's are still plain houses.
+On the owner's links (Atum World #110). 83 more houses and blocks of flats, 370 from Dewey Street on; every stretch in fewer pieces. From 2,140 m to Bubuey's at 3,410 m still plain houses.
 
 ## A start of 55 MB, and houses, shops and offices to 1,710 m · 29 December 2026
 

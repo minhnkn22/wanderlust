@@ -1,5 +1,9 @@
 # Where the work stands
 
+- **Approach to Bubuey's, 29 December 2026.** New homes through 3,410 m. `tests/parked.py` recreates and repairs both obstructions. The two-way run cleared 129,220 walls. All 109,968 roadside walls matched in both directions and no lane became narrower. Atum World `d956605c` is on main.
+
+- **Road pack coverage, 29 December 2026.** The story can be tested on the three stretches in Git and on the restored coast. The save test keeps Point Sur available during its missing-pack case. A native retry reaches McWay when installed. An absent road and manifest take the offline path before loading a second landscape.
+
 - **Trip review, 28 December 2026.** The headless story passed 131 checks including a night at the hotel and reload. Keep the engine and story fixes together. After pinning Atum World `65780b4c`, try returning to Bubuey's from the highway in the exported page.
 
 - **Hotel review, 28 December 2026.** The headless story passed 126 checks including an offline reload followed by two presses of N. The browser keeps the save until restore succeeds. Recheck the exported page after pinning the engine's remote stretch retry fix.

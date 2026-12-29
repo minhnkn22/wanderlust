@@ -671,6 +671,14 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 	# A place beside a road of its own comes as parcels, like a city: its ground and streets lie in them.
 	if not await _prepare_parcels(spec):
 		return {"ok": false, "reason": "parcels"}
+	# A listed road can still be offline. Only an absent entry in the catalogue
+	# may set aside a saved trip. A failed download keeps that exact trip on N.
+	if not FileAccess.file_exists(str(spec.road)):
+		return {"ok": false, "reason": "open"}
+	if not FileAccess.file_exists(str(spec.stretches).path_join("manifest.json")) and not _is_road_local(spec, start_stretch, allow_fallback):
+		if not start_stretch.is_empty() and not _road_known_in_file(spec, start_stretch):
+			return {"ok": false, "reason": "missing_stretch"}
+		return {"ok": false, "reason": "stretch"}
 	var place_raw = JSON.parse_string(FileAccess.get_file_as_string(str(spec.get("place", "res://data/place.json"))))
 	if not place_raw is Dictionary:
 		return {"ok": false, "reason": "place"}

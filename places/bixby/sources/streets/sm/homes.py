@@ -37,13 +37,13 @@ from tools.streets import gardens                          # noqa: E402
 from tools.streets.town import Plane                        # noqa: E402
 import solid as stands                                      # noqa: E402
 from blocks import blocks                                   # noqa: E402
-from kerb import Beside, outlines as parts_of               # noqa: E402
+from kerb import Beside, garden_walls, outlines as parts_of  # noqa: E402
 
 STORY = HERE / "../../../game/data/story"
 TOWN = STORY / "sm"
 # Metres of the way, from the guest room on.
-STRETCHES = {"1": (0, 420), "2": (420, 850), "3": (850, 1280), "4": (1280, 1710), "5": (1710, 2140), "6": (2140, 2560)}
-SHOWS = ("1", "2", "3", "4", "5")
+STRETCHES = {"1": (0, 420), "2": (420, 850), "3": (850, 1280), "4": (1280, 1710), "5": (1710, 2140), "6": (2140, 2560), "7": (2560, 3420)}
+SHOWS = ("1", "2", "3", "4", "5", "6", "7")
 NAMES = sys.argv[4:]
 if set(NAMES) - set(STRETCHES): raise SystemExit("There is no stretch " + ", ".join(sorted(set(NAMES) - set(STRETCHES))))
 folder = lambda name: STORY / ("sm_homes" if name == "1" else "sm_homes_" + name)
@@ -81,6 +81,13 @@ def uses():
     """What the map says that a building is: "apartments", "retail" ... by the number of its outline."""
     root = ET.parse(HERE / "map.osm").getroot()
     return {e.get("id"): g.get("v") for what in ("way", "relation") for e in root.iter(what) for g in e.iter("tag") if g.get("k") == "building"}
+
+
+def parks():
+    """The grounds that the map calls a park of mobile homes."""
+    pl, t = plane(), ET.parse(HERE / "map.osm").getroot()
+    at = {e.get("id"): pl.metres(float(e.get("lon")), float(e.get("lat"))) for e in t.iter("node")}
+    return shapely.unary_union([Polygon([at[r.get("ref")] for r in e.iter("nd") if r.get("ref") in at]).buffer(0) for e in t.iter("way") if any((g.get("k"), g.get("v")) == ("residential", "trailer_park") for g in e.iter("tag"))])
 
 
 def fits(h):
@@ -309,6 +316,7 @@ WALLS = {
     "cottage": [(0.58, 0.57, 0.53), (0.17, 0.24, 0.29), (0.26, 0.33, 0.26), (0.48, 0.42, 0.28), (0.08, 0.11, 0.14), (0.52, 0.44, 0.23), (0.3, 0.32, 0.33), (0.2, 0.24, 0.16), (0.42, 0.33, 0.2)],
     "ranch": [(0.5, 0.44, 0.33), (0.33, 0.26, 0.17), (0.56, 0.53, 0.46), (0.23, 0.26, 0.2), (0.42, 0.31, 0.19), (0.27, 0.31, 0.33), (0.45, 0.36, 0.2)],
     "spanish": [(0.6, 0.53, 0.4), (0.54, 0.41, 0.22), (0.47, 0.31, 0.18), (0.6, 0.57, 0.5), (0.52, 0.36, 0.24), (0.42, 0.19, 0.11), (0.5, 0.34, 0.14)],
+    "mobile": [(0.62, 0.61, 0.57), (0.55, 0.5, 0.4), (0.42, 0.5, 0.52), (0.5, 0.55, 0.45), (0.6, 0.54, 0.46), (0.45, 0.45, 0.44)],
     "modern": [(0.58, 0.57, 0.53), (0.31, 0.3, 0.27), (0.48, 0.44, 0.35), (0.09, 0.09, 0.092), (0.38, 0.35, 0.29), (0.21, 0.19, 0.16), (0.27, 0.29, 0.24)],
     "flats": [(0.54, 0.46, 0.32), (0.56, 0.52, 0.44), (0.42, 0.34, 0.21), (0.36, 0.39, 0.32), (0.46, 0.33, 0.2)],
 }
@@ -325,7 +333,7 @@ def barriers():
         p, wide = one["line"], one["wide"]
         out += [LineString([a, b]).buffer(max(u, v) / 2) for a, b, u, v in zip(p, p[1:], wide, wide[1:])]
     for own in (HERE, HERE / "olympic", HERE / "shore"):
-        out += [LineString([e["from"], e["to"]]).buffer(0.15) for e in json.loads((own / "edges.json").read_text())["edges"] if e["high"] > 0.35 and e["from"] != e["to"]]
+        out += [LineString([e["from"], e["to"]]).buffer(0.15) for e in garden_walls(json.loads((own / "edges.json").read_text())["edges"]) if e["high"] > 0.35 and e["from"] != e["to"]]
     return out
 
 
@@ -340,7 +348,8 @@ def looks(h, whole, ground, streets, alleys, yard, all_):
     pick = lambda some: some[dice.integers(len(some))]
     at = np.asarray(h["at"])
     turn = np.array([[math.cos(h["yaw"]), -math.sin(h["yaw"])], [math.sin(h["yaw"]), math.cos(h["yaw"])]])
-    near = min(streets, key=lambda s: s.distance(Point(at)))
+    # In a park of mobile homes the lanes between them are the streets.
+    near = min([*streets, *alleys] if _parks.contains(Point(at)) else streets, key=lambda s: s.distance(Point(at)))
     alley = min(alleys, key=lambda s: s.distance(Point(at))) if alleys else None
     toward = lambda line: np.asarray(line.interpolate(line.project(Point(at))).coords[0]) - at
     outs = [turn @ np.array(o)[[0, 2]] for o in homes.OUT]
@@ -354,7 +363,9 @@ def looks(h, whole, ground, streets, alleys, yard, all_):
     small = area < 62 and not h.get("estate") and any(o is not h and o["area"] > area and np.hypot(*(np.asarray(o["at"]) - at)) < 32 for o in all_)
     steep = [r for r, p in own if math.hypot(*r["plane"][:2]) >= 0.07 and r["tone"] and p.area > 4]
     red = np.median([r["tone"][0] / max(r["tone"][2], 0.02) for r in steep]) if steep else 1
-    if small: kind = "shed"
+    mobile = area < 170 and high < 5 and _parks.contains(Point(at))
+    if mobile: kind, small = "mobile", False
+    elif small: kind = "shed"
     elif h["use"] == "apartments" and area > 150: kind = "flats"
     elif flat > 0.6: kind = "flats" if high > 5 and area > 330 else "modern" if high > 5 or dice.random() < 0.45 else "spanish"
     elif red > 1.75: kind = "spanish"
@@ -369,7 +380,7 @@ def looks(h, whole, ground, streets, alleys, yard, all_):
     trim = {"modern": wall, "spanish": pick([wall, CREAM, WOOD])}.get(kind, pick([WHITE, WHITE, CREAM, tuple(0.45 * c for c in wall)]))
     frame = {"modern": BRONZE, "spanish": pick([WOOD, BRONZE, WHITE])}.get(kind, pick([WHITE, WHITE, WHITE, BRONZE]))
     said = dict(kind=kind, seed=int(seed), front=front, wall=wall, trim=trim, frame=frame, door=pick(DOORS) if kind != "spanish" else WOOD, garage=pick([WHITE, WHITE, wall, WOOD if kind in ("modern", "spanish") else wall]),
-                skin={"cottage": "boards", "modern": pick(["smooth", "stucco"]), "shed": pick(["stucco", "boards"])}.get(kind, "stucco"), overhang={"modern": 0.4, "spanish": 0.42, "shed": 0.25, "cottage": 0.45}.get(kind, 0.6))
+                skin={"cottage": "boards", "mobile": "boards", "modern": pick(["smooth", "stucco"]), "shed": pick(["stucco", "boards"])}.get(kind, "stucco"), overhang={"modern": 0.4, "spanish": 0.42, "shed": 0.25, "cottage": 0.45, "mobile": 0.15}.get(kind, 0.6))
     # Which other sides a street runs by, and how far it is from the front to the pavement.
     edge_ = np.asarray(place.exterior.coords if isinstance(place, Polygon) else place.convex_hull.exterior.coords)
     reach = lambda o, p=None: min((v for v in gardens.ray(_kinds, at + o * ((edge_ - at) @ o).max() if p is None else p, o, 17.0) if v is not None), default=None)
@@ -401,7 +412,10 @@ def looks(h, whole, ground, streets, alleys, yard, all_):
         for p in ring[free]:
             open_ = yard.share(p, o, 3.4, 5.0, 2)
             if open_ > best[0]: best = (open_, p.tolist())
-    if best[0] > 0.72 and (small or area < 330): said["garage_at"] = best[1]
+    if mobile:
+        # They came on wheels and stand on piers: boards or sheet down to the ground, a flat roof that ends in a thin edge, a cloth or a sheet over some windows. No gate: cars stand beside them.
+        said.update(eaves=True, skirt=("boards", pick([tuple(0.72 * c for c in wall), (0.4, 0.39, 0.36), (0.2, 0.17, 0.14)])), porch=pick([None, "slab"]), cloth=said.get("cloth"))
+    elif best[0] > 0.72 and (small or area < 330): said["garage_at"] = best[1]
     elif small and alley is not None and alley.distance(place) < 9: said["garage_at"] = (at + toward(alley) * 0.9).tolist()
     if kind != "shed":
         # The door where one gets to it from the pavement: as near to the middle of the front as hedges allow.
@@ -413,12 +427,13 @@ def looks(h, whole, ground, streets, alleys, yard, all_):
     return said
 
 
-_ground = _kinds = _barriers = None
+_ground = _kinds = _barriers = _parks = None
 
 
 def _begin():
-    global _ground, _kinds, _barriers
-    _ground, _kinds, _barriers = Ground(TOWN), gardens.Kinds(TOWN), shapely.STRtree(barriers())
+    global _ground, _kinds, _barriers, _parks
+    _ground, _kinds, _barriers, _parks = Ground(TOWN), gardens.Kinds(TOWN), shapely.STRtree(barriers()), parks()
+    shapely.prepare(_parks)
 
 
 def joined(squares, few=3):
@@ -621,6 +636,8 @@ def draw(names):
     told_ = {i: shapely.unary_union(some).intersection(ring[i]).area / ring[i].area if i in ring else 1.0 for i, some in parts.items()}
     for i, h, s in zip(of, all_, shapes): h.update(area=s.area, use=use.get(i), seen=told_[i], firm=s.buffer(-1.2).area / s.area)
     leads = {}
+    # Homes in a park came one by one, whatever they have in common.
+    group = np.where([_parks.contains(Point(h["at"])) for h in all_], -1, group)
     for g in sorted(set(group.tolist()) - {-1}):
         own = [i for i in range(len(all_)) if group[i] == g]
         for i in own: all_[i]["estate"] = len(own)
@@ -711,6 +728,7 @@ def draw(names):
     # Shops, offices and halls stand as blocks on their outlines.
     old["houses"] = blocks(old["houses"], {b["id"]: b["shape"] for b in mapped}, streets, _ground)
     print(sum("ring" in h for h in old["houses"]), "shops, offices and halls stand as blocks")
+    old["edges"] = garden_walls(old["edges"])
     (WORK / "houses_left.json").write_text(json.dumps(old, separators=(",", ":")))
     where = belongs([b["shape"].centroid.coords[0] for b in mapped])
     line = LineString(along())
