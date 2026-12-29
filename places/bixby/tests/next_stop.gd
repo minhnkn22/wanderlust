@@ -39,8 +39,9 @@ func _press(scene, id: String) -> void:
 func _tick(scene, frames := 3, dt := 0.05) -> void:
 	for _i in frames:
 		scene._step_line(dt)
-		scene.hud.show_now(dt)
-		await process_frame
+		if _i >= frames - 3:
+			scene.hud.show_now(dt)
+			await process_frame
 
 
 func _curtain(scene) -> void:
@@ -138,11 +139,13 @@ func _leave(scene) -> void:
 
 func _eat_at_court(scene, lessons := false) -> void:
 	var line = scene.journey.line
-	var room = scene.shells["sm/bubueys"].root
+	# A streamed room can be replaced between frames. Keep a position,
+	# never the object that owns this particular instance of the table.
+	var bench: Vector3 = scene.venue_anchor("sm/bubueys", "seat")
 	await _tick(scene, 22)
 	check(line.current_step_key() == "berkeley/sit" and not scene.journey.stamps.has("berkeley"), "The receipt leaves the bench to find")
 	if lessons: check(line.current_lesson().get("id") == "sit" and scene.hud.lesson.text.contains("E"), "The picnic seat teaches E")
-	scene.walker.place(room.at(Vector3(3.12, 0.0, 1.48)))
+	scene.walker.place(Vector3(bench.x, scene.town.footing.floor_height_at(bench), bench.z))
 	_press(scene, "use")
 	await _tick(scene, 22)
 	check(line.current_step_key() == "berkeley/eat" and scene.hands.answers("seated_at_table"), "Sat at the court table")
@@ -160,6 +163,9 @@ func _buy_and_eat(scene) -> void:
 	scene._place_in_town("sm/bubueys", Vector3.INF)
 	_leave(scene)
 	scene.walker.place(scene.venue_anchor("sm/bubueys", "order"))
+	scene._ease = 1.0
+	scene._sync_camera(0.0)
+	scene._show_places(scene.walker.body)
 	_press(scene, "order")
 	await _eat_at_court(scene)
 
@@ -332,7 +338,7 @@ func test_in_order(prefix: String) -> void:
 	# --- Stop 7 (playable): Fort Point (arrive -> lights -> photo) ---
 	var fp_pos: Vector3 = scene.extra_anchor("sf/fort-point", "viewpoint")
 	scene.ride.enter(scene.camera)
-	scene.walker.body = Vector3(fp_pos.x, scene.town.footing.floor_height_at(fp_pos), fp_pos.z + 10.0)
+	scene._place_on_road(fp_pos)
 	scene.journey.check_proximity(scene.walker.body, scene.road.here.id)
 	await _tick(scene)
 	check(line.is_step_done("fort-point", "arrive") and line.current_step_key() == "fort-point/lights", "Arriving at Fort Point moves to fort-point/lights (got %s)" % line.current_step_key())
@@ -340,6 +346,10 @@ func test_in_order(prefix: String) -> void:
 	_press(scene, "lights")
 	await _tick(scene)
 	check(line.is_step_done("fort-point", "lights") and line.current_step_key() == "fort-point/photo", "Switching headlights on moves to fort-point/photo")
+	_leave(scene)
+	scene.walker.place(Vector3(fp_pos.x, scene.town.footing.floor_height_at(fp_pos), fp_pos.z + 10.0))
+	await _tick(scene)
+	check(scene._photo_stop_ids().has("fort-point"), "Standing at the Fort Point viewpoint")
 	_press(scene, "photo")
 	await _tick(scene)
 	check(line.is_stop_done("fort-point") and line.current_stop().id == "bush", "Photographing bridge finishes Fort Point -> Golden Gate Hotel")
@@ -444,6 +454,7 @@ func test_saves_at_each_stop(prefix: String) -> void:
 		{"id": "bush", "done": ["bush/checkin", "bush/upstairs"], "expect": "bush/view", "scene": "sf_bush"},
 	]
 	for c in cases:
+		print("Reopen · ", c.id)
 		if c.id == "julia-pfeiffer" and not FileAccess.file_exists("res://data/stretches/mcway/town/network.json"):
 			print("Short install, McWay pack absent")
 			continue
@@ -464,8 +475,6 @@ func test_saves_at_each_stop(prefix: String) -> void:
 			line.done_steps[str(dk)] = true
 		if c.id == "bush":
 			scene.journey.checked_in_venues["sf/golden-gate"] = true
-			scene.journey.preview_stamps["bush"] = true
-			scene.journey.free_roam = true
 		# Move into the stop's scene so the save is a real save at that stop.
 		if str(c.scene) == "big_sur":
 			var sid := "bixby" if c.id == "bixby" else "mcway"
@@ -478,9 +487,16 @@ func test_saves_at_each_stop(prefix: String) -> void:
 		elif str(c.scene) != "sm":
 			scene._travel(str(c.scene), "", Vector3.INF, false)
 			await _curtain(scene)
+		if c.id == "fort-point":
+			_leave(scene)
+			var at: Vector3 = scene.extra_anchor("sf/fort-point", "viewpoint")
+			scene.walker.place(Vector3(at.x, scene.town.footing.floor_height_at(at), at.z + 10.0))
 		if c.id == "pch":
 			scene._place_in_town("", Vector3(-4451.7, 0.0, -168.3))
 			scene.journey.preview_stamps["pch"] = true
+		if c.id == "bush":
+			_leave(scene)
+			scene.walker.place(scene.venue_anchor("sf/golden-gate", "room"))
 		if c.id == "dewey":
 			scene.journey.set_lessons_enabled(false)
 		scene._save_now()
