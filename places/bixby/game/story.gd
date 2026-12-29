@@ -497,6 +497,12 @@ func _road_known_in_file(spec: Dictionary, sid: String) -> bool:
 	return false
 
 
+## A smaller page ships a complete, positive list of its own road packs.
+## A listed pack whose fetch fails stays the player's actual destination.
+static func _shorter_road(manifest: Dictionary, sid: String, fallback: String, web: bool) -> bool:
+	return not web or (manifest.has(fallback) and not manifest.has(sid))
+
+
 ## Resolves the requested stretch against what is installed in `candidate.list`.
 ## Fallback to `fallback_stretch` is ONLY allowed for deliberate travel (`allow_fallback = true`),
 ## never for save restoration so a missing stretch never silently loads another stretch or overwrites a save.
@@ -505,9 +511,9 @@ func _resolve_stretch_in(spec: Dictionary, candidate: Road, wanted_sid: String, 
 	var at := wanted_at if wanted_at.is_finite() else _vec3(spec.get("start_at", [0.0, 0.0, 0.0]))
 	if not candidate.row(sid).is_empty():
 		return {"sid": sid, "at": at, "fallback": false}
-	if allow_fallback and not OS.has_feature("web") and _road_known_in_file(spec, sid):
+	if allow_fallback and _road_known_in_file(spec, sid):
 		var fb := str(spec.get("fallback_stretch", ""))
-		if not fb.is_empty() and not candidate.row(fb).is_empty():
+		if not fb.is_empty() and not candidate.row(fb).is_empty() and _shorter_road(candidate._manifest, sid, fb, OS.has_feature("web")):
 			return {"sid": fb, "at": _vec3(spec.get("fallback_at", [0.0, 0.0, 0.0])), "fallback": true}
 	return {"sid": sid, "at": at, "fallback": false}
 

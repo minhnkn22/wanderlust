@@ -8,6 +8,13 @@ func _initialize() -> void:
 	var story = load("res://story.gd")
 	var ground: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/place.json")).look.ground
 	var ok := true
+	# A smaller browser export should behave like a small checkout. A lost
+	# download on the full road still has to stay on the requested stretch.
+	var short := {"bixby": ["town.bin"], "point_sur": ["town.bin"]}
+	var full := short.merged({"plaskett": ["town.bin"]})
+	if not story._shorter_road(short, "plaskett", "point_sur", true) or story._shorter_road(full, "plaskett", "point_sur", true) or story._shorter_road({}, "plaskett", "point_sur", true) or story._shorter_road(short, "plaskett", "missing", true):
+		print("Only a deliberately smaller road may use its alternative arrival on the web")
+		ok = false
 	var names: Array = story._ground_scans(ground)
 	if names.size() != 5 or not names.all(func(value): return value is String) or ground.rock not in names:
 		print("Expected five ground scans, got ", names)
