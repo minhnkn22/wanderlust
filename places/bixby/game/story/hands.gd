@@ -16,6 +16,7 @@ var waiting := {}
 var _game
 var _pane := ""
 var _active := ""
+var _next := ""
 var _meal := {}
 var _props := {}
 var _tasted := {}
@@ -59,7 +60,11 @@ func act(id: String) -> void:
 	elif id == "arm" and _pane != "" and _active == "":
 		# A press and release can both arrive between frames on a slower page.
 		window.arm(true)
-	elif id in ACTIONS and _active == "":
+	elif id in ACTIONS and _active != "":
+		# A second key during the return stroke can ask for the other hand
+		# action once. Key repeat must never consume a whole serving.
+		if id != _active and _meal.has(id): _next = id
+	elif id in ACTIONS:
 		if not _meal.has(id):
 			_game.hud.say("No drink left" if id == "sip" else "No food left", 1.8)
 			return
@@ -91,6 +96,7 @@ func stand() -> void:
 
 
 func clear() -> void:
+	_next = ""
 	stand()
 	if phase >= 0.5: pack()
 	_active = ""
@@ -136,6 +142,10 @@ func step(dt: float, at_wheel: bool, blocked := false) -> void:
 		_active = ""
 		phase = 0.0
 		pack()
+		if _next != "":
+			var action := _next
+			_next = ""
+			act(action)
 
 
 func lay(how := "car") -> void:

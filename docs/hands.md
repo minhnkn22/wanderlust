@@ -33,10 +33,14 @@ Atum World provides the two licensed Rocketbox players, steering and seated clip
 
 ## Regenerating and checking
 
-After the town's `plants.py place` and `homes.py` steps, run `python3 sources/streets/sm/court.py` from `places/bixby`, then repeat with `--check`. The court, yard and café have their own planting. This removes duplicate LiDAR interpretations underneath the sails and canopies. Both rendering and collision read the same corrected data. The first meal view showed a bush covering the table, and the check caught two trunks and four low cells in the earlier survey.
+After the town's `plants.py place` and `homes.py` steps, run `python3 sources/streets/sm/court.py` from `places/bixby`, then repeat with `--check`. The court, yard and café have their own planting. This removes duplicate LiDAR interpretations underneath the sails and canopies. Both rendering and collision read the same corrected data. The first meal view showed a bush covering the table, and the check caught two trunks and four low cells in the earlier survey. The combined town pass removed twelve conflicting trees and four low cells.
 
 Run `hands.gd`, `servings.gd` and `trip.gd` with Godot headless against the story project. The controls, ordering and partial save tests use isolated storage. To inspect the movements, run
 `godot --disable-render-loop --path game --script ../tests/serving_views.gd -- OUT [pm] [small] [motion]`.
 The default captures the meal, the driver's side and a sip in the car. The motion option captures ten poses per second.
 
 The prior driving checks found the man's sleeve could brush through the door cap by 37 mm at full lock. The figure does not touch the glass. The native Malibu project keeps its original gesturing code until its cabin and rig have been checked against these clips.
+
+## A bite followed by a sip
+
+You can press **4** before the hand finishes bringing the sandwich back to the table. The drink waits until that gesture ends. Repeated presses during the same gesture still request one drink. Leaving the stop or restoring a save clears the pending action. The portion counts only at contact. The reverse sequence works the same way.

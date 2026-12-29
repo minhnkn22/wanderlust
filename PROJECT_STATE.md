@@ -1,5 +1,11 @@
 # Wanderlust · Project state
 
+**29 December 2026.** The [Next stop line](docs/next-stop.md) connects the room at Dewey Street to a photograph for Ellis at the Golden Gate Hotel. The sign follows the lanes and shows the next turn. The road journal keeps local pictures. The first pass joins the eight playable stops of the preview, including breakfast, to the story. The nine surveyed replacements for the remaining stops follow the coastal road work.
+
+**29 December 2026.** [Breakfast and the open window](docs/hands.md) work with both playable people from Atum World. A receipt, a seat at the table, and the portions left in the cup travel with a save. Press Q to order at the counter, E to sit, 3 to eat, 4 to sip, J to roll down the window and K to rest the arm. The sign and journal are the next integration.
+
+**29 December 2026.** The browser prepares shaders for the saved place and hour and can report progress while it waits. The shared planting loader accepts an early visit during model loading. See [first visit](docs/story-slice.md#first-visit-and-a-return-at-dusk--29-december-2026). The next step is to connect food, seats and the car window to the journey.
+
 **29 December 2026.** All fifteen Highway 1 stretches can load their own planting and road edges. The engine now asks for the next landscape early and cancels unfinished work when a player leaves. See [the streaming notes](docs/story-slice.md). The next integration is the first-visit shader work.
 
 **29 December 2026.** The survey and parking fixes now reach Bubuey's. [The street review](docs/story-slice.md) lists measured and inferred details and the five tight movements the shorter cars cleared. The full installed road passed 175 story checks and 59 save checks on the preceding town merge. Highway 1 planting and verge streaming are next.

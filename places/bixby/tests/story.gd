@@ -566,9 +566,11 @@ func run() -> void:
 	await process_frame
 	check(scene.journey.day == night + 1 and absf(scene.clock.hour - 7.0) < 0.01 and scene.rig.sun.visible and not hotel._on, "Hotel sleep wraps midnight and restores morning sunlight")
 	var roam_start: Vector3 = scene.walker.body
-	for i in 60:
-		scene.walker.step(DT, Vector2(0, 1), PI * 0.5, 1.4)
-	check(scene.walker.body.distance_to(roam_start) > 0.5, "Player moves freely in free roam")
+	# The west wall is solid. Walk down the passage beside the mattress
+	# toward the guest-room door in the hotel's frame.
+	var door_after_sleep: Vector3 = scene.venue_anchor("sf/golden-gate", "room_door")
+	check(_walk(scene, door_after_sleep) < 0.32, "Walk from the bedside to the door after sleep")
+	check(scene.walker.body.distance_to(roam_start) > 1.4, "Player moves freely in free roam")
 
 	# 10. Save & reload under story's own save prefix; verify no duplicate charge after reload and Bixby save untouched.
 	var cash_before_reload: int = scene.journey.cash_cents

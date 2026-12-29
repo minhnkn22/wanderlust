@@ -25,6 +25,7 @@
     depthMask, detachShader, disable, disableVertexAttribArray, drawArrays, drawArraysInstanced, drawBuffers,
     drawElements, drawElementsInstanced, drawRangeElements, enable, enableVertexAttribArray, fenceSync, flush,
     framebufferRenderbuffer, framebufferTexture2D, getActiveUniform, getError, getExtension, getIndexedParameter,
+    getActiveAttrib, getAttribLocation, getVertexAttrib, vertexAttrib4fv, vertexAttribI4iv, vertexAttribI4uiv,
     getParameter, getProgramInfoLog, getProgramParameter, getShaderInfoLog, getShaderParameter, getSyncParameter,
     getUniformLocation, isEnabled, linkProgram, renderbufferStorage, renderbufferStorageMultisample, scissor,
     shaderSource, texImage2D, texStorage2D, transformFeedbackVaryings, uniform1i, useProgram, vertexAttribDivisor,
@@ -249,7 +250,10 @@
 
   const told = window.atumAhead = {
     all: 0, done: 0, taken: 0, waited: 0, hurried: 0, missed: 0, again: 0,
-    pipesAll: 0, pipesDone: 0, pipesWarmed: 0, pipesSkipped: 0, bootBudgetMs: 4000, syncTimeoutMs: 2000,
+    pipesAll: 0, pipesDone: 0, pipesWarmed: 0, pipesSkipped: 0,
+    // Only the early links block entry. Leave spare time inside a quarter
+    // second for the final batch and the event-loop turn that follows it.
+    bootBudgetMs: 180, syncTimeoutMs: 2000,
     list, begin, at, soon, over, prefer, pending, progress, readyFor,
     seen: () => { watching = false; if (!recording) setTimeout(() => over('early'), 22000) },
     ready: Promise.resolve(),
@@ -444,6 +448,46 @@
     const fboCache = new Map() // fboIdx -> { fbo, objs } | null
     const drainErrors = () => { if (typeof getError === 'function') for (let i = 0; i < 8 && getError.call(on) !== 0; i++); }
     const tfActiveUnpaused = () => typeof getParameter === 'function' && !!getParameter.call(on, 0x8E24) && !getParameter.call(on, 0x8E23)
+    // A VAO doesn't remember constants for its disabled arrays. Skinning
+    // and instancing can read a signed or unsigned integer constant instead
+    // of WebGL's default floating-point vector. Check once per linked program.
+    const inputs = new WeakMap()
+    const layoutFor = (program, vao) => {
+      if (!getActiveAttrib || !getAttribLocation) return []
+      let attrs = inputs.get(program)
+      if (!attrs) {
+        attrs = []
+        const n = getProgramParameter.call(on, program, 0x8B89) // ACTIVE_ATTRIBUTES
+        for (let i = 0; i < n; ++i) {
+          const a = getActiveAttrib.call(on, program, i)
+          if (!a) continue
+          const loc = getAttribLocation.call(on, program, a.name)
+          if (loc < 0) continue
+          const signed = a.type === 5124 || (a.type >= 0x8B53 && a.type <= 0x8B55)
+          const unsigned = a.type === 5125 || (a.type >= 0x8DC6 && a.type <= 0x8DC8)
+          // Matrix columns occupy consecutive locations (including matCxR).
+          const columns = a.type >= 0x8B5A && a.type <= 0x8B5C ? a.type - 0x8B58
+            : a.type >= 0x8B65 && a.type <= 0x8B6A ? 2 + ((a.type - 0x8B65) >> 1) : 1
+          for (let k = 0; k < columns; ++k) attrs.push([loc + k, signed ? -1 : unsigned ? 1 : 0])
+        }
+        inputs.set(program, attrs)
+      }
+      const constants = []
+      for (const [loc, kind] of attrs) {
+        const row = vao.find(a => a[0] === loc)
+        if (row) {
+          // The integral storage enums alternate signed and unsigned.
+          if ((row[1] ? ((row[3] & 1) ? 1 : -1) : 0) !== kind) return null
+        } else {
+          if (!getVertexAttrib || !vertexAttrib4fv || !vertexAttribI4iv || !vertexAttribI4uiv) return null
+          constants.push([loc, kind])
+        }
+      }
+      return constants
+    }
+    const floatDefault = new Float32Array([0, 0, 0, 1])
+    const signedDefault = new Int32Array([0, 0, 0, 1])
+    const unsignedDefault = new Uint32Array([0, 0, 0, 1])
     const bindUniqueSamplers = (program) => {
       if (program._samplerUnits === undefined) {
         program._samplerUnits = 0
@@ -630,7 +674,8 @@
               }
             }
           }
-          const fboEntry = valid ? getScratchFbo(fi) : null
+          const constants = valid ? layoutFor(item.program, vaoDesc) : null
+          const fboEntry = constants ? getScratchFbo(fi) : null
           if (!fboEntry) {
             told.pipesSkipped++
             st.pipesDone++
@@ -639,6 +684,7 @@
             continue
           }
           ensureSaved()
+          const changed = []
           let ok = true, boundProg = false
           try {
             if (vi !== lastVao) {
@@ -670,10 +716,20 @@
             boundProg = true
             unbindUnits(bindUniqueSamplers(item.program))
             const count = mode === 0 ? 1 : (mode >= 1 && mode <= 3) ? 2 : 3
+            for (const [loc, kind] of constants) {
+              const prev = getVertexAttrib.call(on, loc, 0x8626) // CURRENT_VERTEX_ATTRIB
+              if (!prev || prev.length !== 4) throw new Error('No generic attribute')
+              const restore = prev instanceof Uint32Array ? vertexAttribI4uiv : prev instanceof Int32Array ? vertexAttribI4iv : vertexAttrib4fv
+              const set = kind === 1 ? vertexAttribI4uiv : kind === -1 ? vertexAttribI4iv : vertexAttrib4fv
+              if (set === restore) continue
+              changed.push([loc, restore, prev])
+              set.call(on, loc, kind === 1 ? unsignedDefault : kind === -1 ? signedDefault : floatDefault)
+            }
             drawArrays.call(on, mode, 0, count)
           } catch {
             ok = false
           } finally {
+            for (const [loc, restore, prev] of changed) restore.call(on, loc, prev)
             if (boundProg) try { resetSamplers(item.program) } catch {}
           }
           if (ok) drewOk++
