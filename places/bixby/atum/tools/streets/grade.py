@@ -121,6 +121,27 @@ def seams(own, hides, x, z, land, street):
     return out
 
 
+def touching(x, z, shape, within=None):
+    """Which cells touch a road, including those that touch only at an edge.
+    Reject whole blocks first. Even a short country road can have millions of
+    cells around it, so only make a batch of their polygons at a time."""
+    n = 16
+    left, top = np.arange(0, len(x) - 1, n), np.arange(0, len(z) - 1, n)
+    right, bottom = np.minimum(left + n, len(x) - 1), np.minimum(top + n, len(z) - 1)
+    blocks = shapely.box(x[left], z[top, None], x[right], z[bottom, None])
+    shapely.prepare(shape)
+    nearby = shapely.intersects(shape, blocks)
+    result = np.zeros((len(z) - 1, len(x) - 1), bool)
+    j, i = np.nonzero(np.repeat(np.repeat(nearby, bottom - top, axis=0), right - left, axis=1))
+    for k in range(0, len(j), 65536):
+        a, b = j[k:k + 65536], i[k:k + 65536]
+        cells = shapely.box(x[b], z[a], x[b + 1], z[a + 1])
+        selected = shapely.intersects(shape, cells)
+        if within is not None: selected &= shapely.covers(within, cells)
+        result[a, b] = selected
+    return result
+
+
 def grade(ground, town, made, rules):
     """ground is { cell, x, z, y: rows from north to south }. Returns what streets lie on, what the landscape is, the cells that streets own, and
     the shape in which the town draws."""
@@ -136,8 +157,7 @@ def grade(ground, town, made, rules):
     known = {w: [[*town.plane.metres(*p[:2]), p[2]] for p in line] for w, line in town.changes.get("heights", {}).items()}
     if lost := set(known) - set(town.ways): raise SystemExit("The map has no " + ", ".join(sorted(lost)))
     found = profiles(roads, heights, how, known)
-    gx, gz = np.meshgrid(x, z)
-    spots = shapely.points(gx, gz)
+    gx, gz = np.broadcast_arrays(x, z[:, None])
     flat, ease = cell * 1.5, how["ease"]
     total, share, cover = np.zeros((3, *raw.shape))
     deck = np.full(raw.shape, np.nan)
@@ -151,33 +171,31 @@ def grade(ground, town, made, rules):
     for road, line, over in parts:
         s, y = found[road.id]
         reach = road.half + flat
+        part, inside = near(line, reach, "flat") if over else near(line, reach + ease, "round")
+        spots = shapely.points(gx[part][inside], gz[part][inside])
+        height = np.interp(shapely.line_locate_point(road.line, spots), s, y)
         if over:
-            part, inside = near(line, reach, "flat")
-            deck[part] = np.where(inside, np.interp(shapely.line_locate_point(road.line, spots[part]), s, y), deck[part])
+            deck[part][inside] = height
             continue
-        part, inside = near(line, reach + ease, "round")
-        d = shapely.distance(line, spots[part])
+        d = shapely.distance(line, spots)
         t = np.clip((d - reach) / ease, 0, 1)
-        w = np.where(inside, 1 - t * t * (3 - 2 * t), 0)
+        w = 1 - t * t * (3 - 2 * t)
         # Where two roads run together, whoever is nearer counts more.
         k = w / (d / road.half + 0.3) ** 2
-        total[part] += k * np.interp(shapely.line_locate_point(road.line, spots[part]), s, y)
-        share[part] += k
-        cover[part] = np.maximum(cover[part], w)
+        total[part][inside] += k * height
+        share[part][inside] += k
+        cover[part][inside] = np.maximum(cover[part][inside], w)
     land = np.where(share > 0, raw * (1 - cover) + total / np.maximum(share, 1e-9) * cover, raw)
     street = np.where(np.isnan(deck), land, deck)
     # Cells beside a road are the town's, whole ones, so that it and the landscape meet along straight lines.
-    boxes = shapely.box(gx[:-1, :-1], gz[:-1, :-1], gx[1:, 1:], gz[1:, 1:])
     beside = join([line.buffer(r.half + max(how["beside"], max(r.walk) + cell)) for r, line, over in parts if not over] + [r.line.buffer(r.half + 0.5) for r in made["roads"].values() if r.foot and not spans(r)])
-    own = np.zeros(boxes.shape, bool)
-    shapely.prepare(beside)
-    own |= shapely.intersects(beside, boxes) & shapely.covers(town.box, boxes)
+    own = touching(x, z, beside, town.box)
     decks = [(r, line) for r, line, over in parts if over]
-    bridged = np.zeros(boxes.shape, bool)
+    bridged = np.zeros_like(own)
     for road, line in decks:
         back = min(cell * 1.5, line.length / 3)
         under = substring(line, back, line.length - back).buffer(road.half + how["beside"], cap_style="flat")
-        bridged |= shapely.intersects(under, boxes)
+        bridged |= touching(x, z, under)
     own &= ~bridged
     # Nothing of the ground comes through a bridge.
     free = np.ones(raw.shape, bool)
@@ -191,10 +209,12 @@ def grade(ground, town, made, rules):
     for a in (slice(None, -1), slice(1, None)):
         for b in (slice(None, -1), slice(1, None)): hides[a, b] |= bridged
     hides &= ~free
-    if hides.any(): hides[hides] = shapely.contains(join([r.strip(max(r.half - 0.2, 0.1)) for r in roads.values()]), spots[hides])
+    if hides.any(): hides[hides] = shapely.contains(join([r.strip(max(r.half - 0.2, 0.1)) for r in roads.values()]), shapely.points(gx[hides], gz[hides]))
     land = np.where(hides, street - LOWER, land)
     # In the steps in which both are kept.
     from ..landscape.heights import even
     town.seams = seams(own, hides, x, z, even(land), even(street))
-    town.own = join([*boxes[own], *(r.strip(r.half) for r in roads.values() if spans(r))]).intersection(town.box)
+    j, i = np.nonzero(own)
+    cells = shapely.box(x[i], z[j], x[i + 1], z[j + 1])
+    town.own = join([*cells, *(r.strip(r.half) for r in roads.values() if spans(r))]).intersection(town.box)
     return street, land, own, found

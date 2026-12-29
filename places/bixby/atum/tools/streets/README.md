@@ -138,6 +138,8 @@ With `"country": true` in the rules the ground around the roads comes along, as 
 height that was measured for them. Gravel and earth are then drawn as such and without paint. A town does that with `"dirt_roads": true`. With `"concrete_roads": true` what the map calls `surface=concrete`, often the deck of a bridge, gets the finish `concrete_road`. A pavement is raised by itself there, while in a town
 the whole block behind it lies as high. This part needs scipy as well. [tools/landscape](../landscape/README.md) has the order of work, `straighten.py` for roads that the map draws beside themselves, and `bridge.py`.
 
+On a large height grid the grader first visits blocks of 16 by 16 cells. It tests the individual cells only in blocks touched by a road or a bridge. The tests still include a corner or edge contact and keep the full resolution of the supplied ground.
+
 **Few houses in the country have a height on the map.** `"above": "../growth.npz"` in the rules, from the folder of the map, names a laser survey of how high things stand on the ground (`tools/measuring/ground.py`, as for
 `landscape/growth.py`). A house without a height or storeys then gets that of its roof, `known: laser`. Where a wood hides it or it was not yet built the guess stays, so set `storeys` to what is usual there: the usual 2 to 4
 are a town's.

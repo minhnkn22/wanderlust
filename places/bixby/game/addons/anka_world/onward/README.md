@@ -69,3 +69,7 @@ that drive takes 11.7 ms a frame at 1280 by 720, 23 ms or less in 99 of 100 fram
 ## Giving up a stretch
 
 The road starts asking for the ground, planting survey and roadside as soon as a stretch begins to arrive. Its position and the projected position use the same ranking when choosing a neighbour and when making room for it. A jump clears velocity. A failed read, a change of destination, leaving and freeing the road all release outstanding work. A companion requesting an extra file can listen for `cancel_extras(id)` and discard both the request and any unconsumed answer. Keep removal of a mounted object on `left` as before.
+
+### Restarting across non-neighbouring stretches
+
+A jump can evict the current stretch before traffic carries over its last poses. The old network is shared with traffic. Release the stretch’s reference and let the last owner free the arrays. Clearing its lanes in place during eviction loses the poses needed to place the vehicles on the new road. The standalone onward fixture checks a restart with a moving car and verifies the old network is then freed.

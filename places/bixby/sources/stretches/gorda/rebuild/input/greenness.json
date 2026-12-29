@@ -1,0 +1,24 @@
+{
+  "method": "Visible colour and observed canopy calibrated on registered Willow Creek vegetation",
+  "measured_overlap": "ground.webp",
+  "willow_sha256": "8f076d13b736200cb0915716c118a8d13413421cc9f4676ff75d93d9eed729fc",
+  "rgb_sha256": "cd6b33f7c3d7b94a302ddc2616c1084fa66eb0307ae241e482a5ffc84fec3a18",
+  "colour_registration": {
+    "land_pairs": 1627,
+    "before": 20.4266,
+    "after": 5.2667,
+    "largest_ordinary_step": 5.6218,
+    "changed_rgb_samples": 2997384,
+    "transition_m": 96
+  },
+  "changed_rgb_samples": 2997384,
+  "check": {
+    "n": 733010,
+    "mae": 0.1553,
+    "mean_seen": 0.6434,
+    "mean_inferred": 0.6514,
+    "overlap_green": 0.9018
+  },
+  "green_share": 0.4368,
+  "output_sha256": "97c24e6fdae6ca2ecb1356edcc3c2e04ebfe28d81119ebe76a96c5e84b758018"
+}

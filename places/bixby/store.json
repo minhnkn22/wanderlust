@@ -112,6 +112,22 @@
    "sha256": "58bba2bd88714e892e8b4dd12a4a91ba9edba91f8e30b9ea95df52858ab2a18b",
    "size": 4591800
   },
+  "gorda": {
+   "bytes": 20254284,
+   "contents": "1e16e97d763a36859df1db4b90a880ed10b53c6183eb2d652d5910cc0ab593d2",
+   "file": "gorda-6b7563684c32.tar.xz",
+   "files": 329,
+   "holds": [
+    "game/data/stretches/gorda"
+   ],
+   "leave": [
+    "game/data/stretches/gorda/houses",
+    "game/data/stretches/gorda/roadside.json",
+    "game/data/stretches/gorda/swell.*"
+   ],
+   "sha256": "6b7563684c328b66577636c562ef90d1d92a34b0e8219178021ef21ef746b0c5",
+   "size": 22547238
+  },
   "gorda_map": {
    "bytes": 376604,
    "contents": "86a729a9b80cb99df5d417e0386298a7c65c38c0dd3af26026833075938bfab7",

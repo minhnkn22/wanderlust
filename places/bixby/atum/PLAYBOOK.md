@@ -206,6 +206,8 @@ place beside photographs after every step, and drive through it as soon as there
 
 ### From one place to the next
 
+Before extending a road, measure the existing packs. If a dense bend or village fills a pack or lands on a join, use `lengths` in the plan of `tools/landscape/onward.py` to set the span for that stretch alone. Check the old boundaries and both directions of travel. Recheck the time between arrivals at the fastest speed.
+
 A second place on the same road is not a second game. Make the first with care, write its line and style into `onward.json`, and let [onward.py](tools/landscape/README.md) write the plans of the next ones.
 The step south from Bixby Creek, 4 km with a bridge of 1953 out of the national inventory, needed no measuring by hand. Then drive over the line both ways, by hand and by itself, on foot, and out of a saved game, and lay the two sides
 beside each other in numbers: `tests/anka_onward.gd` shows how.
@@ -392,6 +394,18 @@ Prove the change in two contexts, including a synthetic fixture without game con
 - Upstream change and tests, or local reason and extraction trigger
 - Two-context evidence, performance, fallback and known regressions
 - Consumer pin, package verification, rollback revision and next decision
+
+### Jump to a distant point before testing the crossing
+
+Exercise both the ordinary drive across an overlap and a restart beyond all resident stretches. Check the old vehicles’ world poses and verify that references disappear when traffic leaves the old lanes. For the return drive, include the distance to the first legal turning point when choosing the test deadline.
+
+### Grade a narrow corridor through a full tile
+
+When a narrow road crosses a large survey tile, use the street compiler's
+sparse grading path before cutting a smaller survey. Its memory footprint
+comes mostly from cells along the road. Keep the full tile for views into
+the distance. Verify that pavement ownership and bridge openings agree
+with the reference at cell edges as well as in their centres.
 
 ### Check integer inputs when preparing WebGL draws
 

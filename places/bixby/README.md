@@ -35,14 +35,14 @@ A saved game begins in its own stretch at once, 21 seconds instead of 30 in Big 
 
 `tests/seam_pace.gd -- LINE` measures the pace over the end of a stretch, counted from the north. In a stretch's folder `floor.webp` tells what the ground is like under its trees, where the photograph shows crowns: the step `growth` makes it.
 
-A stretch is 32 to 87 MB of game data, so not all 101 can lie in Git. The first three do, and the houses and the swell of all. From Molera on they lie in a store, packed by `atum/tools/play/store.py`, and `store.json` lists each with its hash. The owner's is the folder `Wanderlust/road` in their Google Drive. Without it the game runs as well, and the road ends at Molera for now.
+The detailed drive covers [seventeen stretches to Gorda](../../docs/coast-south.md). The first three stretches, the house assets, roadside data and swell are in Git. The remaining runtime files and survey downloads have hashes in `store.json`. Use the road store or the matching build archives. A checkout without packs includes the northern three stretches.
 
 Hills beyond the ground of the stretches end 24 km from their middle. `onward` therefore gives a stretch a sheet of its own wherever the last one ends, the step `hills` makes it, and the game finds it in that stretch's folder. The first, around Bixby Creek, is `rebuild.sh shared far`.
 
 ```sh
 export ATUM_STORE="$HOME/My Drive/Wanderlust/road"                       # wherever the store is. Never write it into store.json
 python3 atum/tools/play/store.py get store.json                          # what is missing here, or name one: get store.json molera
-python3 atum/tools/play/store.py put store.json big_creek game/data/stretches/big_creek --leave houses --leave 'swell.*'     # after a stretch was built, and the same with its map:
+python3 atum/tools/play/store.py put store.json big_creek game/data/stretches/big_creek --leave game/data/stretches/big_creek/houses --leave game/data/stretches/big_creek/roadside.json --leave 'game/data/stretches/big_creek/swell.*'     # after a stretch was built, and the same with its map:
 python3 atum/tools/play/store.py put store.json big_creek_map sources/stretches/big_creek/map/map.osm
 ```
 

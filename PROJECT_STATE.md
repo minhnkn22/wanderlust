@@ -1,5 +1,7 @@
 # Wanderlust · Project state
 
+**29 December 2026.** The [Big Sur drive](docs/coast-south.md) continues south across Willow Creek to Gorda. Seventeen installed stretches cover 82.5 km by the lane survey. Use the private Gorda runtime pack with the Git assets, or rebuild it from the measurements and recipe.
+
 **29 December 2026.** The [Next stop line](docs/next-stop.md) connects the room at Dewey Street to a photograph for Ellis at the Golden Gate Hotel. The sign follows the lanes and shows the next turn. The road journal keeps local pictures. The first pass joins the eight playable stops of the preview, including breakfast, to the story. The nine surveyed replacements for the remaining stops follow the coastal road work.
 
 **29 December 2026.** [Breakfast and the open window](docs/hands.md) work with both playable people from Atum World. A receipt, a seat at the table, and the portions left in the cup travel with a save. Press Q to order at the counter, E to sit, 3 to eat, 4 to sip, J to roll down the window and K to rest the arm. The sign and journal are the next integration.

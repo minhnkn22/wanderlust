@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## 29 December 2026 · Gorda and Willow Creek
+
+Extended the detailed road south with two measured sections. Atum World now fits variable stretch lengths and grades large roads in bounded batches. Gorda uses USGS ground and photography, a laser check on the building outlines and one deck across the line to Willow Creek. The registered colour transition, reconstruction and rights are in the [recipe](places/bixby/sources/stretches/gorda/rebuild/GORDA.md). Recomputed the swell from the entire road, including the new boundary at Plaskett.
+
+The profile check passed all 17 sections. The [southern test](places/bixby/tests/south_coast.gd) passed 170 checks including 6,386 car poses. Earlier drives across Plaskett and Willow Creek passed with traffic in both directions. The private store rejected a new upload. The Gorda archive is separately verified against the manifest.
+
 ## The turn, the journal and the last window · 29 December 2026
 
 The sign, driver and trip now use the same road search. The passenger can put an arm out of the window, eat and drink at the table, and keep a picture of the sea. Ellis asks for the photograph of McWay Falls. Upstairs a guest can find the print. The room key leaves the last view to find. The hotel card waits for the shutter and offers free roam.

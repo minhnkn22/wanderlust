@@ -1,0 +1,79 @@
+{
+ "note": "USGS lidar registration of mapped footprints. Each accepted displacement improves roof coverage and leaves at least one metre of road and building clearance. A sixth would cross a lane.",
+ "observations": [
+  {
+   "id": "way/1118738540",
+   "east_south_m": [
+    4.0,
+    0.0
+   ],
+   "original_roof_pct": 81,
+   "aligned_roof_pct": 94,
+   "road_edge_m": 20.64,
+   "building_gap_m": 36.87,
+   "accepted": true
+  },
+  {
+   "id": "way/1286135156",
+   "east_south_m": [
+    2.0,
+    1.0
+   ],
+   "original_roof_pct": 68,
+   "aligned_roof_pct": 89,
+   "road_edge_m": 14.51,
+   "building_gap_m": 5.79,
+   "accepted": true
+  },
+  {
+   "id": "way/1286135158",
+   "east_south_m": [
+    2.5,
+    0.5
+   ],
+   "original_roof_pct": 65,
+   "aligned_roof_pct": 90,
+   "road_edge_m": 42.02,
+   "building_gap_m": 4.12,
+   "accepted": true
+  },
+  {
+   "id": "way/255485289",
+   "east_south_m": [
+    3.5,
+    0.0
+   ],
+   "original_roof_pct": 72,
+   "aligned_roof_pct": 97,
+   "road_edge_m": 11.55,
+   "building_gap_m": 45.1,
+   "accepted": true
+  },
+  {
+   "id": "way/255485317",
+   "east_south_m": [
+    4.0,
+    1.5
+   ],
+   "original_roof_pct": 64,
+   "aligned_roof_pct": 88,
+   "road_edge_m": 42.2,
+   "building_gap_m": 7.43,
+   "accepted": true
+  },
+  {
+   "id": "way/924323312",
+   "east_south_m": [
+    4.0,
+    -0.5
+   ],
+   "original_roof_pct": 71,
+   "aligned_roof_pct": 88,
+   "road_edge_m": -1.3,
+   "building_gap_m": 36.87,
+   "accepted": false
+  }
+ ],
+ "baseline_network": "1a606f479e775dca72796923b17cc83af7d4ab562a5506421a786869d4076649",
+ "baseline_changes": "247e8368d9efe66880b3db7775711c16223ea16722a341d89ab6a076779e0033"
+}

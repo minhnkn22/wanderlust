@@ -926,7 +926,9 @@ func release_memory() -> void:
 	if town:
 		if town.footing: town.footing.release_memory()
 		town.close()
-	if net: net.release_memory()
+	# A restart can evict this stretch before Traffic.carry_over reads its old
+	# lanes. Drop our reference now. The last owner frees the network arrays.
+	net = null
 	if houses: houses.release_memory()
 	if sea:
 		sea.mesh = null
@@ -937,7 +939,6 @@ func release_memory() -> void:
 	_to_come.clear()
 	_look = {}
 	growth = null
-	net = null
 
 
 func _exit_tree() -> void:
