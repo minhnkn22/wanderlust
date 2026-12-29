@@ -1,6 +1,6 @@
 # Wanderlust · Project state
 
-**Resumed on 29 December 2026.** Check the town branch with the short checkout and the restored highway. See [the development log](DEVELOPMENT_LOG.md) for how the offline test exercises the missing-pack case on both. The next integration is the last 850 m to Bubuey's.
+**29 December 2026.** The survey and parking fixes now reach Bubuey's. [The street review](docs/story-slice.md) lists measured and inferred details and the five tight movements the shorter cars cleared. The full installed road passed 175 story checks and 59 save checks on the preceding town merge. Highway 1 planting and verge streaming are next.
 
 **Read [release one](docs/release-one.md) first:** the owner's word of 29 December 2026 on where the real place counts, the "next stop" line, the small actions, and what is missing before somebody else can play.
 

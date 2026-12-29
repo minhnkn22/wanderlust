@@ -100,15 +100,20 @@ def tight(rows, walls, half=HALF):
     return np.column_stack([marks(rows), far])[far < half]
 
 
-def blocked(rows, walls, known=None, half=HALF, least=0.02):
-    """Lanes on which a car touches something that stands there, the worst first: number, room, the room that it had, and which wall. Those that were `known` before count only if they have less now:
-    a car parked in a lane closes it (traffic.gd, `stand`), and a gate that nobody drew is a wall."""
-    far, which = rooms(rows, walls)
+def _limits(rows, known, half, least):
     was = np.full(len(rows), half)
     if known is not None and len(known):
         at = twins(marks(rows), known[:, :5])
         was[at >= 0] = known[at[at >= 0], 5]
-    return [(int(k), float(far[k]), float(was[k]), int(which[k])) for k in np.argsort(far, kind="stable") if far[k] < (was[k] - least if was[k] < half else half)]
+    return was, np.where(was < half, was - least, half)
+
+
+def blocked(rows, walls, known=None, half=HALF, least=0.02):
+    """Lanes on which a car touches something that stands there, the worst first: number, room, the room that it had, and which wall. Those that were `known` before count only if they have less now:
+    a car parked in a lane closes it (traffic.gd, `stand`), and a gate that nobody drew is a wall."""
+    far, which = rooms(rows, walls)
+    was, limits = _limits(rows, known, half, least)
+    return [(int(k), float(far[k]), float(was[k]), int(which[k])) for k in np.argsort(far, kind="stable") if far[k] < limits[k]]
 
 
 def sentences(rows, walls, kinds, found, half=HALF):
@@ -119,8 +124,23 @@ class Way:
     """Where cars drive, for whoever sets something solid."""
 
     def __init__(self, rows):
-        self.lines, _ = along(rows)
+        self.rows = rows
+        self.lines, self.lanes = along(rows)
         self.tree = shapely.STRtree(self.lines)
+
+    def obstructions(self, walls, known=None, half=HALF, least=0.02):
+        """Indices of all walls that take space from passing cars, including several on one lane.
+
+        Reuse the swept paths when placing each group of props. Each side of a
+        box from boxes() is a wall. Use index // 4 to recover the box number.
+        """
+        if not len(walls): return np.empty(0, dtype=int)
+        segments = shapely.linestrings(np.asarray(walls, float)[:, :4].reshape(-1, 2, 2))
+        wall, step = self.tree.query(segments, predicate="dwithin", distance=half)
+        if not len(wall): return wall
+        _, limits = _limits(self.rows, known, half, least)
+        distance = shapely.distance(segments[wall], self.lines[step])
+        return np.unique(wall[distance < limits[self.lanes[step]]])
 
     def far(self, at):
         """How far places are from the middle line of the nearest car, 9 m at the most."""

@@ -53,4 +53,6 @@ python3 -m tools.kerbside.street PLAN.json TOWN OUT       # TOWN: what tools/str
 PLAN has places in the metres of the town, and each list may be missing: `poles` ({"at", "along": the way of its arms, "high", "arms": [[height, breadth], ...]}), `wires` (pairs of poles), `lamps` ({"at", "to": below its head, "high"}), `stops` ({"at", "to": whom it looks at, "all"}), `buses`
 ({"at", "to": the road, "canopy", "bench", "bin"}), `bins`, `hydrants`, `decks`, `rails`, `footbridges` and `viaducts`, whose keys stand at the head of [street.py](street.py). `tests/kerb_street.py` has a plan with everything in it.
 
+For a bridge with sound walls, a deck can specify `"joints": 0.05` and `"panels": {"long": 7.3, "wide": 0.02, "foot": 0.81}`. All dimensions are in metres. Joints mark the ends and each row of columns. Wall panels are spaced evenly between joints at approximately the requested length. The foot is a concrete plinth. Omit either option where the survey gives no reason to use it. The seams are shaded strips on the existing mesh. They add triangles, keep the same draw calls and leave the driving surface and collision walls continuous. The two bridge fixtures in `tests/kerb_street.py` check a straight and a skewed deck.
+
 `python3 tests/kerb_corner.py` draws a bend in California and a straight quay in the dark of a northern winter and checks both.

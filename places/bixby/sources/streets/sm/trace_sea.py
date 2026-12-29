@@ -62,7 +62,7 @@ def olympic():
     paint += [zebra(1887.2, 16.0, -14.0, 4.8), zebra(1910.4, 14.6, -14.0, 4.8), beside(1892, 1907, -17.2, 4.4), beside(1892, 1906, 18.0, 4.4), bar(1883.8, -0.8, -13.8), bar(1914.4, 15.4, 2.0)]
     paint += [dict(finish=G, ring=[[s, o], [s + 1.4, o], [s + 1.4, o + 0.7], [s, o + 0.7]]) for s in (1893, 1902.5) for o in range(-13, 16, 2)]
     paint += [zebra(2252.6, 14.6, -14.0, 4.6), zebra(2276.6, 14.6, -14.0, 4.6), beside(2257, 2272, -17.0, 4.2), bar(2249.6, -1.0, -14.4), bar(2280.6, 16.0, 3.0)]
-    paint += [zebra(2615.0, 0.6, -15.4, 4.2), beside(2619, 2638, -18.4, 4.2), bar(2611.4, 0.2, -16.2)]
+    paint += [zebra(2615.0, 0.6, -15.4, 4.2), zebra(2643.7, -0.8, -10.0, 4.2), bar(2611.4, 0.2, -16.2)]
     # Two lanes each way. Where the median is narrow, one or two more to turn left.
     for a, b in [(76, 480), (560, 625), (788, 950), (968, 1120), (1186, 1488), (1550, 1858), (1918, 2222), (2284, 2470)]: paint.append(dashed(off(MR, -3.7, a, b) if b < 2378 else off(MR, -3.7, a, 2372) + [[2384, -7.3], [b, -7.6]]))
     for a, b in [(76, 116), (1186, 1212), (1550, 1586), (1918, 1946), (2284, 2312)]: paint += [line(off(ML, 3.3, a, a + 0.62 * (b - a)), width=0.15), dashed(off(ML, 6.7, a, b)), arrow("left", a + 5, at(ML, a + 5) + 1.7, -1), arrow("left", a + 0.55 * (b - a), at(ML, a + 0.55 * (b - a)) + 1.7, -1)]

@@ -1,6 +1,7 @@
 """What homes.py measures from, both public domain and without an account: the laser's points beside a part of the way, and three years of aerial photographs with infrared.
 
     python3 homes_fetch.py ATUM WORK 0 420 75        # from 0 to 420 m of the way, 75 m to both sides: the first slice: WORK/homes_points.npz and WORK/homes_photo.npz. Half a minute
+    python3 homes_fetch.py ATUM WORK 2560 3420 75 3365 105     # and from 3365 m to the end 105 m, for what one sees there over a hedge
 
 The way is tests/streets_route.json, a place every five metres. Only boxes of coordinates are asked for.
 """
@@ -30,6 +31,7 @@ plane = Plane(town["latitude"], town["longitude"])
 degrees = lambda x, z: (town["longitude"] + x / plane.east, town["latitude"] - z / plane.north)
 way = np.array(json.loads((HERE / "../../../tests/streets_route.json").read_text())["at"]).reshape(-1, 2)
 zone = shapely.LineString(way[int(START // 5):int(END // 5) + 1]).buffer(FAR)
+if len(sys.argv) > 7: zone = zone.union(shapely.LineString(way[int(float(sys.argv[6]) // 5):int(END // 5) + 1]).buffer(float(sys.argv[7])))
 
 boxes = []
 x0, z0, x1, z1 = zone.bounds
