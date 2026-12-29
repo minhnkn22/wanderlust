@@ -595,14 +595,14 @@
           "text": "Take a seat in the court",
           "action": "sit",
           "requires": ["can sit"],
-          "done": ["sat"]
+          "done": ["sat sm/bubueys"]
         },
         {
           "id": "eat",
           "text": "Have a bite and a sip",
           "action": "eat",
           "requires": ["can eat", "can sip"],
-          "done": ["ate", "sipped"]
+          "done": ["ate sm/bubueys", "sipped sm/bubueys"]
         }
       ]
     },
@@ -628,6 +628,7 @@
           "text": "Roll the window down",
           "action": "window",
           "requires": ["can window"],
+          "when": ["step incline/reach"],
           "done": ["window_down"]
         }
       ]
@@ -652,6 +653,7 @@
           "text": "Rest your arm on the sill",
           "action": "arm",
           "requires": ["can arm"],
+          "when": ["step pch/reach"],
           "done": ["arm_out"]
         },
         {

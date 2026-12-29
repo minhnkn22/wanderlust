@@ -125,7 +125,10 @@ func step(dt: float, at_wheel: bool, blocked := false) -> void:
 		# a half-finished reach and can never charge this portion twice.
 		var item: Dictionary = _game.journey.trip.take_portion(_active)
 		if not item.is_empty():
-			_tasted["sipped" if _active == "sip" else "ate"] = item.source
+			var word := "sipped" if _active == "sip" else "ate"
+			_tasted[word] = item.source
+			_game.journey.line.set_fact(word + "." + str(item.source))
+			_game.journey.line.look()
 			_game.ears.say("sip" if _active == "sip" else "crunch", 47.0)
 			_game.hud.say("%s · %d left" % [item.name, item.remaining] if item.remaining else "Finished · " + str(item.name), 2.2)
 			_game._save_now()

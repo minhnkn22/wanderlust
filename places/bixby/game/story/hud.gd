@@ -203,18 +203,9 @@ func refresh_stops() -> void:
 		stops_rows.add_child(line)
 
 
-# Maps an action name to its keyboard cap; keeps upcoming hand actions readable before their keys are bound.
+# Sitting and standing share the context-sensitive Use key.
 func action_cap(action_id: String) -> String:
-	for row in keys.rows:
-		if str(row.id) == action_id:
-			return keys.cap(action_id)
-	match action_id:
-		"order", "sit": return keys.cap("use")
-		"eat": return "3"
-		"sip": return "4"
-		"window": return "J"
-		"arm": return "K"
-	return action_id
+	return keys.cap("use" if action_id == "sit" else action_id)
 
 
 # Miles as on the signs there, and feet when it is near.

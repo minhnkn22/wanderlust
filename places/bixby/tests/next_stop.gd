@@ -7,7 +7,7 @@ extends SceneTree
 ## 4. Save & reload mid-stop at each of the 8 playable stops, plus disabling lessons across save/reload.
 ## 5. Pre-line old save compatibility (v1 halfway at Incline, v2 at Fort Point) keeping all stamps and asking only next open step.
 ## 6. Skipping stops with N (never asked again).
-## 7. Colleague "hands" contract (window, arm, sit, eat, sip -> window_down, arm_out, sat, ate, sipped).
+## 7. Use the real keys, portions, table and car window. servings.gd also reloads between bite and sip.
 
 const Keep := preload("res://addons/anka_world/interface/keep.gd")
 const DT := 1.0 / 60.0
@@ -108,17 +108,60 @@ func run() -> void:
 	_clean_dir(base)
 	DirAccess.make_dir_recursive_absolute(base)
 
-	await test_in_order(base.path_join("in-order"))
-	await test_out_of_order(base.path_join("out-of-order"))
-	await test_saves_at_each_stop(base.path_join("per-stop"))
-	await test_old_saves(base.path_join("old-saves"))
-	await test_skip_by_n(base.path_join("skip-n"))
-	await test_hands_contract(base.path_join("hands"))
+	var selected := OS.get_cmdline_user_args()
+	if selected.is_empty() or "order" in selected: await test_in_order(base.path_join("in-order"))
+	if selected.is_empty() or "explore" in selected: await test_out_of_order(base.path_join("out-of-order"))
+	if selected.is_empty() or "save" in selected: await test_saves_at_each_stop(base.path_join("per-stop"))
+	if selected.is_empty() or "older" in selected: await test_old_saves(base.path_join("old-saves"))
+	if selected.is_empty() or "skip" in selected: await test_skip_by_n(base.path_join("skip-n"))
 
 	_clean_dir(base)
 	if ok and checks > 0:
 		print("NEXT STOP OK, %d checks" % checks)
 	quit(0 if (ok and checks > 0) else 1)
+
+
+func _gesture(scene, key: String, seconds := 3.2) -> void:
+	_press(scene, key)
+	for i in roundi(seconds * 20):
+		scene.hands.step(0.05, scene.state() == "car")
+		scene._step_line(0.05)
+
+
+func _leave(scene) -> void:
+	if scene.state() == "car": _press(scene, "leave")
+	for i in 150:
+		if scene._crossing == "": break
+		scene._show_you(DT)
+	check(scene._crossing == "" and scene.state() == "foot", "Stepped out on foot")
+
+
+func _eat_at_court(scene, lessons := false) -> void:
+	var line = scene.journey.line
+	var room = scene.shells["sm/bubueys"].root
+	await _tick(scene, 22)
+	check(line.current_step_key() == "berkeley/sit" and not scene.journey.stamps.has("berkeley"), "The receipt leaves the bench to find")
+	if lessons: check(line.current_lesson().get("id") == "sit" and scene.hud.lesson.text.contains("E"), "The picnic seat teaches E")
+	scene.walker.place(room.at(Vector3(3.12, 0.0, 1.48)))
+	_press(scene, "use")
+	await _tick(scene, 22)
+	check(line.current_step_key() == "berkeley/eat" and scene.hands.answers("seated_at_table"), "Sat at the court table")
+	if lessons: check(line.current_lesson().get("id") == "eat_sip" and scene.hud.lesson.text.contains("3") and scene.hud.lesson.text.contains("4"), "Breakfast teaches the two portion keys")
+	_gesture(scene, "eat")
+	check(not line.is_stop_done("berkeley"), "Breakfast still needs a drink")
+	_gesture(scene, "sip")
+	check(scene.journey.stamps.has("berkeley"), "Breakfast earned a stamp on the first sip")
+	_press(scene, "use")
+	await _tick(scene, 22)
+	check(not scene.hands.answers("seated_at_table"), "Stand and carry the cup")
+
+
+func _buy_and_eat(scene) -> void:
+	scene._place_in_town("sm/bubueys", Vector3.INF)
+	_leave(scene)
+	scene.walker.place(scene.venue_anchor("sm/bubueys", "order"))
+	_press(scene, "order")
+	await _eat_at_court(scene)
 
 
 func test_in_order(prefix: String) -> void:
@@ -199,29 +242,35 @@ func test_in_order(prefix: String) -> void:
 	check(line.is_step_done("berkeley", "arrive") and line.current_step_key() == "berkeley/order", "Arriving at Bubuey's completes arrive -> order")
 
 	# Get out, walk to counter, order breakfast
-	_press(scene, "leave")
+	_leave(scene)
 	var order_pt: Vector3 = scene.venue_anchor("sm/bubueys", "order")
 	scene.walker.place(Vector3(order_pt.x, scene.town.footing.floor_height_at(order_pt), order_pt.z))
 	await _tick(scene)
 	check(line.current_lesson().get("id", "") == "order", "Order lesson appears at Bubuey's counter")
-	_press(scene, "use")
-	await _tick(scene)
-	check(line.is_stop_done("berkeley") and line.current_stop().id == "incline", "Ordering finishes Bubuey's -> California Incline")
+	_press(scene, "order")
+	await _eat_at_court(scene, true)
+	check(line.is_stop_done("berkeley") and line.current_stop().id == "incline", "Breakfast finishes Bubuey's -> California Incline")
+	scene.ride.enter(scene.camera)
 
 	# --- Stop 3: California Incline (reach) ---
 	check(line.current_step_key() == "incline/reach", "Next step is incline/reach")
 	var incline_at := Vector3(-3975.1, 0.0, 229.9)
 	scene._place_in_town("", incline_at)
 	scene.journey.check_proximity(scene.walker.body)
-	await _tick(scene)
-	check(line.is_stop_done("incline") and line.current_stop().id == "pch", "Reaching Incline finishes stop -> Pacific Coast Highway")
+	await _tick(scene, 22)
+	check(line.current_step_key() == "incline/window" and line.current_lesson().get("id") == "window", "Window lesson comes on the Incline")
+	_gesture(scene, "window")
+	check(line.is_stop_done("incline") and line.current_stop().id == "pch", "Window down -> Pacific Coast Highway")
 
 	# --- Stop 4: Pacific Coast Highway (reach -> photo) ---
 	var pch_at := Vector3(-4451.7, 0.0, -168.3)
 	scene._place_in_town("", pch_at)
 	scene.journey.check_proximity(scene.walker.body)
-	await _tick(scene)
-	check(line.is_step_done("pch", "reach") and line.current_step_key() == "pch/photo", "Reaching PCH completes reach -> photo")
+	await _tick(scene, 22)
+	check(line.current_step_key() == "pch/arm" and line.current_lesson().get("id") == "arm", "K lesson at the first sight of the sea")
+	_gesture(scene, "arm")
+	await _tick(scene, 22)
+	check(line.is_step_done("pch", "reach") and line.current_step_key() == "pch/photo", "Arm on sill -> photo")
 	check(line.current_lesson().get("id", "") == "photo" and scene.hud.lesson.text.contains("7"), "Photo lesson shows at PCH")
 	_press(scene, "photo")
 	await _tick(scene)
@@ -245,13 +294,16 @@ func test_in_order(prefix: String) -> void:
 		scene._on_road_moved(Vector3.ZERO)
 		scene._place_on_road(Vector3(-1232.8, 73.9, -837.2))
 		scene.journey.check_proximity(scene.walker.body, scene.road.here.id)
+		await _tick(scene)
+		check(line.is_step_done("julia-pfeiffer", "arrive") and line.current_step_key() == "julia-pfeiffer/photo", "Julia Pfeiffer arrival moves to photo step")
+		_press(scene, "photo")
+		await _tick(scene)
 	else:
-		# Local 3-stretch checkout lacks mcway; mark arrival stamp while staying on Highway 1 so photo step still plays.
-		scene.journey.preview_stamps["julia-pfeiffer"] = true
-	await _tick(scene)
-	check(line.is_step_done("julia-pfeiffer", "arrive") and line.current_step_key() == "julia-pfeiffer/photo", "Julia Pfeiffer arrival moves to photo step")
-	_press(scene, "photo")
-	await _tick(scene)
+		check(not scene._photo_stop_ids().has("julia-pfeiffer"), "No McWay picture on a different stretch")
+		print("Short install, ride past absent McWay")
+		_press(scene, "advance")
+		await _curtain(scene)
+		await _tick(scene)
 	check(line.is_stop_done("julia-pfeiffer") and line.current_stop().id == "bixby", "Photographing finishes Julia Pfeiffer Burns -> Bixby Bridge")
 
 	# --- Stop 6 (playable): Bixby Bridge (arrive -> out -> photo) ---
@@ -340,17 +392,17 @@ func test_out_of_order(prefix: String) -> void:
 	scene._place_in_town("", pch_at)
 	scene.journey.check_proximity(scene.walker.body)
 	await _tick(scene)
+	_gesture(scene, "arm", 4.0)
 	_press(scene, "photo")
 	await _tick(scene)
 	check(line.is_stop_done("pch"), "PCH completes out of order before Bubuey's or Incline")
 	check(line.current_stop().id == "berkeley", "Next stop remains Bubuey's")
 
 	# Now finish Bubuey's and Incline -> automatically skips already-done PCH straight to Malibu!
-	var bub_bay: Vector3 = scene.venue_anchor("sm/bubueys", "bay")
-	scene._place_in_town("sm/bubueys", bub_bay)
-	await _tick(scene)
-	scene.journey.pay_order("sm/bubueys")
-	await _tick(scene)
+	_gesture(scene, "arm", 1.5)
+	await _buy_and_eat(scene)
+	check(not scene._photo_stop_ids().has("pch"), "A previous arrival does not turn a café photograph into the PCH")
+	scene.ride.enter(scene.camera)
 	check(line.is_stop_done("berkeley") and line.current_stop().id == "incline", "Bubuey's done -> Incline")
 	scene._place_in_town("", Vector3(-3975.1, 0.0, 229.9))
 	scene.journey.check_proximity(scene.walker.body)
@@ -385,13 +437,16 @@ func test_saves_at_each_stop(prefix: String) -> void:
 		{"id": "dewey", "done": ["dewey/look", "dewey/door"], "expect": "dewey/car", "scene": "sm"},
 		{"id": "berkeley", "done": ["berkeley/arrive"], "expect": "berkeley/order", "scene": "sm"},
 		{"id": "incline", "done": [], "expect": "incline/reach", "scene": "sm"},
-		{"id": "pch", "done": ["pch/reach"], "expect": "pch/photo", "scene": "sm"},
+		{"id": "pch", "done": ["pch/reach", "pch/arm"], "expect": "pch/photo", "scene": "sm"},
 		{"id": "julia-pfeiffer", "done": ["julia-pfeiffer/arrive"], "expect": "julia-pfeiffer/photo", "scene": "big_sur"},
 		{"id": "bixby", "done": ["bixby/arrive", "bixby/out"], "expect": "bixby/photo", "scene": "big_sur"},
 		{"id": "fort-point", "done": ["fort-point/arrive", "fort-point/lights"], "expect": "fort-point/photo", "scene": "sf"},
 		{"id": "bush", "done": ["bush/checkin", "bush/upstairs"], "expect": "bush/view", "scene": "sf_bush"},
 	]
 	for c in cases:
+		if c.id == "julia-pfeiffer" and not FileAccess.file_exists("res://data/stretches/mcway/town/network.json"):
+			print("Short install, McWay pack absent")
+			continue
 		var slot := prefix + "-" + str(c.id)
 		var scene := _open_story(slot)
 		await process_frame
@@ -413,14 +468,18 @@ func test_saves_at_each_stop(prefix: String) -> void:
 			scene.journey.free_roam = true
 		# Move into the stop's scene so the save is a real save at that stop.
 		if str(c.scene) == "big_sur":
-			var sid := "bixby" if c.id == "bixby" else "point_sur"
-			var pt := Vector3(-66.0, 87.0, -166.0) if c.id == "bixby" else Vector3(1490.0, 35.0, 876.0)
+			var sid := "bixby" if c.id == "bixby" else "mcway"
+			var pt := Vector3(-66.0, 87.0, -166.0) if c.id == "bixby" else Vector3(-1232.8, 73.9, -837.2)
 			scene._travel("big_sur", sid, pt, false)
+			await _curtain(scene)
+		elif c.id == "fort-point":
+			scene._travel("sf", "fort_point", Vector3(-157.5, 3.6, -139.0), false)
 			await _curtain(scene)
 		elif str(c.scene) != "sm":
 			scene._travel(str(c.scene), "", Vector3.INF, false)
 			await _curtain(scene)
 		if c.id == "pch":
+			scene._place_in_town("", Vector3(-4451.7, 0.0, -168.3))
 			scene.journey.preview_stamps["pch"] = true
 		if c.id == "dewey":
 			scene.journey.set_lessons_enabled(false)
@@ -441,10 +500,12 @@ func test_saves_at_each_stop(prefix: String) -> void:
 				reloaded.ride.enter(reloaded.camera)
 				reloaded.walker.body = reloaded.ride.car.position
 			"berkeley":
-				reloaded.journey.pay_order("sm/bubueys")
+				await _buy_and_eat(reloaded)
 			"incline":
+				reloaded.ride.enter(reloaded.camera)
 				reloaded._place_in_town("", Vector3(-3975.1, 0.0, 229.9))
 				reloaded.journey.check_proximity(reloaded.walker.body)
+				_gesture(reloaded, "window")
 			"pch", "julia-pfeiffer", "bixby", "fort-point":
 				_press(reloaded, "photo")
 			"bush":
@@ -535,8 +596,7 @@ func test_skip_by_n(prefix: String) -> void:
 	await _skip_opening(scene)
 	var line = scene.journey.line
 	line.complete_stop("dewey", false)
-	scene.journey.pay_order("sm/bubueys")
-	await _tick(scene)
+	await _buy_and_eat(scene)
 	check(line.current_stop().id == "incline", "Ready to skip from Incline with N")
 	for expected_id in ["incline", "pch", "cross-creek", "santa-barbara", "pismo", "piedras-blancas", "ragged-point", "gorda", "julia-pfeiffer", "bixby", "point-lobos", "santa-cruz", "san-francisco"]:
 		_press(scene, "advance")
@@ -546,59 +606,4 @@ func test_skip_by_n(prefix: String) -> void:
 		if not line.stop_by_id(expected_id).is_empty():
 			check(line.is_stop_done(expected_id), "N marked stop %s done so it is never asked again" % expected_id)
 	check(line.current_stop().id == "fort-point" and scene.journey.active_scene == "sf", "After skipping with N, Fort Point is next")
-	scene.free()
-
-
-func test_hands_contract(prefix: String) -> void:
-	var scene := _open_story(prefix)
-	await process_frame
-	await _skip_opening(scene)
-	var line = scene.journey.line
-
-	# Turn on colleague hand capabilities: sit, eat, sip, window, arm.
-	for cap in ["can.sit", "can.eat", "can.sip", "can.window", "can.arm"]:
-		scene.report_hand(cap, true)
-	line.complete_stop("dewey", false)
-
-	# Bubuey's with hands enabled: arrive -> order -> sit (sat) -> eat (ate + sipped).
-	scene._place_in_town("sm/bubueys", scene.venue_anchor("sm/bubueys", "bay"))
-	await _tick(scene)
-	scene.journey.pay_order("sm/bubueys")
-	await _tick(scene)
-	check(not line.is_stop_done("berkeley") and line.current_step_key() == "berkeley/sit", "With hands enabled, Bubuey's asks berkeley/sit after order (got %s)" % line.current_step_key())
-	check(line.current_lesson().get("id", "") == "sit", "Sit lesson shows when hands enabled")
-	scene.report_hand("sat", true)
-	await _tick(scene)
-	check(line.is_step_done("berkeley", "sit") and line.current_step_key() == "berkeley/eat", "Reporting 'sat' moves to berkeley/eat")
-	check(line.current_lesson().get("id", "") == "eat_sip", "Eat/sip lesson shows while seated")
-	scene.report_hand("ate", true)
-	await _tick(scene)
-	check(not line.is_stop_done("berkeley"), "Having only 'ate' waits for 'sipped'")
-	scene.report_hand("sipped", true)
-	await _tick(scene)
-	check(line.is_stop_done("berkeley") and line.current_stop().id == "incline", "Reporting 'sipped' finishes Bubuey's -> Incline")
-
-	# Incline with window enabled: reach -> window (window_down).
-	scene.ride.enter(scene.camera)
-	scene._place_in_town("", Vector3(-3975.1, 0.0, 229.9))
-	scene.journey.check_proximity(scene.walker.body)
-	await _tick(scene)
-	check(not line.is_stop_done("incline") and line.current_step_key() == "incline/window", "Incline asks incline/window when hands enabled")
-	check(line.current_lesson().get("id", "") == "window", "Window lesson appears at Incline")
-	scene.report_hand("window_down", true)
-	await _tick(scene)
-	check(line.is_stop_done("incline") and line.current_stop().id == "pch", "Reporting 'window_down' finishes Incline -> PCH")
-
-	# PCH with arm enabled: reach -> arm (arm_out) -> photo.
-	scene._place_in_town("", Vector3(-4451.7, 0.0, -168.3))
-	scene.journey.check_proximity(scene.walker.body)
-	await _tick(scene)
-	check(line.current_step_key() == "pch/arm", "PCH asks pch/arm when hands enabled")
-	check(line.current_lesson().get("id", "") == "arm", "Arm lesson appears at PCH with window down")
-	scene.report_hand("arm_out", true)
-	await _tick(scene)
-	check(line.is_step_done("pch", "arm") and line.current_step_key() == "pch/photo", "Reporting 'arm_out' moves to pch/photo")
-	_press(scene, "photo")
-	await _tick(scene)
-	check(line.is_stop_done("pch"), "Photograph completes PCH with hands enabled")
 	scene.free()

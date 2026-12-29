@@ -43,8 +43,10 @@ func _tap(game, key: Key) -> void:
 
 func run() -> void:
 	var game := _open()
+	game.journey.line.complete_stop("dewey", false)
 	game._place_in_town(VENUE, Vector3.INF)
 	var room = game.shells[VENUE].root
+	game._step_line(0.05)
 	var order: Vector3 = game.venue_anchor(VENUE, "order")
 	game.walker.place(order)
 	game.journey.food = 25.0
@@ -58,6 +60,8 @@ func run() -> void:
 		game.free()
 		quit(1)
 		return
+	check(game.journey.line.current_step_key() == "berkeley/sit", "paying still leaves a seat and a meal")
+	check(not game.journey.stamps.has("berkeley"), "no stamp for the receipt alone")
 	check(game.hands.prop("sip").visible and not game.hands.prop("eat").visible, "one hand carries the cup")
 	check(room.seats.size() == 29, "32 picnic places less the three other guests")
 	var approach: Vector3 = room.at(Vector3(3.12, 0.0, 1.48))
@@ -67,6 +71,7 @@ func run() -> void:
 	_tap(game, KEY_E)
 	check(game.hands.answers("seated_at_table"), "E seats the traveller")
 	_time(game, 0.35)
+	check(game.journey.line.current_step_key() == "berkeley/eat", "the court bench advances breakfast")
 	check(game.you._how == "seat" and game.hands.prop("eat").visible, "the figure sits down to breakfast")
 	var at: Vector3 = game.hands.prop("eat").global_position
 	check(at.distance_to(room.at(Vector3(3.12, 0.8, 0.05))) < 0.10, "sandwich on the real tabletop at %s" % at)
@@ -75,6 +80,7 @@ func run() -> void:
 	check(not game.hands.answers("ate") and game.journey.food < 26.0, "no food effect before contact")
 	_tap(game, KEY_3)
 	_time(game, 0.5)
+	check(game.journey.line.has_fact("ate."+VENUE) and not game.journey.line.is_stop_done("berkeley"), "a bite alone does not finish breakfast")
 	check(game.hands.answers("ate") and absf(game.journey.food - 49.0) < 0.3, "first bite on contact once")
 	game.keep.write("auto", game.snapshot())
 	game.free()
@@ -93,6 +99,8 @@ func run() -> void:
 	check(game.hands.answers("seated_at_table"), "the seat returns when the tables do")
 	_tap(game, KEY_4)
 	_time(game, 3.0)
+	check(game.journey.line.is_stop_done("berkeley") and game.journey.stamps.has("berkeley"), "finish the meal after reopening the seat")
+	check(not game.journey.line.has_fact("sipped.cross-creek") and not game.journey.line.has_fact("ate.king-city"), "the next lunch belongs to its own table")
 	check(game.hands.answers("sipped") and game.journey.trip.serving("sip").get("remaining") == 2, "sips in the chair")
 	_tap(game, KEY_E)
 	check(not game.hands.answers("seated_at_table") and game.walker.body.distance_to(safe) < 0.1, "stands on the safe approach")
@@ -103,6 +111,7 @@ func run() -> void:
 	check(rest.distance_to(Vector3(-0.0475, 0.814, -0.236)) < 0.02, "cup in the holder at %s" % rest)
 	_tap(game, KEY_K)
 	_time(game, 3.0)
+	check(not game.journey.line.is_step_done("pch", "arm") and not game.journey.line.is_step_done("incline", "window"), "a window at the café is not yet the Incline")
 	check(game.hands.answers("arm_out"), "arm out")
 	_tap(game, KEY_4)
 	_time(game, 0.55)

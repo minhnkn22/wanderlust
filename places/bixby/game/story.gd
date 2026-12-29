@@ -158,7 +158,6 @@ var _line_drove := 0.0
 var _line_last_yaw := 0.0
 var _line_last_pitch := 0.0
 var _line_last_pos := Vector3.INF
-var _line_hands := {}
 var _debug_near := 0.0
 var _debug_near_at := Vector3.ZERO
 var _debug_near_here := ""
@@ -2937,28 +2936,15 @@ func _toggle_lights() -> void:
 
 
 func _photo_stop_ids() -> Array:
+	# A flag from an earlier visit says where we have been. Only the
+	# current position can tell us where this picture was taken.
 	var out := []
-	var cur_id := str(journey.line.current_stop().get("id", ""))
-	for s: Dictionary in journey.line.stops:
-		var sid := str(s.id)
-		if str(s.get("scene", "")) != journey.active_scene:
-			continue
-		var st_stretch := str(s.get("stretch", ""))
-		if st_stretch != "":
-			if road != null and road.here != null and (road.here.id == st_stretch or sid == cur_id):
-				out.append(sid)
-		elif _ask_line(PackedStringArray(["near_stop", sid])) or (sid == cur_id and bool(journey.preview_stamps.get(str(s.get("checkpoint", sid)), false))):
-			out.append(sid)
+	for stop: Dictionary in journey.line.stops:
+		if str(stop.get("scene", "")) != journey.active_scene: continue
+		var cp := str(stop.get("checkpoint", stop.id))
+		if _ask_line(PackedStringArray(["near_stop", cp])):
+			out.append(str(stop.id))
 	return out
-
-
-## Registers a hand capability (`can <action>`) or completed hand word (e.g. `sipped`, `ate`, `sat`, `window_down`, `arm_out`).
-func report_hand(word: String, on := true) -> void:
-	if on:
-		_line_hands[word] = true
-		journey.line.did(word)
-	else:
-		_line_hands.erase(word)
 
 
 func _step_line(dt: float) -> void:
@@ -3029,5 +3015,11 @@ func _ask_line(words: PackedStringArray) -> bool:
 		"at_stretch":
 			return words.size() >= 2 and road != null and road.here != null and road.here.id == words[1]
 		"can":
-			return words.size() >= 2 and bool(_line_hands.get("can." + words[1], false))
-	return bool(_line_hands.get(words[0], false))
+			return words.size() >= 2 and words[1] in ["window", "arm", "sip", "eat", "sit"]
+		"window_down": return state() == "car" and hands.answers("window_open")
+		"arm_out": return state() == "car" and hands.answers("arm_out")
+		"sat": return hands.answers("seated_at_table") and (words.size() < 2 or hands.chair.venue == words[1])
+		"ate", "sipped":
+			if words.size() < 2: return hands.answers(words[0])
+			return journey.line.has_fact(words[0] + "." + words[1])
+	return false
