@@ -1,0 +1,3 @@
+cd ~/Wanderlust-native/work/sm-homes; B=/Users/nmmacmini/.t3/worktrees/wanderlust/t3-6bf3f795-8f990a1364807b1d/places/bixby; E=~/Wanderlust-native/work/dewey-engine; PY=~/Wanderlust-native/tools/py/bin/python3
+(cd $B; $PY tests/homes_once.py $E 2>&1 | cut -c1-6 | sort | uniq -c; cd ~/Wanderlust-native/work/sm-homes; sh solids.sh tree now6; cd $B; $PY tests/envelope.py $E ~/Wanderlust-native/work/sm-homes/rev/now6.bin 2>&1 | tail -4; sh ~/Wanderlust-native/work/sm-sea/solid.sh way sea 2>&1 | grep -E "SOLID|FAIL|rc"; $PY tests/story_parcels.py 2>&1 | tail -1) &
+(sh ../sm-streets/story.sh 2>&1 | grep -E "FAIL|STORY OK|SCRIPT|rc" | cut -c1-200;  sh ../sm-streets/saves.sh 2>&1 | grep -E "OK|FAIL" | cut -c1-160) & wait

@@ -17,7 +17,7 @@ built from this folder. Zero is 34.0207775 N, 118.461037 W, x to the east, z to 
 | `plants.py` | Makes the four that follow, and sets plants into the game |
 | `trees_known.json` | The city's list of its street trees within 60 m of the way: 939 of them, by kind, place and class of height. No address was asked for or kept |
 | `high.npz` | How high plants stand, every metre, from the laser of 2023, without wires, poles and roofs |
-| `edges.json` | 117 garden walls and 333 hedges or shrubs within 7 to 20 m of the way, from the same points (`tools/houses/bounds.py`). What stands alone, is shorter than 5 m and higher than 1.2 m is left out by `garden_walls` in `kerb.py`: 33 pieces here, 5 by `olympic`, 13 by `shore`. That is inferred: drawn they were grey boards on the pavement |
+| `edges.json` | 117 garden walls and 333 hedges or shrubs within 7 to 20 m of the way, from the same points (`tools/houses/bounds.py`). What stands alone, is shorter than 5 m and higher than 1.2 m is left out by `garden_walls` in `kerb.py`: 33 pieces here, 5 by `olympic`, 13 by `shore`. That is inferred: drawn they were grey boards on the pavement. By `olympic` and `shore` a wall also has to bound a yard (`on_yards`): off the lanes, on the town's own ground, not at a bus stop and not where a balustrade stands already. `street.py` tells the cars of those that are left, 78 of 178, and draws the same ones into `sm_houses_olympic` and `sm_houses_shore`: what stops a car is seen |
 | `trees.json`, `plants.json` | What `tools/landscape/growth.py` is told, and the fifteen kinds that `tools/planting/grow.py` grows, each street tree slender and broad |
 | `street.py`, `street.json` | What stands beside the way: poles and wires, lamps, signs, bus stops, the masts of the signals, cars at the kerb, the bridge. The plan of `tools/kerbside/street.py`, and `sm_street/block.json` for the game |
 | `kerb.py` | How far a place is inside the drawn asphalt, where somebody steps back to who stands in it, and where a trunk, a post or a parked car is in no car's way (`Beside`) |
@@ -74,8 +74,8 @@ railway crossing, lowered kerbs, and whatever lamps stand hidden under the crown
 | 15 street lamps | place, height, arm. Three of them fitted by hand. What the laser showed and the photograph did not, branches and arms of signals, was dropped | | the lamp's form |
 | 22 masts of signals at seven places, one of them the railway crossing | the foot, direction and length of each mast, and its street lamp | how many heads an arm has; which direction goes with which | the seconds, by the engine's `signal_cycle.gd` from speed and width |
 | 16 stop signs, 9 bus stops | the map has them, with bench, bin and shelter; round blue roofs at three stops are in the photograph | the place at the kerb | the sign of a bus stop is blank |
-| 212 parked cars | which places at the kerb had a car on them that day, and whether a high or a low one | | which model and which colour. No plates, no names |
-| the bridge of the I-10 | height, outline, skew, the wall and the barrier in the laser; three spans, the longest 21 m, 41.8 by 42.9 m, 4.64 m clear, concrete tee beams, 1965: National Bridge Inventory, structure 53 1600 (public domain) | where between the abutments the two rows of columns stand | how many columns and beams, the paved banks |
+| 212 parked cars | which places at the kerb had a car on them that day, and whether a high or a low one | | which model and which colour. No plates, no names. One that stood partly on the green cycle lane stands between lane and kerb, moved by 0.55 m at the most (`Cycling` in `kerb.py`) |
+| the bridge of the I-10 | height, outline, skew, the wall and the barrier in the laser; three spans, the longest 21 m, 41.8 by 42.9 m, 4.64 m clear, concrete tee beams, 1965: National Bridge Inventory, structure 53 1600 (public domain) | where between the abutments the two rows of columns stand | how many columns and beams, the paved banks; the joints over the columns and at both ends, and that the wall is laid in lengths on a foot of concrete: as the state builds them. There is no railing: the laser shows the wall, 3 m high, at both edges and nothing beside it |
 
 Laser and drawn kerbs disagree by a metre here and there. 51 poles, lamps and masts and 125 trunks stood on drawn asphalt; they stepped back behind the kerb, by 3.3 m at the most. Everything here is hard, as are the 117 garden walls and the hedges: 17,500 walls of the ground, of which a car asks only those
 within a few metres. A trunk is a thirty-fourth as thick as its tree is high, which nobody measured. `tests/streets_solid.gd` lets the car drive itself there and back among all of it, and then into a car, a signal and a trunk.
@@ -92,9 +92,9 @@ driver's seat and from above.
 ## Houses and gardens, whole
 
 ```sh
-python3 homes_fetch.py ATUM WORK/s1 0 420 75   # 20 s for each stretch: s2 420 850, s3 850 1280, s4 1280 1710, s5 1710 2140, s6 2140 2560
-python3 homes.py ATUM WORK measure 1 2 3 4 5 6 # 30 s each. homes/N
-python3 homes.py ATUM WORK draw 1 2 3 4 5 6   # 30 s each, those that SHOWS names. game/data/story/sm_homes, sm_homes_2 ..., sm_streets/yards.* and homes.json, shrubs behind the trees in sm_plants, and WORK/houses_left.json
+python3 homes_fetch.py ATUM WORK/s1 0 420 75   # 20 s for each stretch: s2 420 850, s3 850 1280, s4 1280 1710, s5 1710 2140, s6 2140 2560, s7 2560 3420 75 3365 105
+python3 homes.py ATUM WORK measure 1 2 3 4 5 6 7 # 30 s each. homes/N
+python3 homes.py ATUM WORK draw 1 2 3 4 5 6 7   # 30 s each, those that SHOWS names. game/data/story/sm_homes, sm_homes_2 ..., sm_streets/yards.* and homes.json, shrubs behind the trees in sm_plants, and WORK/houses_left.json
 # homes/drawn.json has changed with it: build the town and its colours as above, then `draw` once more, for the gardens look at the ground of the town
 (cd ATUM; python3 -m tools.houses.dress WORK/houses_left.json .../sm/houses_styles.json OUT)      # the plain houses that are left: OUT goes to game/data/story/sm_houses
 ```

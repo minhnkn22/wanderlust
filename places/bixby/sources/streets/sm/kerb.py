@@ -79,6 +79,33 @@ class Beside:
     def told(self): return f"{len(self.moved)} stood in the way of a car and stepped aside, by up to {max(self.moved, default=0):.1f} m; {len(self.none)} found no place" + (f": {self.none[:6]}" if self.none else "")
 
 
+class Cycling:
+    """The green cycle lanes of the traced streets and their kerbs: a car parked between the two keeps off the lane, as far as the kerb leaves it room."""
+    GAP = .15            # metres between a tyre and the kerb
+
+    def __init__(self, traced, plane, along):
+        green, kerbs = [], []
+        for one in traced["streets"]:
+            line = along([plane.metres(*q) if abs(q[0]) > 90 else q for q in one["line"]])
+            green += [line.ring(p["ring"]) for p in one["paint"] if p["finish"] == "bike_green" and "ring" in p]
+            kerbs += [shapely.LineString(line.run([q for q in one["kerbs"][k] if q[1] is not None])) for k in ("left", "right")]
+        self.green, self.kerbs = shapely.unary_union(green), shapely.unary_union(kerbs)
+
+    def off(self, at, yaw, wide, long):
+        """Where it stands then: never further out into the road, only towards the kerb that is nearer."""
+        at, over, way = np.asarray(at, float), np.array([np.cos(yaw), -np.sin(yaw)]), np.array([-np.sin(yaw), -np.cos(yaw)])
+        box = lambda p: shapely.Polygon([p + over * (wide / 2 * i) + way * (long / 2 * j) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+        best = box(at).intersection(self.green).area, at
+        if best[0] < .05: return at
+        side = min((1, -1), key=lambda s: box(at + over * .3 * s).distance(self.kerbs))
+        for d in np.arange(.05, 1.2, .05):
+            to = at + over * d * side
+            if box(to).distance(self.kerbs) < self.GAP: break
+            on = box(to).intersection(self.green).area
+            if on < best[0] - .01: best = on, to
+        return best[1]
+
+
 def outlines(one, more=0.0):
     """The parts of a house in houses_measured.json, each with the ring that it stands on, so many metres wider."""
     c, s = np.cos(one["yaw"]), np.sin(one["yaw"])
@@ -93,6 +120,22 @@ def garden_walls(pieces):
     if not pieces: return []
     lines = shapely.linestrings([[w["from"], w["to"]] for w in pieces])
     return [w for i, w in enumerate(pieces) if w["high"] <= 1.2 or shapely.length(lines[i]) >= 5 or (np.delete(shapely.distance(lines, lines[i]), i) <= 1).any()]
+
+
+def on_yards(pieces, beside, rails, stops=()):
+    """The garden walls that bound a yard, for the stretches where nobody looked at each: not those less than 1 m from where cars drive (a van, a barrier) or at a bus stop (its shelter), not those off the ground
+    of the town (rocks and shrubs of the bluff), and not those that are there already as a rail."""
+    there = shapely.union_all([shapely.LineString(r["line"]) for r in rails]) if rails else shapely.Point(1e9, 1e9)
+
+    stops = shapely.multipoints([s["at"] for s in stops]) if len(stops) else shapely.Point(1e9, 1e9)
+
+    def yard(w):
+        a, b = np.array(w["from"], float), np.array(w["to"], float)
+        along = np.linspace(a, b, max(2, int(np.hypot(*(b - a)) / .5) + 1))
+        ring = np.concatenate([along + np.array([np.cos(t), np.sin(t)]) for t in np.arange(0, 6.2, .52)])
+        on = beside.kinds(*along.T)
+        return "" not in on.tolist() and not np.isin([*on, *beside.kinds(*ring.T)], beside.road).any() and there.distance(line := shapely.LineString(along)) > 2 and stops.distance(line) > 5
+    return [w for w in pieces if yard(w)]
 
 
 def survey(file):

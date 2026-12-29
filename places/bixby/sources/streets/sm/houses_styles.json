@@ -1,5 +1,5 @@
 {
- "about": "Where a house stands, how high it is and what roof it has is measured (houses.json). All in here is inferred or invented: which wall has a window, a door or a garage, and its paint. The kinds are chosen from what is commonly known of this part of Los Angeles County and from roofs, yards and parked cars on the aerial photograph, not from a survey of its streets: stucco bungalows of the 1920s to 40s with low roofs, stucco flats of the 1950s and 60s with sliding windows and cars below, shops at the pavement of Ocean Park Boulevard, and halls and offices along the old railway. No number or brand is in here, and the names over the shops are invented. No house was looked at one by one. Shops, offices and halls are blocks (blocks.py): their outline, height and ground are measured. By rule: a shop has glass from the knee to its board, one unit every seven metres, an office bands of glass or glass between piers, a block of flats sliding windows and balconies by turns, a workshop plain slabs with a shutter now and then, and each a parapet round its flat roof.",
+ "about": "Where a house stands, how high it is and what roof it has is measured (houses.json). All in here is inferred or invented: which wall has a window, a door or a garage, and its paint. The kinds are chosen from what is commonly known of this part of Los Angeles County and from roofs, yards and parked cars on the aerial photograph, not from a survey of its streets: stucco bungalows of the 1920s to 40s with low roofs, stucco flats of the 1950s and 60s with sliding windows and cars below, shops at the pavement of Ocean Park Boulevard, and halls and offices along the old railway. No number or brand is in here, and the names over the shops are invented. No house was looked at one by one. Shops, offices and halls are blocks (blocks.py): their outline, height and ground are measured. By rule: a shop has glass from the knee to its board, one unit every seven metres, an office bands of glass or glass between piers, a block of flats sliding windows and balconies by turns, a hall windows of small panes, shutters and doors by turns, or, where one was made into studios as many here were, glass between piers and a way in under a board; one storey of that and high windows over it, and each a parapet round its flat roof.",
  "true_colour": true,
  "skins": {
   "stucco": {
@@ -802,6 +802,102 @@
     "paint"
    ],
    "age": 0.35
+  },
+  "hall blue": {
+   "like": "cream",
+   "wall": [
+    "#8c9da3",
+    "stucco"
+   ],
+   "accent": [
+    "#8c9da3",
+    "stucco"
+   ],
+   "trim": [
+    "#5d6a6e",
+    "paint"
+   ],
+   "frame": [
+    "#3d4344",
+    "paint"
+   ],
+   "door": [
+    "#c9a25c",
+    "paint"
+   ],
+   "age": 0.3
+  },
+  "hall dark": {
+   "like": "cream",
+   "wall": [
+    "#5a5c5a",
+    "stucco"
+   ],
+   "accent": [
+    "#5a5c5a",
+    "stucco"
+   ],
+   "trim": [
+    "#3f4140",
+    "paint"
+   ],
+   "frame": [
+    "#2c2e2e",
+    "paint"
+   ],
+   "door": [
+    "#b4543c",
+    "paint"
+   ],
+   "age": 0.25
+  },
+  "hall cream": {
+   "like": "cream",
+   "wall": [
+    "#d8cdb4",
+    "stucco"
+   ],
+   "accent": [
+    "#d8cdb4",
+    "stucco"
+   ],
+   "trim": [
+    "#a5987c",
+    "paint"
+   ],
+   "frame": [
+    "#4a4d4f",
+    "paint"
+   ],
+   "door": [
+    "#3f5560",
+    "paint"
+   ],
+   "age": 0.3
+  },
+  "hall brick": {
+   "like": "cream",
+   "wall": [
+    "#80604f",
+    "brick"
+   ],
+   "accent": [
+    "#80604f",
+    "stucco"
+   ],
+   "trim": [
+    "#b9ab98",
+    "paint"
+   ],
+   "frame": [
+    "#3d4344",
+    "paint"
+   ],
+   "door": [
+    "#4c5a34",
+    "paint"
+   ],
+   "age": 0.3
   }
  },
  "kinds": {
@@ -990,6 +1086,47 @@
   "tilt": {
    "back": "blind",
    "courses": 2.4
+  },
+  "steel sash": {
+   "left": 0.3,
+   "right": 0.3,
+   "sill": 1.0,
+   "head": 1.1,
+   "deep": 0.1,
+   "panes": 3,
+   "lights_up": 4,
+   "room": 7.5
+  },
+  "steel sash high": {
+   "left": 0.3,
+   "right": 0.3,
+   "sill": 0.7,
+   "head": 1.0,
+   "deep": 0.1,
+   "panes": 3,
+   "lights_up": 2,
+   "room": 7.5
+  },
+  "studio bay": {
+   "left": 0.32,
+   "right": 0.32,
+   "sill": 0.25,
+   "head": 1.2,
+   "deep": 0.24,
+   "panes": 3,
+   "room": 8.0
+  },
+  "studio way in": {
+   "left": 0.2,
+   "right": 0.2,
+   "head": 1.2,
+   "deep": 0.9,
+   "panes": 2,
+   "room": 8.0,
+   "hood": 0.6,
+   "hood_out": 0.7,
+   "hood_slot": "sign",
+   "says": "office"
   },
   "shop signed": {
    "left": 0.14,
@@ -1219,7 +1356,9 @@
     "warehouse"
    ],
    "style": {
-    "workshop": 1
+    "studio": 2,
+    "workshop": 2,
+    "stores behind": 1
    }
   },
   {
@@ -1257,6 +1396,23 @@
    ],
    "style": {
     "school": 1
+   }
+  },
+  {
+   "use": [
+    "industrial",
+    "warehouse"
+   ],
+   "high": [
+    0,
+    3.2
+   ],
+   "area": [
+    0,
+    120
+   ],
+   "style": {
+    "shed": 1
    }
   },
   {
@@ -5388,13 +5544,17 @@
    ]
   },
   "workshop": {
-   "storey": 6.5,
+   "storey": 4.2,
    "low": 2.4,
    "plain": "tilt",
    "palettes": [
     "hall white",
+    "hall cream",
     "hall grey",
-    "hall tan"
+    "hall tan",
+    "hall blue",
+    "hall dark",
+    "hall brick"
    ],
    "foot": 0.6,
    "parapet": 0.6,
@@ -5402,13 +5562,112 @@
     "front": "edge"
    },
    "most": {
-    "roller": 3,
-    "door": 2
+    "roller": 4,
+    "door": 4
    },
    "zones": [
     {
+     "floors": 1,
      "rows": {
       "front": {
+       "ends": [
+        [
+         "wall",
+         0.5
+        ]
+       ],
+       "repeat": [
+        [
+         "steel sash",
+         2.8
+        ],
+        [
+         "steel sash",
+         2.8
+        ],
+        [
+         "tilt",
+         1.2
+        ],
+        [
+         "door",
+         1.4
+        ],
+        [
+         "roller",
+         3.6
+        ],
+        [
+         "tilt",
+         1.2
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "steel sash",
+           2.8
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "corner": {
+       "ends": [
+        [
+         "wall",
+         0.5
+        ]
+       ],
+       "repeat": [
+        [
+         "steel sash",
+         2.8
+        ],
+        [
+         "steel sash",
+         2.8
+        ],
+        [
+         "tilt",
+         1.2
+        ],
+        [
+         "door",
+         1.4
+        ],
+        [
+         "roller",
+         3.6
+        ],
+        [
+         "tilt",
+         1.2
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "steel sash",
+           2.8
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "side": {
        "ends": [
         [
          "wall",
@@ -5418,7 +5677,7 @@
        "repeat": [
         [
          "tilt",
-         2.4
+         4.8
         ],
         [
          "door",
@@ -5426,15 +5685,7 @@
         ],
         [
          "tilt",
-         2.4
-        ],
-        [
-         "roller",
-         3.6
-        ],
-        [
-         "tilt",
-         2.4
+         4.8
         ]
        ],
        "plain": "wall",
@@ -5445,7 +5696,7 @@
          "repeat": [
           [
            "tilt",
-           2.4
+           4.8
           ]
          ],
          "least": 0.5,
@@ -5453,8 +5704,6 @@
         }
        ]
       },
-      "corner": "tilt",
-      "side": "tilt",
       "back": {
        "ends": [
         [
@@ -5488,6 +5737,599 @@
         }
        ]
       },
+      "party": "tilt"
+     }
+    },
+    {
+     "rows": {
+      "front": {
+       "ends": [
+        [
+         "wall",
+         0.5
+        ]
+       ],
+       "repeat": [
+        [
+         "steel sash high",
+         2.8
+        ],
+        [
+         "steel sash high",
+         2.8
+        ],
+        [
+         "tilt",
+         7.4
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "steel sash high",
+           2.8
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "corner": {
+       "ends": [
+        [
+         "wall",
+         0.5
+        ]
+       ],
+       "repeat": [
+        [
+         "steel sash high",
+         2.8
+        ],
+        [
+         "steel sash high",
+         2.8
+        ],
+        [
+         "tilt",
+         7.4
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "steel sash high",
+           2.8
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "side": "tilt",
+      "back": "tilt",
+      "party": "tilt"
+     }
+    }
+   ]
+  },
+  "studio": {
+   "like": "workshop",
+   "most": {
+    "studio way in": 1,
+    "roller": 1
+   },
+   "zones": [
+    {
+     "floors": 1,
+     "rows": {
+      "front": {
+       "ends": [
+        [
+         "wall",
+         0.5
+        ]
+       ],
+       "repeat": [
+        [
+         "studio bay",
+         3.0
+        ],
+        [
+         "studio bay",
+         3.0
+        ],
+        [
+         "studio way in",
+         2.8
+        ],
+        [
+         "studio bay",
+         3.0
+        ],
+        [
+         "studio bay",
+         3.0
+        ],
+        [
+         "tilt",
+         2.4
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "studio bay",
+           3.0
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "corner": {
+       "ends": [
+        [
+         "wall",
+         0.5
+        ]
+       ],
+       "repeat": [
+        [
+         "studio bay",
+         3.0
+        ],
+        [
+         "studio bay",
+         3.0
+        ],
+        [
+         "studio way in",
+         2.8
+        ],
+        [
+         "studio bay",
+         3.0
+        ],
+        [
+         "studio bay",
+         3.0
+        ],
+        [
+         "tilt",
+         2.4
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "studio bay",
+           3.0
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "side": {
+       "ends": [
+        [
+         "wall",
+         0.6
+        ]
+       ],
+       "repeat": [
+        [
+         "tilt",
+         4.8
+        ],
+        [
+         "door",
+         1.4
+        ],
+        [
+         "tilt",
+         4.8
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "tilt",
+           4.8
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "back": {
+       "ends": [
+        [
+         "wall",
+         0.6
+        ]
+       ],
+       "repeat": [
+        [
+         "tilt",
+         4.8
+        ],
+        [
+         "roller",
+         3.6
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "tilt",
+           4.8
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "party": "tilt"
+     }
+    },
+    {
+     "rows": {
+      "front": {
+       "ends": [
+        [
+         "wall",
+         0.5
+        ]
+       ],
+       "repeat": [
+        [
+         "steel sash high",
+         3.0
+        ],
+        [
+         "tilt",
+         1.2
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "steel sash high",
+           3.0
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "corner": {
+       "ends": [
+        [
+         "wall",
+         0.5
+        ]
+       ],
+       "repeat": [
+        [
+         "steel sash high",
+         3.0
+        ],
+        [
+         "tilt",
+         1.2
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "steel sash high",
+           3.0
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "side": "tilt",
+      "back": "tilt",
+      "party": "tilt"
+     }
+    }
+   ]
+  },
+  "stores behind": {
+   "like": "workshop",
+   "most": {
+    "roller": 6,
+    "door": 3
+   },
+   "zones": [
+    {
+     "floors": 1,
+     "rows": {
+      "front": {
+       "ends": [
+        [
+         "wall",
+         0.5
+        ]
+       ],
+       "repeat": [
+        [
+         "roller",
+         3.6
+        ],
+        [
+         "tilt",
+         1.4
+        ],
+        [
+         "roller",
+         3.6
+        ],
+        [
+         "door",
+         1.4
+        ],
+        [
+         "steel sash",
+         2.8
+        ],
+        [
+         "tilt",
+         1.0
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "roller",
+           3.6
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "corner": {
+       "ends": [
+        [
+         "wall",
+         0.5
+        ]
+       ],
+       "repeat": [
+        [
+         "roller",
+         3.6
+        ],
+        [
+         "tilt",
+         1.4
+        ],
+        [
+         "roller",
+         3.6
+        ],
+        [
+         "door",
+         1.4
+        ],
+        [
+         "steel sash",
+         2.8
+        ],
+        [
+         "tilt",
+         1.0
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "roller",
+           3.6
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "side": {
+       "ends": [
+        [
+         "wall",
+         0.6
+        ]
+       ],
+       "repeat": [
+        [
+         "tilt",
+         4.8
+        ],
+        [
+         "door",
+         1.4
+        ],
+        [
+         "tilt",
+         4.8
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "tilt",
+           4.8
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "back": {
+       "ends": [
+        [
+         "wall",
+         0.6
+        ]
+       ],
+       "repeat": [
+        [
+         "tilt",
+         4.8
+        ],
+        [
+         "roller",
+         3.6
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "tilt",
+           4.8
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "party": "tilt"
+     }
+    },
+    {
+     "rows": {
+      "front": {
+       "ends": [
+        [
+         "wall",
+         0.5
+        ]
+       ],
+       "repeat": [
+        [
+         "tilt",
+         4.8
+        ],
+        [
+         "steel sash high",
+         2.8
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "tilt",
+           4.8
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "corner": {
+       "ends": [
+        [
+         "wall",
+         0.5
+        ]
+       ],
+       "repeat": [
+        [
+         "tilt",
+         4.8
+        ],
+        [
+         "steel sash high",
+         2.8
+        ]
+       ],
+       "plain": "wall",
+       "least": 0.6,
+       "short": [
+        {
+         "from": 2.2,
+         "repeat": [
+          [
+           "tilt",
+           4.8
+          ]
+         ],
+         "least": 0.5,
+         "plain": "wall"
+        }
+       ]
+      },
+      "side": "tilt",
+      "back": "tilt",
       "party": "tilt"
      }
     }

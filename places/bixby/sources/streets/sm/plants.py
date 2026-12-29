@@ -225,6 +225,16 @@ def grow():
     if any(p.wait() for p in both): raise SystemExit(1)
 
 
+def beside_homes(hedge, homes, room=.5, least=.6):
+    """What is left of a hedge beside houses: narrower where one is near, parted where one stands on it."""
+    near, far = homes.query_nearest(shapely.points(hedge["line"]), return_distance=True, all_matches=False)
+    if (far - room >= np.array(hedge["wide"])[near[0]] / 2).all(): return [hedge]
+    wide = np.minimum(hedge["wide"], (2 * (far - room)).round(1))
+    stay = np.flatnonzero(wide >= least)
+    runs = [r for r in np.split(stay, np.flatnonzero(np.diff(stay) > 1) + 1) if len(r) > 1]
+    return [{**hedge, "line": [hedge["line"][i] for i in r], "wide": [float(wide[i]) for i in r], "high": [hedge["high"][i] for i in r]} for r in runs]
+
+
 def place():
     """All the stretches in one: they share their models and pictures, and the game grows them tile by tile. What lies in two of them belongs to the first."""
     out = GAME / "sm_plants"
@@ -305,6 +315,11 @@ def place():
     raw = high_.tobytes() + tone_.tobytes()
     (out / "low.json").write_text(json.dumps({**lows[0][0], "at": [x0, z0], "columns": c, "rows": r, "bytes": len(raw)}))
     (out / "low.bin").write_bytes(zlib.compress(raw, 9))
+    # Where a hedge grows against a house, the laser took some of the house for leaves: it ends half a metre from the wall, or a roof sticks out of it.
+    known = [shapely.Polygon([plane.metres(*q) for q in r]) for h in json.loads((HERE / "homes/drawn.json").read_text())["houses"] for r in h["rings"]]
+    homes, before = shapely.STRtree(known), sum(float(np.sum(g["wide"])) for g in hedges_)
+    hedges_ = [part for g in hedges_ for part in beside_homes(g, homes)]
+    print(f"{before - sum(float(np.sum(g['wide'])) for g in hedges_):.0f} square metres of hedge cut away from houses")
     (out / "hedges.json").write_text(json.dumps(hedges_, separators=(",", ":")))
     print(len(trees), "trees,", singles, "of them shrubs that stand alone,", int((high_ > 0).sum()), "bushes,", len(hedges_), "hedges")
 

@@ -490,3 +490,14 @@ After the review of 28 December a saved trip more than `AFAR` (250 m) from a tow
 - Found, not yet put right: the 178 garden walls that are left along the road to the sea (`olympic`, `shore`) stop a car, but no file that is drawn has them.
 - Bubuey's from nine places (yard, alley, both ways along the street, across it, from above): nothing stands twice, and no plain house is within 100 m. Over the hedge the upper floors of a few show, 110 to 125 m away; they belong to the seventh stretch.
 - Measured: outlines, heights, ground, roofs, street trees, kerbs of the photograph. Inferred: the kind of each house, which walls of a shop look at a street. Invented: windows, doors, paint, gardens, the names of shops. [Three places on the stretch](../places/bixby/docs/streets_2140.webp).
+
+### From the motorway bridge to Bubuey's, 2,560 to 3,410 m (unfinished) · 29 December 2026
+- Built and looked at on the desktop only (Forward+). **Not yet measured in Chrome, not driven, full checks not run.**
+- `sm_homes_7`: 75 houses are drawn of 107 measured, 36 of them mobile homes, 2.0 MB to fetch (gzip). At most 33 draws more than before at the places counted (limit 100).
+- The halls from 3,100 m on have fronts by rule: workshops, studios, stores (`halls()` in `styles.py`). Windows, doors, gates and paint are invented; outline and height are measured.
+- The motorway bridge at 2,565 m: joints over the columns and at both ends, the wall laid in lengths on a foot of concrete. The laser shows no railing, only the wall. The joints are inferred from how the state builds, and nobody has looked at them in the game yet.
+- Hedges end half a metre from a house (`beside_homes` in `plants.py`), so no ledge sticks out at 1,660 m. Lincoln at Olympic Boulevard: the false zebra is out, a missing one is in, from the photograph.
+- 178 garden walls by the road to the sea stopped a car and were not drawn. 78 bound a yard and are drawn, the others stop nobody (`on_yards` in `kerb.py`).
+- 28th Street is up to 0.8 m wider between some 1,560 and 1,850 m, by the laser. Of 250 parked cars 7 still stand partly on the cycle lane; it was 28.
+- The per-position choice of parked models made two cars too long for five lanes and turns. `street.fit_parked` checks the full box of each model against Atum World's lane envelopes, takes a shorter model from the same class only where clearance fell, then asks `Beside.park` for the kerb position. The shore car moved 20 cm. A surveyed model stays fixed. `tests/parked.py` puts both longer cars back to prove the repair. `solid.py` found no loss across 109,968 walls with all 45 existing allowances unchanged.
+- Other kerbs may lie up to a metre too near the road, mostly between 450 and 1,300 m, but that measure is rough (`workshop/sm-homes/kerbfit.py`). Not touched.
