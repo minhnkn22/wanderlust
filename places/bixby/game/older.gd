@@ -9,6 +9,14 @@ const MALIBU_SAVE_PREFIX := "user://malibu-one-v1"
 const ROAD_SAVE_PREFIX := "user://game"
 
 
+## Missing line data means this file predates step tracking. Keep fills
+## missing dictionaries recursively, so do not invent a fresh first step.
+static func read_story(keep, defaults: Dictionary) -> Dictionary:
+	if defaults.get("journey") is Dictionary:
+		defaults.journey.erase("line")
+	return keep.read("auto", defaults)
+
+
 ## Upgrades an older story save (v1) or foreign save (v0) to schema v2 without losing progress.
 static func upgrade(from_version: int, data: Dictionary) -> Dictionary:
 	if from_version >= VERSION:

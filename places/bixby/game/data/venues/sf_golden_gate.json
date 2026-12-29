@@ -3,6 +3,7 @@
   "kind": "hotel",
   "name": "Golden Gate Hotel",
   "staff": "Ellis",
+  "guest_print": "julia-pfeiffer",
   "address": "775 Bush Street",
   "area": "Bush Street",
   "letter": "H",
@@ -12,7 +13,7 @@
   "at": [-17.549, 49.45, 37.495],
   "yaw": 0.15860505504664119,
   "breakfast": true,
-  "welcome": "Welcome to 775 Bush Street. Breakfast is included with a morning stay. When would you like to wake up?",
+  "welcome": "Ellis · Here's your key. Stairs at the back. First room on the right.",
   "approach": "Golden Gate Hotel · Walk through the open door",
   "action_label": "Check in"
 }

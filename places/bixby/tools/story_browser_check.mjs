@@ -801,15 +801,21 @@ if (mode === 'road') {
   }
   await page.evaluate(() => window.storyDebug?.view('', ''))
 
-  // 7. Check in at 775 Bush Street for the 17th preview stamp and free roam.
-  // tests/next_stop.gd also plays the steps upstairs and at the window.
-  await page.evaluate(() => window.storyDebug?.walkToAnchor('sf/golden-gate', 'desk'))
+  // 7. Collect the key before going upstairs to the last view.
+  await page.evaluate(() => window.storyDebug?.walkToAnchor('sf/golden-gate', 'checkin'))
   await sleep(300)
   await page.keyboard.press('KeyE')
   await sleep(300)
   s = await getState()
-  assert(s.previewCount === 17, `Checked in with 17 preview stamps (${s.previewCount})`)
-  assert(s.productionCount === 0, `Production stamps remain 0 for preview cuts (${s.productionCount})`)
+  assert(!s.endCardOpen && s.previewCount === 16, 'Collecting the key leaves the view to find')
+  for (const target of ['stairs','stairs_top','room','window']) {
+    await page.evaluate((name) => window.storyDebug?.walkToAnchor('sf/golden-gate', name), target)
+    await sleep(400)
+  }
+  await page.waitForFunction(() => window.storyState.endCardOpen, null, { timeout: 30000 })
+  s = await getState()
+  assert(s.previewCount === 17, `The last view at the hotel (${s.previewCount})`)
+  assert(s.productionCount >= 1 && s.productionCount < 16, `The last view earns a stamp, skipped stops do not (${s.productionCount})`)
   assert(s.endCardOpen === true, `End card shown (${s.endCardOpen})`)
 
   await page.keyboard.press('Enter')

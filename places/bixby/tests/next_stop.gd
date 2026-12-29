@@ -91,7 +91,7 @@ func _open_story(save_prefix: String) -> Node3D:
 
 
 func _check_clean_hud(scene, tag: String) -> void:
-	var combined: String = (str(scene.hud.cue.text) + "\n" + str(scene.hud.card.text) + "\n" + str(scene.hud.hint.text)).to_lower()
+	var combined: String = (str(scene.hud.cue.text) + "\n" + str(scene.hud.card.text) + "\n" + str(scene.hud.hint.text) + "\n" + str(scene.hud.lesson.text)).to_lower()
 	for bad in FORBIDDEN:
 		check(not combined.contains(bad), "%s: HUD must never say '%s' (got: %s)" % [tag, bad, combined])
 	check(not combined.contains("{") and not combined.contains("}"), "%s: HUD must not leak raw {action} placeholder (got: %s)" % [tag, combined])
@@ -153,7 +153,7 @@ func test_in_order(prefix: String) -> void:
 	# --- Stop 1: Dewey Street (look -> door -> car) ---
 	check(line.current_step_key() == "dewey/look", "Starts at dewey/look (got %s)" % line.current_step_key())
 	check(scene.hud.cue.text.contains("Next stop") and scene.hud.cue.text.contains("Dewey Street") and scene.hud.cue.text.contains("Look round"), "Cue shows Next stop · Dewey Street · Look round: " + scene.hud.cue.text)
-	check(line.current_lesson().get("id", "") == "look" and scene.hud.hint.text.contains("Look round"), "Look lesson shows on key row")
+	check(line.current_lesson().get("id", "") == "look" and scene.hud.lesson.text.contains("Look round"), "Look lesson has a card")
 	_check_clean_hud(scene, "dewey/look")
 
 	# Look round
@@ -168,7 +168,7 @@ func test_in_order(prefix: String) -> void:
 	var out_yaw: float = PI * 0.5 + home.frame.basis.get_euler().y
 	scene.walker.place(home.frame * Vector3(door_local.x + 0.65, 0, door_local.z))
 	await _tick(scene)
-	check(line.current_lesson().get("id", "") == "door" and scene.hud.hint.text.contains("E"), "Door lesson appears beside shut door with resolved key cap")
+	check(line.current_lesson().get("id", "") == "door" and scene.hud.lesson.text.contains("E"), "Door lesson appears beside shut door with resolved key cap")
 	_press(scene, "use")
 	check(home.door_open(), "Door opened on E")
 	for _i in 100:
@@ -181,7 +181,7 @@ func test_in_order(prefix: String) -> void:
 	var beside_car: Vector3 = scene.ride.car.global_transform * Vector3(1.7, 0, 0)
 	_walk(scene, beside_car)
 	await _tick(scene)
-	check(line.current_lesson().get("id", "") == "enter" and scene.hud.hint.text.contains("F"), "Enter-car lesson appears beside car")
+	check(line.current_lesson().get("id", "") == "enter" and scene.hud.lesson.text.contains("F"), "Enter-car lesson appears beside car")
 	_board(scene)
 	await _tick(scene)
 	check(line.is_stop_done("dewey") and line.current_stop().id == "berkeley", "Getting in finishes Dewey Street -> Bubuey's")
@@ -222,11 +222,11 @@ func test_in_order(prefix: String) -> void:
 	scene.journey.check_proximity(scene.walker.body)
 	await _tick(scene)
 	check(line.is_step_done("pch", "reach") and line.current_step_key() == "pch/photo", "Reaching PCH completes reach -> photo")
-	check(line.current_lesson().get("id", "") == "photo" and scene.hud.hint.text.contains("7"), "Photo lesson shows at PCH")
+	check(line.current_lesson().get("id", "") == "photo" and scene.hud.lesson.text.contains("7"), "Photo lesson shows at PCH")
 	_press(scene, "photo")
 	await _tick(scene)
 	check(line.is_stop_done("pch") and line.current_stop().id == "cross-creek", "Photographing finishes PCH -> Malibu (dormant)")
-	check(not bool(line.current_stop().playable) and scene.hud.cue.text.contains("Not built yet"), "Dormant Malibu shows 'Not built yet · N goes there'")
+	check(not bool(line.current_stop().playable) and scene.hud.cue.text.contains("Ride ahead"), "Malibu offers the next ride")
 
 	# --- Unbuilt stops skipped by N: Malibu -> Santa Barbara -> Pismo -> Piedras Blancas -> Ragged Point -> Gorda (+ dormant King City) ---
 	for unbuilt_id in ["cross-creek", "santa-barbara", "pismo", "piedras-blancas", "ragged-point", "gorda"]:
@@ -284,7 +284,7 @@ func test_in_order(prefix: String) -> void:
 	scene.journey.check_proximity(scene.walker.body, scene.road.here.id)
 	await _tick(scene)
 	check(line.is_step_done("fort-point", "arrive") and line.current_step_key() == "fort-point/lights", "Arriving at Fort Point moves to fort-point/lights (got %s)" % line.current_step_key())
-	check(line.current_lesson().get("id", "") == "lights" and scene.hud.hint.text.contains("L"), "Lights lesson shows at Fort Point")
+	check(line.current_lesson().get("id", "") == "lights" and scene.hud.lesson.text.contains("L"), "Lights lesson shows at Fort Point")
 	_press(scene, "lights")
 	await _tick(scene)
 	check(line.is_step_done("fort-point", "lights") and line.current_step_key() == "fort-point/photo", "Switching headlights on moves to fort-point/photo")
@@ -298,11 +298,10 @@ func test_in_order(prefix: String) -> void:
 	await _tick(scene)
 	check(scene.journey.active_scene == "sf_bush" and line.current_step_key() == "bush/checkin", "Arrived on Bush Street at bush/checkin")
 	_press(scene, "leave")
-	var desk: Vector3 = scene.venue_anchor("sf/golden-gate", "desk")
+	var desk: Vector3 = scene.venue_anchor("sf/golden-gate", "checkin")
 	scene.walker.place(Vector3(desk.x, scene.town.footing.floor_height_at(desk), desk.z))
 	_press(scene, "use")
-	check(scene.journey.end_card_open, "Check-in opened end card")
-	_press(scene, "skip")
+	check(not scene.journey.end_card_open, "The room key leaves the stairs available")
 	await _tick(scene)
 	check(line.is_step_done("bush", "checkin") and line.current_step_key() == "bush/upstairs", "After check-in, cue asks to go upstairs (got %s)" % line.current_step_key())
 	var room_pt: Vector3 = scene.venue_anchor("sf/golden-gate", "room")
@@ -313,6 +312,8 @@ func test_in_order(prefix: String) -> void:
 	scene.walker.place(room_pt.lerp(Vector3(win_pt.x, room_pt.y, win_pt.z), 0.8))
 	await _tick(scene)
 	check(line.is_stop_done("bush") and line.current_stop().is_empty() and line.done_stop_count() == 17, "Looking out window finishes all 17 stops!")
+	await _tick(scene)
+	check(scene.journey.end_card_open, "The end card appears after the room photograph")
 	check(not scene.hud.cue.visible, "Next stop sign hides once all stops are complete")
 	_check_clean_hud(scene, "complete")
 	scene.free()
@@ -359,7 +360,9 @@ func test_out_of_order(prefix: String) -> void:
 	# C. Within Bush Street: visit upstairs room and window BEFORE checking in at the desk!
 	scene._travel("sf_bush")
 	await _curtain(scene)
+	if scene.state() == "car": _press(scene, "leave")
 	await _tick(scene)
+	check(scene.state() == "foot", "A guest walks into the lobby on foot")
 	var room_pt: Vector3 = scene.venue_anchor("sf/golden-gate", "room")
 	var win_pt: Vector3 = scene.venue_anchor("sf/golden-gate", "window")
 	scene.walker.place(room_pt)
@@ -367,7 +370,7 @@ func test_out_of_order(prefix: String) -> void:
 	scene.walker.place(room_pt.lerp(Vector3(win_pt.x, room_pt.y, win_pt.z), 0.8))
 	await _tick(scene)
 	check(line.is_step_done("bush", "upstairs") and line.is_step_done("bush", "view") and not line.is_stop_done("bush"), "Upstairs and window marked done before check-in")
-	var desk: Vector3 = scene.venue_anchor("sf/golden-gate", "desk")
+	var desk: Vector3 = scene.venue_anchor("sf/golden-gate", "checkin")
 	scene.walker.place(Vector3(desk.x, scene.town.footing.floor_height_at(desk), desk.z))
 	_press(scene, "use")
 	_press(scene, "skip")

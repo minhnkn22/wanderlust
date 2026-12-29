@@ -160,7 +160,7 @@ func turn_shot(file: String) -> void:
 	scene.saves = OS.get_cache_dir().path_join("turn-view-%s" % Time.get_ticks_usec())
 	root.add_child(scene)
 	scene.journey.skip_opening()
-	scene.journey.line.complete_stop("dewey")
+	scene.journey.line.complete_stop("dewey", false)
 	scene.ride.enter()
 	var way: Dictionary = scene.ride.driver.route_to(scene.journey.town_goal(scene.journey.active_pin()))
 	if way.is_empty():
@@ -181,7 +181,7 @@ func turn_shot(file: String) -> void:
 	check(cue._parts[0] == "right" and cue.text.contains("23rd Street"), "before 23rd Street: " + cue.text)
 	print(cue.text)
 	if DisplayServer.get_name() != "headless":
-		await RenderingServer.frame_post_draw
+		RenderingServer.force_draw(false)
 		check(root.get_texture().get_image().save_png(file) == OK, "write " + file)
 	scene.queue_free()
 	await process_frame

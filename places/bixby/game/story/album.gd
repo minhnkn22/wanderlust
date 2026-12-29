@@ -30,8 +30,32 @@ func setup(game) -> void:
 	set_process(false)
 
 
+## The hotel mat has a 0.80 by 0.50 m opening. Use only the guest's
+## actual stamped image and keep the whole original in the book.
+static func print_for(book: Prints, stamp: String) -> Texture2D:
+	if not book or stamp.is_empty(): return null
+	var index := book.pages.find_custom(func(row): return row.stamp == stamp)
+	var photo := book.image(index)
+	if not photo: return null
+	var size := photo.get_size()
+	var cut := Vector2i(mini(size.x, roundi(size.y * 1.6)), mini(size.y, roundi(size.x / 1.6)))
+	var mounted := photo.get_region(Rect2i((size - cut) / 2, cut))
+	mounted.generate_mipmaps()
+	return ImageTexture.create_from_image(mounted)
+
+
+func furnish(room: Node, stamp: String) -> void:
+	if not _book or not room or not room.has_method("hang_print") or room.has_meta("guest_print"): return
+	var picture := print_for(_book, stamp)
+	if picture and room.hang_print(picture): room.set_meta("guest_print", stamp)
+
+
 func count() -> int:
 	return _book.pages.size()
+
+
+func pending() -> bool:
+	return _shutter.busy or not _waiting.is_empty()
 
 
 func _clear_view() -> bool:
@@ -63,6 +87,7 @@ func take(here: Array) -> bool:
 
 
 func _earned(stop: Dictionary) -> void:
+	if stop.get("approach", false): return
 	var id := str(stop.get("id", ""))
 	if id == "" or _book.has(id) or stop.get("scene") != _game.journey.active_scene: return
 	for row in _waiting:

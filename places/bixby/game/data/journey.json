@@ -252,8 +252,8 @@
     },
     {
       "kicker": "HIGHWAY 1 / NORTHBOUND",
-      "title": "The open road",
-      "body": "Your car is waiting outside. Stop anywhere along the coast."
+      "title": "A picture for Ellis",
+      "body": "Find the waterfall on the screen. Ellis has a frame for your photo in San Francisco."
     },
     {
       "kicker": "{address}",
@@ -270,7 +270,7 @@
   "texts": {
     "fort_point": "{name} · {miles} mi travelled · 7 to photograph the bay",
     "hotel_approach": "Golden Gate Hotel · Walk through the open door",
-    "after": "Nothing ends here"
+    "after": "The keys are yours. P opens your journal. T takes you back to a stop."
   },
   "stages": [
     [
@@ -535,6 +535,8 @@
   "stops": [
     {
       "id": "dewey",
+      "guide": ["A picture for Ellis", "See the cove on the screen? Ellis wants a new view of it for the hotel on Bush Street."],
+      "caption": "At eight, all I had to go on was a picture of a waterfall and the promise of a room.",
       "name": "Dewey Street",
       "checkpoint": "dewey",
       "scene": "sm",
@@ -544,7 +546,7 @@
       "steps": [
         {
           "id": "look",
-          "text": "Look round the room",
+          "text": "Look round the room for the cove",
           "done": ["looked"]
         },
         {
@@ -563,6 +565,8 @@
     },
     {
       "id": "berkeley",
+      "guide": ["Breakfast in the alley", "Sunny knows that cove. Ask for the Small Fry and a Mushroom Mocha before you hit the road."],
+      "caption": "Sunny traced the coast on a napkin. “The water falls straight onto the sand. You’ll know it.”",
       "name": "Bubuey's",
       "checkpoint": "berkeley",
       "scene": "sm",
@@ -599,6 +603,10 @@
     },
     {
       "id": "incline",
+      "guide": ["Down to the water", "Roll down the window as the road drops. The bright line between the palms is the Pacific."],
+      "caption": "The whole sky opened up at the bottom of the hill.",
+      "chapter": "pch",
+      "approach": true,
       "name": "California Incline",
       "checkpoint": "incline",
       "scene": "sm",
@@ -621,6 +629,8 @@
     },
     {
       "id": "pch",
+      "guide": ["The first frame", "Rest an arm on the sill and get a picture of the bay. Keep your photos in the road journal."],
+      "caption": "Salt air, one elbow in the sun, and my first photograph from the road.",
       "name": "Pacific Coast Highway",
       "checkpoint": "pch",
       "scene": "sm",
@@ -649,6 +659,8 @@
     },
     {
       "id": "cross-creek",
+      "guide": ["Malibu Pier", "Leave the car for a walk on the sand. There’s cold brew by the pier."],
+      "caption": "The wind off the water kept lifting the edge of Sunny’s map.",
       "name": "Malibu",
       "checkpoint": "cross-creek",
       "playable": false,
@@ -673,6 +685,8 @@
     },
     {
       "id": "santa-barbara",
+      "guide": ["Stearns Wharf", "Find a table on the wharf. Have a drink and give your legs a rest."],
+      "caption": "For once the car was still and the floor moved under my feet.",
       "name": "Santa Barbara",
       "checkpoint": "santa-barbara",
       "playable": false,
@@ -698,6 +712,8 @@
     },
     {
       "id": "pismo",
+      "guide": ["Last light", "Wait for sunset by the water. Listen for the long pause between the waves."],
+      "caption": "I stayed for one more wave. Then one more.",
       "name": "Pismo Beach",
       "checkpoint": "pismo",
       "playable": false,
@@ -716,6 +732,8 @@
     },
     {
       "id": "piedras-blancas",
+      "guide": ["Piedras Blancas", "Follow the rail to the seals. Nora knows this stretch of coast in the dark."],
+      "caption": "Nora could pick out one pup’s voice in all that noise. I could barely hear her.",
       "name": "Piedras Blancas",
       "checkpoint": "piedras-blancas",
       "playable": false,
@@ -735,6 +753,8 @@
     },
     {
       "id": "ragged-point",
+      "guide": ["A night on the bluff", "See the bluff before turning in. Set a wake-up time at the lodge."],
+      "caption": "I put the napkin under my keys so I wouldn’t leave it behind.",
       "name": "Ragged Point",
       "checkpoint": "ragged-point",
       "playable": false,
@@ -754,6 +774,8 @@
     },
     {
       "id": "gorda",
+      "guide": ["Morning on Highway 1", "Pick up supplies and check the battery. The next charge is inland."],
+      "caption": "A wet windscreen. The mountains came and went in the mist.",
       "name": "Gorda",
       "checkpoint": "gorda",
       "playable": false,
@@ -773,6 +795,8 @@
     },
     {
       "id": "king-city",
+      "guide": ["Across the hills", "The car needs a charge. Stop at the King City hub, plug in and get something to eat."],
+      "caption": "It was strange to sit down to lunch and hear no ocean at all.",
       "name": "King City Supercharger",
       "playable": false,
       "steps": [
@@ -797,6 +821,8 @@
     },
     {
       "id": "julia-pfeiffer",
+      "guide": ["McWay Falls", "There it is. Frame the falls for Ellis. Your print will hang in the room over Bush Street."],
+      "caption": "I knew the bend of the beach at once. The picture on Dewey Street left out the sound.",
       "name": "Julia Pfeiffer Burns",
       "checkpoint": "julia-pfeiffer",
       "scene": "big_sur",
@@ -811,7 +837,7 @@
         },
         {
           "id": "photo",
-          "text": "Photograph McWay Falls",
+          "text": "Photograph the falls for Ellis",
           "action": "photo",
           "done": ["photo_at julia-pfeiffer"]
         }
@@ -819,6 +845,8 @@
     },
     {
       "id": "bixby",
+      "guide": ["Bixby Creek", "Step out and get a picture of the car against the bridge. Leave room for the arch."],
+      "caption": "Until now the car had been just outside every picture.",
       "name": "Bixby Bridge",
       "checkpoint": "bixby",
       "scene": "big_sur",
@@ -847,6 +875,8 @@
     },
     {
       "id": "point-lobos",
+      "guide": ["Under the cypresses", "Look for Lee on the trail. Ask about the last place to stop before the city."],
+      "caption": "Lee pointed north through the cypresses. “West Cliff. That’s where I’d go.”",
       "name": "Point Lobos",
       "checkpoint": "point-lobos",
       "playable": false,
@@ -866,6 +896,8 @@
     },
     {
       "id": "santa-cruz",
+      "guide": ["West Cliff", "Follow the bluff above the waves. This is your last long look at the open coast."],
+      "caption": "From West Cliff I could see the lines of swell coming in long before they broke.",
       "name": "Santa Cruz",
       "checkpoint": "santa-cruz",
       "playable": false,
@@ -884,6 +916,8 @@
     },
     {
       "id": "fort-point",
+      "guide": ["The Golden Gate", "Switch on the headlights. Frame the bridge from the edge of the bay."],
+      "caption": "After all those pictures of the horizon, I had to tilt the camera straight up.",
       "name": "Fort Point",
       "checkpoint": "fort-point",
       "scene": "sf",
@@ -912,8 +946,11 @@
     },
     {
       "id": "bush",
+      "guide": ["775 Bush Street", "Ellis is at the front desk. Pick up your key and take the stairs to the room over the street."],
+      "caption": "The cars down on Bush Street sounded a little like the waves at Pismo.",
       "name": "Golden Gate Hotel",
       "checkpoint": "bush",
+      "finish": true,
       "scene": "sf_bush",
       "venue": "sf/golden-gate",
       "playable": true,
@@ -927,13 +964,13 @@
         },
         {
           "id": "upstairs",
-          "text": "Take your key upstairs to the room",
-          "done": ["near sf/golden-gate room 4.0"]
+          "text": "Through the arch to the end of the hall",
+          "done": ["near sf/golden-gate room 2.5"]
         },
         {
           "id": "view",
           "text": "Look out over Bush Street",
-          "done": ["near sf/golden-gate window 3.0"]
+          "done": ["near sf/golden-gate window 2.6"]
         }
       ]
     }

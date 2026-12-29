@@ -68,6 +68,7 @@ var applied_legs := {}
 var leg_driven_m := 0.0
 var card_index := 0
 var end_card_open := false
+var ending_waits_for_photo := false
 var free_roam := false
 var last_notice := ""
 
@@ -436,6 +437,7 @@ func reset() -> void:
 	for cp in checkpoints:
 		preview_stamps[str(cp.id)] = false
 	end_card_open = false
+	ending_waits_for_photo = false
 	free_roam = false
 	last_notice = ""
 	_build_opening_cards()
@@ -455,6 +457,17 @@ func _on_line_stop_done(stop: Dictionary) -> void:
 	var cp_id := str(stop.get("checkpoint", stop.get("id", "")))
 	if preview_stamps.has(cp_id):
 		preview_stamps[cp_id] = true
+	if not stop.get("approach", false) and stop.get("playable", true):
+		stamps[str(stop.get("chapter", stop.id))] = true
+	if stop.get("finish", false) and not free_roam:
+		ending_waits_for_photo = true
+
+
+## A completion photograph needs a frame with no card in front of the view.
+func finish_stay() -> void:
+	if ending_waits_for_photo:
+		ending_waits_for_photo = false
+		end_card_open = true
 
 
 func _ask_line(words: PackedStringArray) -> bool:
@@ -617,17 +630,20 @@ func close_end_card() -> bool:
 
 func end_card() -> Dictionary:
 	var dest_venue: Dictionary = venues.get(str(data.get("destination", "")), {})
-	var earned := earned_preview_count()
-	var total := checkpoints.size()
-	var miles := driven_miles()
+	var summary := "%d / %d stops" % [earned_production_count(), chapter_count()] if not line.stops.is_empty() else "%d / %d stops" % [earned_preview_count(), checkpoints.size()]
 	return {
 		"kind": "end",
 		"kicker": str(dest_venue.get("address", "")),
-		"title": "%s · Checked in" % str(dest_venue.get("name", "Trip complete")),
-		"body": "%d / %d preview stamps · %.2f mi driven · Day %d · %s · Cash %s · %d photos" % [
-			earned, total, miles, day, clock_text(), money_text(cash_cents), photos,
-		],
+		"title": str(dest_venue.get("name", "Trip complete")),
+		"body": "%s  ·  %.1f mi  ·  Day %d  ·  %s  ·  P for your journal" % [summary, driven_miles(), day, clock_text()],
 	}
+
+
+func chapter_count() -> int:
+	var ids := {}
+	for stop: Dictionary in line.stops:
+		ids[str(stop.get("chapter", stop.id))] = true
+	return ids.size()
 
 
 func next_unearned() -> Dictionary:
@@ -721,11 +737,11 @@ func advance_cut() -> Dictionary:
 		active_scene = next_scene
 	var msg := ""
 	if visit:
-		msg = "The road here is not built yet · %s" % str(cp.get("name", cp_id))
+		msg = "Arriving at %s" % str(cp.get("name", cp_id))
 	elif not bool(cp.get("cut", false)) and str(cp.get("rule", "")) == "near":
 		msg = _arrival_text(cp)
 	else:
-		msg = "Model cut (unbuilt leg) · %s (%d / %d preview)" % [str(cp.get("name", cp_id)), earned_preview_count(), checkpoints.size()]
+		msg = "Riding ahead · %s" % str(cp.get("name", cp_id))
 	last_notice = msg
 	return {
 		"ok": true,
@@ -870,7 +886,8 @@ func pay_order(venue_id: String, item_ids := [], tip_percent := -1) -> Dictionar
 	}
 
 
-## Checks in at a hotel venue. Earns any matching checkin checkpoint and opens the end card once.
+## A stay with its own final steps gives the player a key. The view earns the stamp.
+## Journeys with a simple check-in checkpoint still end at the desk.
 func check_in(venue_id: String) -> Dictionary:
 	if not venues.has(venue_id):
 		return {"ok": false, "reason": "unknown_venue"}
@@ -880,9 +897,11 @@ func check_in(venue_id: String) -> Dictionary:
 	var earned_id := ""
 	for cp in checkpoints:
 		if str(cp.get("rule", "")) == "checkin" and str(cp.get("venue", "")) == venue_id:
+			leg_driven_m = 0.0
+			if line.stop_by_id(str(cp.id)).get("finish", false):
+				continue
 			preview_stamps[str(cp.id)] = true
 			earned_id = str(cp.id)
-			leg_driven_m = 0.0
 	if not already and not free_roam and earned_id != "":
 		end_card_open = true
 	line.look()
@@ -988,8 +1007,8 @@ func next_stop_info() -> Dictionary:
 		"step": line.current_step(str(stop.id)),
 		"lesson": line.current_lesson(),
 		"pin": pin_for_stop(stop),
-		"done_count": line.done_stop_count(),
-		"total_count": line.stops.size(),
+		"done_count": earned_production_count(),
+		"total_count": chapter_count(),
 		"playable": bool(stop.get("playable", true)),
 	}
 
@@ -1095,7 +1114,14 @@ func money_text(cents: int) -> String:
 func hud_state() -> Dictionary:
 	var pin := active_pin()
 	var area := str(scene_spec().get("area", data.get("areas", {}).get(active_scene, active_scene)))
-	var stage := current_stage()
+	var step := next_stop_info()
+	var guide: Array = step.get("stop", {}).get("guide", [])
+	var note := {}
+	if not free_roam and guide.size() == 2:
+		note = {"kicker": "ROAD JOURNAL    %d / %d" % [earned_production_count(), chapter_count()], "title": str(guide[0]), "story": str(guide[1])}
+	elif line.stops.is_empty():
+		var stage := current_stage()
+		if not free_roam and stage.size() >= 3: note = {"kicker": str(stage[1]), "title": str(stage[0]), "story": str(stage[2])}
 	var scene_label := str(scene_spec().get("label", area))
 	return {
 		"card": current_card(),
@@ -1104,10 +1130,10 @@ func hud_state() -> Dictionary:
 		"hour": hour,
 		"clock": clock_text(),
 		"purse": money_text(cash_cents),
-		"story": {} if stage.size() < 3 or free_roam else {"kicker": "%s  ·  %d / %d" % [str(stage[1]).to_upper(), earned_preview_count(), checkpoints.size()], "title": str(stage[0]), "story": str(stage[2])},
+		"story": note,
 		"street": scene_label,
 		"gauges": trip.gauges(),
-		"next_stop": next_stop_info(),
+		"next_stop": step,
 	}
 
 
@@ -1135,7 +1161,7 @@ func snapshot() -> Dictionary:
 		"applied_legs": applied_legs.duplicate(true),
 		"leg_driven_m": leg_driven_m,
 		"card_index": card_index,
-		"end_card_open": end_card_open,
+		"end_card_open": end_card_open or ending_waits_for_photo,
 		"free_roam": free_roam,
 		"line": line.snapshot(),
 	}

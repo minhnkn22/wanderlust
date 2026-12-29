@@ -4,6 +4,7 @@ extends CanvasLayer
 const Directions := preload("res://addons/anka_world/streets/directions.gd")
 const Keys := preload("res://addons/anka_world/interface/keys.gd")
 const Line := preload("res://addons/anka_world/journey/line.gd")
+const Lesson := preload("res://story/lesson.gd")
 const Legend := preload("res://addons/anka_world/interface/legend.gd")
 const Curtain := preload("res://addons/anka_world/interface/curtain.gd")
 const Look := preload("res://addons/anka_world/interface/look.gd")
@@ -30,7 +31,10 @@ var keys := Keys.new([
 	{"id": "view", "keys": [KEY_C, KEY_V], "shows": "C", "says": "View", "in": ["car", "foot"], "group": "Move", "hint": true},
 	{"id": "rescue", "keys": [KEY_R], "shows": "R", "says": "Back on the road", "in": ["car"], "group": "Car"},
 	{"id": "lights", "keys": [KEY_L], "shows": "L", "says": "Lights", "in": ["car"], "group": "Car"},
-	{"id": "photo", "keys": [KEY_7], "shows": "7", "says": "Photo", "group": "Story"},
+	{"id": "photo", "keys": [KEY_7], "shows": "7", "says": "Take a photo", "group": "Pictures"},
+	{"id": "film", "keys": [KEY_6], "shift": true, "shows": "Shift + 6", "says": "Film camera", "group": "Pictures"},
+	{"id": "album", "keys": [KEY_P], "shows": "P", "says": "View album", "group": "Pictures"},
+	{"id": "tips", "keys": [KEY_I], "shows": "I", "says": "Show or hide tips", "group": "Story"},
 	{"id": "who", "keys": [KEY_8], "shows": "8", "says": "Change character", "group": "Story"},
 	{"id": "guide", "keys": [KEY_H], "shows": "H", "says": "All keys", "group": "Story", "hint": true},
 ])
@@ -43,6 +47,7 @@ var logo := Label.new()
 var stats := Gauges.new()
 var cue := Cue.new()
 var chart := Chart.new()
+var lesson := Lesson.new()
 var card := Card.new()
 var pace := Pace.new()
 var source := Label.new()
@@ -63,7 +68,8 @@ func setup(for_game) -> void:
 	game = for_game
 	add_child(glass)
 	glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for part in [logo, stats, cue, chart, card, pace, source]: glass.add_child(part)
+	for part in [logo, stats, cue, chart, card, pace, source, lesson]: glass.add_child(part)
+	lesson.dismissed.connect(func(): game.act("tips"))
 	for legend in [hint, notice, guide]:
 		glass.add_child(legend)
 		legend.font = Look.inter(560)
@@ -103,10 +109,16 @@ func say(words: String, seconds := 4.5) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	var id: String = keys.pressed(event, game.state())
+	if game.album.film and id in ["guide", "stops", "tips", "advance"]: game.album.toggle_film()
 	if id == "":
 		if event.keycode == KEY_SPACE and game.card_open(): game.act("skip_all")
-	elif id == "guide": guide.visible = not guide.visible
-	elif id == "stops": toggle_stops()
+	elif id == "guide":
+		if stops_open(): set_stops_open(false)
+		guide.visible = not guide.visible
+	elif id == "stops":
+		guide.visible = false
+		toggle_stops()
+	elif guide.visible and id != "tips": return
 	# Nobody drives, boards or changes behind an open list.
 	elif stops_open(): return
 	else: game.act(id)
@@ -162,7 +174,7 @@ func refresh_stops() -> void:
 		child.queue_free()
 	stop_buttons.clear()
 	var list: Array = game.journey.stop_list()
-	stops_title.text = "Stops · %d / %d earned (T to close)" % [game.journey.earned_preview_count(), list.size()]
+	stops_title.text = "Stops · %d / %d stamped   ·   T to close" % [game.journey.earned_production_count(), game.journey.chapter_count()]
 	var body_font := Look.inter(500)
 	for row in list:
 		var line := HBoxContainer.new()
@@ -171,7 +183,7 @@ func refresh_stops() -> void:
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lbl.add_theme_font_override("font", body_font)
 		lbl.add_theme_font_size_override("font_size", 14)
-		var mark := "✓" if bool(row.earned) else "·"
+		var mark := "✓" if game.journey.stamps.has(str(row.id)) else ("○" if row.earned else "·")
 		lbl.text = "%2d. %s %s" % [int(row.index), mark, str(row.name)]
 		line.add_child(lbl)
 		if bool(row.can_load):
@@ -222,7 +234,7 @@ func show_now(dt: float) -> void:
 	var info: Dictionary = game.hud_dict()
 	var film: Dictionary = info.card
 	var ends: bool = film.get("kind", "") == "end"
-	titles.leave = "Drive on" if ends else "Skip intro"
+	titles.leave = "Keep exploring" if ends else "Skip intro"
 	if film.get("index", 0) == 1: film["grand"] = true
 	titles.show_title(film, film.get("index", 1) - 1, film.get("of", 1), -1.0 if ends else info.get("through", -1.0))
 	glass.visible = film.is_empty()
@@ -242,9 +254,9 @@ func show_now(dt: float) -> void:
 		var ns_pin: Dictionary = ns.pin
 		var step_text := Line.format_actions(str(step.get("text", "")), action_cap)
 		if ns_pin.get("elsewhere", false):
-			cue.show_cue("straight", "Next stop", str(stop.name), "No road there yet · N goes there")
+			cue.show_cue("straight", "Next stop", str(stop.name), "N   Ride ahead")
 		elif not bool(ns.get("playable", true)):
-			cue.show_cue("straight", "Next stop", str(stop.name), "Not built yet · N goes there")
+			cue.show_cue("straight", "Next stop", str(stop.name), "N   Ride ahead")
 		elif str(ns_pin.get("stretch", "")) != "" and (game.road == null or game.road.here == null or game.road.here.id != str(ns_pin.stretch)):
 			cue.show_cue("straight", "Next stop", str(stop.name), step_text if step_text != "" else "Highway 1 North · G drives on")
 		elif route and ns_pin.id == pin.id:
@@ -257,8 +269,8 @@ func show_now(dt: float) -> void:
 				cue.show_cue("arrive", "Next stop", str(stop.name), step_text if step_text != "" else info.area)
 	elif route: town_cue(cue, route, pin.name, info.area)
 	elif pin.is_empty(): cue.show_cue("")
-	elif pin.elsewhere: cue.show_cue("straight", "Next stop", pin.name, "No road there yet · N goes there")
-	elif pin.cut and not pin.at.is_finite(): cue.show_cue("straight", "Next stop", pin.name, "Not built yet · N goes there")
+	elif pin.elsewhere: cue.show_cue("straight", "Next stop", pin.name, "N   Ride ahead")
+	elif pin.cut and not pin.at.is_finite(): cue.show_cue("straight", "Next stop", pin.name, "N   Ride ahead")
 	elif pin.get("stretch", "") != "" and (game.road == null or game.road.here == null or game.road.here.id != str(pin.stretch)):
 		cue.show_cue("straight", "Next stop", pin.name, "Highway 1 North · G drives on")
 	else:
@@ -287,10 +299,8 @@ func show_now(dt: float) -> void:
 	source.text = info.credit
 	var rows: Array = []
 	var les: Dictionary = ns.get("lesson", {})
-	if not les.is_empty():
-		var ltext := Line.format_actions(str(les.get("text", "")), action_cap)
-		var lact := str(les.get("action", ""))
-		rows.append([[action_cap(lact) if lact != "" else "", ltext, 1.0]])
+	if stops_open() or guide.visible: les = {}
+	lesson.present(les, Line.format_actions(str(les.get("text", "")), action_cap), action_cap)
 	if info.extra_hints:
 		rows.append(info.extra_hints)
 	rows.append_array(keys.hint(game.state()))
@@ -305,6 +315,7 @@ func _lay_out(size: Vector2) -> void:
 	var wide := size.x / k
 	var tall := size.y / k
 	logo.position = Vector2(36, 37)
+	lesson.position = Vector2(36, 91)
 	stats.position = Vector2((wide - stats.size.x) * 0.5, 32)
 	cue.position = Vector2((wide - cue.size.x) * 0.5, 88)
 	card.position = Vector2(wide - 36.0 - card.size.x, 32)

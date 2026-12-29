@@ -23,6 +23,7 @@ const Surroundings := preload("res://addons/anka_world/vehicles/surroundings.gd"
 const Journey := preload("res://journey.gd")
 const Older := preload("res://older.gd")
 const Shell := preload("res://story/shell.gd")
+const Album := preload("res://story/album.gd")
 const StoryHud := preload("res://story/hud.gd")
 
 const WALK := 1.4
@@ -73,6 +74,7 @@ var ears := Heard.new()
 var road: Road
 var later := Later.new()
 var camera := Camera3D.new()
+var album := Album.new()
 var hud: StoryHud
 var keep: Keep
 var journey := Journey.new()
@@ -209,13 +211,15 @@ func _ready() -> void:
 	add_child(hud)
 	hud.setup(self)
 	_setup_line()
+	add_child(album)
+	album.setup(self)
 
 	add_child(ears)
 	ears.setup(self)
 
 	keep = Keep.new(saves, Older.VERSION, Older.upgrade)
 	keep.every = 5.0 if OS.has_feature("web") else 12.0
-	var saved_data := keep.read("auto", snapshot())
+	var saved_data := Older.read_story(keep, snapshot())
 	if keep.trouble != "":
 		hud.say(keep.trouble, 7.0)
 	# Keep can return a usable reserve alongside a warning about the newest file.
@@ -962,6 +966,8 @@ func _show_places(eye: Vector3, gently := false) -> void:
 				if not _bubueys_parcels_ready(): continue
 		if sh.near(eye, gently):
 			_light_place(sh)
+			var frame: String = journey.venues.get(sh.venue_id, {}).get("guest_print", "")
+			if frame != "" and sh.drawn(): album.furnish(sh.root, frame)
 			if sh.venue_id == "sm/bubueys" and sh.drawn() and OS.has_feature("web"):
 				for p in BUBUEYS_PARCELS:
 					Later.drop_pack(p)
@@ -1109,7 +1115,8 @@ func _nearest_interaction() -> Dictionary:
 					var paid := journey.paid_venues.has(vid)
 					best = {"kind": "order", "venue": vid, "label": "Already paid" if paid else str(v.get("action_label", "Order here"))}
 		elif kind == "hotel":
-			var ap: Vector3 = sh.anchors.get("desk", Vector3.INF)
+			var guest := journey.checked_in_venues.has(vid)
+			var ap: Vector3 = sh.anchors.get("bedside" if guest else "checkin", sh.anchors.get("desk", Vector3.INF))
 			if ap.is_finite():
 				var d := walker.body.distance_to(ap)
 				if d < best_d:
@@ -1148,6 +1155,9 @@ func hud_dict() -> Dictionary:
 
 
 func act(id: String) -> void:
+	if album.reviewing:
+		if id == "album": album.toggle()
+		return
 	if hud.curtain.busy or _restoring_road:
 		return
 	if _retry_restore.is_valid():
@@ -1309,9 +1319,20 @@ func act(id: String) -> void:
 					hud.curtain.across(ride.rescue)
 		"lights":
 			_toggle_lights()
+		"tips":
+			journey.set_lessons_enabled(not journey.line.lessons_enabled)
+			hud.say("Tips on" if journey.line.lessons_enabled else "Tips off   ·   I to show them again", 2.5)
+			_save_now()
+		"album":
+			album.toggle()
+		"film":
+			album.toggle_film()
+			if album.film: journey.line.did("film")
 		"photo":
-			var n := journey.take_photo(_photo_stop_ids())
-			hud.say("Photo %d saved" % n, 2.5)
+			var here := _photo_stop_ids()
+			if album.take(here):
+				journey.take_photo(here)
+				_save_now()
 
 
 # Commit the cut only once the destination exists. Later and the curtain keep processing while play is paused.
@@ -1596,6 +1617,7 @@ func _waiting_for_ground(at: Vector3) -> bool:
 
 
 func _process(dt: float) -> void:
+	if album.reviewing: return
 	if _restoring_road or _retry_restore.is_valid():
 		hud.show_now(0.0)
 		if OS.has_feature("web"): _publish_web_state()
@@ -2168,6 +2190,7 @@ func _publish_web_state() -> void:
 		"hour": journey.hour,
 		"previewCount": journey.earned_preview_count(),
 		"productionCount": journey.earned_production_count(),
+		"albumSize": album.count(), "film": album.film, "showTips": journey.line.lessons_enabled,
 		"nextStop": str(journey.line.current_stop().get("id", "")),
 		"nextStep": journey.line.current_step_key(),
 	}
@@ -2646,6 +2669,9 @@ func report_hand(word: String, on := true) -> void:
 
 
 func _step_line(dt: float) -> void:
+	if journey.ending_waits_for_photo and not album.pending():
+		journey.finish_stay()
+		_save_now()
 	if journey.card_open() or hud.curtain.busy:
 		_line_last_yaw = yaw
 		_line_last_pitch = pitch
