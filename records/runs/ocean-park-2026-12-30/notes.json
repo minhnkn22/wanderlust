@@ -1,0 +1,7 @@
+{
+ "build":"The earlier images use the existing Hanoi vehicle draft, with the same reflection correction and per-view capture sizes used in the comparison. The later images use the December Ocean Park checkpoint. Both run on Godot 4.7.2, Forward+, with the Middle setting. The map trace is an independent drive on an earlier map, recorded through Hanoi’s destination controls.",
+ "What the photographs establish":"The lagoon posts, beach shelters, S1.02 walls and school courtyard use measured reference points. The solver assumes a pinhole camera. Building depth, parts behind other buildings and details outside the frame are less certain. Light and vegetation can differ between a photograph and the game.",
+ "Homes":"Sao Biển and Ngọc Trai show two styles of paired frontage. The reference photographs establish house types. Their exact street addresses are unknown. Wall depths, gate positions and planting follow the available space in the map. Treat them as estimates.",
+ "Visitors":"This gallery uses redistributable characters from the shared collection. A separately mounted library can supply detailed animated people at close range. Its models and textures stay outside the gallery.",
+ "Sources and rights":"See Credits.txt and the per-view data in the scene archive. The reference photographs belong to their respective creators and were used for measurement. The images here are captures from the game."
+}
