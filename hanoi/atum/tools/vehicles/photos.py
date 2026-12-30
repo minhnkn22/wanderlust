@@ -36,12 +36,36 @@ class Camera:
     def rough(cls, at, to, focal, size):
         """A first guess: standing at a place, looking at another. focal in pixels:
         the photo's width times the 35 mm equivalent focal length, over 36."""
-        at, to = np.array(at, float), np.array(to, float)
-        ahead = (to - at) / np.linalg.norm(to - at)
-        right = np.cross(ahead, [0, 1, 0])
+        return cls._aim(at, to, [0, 1, 0], focal, size)
+
+    @classmethod
+    def _aim(cls, at, to, up, focal, size):
+        at = np.asarray(at, float)
+        ahead = np.asarray(to, float) - at
+        right = np.cross(ahead, up)
+        if (not np.isfinite([at, ahead, right]).all() or np.linalg.norm(ahead) < 1e-9
+                or np.linalg.norm(right) < 1e-9 or not 0 < focal < np.inf):
+            raise ValueError("Need a sight line, positive focal length and a distinct up vector")
+        ahead /= np.linalg.norm(ahead)
         right /= np.linalg.norm(right)
         turn = Rotation.from_matrix(np.stack([right, np.cross(ahead, right), ahead]))
         return cls(np.r_[turn.as_rotvec(), at, np.log(focal), 0, 0], size)
+
+    @classmethod
+    def from_view(cls, view, size):
+        """A game's perspective view in the pixel frame of a reference. Preserve camera roll."""
+        w, h = size
+        fov = float(view["fov"])
+        if not 0 < fov < 180 or not 0 < min(w, h) or not np.isfinite(size).all():
+            raise ValueError("Expected a finite frame and a vertical field of view in degrees")
+        focal = h / (2 * np.tan(np.radians(fov) / 2))
+        return cls._aim(view["at"], view["look"], view.get("up", [0, 1, 0]), focal, size)
+
+    def view(self):
+        """An undistorted, vertical-FOV game camera. Render at the same aspect as the original."""
+        _, down, ahead = Rotation.from_rotvec(self.c[:3]).as_matrix()
+        return {"at": self.place.tolist(), "look": (self.place + 50 * ahead).tolist(),
+                "up": (-down).tolist(), "fov": float(np.degrees(2 * np.arctan2(self.size[1], 2 * self.focal)))}
 
     @property
     def place(self):

@@ -1,5 +1,17 @@
 # Wanderlust development log
 
+## Ocean Park 1 · 30 December 2026
+
+The Ocean Park checkpoint adds measured beach shelters, rope posts, planting,
+Sapphire S1.02, the TechnoPark entrance and lighting, school fronts and two
+types of villa gate inside the existing map. Reusable parts and the optional
+visitor loader live in Atum. This place owns the measured dimensions and poses.
+Photos are references only. The public build uses Atum's redistributable
+characters. An authorised external wardrobe is optional.
+
+See [Hanoi's checkpoint](hanoi/STATE.md) for checks still open. The engine pin in
+`hanoi/atum.lock.json` identifies the exact shared sources and packed assets.
+
 ## Shared vehicle pipeline in Hanoi · 30 December 2026
 
 Hanoi uses Atum's shared vehicle generator, traffic meshes, crew and

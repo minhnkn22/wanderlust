@@ -55,6 +55,11 @@ def pack(name, latitude=None):
 def suited(walls):
     """What people of a style of house add to their fronts, and how many of its shops have a sign: `dress` and `sign_share` by style. Each such style gets kinds of its own."""
     kinds, styles = dict(walls["kinds"]), dict(walls["styles"])
+    named = dict(walls.get("named", {}))
+    traced = {}
+    for key, choice in named.items():
+        if isinstance(choice, dict) and choice.get("traces"):
+            traced.setdefault(choice["style"], []).append(key)
     for name in sorted({*walls.get("dress", {}), *walls.get("sign_share", {})} & {*styles}):
         want = {k: v for k, v in walls.get("dress", {}).get(name, {}).items() if k in ("ac", "washing", "plants", "shut", "screen")}
         if name in walls.get("sign_share", {}): want["signs"] = walls["sign_share"][name]
@@ -70,7 +75,19 @@ def suited(walls):
             return f"{cell} of {name}"
         whole = bake.taken(walls["styles"], name)
         styles[name] = {**{k: v for k, v in whole.items() if k != "like"}, "zones": own(whole.get("zones", []))}
-    return {**walls, "kinds": kinds, "styles": styles}
+        # Counted windows get the same fittings as their neighbours. Neither the
+        # survey coordinates nor a colour name are openings, even when names agree.
+        def fitted(row):
+            return {**row, "cells": own(row["cells"])} if "cells" in row else row
+        for key in traced.get(name, []):
+            traces = []
+            for trace in named[key]["traces"]:
+                trace = fitted(trace)
+                if "bands" in trace:
+                    trace = {**trace, "bands": [fitted(band) for band in trace["bands"]]}
+                traces.append(trace)
+            named[key] = {**named[key], "traces": traces}
+    return {**walls, "kinds": kinds, "styles": styles, **({"named": named} if "named" in walls else {})}
 
 
 def unsold(walls, name):

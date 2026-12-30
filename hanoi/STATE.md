@@ -1,5 +1,20 @@
 # Where the work stands
 
+## Ocean Park 1 · 30 December 2026
+
+The Ocean Park checkpoint adds measured beach shelters, rope posts, planting,
+Sapphire S1.02, the TechnoPark entrance and lighting, school fronts and two
+types of villa gate inside the existing map. Reusable parts and the optional
+visitor loader live in Atum. This place owns the measured dimensions and poses.
+Photos are references only. The public build uses Atum's redistributable
+characters. An authorised external wardrobe is optional.
+
+Follow [the Ocean Park checks](tests/ocean_park.md) after rebuilding.
+The 4.36 km Sapphire–TechnoPark–lagoon simulation reached both stops in
+611.25 seconds with no recorded bump or recovery on the earlier map.
+Repeat on the current build. Newer mapped buildings obscure part of the
+lawn photograph. Treat villa styles as examples, not surveys of specific plots.
+
 ## Shared vehicle pipeline in Hanoi · 30 December 2026
 
 Hanoi uses Atum's shared vehicle generator, traffic meshes, crew and

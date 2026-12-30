@@ -193,7 +193,7 @@ def tree(sheet, seed):
     return plant
 
 
-def palm(sheet, seed):
+def palm(sheet, seed, *, bole=None):
     """A palm: one stem and a head of leaves, feathers or fans, each from its own angle and hanging by its own weight."""
     plant = Plant(sheet, seed)
     dice = plant.dice
@@ -207,7 +207,10 @@ def palm(sheet, seed):
         aside, first = np.array([-way[2], 0, way[0]]), dice.uniform(0, 1)
         trunk = trunk + aside * (np.sin((steps * dice.uniform(0.9, 1.5) + first) * np.pi) - math.sin(first * np.pi) * (1 - steps))[:, None] * steps[:, None] ** 0.7 * sheet["crook"] * h
     thick = np.interp(steps, *zip(*sheet["stem"]))
-    plant.bough(trunk, thick, 14, 7, metres=sheet.get("bark_metres", 1.0))
+    if bole is None:
+        plant.bough(trunk, thick, 14, 7, metres=sheet.get("bark_metres", 1.0))
+    else:
+        bole(plant, trunk, thick)
     head, up = trunk[-1], unit(trunk[-1] - trunk[-2])
     if "shaft" in sheet:
         # The green shaft that the feet of the leaves make round the top of the stem.

@@ -246,10 +246,17 @@ class Plot:
         self.said["edge_metres"] = round(sum(e[3] for e in self.edge))
 
     def panel(self, gate, left):
-        """The wall beside the gate that the name stands on, and maybe a guard behind it. On the side with more room."""
-        long, along = self.how["panel"]["long"], np.array([math.cos(gate["turn"]), -math.sin(gate["turn"])])
+        """The name wall and guard room, seen from the street looking in."""
+        panel = self.how["panel"]
+        long, along = panel["long"], np.array([math.cos(gate["turn"]), -math.sin(gate["turn"])])
+        side = panel.get("side")
+        if side not in (None, "left", "right"):
+            raise ValueError("Expected panel.side to be left or right")
+        # The gate's local X axis points to the viewer's right. If an
+        # observed side has no room, try the next gate or a board.
+        sides = (1, -1) if side is None else (1,) if side == "right" else (-1,)
         best = None
-        for side in (1, -1):
+        for side in sides:
             a = np.array(gate["at"]) + along * side * (gate["wide"] / 2 + gate["post"])
             line = LineString([a, a + along * side * long])
             on = line.buffer(0.15, cap_style="flat").intersection(left).length
@@ -438,7 +445,16 @@ class Plot:
             way = LineString([*way.coords, door[0] + door[1] * 0.3])
             ways.append(way.buffer((g["wide"] if g["main"] else max(wide, g["wide"])) / 2, cap_style="flat", **MITRE))
         # From the first door to the others.
-        linked = [d for d in (self.door(h[0], np.array(self.shape.centroid.coords[0])) for h in sorted(self.inside, key=lambda h: h[0] is not self.main_house()) if h[0].area > how.get("house", 60.0)) if d]
+        # A building with its own canopy still needs a walk to its door.
+        # Other buildings on the same ground keep their ordinary porches.
+        linked, main = [], self.main_house()
+        for house, name, _ in sorted(self.inside, key=lambda h: h[0] is not main):
+            if house.area <= how.get("house", 60.0): continue
+            door = self.door(house, np.array(self.shape.centroid.coords[0]))
+            if not door: continue
+            if how.get("porch") and name not in how.get("covered", ()) and (not linked or door[2] > 14):
+                self.things.append(("porch", float(door[0][0]), float(door[0][1]), math.atan2(*door[1])))
+            linked.append(door)
         known = unary_union([w.intersection(self.shape) for w in [*self.around.footways, *self.walks]]) if self.walks or self.around.footways else None
         if how.get("link", True) and known is not None and not known.is_empty and not self.gates:
             # Where the map has walks between the houses, each door leads to the nearest.
@@ -472,8 +488,6 @@ class Plot:
                 rest.remove(j); done.append(j)
                 self.ways.append(way)
                 ways.append(unary_union([way.buffer(wide / 2, cap_style="square", **MITRE), *[LineString([linked[k][0], spots[k]]).buffer(wide / 2, cap_style="flat") for k in (i, j)]]))
-        for k, d in enumerate(linked if how.get("porch") else []):
-            if k == 0 or d[2] > 14: self.things.append(("porch", float(d[0][0]), float(d[0][1]), math.atan2(*d[1])))
         self.paths = unary_union(ways).intersection(self.shape.buffer(0.5)).difference(self.solid).difference(self.drive) if ways else Polygon()
         self.court = self.court.difference(self.drive)
         self.fields = self.fields.intersection(self.court)

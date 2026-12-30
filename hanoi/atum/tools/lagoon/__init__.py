@@ -10,6 +10,7 @@ The shelf starts at the land and goes down inside the outline, so that nothing o
 import mapbox_earcut
 import numpy as np
 import shapely
+from shapely.ops import substring
 
 from ..planting.mesh import Mesh, save
 
@@ -46,18 +47,55 @@ def _belts(outline, steps, soft=0.0):
         now = inner
 
 
+def _profile(outline, row):
+    # A narrow ditch has no room for the whole shelf: it is squeezed.
+    shelf = np.array(row["shelf"], float)
+    width = 2 * outline.area / max(outline.length, 1e-6)
+    fit = min(1.0, 0.42 * width / shelf[-1, 0])
+    return shelf[:, 0] * fit, shelf[:, 1], width, fit
+
+
+def strand(outline, row, start, end, above):
+    """Shorter arc on the bank at a given height above the water. Endpoints are x,z hints.
+    Return the 2D path and its y. For fittings on a sloping shelf, away from the outer seam.
+    Refuse a path across a channel or an inlet if the contour has broken in two.
+    """
+    run, high, _, _ = _profile(outline, row)
+    level = row["level"] + above
+    if not high[-1] < level < high[0] or not np.all(np.diff(high) <= 0):
+        raise ValueError("the height must cross a descending shelf")
+    inset = float(np.interp(-level, -high, run))
+    lines = [shapely.LineString(p.exterior) for p in _parts(outline.buffer(-inset, quad_segs=6))]
+    a, b = shapely.Point(start), shapely.Point(end)
+    if not lines:
+        raise ValueError("no bank at this height")
+    line = min(lines, key=a.distance)
+    if line is not min(lines, key=b.distance) or max(a.distance(line), b.distance(line)) > 2.0:
+        raise ValueError("the markers must lie on the same bank within two metres")
+    lo, hi = sorted([line.project(a), line.project(b)])
+    if hi - lo <= line.length / 2:
+        path = substring(line, lo, hi)
+    else:
+        # A ring can start in the middle of the chosen run.
+        before = list(substring(line, hi, line.length).coords)
+        after = list(substring(line, 0, lo).coords)
+        path = shapely.LineString(before + after[1:])
+    if path.length < 0.01:
+        raise ValueError("coincident markers")
+    if b.distance(shapely.Point(path.coords[0])) < a.distance(shapely.Point(path.coords[0])):
+        path = path.reverse()
+    return path, level
+
+
 def shores(path, lakes, kinds):
     meshes, count = {}, 0
     for n, (outline, kind, land) in enumerate(lakes):
         row = kinds[kind]
-        shelf, level = np.array(row["shelf"], float), row["level"]
+        level = row["level"]
         outline = shapely.segmentize(outline, 6.0)
         sand, water = Mesh(), Mesh()
         edge = shapely.boundary(outline)
-        # A narrow ditch has no room for the whole shelf: it is squeezed.
-        width = 2 * outline.area / max(outline.length, 1e-6)
-        fit = min(1.0, 0.42 * width / shelf[-1, 0])
-        run, high = shelf[:, 0] * fit, shelf[:, 1]
+        run, high, width, fit = _profile(outline, row)
         steps = [*np.unique(np.concatenate([run, [0]])), 1e9]
         soft = min(row.get("soft", 0.0), width / 6)
         for belt, a, b in _belts(outline, steps, soft):

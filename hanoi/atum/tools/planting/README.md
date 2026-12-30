@@ -49,6 +49,12 @@ A `hedge` with `round` has round shoulders. Its picture shows `wall` metres, and
 **Limits.** A scan is of its own species: the height, breadth and colour can be another's, the leaf cannot. Very fine leaves, such as jacaranda's, run together beyond ten metres and read as large ones.
 Bark is a tiled scan, not the plant's own. No blossom but what the scan has.
 
+## Fitted stems and beds
+
+`python3 -m tools.planting.borders recipes/plants/street OUT` extends a packed grove made by `grow`. It needs the grove's book, palm bark, leaf atlases and the two JSON sheets in the recipe. No source photographs are required. A species in `borders.json` names its source for those scans. The street example uses old leaf scars to align short raised ridges to rows of the bark texture. The mid-distance stem keeps the flare and the same bark coordinates. The young palm also carries the cut bases of old leaves.
+
+For a clump, measure the midrib and two opaque margins at each station along an atlas leaf. The near blade folds on those stations and the mid-distance blade follows four of them. Keep the near and middle forms on the same piece of the picture. As with hedges, a new small planting has `far = -1` and keeps its middle mesh at a distance. The existing far atlas and all mature fronds stay the same. Run `python3 tests/planted_borders.py OUT` to check this fit and the packed variants.
+
 ## A sheet
 
 ```json

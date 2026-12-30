@@ -469,3 +469,11 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
   can agree on the same sentinel index. A tyre acquired a headlamp finish that way. Use real
   neighbours only, fall back to the closest one on a tie and invalidate caches that recorded the
   old vote.
+
+## Compare the visible edge
+
+An entrance fitted to a photograph appeared too tall in a second photograph.
+The check projected a mark below the head instead of the built soffit. Verify the
+physical underside in the scene, carry the camera roll through capture and reserve
+independent points for a second view. A good fit to the first elevation can hide
+a depth error. Keep newer mapped buildings if an older photograph shows open sky.

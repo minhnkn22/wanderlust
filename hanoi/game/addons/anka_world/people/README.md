@@ -52,6 +52,38 @@ visitors.step(delta, camera_position)
 
 Six who sit are in [assets/people/chairs](../../../assets/people/chairs): `visitors.gd` takes them too. Their hips are over the origin and their seat is 0.46 m high.
 
+## Close visitors from a library
+
+Give `set_down` a fourth argument, a [People](people.gd) object, to use the same character
+library for nearby visitors and actors. Keep the ordinary `who` in every row. Supply `like`
+on selected standing people for whom the library has a corresponding look. Optional `group`
+chooses the actor's animation group. Use `talk` for a conversation or leave it at `idle`.
+A place may open an authorised local collection. The ordinary crowd works on its own. Keep
+private files out of public games, imports and saved sessions.
+
+```gdscript
+var book = People.new(root_of_library)
+var row = {"at": [3.0, -2.0], "yaw": 0.3, "who": "f17", "like": look_id, "group": "talk"}
+visitors.set_down([row], "res://assets/people/lookout", town.footing, book)
+# Each tick, with the eye in the same frame as the blocks
+visitors.step(delta, eye)
+```
+
+The folder holds `looks.json` and a version directory (`game` by default). Use the library's
+own inventory of complete bodies, clips, hair, accessories and outfits. An absent entry or a
+missing component leaves the inexpensive figure in place. The loader prepares one look at a time,
+nearest first inside 85 m. Ordinary gameplay keeps moving. A still can wait for `visitors.loading`
+to clear, stepping the visitors each frame. The detailed actor takes over inside 30 m, stays until
+36 m and is released beyond 120 m. Both poses share a single position, facing and obstacle.
+Walking, sitting and vehicle mounts need their own poses.
+
+A skinned actor costs an extra rig, materials and animation work. Only the displayed actor plays.
+Moving away drops the group's cached textures and parts once the last detailed actor has left.
+A camera that teleports to a new group can briefly see the regular people while the new ones load.
+Standing people face −Z, close actors +Z. Check both the arrival and the return trip. The test
+`tests/anka_cast.gd` exercises missing files, cancellation, slopes, hide and show, late loads and
+removing someone during a change of outfit without the private collection.
+
 ## A place that fills and empties
 
 `gathering.gd` holds the people of a beach, a park or a market together with what they bring. When it is full, most are there, in the evening and in the rain nobody. They come and go only where the

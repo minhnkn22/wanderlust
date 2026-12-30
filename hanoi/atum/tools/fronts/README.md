@@ -59,3 +59,32 @@ Checked by `tests/fronts_read.py`: an invented tower of known sizes is drawn thr
 2 cm, openings within 5 cm where a pixel covers 8 cm. On real pictures: a tower published as 186.18 m came out as 181.5 m from one drone picture at night, 2.5 percent low, with its marks within 3 pixels.
 
 What is counted on a photograph goes into the widths of `repeat`, the storeys and the palettes. The rest is invented, and a place should say which is which.
+
+## Tracing the bays of one exposed wall
+
+Read the wall in a registered image. Give a single building a list of `traces` in its
+choice. Each trace picks an unbroken edge by its two endpoints in ground metres.
+The following example describes a 12 m wall in the second zone, with three floors.
+
+```json
+{"from":[2,3], "to":[14,3], "zone":1,
+ "cells":[["window",3.5],["balcony",5],["window",3.5]],
+ "bands":[{"floors":1,"cells":[["window",4],["window",4],["window",4]]},{"floors":2}]}
+```
+
+Use the bay names from the building's style. The widths must total the mapped length
+within 2% and fit the minimum cell dimensions. The straight edge can run the other way
+round the polygon. The order of the cells always follows `from` to `to`. The two ends
+must identify exactly one wall within 10 cm. An interior party wall, a second trace on
+the same edge or a trace on an entire family of buildings is an error.
+
+Specify all the floors of that zero-based zone, from the bottom up. A band may replace
+the cells or select a named `palette`. Without bands the same run repeats on every
+floor of the zone. The other walls keep their normal rules. These bays go through the
+ordinary front bake and distance models. This does not reconstruct hidden elevations.
+Measure both short low-rise wings and tall stacks in game. See `tests/fronts.py`.
+
+Use `Camera.from_view(view, size)` in `tools.vehicles.photos` to project back onto a
+source frame. `camera.view()` returns a game pose including the up vector, so a tilted
+camera keeps its roll. Use the vertical field of view and the original aspect ratio.
+These are ideal pinhole cameras. Correct lens distortion before comparing curved edges.

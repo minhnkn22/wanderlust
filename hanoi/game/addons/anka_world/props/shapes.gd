@@ -99,6 +99,9 @@ func bar(frame: Transform3D, size: Vector3, tint: Color, bevel := 0.004) -> void
 	for c in [[1, 1], [1, -1], [-1, -1], [-1, 1]]:
 		var z: float = c[0] * h.z
 		var y: float = c[1] * h.y
+		if e <= 0:
+			outline.append(Vector2(z, y))
+			continue
 		var a := Vector2(z - c[0] * e, y)
 		var b := Vector2(z, y - c[1] * e)
 		outline.append_array([a, b] if c[0] * c[1] > 0 else [b, a])

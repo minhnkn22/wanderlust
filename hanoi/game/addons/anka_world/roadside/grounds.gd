@@ -10,6 +10,7 @@ extends Node3D
 ## The bays between the piers are laid by whoever lays things: bay() and pier() are what they look like.
 
 const Kit := preload("kit.gd")
+const Spread := preload("spread.gd")
 const Shapes := preload("../props/shapes.gd")
 ## A low wall with bars, or a whole one with `base` as high as `high`.
 const LOOK := {"high": 2.1, "base": 0.55, "thick": 0.2, "tone": "e9e7e2", "bars": 0.13, "bar": "4a4f55", "pier": 0.42, "pier_high": 2.3, "cap": "dedbd4",
@@ -30,8 +31,8 @@ static func bay(said := {}, long := 3.0) -> ArrayMesh:
 	var p := look(said)
 	var s := Shapes.new()
 	if p.base > 0.0:
-		Kit._box(s, Vector3(0, p.base * 0.5 - 0.1, 0), Vector3(long, p.base + 0.2, p.thick), Kit.tone(p.tone, 0.88), Basis.IDENTITY, 0.0)
-		Kit._box(s, Vector3(0, p.base + 0.03, 0), Vector3(long, 0.06, p.thick + 0.06), Kit.tone(p.cap, 0.85), Basis.IDENTITY, 0.0)
+		Kit._box(s, Vector3(0, p.base * 0.5 - 0.1, 0), Vector3(long, p.base + 0.2, p.thick), Kit.tone(p.tone, p.get("rough", 0.88)), Basis.IDENTITY, 0.0)
+		Kit._box(s, Vector3(0, p.base + 0.03, 0), Vector3(long, 0.06, p.thick + 0.06), Kit.tone(p.cap, p.get("cap_rough", 0.85)), Basis.IDENTITY, 0.0)
 	if p.high > p.base + 0.2:
 		var c := Kit.tone(p.bar, 0.5)
 		for y in [p.base + 0.18, p.high - 0.12]: Kit._box(s, Vector3(0, y, 0), Vector3(long, 0.04, 0.03), c, Basis.IDENTITY, 0.0)
@@ -43,8 +44,8 @@ static func bay(said := {}, long := 3.0) -> ArrayMesh:
 static func pier(said := {}) -> ArrayMesh:
 	var p := look(said)
 	var s := Shapes.new()
-	Kit._box(s, Vector3(0, p.pier_high * 0.5 - 0.1, 0), Vector3(p.pier, p.pier_high + 0.2, p.pier), Kit.tone(p.tone, 0.88), Basis.IDENTITY, 0.012)
-	Kit._box(s, Vector3(0, p.pier_high + 0.03, 0), Vector3(p.pier + 0.1, 0.07, p.pier + 0.1), Kit.tone(p.cap, 0.85), Basis.IDENTITY, 0.01)
+	Kit._box(s, Vector3(0, p.pier_high * 0.5 - 0.1, 0), Vector3(p.pier, p.pier_high + 0.2, p.pier), Kit.tone(p.tone, p.get("rough", 0.88)), Basis.IDENTITY, 0.012)
+	Kit._box(s, Vector3(0, p.pier_high + 0.03, 0), Vector3(p.pier + 0.1, 0.07, p.pier + 0.1), Kit.tone(p.cap, p.get("cap_rough", 0.85)), Basis.IDENTITY, 0.01)
 	return Kit._done(s)
 
 
@@ -54,18 +55,21 @@ static func gate(said: Dictionary, row: Dictionary) -> ArrayMesh:
 	var g: Dictionary = p.gate
 	var s := Shapes.new()
 	var half: float = row.wide * 0.5
-	var stone := Kit.tone(p.tone, 0.88)
+	var stone := Kit.tone(p.tone, p.get("rough", 0.88))
 	var high: float = g.pier_high if row.main else p.pier_high + 0.2
 	for side in [-1.0, 1.0]:
 		Kit._box(s, Vector3(side * (half + row.post * 0.5), high * 0.5 - 0.1, 0), Vector3(row.post, high + 0.2, g.deep if row.main else row.post), stone, Basis.IDENTITY, 0.015)
-		Kit._box(s, Vector3(side * (half + row.post * 0.5), high + 0.04, 0), Vector3(row.post + 0.12, 0.08, (g.deep if row.main else row.post) + 0.12), Kit.tone(p.cap, 0.85), Basis.IDENTITY, 0.01)
+		Kit._box(s, Vector3(side * (half + row.post * 0.5), high + 0.04, 0), Vector3(row.post + 0.12, 0.08, (g.deep if row.main else row.post) + 0.12), Kit.tone(p.cap, p.get("cap_rough", 0.85)), Basis.IDENTITY, 0.01)
 	# A small gate has two leaves, whatever the large one does.
 	if g.leaf == "lattice" and row.wide >= 3.0: _lattice(s, -half, _slid(p, row) - 0.33, g.high, Kit.tone(g.tone, 0.24))
 	elif g.leaf != "none":
 		# Inwards, away from the street.
 		for side in [-1.0, 1.0]:
-			var leaf := Transform3D(Basis(Vector3.UP, side * -1.35), Vector3(side * half, 0, 0))
-			var wide := half - 0.03
+			var leaf := _hinge(g, side, half)
+			var wide := _reach(half)
+			if g.has("crest"):
+				_crowned(s, g, leaf, side, wide)
+				continue
 			for y in [0.12, g.high * 0.45, g.high]: s.bar(leaf * Transform3D(Basis.IDENTITY, Vector3(-side * wide * 0.5, y, 0)), Vector3(wide, 0.05, 0.04), Kit.tone(g.tone, 0.5), 0.0)
 			var many := maxi(2, int(wide / 0.13))
 			for k in many + 1: s.bar(leaf * Transform3D(Basis.IDENTITY, Vector3(-side * wide * k / many, g.high * 0.54, 0)), Vector3(0.02, g.high * 0.94, 0.02), Kit.tone(g.tone, 0.5), 0.0)
@@ -75,13 +79,13 @@ static func gate(said: Dictionary, row: Dictionary) -> ArrayMesh:
 		var n: Dictionary = p.panel
 		var x: float = row.panel.side * (half + row.post + row.panel.long * 0.5)
 		var long: float = row.panel.long
-		Kit._box(s, Vector3(x, n.high * 0.5 - 0.1, 0), Vector3(long, n.high + 0.2, 0.3), Kit.tone(n.tone, 0.86), Basis.IDENTITY, 0.015)
+		Kit._box(s, Vector3(x, n.high * 0.5 - 0.1, 0), Vector3(long, n.high + 0.2, 0.3), Kit.tone(n.tone, n.get("rough", 0.86)), Basis.IDENTITY, 0.015)
 		if n.deep > 0.0:
 			# The guard's room behind it, with a window and a door towards the gate.
 			var into: float = -0.15 - n.deep * 0.5
 			var near: float = x - row.panel.side * long * 0.5
-			Kit._box(s, Vector3(x, (n.high - 0.25) * 0.5, into), Vector3(long - 0.1, n.high - 0.25, n.deep), Kit.tone(n.tone, 0.86), Basis.IDENTITY, 0.0)
-			Kit._box(s, Vector3(x, n.high - 0.12, into - 0.1), Vector3(long + 0.35, 0.16, n.deep + 0.5), Kit.tone(p.cap, 0.85), Basis.IDENTITY, 0.01)
+			Kit._box(s, Vector3(x, (n.high - 0.25) * 0.5, into), Vector3(long - 0.1, n.high - 0.25, n.deep), Kit.tone(n.tone, n.get("rough", 0.86)), Basis.IDENTITY, 0.0)
+			Kit._box(s, Vector3(x, n.high - 0.12, into - 0.1), Vector3(long + 0.35, 0.16, n.deep + 0.5), Kit.tone(p.cap, p.get("cap_rough", 0.85)), Basis.IDENTITY, 0.01)
 			Kit._box(s, Vector3(near + row.panel.side * 0.05, 1.55, into + n.deep * 0.18), Vector3(0.04, 1.0, 1.1), Kit.tone("1c2a30", 0.31), Basis.IDENTITY, 0.0)
 			Kit._box(s, Vector3(near + row.panel.side * 0.05, 1.05, into - n.deep * 0.3), Vector3(0.04, 2.1, 0.85), Kit.tone("8d9296", 0.5), Basis.IDENTITY, 0.0)
 	return Kit._done(s)
@@ -139,17 +143,63 @@ static func rack(said := {}) -> ArrayMesh:
 
 ## Three poles that hold a young tree, tied to it at breast height.
 static func stakes(said := {}) -> ArrayMesh:
-	var p := {"high": 1.7, "foot": 0.55, "thick": 0.055, "tone": "8a6a48"}.merged(said, true)
+	var p := {"high": 1.7, "foot": 0.55, "thick": 0.055, "tone": "8a6a48", "sides": 3, "braces": 0}.merged(said, true)
 	var s := Shapes.new()
-	for k in 3:
-		var out := Basis(Vector3.UP, k * TAU / 3.0 + 0.4) * Vector3(p.foot, 0, 0)
+	var legs := clampi(int(p.sides), 3, 6)
+	var braces := clampi(int(p.braces), 0, 4)
+	var wood := Kit.tone(p.tone, 0.9)
+	var tie := Kit.tone(p.get("tie", "42342f"), 0.95)
+	for k in legs:
+		var step := TAU / legs
+		var out := Basis(Vector3.UP, k * step + 0.4) * Vector3(p.foot, 0, 0)
 		var top := Vector3(0, p.high, 0) + out.normalized() * 0.09
 		var way := top - out
-		s.bar(Transform3D(Basis(Quaternion(Vector3.UP, way.normalized())), (top + out) * 0.5), Vector3(p.thick, way.length(), p.thick), Kit.tone(p.tone, 0.9), 0.012)
+		s.bar(Transform3D(Basis(Quaternion(Vector3.UP, way.normalized())), (top + out) * 0.5), Vector3(p.thick, way.length(), p.thick), wood, 0.012)
+		for j in braces:
+			# Lash crosspieces to the outside faces. Both ends pass their leg a little.
+			var a := out.lerp(top, (j + 0.8) / (braces + 1.25))
+			var b := a.rotated(Vector3.UP, step)
+			var centre := (a + b) * 0.5
+			var face := Vector3(centre.x, 0, centre.z).normalized()
+			var thick: float = p.thick * 0.82
+			var basis := Basis((b - a).normalized(), Vector3.UP, face)
+			s.bar(Transform3D(basis, centre + face * thick), Vector3(a.distance_to(b) + thick * 3, thick, thick), wood, 0)
+			s.bar(Transform3D(basis, a + face * thick * 0.45), Vector3(thick, thick * 1.25, thick * 2.4), tie, 0)
+	if braces:
+		var cord := PackedVector3Array()
+		for i in 13: cord.append(Basis(Vector3.UP, i * TAU / 12) * Vector3(0.145, p.high - 0.1, 0))
+		s.tube(cord, PackedFloat32Array([0.017]), 5, tie)
 	return Kit._done(s)
 
 
 # How far a sliding gate still stands across the way: it is drawn together to one side, and whoever comes walks past its end.
+static func _reach(half: float) -> float:
+	return half - 0.03
+
+
+static func _hinge(g: Dictionary, side: float, half: float) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, -side * g.get("swing", 1.35)), Vector3(side * half, 0, 0))
+
+
+## A pair of wrought iron leaves. The rail and the tips of the bars share a shallow arc.
+static func _crowned(s: Shapes, g: Dictionary, hinge: Transform3D, side: float, wide: float) -> void:
+	var c := Kit.tone(g.tone, 0.46)
+	var brass := Kit.tone(g.get("accent", g.tone), 0.27)
+	var at := func(u: float, y: float) -> Vector3: return hinge * Vector3(-side * wide * u, y, 0)
+	for y in [0.11, 0.28, g.high - 0.08]:
+		Kit._box(s, at.call(0.5, y), Vector3(wide, 0.034, 0.036), c, hinge.basis, 0)
+	var many := maxi(3, roundi(wide / g.get("bars", 0.13)))
+	var rail := PackedVector3Array()
+	for k in many + 1:
+		var u := float(k) / many
+		var y: float = g.high + g.crest * u * (2.0 - u)
+		var thick := 0.039 if k == 0 or k == many else 0.019
+		Kit._box(s, at.call(u, (y + 0.09) * 0.5), Vector3(thick, y - 0.09, thick), c, hinge.basis, 0)
+		rail.append(at.call(u, y))
+	s.tube(rail, PackedFloat32Array([0.024]), 5, c)
+	Kit._box(s, at.call(0.91, g.high * 0.41), Vector3(wide * 0.17, 0.115, 0.046), brass, hinge.basis, 0.012)
+
+
 static func _slid(p: Dictionary, row: Dictionary) -> float: return row.wide * (0.5 - clampf(p.gate.open, 0.0, 1.0))
 
 
@@ -191,9 +241,19 @@ func build(looks: Dictionary, ware: Material, paving: RefCounted, fonts := {}, s
 	var melt := func(plot: int, mesh: ArrayMesh, at: Transform3D) -> void:
 		if not stone.has(plot): stone[plot] = SurfaceTool.new()
 		stone[plot].append_from(mesh, 0, at)
+	# Many identical gates on small plots. Keep one mesh for each form
+	# and one draw per visible square, just like the fence bays.
+	var rows := {}
 	for row in book.gates:
 		var p := look(looks.get(row.look, {}))
 		var pose := Transform3D(Basis(Vector3.UP, row.turn), Vector3(row.at[0], row.at[1], row.at[2]))
+		if row.get("repeat", false) and row.name == "" and not row.has("panel"):
+			var key := [row.look, row.main, row.wide, row.post]
+			if not rows.has(key):
+				var poses: Array[Transform3D] = []
+				rows[key] = [gate(p, row), poses]
+			rows[key][1].append(pose)
+			continue
 		melt.call(int(row.plot), gate(looks.get(row.look, {}), row), pose)
 		if row.name == "" or not (row.has("panel") or p.gate.arch > 0.0): continue
 		if not inks.has(p.panel.ink):
@@ -226,6 +286,8 @@ func build(looks: Dictionary, ware: Material, paving: RefCounted, fonts := {}, s
 			inks[p.panel.ink].albedo_color = Color(p.panel.ink)
 			inks[p.panel.ink].roughness = 0.45
 		_write(row.name.to_upper(), fonts.get(p.panel.font), pose, Vector3(0, p.high - high * 0.5 + 0.1, p.thick * 0.5 + 0.055), Vector2(row.long * 0.92, high * 0.78), inks[p.panel.ink], seen * 0.5)
+	for pair in rows.values():
+		Spread.lay(self, pair[0], pair[1], ware, minf(seen, 225.0), true, [], "garden gates", 85.0)
 	for plot in stone: _add(stone[plot].commit(), ware, Transform3D(), true, seen, "gates")
 	_bytes = PackedByteArray()
 
@@ -354,6 +416,12 @@ func furnish(footing: RefCounted, looks := {}) -> void:
 			var to := _slid(p, row)
 			var at := pose * Vector3((to - half) * 0.5, 0, 0)
 			boxes.append([at.x, at.z, (to + half) * 0.5, 0.2, row.turn])
+		elif p.gate.leaf != "none" and p.gate.has("swing"):
+			for side in [-1.0, 1.0]:
+				var span := _reach(half) * 0.5
+				var hinge := _hinge(p.gate, side, half)
+				var at := pose * (hinge * Vector3(-side * span, 0, 0))
+				boxes.append([at.x, at.z, span, 0.025, row.turn + hinge.basis.get_euler().y])
 		if row.has("panel"):
 			var deep: float = p.panel.deep
 			var at := pose * Vector3(row.panel.side * (half + row.post + row.panel.long * 0.5), 0, -deep * 0.5)

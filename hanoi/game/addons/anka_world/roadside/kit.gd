@@ -37,6 +37,9 @@ static func lamp(style := {}) -> ArrayMesh:
 	_box(s, Vector3(0, 0.02, 0), Vector3(p.base, 0.04, p.base), c)
 	_pole(s, Vector3.ZERO, 0.55, p.foot * 1.35, p.foot * 1.3, c, 8)
 	_pole(s, Vector3.ZERO, p.height, p.foot, p.top, c, 8)
+	if p.get("lantern", false):
+		_lanterns(s, p, c)
+		return _done(s)
 	if p.globe > 0.0:
 		s.turned(Transform3D(Basis(Vector3.RIGHT, -PI / 2), Vector3(0, p.height, 0)), PackedVector2Array([Vector2(0.03, 0), Vector2(p.globe * 0.8, p.globe * 0.35), Vector2(p.globe, p.globe), Vector2(p.globe * 0.7, p.globe * 1.7), Vector2(0.0, p.globe * 2)]), 10, tone("ffffff", GLASS))
 		return _done(s)
@@ -49,6 +52,31 @@ static func lamp(style := {}) -> ArrayMesh:
 		_box(s, tip + Vector3(0, 0, way * p.head.z * 0.4), p.head, tone("4a4d50", 0.5), tilt, 0.02)
 		_box(s, tip + Vector3(0, -p.head.y * 0.52, way * p.head.z * 0.45), Vector3(p.head.x * 0.78, 0.012, p.head.z * 0.6), tone("ffffff", GLASS), tilt, 0.002)
 	return _done(s)
+
+
+## Hanging lanterns run along a pavement, across the line of sight to the road.
+## The same centre places the glass, the metalwork and the light used at night.
+static func _lanterns(s: Shapes, p: Dictionary, c: Color) -> void:
+	var up := Basis(Vector3.RIGHT, -PI / 2)
+	var pole := Transform3D(up, Vector3(0, p.height, 0))
+	s.turned(pole, PackedVector2Array([Vector2(0.049, -0.14), Vector2(0.066, -0.12), Vector2(0.041, -0.08),
+		Vector2(0.036, p.rise * 0.65), Vector2(0.058, p.rise * 0.76), Vector2(0.006, p.rise * 1.1)]), 8, c)
+	var shade := PackedVector2Array([Vector2(0.116, 0.047), Vector2(0.21, 0.038), Vector2(0.21, 0.054),
+		Vector2(0.088, 0.127), Vector2(0.046, 0.161), Vector2(0.037, 0.212)])
+	var glass := PackedVector2Array([Vector2(0.01, -0.105), Vector2(0.073, -0.078), Vector2(0.103, -0.022), Vector2(0.106, 0.065)])
+	for k in int(p.arms):
+		var bulb := lamp_at(p, k)
+		var frame := Transform3D(up, bulb)
+		s.turned(frame, shade, 10, c)
+		s.turned(frame, glass, 10, tone("fff8eb", GLASS))
+		var curl := PackedVector3Array()
+		for uv in [Vector2(0, 0), Vector2(0.07, 0.61), Vector2(0.31, 1.05), Vector2(0.7, 1.14), Vector2(1.07, 0.99),
+				Vector2(1.24, 0.69), Vector2(1.14, 0.43), Vector2(0.92, 0.45), Vector2(0.83, 0.62), Vector2(0.95, 0.76)]:
+			curl.append(Vector3(uv.x * bulb.x, p.height + uv.y * p.rise + 0.023, 0))
+		s.tube(curl, PackedFloat32Array([0.021, 0.02, 0.018, 0.016]), 5, c)
+		var brace := PackedVector3Array([Vector3(0, p.height + 0.055, 0), bulb + Vector3(-0.31 * bulb.x, 0.18, 0),
+			bulb + Vector3(0, 0.20, 0), bulb + Vector3(0, p.rise + 0.03, 0)])
+		s.tube(brace, PackedFloat32Array([0.017]), 5, c)
 
 
 ## Only its arm and head, for a pole that is already there. The style is that of a lamp, and `lamp_at` says where it shines.
@@ -64,6 +92,7 @@ static func lamp_arm(style := {}) -> ArrayMesh:
 
 static func lamp_at(style := {}, arm := 0) -> Vector3:
 	var p := LAMP.merged(style, true)
+	if p.get("lantern", false): return Vector3(p.arm if arm == 0 else -p.arm, p.height, 0)
 	if p.globe > 0.0: return Vector3(0, p.height + p.globe, 0)
 	return Vector3(0, p.height + p.rise - 0.1, (1.0 if arm == 0 else -1.0) * (p.arm + p.head.z * 0.4))
 
@@ -444,16 +473,46 @@ static func cable_pole(style := {}) -> ArrayMesh:
 	return _done(s)
 
 
+# Thin suspended lines follow a shallow parabola between their two ends. 'sag' is a fraction of the span.
+static func _span(s: Shapes, a: Vector3, b: Vector3, sag: float, radius: float, sides: int, colour: Color) -> void:
+	var line := PackedVector3Array()
+	var down := Vector3.UP * (4.0 * sag * a.distance_to(b))
+	for k in 7:
+		var t := k / 6.0
+		line.append(a.lerp(b, t) - down * t * (1.0 - t))
+	s.tube(line, PackedFloat32Array([radius]), sides, colour)
+
+
 ## Cables from pole to pole that sag, as one mesh of thin strips. `spans` are pairs of points.
 static func cables(spans: Array, sag := 0.02, thick := 0.022) -> ArrayMesh:
 	var s := Shapes.new()
 	for span in spans:
-		var line := PackedVector3Array()
-		var far: float = span[0].distance_to(span[1])
-		for k in 7:
-			var t := k / 6.0
-			line.append(span[0].lerp(span[1], t) - Vector3(0, 4.0 * t * (1.0 - t) * sag * far, 0))
-		s.tube(line, PackedFloat32Array([thick]), 3, tone("1a1b1c", 0.7))
+		_span(s, span[0], span[1], sag, thick, 3, tone("1a1b1c", 0.7))
+	return _done(s)
+
+
+## A short open run at a path, a queue or a water's edge. plan from tools/grounds/rails.py.
+## Upright posts, cords through the wood at fractions of each post's height, both ends planted.
+static func rope_rail(plan: Dictionary, style := {}) -> ArrayMesh:
+	var p := {"tone": "95623c", "line": "554c40", "cords": [0.30, 0.58, 0.86], "thick": 0.019, "sag": 0.025}.merged(style, true)
+	var h: float = plan.high
+	var r: float = plan.radius
+	var top := h - r * 0.16
+	var profile := PackedVector2Array([Vector2(r, -0.15), Vector2(r, top - 0.006), Vector2(r, top),
+			Vector2(r * 0.91, h - 0.002), Vector2(r * 0.82, h), Vector2(0.0, h)])
+	var s := Shapes.new()
+	var last := Vector3.ZERO
+	for i in plan.posts.size():
+		var row: Array = plan.posts[i]
+		var at := Vector3(row[0], row[1], row[2])
+		var timber := tone(p.tone, 0.73)
+		var light: float = 1.0 - 0.045 * (i * 13 % 5)
+		s.turned(Transform3D(Basis(Vector3.RIGHT, -PI/2), at), profile, 10, Color(timber.r * light, timber.g * light, timber.b * light, timber.a))
+		if i > 0:
+			for part in p.cords:
+				var lift := Vector3.UP * (h * float(part))
+				_span(s, last + lift, at + lift, p.sag, p.thick * 0.5, 5, tone(p.line, 0.79))
+		last = at
 	return _done(s)
 
 

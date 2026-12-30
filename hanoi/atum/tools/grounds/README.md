@@ -35,7 +35,11 @@ In `data/place.json`, under `finish`, `over`:
   `"plots": {"estate": ["name=The Gardens"]}`. The footways that the map has in a plot come along.
 - `named`: what you know of one, by its name or its number on the map (`way/123`), over what its kind says. `from` goes into the report as `known_from`. `name.on`: `wall`, or `roof` for letters on the edge of the
   roof over the way in. `lines`: words, colour and size against the largest. Give the plain name and no logo.
+- A wall can have `panel` set to `{"long": 3.8, "side": "right"}`. The optional `side` is `left` or `right` as seen from the street facing in.
+  If no wall of that length fits on that side, the planner tries the other gates, then a board on the fence. Omit `side` to try both sides of each gate.
+  This restricts the existing fence test without adding another search or draw. Check the depth of the room behind it against the drive and pedestrian route.
 - `front`: a point near the wall that has the main door. Without it the longest wall that looks at the gate has it.
+- `covered`: optional list of building IDs whose doors already have canopies. Keep the walks to those doors and skip only their generated porches.
 - `looks`: styles of edges for `roadside/grounds.gd`, which says what each number means. `leaf`: `bars`, `lattice` (slides, `open` of it is free) or `none`.
 
 `grounds` in the report counts what each has, what was cut from it, and under `not` what found no room. A spot that a tree or a bench has already taken counts too.
@@ -46,3 +50,36 @@ In `data/place.json`, under `finish`, `over`:
 
 **Limits.** One name a plot. A drive of a closed plot stays open to all traffic that the map lets in. Courts are level within each piece of ground and lie 1.5 cm over it, so a steep plot shows it at the edge. Gates always stand open. A plot that is all house gets nothing. Nobody has compared
 the rules with a survey. `tests/grounds.py` plans invented plots, `tests/finish.py` and `tests/anka_finish.gd` a school in a town.
+
+## Beside paths and queues
+
+`rails.rail(path, height, every=1.3, high=1.0, radius=.065)` takes an open, simple
+Shapely line and a function of X,Z that returns ground Y. The example requests
+a spacing of 1.3 m. It uses a whole number of equal spans and includes both ends.
+Keep the returned plan with the place's fittings. Use `Kit.rope_rail(plan, style)`
+for the mesh and feed the returned boxes to `footing.furnish`. One box covers
+each span including the post ends. The cord can sag between the posts. The
+footprint stays solid. Make separate runs at entrances and sharp changes of slope.
+
+## Streets of small gardens
+
+Where there are no parcel boundaries, `frontages.plan` can estimate a row of low
+walls for one or two houses. It reads the longest eligible front, faces the lane
+of its own name, and shortens the setback if a path, a cross street or an existing
+object needs room. A place supplies the street prefixes, height and width ranges,
+gate widths and minimum setbacks. Keep shops and towers outside those ranges.
+An optional `clear` callback can rule out sites on unsuitable ground. An address can
+be taken only once. Omitted rows and their reasons are counted.
+
+Choose `one`, `middle` or `sides` for the order of openings. Set `openings` for
+unequal gate widths. The asymmetry follows the direction of the mapped front.
+`frontages.install` adds the gate rows to the grounds book and the fence bays
+and piers to the same racks as the larger plots. Call `frontages.plant` after
+recording existing trunks. It uses its own random sequence, respects footpaths
+and leaves each opening clear. This is an estimate of a street type. There is
+no evidence here for ownership, inaccessible back gardens or particular gates.
+
+Repeated unlabelled gates are drawn in groups by form and visible square. Turned
+leaves have matching obstacles. Check `tests/frontages.py` for a house, a shop,
+a tower and a cross street, and `tests/anka_gardens.gd` for the grouped draws,
+light centres and the hinges at two opening angles.

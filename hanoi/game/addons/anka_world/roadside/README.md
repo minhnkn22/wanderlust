@@ -22,3 +22,23 @@ whole town's lamps are a handful of draws with a MultiMesh and `ware.gdshader`. 
 
 **Limits.** All proportions are defaults that nobody measured: photograph the real lamp and give its numbers. The pools of far lamps ignore the colour of the ground and shine
 through what stands on it. The map of lamplight knows no shadow: a wall is lit on its dark side too.
+
+## Along a wall or a path
+
+* Build an open run with [rails](../../../tools/grounds/rails.py). Use
+  `Kit.rope_rail` for sagging cords through posts. A single surface covers the
+  timber and every span. The path and height determine the separate boxes.
+* For a footpath, `Kit.lamp` can take `lantern`, `height`, `arm` and an
+  `arms` count of one or two. Rotate local X along the pavement. Use
+  `Kit.lamp_at(style, arm_index)` for the light positions so the lit glass and
+  the sources turn together. The test pair uses 764 triangles. A single
+  lantern takes 484. The ordinary road light retains its old pose.
+* `Grounds.stakes` supplies the supports for a young tree. Place them with the
+  pit and trunk. For a garden gate set a positive `crest` and a `swing` in
+  radians on its style. `Grounds.furnish` follows each leaf around its hinge.
+  Identical gates marked `repeat` with no sign or panel can share one mesh.
+* With a shorter `cast_to`, `Spread.lay` makes one visible group and one
+  shadow-only group from the same transforms per occupied square. The shorter
+  range saves distant shadow work at the cost of the extra group nearby. Both
+  ranges include the usual allowance for distance to the square's centre.
+  Leaving the argument out keeps the single group.

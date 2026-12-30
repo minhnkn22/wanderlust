@@ -104,3 +104,16 @@ laptop. It suits somebody who is to look at a build today, without a package to 
   `render_loop_enabled` off, and before 25 December 2026 it drew the whole place twice every other time.
 - **Delay:** two pictures to read back, and what the encoder and the network take. Nobody has measured the whole way from finger to eye yet.
 - **Not there:** gamepads, a text field, a second game beside the first. Tried with Chrome only, as a desktop and as a phone that Chrome played.
+
+## Checking paired cameras
+
+Add `--match-camera` to `compare_views.py` when the two capture folders have a
+`metrics.json` with a record from `lab/frame.gd` and an hour for every view.
+The argument checks the PNG dimensions, forward and up axes, field of view,
+hour and actual camera position before comparing pixels. It accepts 0.2 mm
+of position error per coordinate and 0.00001 in each other component. A
+portrait and a landscape camera can share a study. The recorded size of
+each pair must match. The extra work reads two small JSON files and the
+image headers. It has no runtime cost. Control the weather, simulation time,
+graphics options and moving subjects separately. Two correctly matched
+views can still differ because of those conditions.

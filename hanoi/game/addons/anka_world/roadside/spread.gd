@@ -7,7 +7,9 @@ const LARGEST := 200.0
 
 
 ## `seen`: metres to which it is drawn. `custom`: INSTANCE_CUSTOM of each, if wanted. Returns how many nodes it took.
-static func lay(parent: Node3D, mesh: Mesh, poses: Array[Transform3D], look: Material, seen: float, shade := true, custom := PackedColorArray(), title := "") -> int:
+## If cast_to is shorter, the near shadows use the same transforms and material, without a second visible copy.
+static func lay(parent: Node3D, mesh: Mesh, poses: Array[Transform3D], look: Material, seen: float, shade := true, custom := PackedColorArray(), title := "", cast_to := INF) -> int:
+	var split := shade and cast_to < seen
 	var blocks := {}
 	var side := clampf(seen * 0.6, 48.0, LARGEST)
 	for i in poses.size():
@@ -30,6 +32,14 @@ static func lay(parent: Node3D, mesh: Mesh, poses: Array[Transform3D], look: Mat
 		node.material_override = look
 		# Distance is measured to the middle of the square.
 		node.visibility_range_end = seen + side * 0.7
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shade and not split else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(node)
-	return blocks.size()
+		if split:
+			var throws := MultiMeshInstance3D.new()
+			if title: throws.name = title + " shade"
+			throws.multimesh = many
+			throws.material_override = look
+			throws.visibility_range_end = cast_to + side * 0.7
+			throws.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			parent.add_child(throws)
+	return blocks.size() * (2 if split else 1)
