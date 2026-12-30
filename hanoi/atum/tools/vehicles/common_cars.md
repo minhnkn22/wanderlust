@@ -227,6 +227,14 @@ by build host.
 | VF e34 | Whole tyre | 2.696% | 4.931% | 0.39 | 118.5 |
 | VF e34 | Tread | 2.476% | 4.371% | 1.23 | 77.4 |
 
+Check both lamps again after the reduction. The VF e34 lost the left
+headlamp on the 2,500-triangle copy after the indicators were fitted.
+`--priority-lamp beam` doubles the simplification weight on just that
+finish in the far copy. A separate aperture test checks the result
+head-on. A higher weight cannot recover a light already lost in the wrap.
+On the e34 and CX-5 the loss ceiling was raised from 0.00065 to 0.0012
+to let thinning reach the same triangle budget.
+
 A thin part can disappear altogether in the wrap. Supply `far.main` with
 `details` in that case. Each static component is a tuple of finish, positions,
 normals, triangles and per-vertex openness. It shares the traffic body node
@@ -304,10 +312,10 @@ for part in shape trim traffic
 do
     python3 "recipes/cars/hyundai_grand_i10/$part.py"
 done
-python3 -m tools.vehicles.far --match-contact --far-limit .00065 --far-tread \
+python3 -m tools.vehicles.far --match-contact --far-limit .0012 --far-tread --priority-lamp beam \
     "$cars/vinfast_vfe34" "$cars/vinfast_vfe34_taxi"
 python3 -m tools.vehicles.far --match-contact --far-limit .00065 --far-tread --paired-stops "$cars/kia_morning"
-python3 -m tools.vehicles.far --match-contact --far-limit .00065 "$cars/mazda_cx5"
+python3 -m tools.vehicles.far --match-contact --far-limit .0012 "$cars/mazda_cx5"
 python3 -m tools.vehicles.far --match-contact "$cars/toyota_vios" \
     "$cars"/vinfast_limo* "$cars"/vinfast_minio* "$cars"/vinfast_ecvan*
 python3 tests/common_cars.py "$cars"

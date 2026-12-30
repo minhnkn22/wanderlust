@@ -223,17 +223,23 @@ def fitted(v, n, f, kind, points, cell, reach, count=400000):
     return unit(best(np.ones(len(p), bool), sure, want, lambda A: n)), np.clip(best(some, sure, shade[:, None], mean)[:, 0], 0, 1)
 
 
-def worth(skin, sheet, mirror, lamp, tyre_weight=1.):
+def worth(skin, sheet, mirror, lamp, tyre_weight=1., *, priority_lamps=()):
     """What a loss on each finish counts for, and how many times more its direction counts, for what mirrors.
     A panel may be a millimetre off and nobody sees it, but half a degree bends what it mirrors, and from one triangle to the next that looks crumpled. So paint and glass get their
     triangles from what does not mirror: tyres, wheel houses, unpainted plastic. Only the direction is raised, else stripes, badges and outlines would pay for it."""
     v, _, f, kind, points, _ = skin
     area = np.maximum(np.bincount(kind, np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1) / 2, len(points[5])), 1e-6)
+    for name in priority_lamps:
+        if sheet["finishes"].get(name, {}).get("kind") != "lamp" or name not in points[5]:
+            raise ValueError(f"No such lamp in wrapped surface: {name}")
     loud, shine = np.ones(len(area)), np.ones(len(area))
     for i, name in enumerate(points[5]):
         finish = sheet["finishes"].get(name, {})
         # By night the lamps are what is seen, and the smaller one is the sooner it would go.
-        if finish.get("kind") == "lamp": loud[i] = np.clip(lamp / area[i], 1, 60)
+        if finish.get("kind") == "lamp":
+            # A small paired emitter can lose its last face on one side.
+            # Raise the cost of removing these faces before cutting the mesh.
+            loud[i] = np.clip(lamp / area[i], 1, 60) * (2 if name in priority_lamps else 1)
         elif finish.get("kind") in ("paint", "glass") and not finish.get("lamp"): loud[i], shine[i] = max(mirror / 6, 1), mirror
         elif finish.get("rough", 1) < 0.25 and finish.get("metal", 0) < 0.5 and area[i] > 0.3: loud[i], shine[i] = max(mirror / 6, 1), mirror / 2
         # Budget more of the same far copy for a round tyre at road level.
@@ -450,11 +456,12 @@ def cached_skin(keep, outside, sheet, pitch, fine, inputs):
 
 
 def main(path, levels={}, kept=None, said=print, fine=1, far_limit=None, far_cell=None, far_tyre_weight=1.,
-         match_contact=False, details=(), far_tread=False, paired_stops=False, single_lamps=()):
+         match_contact=False, details=(), far_tread=False, paired_stops=False, single_lamps=(), priority_lamps=()):
     """Write the traffic copies. levels overrides the default triangle limits.
 
     paired_stops restores missing outboard brake ribbons, single_lamps
-    names small emitters to keep legible in the far copy. Both are optional.
+    names small emitters to keep legible in the far copy. priority_lamps
+    doubles the reduction weight of selected lamps in that copy only.
     fine is the share of sample points to use. Reserve the triangles for
     keep_details before simplifying each level. far_tread increases the
     reduction cost of the low tyre facets on the more distant mesh.
@@ -496,7 +503,8 @@ def main(path, levels={}, kept=None, said=print, fine=1, far_limit=None, far_cel
             raise ValueError("No room for a traffic mesh beside the retained details")
         v, n, f, kind, points, seen = skin
         loud, shine = worth(skin, sheet, MIRROR[group][level], LAMP[level],
-                            tyre_weight=far_tyre_weight if level == "far" else 1.)
+                            tyre_weight=far_tyre_weight if level == "far" else 1.,
+                            priority_lamps=priority_lamps if level == "far" else ())
         opts = {"limit": far_limit} if level == "far" and far_limit is not None else {}
         if level == "far" and far_tread:
             opts["tread"] = (points[5], whole, sheet)
@@ -552,6 +560,8 @@ if __name__ == "__main__":
                    help="retain more of the low tread in the far copy, including its underside")
     a.add_argument("--match-contact", action="store_true",
                    help="match the tyre contact planes to the detailed car at both distances")
+    a.add_argument("--priority-lamp", action="append", default=[], metavar="FINISH",
+                   help="double the weight of a lamp in the far reduction, repeat once per finish")
     a.add_argument("--single-lamp", action="append", default=[], metavar="FINISH",
                    help="fit the far projection of a small light, repeat once per finish")
     a.add_argument("--paired-stops", action="store_true",
@@ -565,4 +575,5 @@ if __name__ == "__main__":
     for one in folders or sorted(str(p.parent) for kind in ("cars", "bikes") for p in Path("assets", kind).glob("*/sheet.json")):
         main(one, {k: q for k, q in (("mid", a.mid), ("far", a.far)) if q}, a.kept,
              far_limit=a.far_limit, far_cell=a.far_cell, far_tyre_weight=a.far_tyre_weight,
-             match_contact=a.match_contact, far_tread=a.far_tread, paired_stops=a.paired_stops, single_lamps=a.single_lamp)
+             match_contact=a.match_contact, far_tread=a.far_tread, paired_stops=a.paired_stops, single_lamps=a.single_lamp,
+             priority_lamps=a.priority_lamp)
