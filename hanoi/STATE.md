@@ -15,6 +15,19 @@ The 4.36 km Sapphire–TechnoPark–lagoon simulation reached both stops in
 Repeat on the current build. Newer mapped buildings obscure part of the
 lawn photograph. Treat villa styles as examples, not surveys of specific plots.
 
+Open the [offline comparison](../records/runs/ocean-park-2026-12-30/Ocean-Park.html)
+in a browser after checkout. All ten pairs passed the camera match with
+public visitors. Trees cover some colour samples on the school and tower.
+On the lagoon the mean absolute channel difference was 23 on a 0–255 scale.
+
+The new [counts](research/counts.json) record 1,248 scroll lamps and 320
+fewer low lamps, three fewer park lamps and 51,054 plants. The TechnoPark
+band and lake star have 365 and 402 lights after the spacing checks. Leave
+room at the gates when reviewing the drop from 392 to 377 groups and from
+1,548 to 1,449 parked scooters. The placement test flagged eight of 75,431
+items, one coconut off the map, one hedge in a building and six drains at
+the wrong level. High kerbs are outside that test.
+
 ## Shared vehicle pipeline in Hanoi · 30 December 2026
 
 Hanoi uses Atum's shared vehicle generator, traffic meshes, crew and
