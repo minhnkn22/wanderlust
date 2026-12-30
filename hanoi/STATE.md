@@ -9,6 +9,21 @@ visitor loader live in Atum. This place owns the measured dimensions and poses.
 Photos are references only. The public build uses Atum's redistributable
 characters. An authorised external wardrobe is optional.
 
+Resume with `feat/ocean-park` in both repositories. This branch includes
+the fleet work. From this directory with Atum checked out alongside
+Wanderlust, restore the pinned files before following [the build guide](README.md).
+
+```sh
+python3 engine.py fill ../../atum-world
+python3 engine.py
+python3 tests/papers.py
+```
+
+Atum `b4833ce` includes fleet revision `ddf6fa5`. The two game locks
+match on all 190 vehicle files. On this map all 27 installed models
+completed the 60-step turn on Đường Tiên Dung. The ten comparison pairs
+were taken before the last vehicle exports.
+
 Follow [the Ocean Park checks](tests/ocean_park.md) after rebuilding.
 The 4.36 km Sapphire–TechnoPark–lagoon simulation reached both stops in
 611.25 seconds with no recorded bump or recovery on the earlier map.
@@ -32,9 +47,11 @@ the wrong level. High kerbs are outside that test.
 
 Hanoi uses Atum's shared vehicle generator, traffic meshes, crew and
 suspension. The game supplies its traffic choices, dashboard stops, VF 7
-steering and travel settings and the street cameras. The working branch is
-a checkpoint during a fleet rebuild. Verify the installed releases with the
-engine's fleet audit before using it as a reference for another place.
+steering and travel settings and the street cameras. All 33 models passed
+Atum's fleet audit and a 60-step turn in Hanoi. The ordinary game uses 27
+of them including its fallback. The other six were added to a test copy only.
+See the [checkpoint record](../records/runs/hanoi-fleet-2026-12-30.md) for recovery,
+measurements and open visual checks.
 
 See [the road tests](tests/vehicles.md). Compare the same cameras and
 traffic seed at both quality settings. The 33-model comparison includes

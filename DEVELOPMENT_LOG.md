@@ -16,9 +16,11 @@ See [Hanoi's checkpoint](hanoi/STATE.md) for checks still open. The engine pin i
 
 Hanoi uses Atum's shared vehicle generator, traffic meshes, crew and
 suspension. The game supplies its traffic choices, dashboard stops, VF 7
-steering and travel settings and the street cameras. The working branch is
-a checkpoint during a fleet rebuild. Verify the installed releases with the
-engine's fleet audit before using it as a reference for another place.
+steering and travel settings and the street cameras. All 33 models passed
+Atum's fleet audit and a 60-step turn in Hanoi. The ordinary game uses 27
+of them including its fallback. The other six were added to a test copy only.
+See the [checkpoint record](records/runs/hanoi-fleet-2026-12-30.md) for recovery,
+measurements and open visual checks.
 
 See [Hanoi's checkpoint](hanoi/STATE.md) for checks still open. The engine pin in
 `hanoi/atum.lock.json` identifies the exact shared sources and packed assets.
