@@ -468,7 +468,7 @@ class Furniture(Green):
         """Parasols with two loungers each, in rows along the salt lake, and loose groups on the sand of the others."""
         L = self.land
         sand = L.what == CODE["sand"]
-        self.rails, self.rail_boxes = [], []
+        self.shore_rails, self.rail_boxes = [], []
         # The sand seen across the lawn is open. Reserve space for the
         # whole group, including two offset loungers, before trying it.
         park = json.loads((HERE / "game/data/green.json").read_text())
@@ -505,7 +505,7 @@ class Furniture(Green):
                 r = bay["rail"]
                 path, level = strand(p, SURFACES["water"][bay["water"]], r["start"], r["end"], r["above"])
                 row, boxes = rail(path, lambda x, z: level, every=r["every"], high=r["high"], radius=r["radius"])
-                self.rails.append({**row, "style": r["style"]})
+                self.shore_rails.append({**row, "style": r["style"]})
                 self.rail_boxes.extend(boxes)
 
         for p in L.water:
@@ -624,7 +624,7 @@ def main():
     (OUT / "crossings.json").write_text(json.dumps({"about": "Written by tools/furniture.py: striped crossings, for place/ground.gd to paint and for place/life.gd, where nobody parks on them. x, z, turn, how wide the road is there.", "rows": zebras}) + "\n")
     report.update({k: len(v) for k, v in f.set.items()}, signs=len(f.signs), courts=len(courts), zebras=len(zebras), mended=len(mended), spans=len(spans), picture=picture.shape[:2])
     names = {n: i for i, n in enumerate(cells)}
-    (OUT / "set.json").write_text(json.dumps({"about": "Written by tools/furniture.py. Do not edit.", "set": f.set, "rails": f.rails, "cells": [[round(v, 6) for v in cells[n]] for n in cells], "names": list(cells),
+    (OUT / "set.json").write_text(json.dumps({"about": "Written by tools/furniture.py. Do not edit.", "set": f.set, "rails": f.shore_rails, "cells": [[round(v, 6) for v in cells[n]] for n in cells], "names": list(cells),
                                               "signs": [[names[s[0]], *s[1:]] for s in f.signs], "courts": courts, "mended": mended, "roofs": f.roofs, "buses": f.buses, "cables": [[round(v, 2) for v in s] for s in spans], "report": report}, ensure_ascii=False, separators=(",", ":")) + "\n")
     boxes, rounds = f.rail_boxes, []
     for kind, rows in f.set.items():

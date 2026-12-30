@@ -33,6 +33,7 @@ alongside the visual checks. A point in a map can be behind an occluding wall.
 
 ```sh
 python3 tools/check_bay.py
+python3 tools/check_lagoon.py
 python3 tools/check_lawn.py
 python3 tools/check_tower.py
 python3 tools/check_court.py
