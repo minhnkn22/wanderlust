@@ -62,8 +62,12 @@ func run() -> void:
 				var centre: Vector3 = wall * Vector3(mark.along, mark.level, mark.out)
 				check(centre.distance_to(mesh.get_aabb().get_center()) < 0.02, "Gold line moved")
 				for word in [mark.top, mark.bottom]:
-					if not words.has(word): continue
+					if not words.has(word):
+						check(false, "Missing tower number " + word)
+						continue
 					var sign: MeshInstance3D = words[word]
+					var bounds: AABB = (wall.affine_inverse() * sign.transform) * sign.mesh.get_aabb()
+					check(absf(bounds.size.x - mark.width) < 0.002 and absf(bounds.size.y - mark.high) < 0.002, "Wrong number size")
 					var at: Vector3 = wall.affine_inverse() * (sign.transform * sign.get_aabb().get_center())
 					check(absf(at.x - mark.along) < 0.02 and at.z > 0, "Number floats off the wall")
 					check(at.y > mark.level if word == mark.top else at.y < mark.level, "Number upside down")

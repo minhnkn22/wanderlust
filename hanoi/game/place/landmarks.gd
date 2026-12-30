@@ -250,7 +250,7 @@ func tower(row: Dictionary, s: Shapes, light: Shapes) -> void:
 		var b: Vector3 = frame.origin + frame.basis.x * (mark.width * 0.5)
 		for upper in [true, false]:
 			var low: float = mark.level + (0.16 if upper else -mark.high - 0.16)
-			letters({"from": [a.x, a.z], "to": [b.x, b.z], "font": mark.font, "seen": row.seen,
+			letters({"from": [a.x, a.z], "to": [b.x, b.z], "font": mark.font, "span": mark.width, "seen": row.seen,
 				"low": low, "high": mark.high, "words": [[mark.top if upper else mark.bottom, mark.tone]]}, s, light)
 
 

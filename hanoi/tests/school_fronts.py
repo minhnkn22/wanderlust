@@ -48,7 +48,14 @@ def kindergarten(data):
     folder = data / "finish/fronts"
     index = read(folder / "index.json")
     assert index["houses"][STYLE] == 2 and index["fields"] == 20
-    palette_id = index["palettes"].index(STYLE)
+    # The full street bake varies the measured paint. Select only the
+    # palettes assigned to these wings in this build, including aged copies.
+    walls = read(data / "finish/finish.json")["how"]["walls"]
+    names_used = walls["styles"][STYLE]["palettes"]
+    assert STYLE in names_used and all(
+        name == STYLE or walls["palettes"][name].get("like") == STYLE for name in names_used
+    ), names_used
+    palette_ids = {index["palettes"].index(name) for name in names_used}
     names = index["kinds"]
     rows, entries, screens = {}, [], []
     layout = struct.Struct("<20f")
@@ -57,7 +64,7 @@ def kindergarten(data):
             start, count = section["strips"]
             stream.seek(start * layout.size)
             for r in layout.iter_unpack(stream.read(count * layout.size)):
-                if r[13] != palette_id:
+                if r[13] not in palette_ids:
                     continue
                 kind = names[int(r[12])]
                 rows.setdefault(section["id"], Counter())[kind] += int(r[14])

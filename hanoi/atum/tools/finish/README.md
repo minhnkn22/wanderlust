@@ -25,3 +25,10 @@ do not belong in a stand-in, so signs come from a list.
 
 **Limits.** 0.25 m squares up to 800 m, 0.5 m up to 2.2 km, 1 m beyond: there a trench of half a metre gets lost. Rows of trees do not know driveways. Overture's map has no tags for pavements,
 so narrow lanes get none.
+
+For individual street furniture positions, `Levels(town_folder).feet(x, z)`
+from `tools.finish.land` consults the player's collision grid directly.
+Check the rounded coordinates that will be written. A raised kerb returns
+`True`, a flush surface returns `False` and an unusable cell returns `None`.
+It reads the plan and caches only the sections queried, one byte per cell
+plus array overhead. It does not test spacing against other objects.

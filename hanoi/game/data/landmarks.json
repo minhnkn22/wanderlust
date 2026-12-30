@@ -25,7 +25,7 @@
      "from": [-621.83, 60.04],
      "to": [-575.23, 88.82],
      "zone": 1,
-     "number": {"top": "S1", "bottom": "02", "font": "bitter", "along": 2.48, "level": 16.28, "width": 1.55, "high": 1.06, "out": 0.117, "tone": "b28a43"},
+     "number": {"top": "S1", "bottom": "02", "font": "playfair-display", "from": "Shared serif stand-in fitted to the measured block. Bitter produced open faces in Godot TextMesh.", "along": 2.48, "level": 16.28, "width": 1.55, "high": 1.06, "out": 0.117, "tone": "b28a43"},
      "cells": [
       ["s blank", 4.125], ["s window white", 2.5], ["s loggia", 3.562], ["s slit", 1.562],
       ["s window white", 3.125], ["s window white", 2.938], ["s loggia", 3.25], ["s loggia", 3.312],

@@ -24,6 +24,7 @@ from green import BAYS, OPEN_SAND, SURFACES, FINE, OUT, ROW, Green, away, lots
 from green_town import CODE, HERE, polygons
 from tools.planting import draw
 from tools.grounds.rails import rail
+from tools.finish.land import Levels
 from tools.lagoon import strand
 
 BOOK = json.loads((HERE / "game/data/furniture.json").read_text())
@@ -45,6 +46,7 @@ class Furniture(Green):
     def __init__(self):
         super().__init__()
         self.grounds()
+        self.levels = Levels(HERE / "game/data/town")
         self.set, self.signs = {}, []
         self.sheet = draw_signs.signs()
         index = json.loads((OUT / "plants.json").read_text())["kinds"]
@@ -71,6 +73,9 @@ class Furniture(Green):
 
     def put(self, kind, x, z, turn, gap=1.0, room=0.5, on=("pavement", "path", "ground", "grass", "kerb", "sand"), among=()):
         i, j, ok = self.land.index(x, z)
+        # Check the final rounded position against the same grid the player walks.
+        # A thin corner can be absent from the coarser planting map.
+        if self.levels.feet(round(x, 2), round(z, 2)) is None: return False
         if not ok or self.off_house[j, i] < room or self.what(x, z) not in [CODE[n] for n in on] or self.off_water[j, i] < 0.4 or not grounds_here.free(x, z) or not self.clear(x, z, gap, among): return False
         self.set.setdefault(kind, []).append([round(x, 2), self.y(x, z), round(z, 2), round(turn, 3)])
         return True

@@ -1,6 +1,7 @@
 """Our pictures beside photographs of the same places.
 
     python3 tools/beside.py views                      the cameras of research/beside.json as a file for --views, written to build/beside.json
+    python3 tools/beside.py checkpoint                 the ten public Ocean Park review cameras, written to build/checkpoint.json
     python3 tools/beside.py photos                     which photographs are wanted, and under which names, in private/beside
     python3 tools/beside.py join OURS                  photograph left, ours right, 600 high, for each view that has both, into build/beside
     python3 tools/beside.py tone PICTURE l,t,r,b ...   the middle colour of a box in the picture's own pixels: hex, hue, saturation, light
@@ -54,11 +55,21 @@ def studies():
 
 def main(what, *rest):
     rows = studies()
-    if what == "views":
+    if what in ("views", "checkpoint"):
+        target = HERE / ("build/checkpoint.json" if what == "checkpoint" else "build/beside.json")
+        if what == "checkpoint":
+            cameras = {r["id"]: r for r in rows}
+            order = ("lagoon-posts", "lagoon-lawn", "school-court", "s102", "techno-street",
+                     "gate-primary", "kinder-front", "sao-bien", "ngoc-trai")
+            rows = [dict(cameras[key]) for key in order]
+            for row in rows:
+                row.setdefault("size", [960, 540])
+            rows.append({"id": "visitors", "at": [864.15, 1.54, 154.19], "look": [866.52, 1.07, 150.74],
+                         "fov": 36.0, "hour": 15.7, "grey": 0.21, "size": [960, 540]})
         OUT.parent.mkdir(exist_ok=True)
         keys = ("id", "at", "look", "up", "fov", "hour", "grey", "rain", "size")
-        (HERE / "build/beside.json").write_text(json.dumps([{k: r[k] for k in keys if k in r} for r in rows], indent=1))
-        print(HERE / "build/beside.json")
+        target.write_text(json.dumps([{k: r[k] for k in keys if k in r} for r in rows], indent=1))
+        print(target)
     elif what == "photos":
         for r in rows:
             if r.get("photo"): print("there " if photo(r) else "WANTED", PHOTOS / (r["id"] + ".jpg"), r["photo"])

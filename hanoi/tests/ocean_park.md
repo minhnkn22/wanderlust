@@ -56,6 +56,11 @@ godot --path game --audio-driver Dummy -- --capture "$PWD/build/after" all --mid
 python3 atum/tools/play/compare_views.py build/before build/after --match-camera
 ```
 
+For the ten views from the December checkpoint, run
+`python3 tools/beside.py checkpoint` and use `build/checkpoint.json`
+in place of `build/beside.json` in both runs. Leave `ATUM_HUMANS`
+unset. The last view checks the public visitors at the waterline.
+
 For `build/before`, capture the same list in the earlier game. Supply the
 same dimensions per view. If that game takes only a global size, split
 the list by size and use `--size` on those runs. The registered views
