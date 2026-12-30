@@ -41,3 +41,20 @@ earlier Vulkan scene. It passed with the corrected shader. Rendering used
 a software driver. These runs do not establish a frame rate on a player’s
 computer. The VF 6 still needs a review of rear outboard brake visibility.
 The centre lamp alone cannot verify those separate surfaces.
+
+## VF 7 through Sapphire
+
+The Middle setting produced seven 960 × 540 frames on the day run.
+The [trace](hanoi-fleet-2026-12-30/drive.jsonl) records the simulation
+at 24 steps per second. A tree obscures part of the passenger view.
+Godot reported seven texture handles still allocated on shutdown.
+
+| Frame | Step | Street | km/h |
+| --- | ---: | --- | ---: |
+| [takeoff](hanoi-fleet-2026-12-30/00000.png) | 0 | Hải Đăng 5 | 0.00 |
+| [turn](hanoi-fleet-2026-12-30/00001.png) | 132 | Hải Đăng 5 | 0.00 |
+| [front](hanoi-fleet-2026-12-30/00002.png) | 258 | Hải Đăng 1 | 24.51 |
+| [cabin](hanoi-fleet-2026-12-30/00003.png) | 348 | Hải Đăng 1 | 29.73 |
+| [passenger](hanoi-fleet-2026-12-30/00004.png) | 408 | Hải Đăng 1 | 29.96 |
+| [back](hanoi-fleet-2026-12-30/00005.png) | 492 | Hải Đăng 1 | 29.99 |
+| [passing](hanoi-fleet-2026-12-30/00006.png) | 552 | Hải Đăng 1 | 29.79 |
