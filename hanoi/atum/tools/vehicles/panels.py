@@ -116,9 +116,23 @@ def ring(*parts):
     return np.concatenate(out)
 
 
-def mesh2d(loop, holes, cell, along=()):
-    """A regular grid inside, stitched to the exact outline. along: lines the triangles' edges follow, for a fold that has to stay sharp;
-    five rows of points on and beside each take the grid's place there."""
+FOLD_ROWS = (.0025, .0075)
+
+
+def mesh2d(loop, holes, cell, along=(), fold_rows=FOLD_ROWS):
+    """Stitch a grid to the outline and lay rows along each fold in `along`.
+
+    A row follows the line itself and a pair follow at each positive distance
+    in `fold_rows` (metres). Cover the change of slope before returning to
+    the regular grid. Each extra pair costs about 200 points per metre at
+    cells of 10 mm or larger, less the grid points they replace. Keep the
+    outer distance below the bend radius and clear of neighbouring folds.
+    """
+    widths = np.asarray(fold_rows, float)
+    if (widths.ndim != 1 or not np.isfinite(widths).all()
+            or np.any(np.diff(widths, prepend=0.) <= 0)):
+        raise ValueError("fold_rows must be increasing positive distances in metres")
+    offsets = [0.] + [d for w in widths for d in (w, -w)]
     lo, hi = loop.min(0), loop.max(0)
     gx = np.arange(lo[0] + cell / 2, hi[0], cell)
     gy = np.arange(lo[1] + cell / 2, hi[1], cell)
@@ -133,7 +147,7 @@ def mesh2d(loop, holes, cell, along=()):
         q = even(np.asarray(line, float), min(cell, 0.010), False)
         t = np.gradient(q, axis=0)
         t /= np.linalg.norm(t, axis=1)[:, None]
-        R = np.concatenate([q + np.c_[-t[:, 1], t[:, 0]] * w for w in (0, 0.0025, -0.0025, 0.0075, -0.0075)])
+        R = np.concatenate([q + np.c_[-t[:, 1], t[:, 0]] * w for w in offsets])
         k = inside(R, loop)
         for h in holes:
             k &= ~inside(R, h)
@@ -194,6 +208,47 @@ def lay(origin, directions, s, flat=None):
 def faces(lines):
     """Every closed face between crossing lines, as shapely polygons."""
     return list(so.polygonize(so.unary_union([sg.LineString(l) for l in lines])))
+
+
+def crossing(guide, boundary, reach):
+    """Finish a measured cut at a specified seam in flat metres.
+
+    Only the last tangent can grow, and only to the first crossing. Go
+    slightly through the seam so polygonize sees a node even after rounding.
+    """
+    p = np.asarray(guide, float)
+    if len(p) < 2 or not np.isfinite(p).all() or not np.isfinite(reach) or reach <= 0:
+        raise ValueError("Expected a finite guide and positive extension limit")
+    delta = p[-1] - p[-min(4, len(p))]
+    length = np.linalg.norm(delta)
+    if length < 1e-8:
+        raise ValueError("Cut has no end tangent")
+    target = sg.LineString(boundary)
+    if sg.LineString(p).crosses(target):
+        return p
+    direction = delta / length
+    ray = sg.LineString([p[-1], p[-1] + reach * direction])
+    hit = ray.intersection(target)
+    if hit.is_empty or hit.geom_type not in ("Point", "MultiPoint"):
+        raise ValueError(f"No crossing within {reach:g} m")
+    distance = hit.distance(sg.Point(p[-1]))
+    extended = np.vstack([p, p[-1] + min(distance + 1e-5, reach) * direction])
+    if not sg.LineString(extended).crosses(target):
+        raise ValueError("Cut only touches the boundary")
+    return extended
+
+
+def regions(lines, seeds):
+    """Find one distinct region for each named probe on a divided sheet."""
+    pieces = faces(lines)
+    selected = {}
+    for name, point in seeds.items():
+        piece = face(pieces, point)
+        for other, previous in selected.items():
+            if piece is previous:
+                raise ValueError(f"{name} and {other} occupy the same panel. Check the seam endpoints.")
+        selected[name] = piece
+    return selected
 
 
 def face(F, *pts):
@@ -259,6 +314,7 @@ def panel(
     open=None,
     walls=None,
     along=(),
+    fold_rows=FOLD_ROWS,
 ):
     """Vertices, normals and triangles of one panel.
 
@@ -274,7 +330,7 @@ def panel(
     for h in holes:
         h = h if area(h) < 0 else h[::-1]
         H.append(evenc(h, step))
-    P, T = mesh2d(L, H, cell, along)
+    P, T = mesh2d(L, H, cell, along, fold_rows)
     u, v = flat.back(P)
     X = s.eval(u, v)
     a, b, N = s.frame(u, v)

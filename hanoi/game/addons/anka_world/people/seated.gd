@@ -13,7 +13,7 @@ extends MeshInstance3D
 const Painted := preload("seated.gdshader")
 const Bodywork := preload("../dressing/bodywork.gd")
 
-# Folder -> mesh, look and seat. One of each, however many drive.
+# Folder -> mesh, look, seat and optionally the person alone. One of each, however many drive.
 static var _seen := {}
 var _turned := 0.0
 
@@ -36,10 +36,26 @@ static func know(folder: String) -> void:
 	from.free()
 
 
-func open(folder: String) -> void:
+func open(folder: String, furnished := false) -> void:
 	know(folder)
-	mesh = _seen[folder][0]
-	material_override = _seen[folder][1]
+	var saved: Array = _seen[folder]
+	if furnished and saved.size() == 3:
+		# seat.py maps the steering wheel to the last sixteen rows. A detailed
+		# cabin already has one. Keep the mesh of the other drivers intact.
+		var page: Texture2D = saved[1].get_shader_parameter("map")
+		var edge := 1.0 - 16.0 / page.get_height()
+		var arrays: Array = saved[0].surface_get_arrays(0)
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var all: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var kept := PackedInt32Array()
+		for i in range(0, all.size(), 3):
+			if uv[all[i]].y < edge: kept.append_array(all.slice(i, i + 3))
+		arrays[Mesh.ARRAY_INDEX] = kept
+		var figure := ArrayMesh.new()
+		figure.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		saved.append(figure)
+	mesh = saved[3 if furnished else 0]
+	material_override = saved[1]
 
 
 ## The seat alone, for the place beside them. Null if the person came without one.

@@ -6,13 +6,16 @@
 Nodes are named <part>_<finish>. How much of its surroundings each vertex sees
 goes into COLOR_0.r. For a room, the square roots of its shares of sky and ground
 light go into g and b. Both are traced by Blender (`BLENDER` names the program).
+`ATUM_OCCLUSION=cpu` selects the C sampler for the red channel only.
 """
 
 import ctypes
 import json
 import os
+import shutil
 import struct
 import subprocess
+import sys
 from pathlib import Path
 
 import meshoptimizer as mo
@@ -70,14 +73,41 @@ def join(pieces):
 
 def _blender(script, *files, log):
     here = Path(__file__).resolve().parent
-    command = [os.environ.get("BLENDER", "blender"), "-b", "--factory-startup", "--python-exit-code", "1"]
-    with open(log, "w") as out:
-        subprocess.run(
-            [*command, "-P", str(here / script), "--", *files],
-            stdout=out,
-            stderr=subprocess.STDOUT,
-            check=True,
-        )
+    occlusion = os.environ.get("ATUM_OCCLUSION", "")
+    if occlusion not in ("", "blender", "cpu"):
+        raise ValueError("ATUM_OCCLUSION must be cpu or blender")
+    if script == "occlude.py" and occlusion == "cpu":
+        compiler = shutil.which("cc")
+        if not compiler:
+            raise FileNotFoundError("ATUM_OCCLUSION=cpu requires cc")
+        sampler = here / "occlude_cpu.py"
+        command = [sys.executable, str(sampler)]
+        arguments = files
+        dependencies = [sampler, sampler.with_suffix(".c"), Path(compiler)]
+    else:
+        command = [os.environ.get("BLENDER", "blender"), "-b", "--factory-startup", "--python-exit-code", "1"]
+        arguments = ("-P", str(here / script), "--", *files)
+        dependencies = [here / script]
+
+    def trace():
+        with open(log, "w") as out:
+            subprocess.run([*command, *arguments], stdout=out, stderr=subprocess.STDOUT, check=True)
+
+    if os.environ.get("ATUM_BAKE_CACHE") != "1":
+        trace()
+        return
+
+    # Inputs include the raw positions, normals, faces and plan. Interior
+    # daylight additionally depends on the surrounding exterior shell.
+    from .stages import run_step
+
+    binary = shutil.which(command[0])
+    if not binary:
+        raise FileNotFoundError(command[0])
+    target = Path(files[-1])
+    inputs = [Path(binary), *dependencies, *map(Path, files[:-1])]
+    if not run_step(target.with_suffix(".stamp.json"), inputs, [target], command, trace):
+        print("Reused verified lighting", target.name)
 
 
 def _save(raw, path):
@@ -125,6 +155,13 @@ def openness(raw, tmp, shade, kept=False, covered=0.0):
         Path(tmp + "-open.json").write_text(json.dumps(shade))
         _blender("occlude.py", tmp + "-raw.npz", tmp + "-open.json", tmp + "-open.npz", log=tmp + "-bake.log")
     baked, out = dict(np.load(tmp + "-open.npz")), {}
+    # An intermediate variant may have only some of the lighting. Never
+    # reuse it to publish the whole car. Draft recipes use a 'none' file.
+    if kept and baked.keys() != {"none"}:
+        opaque = {f"{m}.{g}" for g, m in raw if m not in shade.get("clear", ())}
+        required = set(shade.get("targets", opaque))
+        if not required.issubset(baked):
+            raise ValueError("Incomplete kept ambient lighting. Rebuild without kept.")
     for (g, m), (v, n, f, _) in raw.items():
         k = f"{m}.{g}"
         if k not in baked:
@@ -217,7 +254,7 @@ def folds(v, n, f, least=6.0, long=0.014):
     return out
 
 
-def mend(v, n, f, i, sharp=0.95):
+def mend(v, n, f, i, sharp=0.95, *, keep_slivers=False):
     """Give corners back their own direction. Thinning can leave a face with
     the direction of the hem or wall beside it, which mirrors as a black
     spike. A shoulder drawn with large triangles turns up to 18 degrees and
@@ -228,6 +265,18 @@ def mend(v, n, f, i, sharp=0.95):
     face /= np.maximum(np.linalg.norm(face, axis=1, keepdims=True), 1e-12)
     face *= np.where((n[t] * face[:, None]).sum((1, 2)) < 0, -1, 1)[:, None]
     wrong = np.argwhere((n[t] * face[:, None]).sum(2) < sharp)
+    if keep_slivers and len(wrong):
+        # The cross product of nearly collinear edges is a poor estimate
+        # of the surface direction. Trust the three original normals only
+        # where they agree within six degrees. Still repair genuine hems.
+        which, back = np.unique(wrong[:, 0], return_inverse=True)
+        corners = t[which]
+        edges = v[corners] - v[np.roll(corners, 1, axis=1)]
+        area2 = np.linalg.norm(np.cross(edges[:, 0], edges[:, 1]), axis=1)
+        longest2 = np.max(np.sum(edges ** 2, axis=2), axis=1)
+        narrow = area2 < .02 * longest2  # altitude / longest edge
+        agree = np.sum(n[corners] * n[np.roll(corners, 1, axis=1)], axis=2).min(axis=1) > np.cos(np.radians(6))
+        wrong = wrong[~(narrow & agree)[back]]
     if not len(wrong):
         return t, n[t]
     near = n[t].copy()
@@ -256,8 +305,33 @@ def mend(v, n, f, i, sharp=0.95):
     return t, near
 
 
-def glb(rows, out, extras=None):
+def compact(row):
+    """Remove collapsed triangles after rounding to GLB precision. Keep seams and every attribute in step."""
+    g, m, v, n, f, uv, seen, day = row
+    v = np.asarray(v, np.float32)
+    if not len(f):
+        raise ValueError(f"{g}_{m}: no triangles")
+    if not np.isfinite(v).all() or f.min() < 0 or f.max() >= len(v):
+        raise ValueError(f"{g}_{m}: invalid position or index")
+    a, b, c = v[f].transpose(1, 0, 2)
+    # 10 square micrometres in the metre frame. A collapsed face can also carry a zero normal.
+    f = f[np.linalg.norm(np.cross(b - a, c - a), axis=1) > 2e-11]
+    if not len(f):
+        raise ValueError(f"{g}_{m}: no triangles with area")
+    used = np.zeros(len(v), bool)
+    used[f] = True
+    if not used.all():
+        f = (used.cumsum() - 1)[f]
+        v, n, uv, seen, day = (x[used] if x is not None else None for x in (v, n, uv, seen, day))
+    if not np.allclose(np.linalg.norm(n, axis=1), 1, atol=1e-4):
+        raise ValueError(f"{g}_{m}: invalid normal on a visible triangle")
+    return g, m, v, n, f, uv, seen, day
+
+
+def glb(rows, out, extras=None, *, counts=None):
     """One file from rows of (part, finish, v, n, f, uv, shade, daylight); the last three may be None. extras: numbers about the whole of it, for asset.extras.
+    To transfer a packed node, supply its four uint8 colour channels in
+    place of scalar shade and leave daylight empty.
     Returns its bytes of mesh."""
     data, acc, views, meshes, nodes = bytearray(), [], [], [], []
     mats = sorted({m for _, m, *_ in rows})
@@ -277,7 +351,8 @@ def glb(rows, out, extras=None):
         acc.append(d)
         return len(acc) - 1
 
-    for g, m, v, n, f, t, seen, day in rows:
+    for g, m, v, n, f, t, seen, day in map(compact, rows):
+        if counts is not None: counts[g + "_" + m] = len(f)
         at = dict(
             POSITION=put(v.astype("<f4"), 34962, "VEC3", 5126, True),
             NORMAL=put(n.astype("<f4"), 34962, "VEC3", 5126),
@@ -289,12 +364,17 @@ def glb(rows, out, extras=None):
                 at["TEXCOORD_2"] = put(t[:, 3:5].astype("<f4"), 34962, "VEC2", 5126)
                 at["TEXCOORD_3"] = put(t[:, 5:7].astype("<f4"), 34962, "VEC2", 5126)
         if seen is not None:
-            c = np.repeat((seen * 255).round().astype(np.uint8)[:, None], 4, 1)
-            c[:, 3] = 255
-            if day is not None:
-                c[:, 1:3] = (np.sqrt(np.clip(day, 0, 1)) * 255).round()
-            elif t is not None and t.shape[1] > 2:
-                c[:, 1] = (np.clip(t[:, 2], 0, 1) * 255).round()
+            if seen.shape == (len(v), 4):
+                if seen.dtype != np.uint8 or day is not None:
+                    raise ValueError("Packed colour requires four uint8 channels and no separate daylight")
+                c = seen
+            else:
+                c = np.repeat((seen * 255).round().astype(np.uint8)[:, None], 4, 1)
+                c[:, 3] = 255
+                if day is not None:
+                    c[:, 1:3] = (np.sqrt(np.clip(day, 0, 1)) * 255).round()
+                elif t is not None and t.shape[1] > 2:
+                    c[:, 1] = (np.clip(t[:, 2], 0, 1) * 255).round()
             at["COLOR_0"] = put(c, 34962, "VEC4", 5121)
             acc[-1]["normalized"] = True
         small = len(v) < 65536
@@ -396,7 +476,12 @@ def write(
             tone.get(m, 0.0005),
             lock=lock,
         )
-        t_, near = (i.reshape(-1, 3), n[i.reshape(-1, 3)]) if m in rounded else mend(v, n, f, i)
+        if m in rounded:
+            t_ = i.reshape(-1, 3)
+            near = n[t_]
+        else:
+            keep_slivers = m in mirrors and rule.get("keep_slivers", False)
+            t_, near = mend(v, n, f, i, keep_slivers=keep_slivers)
         if lock is not None:
             near = np.where(lock[t_].all(1)[:, None, None], n[t_], near)
         own = inside(v, n, seen, t_, near, seams[m]).ravel() if m in seams and seen is not None else None
@@ -417,8 +502,9 @@ def write(
                 lit[g, m][used] if (g, m) in lit else None,
             )
         )
-        count[g + "_" + m] = len(i) // 3
-    size = glb(rows, out)
+    glb(rows, out, counts=count)
     cut = along_gaps(out)  # where paint is beside a gap, for the line that the shader draws there
-    print(out, sum(count.values()), "triangles", *(["and", cut[1] - cut[0], "along the gaps"] if cut else []), len(rows), "nodes", round(size / 1e6, 1), "MB")
+    added = cut[1] - cut[0] if cut else 0
+    print(out, sum(count.values()) + added, "triangles", f"(including {added} along gaps)",
+          len(rows), "nodes", round(Path(out).stat().st_size / 1e6, 2), "MB")
     return count

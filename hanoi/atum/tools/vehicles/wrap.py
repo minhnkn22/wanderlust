@@ -47,6 +47,26 @@ def spread(t, count, seed=1):
     return of, np.c_[1 - a - b, a, b]
 
 
+_POINT_BATCH = 65536
+
+
+def _blocks(count):
+    for start in range(0, count, _POINT_BATCH):
+        yield slice(start, start + _POINT_BATCH)
+
+
+def positions(t, of, w, *, dtype=np.float32):
+    """Interpolate in double precision before rounding each complete point.
+
+    A vehicle can have over five million samples. Building all three weighted
+    corners at once would require two temporary arrays of 360 MB each.
+    """
+    points = np.empty((len(of), 3), dtype)
+    for block in _blocks(len(of)):
+        points[block] = (t[of[block]] * w[block, :, None]).sum(1)
+    return points
+
+
 def bare(all_, sheet, cell=0.006, count=5_000_000):
     """How much each triangle is seen: of those of 41 sides that it faces, the share that see it. Clear covers of lamps hide nothing. One array a row, or None for a cover."""
     looks = sheet["finishes"]
@@ -54,8 +74,9 @@ def bare(all_, sheet, cell=0.006, count=5_000_000):
     t = np.concatenate([r[2][r[4]] for r, off in zip(all_, clear) if not off]).astype(float)
     face = unit(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]))
     of, w = spread(t, count)
-    points = (t[of] * w[:, :, None]).sum(1)
-    saw, could, of, points = np.zeros(len(t)), np.zeros(len(t)), of.astype(np.int32), points.astype(np.float32)
+    points = positions(t, of, w)
+    del t, w
+    saw, could, of = np.zeros(len(face)), np.zeros(len(face)), of.astype(np.int32)
     for turn, up in [(a + u, u) for u in (2, 12, 28, 55) for a in range(0, 360, 36)] + [(0, 90)]:
         way, x, y = sides(turn, up)
         p, q = points @ (x / cell), points @ (y / cell)
@@ -78,8 +99,26 @@ def nearest(tree, at, k, reach):
     return d, np.where(np.isfinite(d), i, 0)
 
 
-def cloud(rows, share, need, gap):
-    """Points on all that shows, about `gap` apart: places, directions, shades, finish and how well each is seen."""
+def finish_vote(kinds, distances, near):
+    """Three nearest samples, nearest wins a tie. Ignore absent votes.
+
+    nearest() substitutes index zero for an unreachable sample. If only
+    one sample is in range, two such placeholders would otherwise agree
+    on the first finish and can paint a headlamp on a wheel. A point
+    without even one vote gets the underside finish in wrapped().
+    """
+    votes = kinds[near]
+    majority = np.isfinite(distances[:, 2]) & (votes[:, 1] == votes[:, 2])
+    return np.where(majority, votes[:, 1], votes[:, 0])
+
+
+def cloud(rows, share, need, gap, *, positions_only=False):
+    """Sample visible triangles about `gap` apart.
+
+    Return either just the positions or the full tuple of positions,
+    normals, shades, finish indices, visibility and finish names.
+    """
+    # Keep the same triangle order and per-piece seed in both modes.
     kinds = sorted({r[1] for r in rows})
     P, N, S, K, O = [], [], [], [], []
     for r, s in zip(rows, share):
@@ -89,21 +128,34 @@ def cloud(rows, share, need, gap):
         t = r[2][f].astype(float)
         area = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1).sum() / 2
         of, w = spread(t, int(area / gap**2) + 1, len(P))
-        P.append((t[of] * w[:, :, None]).sum(1)); N.append(unit((r[3][f][of] * w[:, :, None]).sum(1))); S.append((r[5][f][of] * w).sum(1)); K.append(np.full(len(of), kinds.index(r[1]))); O.append(s[of])
+        if positions_only:
+            P.append(positions(t, of, w, dtype=np.float64))
+            continue
+        P.append((t[of] * w[:, :, None]).sum(1))
+        N.append(unit((r[3][f][of] * w[:, :, None]).sum(1)))
+        S.append((r[5][f][of] * w).sum(1))
+        K.append(np.full(len(of), kinds.index(r[1])))
+        O.append(s[of])
+    if positions_only:
+        return np.concatenate(P)
     return (*(np.concatenate(q) for q in (P, N, S, K, O)), kinds)
 
 
 def uncovered(points, cell):
     """Without the points that another finish lies on, such as paint under a stripe."""
     P, N, S, K, O, kinds = points
-    d, i = cKDTree(P).query(P, k=9, distance_upper_bound=1.3 * cell)
-    there = np.isfinite(d)
-    i = np.where(there, i, 0)
-    way = P[i] - P[:, None]
-    up = (way * N[:, None]).sum(2)
-    aside = np.sqrt(np.maximum((way**2).sum(2) - up**2, 0))
-    over = there & (K[i] != K[:, None]) & (up > 0.0003) & (aside < 0.5 * cell) & ((N[i] * N[:, None]).sum(2) > 0.8)
-    keep = ~over.any(1)
+    # Build one tree on the full cloud. Bound only the number of queries
+    # and the nine sets of neighbours we keep live at the same time.
+    tree, keep = cKDTree(P), np.empty(len(P), bool)
+    for block in _blocks(len(P)):
+        d, i = tree.query(P[block], k=9, distance_upper_bound=1.3 * cell)
+        there = np.isfinite(d)
+        i = np.where(there, i, 0)
+        way = P[i] - P[block, None]
+        up = (way * N[block, None]).sum(2)
+        aside = np.sqrt(np.maximum((way**2).sum(2) - up**2, 0))
+        over = there & (K[i] != K[block, None]) & (up > 0.0003) & (aside < 0.5 * cell) & ((N[i] * N[block, None]).sum(2) > 0.8)
+        keep[block] = ~over.any(1)
     return P[keep], N[keep], S[keep], K[keep], O[keep], kinds
 
 
@@ -126,6 +178,7 @@ def skin(P, cell, close=1):
     at = ((P - low) / cell).astype(int)
     full = np.zeros(at.max(0) + close + 3, bool)
     full[tuple(at.T)] = True
+    del at, P
     box = np.ones((3, 3, 3), bool)
     full = ndimage.binary_closing(full, box) | full      # points fall unevenly, and a thin shell would have pinholes
     thick = ndimage.binary_dilation(full, box, close)
@@ -136,12 +189,14 @@ def skin(P, cell, close=1):
     for k in range(3): half = np.repeat(half, 3, k)
     half = half[:full.shape[0], :full.shape[1], :full.shape[2]] & air
     air = ndimage.binary_dilation(half, None, 10, mask=air)
+    del thick, half
     solid = ~ndimage.binary_dilation(air, box, close) | full
+    del air, full
     for k in range(3):
         for end in (0, 1, -1, -2): solid[tuple(end if j == k else slice(None) for j in range(3))] = False
     name, many = ndimage.label(~solid)      # bubbles that are left inside
     solid |= (name != name[0, 0, 0]) & (name > 0)
-    del air, thick, half, name
+    del name
     # Surface nets: one corner in each cube of eight cells that are not alike, one square for each pair of neighbours that differ.
     size = solid.shape
     flat = lambda q: np.ravel_multi_index(tuple(q.T), size)
@@ -235,7 +290,11 @@ def wrapped(rows, sheet, cell, need=0.10, fine=1):
     """(places, directions, triangles, finish of each triangle, the cloud). fine: how many of the points that a vehicle is asked at, as a share."""
     share = bare(rows, sheet, cell, int(5_000_000 * fine))
     P, N, S, K, O, kinds = seen_ = uncovered(cloud(rows, share, need, cell * 0.5), cell)
-    v, f = skin(cloud(rows, [None if s is None else s * 0 + 1 for s in share], 0, cell * 0.45)[0], cell)      # whatever is opaque makes the solid, seen or not
+    # Everything opaque contributes to the solid, even if hidden. This
+    # second, denser cloud only needs positions. No surface attributes
+    # from it survive into the reduced mesh.
+    solid = [None if s is None else np.ones_like(s) for s in share]
+    v, f = skin(cloud(rows, solid, 0, cell * .45, positions_only=True), cell)
     n = unit(np.stack([np.bincount(f.ravel(), np.repeat(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])[:, k], 3), len(v)) for k in range(3)], 1))
     seen = bare([("x", "x", v, n, f, np.ones(len(v)))], {"finishes": {"x": {"kind": "trim"}}}, cell * 1.5, int(3_000_000 * fine))[0]
     for _ in range(3): n = unit(n + neighbours(f, len(v)) @ n * 0.2)
@@ -248,16 +307,18 @@ def wrapped(rows, sheet, cell, need=0.10, fine=1):
     M, Q = unit((N[top][k] * here[:, :, None]).sum(1) + n * 1e-6), P[top][k]
     step = np.where(here > 0, ((Q - v[:, None]) * M[:, None]).sum(2), 0)
     v = v + M * (np.clip((step * here).sum(1) / np.maximum(here.sum(1), 1), -2.5 * cell, 2.5 * cell) * close)[:, None]
+    del step, Q, here, near
     d, k = nearest(tree, np.c_[v, M * cell], 1, 4 * cell)
     n = np.where((np.isfinite(d) & close)[:, None], N[top][k], n)
+    del M, close, top, tree
     # Finishes: what lies nearest to the middle of each triangle.
     middle, way = v[f].mean(1), unit(n[f].sum(1))
     d, k = nearest(cKDTree(np.c_[P, N * cell]), np.c_[middle, way * cell], 3, 5 * cell)
-    votes = K[k]
-    kind = np.where(votes[:, 1] == votes[:, 2], votes[:, 1], votes[:, 0])
+    kind = finish_vote(K, d, k)
     # A floor that no side sees was made up here, and is as dark as anything on the car.
     dark = min({kinds[i] for i in np.unique(K)} | ({"within"} & set(kinds)), key=lambda q: (q != "within", sheet["finishes"].get(q, {}).get("kind", "trim") != "trim", sum(int(str(sheet["finishes"].get(q, {}).get("pigment", "#ffffff"))[i:i + 2], 16) for i in (1, 3, 5)), q))
     kind = np.where(np.isfinite(d[:, 0]), kind, kinds.index(dark))
+    del d, k, middle, way
     lamp = np.array([sheet["finishes"].get(q, {}).get("kind") == "lamp" for q in kinds])
     shine = np.array([lamp[i] or sheet["finishes"].get(q, {}).get("metal", 0) > 0.7 for i, q in enumerate(kinds)])
     kind = calmed(f, len(v), kind, np.where(shine, 1.7, 1.0))

@@ -1,4 +1,42 @@
 # Wanderlust development log
+
+## Shared vehicle pipeline in Hanoi · 30 December 2026
+
+Hanoi uses Atum's shared vehicle generator, traffic meshes, crew and
+suspension. The game supplies its traffic choices, dashboard stops, VF 7
+steering and travel settings and the street cameras. All 33 models passed
+Atum's fleet audit and a 60-step turn in Hanoi. The ordinary game uses 27
+of them including its fallback. The other six were added to a test copy only.
+See the [checkpoint record](records/runs/hanoi-fleet-2026-12-30.md) for recovery,
+measurements and open visual checks.
+
+See [Hanoi's checkpoint](hanoi/STATE.md) for checks still open. The engine pin in
+`hanoi/atum.lock.json` identifies the exact shared sources and packed assets.
+
+## VF 7 door reflections, bonnet shoulder and windscreen · 28 December 2026
+
+Updated the Hanoi engine pin through `engine.py` from `cd797da` to `54b1130` on `feat/fleet-fidelity`. The source surfaces, export changes and tests live in Atum World. The exported VF 7 now has 342,366 body triangles, 184,946 cabin triangles, 11,998 at mid distance and 2,499 at far distance. Across the four meshes the size went from 18,007,744 to 17,626,768 bytes.
+
+The largest backward travel of a reflected line on the sampled doors fell from 2.12° to 0.12°. The largest transverse height change above the front wheel fell from 9.8 to 5.6 mm. Reflected light turns more evenly up the glass. The shared rig still clears the tyres and all 2,706 wiper samples land on the glass within 0.36 mm. The lower front corner worsened by 0.75 mm in one of the survey views. The reference photographs disagree at the top of the windscreen.
+
+Compared nine full and four middle quality camera pairs in Sapphire on the same parked VF 7. Verified the inputs, camera poses and game output. The software renderer reports seven texture handles at shutdown after the captures. Target frame time, appearance in other light and visual approval remain open. No other vehicle changed in this pin.
+
+## VF 7 front bodywork and glass · 27 December 2026
+
+Pinned Atum World `cd797da` through Hanoi's engine tool on `feat/fleet-fidelity`. The 90th percentile error across 660 photo measurements fell from 10.7 to 8.8 mm. The upper glass fit improved in two front views and grew in two others when measured by median vertical pixel error. Body, cabin and the two traffic meshes have 341,697, 184,655, 11,998 and 2,498 triangles. Together they take 2.02% fewer bytes. The steering check still finds at least 24.6 mm clearance. The shared fleet check instanced 27 vehicles twice each and excludes the two local stand-ins. All model, generator and test changes went into Atum World. No other vehicle changed in this pin.
+
+## VF 7 measurement and export checks · 27 December 2026
+
+Pinned Atum World `3664852` on `feat/fleet-fidelity`. The VF 7 is the only changed vehicle since `ebf1197`. The body has 344,433 triangles with seams. The cabin has 185,038. Traffic models meet their budgets at 12,000 and 2,500 triangles. The combined mesh size grew by 0.14%. Rechecked the Hanoi pin, steering sweep and 54 instances of 27 shared vehicles. Two local stand-ins are outside the shared check. The model-specific construction and the reusable fit, measurement and wheel inspection tools went into Atum World.
+
+## Hanoi VF 7 benchmark and production tools · 27 December 2026
+
+Pinned Atum World `d286247` on `feat/fleet-fidelity`. Compared with `056824a`, the VF 7 fits the rear lamp outline within 13 mm and the trim beside the rear screen within 7 mm. The four mesh files together grew 1.8%. The engine now checks reflections and can reuse verified intermediate meshes and light bakes. The editor and layout builder provide a starting point for other two-axle vehicles. Each detailed body and cabin still needs its own survey. Verified the engine pin, the exported mesh hashes and the steering clearance, with 24.6 mm at the closest tested position. The lock comparison showed no change to other vehicles. The rollout remains on hold for visual and performance review.
+
+## Hanoi VF 7 glass, paint and tyre lighting · 27 December 2026
+
+Updated the Hanoi engine pin to `3a81317` on `feat/fleet-fidelity`. Compared five middle and three full quality camera pairs against `bdf298c` in Sapphire. All 16 frames passed the game image checks. All nine Hanoi tests passed with longer local time limits. Checked steering and 54 shared traffic instances on the resulting pin. The two local stand-ins are outside the fleet check. The rear lamp corner, bonnet reflections and Mac frame times still need review.
+
 ## Big Creek, and a bridge from its engineer's own drawing · 26 December 2026
 
 Branch feat/big-creek, the engine's half is feat/arches-in-a-row, its #73. The tenth stretch goes from Dolan Creek past the reserve at Big Creek: 5.0 km, Big Creek Bridge of 1938, 11 houses of which a laser saw 8, 61,494 trees. [Where the place stands](places/bixby/STATE.md).

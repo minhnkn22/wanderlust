@@ -1,5 +1,38 @@
 # Wanderlust · Project state
 
+## Shared vehicle pipeline in Hanoi · 30 December 2026
+
+Hanoi uses Atum's shared vehicle generator, traffic meshes, crew and
+suspension. The game supplies its traffic choices, dashboard stops, VF 7
+steering and travel settings and the street cameras. All 33 models passed
+Atum's fleet audit and a 60-step turn in Hanoi. The ordinary game uses 27
+of them including its fallback. The other six were added to a test copy only.
+See the [checkpoint record](records/runs/hanoi-fleet-2026-12-30.md) for recovery,
+measurements and open visual checks.
+
+See [Hanoi's checkpoint](hanoi/STATE.md) for checks still open. The engine pin in
+`hanoi/atum.lock.json` identifies the exact shared sources and packed assets.
+
+## Hanoi VF 7 surface review · 28 December 2026
+
+The Hanoi draft pins [Atum World `54b1130`](https://github.com/anka-ventures-labs/atum-world/commit/54b1130d38149fe4a953a40c6dab0670aca6e6b3). Only the VF 7 changed in this update. In Sapphire at 09:42, compare the light just under the windows, the corner above the charging flap and the sky in the upper glass. The fitted model keeps the previous glass edges and the same paint settings. The four meshes are 2.1% smaller together. A reflection still pinches near the front pillar at close range. Keep fleet adoption and approval open pending review of the fixed views and measurements on target hardware.
+
+## Hanoi VF 7 windscreen and bonnet · 27 December 2026
+
+The Hanoi draft pins [Atum World `cd797da`](https://github.com/anka-ventures-labs/atum-world/commit/cd797da909065ff4075fd9a895d7e4069d032eec). The VF 7 has a reshaped windscreen, lower roof lip and refitted bonnet. Its cabin uses the new side window transmission. The [vehicle production protocol](hanoi/atum/tools/vehicles/PIPELINE.md) covers joint sections, moving highlights, wiper contact and daylight. Keep vehicle construction in Atum World. Leave the other vehicles unchanged while the owner reviews the Hanoi comparisons.
+
+## Hanoi VF 7 bodywork and vehicle inspection · 27 December 2026
+
+The Hanoi draft pins Atum World `3664852` for its VF 7. Its new [inspection workflow](hanoi/atum/tools/vehicles/PIPELINE.md) checks measurements before baking and again after mesh reduction. Author new recipes in Atum World. Keep the remaining fleet on its current assets pending review of the fixed Hanoi views.
+
+## Hanoi VF 7 rear quarter and bonnet · 27 December 2026
+
+The Hanoi draft pins Atum World `d286247`. The VF 7 is the benchmark for the [vehicle workflow](hanoi/atum/tools/vehicles/PIPELINE.md). Review the in-game comparisons and target-device cost before extending the approach to the fleet. [Hanoi state](hanoi/STATE.md) records the current limits.
+
+## Hanoi VF 7 surface review · 27 December 2026
+
+On `feat/fleet-fidelity`, Hanoi pins Atum World `3a81317` for a revised VF 7. The remaining fleet is unchanged. [Hanoi state](hanoi/STATE.md) records the checks and outstanding review.
+
 ## The real houses along Malibu's beach · 25 December 2026
 
 Branch feat/beach-fronts. [120 houses between the highway and the sand](docs/godot-beach-houses.md) have their real places, heights and roofs out of public surveys, and invented fronts in the manner of the place. They cost no more than the blocks before them. The engine's half is Atum World's `tools/houses` and `fronts/`.

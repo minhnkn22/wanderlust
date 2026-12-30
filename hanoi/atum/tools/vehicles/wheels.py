@@ -54,6 +54,111 @@ def orient(m, out):
     return V, N, F
 
 
+def inboard(vertices, pivot, wheelbase, lock=.54):
+    """Closest approach to the centre plane during steering, in metres.
+
+    Front tyre vertices and their pivot are in the car frame. Allow a
+    full turn of the tyre at every steering angle from -lock to +lock,
+    using the Ackermann geometry of Car._place. Applies to an upright
+    axle. Leave extra clearance for suspension travel and body roll.
+    """
+    v, p = np.asarray(vertices, dtype=float), np.asarray(pivot, dtype=float)
+    if (v.ndim != 2 or v.shape[1] != 3 or not len(v) or p.shape != (3,)
+            or not np.isfinite(v).all() or not np.isfinite(p).all()
+            or not 0 < wheelbase < np.inf or not 0 <= lock < np.pi / 2):
+        raise ValueError("Expected front tyre, pivot, positive wheelbase and steering angle in radians")
+    tangent = np.tan(lock)
+    peak = np.arctan2(tangent, 1 - abs(p[0]) * tangent / wheelbase)
+    # Put each point level with the hub at the end of its own rolling
+    # radius, then turn the wheel until that point faces directly inward
+    # or the steering hits its stop, whichever comes first.
+    lateral = (v[:, 0] - p[0]) * (-1 if p[0] < 0 else 1)
+    radius = np.linalg.norm(v[:, 1:] - p[1:], axis=1)
+    angle = np.minimum(peak, np.arctan2(radius, -lateral))
+    return float(abs(p[0]) + np.min(lateral * np.cos(angle) - radius * np.sin(angle)))
+
+
+def planted_inboard(vertices, pivot, wheelbase, lock=.54):
+    """Bound the inboard extent of a planted front tyre in body coordinates.
+
+    Like inboard(), including the suspension limits of chassis.gd. The
+    inverse body pose can move the wheel centre and tilt its axis. Bound
+    those effects separately, allowing either steering direction throughout.
+    Use the full hub height for drift, covering a body pivot anywhere from
+    road to axle, even with the bump stops off. This places an inner wall.
+    Check the outer arch separately. Wreck offsets are excluded.
+    """
+    straight = inboard(vertices, pivot, wheelbase, lock)
+    x, y, z = np.abs(pivot)
+    rise = .0028
+    roll, pitch = .095, .074 + .15 * rise
+    # Apply inverse heave, then inverse pitch, then inverse roll.
+    drift = x * (1. - np.cos(roll)) + np.sin(roll) * (y + rise + z * np.sin(pitch))
+
+    # The first component of a tilted axle is bounded below by a. A
+    # point at radius r on that wheel can reach r * sqrt(1 - a²) inward
+    # when it rolls. Reuse the whole upright sweep up to the equivalent
+    # lock, including points whose inward maximum occurs before full lock.
+    tangent = np.tan(lock)
+    peak = np.arctan2(tangent, 1. - x * tangent / wheelbase)
+    a = np.cos(roll) * np.cos(peak) - np.sin(roll) * np.sin(pitch) * np.sin(peak)
+    b = np.sqrt(max(0., 1. - a * a))
+    if peak >= np.pi / 2 or a + x * b / wheelbase <= 0.:
+        # Beyond an upright right angle the bounding sphere is conservative.
+        return float(x - np.linalg.norm(np.asarray(vertices) - pivot, axis=1).max() - drift)
+    equivalent = np.arctan2(b, a + x * b / wheelbase)
+    return float(min(straight, inboard(vertices, pivot, wheelbase, equivalent)) - drift)
+
+
+def well_wall(pivot, width, radius, wheelbase, margin=.006, lock=.60):
+    """Set the front inner wall from a tyre size, before building the rim.
+
+    A cylinder reaching the shoulder bounds every tread pattern of this
+    size, so one wall can serve several cars sharing the same platform.
+    Keep a further 6 mm (estimated) beyond the full suspension envelope.
+    Use the larger tyre for shared wheel wells. Dimensions in metres.
+    The default lock in radians is the traffic limit in streets/fleet.gd.
+    """
+    x, y, z = pivot
+    if not (0 < width < np.inf and 0 < radius < np.inf and 0 <= margin < np.inf):
+        raise ValueError("Expected positive tyre dimensions and a nonnegative margin")
+    shoulder = [x - np.copysign(width / 2, x), y, z + radius]
+    wall = planted_inboard([shoulder], pivot, wheelbase, lock) - margin
+    if wall <= 0:
+        raise ValueError("The tyre needs more than half the track")
+    return wall
+
+
+def loaded(mesh, bead, radius):
+    """Fit a tyre in wheel space to its rolling radius, in metres.
+
+    A flat spot cut at ground height would follow the wheel as it spins.
+    Leave the rim bead fixed and ease the change through the sidewall.
+    Use only where the rig gives a loaded radius. A tyre whose unloaded
+    radius extends below the axle height by design can keep that radius.
+    """
+    v, n, f = mesh
+    r = np.linalg.norm(v[:, 1:], axis=1, keepdims=True)
+    outer = r.max()
+    if not 0 < bead < min(outer, radius) or not np.isfinite(radius):
+        raise ValueError("The bead must lie inside the tread")
+    height = outer - bead
+    change = radius - outer
+    if change <= -2 * height / 3:
+        raise ValueError("This compression would fold the sidewall")
+    t = np.clip((r - bead) / height, 0, 1)
+    step = t * t * (3 - 2 * t)
+    # Stretches along a radius and along a circle. Apply the inverse
+    # transpose to normals, keeping the original tread and groove edges.
+    radial = 1 + change * 6 * t * (1 - t) / height
+    around = 1 + change * step / np.maximum(r, bead)
+    axis = v[:, 1:] / np.maximum(r, bead)
+    nr = (n[:, 1:] * axis).sum(1, keepdims=True) * axis
+    normal = np.c_[n[:, 0], nr / radial + (n[:, 1:] - nr) / around]
+    normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
+    return np.c_[v[:, 0], v[:, 1:] * around], normal, f
+
+
 def sharp(prof, r=0.0012):
     """Keep a profile's corners crisp but not knife-edged."""
     p = [prof[0]]

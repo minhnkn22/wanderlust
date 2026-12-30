@@ -1,5 +1,34 @@
 # Where the work stands
 
+## Shared vehicle pipeline in Hanoi · 30 December 2026
+
+Hanoi uses Atum's shared vehicle generator, traffic meshes, crew and
+suspension. The game supplies its traffic choices, dashboard stops, VF 7
+steering and travel settings and the street cameras. All 33 models passed
+Atum's fleet audit and a 60-step turn in Hanoi. The ordinary game uses 27
+of them including its fallback. The other six were added to a test copy only.
+See the [checkpoint record](../records/runs/hanoi-fleet-2026-12-30.md) for recovery,
+measurements and open visual checks.
+
+See [the road tests](tests/vehicles.md). Compare the same cameras and
+traffic seed at both quality settings. The 33-model comparison includes
+optional models outside the normal traffic selection. Earlier renders are
+controls and do not establish visual approval of newly exported bodies.
+
+- **VF 7 surfaces, 28 December 2026.** [Atum World `54b1130`](https://github.com/anka-ventures-labs/atum-world/commit/54b1130d38149fe4a953a40c6dab0670aca6e6b3) refits the door highlights, the rounded corner above the charging flap and the windscreen bow. Review the Neptune Grey car at 09:42 on Sapphire in both presets. The close view still shows a small pinch at the end of the bonnet near the pillar. The measured lower front corner is 6.0 mm off one outline, previously 5.3 mm. The other vehicles, traffic logic, tint and paint settings are unchanged in this update. Keep the remaining cars on their existing recipes while visual review and Mac timing are open.
+
+- **VF 7 windscreen and bonnet, 27 December 2026.** The [Atum World pin](https://github.com/anka-ventures-labs/atum-world/commit/cd797da909065ff4075fd9a895d7e4069d032eec) changes only this vehicle relative to `bdb5a4c`. The maximum rise from glass to roof fell from 23.9 to 6.7 mm over 15 mm. The largest side-view errors along the screen and bonnet fell to 8.9 and 7.5 mm. All 2,706 wiper contact samples hit the pane with at most 0.35 mm offset. The camera solutions still disagree on the top edge. Tint and gloss are estimates. Keep the rest of the fleet unchanged pending visual review and a run on target hardware.
+
+- **VF 7 fit and vehicle inspection, 27 December 2026.** The [Atum World pin](https://github.com/anka-ventures-labs/atum-world/commit/36648528edf774575726364998ec0aad766eff68) changes only the VF 7 among vehicles compared with `ebf1197`. Both bumpers, the tail beside the vertical lamps and the roof aerial were refitted. Across 660 photo samples the 90th percentile fell from 16.8 to 10.7 mm. The 27 mm windscreen discrepancy and the upper wing transition remain. Inside the wheel housing the steering test measured at least 24.6 mm clearance. The [vehicle production protocol](atum/tools/vehicles/PIPELINE.md) adds a shape check before lighting, per-axle checks and a local report viewer. Await visual approval before changing the rest of the fleet.
+
+- **VF 7 benchmark and vehicle workflow, 27 December 2026.** The earlier [Atum World pin](https://github.com/anka-ventures-labs/atum-world/commit/d2862472f9dff2d33bafd44819876dee7fc02024) changes only the VF 7 among vehicles relative to `056824a`. The rear light, glass and paint now follow a common fitted section. The measured peak along each bonnet crease is 0.254° in the reflection test. The body has 343,597 triangles including seams. The middle and far copies use 11,996 and 2,496. The four meshes grew by 325,664 bytes in total. The [production workflow](atum/tools/vehicles/PIPELINE.md) runs in an Atum World checkout with the authored recipes. Compare the rear quarter and bonnet in Sapphire before using these settings on another car. The front bumper, aerial, on-device frame time and moving reflections still need review.
+
+- **VF 7 surfaces, 27 December 2026.** The previous [Atum World pin](https://github.com/anka-ventures-labs/atum-world/commit/3a813170939debad27506b0dbc9545f968b8da7e) changes only the VF 7 among vehicles. The panoramic glass has a shallow estimated arch and a fitted seal at both front pillars. The packer preserves reflections on narrow triangles, and the tyres face outwards for lighting. Body triangles rose from 313,458 to 329,666. The middle and far copies use 11,999 and 2,498. The nine Hanoi checks passed on a copy with matching game assets. After pinning, the steering check measured 24.6 mm of clearance, and 27 shared vehicles loaded at both traffic distances. Compare the eight matched pairs at Sapphire with `bdf298c` using Neptune Grey at 09:42. The largest rear lamp outline error is 49 mm. Keep other models unchanged pending visual review and a frame time check on Mac.
+
+- **First VF 7 benchmark, 26 December 2026.** The game pinned [Atum World #75](https://github.com/anka-ventures-labs/atum-world/pull/75) at `f419f50`. This pass rebuilds only the VF 7. The tray, wheel wells, roof opening, headlamps and wheel details use the measured wheel and body references. The cabin is fitted and lit again. Its control points, driver and passenger locations, doors and wheel pivots are unchanged. Mid and far copies use 11,998 and 2,499 triangles. The roof, lamp and steering checks live in Atum World. Review in Sapphire at 09:42 with the Neptune Grey car before adopting this recipe elsewhere. The first review found a 35 mm step at the bonnet. With the corrected fit both sides measure below 10 mm. The rear lamp corner remains up to 47 mm off the photo outline, and motion and Mac performance still need review.
+
+- **Fleet, 26 December 2026.** The shared vehicle changes went into [Atum World #75](https://github.com/anka-ventures-labs/atum-world/pull/75), pinned at `662624b`. A Godot check loaded all 27 shared vehicles at both traffic distances, including taxis and bikes, and submitted 54 instances. The two local stand-ins were outside this check. The engine also brings the landscape and street tools already on the parent branch. No route, traffic mix or map inputs changed here. Run `python3 engine.py fill ENGINE` after a fresh checkout to restore the assets omitted from Git.
+
 - **Works:** Vinhomes Ocean Park from map data, 3.3 by 2.5 km: streets, fronts, water, planting, furniture, people, traffic with taxis and buses, a car to get into that also drives to six places by itself. `sh tools/all.sh`
   makes all of it from `sources/` (5 minutes 51 on a busy server).
 - **Whose code:** the place holds data and choices. Car, screen, traffic and its drawing, buses, sounds, keys, saves, photographs, clock and rain are Atum World's. `game/place/` is one short script for each kind of thing.

@@ -1,11 +1,77 @@
 # Cars
 
+Start with the [vehicle production workflow](PIPELINE.md) for the offline profile editor, proportion GLB,
+shape check, measured preview, verified lighting cache and release checks.
+Use [inspect.html](inspect.html) offline to compare two measurement reports.
+
+## Whole fleet
+
+Check the [release workflow and traffic profiles](PIPELINE.md) before promoting assets. Use
+`python3 -m tools.vehicles.outlines assets/cars/ID --mid 18 --far 40` to compare the two simplified
+silhouettes with the detailed body at 18 and 40 m. Choose the distances used by the place.
+
+`python3 -m tools.vehicles.fleet --report /tmp/fleet.json` inspects the actual installed cars and bikes.
+`python3 -m tools.vehicles.fleet --build WORK --jobs 2 vinfast_vf6 vinfast_minio_taxi` selects a batch
+from their folders, includes any base vehicle, checks the packed results and keeps them separate from
+the installed assets. See [batch production](PIPELINE.md#build-several-vehicles) for options, reuse and limits.
+`python3 -m tools.vehicles.rolling assets/cars/vinfast_vf6` measures the tread over all angles.
+`python3 -m tools.vehicles.arches assets/cars/* --dense` checks the space for a turning wheel as the
+body moves. See [limits and supported parts](PIPELINE.md#clear-the-body-while-turning).
+
+To try the optional local ambient occlusion tracer set `ATUM_OCCLUSION=cpu`. It needs a C compiler.
+The packer sends only `occlude.py` jobs to the shared tracer. Interior daylight still needs Blender.
+`ATUM_OCCLUSION=blender` explicitly selects Blender for that bake. The fleet command records its
+choices in `recipes/fleet.json`. The VF 6 alone normally uses its CPU sampler unless BLENDER is set. Preserve the sample count
+and compare the shading before choosing a release. The two algorithms can disagree in tight crevices.
+Changing the tracer invalidates the corresponding lighting cache.
+Run `python3 -m tools.vehicles.inspection assets/cars/ID` to check the saved wheels without Blender. See the [VF 7 benchmark](../../recipes/cars/vinfast_vf7/README.md) for timings and measured limits.
+
 Two ways to a car folder that `addons/anka_world/vehicles/car.gd` opens:
 
 | For | Way | Effort |
 | --- | --- | --- |
 | The player's own: to sit in and look at from 30 cm | Measured from photographs, below | Days |
 | The others on the road | Somebody's openly licensed model, by `adopt.py` | A recipe of 40 lines, about an hour with choosing and looking |
+
+## Set out a body before fitting panels
+
+`datum.RunningGear` gives the axle stations, wheel pivots, rim and unloaded tyre radii in the car's frame.
+Use metres for dimensions except the tyre section (mm), aspect ratio (percent) and rim diameter (inches).
+Supply the height under load separately. Check measured hub marks with `check_marks` before fitting the shell.
+A mark on the outward wheel face fixes its height and station. Use an independent track measurement or estimate
+for its lateral position. `inner_wall(lock, margin)` gives the largest safe positive X at the inner wall of the
+right wheel housing. It sweeps the section and radius through the inside wheel's angle in radians about the hub.
+This is a static clearance check. Suspension travel, caster, steering offset and damage need separate checks.
+
+`panels.crossing(guide, boundary, reach)` extends a cut along its last tangent to the first crossing of the
+specified boundary, up to a distance in flat metres. Leave room for a 10 µm overrun. Use
+`panels.regions(lines, seeds)` to require distinct named pieces on the sheet. Two probes that pick the same
+piece fail the build. These checks work on flat guides such as a roof channel or door waist trim.
+They cannot detect an opaque piece added after cutting.
+
+Use `visibility.depth(vertices, faces, across, along, axis, sign)` to inspect exported geometry. It returns
+the largest signed depth at each grid point, negative infinity in empty space. Coordinates are the remaining
+axes in XYZ order. Rows follow the second coordinate. Both windings count. Work scales with triangle bounds
+overlapping samples, in tiles of 32 rows and up to 1,024 triangles. Use a local grid near the opening.
+Geometry between rays, material transparency and specular highlights still need a rendered check.
+Run `python3 tests/body_panels.py` for invented cases and `python3 tests/vf7.py` for the exported example.
+These checks run offline and add no draw calls. The shared paint and glazing shaders accept optional
+`coat_roughness` and `outside_specular` respectively. The defaults stay 0.03 and 0.72.
+
+### Preserve reflections when reducing a painted mesh
+
+A long, narrow triangle can have a face normal almost perpendicular to the original surface.
+In the finish settings for `pack.write`, use `mirrors={"paint": dict(error=.00022, turn=.28, keep_slivers=True)}`
+for the VF 7 example. The turn weight gives surface direction more influence when choosing edges to collapse.
+The optional flag changes how the packer repairs normals after that choice. On triangles whose altitude is
+less than 2% of their longest edge it keeps the source directions if all three agree within 6 degrees.
+Corners beside a turned hem can disagree and still need the usual repair. Leave the flag off if the
+source normals are unreliable. It has no effect on finishes in `rounded`, which already keep their normals.
+
+This adds offline work proportional to the number of faces flagged for repair. A higher turn weight can
+increase the triangle count. Compare the exported paint with the original cut sheet under moving lights.
+`python3 tests/vehicle_tools.py` checks a horizontal panel, a vertical panel and a real change of direction.
+The VF 7 recipe gives the cost on one car. Other recipes keep their settings.
 
 ## Taking in somebody's model
 
@@ -113,6 +179,11 @@ the drawing's edges laid over the photograph. `GODOT` names the program.
 At run time `addons/anka_world/vehicles/bodywork.gd` reads the file and a data sheet
 that gives each finish its paint, cloth or glass and each part its pivot.
 
+The optional `--far-limit` sets how much simplification loss the most distant mesh can take
+before the reducer stops above its target. Default 0.0003 in the reducer's weighted error metric.
+It leaves the middle distance alone. A higher limit can remove thin trim or shift a lamp facet.
+Compare silhouettes and run `tests/vehicle_meshes.py` after changing it. The triangle budget remains a target.
+
 ## A cabin
 
 Three modules, each made of the one before, and a heap `{(part, finish): [mesh, ...]}` that a recipe fills.
@@ -192,3 +263,16 @@ draw the light copy, they are darker but not even. Edges against glass and black
   `gap` is the slot that is seen. Ask `panels.panel` for its `walls` to finish them dark.
 
 `tests/vehicle_tools.py` checks every step on invented shapes with known answers.
+
+### Lamp coverage and mesh checks
+
+Run `python3 tests/vehicle_meshes.py` at the repository root. The writer discards faces that collapse at
+float32 precision, keeps seam coordinates, normals, shade and daylight indexed together, and counts
+the retained triangles. The check covers bodies, cabins, extras and both distance copies.
+
+After thinning, `far.keep_lamps` matches missing exterior finishes to nearby facets on the same side of
+the body. It samples across the full emitter, including the interior of flat lenses. The 60 mm search
+limit and 50 mm centre allowance are estimates. No faces are added. Vertex attributes are split along
+the new finish boundaries. A large facet can still approximate a much smaller bulb. The audit checks
+both halves of paired sources, including inherited taxi lamps. It cannot establish visibility from every
+angle, exact luminous area or whether an indicator is bright enough in motion. Inspect a build as well.

@@ -58,6 +58,7 @@ func setup(place) -> void:
 	if main.parts.has("finish") and main.parts.finish.finish.cheap: fleet.most = 1
 	# One picture of the street for the paint and glass of all vehicles near the eye.
 	if main.parts.has("finish"): fleet.mirror = main.parts.finish.finish.mirror
+	fleet.drivers = Fleet.people("res://assets/people/rocketbox")
 	add_child(fleet)
 	fleet.setup(main.traffic, models)
 	var kinds := Fleet.kinds(models)

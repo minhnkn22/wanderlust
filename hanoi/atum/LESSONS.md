@@ -85,6 +85,15 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **What is drawn nearer than it is bends between its corners.** A far road squeezed toward the eye rose above its own cars, and only from far enough up. Give long pieces corners close together, and paint what lies on one plane in order instead of stacking it in steps.
 - **Move the eye before you call a backdrop done.** From where it was made everything fitted. From 8 m aside the painted skyline stood in front of the fields. Put a loud colour in place of the sky, and holes show themselves.
 
+- A painted roof covered the entire panoramic glass even though the glass node existed and the silhouette
+  matched the photographs. A roof channel stopped short of the hatch seam, so two probes selected the
+  same region. Require distinct regions, form the full inset before splitting at the centre, then cast rays
+  through the finished opening. Check just below the glass too. A black backing strip can hide there.
+
+- A smoother body fit moved a narrow bonnet return and left a black wedge in side view. The silhouette
+  barely changed. Inspect transverse sections over the shared edge as well as the outline. Check both
+  sides again after mesh reduction, where a long triangle can span several stations.
+
 ## Motion and feel
 
 - **Between two frames blend points, not a turn and a way.** Where a bone's turn is told about the feet, half a turn with half a way throws the hand aside: 22 cm here, unseen in still pictures of whole frames. Look between the frames too.
@@ -378,3 +387,85 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **An optional tag that is missing says nothing.** A bridge without `layer` was still a bridge. Where a tool of others leans on a tag, give it what the rest of the entry already says, and test with an entry that has the least.
 - **Two sources that differ tell which one is wrong.** The map had a bridge of 69 m and the inventory one of 80, and nobody compared them, so the road dived into the gorge at its end for three stretches. It showed when a second map of the same bridge gave it another height. Print both numbers where they meet, and look at the profile of a road and not only at the road.
 - **What lies in pieces side by side is reckoned as one.** Nine maps each knew the right waves for themselves, and at every line between two a crest would have jumped by up to half a wave. A test that only asks whether both have a file does not see that. Hold the numbers of both sides against each other on the line itself, also where nobody owns the ground. Handing numbers on from one piece to the next looked like the cure and only moved the jump to where the test did not look: the first piece never learns from the second. Go round until nothing changes, and test that a thing cut up is the thing in one piece.
+- **The builders drew it.** What a laser from the air cannot see below a deck stood in a public journal of 1939, with every span to the inch. Look for who built a thing and where they wrote of it before guessing from photographs, and lay the drawing over the survey: where both know a line, they check each other.
+- **What is called a height is a difference.** A sheet of heights of plants had trees on a bare rock, because the ground it counted from was not ours. Ask of every such number from where it was measured, and hold it against the other half when that exists.
+- **Try a new rule on the old places before it is one.** A rule that took 25,000 points of rock out of seven stretches took 360,000 out of three others, where the survey was of another year. The count alone gave it away. Print how much a cure changes, for every place that has it, and look at the one that is out of line.
+- **A good library has a bad file.** Tracks shone like wet brick through eight stretches, and light, rain and colour were all looked at first. The scan's own roughness was nought in every pixel, as published. When a surface looks wrong, print the least, the mean and the greatest of each of its pictures before touching the light, and let the tool that fetches look once so that nobody else has to.
+
+## Vehicle reflections
+
+- **A silhouette cannot locate the top of a curved pane.** The VF 7 roof followed the side photograph while
+  its centre dipped almost 36 mm below the glass to either side. Fit sections as well as outlines, identify
+  estimates, then check the glass crown and the adjoining pillar seals on the reduced mesh.
+- **Compare reflections before and after export.** The VF 7 bonnet developed bright specks despite less
+  than a millimetre of height error in the central sample. A very thin triangle had been given a sideways
+  normal during repair. Test the three original directions for agreement before trusting its face normal.
+  On dark wheels check the direction of the sidewalls before adjusting the material or baking shade.
+- **Look along a crease and across its inner slope.** Preserving the VF 7 bonnet ridges alone left
+  a sharp change in the reflections where the ridges fade into the centre. Inspect both sides of
+  the packed car and sample the inner slopes separately. The bend across the crest itself is intentional.
+- **Charge for lighting only when its inputs change.** Paint packing can change while the geometry
+  used by the ray tracer stays identical. Check the input arrays, plan, tracing code, executable and
+  saved result. Include the outside shell when testing whether the cabin still gets the same light.
+- **Record which part touched each measured contour.** A search strip for the VF 7 roof picked up
+  the neighbouring aerial. Keep the full score for comparison, then test the fin and roof separately.
+  Reject tangent planes when the interior pixel falls on the traced edge. A zero normal can make an
+  arbitrarily bad surface look exact.
+- **Check how often a reflection reverses.** Several independent adjustments to the VF 7 tail
+  matched the outline yet made the panel look dented beside the lamp. Fit one continuous section
+  and measure total change of reflected elevation on short, unbroken strips of the exported paint.
+
+- **Measure both sides of a join.** The VF 7 had no hole above the windscreen yet the
+  roof rose 24 mm in the next 15 mm. Follow the actual glass edge across the car, then check
+  every sample between the glass and roof. A side outline and a single section both missed it.
+- **Check the simplified centre under moving light.** Preserving only the bonnet ridges left
+  visible facets where the surface was shallow. Inspect the packed normals under a moving
+  stripe and compare with the fitted surface before spending triangles.
+- **Use one source for glass transmission.** Changing the VF 7 window tint left two old
+  sets of values in the cabin. Read each opening and the daylight bake from the finish
+  used to draw the pane. Recheck the rain grid against the exported glass after every refit.
+
+## VF 7 reflections · 28 December 2026
+
+- **Check the light across a join.** The first rounded bonnet passed the height test.
+  A painted strip tucked under the two sheets still turned a reflected ray by up to
+  26° in a quarter millimetre. Keep its tucked positions and take shading directions
+  from the common curved section. Inspect the transition obliquely from both sides.
+- **Test the actual simplified doors.** Identical left and right source skins produced
+  very different reflections. First follow the measured line above each handle, then
+  check the broad panel below. Sparse fixed vertices still allowed long triangles
+  through a highlight. Keep the sampled patches and recheck cost after lighting.
+
+## On the road · 29 December 2026
+
+- **Move the probe past the shop.** White flares at the corners of signs turned into black cars
+  several frames later. Taking the cars out left the flares. Reading the lettering in isolation
+  found a non-finite colour on Vulkan llvmpipe where both texture gradients disappeared at the
+  clamp. One such sample spread through the street reflection. A limit on emission alone still
+  failed. Keep linear mipmaps on the lettering atlas and try `tests/atlas_colours.gd` with a display.
+  A constant coloured board has to stay that colour right into the corners.
+  The empty seat and wheel in a traffic car also use a constant texture coordinate. Check both
+  a furnished player cabin and a traffic copy with the same camera. Only the latter flared.
+- **Roll the finished tyre all the way round.** Four poses missed flat spots. Take all referenced
+  rubber vertices in the plane of rotation, about the axle from the sheet. On their convex hull,
+  the nearest supporting line and furthest corner give the two limits. Keep any intentional loaded
+  axle height separate. Then check the moving car on a bend. The two sides travel different distances.
+- **Check the assembled variant.** Replacing one named wheel or lamp must leave its siblings in
+  place. Use the game's merge rules before building the distance copies. Make and check a base
+  before its variant, including when the build starts by asking for the variant alone.
+- **Look back through the windscreen.** In a furnished cabin a traffic pose brought along a second
+  wheel and two seats. Keep just the person there. Use the pose's hand position relative to the
+  eyes and the cabin's steering pivot to align them. Check the view from the pavement, from the
+  driver's seat and after parking. Occupancy and ignition can change independently.
+- **Try every plate that can appear in play.** The alternate tall plate entered a tailgate by
+  31 mm from the centre plane where the long one reached 6 mm. A coarse probe missed peaks between
+  samples. Take extrema inside the plate rectangle. Check median depth independently so a fix cannot
+  leave the plate floating.
+- **Measure the ground twice.** A wheel with a correct rolling radius can still lose 46 mm at a
+  distance change. Compare the lowest referenced tread vertex on each simplified wheel with the same
+  tyre at rest. Keep the loaded suspension datum. A single translation of the car moves the other
+  three wheels as well.
+- **Sparse neighbourhoods need a real vote.** Two missing samples in a three-neighbour query
+  can agree on the same sentinel index. A tyre acquired a headlamp finish that way. Use real
+  neighbours only, fall back to the closest one on a tie and invalidate caches that recorded the
+  old vote.

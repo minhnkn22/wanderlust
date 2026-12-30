@@ -3,7 +3,10 @@
     python3 -m tools.vehicles.far                          every vehicle in assets/, from the root of this repository. Some three minutes each
     python3 -m tools.vehicles.far assets/cars/model_y      one of them
         --mid 12000 --far 2500                             how many triangles, if not as LEVELS says
-        --kept FOLDER                                      keeps the skins there, and takes them from there while the vehicle has not changed
+        --far-limit 0.0003                                allowed simplification loss at the far distance only
+        --far-cell 0.018                                  separate grid spacing in metres for the far copy
+        --kept FOLDER                                      reuse verified skins in a private work directory
+        --match-contact                                    match each stationary tyre to its close contact plane
 
 Nothing has to be said for one vehicle or another. wrap.py casts it in one closed skin that wears what is seen of its finishes, and thin.c takes the edges out of that whose loss
 shows least, in place or in direction. Then the directions and shades at the corners that are left are chosen so that what is drawn between them is as close to the full body as can
@@ -29,6 +32,8 @@ from .pack import glb
 from .parts import panes, whose
 from .wrap import C, ptr, spread, unit, wrapped
 
+# Same keys as vehicles/folder.gd. A taxi can change one part without losing the wheels.
+BY_ENTRY = ("finishes", "parts", "lights")
 TYPES = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 WIDE = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 # How fine the grid is, and how many triangles a copy has: a scooter, a car, a bus.
@@ -44,8 +49,12 @@ ENDS = 20
 REACH = {"bike": 0.01, "car": 0.03, "bus": 0.048}
 
 
-def rows(path):
-    """(part, finish, vertices, normals, triangles, openness) for each node of a file that pack.py wrote."""
+def rows(path, *, packed=False):
+    """Read each node as (part, finish, vertices, normals, triangles, openness).
+
+    `packed=True` returns pack.glb rows instead, retaining the original
+    texture coordinates and colour bytes for a close-up variant.
+    """
     raw = Path(path).read_bytes()
     n = struct.unpack("<I", raw[12:16])[0]
     plan, data = json.loads(raw[20:20 + n]), raw[28 + n:]
@@ -62,25 +71,46 @@ def rows(path):
         part, finish = node["name"].split("_")[:2]
         one = plan["meshes"][node["mesh"]]["primitives"][0]
         at = one["attributes"]
-        seen = read(at["COLOR_0"])[:, 0] / 255 if "COLOR_0" in at else np.ones(len(read(at["POSITION"])))
-        yield part, finish, read(at["POSITION"]), read(at["NORMAL"]), read(one["indices"]).reshape(-1, 3).astype(np.uint32), seen.astype(np.float32)
+        v, n = read(at["POSITION"]), read(at["NORMAL"])
+        f = read(one["indices"]).reshape(-1, 3).astype(np.uint32)
+        colour = read(at["COLOR_0"]) if "COLOR_0" in at else None
+        if not packed:
+            seen = colour[:, 0] / 255 if colour is not None else np.ones(len(v))
+            yield part, finish, v, n, f, seen.astype(np.float32)
+            continue
+        uv = read(at["TEXCOORD_0"]) if "TEXCOORD_0" in at else None
+        if "TEXCOORD_2" in at:
+            # pack.glb takes seven columns for Godot's CUSTOM0. The
+            # pattern weight in column three lives in the green byte.
+            weight = colour[:, 1] / 255 if colour is not None else np.zeros(len(v))
+            uv = np.c_[uv, weight, read(at["TEXCOORD_2"]), read(at["TEXCOORD_3"])]
+        yield part, finish, v, n, f, uv, colour, None
 
 
-def folder(path):
+def folder(path, *, inputs=None):
     """The rows of a whole car with its sheet, and the names of those that the folder brings itself: all of them, unless it builds on another car."""
     path = Path(path)
     sheet = json.loads((path / "sheet.json").read_text())
+    if inputs is not None:
+        inputs.append(path / "sheet.json")
+        mesh = path / ("extra.glb.bin" if "base" in sheet else "body.glb.bin")
+        if mesh.is_file():
+            inputs.append(mesh)
     if "base" not in sheet:
         whole = list(rows(path / "body.glb.bin"))
         return whole, sheet, {r[0] + "_" + r[1] for r in whole}
-    under, base, _ = folder(path.resolve().parent / sheet["base"])
+    under, base, _ = folder(path.resolve().parent / sheet["base"], inputs=inputs)
     more = list(rows(path / "extra.glb.bin")) if (path / "extra.glb.bin").exists() else []
     own = {r[0] + "_" + r[1] for r in more}
     left = [r for r in under if r[0] + "_" + r[1] not in own and not any(fnmatchcase(r[0] + "_" + r[1], w) for w in sheet.get("without", []))]
-    return left + more, {**base, **sheet, "finishes": {**base["finishes"], **sheet.get("finishes", {})}}, own
+    merged = {**base, **sheet}
+    for key in BY_ENTRY:
+        if key in base and key in sheet:
+            merged[key] = {**base[key], **sheet[key]}
+    return left + more, merged, own
 
 
-def reduce(v, n, f, kind, seen, loud, shine, most, ends=1, turn=0.03, hold=0.1, limit=3e-4):
+def reduce(v, n, f, kind, seen, loud, shine, most, ends=1, turn=0.03, hold=0.1, limit=3e-4, *, tread=None):
     """`most` triangles of a skin that somebody sees. loud, shine: see worth(). turn: metres that a direction counts for. hold: how firmly borders keep their line.
     limit: the loss, in square metres times square metres off, that is worse than up to three times as many triangles: a cage of tubes has no lighter copy."""
     side = unit(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]))
@@ -92,6 +122,9 @@ def reduce(v, n, f, kind, seen, loud, shine, most, ends=1, turn=0.03, hold=0.1, 
     # What stands out farthest meets things first and makes the outline, and a bull bar is only tubes, a mirror a small box on a thin arm: they went before anything else.
     middle, low, high = v[f].mean(1), v.min(0) + 0.08, v.max(0) - 0.08
     weight = np.where((middle[:, 0] < low[0]) | (middle[:, 0] > high[0]) | (middle[:, 2] < low[2]) | (middle[:, 2] > high[2]), weight * ends, weight)
+    if tread is not None:
+        from .traffic_contact import tread_priority
+        tread_priority(weight, middle, kind, *tread)
     x, f, kind = np.ascontiguousarray(np.c_[v, n * turn].astype(np.float64)), np.ascontiguousarray(f.astype(np.int32)).copy(), kind.astype(np.int32).copy()
     e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]).astype(np.int64)
     of, key = np.tile(np.arange(len(f)), 3), np.sort(e, 1) @ [len(v), 1]
@@ -190,19 +223,29 @@ def fitted(v, n, f, kind, points, cell, reach, count=400000):
     return unit(best(np.ones(len(p), bool), sure, want, lambda A: n)), np.clip(best(some, sure, shade[:, None], mean)[:, 0], 0, 1)
 
 
-def worth(skin, sheet, mirror, lamp):
+def worth(skin, sheet, mirror, lamp, tyre_weight=1., *, priority_lamps=()):
     """What a loss on each finish counts for, and how many times more its direction counts, for what mirrors.
     A panel may be a millimetre off and nobody sees it, but half a degree bends what it mirrors, and from one triangle to the next that looks crumpled. So paint and glass get their
     triangles from what does not mirror: tyres, wheel houses, unpainted plastic. Only the direction is raised, else stripes, badges and outlines would pay for it."""
     v, _, f, kind, points, _ = skin
     area = np.maximum(np.bincount(kind, np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1) / 2, len(points[5])), 1e-6)
+    for name in priority_lamps:
+        if sheet["finishes"].get(name, {}).get("kind") != "lamp" or name not in points[5]:
+            raise ValueError(f"No such lamp in wrapped surface: {name}")
     loud, shine = np.ones(len(area)), np.ones(len(area))
     for i, name in enumerate(points[5]):
         finish = sheet["finishes"].get(name, {})
         # By night the lamps are what is seen, and the smaller one is the sooner it would go.
-        if finish.get("kind") == "lamp": loud[i] = np.clip(lamp / area[i], 1, 60)
+        if finish.get("kind") == "lamp":
+            # A small paired emitter can lose its last face on one side.
+            # Raise the cost of removing these faces before cutting the mesh.
+            loud[i] = np.clip(lamp / area[i], 1, 60) * (2 if name in priority_lamps else 1)
         elif finish.get("kind") in ("paint", "glass") and not finish.get("lamp"): loud[i], shine[i] = max(mirror / 6, 1), mirror
         elif finish.get("rough", 1) < 0.25 and finish.get("metal", 0) < 0.5 and area[i] > 0.3: loud[i], shine[i] = max(mirror / 6, 1), mirror / 2
+        # Budget more of the same far copy for a round tyre at road level.
+        # Rubber is a named finish, not a new material or a change to the paint.
+        if name == "rubber":
+            loud[i] *= tyre_weight
     return loud, shine
 
 
@@ -233,31 +276,241 @@ def crumpled(v, n, f, kind, points, reach, shine, many=12):
     return share(np.linalg.norm(off, axis=1), np.repeat(size, many)), share(np.linalg.norm(mean[a] - mean[b], axis=1), np.minimum(size[a], size[b]))
 
 
-def main(path, levels={}, kept=None, said=print, fine=1):
-    """Writes the copies of the vehicle in that folder. levels: {"mid": triangles}, for others than LEVELS says. fine: a share of the points that a vehicle is asked at, enough for a small shape."""
+def traffic_lamps(rows, sheet):
+    """Positions of exterior light sources, including inherited ones on a taxi."""
+    lamps = {}
+    for _, m, v, *_ in rows:
+        if m.startswith(("beam", "drl", "turn-", "brake", "tail", "reverse")) and sheet["finishes"].get(m, {}).get("kind") == "lamp":
+            lamps.setdefault(m, []).append(v)
+    return {m: np.vstack(parts) for m, parts in lamps.items()}
+
+
+def stray_lamps(whole, copy, sheet):
+    """Luminous finishes on wheels that carried no such light up close."""
+    def wheel_lights(rows):
+        return {(part, finish) for part, finish, *_ in rows
+                if sheet.get("parts", {}).get(part, {}).get("role") == "wheel"
+                and sheet["finishes"].get(finish, {}).get("kind") == "lamp"}
+
+    return sorted(f"{p}_{m}" for p, m in wheel_lights(copy) - wheel_lights(whole))
+
+
+def missing_lamps(whole, made, sheet):
+    """Check both sides of a paired lamp. Ignore a 5 cm strip at the centre
+    so shifting a centre stop light slightly does not count as losing a side."""
+    original, copy = traffic_lamps(whole, sheet), traffic_lamps(made, sheet)
+    lost = {}
+    for m, points in original.items():
+        if m not in copy:
+            lost[m] = [False, True]
+        elif points[:, 0].min() < -.05 and points[:, 0].max() > .05:
+            x = copy[m][:, 0]
+            if x.min() >= 0:
+                lost[m] = [False]
+            elif x.max() <= 0:
+                lost[m] = [True]
+    return lost
+
+
+def keep_lamps(made, whole, sheet):
+    """Where thinning lost a lamp or half a pair, give it existing facets of the skin.
+
+    Partition by side for a pair sharing one finish. The six centimetre search
+    limit is an estimate for the thickness of a cover plus thinning error.
+    Keep the closest patches, never claim glass, wheels or another
+    light. This keeps the same closed surface, budget and vertex shading.
+    """
+    missing = missing_lamps(whole, made, sheet)
+    if not missing:
+        return made
+    spare = []
+    for i, (group, m, v, n, f, *_) in enumerate(made):
+        if group != "far" or sheet["finishes"].get(m, {}).get("kind") in ("lamp", "glass", "inside"):
+            continue
+        a, b, c = v[f].transpose(1, 0, 2)
+        area = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2
+        spare.extend((i, j, p, size) for j, (p, size) in enumerate(zip((a + b + c) / 3, area)) if size > 1e-11)
+    if not spare:
+        return made
+    centres = np.array([p for _, _, p, _ in spare])
+    areas = np.array([a for _, _, _, a in spare])
+    taken = np.zeros(len(spare), bool)
+    changed = {}
+    # Sample the interior too. A flat lens may have no vertices between its edges.
+    weights = np.array([(i, j, 8-i-j) for i in range(9) for j in range(9-i)]) / 8
+    for m in sorted(missing):
+        source = np.vstack([v[f] for _, finish, v, _, f, *_ in whole if finish == m])
+        samples = (weights @ source).reshape(-1, 3)
+        for right in missing[m]:
+            points = samples[(samples[:, 0] >= 0) == right]
+            if not len(points):
+                continue
+            gap = cKDTree(points).query(centres)[0]
+            eligible = ~taken & ((centres[:, 0] >= 0) == right) & (gap < .06)
+            if not eligible.any():
+                continue
+            # A large triangle can wash out a small indicator. Prefer faces
+            # with comparable dimensions. Follow long, narrow strips too.
+            score = gap + .075 * np.sqrt(areas)
+            closest = np.argmin(np.where(eligible, score, np.inf))
+            use = eligible & (score <= min(.023, score[closest] + .013))
+            use[closest] = True
+            taken |= use
+            for k in np.flatnonzero(use):
+                i, j, _, _ = spare[k]
+                if i not in changed:
+                    changed[i] = np.full(len(made[i][4]), made[i][1], dtype=object)
+                changed[i][j] = m
+    return _lamp_faces(made, changed, missing)
+
+
+def pair_stop_lamps(made, whole):
+    """Repair a pair of rear stop ribbons on a body with a separate centre lamp."""
+    from .common_cars_lenses import stop_faces
+    changed = stop_faces(made, whole)
+    return _lamp_faces(made, changed, {"brake"}) if changed else made
+
+
+def _lamp_faces(made, changed, receiving):
+    """Move selected facets into lamp nodes without rebuilding the skin."""
+    out, patches = [], {}
+    for i, row in enumerate(made):
+        if i not in changed:
+            if row[0] == "far" and row[1] in receiving:
+                patches.setdefault(row[:2], []).append((row[2], row[3], row[4], row[6]))
+            else:
+                out.append(row)
+            continue
+        g, m, v, n, f, uv, seen, day = row
+        assert uv is None and day is None
+        for finish in sorted(set(changed[i])):
+            used, inv = np.unique(f[changed[i] == finish], return_inverse=True)
+            patches.setdefault((g, finish), []).append((v[used], n[used], inv.reshape(-1, 3), seen[used]))
+    for (group, finish), pieces in patches.items():
+        v, n, f, shade = zip(*pieces)
+        offsets = np.cumsum([0] + [len(q) for q in v[:-1]])
+        tri = np.vstack([q + off for q, off in zip(f, offsets)]).astype(np.uint32)
+        out.append((group, finish, np.vstack(v), np.vstack(n), tri, None, np.concatenate(shade), None))
+    return out
+
+
+def keep_details(made, details):
+    """Join static details to the matching body finish in a distance mesh.
+
+    The wrap can miss a long component thinner than a grid cell. Give it
+    a simple closed copy of its own. Each detail is a finish, positions,
+    normals, triangles and per-vertex openness in the vehicle frame.
+    """
+    rows = list(made)
+    slots = {r[1]: i for i, r in enumerate(rows) if r[0] == "far"}
+    for finish, v, n, f, shade in details:
+        if finish not in slots:
+            slots[finish] = len(rows)
+            rows.append(("far", finish, v, n, f, None, shade, None))
+            continue
+        i = slots[finish]
+        _, _, p, b, t, uv, seen, day = rows[i]
+        assert uv is None and day is None
+        rows[i] = ("far", finish, np.vstack([p, v]), np.vstack([b, n]),
+                   np.vstack([t, f.astype(np.uint32) + len(p)]), None, np.concatenate([seen, shade]), None)
+    return rows
+
+
+def cached_skin(keep, outside, sheet, pitch, fine, inputs):
+    """Keep an unreduced surface for repeated trials in private work.
+
+    Fingerprint what wrapping actually sees after reading the meshes and
+    separating panes. Changing how the copy is thinned, shaded or packed
+    need not trigger another wrap. Cache files are trusted local pickles.
+    """
+    import hashlib
+    import scipy
+    from . import stages
+
+    key = hashlib.sha256()
+    key.update(json.dumps(sheet["finishes"], sort_keys=True).encode())
+    for part, finish, *data in outside:
+        key.update(json.dumps([part, finish]).encode())
+        for values in data:
+            array = np.ascontiguousarray(values)
+            key.update(str((array.dtype.str, array.shape)).encode())
+            key.update(array)
+    settings = dict(cell=pitch, fine=fine, numpy=np.__version__, scipy=scipy.__version__,
+                    outside=key.hexdigest())
+    files = [*inputs, Path(__file__).with_name("wrap.py"), Path(__file__).with_name("thin.c")]
+    keep.parent.mkdir(parents=True, exist_ok=True)
+
+    def cast():
+        nonlocal current
+        current = wrapped(outside, sheet, pitch, fine=fine)
+        draft = keep.with_name(keep.name + ".new")
+        with draft.open("wb") as stream:
+            pickle.dump(current, stream)
+        draft.replace(keep)
+
+    current = None
+    if stages.run_step(keep.with_suffix(".skin.json"), files, [keep], settings, cast):
+        return current
+    with keep.open("rb") as stream:
+        return pickle.load(stream)
+
+
+def main(path, levels={}, kept=None, said=print, fine=1, far_limit=None, far_cell=None, far_tyre_weight=1.,
+         match_contact=False, details=(), far_tread=False, paired_stops=False, single_lamps=(), priority_lamps=()):
+    """Write the traffic copies. levels overrides the default triangle limits.
+
+    paired_stops restores missing outboard brake ribbons, single_lamps
+    names small emitters to keep legible in the far copy. priority_lamps
+    doubles the reduction weight of selected lamps in that copy only.
+    fine is the share of sample points to use. Reserve the triangles for
+    keep_details before simplifying each level. far_tread increases the
+    reduction cost of the low tyre facets on the more distant mesh.
+    """
+    if far_limit is not None and (not np.isfinite(far_limit) or far_limit <= 0):
+        raise ValueError("The far loss limit must be positive and finite")
+    if not np.isfinite(far_tyre_weight) or far_tyre_weight < 1:
+        raise ValueError("The far tyre weight must be finite and at least 1")
+    if far_cell is not None and (not np.isfinite(far_cell) or far_cell <= 0):
+        raise ValueError("The far grid spacing must be positive and finite")
     path = Path(path)
-    whole, sheet, own = folder(path)
+    files = []
+    whole, sheet, own = folder(path, inputs=files if kept else None)
+    details = tuple(details)
+    reserve = sum(len(f) for _, _, _, f, _ in details)
+    if any(name not in sheet["finishes"] for name, *_ in details):
+        raise ValueError("Unknown finish on a retained traffic detail")
     size = sheet.get("size", [4])[0]
     group = "bike" if "rider" in sheet else "bus" if size > 6 else "car"
     cell, usual = LEVELS[group]
-    keep = Path(kept) / (path.name + ".skin") if kept else None
-    under = path.resolve().parent / sheet.get("base", path.name)
-    files = [q for q in (path / "body.glb.bin", path / "extra.glb.bin", path / "sheet.json", under / "body.glb.bin") if q.exists()]
     outside, sheet, back = panes([r for r in whole if sheet["finishes"].get(r[1], {}).get("kind") != "inside"], sheet)
-    if keep and keep.exists() and all(q.stat().st_mtime < keep.stat().st_mtime for q in files): skin = pickle.loads(keep.read_bytes())
-    else:
-        skin = wrapped(outside, sheet, cell, fine=fine)
-        if keep: keep.write_bytes(pickle.dumps(skin))
-    v, n, f, kind, points, seen = skin
+
+    def envelope(pitch):
+        # Keep the usual cache name. A different spacing or sample share
+        # needs its own surface, even when every source file is unchanged.
+        suffix = "" if pitch == cell and fine == 1 else f".{float(pitch)}-{float(fine)}"
+        if not kept:
+            return wrapped(outside, sheet, pitch, fine=fine)
+        keep = Path(kept) / (path.name + suffix + ".skin")
+        return cached_skin(keep, outside, sheet, pitch, fine, files)
+
     # How far its metal reaches, for whoever wrecks it: a bull bar or a rack on the roof is too thin for a copy, but a wall meets it first.
     metal = np.concatenate([np.asarray(r[2])[np.unique(r[4])] for r in whole if sheet["finishes"].get(r[1], {}).get("kind", "trim") in ("paint", "trim") and sheet.get("parts", {}).get(r[0], {}).get("role") not in ("wheel", "hub", "steering")])
     box = [[round(float(q), 4) for q in side] for side in (metal.min(0), metal.max(0))]
-    line = f"{path.name}: {sum(len(r[4]) for r in whole)} triangles"
-    for level, most in {**usual, **levels}.items():
-        loud, shine = worth(skin, sheet, MIRROR[group][level], LAMP[level])
-        a, b, t, k, lost = reduce(v, n, f, kind, seen, loud, shine, most, ENDS if level == "far" else 1)
-        a, b, t, k = corners(a, b, t, k, points, cell)
-        b, s = fitted(a, b, t, k, points, cell, REACH[group], int(400000 * fine))
+
+    def draw(level, most, skin, pitch):
+        most -= reserve
+        if reserve and most <= 0:
+            raise ValueError("No room for a traffic mesh beside the retained details")
+        v, n, f, kind, points, seen = skin
+        loud, shine = worth(skin, sheet, MIRROR[group][level], LAMP[level],
+                            tyre_weight=far_tyre_weight if level == "far" else 1.,
+                            priority_lamps=priority_lamps if level == "far" else ())
+        opts = {"limit": far_limit} if level == "far" and far_limit is not None else {}
+        if level == "far" and far_tread:
+            opts["tread"] = (points[5], whole, sheet)
+        a, b, t, k, lost = reduce(v, n, f, kind, seen, loud, shine, most, ENDS if level == "far" else 1, **opts)
+        a, b, t, k = corners(a, b, t, k, points, pitch)
+        b, s = fitted(a, b, t, k, points, pitch, REACH[group], int(400000 * fine))
         jump = crumpled(a, b, t, k, points, REACH[group], shine)[1]
         made, kinds, node = [], k[t[:, 0]], whose(a, t, k[t[:, 0]], points[5], outside, sheet, back, REACH[group])
         finish = np.array([back.get(q, ("", q))[1] for q in points[5]], object)[kinds]
@@ -265,7 +518,32 @@ def main(path, levels={}, kept=None, said=print, fine=1):
             assert not any(fnmatchcase(part + "_" + look, w) for w in sheet.get("without", [])), f"{part}_{look} would be left out again"
             used, mine = np.unique(t[(node == part) & (finish == look)], return_inverse=True)
             made.append((part, look, a[used].astype(np.float32), b[used].astype(np.float32), mine.reshape(-1, 3).astype(np.uint32), None, s[used].astype(np.float32), None))
-        line += f", {level} {len(t)} (loss {lost:.1e}, jumps by {jump[0]:.2f} degrees and {jump[1]:.2f} for a tenth) in {glb(made, str(path / (level + '.glb.bin')), {"box": box}) // 1024} KB"
+        counts = {}
+        made = keep_lamps(made, whole, sheet)
+        if level == "far" and paired_stops:
+            made = pair_stop_lamps(made, whole)
+        if level == "far" and single_lamps:
+            from .common_cars_lenses import fit
+            made = fit(made, whole, sheet, single_lamps)
+        if match_contact:
+            from . import traffic_contact
+            made = traffic_contact.match(made, whole, sheet)
+        if details:
+            made = keep_details(made, details)
+        size = glb(made, path / (level + ".glb.bin"), {"box": box}, counts=counts)
+        return f", {level} {sum(counts.values())} (loss {lost:.1e}, jumps by {jump[0]:.2f} degrees and {jump[1]:.2f} for a tenth) in {size // 1024} KB"
+
+    line = f"{path.name}: {sum(len(r[4]) for r in whole)} triangles"
+    # Most models share one envelope. A coarser far grid can merge details
+    # such as tread blocks that would otherwise cost more than the body.
+    active = None
+    for level, most in {**usual, **levels}.items():
+        pitch = far_cell if level == "far" and far_cell is not None else cell
+        if pitch != active:
+            skin = None  # release the previous grid before building another
+            skin = envelope(pitch)
+            active = pitch
+        line += draw(level, most, skin, pitch)
     said(line, flush=True)
 
 
@@ -274,6 +552,20 @@ if __name__ == "__main__":
     a.add_argument("folders", nargs="*")
     a.add_argument("--mid", type=int)
     a.add_argument("--far", type=int)
+    a.add_argument("--far-limit", type=float)
+    a.add_argument("--far-cell", type=float, help="grid spacing in metres for the far copy only")
+    a.add_argument("--far-tyre-weight", type=float, default=1.,
+                   help="multiply the position cost of the rubber finish in the far copy only")
+    a.add_argument("--far-tread", action="store_true",
+                   help="retain more of the low tread in the far copy, including its underside")
+    a.add_argument("--match-contact", action="store_true",
+                   help="match the tyre contact planes to the detailed car at both distances")
+    a.add_argument("--priority-lamp", action="append", default=[], metavar="FINISH",
+                   help="double the weight of a lamp in the far reduction, repeat once per finish")
+    a.add_argument("--single-lamp", action="append", default=[], metavar="FINISH",
+                   help="fit the far projection of a small light, repeat once per finish")
+    a.add_argument("--paired-stops", action="store_true",
+                   help="retain stop ribbons in red outer lenses beside a separate centre stop")
     a.add_argument("--kept")
     a, old = a.parse_known_args()
     # It used to take a number and a dozen options for each vehicle.
@@ -281,4 +573,7 @@ if __name__ == "__main__":
     folders = [q for q in a.folders if Path(q, "sheet.json").exists()]
     if a.folders and not folders: raise SystemExit(f"No sheet.json in {a.folders[0]}")
     for one in folders or sorted(str(p.parent) for kind in ("cars", "bikes") for p in Path("assets", kind).glob("*/sheet.json")):
-        main(one, {k: q for k, q in (("mid", a.mid), ("far", a.far)) if q}, a.kept)
+        main(one, {k: q for k, q in (("mid", a.mid), ("far", a.far)) if q}, a.kept,
+             far_limit=a.far_limit, far_cell=a.far_cell, far_tyre_weight=a.far_tyre_weight,
+             match_contact=a.match_contact, far_tread=a.far_tread, paired_stops=a.paired_stops, single_lamps=a.single_lamp,
+             priority_lamps=a.priority_lamp)

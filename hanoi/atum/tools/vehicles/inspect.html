@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atum • Vehicle inspection</title>
+<style>
+:root{font:15px system-ui;color:#142e35;background:#f1f4f1;--ink:#00695d;--line:#d3deda;--ref:#9a552e}
+*{box-sizing:border-box}body{max-width:1410px;margin:auto;padding:22px 4vw 55px}
+header,nav,.row,.stats{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}header{border-bottom:1px solid var(--line);padding-bottom:18px}
+b,h3,small{font:600 12px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+b,h3{color:var(--ink)}h1,h2{font-weight:500;overflow-wrap:anywhere}h1{font-size:clamp(24px,3vw,40px);margin:20px 0 14px}
+h2{margin:0;font-size:23px}h3{margin:8px 0}p{line-height:1.5;color:#425b62}
+button,select,.open{border:1px solid #9fb7b0;background:white;padding:9px 13px;border-radius:7px;font:inherit;color:#142e35;cursor:pointer}
+button:hover,select:hover,.open:hover{border-color:var(--ink)}
+input[type=file],[hidden]{display:none!important}button:focus-visible,.open:focus-visible{outline:3px solid #de9664}
+.primary{background:var(--ink);color:white}.stats{align-items:stretch;margin:6px 0 16px}
+section,details,.stat{background:white;border:1px solid var(--line);border-radius:11px;min-width:0}
+section,details{padding:20px}.stat{padding:15px 20px;flex:1;min-width:150px}
+strong{display:block;font:500 28px/1.45 system-ui;font-variant-numeric:tabular-nums}
+em{color:var(--ref);font-size:14px;font-style:normal}
+main{display:grid;gap:16px;grid-template-columns:minmax(260px,32%) 1fr;align-items:start}
+#list{max-height:444px;overflow:auto;margin-top:13px}
+#list button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-radius:4px;overflow-wrap:anywhere;
+text-align:left;padding:10px 8px;font-size:14px;font-variant-numeric:tabular-nums}
+#list button span{white-space:nowrap}#list button:hover{background:#ebf4ef}#list button[aria-pressed=true]{background:#d3eee6;color:#004b42;font-weight:600}
+#list button:focus{outline-offset:-3px}#plot{display:block;width:100%;height:238px;margin:8px 0}
+#cursor{width:100%;accent-color:var(--ink)}#legend{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+details{margin-top:16px}summary{cursor:pointer;font-weight:500}
+table{width:100%;border-collapse:collapse;margin:14px 0;table-layout:fixed;font-size:14px;overflow-wrap:anywhere}
+td,th{padding:7px 3px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{text-align:left;width:42%}
+#notice,#reason{color:#99411c;overflow-wrap:anywhere}#point{font-variant-numeric:tabular-nums}#empty{max-width:780px;margin-top:30px}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}#list{max-height:171px}section{padding:14px}#plot{height:190px}}
+@media(max-width:420px){.stat{min-width:125px;padding:11px}strong{font-size:23px}nav{gap:5px}label.open{font-size:13px}}
+</style>
+<header><b>Atum &nbsp; / &nbsp; Vehicle inspection</b><nav>
+<label class="open primary" tabindex="0">Open report<input type="file" id="load" accept=".json"></label>
+<label class="open" tabindex="0" id="add" hidden>Compare with…<input type="file" id="other" accept=".json"></label>
+<button hidden id="clear">Remove reference</button></nav></header>
+<p id="notice" role="alert"></p>
+<section id="empty"><h2>Check a measured vehicle</h2>
+<p>Open the JSON report from a fit, preview or release build. Choose a contour to see how far the surface sits from the photo trace. Compare another build of the same vehicle using the same survey. All files stay on this device.</p></section>
+<div hidden id="work">
+<div class="row"><h1 id="name"></h1><select aria-label="Mesh" id="mesh"></select></div>
+<div class="stats" id="stats"></div>
+<main>
+<section><div class="row"><b>Contours</b><small>Peak · mm</small></div>
+<div id="list"></div></section>
+<section><div class="row"><h2 id="title"></h2><small>Distance · mm</small></div>
+<p id="legend"><b id="series"></b><em id="baseline"></em></p>
+<svg id="plot" role="img" aria-label="Signed contour distance by sample"></svg>
+<input id="cursor" type="range" min="0" aria-label="Sample number" step="1">
+<div class="row"><p id="point"></p><button id="peak">Jump to peak</button></div>
+<p id="position"></p><p id="reason"></p>
+</section></main>
+<details><summary>Mesh sizes and build time</summary><div id="tables"></div></details>
+<p>Positive values extend past the traced edge. Negative values fall inside. The summary uses absolute distances and omits explicitly excluded traces. The crosshair starts at the largest absolute error. Compare only reports made with the same camera solutions, traces and settings.</p>
+</div>
+<script id="example" type="application/json">null</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const node=(tag,text)=>{const o=document.createElement(tag);o.textContent=text;return o};
+const num=n=>n.toLocaleString('en-US');
+const mm=n=>n.toFixed(1)+" mm";
+const sign=n=>(n>0?"+":"")+mm(n);
+let job,reference,selected,key;
+function validate(report){
+  if(!report.id||!['fit','preview','release'].includes(report.mode))throw Error("Choose a vehicle build report.");
+  for(const k of report.mode==='fit'?['raw']:['packed','raw']){
+    const data=report[k];
+    if(!Array.isArray(data?.failed)||!data?.traces||![data.samples,data.median_mm,data.p90_mm].every(Number.isFinite))throw Error("This build has no measured contour report.");
+    let count=0;
+    for(const row of Object.values(data.traces)){
+      if(!Array.isArray(row.mm)||row.mm.length<3||!row.mm.every(Number.isFinite)||!Number.isInteger(row.peak)
+       ||row.peak<0||row.peak>=row.mm.length||!Array.isArray(row.point_m)||row.point_m.length!==3
+       ||!row.point_m.every(Number.isFinite))throw Error("Invalid contour data.");
+      if(!row.excluded)count+=row.mm.length;
+    }
+    if(!count||data.samples!==count)throw Error("Sample count mismatch.");
+  }
+  if(!Array.isArray(report.stages)||report.stages.some(s=>!s||!Number.isFinite(s.seconds))||
+     !Number.isFinite(report.seconds)||!report.meshes||Object.values(report.meshes).some(m=>!m||!Number.isFinite(m.triangles)||!Number.isFinite(m.bytes)))throw Error("Missing build information.");
+}
+function compare(a,b){
+  if(a.id!==b.id)throw Error("Choose the same vehicle.");
+  for(const k of ['raw','packed']){
+    if(!a[k]||!b[k])continue;
+    const left=a[k].traces,right=b[k].traces;
+    if(Object.keys(left).length!==Object.keys(right).length||
+       Object.keys(left).some(n=>left[n].mm.length!==right[n]?.mm?.length||left[n].excluded!==right[n].excluded))
+      throw Error("The traces or exclusions differ.");
+  }
+}
+function load(report,base=null){
+  validate(report);
+  if(base){validate(base);compare(report,base)}
+  job=report;reference=base;
+  el('notice').textContent="";
+  el('empty').hidden=true;el('work').hidden=false;el('add').hidden=false;el('clear').hidden=!base;
+  el('name').textContent=(job.name||job.id)+"  /  "+job.mode;
+  el('mesh').replaceChildren();
+  if(job.packed)el('mesh').add(new Option("Packed mesh","packed"));
+  el('mesh').add(new Option("Design mesh","raw"));
+  if(job.packed&&base&&!base.packed)el('mesh').value="raw";
+  el('tables').replaceChildren();
+  function table(cols,rows){
+    const t=node('table','');
+    const header=t.insertRow();
+    for(const name of cols)header.append(node('th',name));
+    for(const row of rows){const tr=t.insertRow();for(const value of row)tr.insertCell().textContent=value}
+    el('tables').append(t);
+  }
+  if(job.packed)table(['Mesh','Triangles','Bytes'],Object.entries(job.meshes).map(([tag,m])=>[tag,num(m.triangles),num(m.bytes)]));
+  table(['Stage','Status','Seconds'],job.stages.map(s=>[s.stage,s.reused?"Reused":"Built",s.seconds]));
+  render();
+}
+function render(){
+  key=el('mesh').value;
+  const data=job[key],ref=reference?.[key];
+  el('notice').textContent=data.failed.length?"Failed checks · "+data.failed.join(", "):"";
+  el('stats').replaceChildren();
+  for(const [label,value,old] of [['Median',mm(data.median_mm),ref&&mm(ref.median_mm)],
+     ['90th percentile',mm(data.p90_mm),ref&&mm(ref.p90_mm)],['Scored samples',num(data.samples)],
+     ['Build time',job.seconds.toFixed(2)+' s']]){
+    const stat=node("div","");stat.className="stat";stat.append(node("small",label),node("strong",value));
+    if(old)stat.append(node("em","Reference  "+old));
+    el("stats").append(stat);
+  }
+  const rows=Object.entries(data.traces),peak=r=>Math.abs(r.mm[r.peak]);
+  rows.sort((a,b)=>Number(!!a[1].excluded)-Number(!!b[1].excluded)||peak(b[1])-peak(a[1]));
+  el('list').replaceChildren();
+  for(const [name,r] of rows){
+    const btn=node("button",name+(r.excluded?" · excluded":""));
+    btn.title=r.label||name;btn.dataset.trace=name;btn.append(node("span",peak(r).toFixed(1)));
+    btn.onclick=()=>select(name);
+    el('list').append(btn);
+  }
+  el('series').textContent=job.mode+" · "+key;
+  el('baseline').textContent=ref?"Reference  /  "+reference.mode+" · "+key:reference?"No packed reference":"";
+  select(Object.hasOwn(data.traces,selected)?selected:rows[0][0]);
+}
+function select(name){
+  selected=name;
+  for(const btn of el("list").children)btn.setAttribute("aria-pressed",btn.dataset.trace===name);
+  const r=job[key].traces[name];
+
+  el("title").textContent=r.label?r.label+" · "+name:name;
+  el("reason").textContent=r.excluded?"Excluded from summary · "+r.excluded:"";
+  el("position").textContent="Peak at X, Y, Z  /  "+r.point_m.map(n=>n.toFixed(3)).join(", ")+" m";
+  el("cursor").max=r.mm.length-1;el("cursor").value=r.peak;
+  plot();
+}
+function plot(){
+  if(!job)return;
+  const svg=el("plot"),w=svg.clientWidth,h=svg.clientHeight;
+  const samples=job[key].traces[selected].mm,other=reference?.[key]?.traces[selected].mm;
+  const i=Number(el("cursor").value);
+  const limit=[...samples,...other||[]].reduce((m,n)=>Math.max(m,Math.ceil(Math.abs(n))),1);
+  const x=t=>42+t*(w-56)/(samples.length-1),y=n=>h/2-n/limit*(h/2-20);
+  svg.replaceChildren();
+  function draw(tag,attrs,text=""){
+    const s=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [k,v] of Object.entries(attrs))s.setAttribute(k,v);
+    s.textContent=text;svg.append(s);
+  }
+  for(const n of [-limit,0,limit]){
+    draw("line",{x1:40,x2:w-12,y1:y(n),y2:y(n),stroke:n?"#e1e9e6":"#879e9c"});
+    draw("text",{x:33,y:y(n)+4,fill:"#425b62","text-anchor":"end","font-size":12},n);
+  }
+  draw("line",{x1:x(i),x2:x(i),y1:6,y2:h-6,stroke:"#9fb7b0","stroke-dasharray":"3 4"});
+  for(const [a,color] of [[other,"#b66b33"],[samples,"#00695d"]]){
+    if(!a)continue;
+    draw("polyline",{points:a.map((v,j)=>x(j)+","+y(v)).join(" "),stroke:color,"stroke-width":2.6,fill:"none"});
+    draw("circle",{cx:x(i),cy:y(a[i]),r:5,fill:color,stroke:"white"});
+  }
+  el("point").textContent=(i+1)+" / "+samples.length+"    ·    "+sign(samples[i])+(other?"    ·    Reference "+sign(other[i]):"");
+}
+for(const id of ["load","other"]){
+  el(id).parentElement.onkeydown=e=>{if([" ","Enter"].includes(e.key)){e.preventDefault();el(id).click()}};
+  el(id).onchange=async e=>{
+    const file=e.target.files[0];if(!file)return;
+    try{const data=JSON.parse(await file.text());id==="load"?load(data):load(job,data)}
+    catch(error){el("notice").textContent=error.message}
+    e.target.value="";
+  };
+}
+el("mesh").onchange=render;el("clear").onclick=()=>load(job);
+el("peak").onclick=()=>select(selected);el("cursor").oninput=plot;
+window.addEventListener("resize",plot);
+const example=JSON.parse(el("example").textContent);
+if(example){
+  selected=example.trace;
+  load(example.job,example.reference);
+  const start=document.querySelector('#list button[aria-pressed=true]');
+  el('list').scrollTop=start.offsetTop-el('list').offsetTop-65;
+}
+</script></html>

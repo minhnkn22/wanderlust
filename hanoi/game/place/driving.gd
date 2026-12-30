@@ -29,6 +29,9 @@ func setup(place) -> void:
 	var own := Fleet.plates("res://data/plates/own")
 	var with := {"plate": own.plates[0], "plate_size": own.plate_size, "front": own.fronts[0], "front_size": own.front_size}
 	if data.paint: with.paint = data.paint
+	if data.has("driver") and FileAccess.file_exists(data.driver.folder + "/person.glb.bin"):
+		with.driver = data.driver.folder
+		with.driver_wheel = main.vector(data.driver.wheel)
 	ride.setup(main.town, {"own": folder, "with": with, "drive": data.drive, "traffic": main.traffic, "models": [], "mirror": main.parts.finish.finish.mirror if main.parts.has("finish") else null})
 	ride.hands = data.hands
 	ride.driver.queued = data.patience

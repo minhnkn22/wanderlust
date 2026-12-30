@@ -1,7 +1,9 @@
 shader_type spatial;
 // A person from tools/people/seat.py: COLOR.r is the open sky, COLOR.g how far a corner goes with the head.
 render_mode cull_disabled;
-uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic;
+// A whole chair or wheel can use one texel. An anisotropic sample with no
+// gradient gave invalid colours on Vulkan llvmpipe. See tests/atlas_colours.gd.
+uniform sampler2D map : source_color, filter_linear_mipmap;
 // Where the neck starts, from between the eyes.
 uniform vec3 neck;
 // Where the hair cards start in the picture, from the left.

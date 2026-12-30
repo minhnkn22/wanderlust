@@ -44,6 +44,21 @@ def _raster():
     return _lib
 
 
+def coverage(projected, size):
+    """Mask of Nx3 triangles in pixel coordinates (x, y, reciprocal depth), both sides."""
+    w, h = size
+    p = np.ascontiguousarray(projected, np.float32)
+    if p.ndim != 3 or p.shape[1:] != (3, 3) or not np.isfinite(p).all():
+        raise ValueError("Expected finite projected triangles")
+    z = np.zeros((h, w), np.float32)
+    out = np.empty((h, w, 3), np.float32)
+    # Only depth is needed. Reuse the positions as attributes, discard their colours.
+    def ptr(a):
+        return a.ctypes.data_as(ctypes.c_void_p)
+    _raster().draw(len(p), ptr(p), ptr(p), w, h, ptr(z), ptr(out))
+    return z > 0
+
+
 def paint(heap, cam, size, colours={}, s=1.0, x0=0, y0=0, stripes=False, both=(), empty=255, skip=("lens",)):
     """colours {finish: (blue, green, red)}. both: finishes seen from behind as well. stripes: every finish named in `stripes`, or all with True."""
     w, h = size

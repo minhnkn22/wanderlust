@@ -32,6 +32,9 @@ far from where it was drives on from there without a jolt. After loading a save 
 
 `fleet.drivers = Fleet.people("res://assets/people")` seats somebody in every car, the same one each time, on the side that the town drives from. Set it before `setup` or `dress`. A model with a `driver` of its own keeps that one. `ride.gd` does all this
 if `assets/people/rocketbox` is there. Without anybody the glass is dark.
+A parked row with `awake` false hides its driver. For the player's own car, put `driver` and `driver_wheel` in
+`ride.setup`'s `with` options as in [vehicles](../vehicles#who-is-at-the-wheel). The ride supplies occupancy
+independently of the lamps, including after the player gets out and leaves the hazard lights on.
 
 `Fleet.plates(folder)` reads the number plates that `tools/vehicles/plates.py` drew for your country. `ride.gd` takes the folder as `plates`.
 

@@ -46,7 +46,7 @@ def outward(m):
 
 
 def tube(*a, **k):
-    return outward(shapes.tube(*a, **k))
+    return shapes.tube(*a, outward=True, **k)
 
 
 def plate(poly, place, *a, **k):

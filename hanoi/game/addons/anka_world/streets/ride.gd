@@ -387,7 +387,7 @@ func show_at(dt: float, camera: Camera3D, now := {}) -> void:
 	_camera = camera
 	if fleet._models: fleet.show_at(dt, camera, now)
 	if mirror: mirror.offer(car.position + Vector3.UP * (car.sheet.size[2] + 0.15))
-	car.show_at(dt, camera, {"awake": seated or signals == 2, "inside": seated and not outside and not bonnet and _since > 0.4, "turn": blink(), "cut": _cut, "reversing": seated and gear() == "R"}.merged(now))
+	car.show_at(dt, camera, {"awake": seated or signals == 2, "occupied": seated and _since > 0.4, "inside": seated and not outside and not bonnet and _since > 0.4, "turn": blink(), "cut": _cut, "reversing": seated and gear() == "R"}.merged(now))
 	_cut = false
 
 

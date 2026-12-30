@@ -20,6 +20,7 @@ extends Node3D
 ## them was made for a scooter: ride-ID and pillion-ID, with ID from the sheet. Give `riders` to the crowd each frame.
 
 const Car := preload("../vehicles/car.gd")
+const Scooter := preload("../vehicles/scooter.gd")
 const Distant := preload("../vehicles/distant.gd")
 const Lights := preload("../vehicles/lights.gd")
 const Threads := preload("../threads.gd")
@@ -274,7 +275,12 @@ func dress(models: Array, rows := []) -> void:
 		var sheet: Dictionary = _sheets[model.folder]
 		var size := _scale(model)
 		var ends := Car.ends(sheet) if sheet.has("size") else Vector2.ZERO
-		_sorts.append({"sheet": sheet, "size": size, "off": Vector3(0, 0, (ends.x - ends.y) * 0.5 * size.z), "far": distant != null and distant.models.has(model.folder), "rider": sheet.has("rider"), "day": sheet.get("lights", {}).get("day", true)})
+		# The tread measurements apply to a scooter at its own dimensions.
+		var tread: Scooter
+		if sheet.has("rider") and size == Vector3.ONE:
+			tread = Scooter.new()
+			if not tread.fit(sheet): tread = null
+		_sorts.append({"sheet": sheet, "tread": tread, "size": size, "off": Vector3(0, 0, (ends.x - ends.y) * 0.5 * size.z), "far": distant != null and distant.models.has(model.folder), "rider": sheet.has("rider"), "day": sheet.get("lights", {}).get("day", true)})
 	for row in rows:
 		if not _has_far(row.model): _car(row.id, row.model)
 
@@ -505,7 +511,7 @@ func _show(rows: Array, step: float, dt: float, camera: Camera3D, now: Dictionar
 	_beat += dt
 	riders.clear()
 	var dark: bool = now.get("daylight", 1.0) < 0.95 and now.get("lamps", 0) != 2
-	for one in light: _put_light(one[0], one[1], one[2], dark)
+	for one in light: _put_light(one[0], one[1], one[2], dark, step)
 	for row in rows:
 		var id = row.id
 		var sort: Dictionary = _sorts[row.model]
@@ -522,11 +528,13 @@ func _show(rows: Array, step: float, dt: float, camera: Camera3D, now: Dictionar
 		var sheet: Dictionary = sort.sheet
 		var size: Vector3 = sort.size
 		var at: Transform3D = row.at.translated_local(sort.off)
-		if sort.rider:
-			at.basis = at.basis * Basis(Vector3.BACK, _leans(row, step, sheet))
-			if away < far_reach * 0.25 and not row.get("empty", false): _mount(row.id, model, sheet, at)
+		var lean := _leans(row, step, sheet) if sort.rider else 0.0
+		var parked: bool = sort.rider and row.get("empty", false)
+		var held: float = row.get("steer", LEFT) if parked else 0.0
+		if sort.rider: at.basis = at.basis * Basis(Vector3.BACK, lean)
 		if far and not whole.has(id):
 			_free_car(id)
+			if sort.rider: at = _seat(row, at, away, lean, held)
 			_put_far(row, model, sheet, at, size, away, now)
 			continue
 		if _model_of.get(id, -1) != row.model:
@@ -534,6 +542,7 @@ func _show(rows: Array, step: float, dt: float, camera: Camera3D, now: Dictionar
 			if made or far and _rests > 0:
 				waits += 1
 				if cars.has(id): cars[id].visible = false
+				if sort.rider: at = _seat(row, at, away, lean, held)
 				if far: _put_far(row, model, sheet, at, size, away, now)
 				continue
 			made = true
@@ -549,19 +558,20 @@ func _show(rows: Array, step: float, dt: float, camera: Camera3D, now: Dictionar
 			if absf(went) > 0.002:
 				var turned := angle_difference(from.basis.get_euler().y, at.basis.get_euler().y)
 				_bend[id] = lerpf(_bend.get(id, 0.0), clampf(atan(turned * car.axle / went), -0.6, 0.6), 1.0 - exp(-8.0 * step))
+		# Measure the next bend from the route before settling either tyre.
 		_was[id] = at
+		if not drove: _bend.erase(id)
+		var bend: float = held if parked else _bend.get(id, 0.0)
+		if sort.rider: at = _seat(row, at, away, lean, bend)
 		car.visible = true
 		if mirror: mirror.offer(at.origin + at.basis.y * (sheet.get("size", [0, 0, 1.6])[2] + 0.15))
 		car.transform = at.scaled_local(size) if size != Vector3.ONE else at
-		if not drove:
-			_bend.erase(id)
-			car.put(speed)
-		if row.get("empty", false) and sheet.has("rider"):
-			car.stand = 1.0
-			car.move(step, speed, row.get("steer", LEFT), now.get("rain", 0.0))
-		else:
-			car.stand = 0.0
-			car.move(step, speed, _bend.get(id, 0.0), now.get("rain", 0.0))
+		if not drove: car.put(speed)
+		car.stand = 1.0 if parked else 0.0
+		car.move(step, speed, bend, now.get("rain", 0.0))
+		if sort.tread and car.under:
+			# Only the scooter rises and pitches. Keep its shade on the road.
+			car.under.transform = car.transform.affine_inverse() * row.at.translated_local(sort.off)
 		var lent: bool = light_shadows and far
 		if lent and away < shade: distant.throw(model.folder, car.transform)
 		car.shadows(away < shade and not lent)
@@ -608,7 +618,7 @@ func _sort_out() -> void:
 		var row: Dictionary = _order[i]
 		var was: Dictionary = _stood.get(row.id, {})
 		there[row.id] = true
-		if was and was.row.at == row.at and was.row.model == row.model and was.row.get("paint") == row.get("paint") and _quiet(row) == _quiet(was.row):
+		if was and was.row.at == row.at and was.row.model == row.model and was.row.get("paint") == row.get("paint") and was.row.get("steer") == row.get("steer") and _quiet(row) == _quiet(was.row):
 			was.row = row
 			if _close.has(row.id): _close[row.id] = row
 			_due[i] = before[row.id]
@@ -655,7 +665,12 @@ func _look(row: Dictionary, eye: Vector3, now: Dictionary) -> float:
 		elif form != AWAY:
 			var sort: Dictionary = _sorts[row.model]
 			var at: Transform3D = row.at.translated_local(sort.off)
-			if sort.rider: at.basis = at.basis * Basis(Vector3.BACK, _leans(row, 0.0, sort.sheet))
+			if sort.rider:
+				var lean := _leans(row, 0.0, sort.sheet)
+				at.basis = at.basis * Basis(Vector3.BACK, lean)
+				if sort.tread:
+					var held: float = row.get("steer", LEFT) if row.get("empty", false) else 0.0
+					at = at * sort.tread.settle(lean, held)
 			distant.hold(_models[row.model].folder, row.id)
 			_put_far(row, _models[row.model], sort.sheet, at, sort.size, away, now)
 			distant.done()
@@ -702,8 +717,9 @@ static func _in_sight(view: Array, at: Vector3, half: float) -> bool:
 	return away < half * 1.5 or to.angle_to(view[1]) < view[2] + asin(minf(half / away, 1.0))
 
 
-# One of the traffic so far off that it has neither number nor lean.
-func _put_light(v: Dictionary, at: Transform3D, away: float, dark: bool) -> void:
+# Traffic beyond twice the sign distance. On a fitted scooter, a person
+# can still be seen leaning with the machine for another hundred metres.
+func _put_light(v: Dictionary, at: Transform3D, away: float, dark: bool, step: float) -> void:
 	var id = v.id
 	if cars.has(id): _free_car(id)
 	if away > far_reach: return
@@ -712,6 +728,9 @@ func _put_light(v: Dictionary, at: Transform3D, away: float, dark: bool) -> void
 	var sort: Dictionary = _sorts[v.kind.model]
 	var model: Dictionary = _models[v.kind.model]
 	at = at.translated_local(sort.off)
+	if sort.tread:
+		var lean := _rolling_lean(id, at.basis, step, v.v)
+		if absf(lean) > .0001: at = at * sort.tread.straight_fork(lean)
 	if sort.rider and away < far_reach * 0.25: _mount(id, model, sort.sheet, at)
 	var worn := _wears(id, model)
 	distant.put(model.folder, at.scaled_local(sort.size) if sort.size != Vector3.ONE else at, worn[0], _lamps(id, sort.day, dark, v.brake, v.blink), worn[1], away < far_shade, away > plain_shade)
@@ -769,12 +788,28 @@ func _leans(row: Dictionary, step: float, sheet: Dictionary) -> float:
 		for part in sheet.get("parts", {}).values():
 			if part.role == "stand": return part.get("lean", 0.14)
 	if row.has("lean"): return row.lean
-	var yaw: float = row.at.basis.get_euler().y
-	var turned := angle_difference(_yaw.get(row.id, yaw), yaw)
-	_yaw[row.id] = yaw
+	return _rolling_lean(row.id, row.at.basis, step, row.get("v", 0.0))
+
+
+func _rolling_lean(id, facing: Basis, step: float, speed: float) -> float:
+	var yaw := facing.get_euler().y
+	var turned := angle_difference(_yaw.get(id, yaw), yaw)
+	_yaw[id] = yaw
+	var lean: float = _lean.get(id, 0.0)
 	if step > 0.0 and absf(turned) < 0.5:
-		_lean[row.id] = lerpf(_lean.get(row.id, 0.0), clampf(atan(turned / step * row.get("v", 0.0) / 9.81), -0.6, 0.6), 1.0 - exp(-6.0 * step))
-	return _lean.get(row.id, 0.0)
+		lean = lerpf(lean, clampf(atan(turned / step * speed / 9.81), -0.6, 0.6), 1.0 - exp(-6.0 * step))
+		_lean[id] = lean
+	return lean
+
+
+# The same pose for both riders and the machine. Moving light copies
+# have straight forks. At the kerb all three bodies share one pose.
+func _seat(row: Dictionary, at: Transform3D, away: float, lean: float, bend: float) -> Transform3D:
+	var sort: Dictionary = _sorts[row.model]
+	if sort.tread: at = at * sort.tread.settle(lean, bend)
+	if away < far_reach * 0.25 and not row.get("empty", false):
+		_mount(row.id, _models[row.model], sort.sheet, at)
+	return at
 
 
 func _mount(id, model: Dictionary, sheet: Dictionary, at: Transform3D) -> void:
