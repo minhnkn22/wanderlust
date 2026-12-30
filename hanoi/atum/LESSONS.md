@@ -435,3 +435,37 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
   very different reflections. First follow the measured line above each handle, then
   check the broad panel below. Sparse fixed vertices still allowed long triangles
   through a highlight. Keep the sampled patches and recheck cost after lighting.
+
+## On the road · 29 December 2026
+
+- **Move the probe past the shop.** White flares at the corners of signs turned into black cars
+  several frames later. Taking the cars out left the flares. Reading the lettering in isolation
+  found a non-finite colour on Vulkan llvmpipe where both texture gradients disappeared at the
+  clamp. One such sample spread through the street reflection. A limit on emission alone still
+  failed. Keep linear mipmaps on the lettering atlas and try `tests/atlas_colours.gd` with a display.
+  A constant coloured board has to stay that colour right into the corners.
+  The empty seat and wheel in a traffic car also use a constant texture coordinate. Check both
+  a furnished player cabin and a traffic copy with the same camera. Only the latter flared.
+- **Roll the finished tyre all the way round.** Four poses missed flat spots. Take all referenced
+  rubber vertices in the plane of rotation, about the axle from the sheet. On their convex hull,
+  the nearest supporting line and furthest corner give the two limits. Keep any intentional loaded
+  axle height separate. Then check the moving car on a bend. The two sides travel different distances.
+- **Check the assembled variant.** Replacing one named wheel or lamp must leave its siblings in
+  place. Use the game's merge rules before building the distance copies. Make and check a base
+  before its variant, including when the build starts by asking for the variant alone.
+- **Look back through the windscreen.** In a furnished cabin a traffic pose brought along a second
+  wheel and two seats. Keep just the person there. Use the pose's hand position relative to the
+  eyes and the cabin's steering pivot to align them. Check the view from the pavement, from the
+  driver's seat and after parking. Occupancy and ignition can change independently.
+- **Try every plate that can appear in play.** The alternate tall plate entered a tailgate by
+  31 mm from the centre plane where the long one reached 6 mm. A coarse probe missed peaks between
+  samples. Take extrema inside the plate rectangle. Check median depth independently so a fix cannot
+  leave the plate floating.
+- **Measure the ground twice.** A wheel with a correct rolling radius can still lose 46 mm at a
+  distance change. Compare the lowest referenced tread vertex on each simplified wheel with the same
+  tyre at rest. Keep the loaded suspension datum. A single translation of the car moves the other
+  three wheels as well.
+- **Sparse neighbourhoods need a real vote.** Two missing samples in a three-neighbour query
+  can agree on the same sentinel index. A tyre acquired a headlamp finish that way. Use real
+  neighbours only, fall back to the closest one on a tie and invalidate caches that recorded the
+  old vote.

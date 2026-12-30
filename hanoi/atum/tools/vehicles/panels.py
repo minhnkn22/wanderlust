@@ -116,9 +116,23 @@ def ring(*parts):
     return np.concatenate(out)
 
 
-def mesh2d(loop, holes, cell, along=()):
-    """A regular grid inside, stitched to the exact outline. along: lines the triangles' edges follow, for a fold that has to stay sharp;
-    five rows of points on and beside each take the grid's place there."""
+FOLD_ROWS = (.0025, .0075)
+
+
+def mesh2d(loop, holes, cell, along=(), fold_rows=FOLD_ROWS):
+    """Stitch a grid to the outline and lay rows along each fold in `along`.
+
+    A row follows the line itself and a pair follow at each positive distance
+    in `fold_rows` (metres). Cover the change of slope before returning to
+    the regular grid. Each extra pair costs about 200 points per metre at
+    cells of 10 mm or larger, less the grid points they replace. Keep the
+    outer distance below the bend radius and clear of neighbouring folds.
+    """
+    widths = np.asarray(fold_rows, float)
+    if (widths.ndim != 1 or not np.isfinite(widths).all()
+            or np.any(np.diff(widths, prepend=0.) <= 0)):
+        raise ValueError("fold_rows must be increasing positive distances in metres")
+    offsets = [0.] + [d for w in widths for d in (w, -w)]
     lo, hi = loop.min(0), loop.max(0)
     gx = np.arange(lo[0] + cell / 2, hi[0], cell)
     gy = np.arange(lo[1] + cell / 2, hi[1], cell)
@@ -133,7 +147,7 @@ def mesh2d(loop, holes, cell, along=()):
         q = even(np.asarray(line, float), min(cell, 0.010), False)
         t = np.gradient(q, axis=0)
         t /= np.linalg.norm(t, axis=1)[:, None]
-        R = np.concatenate([q + np.c_[-t[:, 1], t[:, 0]] * w for w in (0, 0.0025, -0.0025, 0.0075, -0.0075)])
+        R = np.concatenate([q + np.c_[-t[:, 1], t[:, 0]] * w for w in offsets])
         k = inside(R, loop)
         for h in holes:
             k &= ~inside(R, h)
@@ -300,6 +314,7 @@ def panel(
     open=None,
     walls=None,
     along=(),
+    fold_rows=FOLD_ROWS,
 ):
     """Vertices, normals and triangles of one panel.
 
@@ -315,7 +330,7 @@ def panel(
     for h in holes:
         h = h if area(h) < 0 else h[::-1]
         H.append(evenc(h, step))
-    P, T = mesh2d(L, H, cell, along)
+    P, T = mesh2d(L, H, cell, along, fold_rows)
     u, v = flat.back(P)
     X = s.eval(u, v)
     a, b, N = s.frame(u, v)

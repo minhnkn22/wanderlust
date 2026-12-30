@@ -54,7 +54,7 @@ p{line-height:1.55;margin-bottom:7px}#notice{color:var(--ink);font-weight:600}#n
 "use strict";
 const seed = __PROFILE__;
 const el=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
-const dims=['Length','Width','Height','Wheelbase','Front overhang','Sill','Belt','Steer (rad)'];
+const dims=['Length','Width','Height','Wheelbase','Front overhang','Sill','Belt','Inside wheel (rad)'];
 const gear={track:'Track (m)',section_mm:'Section (mm)',aspect:'Aspect (%)',rim_inches:'Rim (in)',rim_width:'Rim width (m)',axle_height:'Hub height (m)',arch_radius:'Arch radius (m)'};
 const round=x=>Math.round(x*10000)/10000;
 let spec,layout,i,photo,marks=[],drag,coords;

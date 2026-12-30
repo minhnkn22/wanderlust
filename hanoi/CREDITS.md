@@ -55,7 +55,35 @@ Packed by `tools/green_scans.sh`. The colours on screen are not the scans' own: 
 | The player's car: VinFast VF 7 Plus | Atum World, measured in photographs named in the engine's `recipes/cars/vinfast_vf7/photographs.json`; none of them is in the game | https://github.com/anka-ventures-labs/atum-world | see `game/assets/cars/vinfast_vf7/CREDITS.md` | measured, parts estimated |
 | The player's car until the VF 7 is there, and the shape of most other cars: Model Y Performance | Atum World, measured in photographs named in its `CREDITS.md` | https://github.com/anka-ventures-labs/atum-world | see `game/assets/cars/model_y/CREDITS.md` | stand-in |
 | Toyota Vios, Mazda CX-5, Hyundai Grand i10, Kia Morning, Honda Wave Alpha and Vision in the traffic | Atum World, measured in photographs. Their makers are named in the `CREDITS.md` of each | https://github.com/anka-ventures-labs/atum-world | as named there | no picture or piece of one is in the files |
-| Bus and scooter | `tools/stand_ins.py`, invented shapes at published sizes | | own | stand-in |
+| Other VinFast cars, vans and taxis, VinBus and the five VinFast scooters | Atum World, car and scooter specific surveys and estimates in the engine recipes | https://github.com/anka-ventures-labs/atum-world | see each folder's `CREDITS.md` under `game/assets/cars` or `game/assets/bikes` | No source photographs are included |
+| Drivers behind glass | Microsoft Rocketbox, ten seated adults adapted by Atum World | https://github.com/microsoft/Microsoft-Rocketbox | MIT, see below and `game/assets/people/rocketbox/CREDITS.md` | Stand-ins, visible from outside |
+| Fallback bus and scooter | `tools/stand_ins.py`, invented shapes at published sizes | | own | stand-in |
 | Number plates | `sources/plates/`. Sizes and colours from Circular 79/2024. All numbers are invented, in series that are not given out | | own | published sizes, estimated lettering |
 | People | see `game/assets/people/CREDITS.md` | | | stand-in |
 | Sounds | see `game/assets/sounds/everyday/CREDITS.md`. None was recorded in Hanoi | | CC0 1.0 | stand-in |
+
+## Microsoft Rocketbox drivers
+
+Ship this file where the player can open it.
+
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

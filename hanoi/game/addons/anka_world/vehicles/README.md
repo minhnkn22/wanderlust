@@ -50,6 +50,34 @@ By night a cabin gets the town's light from the rig, and the street lamps' if th
 | `wreck.gd`, `crumbs.gd` | What blows have done to a car, and the crumbs of its windows. See below |
 | `drive.gd`, `contact.gd`, `way_back.gd` | How it moves, what a knock does, how it gets back to a lane |
 
+## Who is at the wheel
+
+In traffic, set `fleet.drivers` before setup. For a single car set `driver` in the options passed to `car.open`.
+A vehicle with its own chairs sets `chairs` to zero. Set `built_in_wheel` to true if the steering wheel is already
+part of the body. This leaves the driver's hands and the eye point in place and removes the second wheel, even
+with no separate cabin. A sheet without an eye point has no driver.
+The far and mid copies still use dark glass.
+
+For a furnished cabin set `inside` on **open** and supply `driver_wheel`, the Vector3 from the eyes in the chosen
+pose to the centre of its wheel in metres, from `pose.wheel.at`. This fits the hands to the actual steering pivot.
+With no pivot or no offset, the driver's eyes follow the sheet. The original wheel, hands and camera of the cabin
+still work. The still figure has no legs, turns its head and keeps its grip fixed as seen from the street. A close
+view of fingers following the spokes would need articulated arms.
+
+On **show_at** use `inside` only for the view through the driver's eyes. It hides the outside figure. `occupied`
+defaults to `awake`. Set it explicitly when an empty car has its hazard lamps on. The extra figure costs one draw
+per visible driver, with up to two more chairs for a traffic car. See [people](../people) for the shared meshes.
+
+### Suspension limits
+
+`Chassis.mount(sheet)` reads the wheel pivots. Four wheels put the pitch and roll centre at the lower
+axle height, to keep an arch from sweeping sideways about the road. The hub stays planted. Three
+quarters of the estimated working travel are linear. The last quarter approaches the limit smoothly.
+The oscillator keeps its own state, so straightening releases the springs. Road texture adds up to
+2.8 mm separately. `bump_travel` is the estimated vertical travel at an axle end in metres, 0.025 by
+default. Two wheels keep the road-level centre and use the limit only when specified. These values
+are fitting estimates for animation. Fit the arches to their tyres before tuning the ride.
+
 ## What the sheet holds
 
 `parts` with role, pivot and angle, `finishes`, `size` (long, wide without mirrors, high), `ends` (how far it reaches ahead of the origin and behind; without it half of `size` each), `plates`, `lights` (`beam`: where it starts, how far ahead and how high its edge meets the road;
@@ -98,6 +126,8 @@ A scooter is such a folder too, `assets/bikes/vinfast_evo200` for one, and `car.
 `fleet.gd` uses that pose if the model's `riders.clips` lists it. Otherwise it shifts its usual rider by the hips, and the hands may miss the bar by some centimetres. `rider.grips` is where a palm closes, on the middle of the bar's end, and `rider.bar` that end's direction outwards. A colour in `paints` may
 bring other finishes along: `"also": {"seat": "#4b3d37"}`. The wheels stand still in the sheet's frame: whoever moves it gives the lean, as `fleet.gd` does from the bend, and nothing rolls outwards on springs.
 `fleet` rows with `empty` stand on their stand, the bar turned to the left. `tests/anka_bike.gd` writes a scooter in 30 lines. `tools/vehicles/twowheel.py` has the parts to build one from photographs.
+
+When both wheels have `crown: [a, b]`, the fleet can rest both rounded treads on the road through a bend. The two numbers in metres are the semiaxes of the ellipse across the tread, first across the tyre and then along its radius. `scooter.gd` accounts for the steered fork, pitches and raises the drawing with its riders, and leaves the route, lean and springs alone. Moving light copies have straight forks. When parked, all three copies keep the same body angle as the detailed one even though the distant handlebars are fixed. This fit uses the original dimensions of each scooter. Scaled substitutes and sheets without both profiles keep their usual placement. `tests/special_contact.gd` checks moving and parked poses and changes of detail. The shoe at the end of the side stand can overlap the road slightly. With the standard parked steering angle, the bottom of that shoe is 2 to 9 mm below the road on the fitted models. The current rider clips place the hands on the straight bar. The hands stay in that pose as the fork turns, so the grips can move away from the palms in a tight bend.
 
 ## Wrecks
 
@@ -167,7 +197,7 @@ it was 155 to 170 draws and 1.5 to 2.1 million, which the player's own car had c
 
 ## Not here
 
-Drivers in the other cars, a filled boot, tyre smoke, a rear camera. Of a wreck: parts that fall off, airbags, steam and leaks, fire, dents in the far copies of `distant.gd`, and whoever sits in it is not hurt. Parking in a bay and turning round are still in Wanderlust: see PLAYBOOK.md.
+Articulated drivers in the other cars, a filled boot, tyre smoke, a rear camera. Of a wreck: parts that fall off, airbags, steam and leaks, fire, dents in the far copies of `distant.gd`, and whoever sits in it is not hurt. Parking in a bay and turning round are still in Wanderlust: see PLAYBOOK.md.
 The screen's picture is `../streets/dash.gd`, the sound `../audio/car_sound.gd`.
 
 ### Inspecting mid and far traffic

@@ -62,6 +62,20 @@ class RunningGear:
             raise ValueError("Steering envelope crosses the center plane")
         return wall
 
+    def planted_wall(self, lock, margin=.006):
+        """Front housing limit with the body pitched, rolled and heaving.
+
+        As for inner_wall, lock is the inside wheel angle. Convert back to
+        the steering input used by chassis.gd before sweeping the tyres.
+        """
+        from . import wheels
+
+        if not 0 <= lock <= pi / 2:
+            raise ValueError("Invalid inside wheel angle")
+        steer = atan2(sin(lock), cos(lock) + self.track * .5 / self.wheelbase * sin(lock))
+        return wheels.well_wall(self.pivot("f", "r"), self.section, self.radius,
+                                self.wheelbase, margin=margin, lock=steer)
+
     def check_marks(self, marks, tolerance):
         """A photographed hub is on the wheel face, so constrain its height and station only."""
         if not isfinite(tolerance) or tolerance < 0:

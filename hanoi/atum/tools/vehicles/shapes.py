@@ -125,16 +125,32 @@ def frames(P, up, closed=False):
     return t, s, np.cross(s, t)
 
 
-def tube(P, sec, up=(0, 1, 0), closed=False, caps=True):
-    """A section [k, 2], or one per point [n, k, 2], in (sideways, up) metres round a path."""
+def tube(P, sec, up=(0, 1, 0), closed=False, caps=True, *, outward=False):
+    """A section [k, 2], or one per point [n, k, 2], in (sideways, up) metres round a path.
+
+    Set outward=True for a solid. Either winding of the section works.
+    This controls side faces and normals only. End caps face away from
+    the path as before. Older callers may orient the whole piece later.
+    """
     P = A(P, float)
     t, s, u = frames(P, up, closed)
     sec = A(sec, float)
     sec = np.broadcast_to(sec, (len(P),) + sec.shape[-2:]) if sec.ndim == 2 else sec
+    flip = True
+    if outward:
+        # sideways = tangent cross up. With this frame a counterclockwise
+        # section already faces out in grid(). Allow a pinched tip, but
+        # never a reversal along the path. Keep all vertex indices stable.
+        x, y = sec[..., 0], sec[..., 1]
+        area = np.sum(x * np.roll(y, -1, axis=1) - y * np.roll(x, -1, axis=1), axis=1)
+        signs = np.sign(area[area != 0.])
+        if not np.isfinite(area).all() or not len(signs) or np.any(signs != signs[0]):
+            raise ValueError("Tube sections need a consistent, nonzero winding")
+        flip = signs[0] < 0.
     Q = P[:, None] + sec[..., :1] * s[:, None] + sec[..., 1:] * u[:, None]
     if closed:
         Q = np.concatenate([Q, Q[:1]])
-    m = grid(Q, True, True)
+    m = grid(Q, flip, True)
     if closed:  # same direction at the join
         v, n, f = m
         k = Q.shape[1]

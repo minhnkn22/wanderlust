@@ -7,6 +7,7 @@ Panel gaps, wheel wells and grilles go dark by themselves. All of plan is option
   clear    finishes that shade nothing and are not shaded, such as glass
   ground   [x0, z0, x1, z1]: a floor at y = 0 under a car
   alone    parts baked apart, since what shades a wheel does not turn with it
+  targets  names to trace in a variant. All opaque parts still cast shade.
 Meshes are named <finish>.<part>, with arrays _v, _n and _f.
 """
 
@@ -66,7 +67,15 @@ if plan.get("ground"):
     ground = add("ground", floor, np.array([[0, 2, 1], [0, 3, 2]]))
 
 
+wanted = set(plan.get("targets", objs))
+if not wanted.issubset(objs):
+    raise ValueError("Unknown or clear ambient occlusion target")
+
+
 def bake(targets, seen):
+    targets = [n for n in targets if n in wanted]
+    if not targets:
+        return
     for n, o in objs.items():
         o.hide_render = n not in seen
         o.select_set(False)
@@ -90,6 +99,8 @@ for p in alone:
         bake(own, set(own))
 out = {}
 for n, o in objs.items():
+    if n not in wanted:
+        continue
     c = np.empty(len(o.data.vertices) * 4, np.float32)
     o.data.color_attributes["ao"].data.foreach_get("color", c)
     out[n] = np.clip(c[::4], 0, 1)

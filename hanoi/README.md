@@ -61,6 +61,7 @@ script: delete that folder first.
 | `research/measure/light.json` | Five photographs under a closed sky, by address, and where road, white wall and sky are on them. `python3 atum/tools/measuring/light.py research/measure/light.json PHOTOGRAPHS` reads them. None lies here |
 | `research/measure/views.json` | The cameras of four photographs, for `--capture FOLDER shops-mall --views PATH`: the same picture from the game |
 | `tests/` | Tests and `checks.json`, the list of them |
+| [Vehicle tests](tests/vehicles.md) | Check a moving fleet, compare fixed camera views and record the VF 7 in traffic |
 | `sources/` | What the place was built from: the map with its rules and corrections, heights, measurements, layouts of number plates |
 | `CREDITS.md` | Every source with its licence |
 | `STATE.md` | Where the work stands |

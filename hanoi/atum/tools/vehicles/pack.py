@@ -6,13 +6,16 @@
 Nodes are named <part>_<finish>. How much of its surroundings each vertex sees
 goes into COLOR_0.r. For a room, the square roots of its shares of sky and ground
 light go into g and b. Both are traced by Blender (`BLENDER` names the program).
+`ATUM_OCCLUSION=cpu` selects the C sampler for the red channel only.
 """
 
 import ctypes
 import json
 import os
+import shutil
 import struct
 import subprocess
+import sys
 from pathlib import Path
 
 import meshoptimizer as mo
@@ -70,11 +73,25 @@ def join(pieces):
 
 def _blender(script, *files, log):
     here = Path(__file__).resolve().parent
-    command = [os.environ.get("BLENDER", "blender"), "-b", "--factory-startup", "--python-exit-code", "1"]
+    occlusion = os.environ.get("ATUM_OCCLUSION", "")
+    if occlusion not in ("", "blender", "cpu"):
+        raise ValueError("ATUM_OCCLUSION must be cpu or blender")
+    if script == "occlude.py" and occlusion == "cpu":
+        compiler = shutil.which("cc")
+        if not compiler:
+            raise FileNotFoundError("ATUM_OCCLUSION=cpu requires cc")
+        sampler = here / "occlude_cpu.py"
+        command = [sys.executable, str(sampler)]
+        arguments = files
+        dependencies = [sampler, sampler.with_suffix(".c"), Path(compiler)]
+    else:
+        command = [os.environ.get("BLENDER", "blender"), "-b", "--factory-startup", "--python-exit-code", "1"]
+        arguments = ("-P", str(here / script), "--", *files)
+        dependencies = [here / script]
+
     def trace():
         with open(log, "w") as out:
-            subprocess.run([*command, "-P", str(here / script), "--", *files],
-                           stdout=out, stderr=subprocess.STDOUT, check=True)
+            subprocess.run([*command, *arguments], stdout=out, stderr=subprocess.STDOUT, check=True)
 
     if os.environ.get("ATUM_BAKE_CACHE") != "1":
         trace()
@@ -82,14 +99,13 @@ def _blender(script, *files, log):
 
     # Inputs include the raw positions, normals, faces and plan. Interior
     # daylight additionally depends on the surrounding exterior shell.
-    import shutil
     from .stages import run_step
 
     binary = shutil.which(command[0])
     if not binary:
         raise FileNotFoundError(command[0])
     target = Path(files[-1])
-    inputs = [Path(binary), here / script, *map(Path, files[:-1])]
+    inputs = [Path(binary), *dependencies, *map(Path, files[:-1])]
     if not run_step(target.with_suffix(".stamp.json"), inputs, [target], command, trace):
         print("Reused verified lighting", target.name)
 
@@ -139,6 +155,13 @@ def openness(raw, tmp, shade, kept=False, covered=0.0):
         Path(tmp + "-open.json").write_text(json.dumps(shade))
         _blender("occlude.py", tmp + "-raw.npz", tmp + "-open.json", tmp + "-open.npz", log=tmp + "-bake.log")
     baked, out = dict(np.load(tmp + "-open.npz")), {}
+    # An intermediate variant may have only some of the lighting. Never
+    # reuse it to publish the whole car. Draft recipes use a 'none' file.
+    if kept and baked.keys() != {"none"}:
+        opaque = {f"{m}.{g}" for g, m in raw if m not in shade.get("clear", ())}
+        required = set(shade.get("targets", opaque))
+        if not required.issubset(baked):
+            raise ValueError("Incomplete kept ambient lighting. Rebuild without kept.")
     for (g, m), (v, n, f, _) in raw.items():
         k = f"{m}.{g}"
         if k not in baked:
@@ -307,6 +330,8 @@ def compact(row):
 
 def glb(rows, out, extras=None, *, counts=None):
     """One file from rows of (part, finish, v, n, f, uv, shade, daylight); the last three may be None. extras: numbers about the whole of it, for asset.extras.
+    To transfer a packed node, supply its four uint8 colour channels in
+    place of scalar shade and leave daylight empty.
     Returns its bytes of mesh."""
     data, acc, views, meshes, nodes = bytearray(), [], [], [], []
     mats = sorted({m for _, m, *_ in rows})
@@ -339,12 +364,17 @@ def glb(rows, out, extras=None, *, counts=None):
                 at["TEXCOORD_2"] = put(t[:, 3:5].astype("<f4"), 34962, "VEC2", 5126)
                 at["TEXCOORD_3"] = put(t[:, 5:7].astype("<f4"), 34962, "VEC2", 5126)
         if seen is not None:
-            c = np.repeat((seen * 255).round().astype(np.uint8)[:, None], 4, 1)
-            c[:, 3] = 255
-            if day is not None:
-                c[:, 1:3] = (np.sqrt(np.clip(day, 0, 1)) * 255).round()
-            elif t is not None and t.shape[1] > 2:
-                c[:, 1] = (np.clip(t[:, 2], 0, 1) * 255).round()
+            if seen.shape == (len(v), 4):
+                if seen.dtype != np.uint8 or day is not None:
+                    raise ValueError("Packed colour requires four uint8 channels and no separate daylight")
+                c = seen
+            else:
+                c = np.repeat((seen * 255).round().astype(np.uint8)[:, None], 4, 1)
+                c[:, 3] = 255
+                if day is not None:
+                    c[:, 1:3] = (np.sqrt(np.clip(day, 0, 1)) * 255).round()
+                elif t is not None and t.shape[1] > 2:
+                    c[:, 1] = (np.clip(t[:, 2], 0, 1) * 255).round()
             at["COLOR_0"] = put(c, 34962, "VEC4", 5121)
             acc[-1]["normalized"] = True
         small = len(v) < 65536

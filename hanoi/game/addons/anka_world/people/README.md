@@ -30,6 +30,15 @@ driver.position = eyes    # the origin is between the eyes, -Z is ahead
 driver.look(0.4)          # radians to the left
 ```
 
+One texel in the bottom strip colours a traffic seat or wheel. The shader uses linear mipmaps since
+an anisotropic lookup with both gradients zero can produce invalid colours on Vulkan llvmpipe. Check
+both seated people and shop signs with `godot --audio-driver Dummy --script tests/atlas_colours.gd`.
+
+Use `driver.open(folder, true)` in an already furnished interior. On the first request the loader omits the steering
+wheel faces on the bottom 16 rows of the atlas made by `seat.py` and caches that second set of indices and vertices.
+It shares the original texture. The traffic pose keeps its wheel. Keep the atlas convention if you change the packer.
+The Rocketbox licence notice travels with the game and must be readable outside the game data pack.
+
 ## Standing about
 
 `standing.gd` draws somebody who looks round, talks or takes a picture as a real person did when it was recorded: one mesh, one draw, bent on the graphics card. `visitors.gd` puts several on

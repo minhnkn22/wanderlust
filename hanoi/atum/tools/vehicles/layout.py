@@ -67,7 +67,7 @@ def blockout(spec, profile, folder):
     if not profile.get("evidence"):
         raise ValueError("Record the origin of dimensions and estimates")
     g = RunningGear(wheelbase=spec["wheelbase"], body_width=spec["size"][1], **profile["gear"])
-    envelope = g.inner_wall(profile["steer"], .015)
+    envelope = g.planted_wall(profile["steer"])
     if envelope <= 0:
         raise ValueError("No steering clearance")
     rows = [("body", "paint", *shell(spec, profile, g), None, None, None)]

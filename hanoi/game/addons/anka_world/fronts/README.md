@@ -102,6 +102,10 @@ pixels away, which costs a graphics card something everywhere, so it is off. Wha
 
 - Flat walls only. A leaning or curved wall needs its own model. `facet` folds panes into flat diamonds by their normals, which mirrors show and outlines do not.
 - Beyond `near` a balcony that hangs out is drawn as if it were set in, and cornices and pilasters are light and shade on a flat wall: against the sky they have no outline.
+- Lettering uses linear mipmaps. An anisotropic lookup with no texture gradient at a clamped corner
+  gave invalid colours on Vulkan llvmpipe. One bad pixel can spread across a vehicle via the street
+  reflection probe. Very oblique lettering can look softer. Check the atlas with a graphics device
+  from the project root using `godot --audio-driver Dummy --script tests/atlas_colours.gd`.
 - Signs are lettered in one font, drawn once at the start, and without a list they are plain boards. The same word may hang twice in a street.
 - Goods, bills, mended render and the street in the panes are invented.
 - A room behind glass is one cell wide, and its lamps throw no light on the street. `architecture/window_light.gd` does that for a few windows.

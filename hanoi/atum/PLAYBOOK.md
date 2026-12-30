@@ -301,6 +301,11 @@ follow, and each that keeps a height of its own will float.
 
 ### Cars from photographs
 
+Use the [vehicle production protocol](tools/vehicles/PIPELINE.md) from first measurements to the road
+test. It includes a layout tool, a measured car to follow, checks for the assembled wheels, body and
+distance copies, and a batch command that builds the base vehicle before a variant. Keep new traffic
+models in a separate build directory until their source, appearance and motion have been checked.
+
 A car can be built from specifications and pictures, as scenery is. The first one, a Model Y in Malibu, was measured from 43 photographs under open licences, 23 of them with solved cameras, and the maker's published sizes. `tools/vehicles/` does the measuring and the modelling, and `addons/anka_world/dressing/` paints and glazes the result, and `addons/anka_world/vehicles/` lights and moves it. The tools' [README](tools/vehicles/README.md) gives the order of work.
 
 1. **Specifications first.** `recipes/cars/<id>/specs.json` holds what the maker publishes: length, width with and without mirrors, height, wheelbase, track, clearance, tyres, mass, power, top speed, each with its source, null where nobody says. They fix the scale of the solve, drive `vehicles/drive.gd`, and the finished model is measured against them.

@@ -116,6 +116,43 @@ the outside sidewall, with at most 1 mm difference between mirrored offsets. The
 vehicle space and a rubber finish. It cannot prove that a matching sheet and mesh match the real car.
 Check steering clearance in motion separately.
 
+### Measure a complete turn
+
+`python3 -m tools.vehicles.rolling assets/cars/vinfast_vf7 assets/bikes/vinfast_klara_s`
+checks the packed tyre vertices against the actual axis used by the game. Include inherited parts,
+drop replaced and hidden ones, and ignore unused vertices. In a side view the closest supporting line
+of the convex hull and its most distant corner give the exact extremes over a rotation. A flat between
+two sampled poses cannot hide. This works for scooters, buses, unequal sizes and separate hubs.
+
+The mesh tolerances are 1.5 mm each for peak-to-peak height, deviation from the specified rolling
+radius and maximum air gap. A low, loaded axle can have intentional compression. The report lists that
+as `preload_mm`, separately from variation with rotation. Inspect negative clearance against the real
+wheel specification. This measures the rigid, upright shape on level ground. It cannot prove that
+the wheel centre is at the right station or predict sidewall deformation, slip or contact on a camber.
+In the game also check that each wheel advances in the right direction, by the right distance, through a bend.
+
+### Clear the body while turning
+
+```sh
+python3 -m tools.vehicles.arches assets/cars/* --dense --report "$work/clearance.json"
+python3 -m tools.vehicles.arches assets/cars/vinfast_vf7 --lock .62 --dense
+```
+
+The first call uses ±0.60 radians of steering input. Use the larger range for the player's car.
+An input angle and an inside wheel angle differ. On the reference wheelbase 0.62 becomes 0.72959.
+Use `RunningGear.planted_wall` with the inside angle for a front liner. Check the actual result after packing.
+
+For a four-wheel body, spin each referenced rubber triangle around the axle. Bound the section with
+support lines in axial distance and radius. Keep the hole inside the rim. Check the full faces of
+sprung parts against that envelope, including small triangles between trim and paint, with the
+doors shut. A triangle can cut the tyre with all three vertices outside it.
+The quick pass has 179 steering and body poses. The dense pass has 667 including ±2.8 mm road
+motion and intermediate pitch and roll. At each pose the full rotation is covered. Poses between
+samples, opened doors and unsprung links are outside this check. A clearance is a conservative
+lower bound capped at 25 mm. Investigate a negative value in a cutaway before changing geometry.
+See [the suspension](../../addons/anka_world/vehicles/README.md) and the model's stated travel.
+Run this on each packed base and variant. It needs a local C compiler and works without Blender.
+
 ### Check mating surfaces before baking
 
 Work from broad shape to local fit. Use the same measurements on the design mesh and
@@ -149,6 +186,20 @@ shows how to set the spacing, extent and limits for one car. Derive them again f
    transmission, cabin openings and baked daylight from the same glass definition. Change
    one pane in a fixture and verify that every dependent value follows it. Confirm that
    daylight rebakes when the transmission changes.
+
+### Preserve the shape in reflections and cutaways
+
+Fit adjoining panels in one frame. Fair the broad patch before tracing a highlight across a door.
+`vf_series.pressing` softens the end of a crest to zero slope. `fair_windscreen` fits a bounded
+crown between measured edges. `fair_recess` blends the inside of a pocket without a ridge at the
+nearest-edge change. When using `panels.mesh2d`, `fold_rows` adds samples on both sides of the
+crease. `Highlights` keeps selected normals through reduction. Use the reflected-ray checks in
+`tests/vf_series.py` on the packed panels. A clean silhouette alone misses a ripple in the paint.
+
+Use `shapes.tube(..., outward=True)` for a solid swept section, or the `cabin.tube` wrapper. Check
+the end faces and sides with back-face culling. Flipping a whole object by signed volume can leave
+the caps facing into the body. Look through a mirror stalk, seat back and wiper end as well as at them.
+Check grip, elbows and seats with a real driving pose before placing the steering column.
 
 ### Recipe interface
 
@@ -241,6 +292,106 @@ compiler, shared library, GPU driver or system change. The cache does not finger
 Run `python3 tests/vehicle_build.py`, the model-specific tests and the repository test groups.
 Record timings on the same machine with the same worker load. Compare a fresh run, an unchanged rerun
 and a representative edit. Include artist time separately.
+
+### Build several vehicles
+
+From the repository root, use the installed assets as the inventory. The first two commands are read-only
+apart from the report. The last two produce an isolated release and then exercise reuse.
+
+```sh
+work=$(mktemp -d)
+python3 -m tools.vehicles.fleet --jobs 2 --report "$work/before.json"
+python3 -m tools.vehicles.fleet --assets "$PWD/assets" vinfast_herio vinfast_vf7
+python3 -m tools.vehicles.fleet --build "$work" --jobs 2 vinfast_minio_taxi volvo_s90
+python3 -m tools.vehicles.fleet --build "$work" --jobs 2 --report "$work/again.json" vinfast_minio_taxi volvo_s90
+```
+
+With no IDs the runner checks or builds every `assets/{cars,bikes}/ID/sheet.json`. A failed job exits
+nonzero and is listed in the report. Unrelated jobs still run. The checks cover the actual files, finishes,
+valid geometry, named traffic lamps, all tyre turns and the following final triangle ceilings, **after**
+packing. Each model still needs its own surface checks and the near-mesh limits in its plan.
+
+| Class | Mid | Far |
+| --- | ---: | ---: |
+| Two wheels | 6,000 | 1,500 |
+| Car | 12,000 | 2,500 |
+| Bus, length over 6 m | 14,000 | 3,500 |
+
+**Dependencies.** One request for a taxi includes its base. The runner reads `base` from each sheet.
+It builds independent cars first and passes a private copy of the verified base in `BASE`. Each fresh
+recipe receives `sh build.sh WORK` with an absolute `ASSET` for the result. The small
+[manifest](../../recipes/fleet.json) lists the exceptions. The e34 writes two folders together under
+WORK. For five licensed imports the repeatable step starts from the existing adapted mesh, preserves
+credits and fits the rolling gear. Repeating the original acquisition is outside this command. The VF 7
+uses its measured plan and 32 samples. The common cars use the local CPU tracer at 128 samples. The VF 6 uses its CPU sampler,
+even if BLENDER names a specific executable. Leave ATUM_OCCLUSION unset for the recorded per-model
+choices. Setting it to `cpu` or `blender` overrides those choices for all jobs that trace this channel.
+Keep release settings in recipes and the manifest. The runner clears single-model path, sample and
+appearance overrides. The common recipes prepend their private modules to PYTHONPATH so externally
+installed dependencies remain available.
+
+**Reuse.** Use a private, disposable WORK and one invocation per WORK. Read
+`WORK/.jobs/ID/build.log`. Verified folders appear under `WORK/assets/`. A changed recipe, source asset,
+base, shared vehicle tool, scan, interpreter or recorded tool version invalidates the job. The check is
+conservative. A change to a shared tool can rebuild the whole set. Pick the affected IDs while iterating.
+Measured plans keep their finer stage cache. Other recipes get a fresh scratch space on a miss. Reuse
+still verifies products. Keep the source tree fixed and check the exit status before consuming any output.
+A failed recipe, a changed input during a build or a failed move of the second folder leaves the last
+good pair in place. Discard WORK after a system interruption. This is a local tool for trusted scripts.
+
+**Cost.** Start with one job. Each active job may run Blender or a memory-intensive surface reduction.
+On a shared machine use `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1` and leave room for the game.
+Use the report's per-job seconds and measure the elapsed time of the whole command separately.
+A cache hit still reads meshes and hashes. The runner uses the local CPU, the existing assets and free tools.
+
+### Check the interchangeable parts
+
+**Plates.** Ask the place which formats it can fit at runtime. Use the two dimensions in metres
+for each available format in `recipes/fleet.json`. For a missing format supply `null`.
+The installed example tries a 330 × 165 mm replacement at both ends and a 520 × 110 mm front
+where the paired atlas uses it, as well as the native housing. The short and long pieces have
+different failure modes. An edge of the tall one can enter the tailgate even when the wide one
+looks clear. The game measures the mount at the centre of the backing. The printed face sits 2 mm out.
+
+Inspect the **assembled** body in each plate's axes with `common_cars.plate_fit`. It considers
+the extrema inside the rectangle, including edges that cross the rectangle. Read `plates.peak_mm`
+as the largest protrusion towards the writing. Keep it below +1.8 mm. A large negative peak also
+deserves attention. `gap_mm` is the largest median support gap. Keep it below 8 mm and check for
+missing support. Fit the mount to the panel or give it a solid plinth. Moving a plate into open air
+to clear one corner can make the other dimension worse. Look along the back and under its lower lip.
+A median cannot certify support over the entire panel. Bikes use a separate fitting.
+
+**Traffic.** A turning wheel can pass the close test and still float when the game swaps to a static
+copy. Reduce the actual assembled vehicle. With `far --match-contact`, the reducer fits each tyre
+to the contact height of its detailed copy. Check `meshes.mid.contact_mm` and
+`meshes.far.contact_mm` in the report. Each value is the difference in height of the lowest
+referenced tread vertex from the detailed wheel at rest. Positive means higher. Allow 1.5 mm per
+wheel, with 0.001 mm rounding tolerance. Never lower the entire body to fix one corner.
+Measure lights and materials on the packed result too. A cached wrap needs its matching metadata,
+including the version of the transfer code. An old skin by itself cannot establish that match.
+
+### Check the shape at traffic distances
+
+Use the place's switch distances and vertical field of view. For example, at 18 and 40 m with
+a 1,080-pixel-high display, run
+
+```sh
+python3 -m tools.vehicles.outlines assets/cars/vinfast_vf7 --mid 18 --far 40 --height 1080 --fov 62
+```
+
+This measures the assembled exterior and both packed copies at eight headings each, starting at the
+nose. The eye is level at 1.6 m. At four samples per axis it counts where the near mesh disappears
+or the traffic copy sticks out, each as a percentage of the near mesh's projected area at the same
+distance. `max_px` estimates the widest difference in display pixels. A thin aerial may cost very little
+area and still account for the largest distance. Inspect both. A camera ray hitting any triangle counts,
+including glass from either side. This check needs OpenCV and the local C compiler used by `glance`.
+It cannot check tint, normals, lamps, view-dependent reflections or when traffic swaps models. Watch
+those transitions in the game too.
+
+**Decision.** Review contact, trim and reflection continuity as well as size. Inspect the saved reports
+and game frames before promoting only the requested, verified folders. The batch tool never installs into
+the engine, pins a game or publishes a branch. See the [common cars](common_cars.md) for an example of
+fitting multiple bodies and checking them after reduction.
 
 ## 4. Judge in the game
 

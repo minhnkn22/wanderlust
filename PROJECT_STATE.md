@@ -1,5 +1,16 @@
 # Wanderlust · Project state
 
+## Shared vehicle pipeline in Hanoi · 30 December 2026
+
+Hanoi uses Atum's shared vehicle generator, traffic meshes, crew and
+suspension. The game supplies its traffic choices, dashboard stops, VF 7
+steering and travel settings and the street cameras. The working branch is
+a checkpoint during a fleet rebuild. Verify the installed releases with the
+engine's fleet audit before using it as a reference for another place.
+
+See [Hanoi's checkpoint](hanoi/STATE.md) for checks still open. The engine pin in
+`hanoi/atum.lock.json` identifies the exact shared sources and packed assets.
+
 ## Hanoi VF 7 surface review · 28 December 2026
 
 The Hanoi draft pins [Atum World `54b1130`](https://github.com/anka-ventures-labs/atum-world/commit/54b1130d38149fe4a953a40c6dab0670aca6e6b3). Only the VF 7 changed in this update. In Sapphire at 09:42, compare the light just under the windows, the corner above the charging flap and the sky in the upper glass. The fitted model keeps the previous glass edges and the same paint settings. The four meshes are 2.1% smaller together. A reflection still pinches near the front pillar at close range. Keep fleet adoption and approval open pending review of the fixed views and measurements on target hardware.

@@ -16,16 +16,15 @@ TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parents[1]
 
 
-def audit(folder, limits):
+def audit(folder, limits, *, assembled=None):
     """Inspect the saved data, including the actual materials on distance copies."""
-    from . import far
+    from . import far, traffic_contact
     import numpy as np
 
-    sheet = json.loads((folder / "sheet.json").read_text())
+    whole, sheet, _ = assembled if assembled is not None else far.folder(folder)
     if sheet["id"] != folder.name:
         raise ValueError("Wrong vehicle in sheet")
     result = {}
-    whole = list(far.rows(folder / "body.glb.bin"))
     for level, limit in limits.items():
         path = folder / (level + ".glb.bin")
         rows = whole if level == "body" else list(far.rows(path))
@@ -46,6 +45,9 @@ def audit(folder, limits):
         if level in ("mid", "far") and far.missing_lamps(whole, rows, sheet):
             raise ValueError(f"Missing lamps on {level}")
         result[level] = dict(triangles=triangles, bytes=path.stat().st_size)
+        if level in ("mid", "far"):
+            result[level]["contact_mm"] = traffic_contact.gaps(whole, rows, sheet)
+            result[level]["stray_lamps"] = far.stray_lamps(whole, rows, sheet)
     return result
 
 
@@ -85,7 +87,9 @@ def build(recipe, work, mode):
             raise ValueError("Expected a local measurement file name")
         shutil.copyfile(source, scratch / destination)
     common = [recipe / f for f in ("pipeline.json", "recipe.json", "layout.json")]
-    common += [p for p in TOOLS.glob("*.py") if p.name not in ("layout.py", "visibility.py", "inspection.py")]
+    # The reduced tyre fit is only used when writing and validating traffic copies.
+    # Do not relight the vehicle after a change to this step alone.
+    common += [p for p in TOOLS.glob("*.py") if p.name not in ("layout.py", "visibility.py", "inspection.py", "traffic_contact.py")]
     common += list((recipe / "measure").glob("*.py"))
     common += [p for p in measured.glob("*.json") if p.name != "paints.json"]
     py = sys.executable
@@ -114,6 +118,9 @@ def build(recipe, work, mode):
         settings = dict(runtime)
         files = common + list(inputs)
         if lights and mode == "release":
+            settings["occlusion"] = env.get("ATUM_OCCLUSION", "")
+            if settings["occlusion"] == "cpu":
+                files += list(TOOLS.glob("occlude_cpu*.c"))
             settings["blender"] = blender
             settings["samples"] = env.get("SAMPLES", "recipe default")
         ran = run_step(scratch / (tag + ".stamp.json"), files, outputs, settings, action)
@@ -180,7 +187,7 @@ def build(recipe, work, mode):
         (shell / "sheet.json").unlink(missing_ok=True)
         command(recipe / "export.py", *args, target=shell)
 
-    stage(mode + "-exterior", body + [recipe / "export.py", recipe / "kit.py"] +
+    stage(mode + "-exterior", body + [recipe / "export.py", recipe / "kit.py", TOOLS / "visibility.py"] +
           ([paints] if paints.exists() else []), outside, export, lights=True)
     ready = [output / p.name for p in outside]
     reads = outside.copy()
@@ -203,13 +210,15 @@ def build(recipe, work, mode):
         copies = [output / (key + ".glb.bin") for key in ("mid", "far")]
         flags = ["--far-limit", str(plan["far_limit"])] if "far_limit" in plan else []
 
+        if plan.get("match_contact"): flags.append("--match-contact")
+
         def traffic():
             # A release seam can add triangles after simplification. Reject
             # an oversized saved body before building either traffic copy.
             audit(output, {"body": plan["limits"]["body"]})
             command("-m", "tools.vehicles.far", output, *flags)
 
-        stage("traffic", ready[:2] + [TOOLS / "thin.c"], copies, traffic)
+        stage("traffic", ready[:2] + [TOOLS / "thin.c", TOOLS / "traffic_contact.py"], copies, traffic)
         ready += copies
 
     limits = {key: value for key, value in plan["limits"].items()
@@ -217,11 +226,22 @@ def build(recipe, work, mode):
     proof = scratch / (mode + "-checks.json")
     checks = [ROOT / plan["test"], TOOLS / "visibility.py"] + survey
 
+    if mode == "release": checks += [TOOLS / "traffic_contact.py"]
+
     def verify():
         if survey:
             outline(packed, ready[0])
         command(ROOT / plan["test"], output)
-        write_json(proof, audit(output, limits))
+        result = audit(output, limits)
+        for level in ("mid", "far"):
+            if level in result and result[level]["stray_lamps"]:
+                raise ValueError(f"Unexpected {level} wheel lamps: {result[level]['stray_lamps']}")
+        if mode == "release" and plan.get("match_contact"):
+            for level in ("mid", "far"):
+                for part, gap in result[level]["contact_mm"].items():
+                    if abs(gap) > 1.501:
+                        raise ValueError(f"Traffic tyre {level}/{part} moved {gap:.3f} mm")
+        write_json(proof, result)
 
     reports = [proof, packed] if survey else [proof]
     stage(mode + "-verify", ready + checks + sources("body"), reports, verify)

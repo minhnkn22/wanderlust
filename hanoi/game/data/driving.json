@@ -3,6 +3,11 @@
  "car": "vinfast_vf7",
  "stand_in": "model_y",
  "paint": "",
+ "driver": {
+  "folder": "res://assets/people/rocketbox/m08",
+  "wheel": [0, -0.31, -0.46],
+  "from": "External view only. Stand-in from Atum World. Steering centre in metres from the eyes, recipes/people/rocketbox/m08/recipe.json pose.wheel.at."
+ },
  "drive": {
   "mass": 2205.0,
   "axle": 2.84,

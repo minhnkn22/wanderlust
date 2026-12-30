@@ -3,6 +3,27 @@
 Start with the [vehicle production workflow](PIPELINE.md) for the offline profile editor, proportion GLB,
 shape check, measured preview, verified lighting cache and release checks.
 Use [inspect.html](inspect.html) offline to compare two measurement reports.
+
+## Whole fleet
+
+Check the [release workflow and traffic profiles](PIPELINE.md) before promoting assets. Use
+`python3 -m tools.vehicles.outlines assets/cars/ID --mid 18 --far 40` to compare the two simplified
+silhouettes with the detailed body at 18 and 40 m. Choose the distances used by the place.
+
+`python3 -m tools.vehicles.fleet --report /tmp/fleet.json` inspects the actual installed cars and bikes.
+`python3 -m tools.vehicles.fleet --build WORK --jobs 2 vinfast_vf6 vinfast_minio_taxi` selects a batch
+from their folders, includes any base vehicle, checks the packed results and keeps them separate from
+the installed assets. See [batch production](PIPELINE.md#build-several-vehicles) for options, reuse and limits.
+`python3 -m tools.vehicles.rolling assets/cars/vinfast_vf6` measures the tread over all angles.
+`python3 -m tools.vehicles.arches assets/cars/* --dense` checks the space for a turning wheel as the
+body moves. See [limits and supported parts](PIPELINE.md#clear-the-body-while-turning).
+
+To try the optional local ambient occlusion tracer set `ATUM_OCCLUSION=cpu`. It needs a C compiler.
+The packer sends only `occlude.py` jobs to the shared tracer. Interior daylight still needs Blender.
+`ATUM_OCCLUSION=blender` explicitly selects Blender for that bake. The fleet command records its
+choices in `recipes/fleet.json`. The VF 6 alone normally uses its CPU sampler unless BLENDER is set. Preserve the sample count
+and compare the shading before choosing a release. The two algorithms can disagree in tight crevices.
+Changing the tracer invalidates the corresponding lighting cache.
 Run `python3 -m tools.vehicles.inspection assets/cars/ID` to check the saved wheels without Blender. See the [VF 7 benchmark](../../recipes/cars/vinfast_vf7/README.md) for timings and measured limits.
 
 Two ways to a car folder that `addons/anka_world/vehicles/car.gd` opens:

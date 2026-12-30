@@ -74,7 +74,8 @@ static var _ahead := {}
 ## another one, `plates` true or false with `plate` a picture and `plate_size` its metres if not those of the sheet, `kerb` -1 where people
 ## drive on the left, `throws` false for cars whose lamps need not light the road, `probe` false to mirror only the sky,
 ## `shows` {"route": picture, "number": picture} for the displays that a bus's sheet lists, lit by themselves if `glows`,
-## `driver` a folder of somebody who sits at the wheel. A sheet that does not say where the eyes are stays a car with dark glass and nobody in it. Opened again it is another car.
+## `driver` a folder of somebody who sits at the wheel. With an interior, pass
+## `driver_wheel` too, the steering centre relative to the pose's eyes in metres (Vector3). A sheet that does not say where the eyes are stays a car with dark glass and nobody in it. Opened again it is another car.
 func open(folder: String, with := {}) -> void:
 	if _ahead.has(folder):
 		Threads.finish(_ahead[folder])
@@ -118,9 +119,10 @@ func open(folder: String, with := {}) -> void:
 			_model.add_child(plate(row, with.front if ahead else with.plate))
 	for row in sheet.get("displays", []):
 		if with.get("shows", {}).get(row.show): _model.add_child(display(row, with.shows[row.show]))
-	if driven: _drive(with.driver, Cabin.vector(eyes), with.get("kerb", 1))
+	if driven: _drive(Cabin.vector(eyes), with)
 	Surroundings.adopt(_model)
 	axle = axles(sheet)
+	springs.mount(sheet)
 	_shade_ground()
 	lights = Lights.new()
 	add_child(lights)
@@ -163,13 +165,22 @@ func _shade_ground() -> void:
 
 
 # Their eyes are where the sheet says, on the side that the country drives from. An empty seat stands beside them.
-func _drive(folder: String, eyes: Vector3, kerb: int) -> void:
-	eyes.x = -absf(eyes.x) * kerb
+func _drive(eyes: Vector3, with: Dictionary) -> void:
+	var folder: String = with.driver
+	var furnished: bool = with.get("inside", false)
+	eyes.x = -absf(eyes.x) * with.get("kerb", 1)
+	# The point between the eyes in the cast's driving pose is the local
+	# origin. Line the hands up with the steering column in a full cabin.
+	if furnished and with.has("driver_wheel"):
+		for part in sheet.parts.values():
+			if part.role == "steering":
+				eyes = Cabin.vector(part.pivot) - with.driver_wheel
+				break
 	driver = Seated.new()
-	driver.open(folder)
+	driver.open(folder, furnished or sheet.get("built_in_wheel", false))
 	driver.position = eyes
-	var seats := [Seated.chair(folder), Seated.chair(folder)]
-	for i in 2:
+	var seats := [] if furnished else [Seated.chair(folder), Seated.chair(folder)]
+	for i in seats.size():
 		if not seats[i]: continue
 		# A bus has its own.
 		if i >= int(sheet.get("chairs", 2)):
@@ -570,6 +581,7 @@ static func rim_angle(wheels: float, lock := 0.54) -> float:
 
 ## Every drawn frame. `now`: `awake` with somebody at the wheel, `turn` -1 left, 1 right or 2 both, `daylight` and `rain` from 0 to 1,
 ## `lamps` 0 by itself, 1 on, 2 off, `inside` while the eye is in the car, `reversing` for the lamps and the mirrors, `slowing` if the caller knows better,
+## `occupied` if a driver stays while the lights are off or leaves them on,
 ## `cut` when the eye has just jumped, `page` for how light the screen's picture is.
 func show_at(dt: float, camera: Camera3D, now := {}) -> void:
 	var awake: bool = now.get("awake", true)
@@ -588,6 +600,7 @@ func show_at(dt: float, camera: Camera3D, now := {}) -> void:
 	if probe: probe.sync(daylight, now.get("cut", false))
 	_sat = inside
 	if driver:
+		driver.visible = now.get("occupied", awake) and not inside
 		# Into the bend, and now and then to a mirror for half a second.
 		_time += dt
 		var glance := fmod(_time, 7.3)

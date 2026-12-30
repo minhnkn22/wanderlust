@@ -1,0 +1,9 @@
+{"size":[960,540],"hour":9.7,"fps":24,"every":30,"shots":[
+{"name":"takeoff","start":0,"until":1.5,"offset":[-3.67,1.28,-4.4],"aim":[0,0.76,-0.18],"fov":31.5},
+{"name":"turn","start":5.5,"until":10.75,"seat":"behind"},
+{"name":"front","start":10.75,"until":14.5,"offset":[-4.85,1.38,-3.55],"end":[-3.33,1.05,-4.95],"aim":[0,0.8,-0.16],"fov":31},
+{"name":"cabin","start":14.5,"until":17,"seat":"seat"},
+{"name":"passenger","start":17,"until":20.5,"offset":[4.55,1.28,-2.8],"end":[4.95,1.12,2.75],"aim":[0,0.77,0],"fov":36.5},
+{"name":"back","start":20.5,"until":23,"offset":[-3.2,1.43,4.55],"fov":32.5},
+{"name":"passing","start":23,"until":26,"fixed":true,"offset":[-377.1,1.42,-67],"fov":25,"to":36}
+]}

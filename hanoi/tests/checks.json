@@ -7,5 +7,8 @@
   {"name": "careless", "args": ["--parts", "driving,life"], "passed": "^CARELESS OK", "seconds": 900},
   {"name": "places", "args": ["--parts", "driving,life", "--drive", "1/2"], "passed": "^PLACES OK", "seconds": 1200},
   {"name": "places", "args": ["--parts", "driving,life", "--drive", "2/2"], "passed": "^PLACES OK", "seconds": 1200},
+  {"name": "vehicle_pass", "args": ["--parts", "life", "--capture", "user://", "--lane", "1036", "--at", "32", "--bend"], "passed": "^VEHICLE PASS OK 27$", "seconds": 600},
+  {"name": "vehicle_route", "args": ["--parts", "driving,life", "--capture", "user://"], "passed": "^VF 7 ROUTE OK", "seconds": 600},
+  {"name": "vehicle_route", "args": ["--parts", "driving,life", "--capture", "user://", "--night"], "passed": "^VF 7 ROUTE OK", "seconds": 600},
   {"name": "traffic", "args": ["--parts", "driving,life"], "passed": "^TRAFFIC OK", "seconds": 1200}
 ]}

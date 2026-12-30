@@ -1,5 +1,18 @@
 # Where the work stands
 
+## Shared vehicle pipeline in Hanoi · 30 December 2026
+
+Hanoi uses Atum's shared vehicle generator, traffic meshes, crew and
+suspension. The game supplies its traffic choices, dashboard stops, VF 7
+steering and travel settings and the street cameras. The working branch is
+a checkpoint during a fleet rebuild. Verify the installed releases with the
+engine's fleet audit before using it as a reference for another place.
+
+See [the road tests](tests/vehicles.md). Compare the same cameras and
+traffic seed at both quality settings. The 33-model comparison includes
+optional models outside the normal traffic selection. Earlier renders are
+controls and do not establish visual approval of newly exported bodies.
+
 - **VF 7 surfaces, 28 December 2026.** [Atum World `54b1130`](https://github.com/anka-ventures-labs/atum-world/commit/54b1130d38149fe4a953a40c6dab0670aca6e6b3) refits the door highlights, the rounded corner above the charging flap and the windscreen bow. Review the Neptune Grey car at 09:42 on Sapphire in both presets. The close view still shows a small pinch at the end of the bonnet near the pillar. The measured lower front corner is 6.0 mm off one outline, previously 5.3 mm. The other vehicles, traffic logic, tint and paint settings are unchanged in this update. Keep the remaining cars on their existing recipes while visual review and Mac timing are open.
 
 - **VF 7 windscreen and bonnet, 27 December 2026.** The [Atum World pin](https://github.com/anka-ventures-labs/atum-world/commit/cd797da909065ff4075fd9a895d7e4069d032eec) changes only this vehicle relative to `bdb5a4c`. The maximum rise from glass to roof fell from 23.9 to 6.7 mm over 15 mm. The largest side-view errors along the screen and bonnet fell to 8.9 and 7.5 mm. All 2,706 wiper contact samples hit the pane with at most 0.35 mm offset. The camera solutions still disagree on the top edge. Tint and gloss are estimates. Keep the rest of the fleet unchanged pending visual review and a run on target hardware.

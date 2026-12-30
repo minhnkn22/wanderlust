@@ -1,5 +1,16 @@
 # Wanderlust development log
 
+## Shared vehicle pipeline in Hanoi · 30 December 2026
+
+Hanoi uses Atum's shared vehicle generator, traffic meshes, crew and
+suspension. The game supplies its traffic choices, dashboard stops, VF 7
+steering and travel settings and the street cameras. The working branch is
+a checkpoint during a fleet rebuild. Verify the installed releases with the
+engine's fleet audit before using it as a reference for another place.
+
+See [Hanoi's checkpoint](hanoi/STATE.md) for checks still open. The engine pin in
+`hanoi/atum.lock.json` identifies the exact shared sources and packed assets.
+
 ## VF 7 door reflections, bonnet shoulder and windscreen · 28 December 2026
 
 Updated the Hanoi engine pin through `engine.py` from `cd797da` to `54b1130` on `feat/fleet-fidelity`. The source surfaces, export changes and tests live in Atum World. The exported VF 7 now has 342,366 body triangles, 184,946 cabin triangles, 11,998 at mid distance and 2,499 at far distance. Across the four meshes the size went from 18,007,744 to 17,626,768 bytes.

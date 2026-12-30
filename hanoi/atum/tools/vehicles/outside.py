@@ -204,25 +204,105 @@ def cover(H, sk, part, p, high=0.0015, finish="lens", mirror=True):
         H.put(part, finish, sk.cut(g.buffer(0.0015), gap=0, inset=-high, radius=0.0015, depth=0.004, cell=0.03, step=0.008), mirror=mirror)
 
 
-def arch(H, edge, own, z0, high, deep=0.40, lip=0.012, part="body", finish="paint", behind="within"):
-    """What lies behind a wheel arch. edge: the opening from foot over top to foot, down to the floor; own: the finished part of it, which alone turns in by `lip`; then a dark tunnel to x = deep. (z0, high): the wheel's middle."""
+def arch(H, edge, own, z0, high, deep=0.40, lip=0.012, part="body", finish="paint", behind="within", *, inward=.010, taper=.02):
+    """Roll the lip under a measured arch and fit a dark liner behind it.
+
+    edge spans the full opening down to both feet. own is the length with
+    a visible lip. Keep its outer edge fixed. Lip depth in X and the radial
+    inset towards (high, z0) are in metres. The last segment of the liner
+    narrows by a fraction taper on its way to X = deep. On small arches,
+    reduce inward and taper to keep the liner clear of the moving tyre.
+    """
     from .sheet import resample
     from .shapes import face, lerp, skin
 
     mid = A([high, z0])
     o = resample(own, 96)
     inn = o - [lip, 0, 0]
-    inn[:, 1:] += nrm(mid - o[:, 1:]) * 0.010
+    inn[:, 1:] += nrm(mid - o[:, 1:]) * inward
     H.put(part, finish, face(skin([o - [0.002, 0, 0], inn], 2), (o[:, 0].mean(), high, z0)))
     o = resample(edge, 96) - [lip, 0, 0]
-    o[:, 1:] += nrm(mid - o[:, 1:]) * 0.010
+    o[:, 1:] += nrm(mid - o[:, 1:]) * inward
     back = o - [0.05, 0, 0]
-    H.put(part, behind, face(skin([o, back, np.c_[np.full(96, deep), lerp(back[:, 1:], mid[None], 0.02)]], [2, 3]), (0.6, high, z0)))
+    H.put(part, behind, face(skin([o, back, np.c_[np.full(96, deep), lerp(back[:, 1:], mid[None], taper)]], [2, 3]), (0.6, high, z0)))
+
+
+def mirror_head(rings):
+    """Shape a mirror housing, keeping the measured outside rings.
+
+    The two smaller end rings round off the corners. They still have a finite
+    opening, especially on a boxy van. Cap those rings in their own planes
+    with the existing edge vertices. A pinched end needs no more faces.
+    """
+    from .shapes import grid
+
+    ends = [r.mean(0) + (r - r.mean(0)) * k for r, k in ((rings[0], .3), (rings[-1], .2))]
+    v, n, f = grid(np.stack([ends[0], *rings, ends[1]]), closed=True)
+    if ((v - v.mean(0)) * n).sum() < 0:
+        n, f = -n, f[:, ::-1]
+    size = len(ends[0])
+    for start in (0, len(v) - size):
+        edge = start + np.arange(size)
+        centre = v[edge].mean(0)
+        radius = v[edge] - centre
+        area = np.cross(radius, np.roll(radius, -1, 0)).sum(0)
+        if np.linalg.norm(area) < 1e-12:
+            continue
+        normal = nrm(area)
+        if normal @ n[edge].mean(0) < 0:
+            edge, normal = edge[::-1], -normal
+        f = np.vstack([f, np.c_[np.full(size, len(v)), edge, np.roll(edge, -1)]])
+        v, n = np.vstack([v, centre]), np.vstack([n, normal])
+    return v, n, f
+
+
+def mirror_panels(rings, height, slope=0.):
+    """Cut the upper cover and lower moulding at y = height + slope * x.
+
+    A face-centre test makes a sawtooth line round the nose of a mirror.
+    Cut through each intersected facet and reuse the same edge point on
+    both sides. Snap within 0.12 mm to avoid slivers at packing precision.
+    """
+    v, n, f = mirror_head(rings)
+    d = v[:, 1] - height - slope * v[:, 0]
+    d[abs(d) < .00012] = 0.
+    low, high = d[f].min(1), d[f].max(1)
+    top, bottom = f[low >= 0].tolist(), f[(high <= 0) & (low < 0)].tolist()
+    edge, points, normals = {}, list(v), list(n)
+
+    def meet(a, b):
+        key = min(a, b), max(a, b)
+        if key not in edge:
+            t = d[a] / (d[a] - d[b])
+            edge[key] = len(points)
+            points.append((1. - t) * v[a] + t * v[b])
+            normals.append(nrm((1. - t) * n[a] + t * n[b]))
+        return edge[key]
+
+    for tri in f[(low < 0) & (high > 0)]:
+        for sign, target in ((1, top), (-1, bottom)):
+            cut = []
+            for a, b in zip(tri, np.roll(tri, -1)):
+                if sign * d[a] >= 0:
+                    cut.append(a)
+                if d[a] * d[b] < 0:
+                    cut.append(meet(a, b))
+            # Split a quadrilateral on its shorter diagonal.
+            if len(cut) == 4:
+                a, b, c, e = [points[i] for i in cut]
+                if np.linalg.norm(b - e) < np.linalg.norm(a - c):
+                    cut = cut[1:] + cut[:1]
+                target.append([cut[0], cut[2], cut[3]])
+            target.append(cut[:3])
+    if not top or not bottom:
+        raise ValueError("Mirror finish line outside the housing")
+    vertices, directions = np.array(points), np.array(normals)
+    return (vertices, directions, np.array(top)), (vertices, directions, np.array(bottom))
 
 
 def mirror(H, part, c, wide=0.165, high=0.105, deep=0.068, foot=None, cap="gloss", low="trim", square=2.7):
     """A mirror: a shell round c with its lower third in another finish, the glass behind, and an arm to `foot`. square: how angular it is, 2 an egg, 6 a box. Returns what a sheet needs for the picture in it."""
-    from .shapes import grid, oval
+    from .shapes import oval
 
     c = A(c, float)
     out, back = nrm(A([1.0, 0, 0.16])), nrm(A([-0.16, 0, 1.0]))
@@ -235,13 +315,13 @@ def mirror(H, part, c, wide=0.165, high=0.105, deep=0.068, foot=None, cap="gloss
     ring = []
     for k, h, l, d in zip(s, hi, lo, dp):
         ring.append(c + (k - 0.5) * wide * out + [0, (h - l) / 2, 0] + np.outer(np.where(ca > 0, 0.22 * deep * pw(ca, 7), d * pw(ca, 2.3)), back) + np.outer((h + l) / 2 * pw(sa, square), [0, 1, 0]))
-    ends = [r.mean(0) + (r - r.mean(0)) * k for r, k in ((ring[0], 0.3), (ring[-1], 0.2))]
-    v, n, f = grid(np.stack([ends[0], *ring, ends[1]]), closed=True)
-    if ((v - v.mean(0)) * n).sum() < 0:
-        n, f = -n, f[:, ::-1]
-    dark = v[f].mean(1)[:, 1] < c[1] - 0.15 * high
-    H.put(part, cap, (v, n, f[~dark]))
-    H.put(part, low, (v, n, f[dark]))
+    if cap == low:
+        # A single moulding has no join to cut or retain in the reducer.
+        H.put(part, cap, mirror_head(ring))
+    else:
+        cover, base = mirror_panels(ring, c[1] - .15 * high)
+        H.put(part, cap, cover)
+        H.put(part, low, base)
     g = sg.box(-0.42 * wide, -0.31 * high, 0.41 * wide, 0.47 * high).buffer(-0.12 * high).buffer(0.12 * high)
     gc = c + back * 0.24 * deep + [0, 0.0, 0]
     H.put(part, "mirror", plate(g, lambda p, h: gc + p[:, :1] * out + p[:, 1:] * A([[0, 1.0, 0]]) + np.reshape(h, (-1, 1)) * back, 0.004, 0.0015, 2))
