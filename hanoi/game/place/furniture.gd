@@ -1,20 +1,21 @@
 extends Node3D
 ## Street furniture of Ocean Park: lamps, signs, stops, courts, benches and the rest, set by tools/furniture.py in the styles of data/furniture.json.
 
+const Spread := preload("res://addons/anka_world/roadside/spread.gd")
 const Kit := preload("res://addons/anka_world/roadside/kit.gd")
 const Bench := preload("res://addons/anka_world/props/bench.gd")
+const Grounds := preload("res://addons/anka_world/roadside/grounds.gd")
 const Grove := preload("res://addons/anka_world/planting/grove.gd")
 const Courts := preload("res://addons/anka_world/roadside/courts.gd")
 const Lamps := preload("res://addons/anka_world/roadside/lamps.gd")
 const Foot := preload("res://addons/anka_world/lighting/foot.gd")
 const DATA := "res://data/ground/"
 ## What takes the sky from the ground at its foot and is round enough, or thin enough, to pass for a post.
-const UPRIGHT := ["lamp", "lamp_double", "lamp_low", "lamp_park", "post", "signal", "bollard", "cable_pole", "bin", "planter", "hut", "parasol"]
+const UPRIGHT := ["lamp", "lamp_double", "lamp_low", "lamp_scroll", "lamp_park", "post", "signal", "bollard", "cable_pole", "bin", "planter", "hut", "parasol"]
 ## And what stands square on it, or on several feet.
-const STANDS := ["bench", "booth", "cabin", "gate", "shelter", "charger", "scooter_box", "lounger"]
+const STANDS := ["bench", "booth", "cabin", "gate", "shelter", "charger", "scooter_box", "lounger", "stakes"]
 ## Metres to which things throw a shadow.
 const SHADE := 70.0
-const BLOCK := 200.0
 var book: Dictionary
 var ware := ShaderMaterial.new()
 var plates := ShaderMaterial.new()
@@ -38,9 +39,6 @@ func setup(main) -> void:
 		if mesh and kind in UPRIGHT: foot.plant(Foot.upright_as(mesh), poses)
 		if mesh and kind in STANDS:
 			for one in Foot.feet_of(mesh): foot.plant(one[0], poses.map(func(p): return p * one[1]))
-		# Each of the three poles that hold a young tree.
-		if kind == "stakes":
-			for k in 3: foot.plant(Foot.upright(0.028, 1.6), poses.map(func(p): return p * Transform3D(Basis(), Basis(Vector3.UP, k * TAU / 3.0 + 0.4) * Vector3(book.styles.stakes.foot, 0, 0))))
 		var style: Dictionary = book.styles.get(kind, {})
 		if style.get("mesh", false):
 			var wire := ShaderMaterial.new()
@@ -65,7 +63,7 @@ func setup(main) -> void:
 	add_child(lamps)
 	add_child(foot)
 	var lit_ := []
-	for kind in ["lamp", "lamp_double", "lamp_low", "lamp_park"]:
+	for kind in ["lamp", "lamp_double", "lamp_low", "lamp_scroll", "lamp_park"]:
 		var style: Dictionary = book.styles[kind]
 		for row in plan.set.get(kind, []):
 			for arm in int(style.get("arms", 1)): lit_.append([pose(row) * Kit.lamp_at(style, arm), style.height])
@@ -76,6 +74,13 @@ func setup(main) -> void:
 	_signals = plan.set.get("signal", [])
 	signal_lights()
 	cables(plan)
+	for run in plan.get("rails", []):
+		var posts := MeshInstance3D.new()
+		posts.name = "shore rail"
+		posts.mesh = Kit.rope_rail(run, book.styles[run.style])
+		posts.material_override = ware
+		posts.visibility_range_end = book.seen[run.style]
+		add_child(posts)
 
 
 static func pose(row: Array) -> Transform3D:
@@ -89,6 +94,7 @@ func make(kind: String) -> ArrayMesh:
 		push_error("No style for " + kind)
 		return null
 	if has_method("_" + style.make): return call("_" + style.make, style)
+	if style.make == "stakes": return Grounds.stakes(style)
 	if style.make == "post": return Kit.post(2.75, 0.038, style.get("banded", false))
 	return Kit.new().call(style.make, style)
 
@@ -97,18 +103,6 @@ func make(kind: String) -> ArrayMesh:
 func _kerb_high(style: Dictionary) -> ArrayMesh:
 	var s := Kit.Shapes.new()
 	s.bar(Transform3D(Basis(), Vector3(0, style.high * 0.5 - 0.03, 0)), Vector3(1.0, style.high + 0.06, style.wide), Kit.tone(style.tone, 0.9), 0.02)
-	return Kit._done(s)
-
-
-## Three poles that hold a young tree, tied to it at breast height.
-func _stakes(style: Dictionary) -> ArrayMesh:
-	var s := Kit.Shapes.new()
-	for k in 3:
-		var out := Basis(Vector3.UP, k * TAU / 3.0 + 0.4) * Vector3(style.foot, 0, 0)
-		var top := Vector3(0, style.high, 0) + out.normalized() * 0.09
-		var way := top - out
-		var turn := Basis(Quaternion(Vector3.UP, way.normalized()))
-		s.bar(Transform3D(turn, (top + out) * 0.5), Vector3(0.055, way.length(), 0.055), Kit.tone(style.tone, 0.9), 0.012)
 	return Kit._done(s)
 
 
@@ -121,38 +115,8 @@ func bench() -> ArrayMesh:
 
 ## One picture for each block of the town, so that what is far or behind costs nothing.
 func spread(mesh: ArrayMesh, poses: Array[Transform3D], look: Material, seen: float, title: String, shade := true, custom := PackedColorArray()) -> void:
-	var blocks := {}
-	var side := clampf(seen * 0.6, 50.0, BLOCK)
-	for i in poses.size():
-		var key := Vector2i(floori(poses[i].origin.x / side), floori(poses[i].origin.z / side))
-		if not blocks.has(key): blocks[key] = []
-		blocks[key].append(i)
-	for key in blocks:
-		var many := MultiMesh.new()
-		many.transform_format = MultiMesh.TRANSFORM_3D
-		many.use_custom_data = not custom.is_empty()
-		many.mesh = mesh
-		many.instance_count = blocks[key].size()
-		for k in blocks[key].size():
-			many.set_instance_transform(k, poses[blocks[key][k]])
-			if custom.size(): many.set_instance_custom_data(k, custom[blocks[key][k]])
-		var node := MultiMeshInstance3D.new()
-		node.name = title
-		node.multimesh = many
-		node.material_override = look
-		# Distance is measured to the middle of the block.
-		node.visibility_range_end = seen + side * 0.7
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(node)
-		if not shade: continue
-		# The shadow of a post is seen for a stone's throw, a crane's from anywhere.
-		var throws := MultiMeshInstance3D.new()
-		throws.name = title + " shade"
-		throws.multimesh = many
-		throws.material_override = look
-		throws.visibility_range_end = (SHADE if mesh.get_aabb().size.y < 15.0 else seen) + side * 0.7
-		throws.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		add_child(throws)
+	var cast_to: float = SHADE if mesh.get_aabb().size.y < 15.0 else seen
+	Spread.lay(self, mesh, poses, look, seen, shade, custom, title, cast_to)
 
 
 func signs(plan: Dictionary) -> void:

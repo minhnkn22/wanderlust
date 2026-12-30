@@ -18,6 +18,8 @@
     "base": {"wall": ["#e4ded2", "plaster"], "accent": ["#8f8478", "plaster"], "trim": ["#efebe2", "plaster"], "frame": ["#4b4d50", "metal"], "rail": ["#6a6d70", "metal"], "base": ["#8a8278", "stone"], "roof": ["#6e3626", "tile"], "sign": ["#b02020", "smooth"], "door": ["#8c9196", "metal"], "louvre": ["#b9b6ae", "metal"], "glass": ["#c4d6d2", 0.13], "clear": ["#9fc0bc", 0.6], "deck": ["#8f8c86", "concrete"], "plant": ["#4b6a35", "smooth"], "steel": ["#c9ccd0", "steel"]},
     "sapphire a": {"like": "base", "wall": ["#d5cec9", "plaster"], "trim": ["#e3e0dd", "plaster"], "accent": ["#94877f", "plaster"], "frame": ["#33363a", "metal"], "rail": ["#c9cac8", "metal"], "glass": ["#b3aca0", 0.14], "light": ["#ffe2b8", 9.0], "lived": 0.85, "deck": ["#b3aaa7", "concrete"], "louvre": ["#6d655f", "plaster"], "flood": 0.09, "flood_tone": "#cfc6ff"},
     "sapphire lit": {"like": "sapphire a", "flood": 0.34, "flood_tone": "#c9bcff"},
+    "sapphire cream": {"like": "sapphire a", "wall": ["#e1d9c6", "plaster"], "trim": ["#ece9e4", "plaster"], "accent": ["#b6a089", "plaster"], "rail": ["#6c6861", "metal"]},
+    "sapphire base": {"like": "sapphire cream", "wall": ["#958a80", "plaster"], "accent": ["#8f8074", "plaster"], "trim": ["#b4aaa0", "plaster"]},
     "sapphire b": {"like": "sapphire a", "accent": ["#9f918a", "plaster"], "wall": ["#d8d2cc", "plaster"], "flood": 0.09, "flood_tone": "#cfc6ff"},
     "zenpark": {"like": "west", "base": ["#b07a44", "plaster"]},
     "pavilion": {"like": "west", "base": ["#6a6b70", "stone"]},
@@ -25,6 +27,8 @@
     "west": {"like": "base", "lived": 0.4, "wall": ["#aeb1b9", "plaster"], "accent": ["#8d909b", "plaster"], "trim": ["#e2e5e8", "plaster"], "frame": ["#5c5e64", "metal"], "rail": ["#3e4044", "metal"], "base": ["#54555c", "stone"], "glass": ["#a9b8c4", 0.18], "light": ["#ffe2b8", 9.0], "flood": 0.09, "flood_tone": "#cfc6ff"},
     "techno": {"like": "base", "glass": ["#5f7f98", 0.24], "frame": ["#5b666e", "metal"], "wall": ["#5b666e", "metal"], "trim": ["#6d777e", "metal"], "led": ["#1a32ff", 34.0], "light": ["#ffd68a", 8.0], "led b": ["#58c8ff", 18.0]},
     "vinuni": {"like": "base", "wall": ["#ddd8cc", "plaster"], "trim": ["#e8e4da", "plaster"], "accent": ["#cfc8ba", "plaster"], "roof": ["#6c6f72", "tile"], "frame": ["#3c3f42", "metal"]},
+    "vinschool court": {"like": "vinschool", "accent": ["#96837e", "plaster"], "frame": ["#29292e", "metal"], "louvre": ["#e8e4e1", "metal"], "trim": ["#ece9e8", "smooth"], "glass": ["#81929f", 0.15]},
+    "vinschool kindergarten": {"like": "base", "age": 0.02, "wall": ["#ececea", "smooth"], "trim": ["#ededeb", "smooth"], "accent": ["#a3c6d1", "smooth"], "base": ["#bc9f95", "smooth"], "door": ["#93ccb0", "smooth"], "louvre": ["#b5aaa0", "smooth"], "frame": ["#eff0ed", "metal"], "rail": ["#eaebe9", "metal"], "steel": ["#23282f", "metal"], "glass": ["#9eafb2", 0.14], "lived": 0.16, "curtains": 0.15},
     "vinschool": {"like": "base", "age": 0.0, "wall": ["#eceae7", "smooth"], "accent": ["#7d6c66", "plaster"], "trim": ["#e9e8e6", "plaster"], "frame": ["#2f3134", "metal"], "glass": ["#a7bfca", 0.18]},
     "brick": {"like": "base", "wall": ["#a05c45", "brick"], "trim": ["#a96650", "brick"], "accent": ["#4c4d50", "metal"], "frame": ["#2f3033", "metal"], "louvre": ["#4c4d50", "metal"], "glass": ["#9fb0b4", 0.16], "base": ["#45474a", "metal"], "roof": ["#c9cac8", "sheet"]},
     "garage": {"like": "base", "wall": ["#e2e3df", "smooth"], "accent": ["#17403f", "metal"], "trim": ["#e2e3df", "smooth"]},
@@ -47,6 +51,7 @@
     "hall grey": {"like": "base", "age": 0.7, "wall": ["#c9c7c0", "sheet"], "roof": ["#8f9698", "sheet"]},
     "masteri foot": {"like": "masteri", "wall": ["#cbb8a6", "plaster"], "trim": ["#d6c6b6", "plaster"], "accent": ["#cbb8a6", "plaster"]},
     "techno foot": {"like": "techno", "light": ["#d9e2ff", 7.0], "glass": ["#8fb4c8", 0.2]},
+    "techno break": {"like": "techno", "led": ["#1a32ff", 0.0], "led b": ["#58c8ff", 0.0]},
     "vinuni tower": {"like": "vinuni", "flood": 1.5, "light": ["#eadcff", 1.0]},
     "vinuni gold": {"like": "vinuni", "wall": ["#b98a2c", "metal"], "trim": ["#b98a2c", "metal"], "flood": 1.2, "light": ["#ffd890", 1.0]},
     "classic": {"like": "base", "age": 0.15, "curtains": 0.05, "wall": ["#dcddd6", "plaster"], "trim": ["#e6e7e2", "plaster"], "accent": ["#cfd0cb", "plaster"], "base": ["#dcddd6", "plaster"], "frame": ["#232527", "metal"], "rail": ["#1d1d1e", "metal"], "door": ["#7c7c78", "metal"], "louvre": ["#3a3c3e", "metal"], "glass": ["#8f908c", 0.03], "roof": ["#696a71", "slate"], "sign": ["#1c2f7a", "smooth"]},
@@ -171,9 +176,24 @@
     "g rim": {"back": "blind", "wall": "accent"},
     "mall sail": {"back": "blind", "pleat": 0.8, "pleat_high": 4.17},
     "mall foot": {"left": 0.0, "right": 0.0, "sill": 0.02, "head": 1.1, "deep": 2.0, "cheeks": 0, "panes": 2, "frame": 0.07, "transom": 5.05, "room": 14.0, "lit": 1.8, "shelves": 0.3, "wall": "trim", "inner": "door"},
+    "n court": {"left": 0.06, "right": 0.06, "sill": 1.53, "head": 0.49, "deep": 0.21, "panes": 6, "transom": 2.98, "room": 6.9, "wall": "accent", "inner": "accent", "frame": 0.045},
+    "n ribbon": {"left": 0.06, "right": 0.06, "sill": 1.53, "head": 0.49, "deep": 0.21, "panes": 9, "transom": 2.98, "room": 6.9, "wall": "accent", "inner": "accent", "frame": 0.045},
+    "n joint": {"back": "blind", "wall": "frame"},
+    "n lobby": {"left": 0.06, "right": 0.06, "sill": 0.08, "head": 0.12, "deep": 0.51, "panes": 4, "transom": 2.83, "room": 6.9, "wall": "accent", "inner": "accent", "frame": 0.045},
+    "n end": {"back": "blind", "wall": "trim"},
+    "n louvre": {"back": "louvre", "wall": "trim", "inner": "trim", "proud": 0.57, "deep": 0.08, "left": 0.075, "right": 0.075},
+    "k blue": {"back": "blind", "wall": "accent", "proud": 0.045},
+    "k mint": {"back": "blind", "wall": "door", "proud": 0.045},
+    "k taupe": {"back": "blind", "wall": "base", "proud": 0.045},
+    "k window": {"left": 0.11, "right": 0.11, "sill": 0.76, "head": 0.62, "deep": 0.24, "panes": 3, "transom": 2.42, "frame": 0.064, "rail": "bars", "rail_high": 0.81, "hood": 0.57, "hood_out": 0.026, "hood_slot": "louvre", "room": 6.8, "shelves": 0.0},
+    "k doors": {"left": 0.07, "right": 0.07, "sill": 0.34, "head": 0.59, "deep": 0.28, "panes": 4, "transom": 2.67, "frame": 0.062, "hood": 0.145, "hood_out": 1.65, "hood_slot": "steel", "arms": 0.29, "room": 6.9, "shelves": 0.0},
+    "k screen": {"left": 0.1, "right": 0.1, "sill": 0.36, "head": 0.32, "deep": 0.14, "panes": 3, "frame": 0.058, "transom": 2.42, "ribs": 12, "rib": 0.105, "rib_wide": 3.44, "pilaster_out": 0.36, "room": 6.9, "shelves": 0.0},
     "n class": {"left": 0.12, "right": 0.12, "sill": 1.15, "head": 0.45, "deep": 0.25, "panes": 4, "transom": 2.4, "room": 6.9, "shelves": 0.0, "wall": "accent", "inner": "accent", "frame": 0.06},
     "n pillar": {"back": "blind", "wall": "trim", "proud": 0.6},
     "techno office": {"shelves": 0.0, "facet": 0.045, "facet_wide": 13.0, "facet_high": 24.8, "deep": 0.04, "panes": 2, "frame": 0.06, "spandrel": 1.0, "room": 7.5, "lit": 1.15, "led_wide": 2.9, "led_high": 3.8, "led": 0.42},
+    "techno avenue office": {"shelves": 0.0, "facet": 0.045, "facet_wide": 13.0, "facet_high": 24.8, "deep": 0.04, "panes": 2, "frame": 0.06, "spandrel": 1.0, "room": 7.5, "lit": 1.15, "led_wide": 3.214, "led_high": 3.8, "led": 0.42},
+    "techno avenue glass": {"shelves": 0.0, "facet": 0.045, "facet_wide": 13.0, "facet_high": 24.8, "deep": 0.04, "panes": 2, "frame": 0.06, "spandrel": 1.0, "room": 7.5, "lit": 0.012, "led_wide": 3.214, "led_high": 3.8, "led": 0.42},
+    "techno led offices": {"shelves": 0.0, "facet": 0.045, "facet_wide": 13.0, "facet_high": 24.8, "deep": 0.04, "panes": 2, "frame": 0.06, "spandrel": 1.0, "room": 7.5, "lit": 0.65, "led_wide": 3.214, "led_high": 3.8, "led": 0.42},
     "techno fin": {"deep": 0.05, "panes": 1, "frame": 0.04, "room": 9.0, "lit": 1.3, "shelves": 0.0, "line": 0.2, "proud": 0.02},
     "x slab": {"left": 0.18, "right": 0.18, "sill": 0.0, "head": 0.32, "deep": 3.6, "back": "louvre", "wall": "trim", "inner": "wall"},
     "x block": {"left": 0.8, "right": 0.8, "sill": 0.9, "head": 0.75, "deep": 0.2, "back": "louvre", "wall": "accent", "inner": "accent", "cope": 0.32, "cope_out": 0.04},
@@ -211,9 +231,67 @@
     "beverly": {"like": "zurich", "from": "as The Zurich until a photograph shows it"},
     "london": {"like": "zurich", "from": "as The Zurich until a photograph shows it"},
     "paris": {"like": "zurich", "from": "as The Zurich until a photograph shows it"},
-    "techno": {"storey": 3.8, "parapet": 12.0, "palettes": ["techno"], "from": "storeys of 3.80 m, light points 2.9 m apart in a quincunx, crown of 12 m: lightaz.com, TechnoPark Tower at night, camera solved, top read as 182.9 m where 186.18 is published. Colour of the glass by day estimated. Glass foot of two storeys and lit offices above it: the same, from the avenue", "zones": [{"floors": 1, "height": 7.6, "palette": "techno foot", "rows": {"front": {"repeat": [["techno shop", 2.9]], "plain": "techno shop"}}}, {"floors": 4, "height": 3.8, "rows": {"front": {"repeat": [["techno office", 2.9]], "plain": "techno office"}}}, {"rows": {"front": {"repeat": [["techno glass", 2.9]], "plain": "techno glass"}}}], "crown": {"front": {"repeat": [["techno crown", 2.9]], "plain": "techno crown"}}},
+    "techno": {
+     "storey": 3.8,
+     "parapet": 12.0,
+     "palettes": ["techno"],
+     "from": "LightAZ night views, research/technopark.json. Measured 3.8 m storey and staggered lights, pitch 3.21 m on the tall avenue face. Repeat on the parallel return, keep the earlier 2.9 m estimate elsewhere. Bright offices higher on these faces. Two dark storeys around 80 m on the ordinary night. The holiday band lights these points too. The 12 m crown and daylight tint remain estimates.",
+     "zones": [
+      {
+       "floors": 1,
+       "height": 7.6,
+       "palette": "techno foot",
+       "rows": {"front": {"repeat": [["techno shop", 2.9]], "plain": "techno shop"}}
+      },
+      {
+       "floors": 4,
+       "height": 3.8,
+       "rows": {
+        "front": {"repeat": [["techno office", 2.9]], "plain": "techno office"},
+        "corner": {"repeat": [["techno avenue office", 3.214]], "plain": "techno avenue office"}
+       }
+      },
+      {
+       "rows": {
+        "front": {"repeat": [["techno glass", 2.9]], "plain": "techno glass"},
+        "corner": {"repeat": [["techno avenue glass", 3.214]], "plain": "techno avenue glass"}
+       },
+       "floors": 2
+      },
+      {
+       "rows": {
+        "front": {"repeat": [["techno glass", 2.9]], "plain": "techno glass"},
+        "corner": {"repeat": [["techno led offices", 3.214]], "plain": "techno led offices"}
+       },
+       "floors": 4
+      },
+      {
+       "rows": {
+        "front": {"repeat": [["techno glass", 2.9]], "plain": "techno glass"},
+        "corner": {"repeat": [["techno avenue glass", 3.214]], "plain": "techno avenue glass"}
+       },
+       "floors": 8
+      },
+      {
+       "rows": {
+        "front": {"repeat": [["techno glass", 2.9]], "plain": "techno glass"},
+        "corner": {"repeat": [["techno avenue glass", 3.214]], "plain": "techno avenue glass"}
+       },
+       "floors": 2,
+       "palette": "techno break"
+      },
+      {
+       "rows": {
+        "front": {"repeat": [["techno glass", 2.9]], "plain": "techno glass"},
+        "corner": {"repeat": [["techno avenue glass", 3.214]], "plain": "techno avenue glass"}
+       }
+      }
+     ],
+     "crown": {"front": {"repeat": [["techno crown", 2.9]], "plain": "techno crown"}}
+    },
     "vinuni": {"storey": 4.7, "parapet": 1.5, "palettes": ["vinuni"], "from": "masterisehomes.com, drone over VinUni, and VinUni's facility booklet, page 6: building D 21.4 m high with an arcade of 5.9 m and three storeys, arches 3.7 m apart, windows in pairs between pilasters, main block of five storeys 22.5 m, tower 61 and 75 m under a mast of 108", "zones": [{"floors": 1, "height": 5.9, "rows": {"front": {"repeat": [["u arch", 3.75]], "plain": "u pier", "least": 0.7}}}, {"rows": {"front": {"repeat": [["u pier", 0.75], ["u window", 1.6], ["u window", 1.6], ["u pilaster", 0.75], ["u window", 1.6], ["u window", 1.6], ["u pier", 0.75]], "plain": "u pier", "least": 0.7, "short": [{"from": 3.4, "repeat": [["u window", 1.6], ["u window", 1.6]], "least": 0.3}]}}}], "crown": {"front": "u cornice"}},
     "mast": {"storey": 45.0, "palettes": ["vinuni tower"], "zones": [{"rows": {"front": "blind"}}]},
+    "vinschool kindergarten": {"storey": 3.8, "parapet": 1.6, "palettes": ["vinschool kindergarten"], "from": "OneHousing shows three storeys at Vinhomes Ocean Park Gia Lâm, white frames and low rails, irregular coloured panels, grey over the windows and white slats over a black entrance canopy (research/places.json). The entrance faces the court, on the mapped 37.23 m wall under the roof name. Its position, bay sizes, panel sequence and heights are estimates.", "zones": [{"floors": 1, "rows": {"front": {"ends": [["blind", 0.62]], "repeat": [["k window", 3.18], [["k blue", "k mint", "k taupe"], 0.83]], "plain": "blind"}, "back": {"ends": [["blind", 0.62]], "repeat": [["k window", 3.18], [["k blue", "k mint", "k taupe"], 0.83]], "plain": "blind", "walls": [{"long": 37.23, "cells": [["blind", 0.85], ["k window", 3.25], ["k blue", 0.72], ["k window", 3.25], ["k mint", 0.95], ["k window", 3.25], ["blind", 0.88], ["k doors", 3.64], ["k doors", 3.64], ["k doors", 3.64], ["blind", 0.88], ["k window", 3.25], ["k blue", 0.95], ["k window", 3.25], ["k taupe", 0.72], ["k window", 3.25], ["blind", 0.85]]}]}, "party": "blind"}}, {"rows": {"front": {"ends": [["blind", 0.62]], "repeat": [["k window", 3.18], [["k blue", "k mint", "k taupe"], 0.83]], "plain": "blind"}, "back": {"ends": [["blind", 0.62]], "repeat": [["k window", 3.18], [["k blue", "k mint", "k taupe"], 0.83]], "plain": "blind", "walls": [{"long": 37.23, "cells": [["blind", 0.85], ["k window", 3.25], ["k taupe", 0.72], ["k window", 3.25], ["k mint", 0.95], ["k window", 3.25], ["blind", 0.88], ["k screen", 3.64], ["k screen", 3.64], ["k screen", 3.64], ["blind", 0.88], ["k window", 3.25], ["k blue", 0.95], ["k window", 3.25], ["k mint", 0.72], ["k window", 3.25], ["blind", 0.85]]}]}, "party": "blind"}}], "crown": {"front": "parapet"}},
     "vinschool": {"storey": 3.8, "parapet": 1.6, "palettes": ["vinschool"], "from": "masterisehomes.com, gate of Vinschool: white pillars, taupe under the windows, four-pane windows. Sizes by eye", "zones": [{"rows": {"front": {"ends": [["n pillar", 2.4]], "repeat": [["n class", 3.6], ["n pillar", 1.1]], "plain": "n pillar"}}}], "crown": {"front": "parapet"}},
     "brick": {"storey": 4.2, "parapet": 2.6, "palettes": ["brick"], "from": "VnExpress 2024, Brighton College Vietnam (drone pictures 1 and 14): fins about 1.5 m apart, dark recessed ground floor, brick parapet, white metal roofs. Storey estimated from doors", "zones": [{"floors": 1, "height": 4.4, "rows": {"front": {"repeat": [["b ground", 4.5]], "plain": "b brick"}}}, {"rows": {"front": {"repeat": [["b fins", 1.5], ["b fins", 1.5], ["b fins", 1.5], ["b fins", 1.5], ["b fins", 1.5], ["b fins", 1.5], ["b fins", 1.5], ["b fins", 1.5], ["b brick", 2.0], ["b slot", 2.6], ["b slot", 2.6], ["b brick", 2.0]], "plain": "b brick"}}}], "crown": {"front": "b fins"}, "deck": 2},
     "garage": {"storey": 3.4, "parapet": 1.3, "palettes": ["garage yellow"], "from": "masterisehomes.com, car park of Ocean Park (drone), Newone - VinBus Depot VOP (2021): colours and order of the bands. Storey estimated", "zones": [{"floors": 1, "height": 4.0, "palette": "garage", "rows": {"front": {"repeat": [["g open", 8.0]], "plain": "g rim"}}}, {"floors": 1, "palette": "garage teal", "rows": {"front": {"repeat": [["g band", 8.0]], "plain": "g rim"}}}, {"floors": 1, "palette": "garage green", "rows": {"front": {"repeat": [["g band", 8.0]], "plain": "g rim"}}}, {"palette": "garage light", "rows": {"front": {"repeat": [["g band", 8.0]], "plain": "g rim"}}}], "crown": {"front": "g rim"}},

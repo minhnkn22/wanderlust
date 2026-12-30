@@ -1,6 +1,6 @@
 extends Node3D
 # Hanoi, beginning with Vinhomes Ocean Park. The town, its light and hour, somebody to walk, what every key does, and the parts in place/ that dress it.
-#   -- --capture FOLDER [IDS]   draws data/views.json (all, or those named with commas) into FOLDER and leaves. --views FILE takes another list, --size 1920x1080 another size
+#   -- --capture FOLDER [IDS]   draws data/views.json (all, or those named with commas) into FOLDER and leaves. --views FILE takes another list with optional [width, height] size per view, --size 1920x1080 overrides them all
 #
 # Every part in PARTS is a Node3D script in res://place with
 #   func setup(main) -> void              once, before anything is shown. main.town, main.rig, main.place are ready
@@ -331,13 +331,29 @@ func capture(folder: String, only: PackedStringArray) -> void:
 	target.add_child(camera)
 	var args := OS.get_cmdline_user_args()
 	if args.has("--size"): target.size = Vector2i(int(args[args.find("--size") + 1].get_slice("x", 0)), int(args[args.find("--size") + 1].get_slice("x", 1)))
+	var usual := target.size
 	camera.current = true
 	var records := {}
 	var list: String = args[args.find("--views") + 1] if args.has("--views") else "res://data/views.json"
 	var views = JSON.parse_string(FileAccess.get_file_as_string(list))
 	for view in views.views if views is Dictionary else views:
 		if only.size() and not only.has(view.id): continue
+		# Keep a calibrated lens and the source aspect even in a mixed list of studies.
+		if not args.has("--size"):
+			var size: Array = view.get("size", [usual.x, usual.y])
+			if size.size() != 2 or mini(int(size[0]), int(size[1])) < 1 or maxi(int(size[0]), int(size[1])) > 8192:
+				push_error("Invalid capture size for " + view.id)
+				get_tree().quit(1)
+				return
+			target.size = Vector2i(int(size[0]), int(size[1]))
 		show_view(view)
+		# A still, unlike play, can wait for the local wardrobe after moving to each camera.
+		if parts.has("life"):
+			var guests = parts.life.visitors
+			guests.step(0.0, camera.position)
+			while guests.loading:
+				await get_tree().process_frame
+				guests.step(0.0, camera.position)
 		# After a jump in time the sky's light takes some frames to come round. That needs no town, which takes long to draw. A car mirrors one.
 		for i in 12:
 			for node: Node3D in [town] + parts.values(): node.visible = i > 8 or view.has("car")
@@ -352,7 +368,10 @@ func capture(folder: String, only: PackedStringArray) -> void:
 				await Capture.draw(get_tree())
 		var image := target.get_texture().get_image()
 		image.convert(Image.FORMAT_RGB8)
-		image.save_png(folder.path_join(view.id + ".png"))
+		if image.get_size() != target.size or image.save_png(folder.path_join(view.id + ".png")) != OK:
+			push_error("Could not save the requested frame for " + view.id)
+			get_tree().quit(1)
+			return
 		records[view.id] = {"hour": view.hour, "lab": Frame.camera_record(camera, image)}
 		print("view ", view.id)
 	FileAccess.open(folder.path_join("metrics.json"), FileAccess.WRITE).store_string(JSON.stringify(records, "  "))

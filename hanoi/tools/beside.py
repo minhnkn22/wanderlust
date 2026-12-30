@@ -7,10 +7,14 @@
 
 Between `views` and `join` the game draws, which needs a graphics device and a folder that exists:
 
-    godot --path game -- --views FULL_PATH/build/beside.json --capture OURS --size 960x600
+    godot --path game -- --views FULL_PATH/build/beside.json --capture OURS
 
-The photographs belong to others and stay out of Git: `private/` and `build/` are ignored. Save each by hand from its page if the address refuses a program. The cameras were set by eye until
-the big things lay as in the photograph. For one solved from points see research/cameras.json. Needs pillow and numpy.
+Measurement photographs stay out of Git. Keep licensed local references in private/beside.
+Some cameras are aligned by eye. See research/cameras.json, lagoon.json, sapphire.json,
+lawn_beach.json, gardens.json and court.json for the methods and uncertainties of the others.
+Omit --size for native proportions. It overrides every view. The kindergarten walk is an
+inspection of the mapped site. Its precise eye height and position are estimates. Only join
+a pair with the same subject. The commands join and tone need Pillow and NumPy.
 """
 import colorsys
 import json
@@ -24,11 +28,35 @@ PHOTOS, OUT = HERE / "private/beside", HERE / "build/beside"
 def photo(row): return next((p for p in sorted(PHOTOS.glob(row["id"] + ".*"))), None)
 
 
+def studies():
+    """Gather the registered poses from their measurement records."""
+    def read(study):
+        return json.loads((HERE / "research" / (study + ".json")).read_text())
+
+    rows = read("beside")["views"]
+    for study in ("lagoon", "sapphire", "court", "court_return", "lawn_beach"):
+        note = read(study)
+        rows.append(dict(note["camera"], photo=note["source"]["url"], size=note["size"]))
+    garden = read("gardens")
+    for view in garden["views"]:
+        ref = garden["references"][view["file"]]
+        rows.append(dict(view["camera"], photo=ref["url"], size=view["size"]))
+    tower = read("technopark")["sources"]
+    for view in read("measure/views"):
+        if view["id"] in tower:
+            ref = tower[view["id"]]
+            rows.append(dict(view, photo=ref["address"], size=ref["size"]))
+    rows.extend(read("school_fronts")["views"])
+    if len({r["id"] for r in rows}) != len(rows):
+        raise ValueError("A camera name occurs twice")
+    return rows
+
+
 def main(what, *rest):
-    rows = json.loads((HERE / "research/beside.json").read_text())["views"]
+    rows = studies()
     if what == "views":
         OUT.parent.mkdir(exist_ok=True)
-        keys = ("id", "at", "look", "up", "fov", "hour", "grey", "rain")
+        keys = ("id", "at", "look", "up", "fov", "hour", "grey", "rain", "size")
         (HERE / "build/beside.json").write_text(json.dumps([{k: r[k] for k in keys if k in r} for r in rows], indent=1))
         print(HERE / "build/beside.json")
     elif what == "photos":

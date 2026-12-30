@@ -1,0 +1,27 @@
+{
+ "about": "Set out the part seen in the photograph, then fill the rest from the street and beach rules. All x,z in town metres. The corners describe an area of open sand, not the outline of a building. Positions estimated by the camera in research/lagoon.json.",
+ "bays": [
+  {
+   "water": "lagoon",
+   "kind": "hut",
+   "open": [[871, 144], [916, 131], [916, 156.8], [871, 165.8]],
+   "from": "Vinhomes Land, July 2022. First eight post centres back-projected from the feet of the huts. The second row is less certain. Estimated from the visible crowns about five metres behind the first and staggered by half a bay. The rest of the shore keeps the general rules.",
+   "places": [
+    [911.51, 149.33], [906.71, 150.32], [901.33, 150.99], [894.86, 152.17],
+    [889.26, 152.77], [883.10, 153.60], [877.33, 154.51], [873.41, 154.67],
+    [914.15, 154.10], [908.60, 154.71], [902.92, 155.47], [897.31, 156.40],
+    [891.73, 157.25], [886.15, 158.15], [880.60, 159.12], [875.04, 160.28]
+   ],
+   "rail": {
+    "from": "24 posts from the first visible foot to the last. The remaining coast is unknown. Allow 24 mm above the still water at the foot of the post. Radius estimated from post width divided by height. All lengths in metres.",
+    "start": [924.97, 135.31],
+    "end": [903.80, 136.30],
+    "above": 0.024,
+    "every": 0.92,
+    "high": 1.0,
+    "radius": 0.056,
+    "style": "rope"
+   }
+  }
+ ]
+}

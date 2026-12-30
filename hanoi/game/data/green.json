@@ -42,6 +42,22 @@
     ]
    ]
   },
+  "coconut_young": {
+   "form": "palm",
+   "species": "Cocos nucifera (dừa)",
+   "from": "Estimated on the beach in research/lawn_beach.json. The nearest palm is about 4.9 m to its first frond. The two on the left are about 3.7 m.",
+   "height": 4.9,
+   "reach": 5.65,
+   "stem": [[0,0.36],[0.03,0.31],[0.09,0.265],[0.19,0.225],[0.39,0.188],[0.71,0.174],[0.90,0.194],[1,0.212]]
+  },
+  "canna": {
+   "form": "bush",
+   "species": "Narrow-leaved flowering clumps, canna as a stand-in",
+   "from": "Estimated on the lawn in research/lawn_beach.json. Height 1.0 to 1.36 m by the horizon and the foot of each clump. The leafy fringe extends beyond the stems.",
+   "height": 1.2,
+   "reach": 0.45,
+   "bole": 0.014
+  },
   "royal": {
    "form": "palm",
    "species": "Roystonea regia (cau vua)",
@@ -392,6 +408,17 @@
     }
    }
   },
+  "lawn_beach": {
+   "from": "Reconstruction in research/lawn_beach.json. The feet come from the picture. Turns, the fill behind the front ranks and the number of plants off the right edge are estimates.",
+   "open": [[946.4,-48.9],[941.8,-57.8],[917.5,-57.6],[931.7,-29.9]],
+   "lawn": [[946.4,-48.9],[941.8,-57.8],[953.0,-58.0]],
+   "palms": [[934.303,-35.739,2.18,0.765],[937.205,-41.241,2.41,0.752],[935.759,-49.415,4.90,0.998]],
+   "beds": [
+    {"start": [942.42,-53.37], "end": [942.81,-57.70], "size": [0.94,1.14], "count": 7},
+    {"start": [943.14,-53.15], "end": [943.53,-57.45], "size": [0.90,1.12], "count": 7},
+    {"start": [943.82,-53.08], "end": [944.24,-57.25], "size": [0.84,1.09], "count": 7}
+   ]
+  },
   "beach": {
    "every": 8.0,
    "front": [
@@ -688,26 +715,23 @@
  "courts": [
   {
    "kind": "lane",
-   "size": 1.15,
+   "size": 1.1,
+   "turn": -0.554,
    "spots": [
-    [
-     -548.4,
-     -116.7
-    ],
-    [
-     -553.8,
-     -106.0
-    ],
-    [
-     -554.6,
-     -124.6
-    ],
-    [
-     -563.2,
-     -108.8
-    ]
+    [-573.5, -136.46],
+    [-583.69, -134.53],
+    [-577.04, -130.66],
+    [-570.23, -126.52],
+    [-560.57, -128.77],
+    [-565.2, -132.69],
+    [-572.92, -120.18],
+    [-579.43, -123.78],
+    [-586.9, -128.3],
+    [-582.47, -115.85],
+    [-567.66, -107.42],
+    [-575.92, -113.15]
    ],
-   "from": "onehousing.vn, court of a Vinschool: four slim trees between poles, two and two on either side of the way to the door. Where they stand: by eye, within some three metres"
+   "from": "Twelve staked trees in the primary school court. Read the feet on the paving in research/court.json. Species and size estimated."
   }
  ]
 }

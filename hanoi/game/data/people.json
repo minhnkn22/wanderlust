@@ -1,5 +1,5 @@
 {
- "about": "People who stand about, for addons/anka_world/people/visitors.gd: x, z, yaw, who of assets/people/lookout, what they do. At the mall as in the photographs of the first VF 9s: some talk, some take pictures of the cars. At the lagoon and the lake: design choice. Only those of the eight who could be from here. Nobody twice within 12 m",
+ "about": "People who stand about, for addons/anka_world/people/visitors.gd: x, z, yaw, who of assets/people/lookout, what they do. At the mall as in the photographs of the first VF 9s: some talk, some take pictures of the cars. At the lagoon and the lake: design choice. Nobody twice within 12 m",
  "from": "Newone - first blue VinFast VF 9 Plus 6 seats 02 to 04: five to eight people stand round the cars. Who and where exactly: chosen",
  "rows": [
   {
@@ -14,7 +14,9 @@
     "listen": 2,
     "stand": 2,
     "look": 1
-   }
+   },
+   "like": "lead",
+   "group": "talk"
   },
   {
    "at": [
@@ -28,7 +30,9 @@
     "listen": 2,
     "stand": 2,
     "look": 1
-   }
+   },
+   "like": "bea",
+   "group": "talk"
   },
   {
    "at": [
@@ -55,7 +59,9 @@
     "listen": 2,
     "stand": 2,
     "look": 1
-   }
+   },
+   "like": "mina",
+   "group": "talk"
   },
   {
    "at": [
@@ -83,7 +89,9 @@
     "listen": 2,
     "stand": 2,
     "look": 1
-   }
+   },
+   "like": "lucia",
+   "group": "talk"
   },
   {
    "at": [
@@ -123,7 +131,9 @@
     "stand": 3,
     "look": 2,
     "look2": 1
-   }
+   },
+   "like": "cass",
+   "group": "idle"
   },
   {
    "at": [
@@ -151,7 +161,9 @@
     "listen": 2,
     "stand": 2,
     "look": 1
-   }
+   },
+   "like": "nell",
+   "group": "talk"
   },
   {
    "at": [
@@ -165,7 +177,9 @@
     "listen": 2,
     "stand": 2,
     "look": 1
-   }
+   },
+   "like": "grant",
+   "group": "listen"
   },
   {
    "at": [
@@ -192,7 +206,9 @@
     "listen": 2,
     "stand": 2,
     "look": 1
-   }
+   },
+   "like": "imogen",
+   "group": "talk"
   },
   {
    "at": [
@@ -232,7 +248,9 @@
     "stand": 3,
     "look": 2,
     "look2": 1
-   }
+   },
+   "like": "rory",
+   "group": "idle"
   },
   {
    "at": [
@@ -260,7 +278,10 @@
     "listen": 2,
     "stand": 2,
     "look": 1
-   }
+   },
+   "like": "vera",
+   "group": "talk"
   }
- ]
+ ],
+ "nearby": "Ten fictional visitors in three groups. If the local Atum character library is present, use the named look at walking distance. Every position also has a light standing model for the public game and distant views. Who stands where is our choice."
 }

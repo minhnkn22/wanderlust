@@ -2,9 +2,44 @@
  "about": "What no front can hold, drawn by game/place/landmarks.gd, one row a thing. Metres, x east, z south, turn in degrees. `source` says what each rests on.",
  "rows": [
   {
+   "id": "sapphire S1.02",
+   "make": "tower",
+   "building": "way/778191177",
+   "source": "Measured on the HG Land S1 photograph. See research/sapphire.json. Extrapolate the open loggias and windows above the crop and behind the tree.",
+   "seen": 260,
+   "bands": [{"floors": 2, "palette": "sapphire base"}, {"floors": 24, "palette": "sapphire cream"}],
+   "traces": [
+    {
+     "from": [-621.83, 60.04],
+     "to": [-591.09, 10.85],
+     "zone": 1,
+     "cells": [
+      ["s window", 3.438], ["s slit", 1.438], ["s window", 3.562], ["s window white", 3.0],
+      ["s window white", 2.938], ["s loggia", 3.438], ["s window", 3.312], ["s loggia", 3.375],
+      ["s pier slim", 0.688], ["s blank", 3.5], ["s window", 3.438], ["s loggia", 3.562],
+      ["s loggia", 3.562], ["s window", 3.562], ["s slit", 1.375], ["s blank", 2.188],
+      ["s window", 2.75], ["s loggia", 3.312], ["s loggia", 3.312], ["s window", 2.25]
+     ]
+    },
+    {
+     "from": [-621.83, 60.04],
+     "to": [-575.23, 88.82],
+     "zone": 1,
+     "number": {"top": "S1", "bottom": "02", "font": "bitter", "along": 2.48, "level": 16.28, "width": 1.55, "high": 1.06, "out": 0.117, "tone": "b28a43"},
+     "cells": [
+      ["s blank", 4.125], ["s window white", 2.5], ["s loggia", 3.562], ["s slit", 1.562],
+      ["s window white", 3.125], ["s window white", 2.938], ["s loggia", 3.25], ["s loggia", 3.312],
+      ["s window white", 3.0], ["s blank", 1.875], ["s loggia", 3.25], ["s window", 3.375],
+      ["s blank", 2.5], ["s window white", 3.125], ["s window white", 3.312], ["s loggia", 4.312],
+      ["s window", 3.125], ["s window", 2.5]
+     ]
+    }
+   ]
+  },
+  {
    "id": "techno fins avenue",
    "make": "bars",
-   "every": 1.64,
+   "every": 1.6,
    "wide": 0.3,
    "deep": 0.5,
    "out": 1.0,
@@ -12,87 +47,27 @@
    "light": "e6e4ff",
    "bright": 7.0,
    "seen": 2500,
-   "from": [
-    -591.7,
-    660.9
-   ],
-   "to": [
-    -559.6,
-    608.4
-   ],
-   "low": [
-    [
-     11.2,
-     5.0
-    ],
-    [
-     61.5,
-     5.0
-    ]
-   ],
-   "top": [
-    [
-     11.2,
-     9.2
-    ],
-    [
-     48.6,
-     25.3
-    ],
-    [
-     52,
-     24.2
-    ],
-    [
-     61.5,
-     24.1
-    ]
-   ],
+   "from": [-591.7, 660.9],
+   "to": [-559.6, 608.4],
+   "low": [[10.7, 6.0], [46, 6.0], [58.7, 5.8]],
+   "top": [[10.7, 9.2], [49.1, 24.5], [52.3, 23.35], [58.7, 23.2]],
    "rails": [
     {
-     "line": [
-      [
-       11.2,
-       9.0
-      ],
-      [
-       48.6,
-       25.1
-      ],
-      [
-       52,
-       24.0
-      ],
-      [
-       61.5,
-       23.9
-      ]
-     ],
+     "line": [[10.7, 9.0], [49.1, 24.3], [52.3, 23.15], [58.7, 23.0]],
      "high": 0.35,
      "deep": 0.3,
      "back": -0.3
     },
     {
-     "line": [
-      [
-       21.2,
-       9.6
-      ],
-      [
-       49.5,
-       21.7
-      ],
-      [
-       61.5,
-       22.6
-      ]
-     ],
-     "high": 0.8,
-     "deep": 0.7,
-     "back": -0.55
+     "line": [[10.7, 5.65], [49.1, 20.95], [52.3, 21.55], [58.7, 21.55]],
+     "high": 0.32,
+     "deep": 0.3,
+     "back": -0.25
     }
    ],
-   "source": "lightaz.com, TechnoPark from the avenue, camera solved. Two straight lines within 0.3 m, heights stretched by a twentieth so that the kerb lies at 0 and a storey is 3.8 m"
+   "source": "LightAZ, TechnoPark avenue at night. See research/technopark.json for the spacing, slope and dark joints. Lower end partly hidden by a tree.",
+   "light_by_show": {"holiday": "ff0614"},
+   "joint": {"line": [[10.7, 5.65], [49.1, 20.95], [52.3, 21.55], [58.7, 21.55]], "gap": 0.3}
   },
   {
    "id": "techno fins lake",
@@ -105,52 +80,13 @@
    "light": "e6e4ff",
    "bright": 7.0,
    "seen": 2500,
-   "from": [
-    -654.3,
-    589.8
-   ],
-   "to": [
-    -620.1,
-    612.1
-   ],
-   "low": [
-    [
-     0,
-     5.0
-    ],
-    [
-     40.8,
-     5.0
-    ]
-   ],
-   "top": [
-    [
-     0,
-     8.5
-    ],
-    [
-     40.8,
-     25
-    ]
-   ],
-   "rails": [
-    {
-     "line": [
-      [
-       0,
-       8.3
-      ],
-      [
-       40.8,
-       24.8
-      ]
-     ],
-     "high": 0.35,
-     "deep": 0.3,
-     "back": -0.3
-    }
-   ],
-   "source": "lightaz.com, from the air and across the lake: there and rising like the measured one. Ends by eye"
+   "from": [-654.3, 589.8],
+   "to": [-620.1, 612.1],
+   "low": [[0, 5.8], [40.8, 5.8]],
+   "top": [[0, 8.5], [40.8, 25]],
+   "rails": [{"line": [[0, 8.3], [40.8, 24.8]], "high": 0.35, "deep": 0.3, "back": -0.3}],
+   "source": "LightAZ night drone and lake views. Ends by eye. Red on holidays as on the avenue.",
+   "light_by_show": {"holiday": "ff0614"}
   },
   {
    "id": "techno fins fold west",
@@ -163,52 +99,13 @@
    "light": "e6e4ff",
    "bright": 7.0,
    "seen": 2500,
-   "from": [
-    -605.7,
-    622.9
-   ],
-   "to": [
-    -618.8,
-    644.4
-   ],
-   "low": [
-    [
-     0,
-     5.0
-    ],
-    [
-     25.2,
-     5.0
-    ]
-   ],
-   "top": [
-    [
-     0,
-     25
-    ],
-    [
-     25.2,
-     14
-    ]
-   ],
-   "rails": [
-    {
-     "line": [
-      [
-       0,
-       24.8
-      ],
-      [
-       25.2,
-       13.8
-      ]
-     ],
-     "high": 0.35,
-     "deep": 0.3,
-     "back": -0.3
-    }
-   ],
-   "source": "lightaz.com, from the air and across the lake: there and rising like the measured one. Ends by eye"
+   "from": [-605.7, 622.9],
+   "to": [-618.8, 644.4],
+   "low": [[0, 5.0], [25.2, 5.0]],
+   "top": [[0, 25], [25.2, 14]],
+   "rails": [{"line": [[0, 24.8], [25.2, 13.8]], "high": 0.35, "deep": 0.3, "back": -0.3}],
+   "source": "LightAZ night drone and lake views. Ends by eye. Red on holidays as on the avenue.",
+   "light_by_show": {"holiday": "ff0614"}
   },
   {
    "id": "techno fins fold south",
@@ -221,88 +118,67 @@
    "light": "e6e4ff",
    "bright": 7.0,
    "seen": 2500,
-   "from": [
-    -618.8,
-    644.4
-   ],
-   "to": [
-    -591.7,
-    660.9
-   ],
-   "low": [
-    [
-     0,
-     5.0
-    ],
-    [
-     31.7,
-     5.0
-    ]
-   ],
-   "top": [
-    [
-     0,
-     14
-    ],
-    [
-     31.7,
-     8.5
-    ]
-   ],
-   "rails": [
-    {
-     "line": [
-      [
-       0,
-       13.8
-      ],
-      [
-       31.7,
-       8.3
-      ]
-     ],
-     "high": 0.35,
-     "deep": 0.3,
-     "back": -0.3
-    }
-   ],
-   "source": "lightaz.com, from the air and across the lake: there and rising like the measured one. Ends by eye"
+   "from": [-618.8, 644.4],
+   "to": [-591.7, 660.9],
+   "low": [[0, 5.0], [31.7, 5.0]],
+   "top": [[0, 14], [31.7, 8.5]],
+   "rails": [{"line": [[0, 13.8], [31.7, 8.3]], "high": 0.35, "deep": 0.3, "back": -0.3}],
+   "source": "LightAZ night drone and lake views. Ends by eye. Red on holidays as on the avenue.",
+   "light_by_show": {"holiday": "ff0614"}
   },
   {
    "id": "techno canopy avenue",
    "make": "canopy",
-   "from": [
-    -591.7,
-    660.9
-   ],
-   "to": [
-    -559.6,
-    608.4
-   ],
-   "at": 4.8,
+   "from": [-591.7, 660.9],
+   "to": [-559.6, 608.4],
+   "at": 5.35,
    "deep": 2.4,
-   "thick": 0.4,
-   "light": "eef2ff",
-   "bright": 5.0,
-   "source": "lightaz.com, TechnoPark from the avenue, camera solved. Two straight lines within 0.3 m, heights stretched by a twentieth so that the kerb lies at 0 and a storey is 3.8 m"
+   "thick": 0.88,
+   "light": "ffe0ad",
+   "bright": 6,
+   "source": "Warm lamps at alternate fin centres, seen on the avenue. The overhang and thickness are estimates, repeated on the lake side.",
+   "edge": false,
+   "downlights": {"first": 2.72, "every": 3.2, "wide": 0.24, "inset": 0.5}
   },
   {
    "id": "techno canopy lake",
    "make": "canopy",
-   "from": [
-    -654.3,
-    589.8
-   ],
-   "to": [
-    -620.1,
-    612.1
-   ],
-   "at": 4.8,
+   "from": [-654.3, 589.8],
+   "to": [-620.1, 612.1],
+   "at": 5.35,
    "deep": 2.4,
-   "thick": 0.4,
-   "light": "eef2ff",
-   "bright": 5.0,
-   "source": "as on the avenue"
+   "thick": 0.88,
+   "light": "ffe0ad",
+   "bright": 6,
+   "source": "Warm lamps at alternate fin centres, seen on the avenue. The overhang and thickness are estimates, repeated on the lake side.",
+   "edge": false,
+   "downlights": {"first": 2.72, "every": 3.2, "wide": 0.24, "inset": 0.5}
+  },
+  {
+   "id": "techno canopy entry",
+   "make": "canopy",
+   "from": [-617.0, 611.3],
+   "to": [-612.1, 633.3],
+   "at": 5.35,
+   "deep": 2.5,
+   "thick": 0.88,
+   "light": "ffe0ad",
+   "bright": 6,
+   "source": "Tổ Quốc entrance view and Vinhomes illustration. Approximate straight edge along the lowest mapped step. Depth and lamps estimated from the avenue.",
+   "edge": false,
+   "downlights": {"first": 2.72, "every": 3.2, "wide": 0.24, "inset": 0.5}
+  },
+  {
+   "id": "techno letters",
+   "make": "letters",
+   "from": [-617.0, 611.3],
+   "to": [-612.1, 633.3],
+   "low": 5.79,
+   "out": 2.28,
+   "high": 1.02,
+   "seen": 380,
+   "words": [["TECHNOPARK TOWER", "f1f4f5"]],
+   "source": "Tổ Quốc shows the end of the name over the glazed entrance. Vinhomes illustrates the first word. Size and typeface estimated."
   },
   {
    "id": "mall fins yellow",
@@ -1078,151 +954,96 @@
    "make": "points",
    "show": "holiday",
    "out": 0.12,
-   "grid": [
-    2.9,
-    3.8
-   ],
    "point": 0.8,
-   "walls": [
-    [
-     -605.7,
-     622.9
-    ],
-    [
-     -618.8,
-     644.4
-    ],
-    [
-     -591.7,
-     660.9
-    ],
-    [
-     -559.6,
-     608.4
-    ]
-   ],
+   "walls": [[-603.6, 619.4], [-618.8, 644.4], [-591.7, 660.9], [-565.6, 618.3]],
    "low": 67.0,
-   "high": 90.0,
+   "high": 87,
    "light": "1638ff",
    "bright": 3.4,
    "light_off": "40444a",
    "seen": 3000,
-   "source": "lightaz.com, TechnoPark from the air on an evening with the star (Traxon project page, undated): the other tower red as well, with a band of blue points from 0.37 to 0.49 of its height"
+   "source": "LightAZ holiday drone view, research/technopark.json. Blue points from 67 to 87 m across the two visible faces. The moving display is held in that phase."
   },
   {
    "id": "techno star lake",
    "make": "points",
    "show": "holiday",
    "out": 0.12,
-   "grid": [
-    2.9,
-    3.8
-   ],
    "point": 0.8,
-   "walls": [
-    [
-     -637.6,
-     561.5
-    ],
-    [
-     -654.0,
-     589.7
-    ],
-    [
-     -620.1,
-     612.1
-    ]
-   ],
+   "walls": [[-637.9, 561.6], [-654.3, 589.8], [-620.1, 612.1]],
    "low": 30.0,
    "high": 130.0,
    "star": {
-    "at": [
-     -654.0,
-     589.7
-    ],
-    "middle": 80.0,
-    "high": 45.0,
-    "reach": [
-     33.0,
-     41.0
-    ]
+    "at": [-654.3, 589.8],
+    "middle": 69,
+    "high": 40,
+    "reach": [39, 39],
+    "skip": [76, 83.6],
+    "inner": 0.47
    },
    "light": "ffaa00",
    "bright": 2.8,
    "light_off": "40444a",
    "seen": 3000,
-   "source": "lightaz.com, TechnoPark across the lake, camera solved (research/cameras.json, lake-night): star about 85 m high, its middle about 80 m up, laid beside the picture from the same camera, and on the corner of the tower, its arms to the far ends of both faces. Points of clear yellow on red ones, no haze between them"
+   "source": "LightAZ, holiday display across the lake. The tower has a dark break part way up the star. The drone photograph catches a different phase higher up. Use the lake phase here. See research/technopark.json."
   },
   {
-   "id": "vinschool canopy",
-   "make": "canopy",
-   "from": [
-    -528.8,
-    -119.9
-   ],
-   "to": [
-    -548.2,
-    -88.4
-   ],
-   "at": 16.0,
-   "deep": 8.0,
-   "thick": 0.8,
-   "tone": "e6e4e1",
-   "rough": 0.7,
-   "seen": 900,
-   "source": "onehousing.vn, court of a Vinschool, and masterisehomes.com, its gate. The towers behind it stand as they do behind the primary school here. Measured against the wing of 37 m between the two others: columns 10.6 m apart, letters some 11 m wide. Depth and thickness: estimate"
-  },
-  {
-   "id": "vinschool columns",
-   "make": "pillars",
-   "from": [
-    -528.8,
-    -119.9
-   ],
-   "to": [
-    -548.2,
-    -88.4
-   ],
-   "out": 7.2,
-   "along": [
-    2.6,
-    13.2,
-    23.8,
-    34.4
-   ],
-   "radius": 0.4,
-   "high": 15.6,
-   "drum": 15.6,
-   "tone": "6f605b",
-   "seen": 600,
-   "source": "onehousing.vn, court of a Vinschool, and masterisehomes.com, its gate. The towers behind it stand as they do behind the primary school here. Measured against the wing of 37 m between the two others: columns 10.6 m apart, letters some 11 m wide. Depth and thickness: estimate"
-  },
-  {
-   "id": "vinschool letters",
-   "make": "letters",
-   "from": [
-    -528.8,
-    -119.9
-   ],
-   "to": [
-    -548.2,
-    -88.4
-   ],
-   "out": 7.7,
-   "low": 16.42,
-   "high": 1.45,
-   "words": [
-    [
-     "VIN",
-     "c5222a"
-    ],
-    [
-     "SCHOOL",
-     "233a8c"
-    ]
-   ],
-   "seen": 700,
-   "source": "onehousing.vn, court of a Vinschool, and masterisehomes.com, its gate. The towers behind it stand as they do behind the primary school here. Measured against the wing of 37 m between the two others: columns 10.6 m apart, letters some 11 m wide. Depth and thickness: estimate"
+   "id": "vinschool court",
+   "make": "court",
+   "building": "way/1222468000",
+   "source": "BDS Vinhomes photograph, research/court.json. Use the returns and columns to fit the camera. Read the louvre bays and the two lines of glass at the entrance on the rectified walls. Second view and section in research/court_return.json. Read the top, soffit, fascia and sign separately. Edge recesses, truss, opening detail and finishes estimated.",
+   "height": 18.28,
+   "seen": 800,
+   "band": "vinschool court",
+   "head": 21.7,
+   "deep": 7.04,
+   "thick": 2.31,
+   "fascia": 0.73,
+   "tone": "f4f1ed",
+   "columns": {"out": 6.42, "along": [3.46, 13.46, 23.47, 33.47], "radius": 0.52, "tone": "887470", "drum": 3.22},
+   "letters": {"high": 1.74, "span": 12.35, "shift": -0.21, "words": [["VIN", "c5222a"], ["SCHOOL", "233a8c"]]},
+   "shade": {"at": 4.53, "deep": 4.8, "wide": 23.1, "thick": 0.23, "tone": "3d3839", "rods": 7},
+   "traces": [
+    {
+     "from": [-528.792, -119.851],
+     "to": [-548.214, -88.441],
+     "zone": 0,
+     "cells": [
+      ["n end", 4.15], ["n ribbon", 8.64], ["n joint", 0.76], ["n ribbon", 9.85],
+      ["n joint", 0.76], ["n ribbon", 8.64], ["n end", 4.15]
+     ],
+     "entrance": [
+      ["n end", 4.15], ["n lobby", 4.7], ["n lobby", 4.7], ["n lobby", 4.94],
+      ["n lobby", 4.94], ["n lobby", 4.7], ["n lobby", 4.7], ["n end", 4.15]
+     ]
+    },
+    {
+     "from": [-528.792, -119.851],
+     "to": [-568.042, -143.843],
+     "zone": 0,
+     "cells": [
+      ["n end", 2.8], ["n louvre", 1.22], ["n louvre", 1.22], ["n louvre", 1.22],
+      ["n court", 5.88], ["n louvre", 1.22], ["n louvre", 1.22], ["n louvre", 1.22],
+      ["n court", 5.88], ["n louvre", 1.22], ["n louvre", 1.22], ["n louvre", 1.22],
+      ["n court", 5.88], ["n louvre", 1.22], ["n louvre", 1.22], ["n louvre", 1.22],
+      ["n court", 5.88], ["n louvre", 1.22], ["n louvre", 1.22], ["n louvre", 1.22],
+      ["n end", 1.55]
+     ]
+    },
+    {
+     "from": [-548.214, -88.441],
+     "to": [-587.288, -112.322],
+     "zone": 0,
+     "cells": [
+      ["n end", 2.8], ["n louvre", 1.22], ["n louvre", 1.22], ["n louvre", 1.22],
+      ["n court", 5.88], ["n louvre", 1.22], ["n louvre", 1.22], ["n louvre", 1.22],
+      ["n court", 5.88], ["n louvre", 1.22], ["n louvre", 1.22], ["n louvre", 1.22],
+      ["n court", 5.88], ["n louvre", 1.22], ["n louvre", 1.22], ["n louvre", 1.22],
+      ["n court", 5.88], ["n louvre", 1.22], ["n louvre", 1.22], ["n louvre", 1.22],
+      ["n end", 1.55]
+     ]
+    }
+   ]
   }
  ]
 }

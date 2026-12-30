@@ -7815,12 +7815,14 @@
    "height:from": "estimate"
   },
   "way/1222468011": {
-   "height": "14.5",
-   "height:from": "estimate"
+   "height": "13.0",
+   "building:levels": "3",
+   "height:from": "photograph"
   },
   "way/1222468024": {
-   "height": "16.0",
-   "height:from": "estimate"
+   "height": "13.0",
+   "building:levels": "3",
+   "height:from": "photograph"
   },
   "way/1223164944": {
    "height": "3.5",
@@ -24727,7 +24729,7 @@
   "tenth": 0.69,
   "middle": 1.15,
   "ninth_tenth": 1.61,
-  "estimated": 2930,
+  "estimated": 2928,
   "unseen": 420,
   "small": 1035,
   "tall": [],

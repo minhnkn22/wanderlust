@@ -8,6 +8,7 @@ const Buses := preload("res://addons/anka_world/streets/buses.gd")
 const Fleet := preload("res://addons/anka_world/streets/fleet.gd")
 const Parked := preload("res://addons/anka_world/streets/parked.gd")
 const Strollers := preload("res://addons/anka_world/streets/strollers.gd")
+const People := preload("res://addons/anka_world/people/people.gd")
 const Visitors := preload("res://addons/anka_world/people/visitors.gd")
 const Crowd := preload("res://addons/anka_world/people/crowd.gd")
 ## Metres to which scooters stand before the houses.
@@ -49,7 +50,13 @@ func setup(place) -> void:
 	add_child(crowd)
 	crowd.open("res://assets/people")
 	add_child(visitors)
-	visitors.set_down(JSON.parse_string(FileAccess.get_file_as_string("res://data/people.json")).rows, "res://assets/people/lookout", main.town.footing)
+	# A local library is optional. The path comes only from the local environment, never from a saved game.
+	var library = null
+	var humans := OS.get_environment("ATUM_HUMANS")
+	if humans.is_absolute_path() and FileAccess.file_exists(humans.path_join("library/looks.json")):
+		library = People.new(humans.path_join("library"))
+	var gathering: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/people.json"))
+	visitors.set_down(gathering.rows, "res://assets/people/lookout", main.town.footing, library)
 	var models := the_models()
 	fleet.near = data.whole.within
 	fleet.most = int(data.whole.at_most)

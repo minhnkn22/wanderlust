@@ -1,4 +1,7 @@
 {"project": "../game", "seconds": 240, "tests": [
+  {"name": "technopark", "passed": "^TECHNOPARK LIGHTS OK"},
+  {"name": "ocean_landmarks", "args": ["--parts", "landmarks,furniture"], "passed": "^OCEAN LANDMARKS OK", "seconds": 600},
+  {"name": "shore_people", "args": ["--parts", "life"], "passed": "^SHORE PEOPLE OK", "seconds": 600},
   {"name": "start", "passed": "^START OK"},
   {"name": "water", "args": ["--parts", "finish,ground"], "passed": "^WATER OK"},
   {"name": "shops", "args": ["--parts", "finish"], "passed": "^SHOPS OK"},

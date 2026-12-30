@@ -1,0 +1,256 @@
+{
+ "about": "TechnoPark Tower. Numbers for this place, metres east, up and south. Image coordinates start at the upper left and run right and down. No photograph or crop in the build or repository. Calibrated night cameras in cameras.json, building records in buildings.json.",
+ "sources": {
+  "techno-street": {
+   "credit": "Traxon Technologies project on LightAZ, photographer not identified",
+   "address": "https://lazmediafiles.s3.us-east-2.amazonaws.com/images/project-gallery/Traxon-Technologies-TechnoPark-Tower_05.jpg",
+   "accessed": "2026-12-29",
+   "sha256": "59ddf3321c5254f94d3ecafbe29e3531415a7aa41357ffb39cc93e08787b489f",
+   "size": [
+    910,
+    607
+   ],
+   "licence": "all rights reserved",
+   "use": "measured",
+   "purpose": "Avenue fin profile, edge lights and spacing of the lower offices"
+  },
+  "techno-night-drone": {
+   "credit": "Traxon Technologies project on LightAZ, photographer not identified",
+   "address": "https://lazmediafiles.s3.us-east-2.amazonaws.com/images/project-gallery/Traxon-Technologies-TechnoPark-Tower_01.jpg",
+   "accessed": "2026-12-29",
+   "sha256": "099d352edba34899cec7336df42854a271e0692f7afbdbb7275831cb35a4cbc9",
+   "size": [
+    910,
+    511
+   ],
+   "licence": "all rights reserved",
+   "use": "measured",
+   "purpose": "Cross-check of the two night patterns at a different angle"
+  },
+  "lake-night": {
+   "credit": "Traxon Technologies project on LightAZ, photographer not identified",
+   "address": "https://lazmediafiles.s3.us-east-2.amazonaws.com/images/project-gallery/Traxon-Technologies-TechnoPark-Tower_03.jpg",
+   "accessed": "2026-12-29",
+   "sha256": "2df2749c88bb191908f793a6392dafd6d940b908d9b4e46ca2518bef11ffbe15",
+   "size": [
+    910,
+    607
+   ],
+   "licence": "all rights reserved",
+   "use": "measured",
+   "purpose": "Holiday star on the lake corner"
+  },
+  "tech1": {
+   "credit": "VnEconomy, photographer not identified",
+   "address": "https://media.vneconomy.vn/images/upload/2022/12/29/20cf3c69-4ddb-4d3d-af74-73aad35dd7e0.jpg",
+   "accessed": "2026-12-29",
+   "sha256": "969c9f8e96065f9f71f548cd3a3dec738025a3b8db5c380567cec4119b47e0ec",
+   "size": [
+    1361,
+    907
+   ],
+   "licence": "all rights reserved",
+   "use": "reference only",
+   "purpose": "Roofline and glazing by day"
+  },
+  "tech2": {
+   "credit": "Vinhomes, photographer not identified",
+   "address": "https://storage.googleapis.com/vinhomes-data-02/hinh-anh-vi-sao-nen-dat-van-phong-tai-technopark-tower-so-2.jpg",
+   "accessed": "2026-12-29",
+   "sha256": "1c1897d3016796c78c1eede00885b9580f3a8fd374ce502537e808efdc0efcbc",
+   "size": [
+    4683,
+    2813
+   ],
+   "licence": "all rights reserved",
+   "use": "reference only",
+   "purpose": "Promotional illustration of the entrance lettering and canopy. The built form takes precedence."
+  },
+  "tech3": {
+   "credit": "Tổ Quốc, photographer not identified",
+   "address": "https://toquoc.mediacdn.vn/280518851207290880/2022/1/13/photo-1642037753030-1642037753140975235231.jpg",
+   "accessed": "2026-12-29",
+   "sha256": "9f87edd641c1dc0afe43ea7e296f72f9d68b6b532eb42c87bebfd43de1c42939",
+   "size": [
+    1008,
+    756
+   ],
+   "licence": "all rights reserved",
+   "use": "reference only",
+   "purpose": "Courtyard view looking up. Visible end of the name and glazed entrance, interrupted by the crop."
+  }
+ },
+ "street": {
+  "photo": "techno-street",
+  "method": [
+   "Use the avenue face of the mapped tower. On the 910 by 607 image find local maxima of blue contrast in seven-pixel squares. Reject grey points, unproject to the wall with the camera in cameras.json and keep the 911 peaks between 8 and 167 m.",
+   "Find a staggered grid in this plane by a projective fit. Assign tentative row and column numbers. Reject candidates over 0.09 columns or 0.23 storeys from a cell, those outside relative storeys -4 to 25 and rows through the break. Withhold every fifth peak in scan order from the next solve, leaving 346 matches to fit and 82 to check. Assignment used the full field, so the check tests the refined fit within this view, not a second independent camera.",
+   "Jointly refine the camera and five grid parameters using the soft L1 loss at 1.5 px. Constrain the two sides with the edge pixels below. Use 3.8 m for the storey and a separate displacement above the dark storeys. The fitted camera here serves this single wall, not the skyline. Repeating on all 428 matches gives 3.2123 m for the horizontal interval.",
+   "Marks give twice the column, twice the storey from a reference row, pixel x and pixel y. Fit gives metres per column, offset along the wall, reference height, extra height on odd half-rows and correction above the dark break from half-row 14. Small decimal places let the calculation replay and do not imply millimetre accuracy."
+  ],
+  "left_edge_px": [[65, 530], [102, 450]],
+  "right_edge_px": [[468, 171], [478, 314], [484, 404], [457, 40]],
+  "check": [
+   "Run python3 research/measure/technopark.py from hanoi. On the 82 marks, median and 90th percentile distance to the assigned fitted position are 0.443 and 0.863 px. Compare the two regular grids under the same lens, using the nearest LED centre, before shading or perspective filtering.",
+   "The 2.9 m grid gave 2.886 and 4.436 px. The new grid gives 2.259 and 3.431 px. Its 3.214 m pitch on the two long faces of this block compensates for the fixed world-space phase. It still cannot follow uneven vertical offsets and some marks at the edge miss a whole column. The remaining faces retain 2.9 m in the absence of a survey normal to them."
+  ],
+  "wall": {
+   "start": [
+    -591.73803711,
+    0.0,
+    660.85845947
+   ],
+   "along": [
+    0.524152853,
+    0.0,
+    -0.851624205
+   ],
+   "length": 49.948647
+  },
+  "camera": {
+   "at": [
+    -527.91479985,
+    1.42443114,
+    669.57596364
+   ],
+   "yaw": 319.88214593,
+   "pitch": 33.30838644,
+   "roll": -1.99075059,
+   "focal": 392.85247289,
+   "size": [
+    910,
+    607
+   ],
+   "bend": -0.012163932
+  },
+  "fit": [
+   3.2128676,
+   2.00061074,
+   57.59903083,
+   0.40554039,
+   -1.60339959
+  ],
+  "before": [
+   2.9,
+   3.8
+  ],
+  "marks": [
+   [8, 48, 353, 14],
+   [9, 47, 358, 18],
+   [18, 48, 403, 30],
+   [10, 40, 358, 39],
+   [18, 44, 402, 40],
+   [13, 41, 374, 42],
+   [23, 45, 427, 45],
+   [17, 41, 396, 47],
+   [15, 39, 385, 50],
+   [5, 33, 324, 52],
+   [4, 32, 316, 54],
+   [28, 44, 451, 56],
+   [9, 33, 347, 59],
+   [8, 32, 340, 61],
+   [11, 33, 359, 62],
+   [26, 40, 442, 64],
+   [3, 27, 303, 71],
+   [6, 28, 324, 72],
+   [19, 33, 404, 75],
+   [7, 27, 328, 78],
+   [13, 29, 368, 79],
+   [9, 27, 342, 81],
+   [19, 31, 404, 82],
+   [7, 25, 327, 84],
+   [14, 28, 373, 85],
+   [21, 31, 415, 87],
+   [16, 28, 385, 89],
+   [8, 24, 332, 91],
+   [21, 29, 415, 92],
+   [13, 25, 366, 94],
+   [23, 29, 426, 95],
+   [29, 31, 458, 97],
+   [4, 20, 300, 100],
+   [3, 19, 292, 102],
+   [16, 24, 383, 104],
+   [8, 20, 328, 107],
+   [7, 19, 320, 109],
+   [13, 21, 363, 111],
+   [12, 20, 355, 114],
+   [27, 25, 448, 117],
+   [13, 19, 361, 119],
+   [16, 20, 381, 121],
+   [18, 20, 394, 124],
+   [27, 23, 448, 125],
+   [30, 24, 465, 127],
+   [25, 21, 437, 130],
+   [27, 21, 449, 133],
+   [29, 21, 460, 136],
+   [25, 19, 437, 140],
+   [27, 19, 449, 143],
+   [27, 17, 449, 151],
+   [15, 9, 367, 168],
+   [13, 7, 351, 176],
+   [15, 7, 366, 179],
+   [23, 9, 424, 181],
+   [25, 9, 437, 184],
+   [13, 5, 348, 188],
+   [29, 9, 464, 190],
+   [12, 4, 339, 193],
+   [14, 4, 355, 197],
+   [16, 4, 371, 200],
+   [18, 4, 386, 203],
+   [25, 5, 438, 207],
+   [19, 3, 393, 210],
+   [13, 1, 344, 214],
+   [10, 0, 317, 217],
+   [17, 1, 377, 220],
+   [19, 1, 392, 223],
+   [16, 0, 367, 226],
+   [10, -2, 313, 231],
+   [27, 1, 452, 234],
+   [29, 1, 467, 237],
+   [16, -2, 365, 240],
+   [28, 0, 460, 244],
+   [17, -3, 373, 248],
+   [19, -3, 390, 251],
+   [23, -3, 422, 256],
+   [15, -5, 354, 260],
+   [17, -5, 371, 263],
+   [24, -4, 430, 267],
+   [26, -4, 446, 269],
+   [28, -4, 461, 272]
+  ]
+ },
+ "fins": {
+  "photo": "techno-street",
+  "method": "Project the street photograph onto the plane of the visible strips 1.265 m outside the avenue front. With all 428 matches, sample every 15 mm along the strip array and 130 mm vertically. Average the dimmest RGB channel from 7 to 12 m up. Fit the period of 24 prominent peaks between 16 and 59.5 m using a robust sine residual. Check two higher slices at 13 to 16 and 18 to 20 m.",
+  "spacing": "Fitted phase 13.897 m and pitch 1.6006 m. Continue for two bays behind the tree. Thirty-one fins run from 10.7 to 58.7 m at 1.6 m. Core widths near 0.12 m and halos up to 0.28 m suggest a luminous width around 0.165 m. Keep the 0.30 m metal support and the 0.50 m depth as estimates.",
+  "tip_marks": "Metres along the face and top elevation before correcting for the local grade. The bright night sky and trees obscure the lower end. Lower these estimates by roughly 0.55 m from the visible pavement. The rising edge ends around 49 m along, then drops and runs level.",
+  "tips": [[18.7, 12.9], [23.5, 15.0], [28.3, 16.8], [34.7, 19.4], [41.1, 21.8], [49.1, 25.0], [55.5, 23.8]],
+  "joint": "Repeated dark gaps of roughly 0.25 to 0.39 m lie about 3.55 m below the rising edge and 1.65 m below the level end. Split the light by 0.30 m at this rail without splitting the metal fin. Continue the white lights around the fold. Use red on holiday nights as seen from the lake.",
+  "offices": "Strong cyan bands around 13, 32, 40 and 44 m suggest occupied floors beyond the original low offices. Add a lit zone from 30.4 to 45.6 m. The interior layout and occupancy behind the glass are estimates."
+ },
+ "entry": {
+  "warm_lamp_px": [[249, 528], [278, 528], [334, 527], [386, 528], [410, 528], [434, 528]],
+  "warm_lamp_along_m": [18.67, 21.84, 28.25, 34.65, 37.74, 40.93],
+  "canopy": "The warm dots under the avenue canopy recur at roughly two fin intervals, 3.2 m. The underside is around 4.9 m above the adjacent pavement. Estimate a 0.88 m fascia and 2.5 m projection. Continue the dimensions on the lake and entry sides.",
+  "letters": "Tổ Quốc's upward view shows the end K TOWER on the canopy in front of the glazing. The Vinhomes illustration shows TECHNOPARK. Use a single upright white name on the lowest mapped entry step. Height, font, depth, exact frontage and tracking are estimates."
+ },
+ "star": {
+  "photo": "lake-night",
+  "check": "Run python3 research/measure/technopark.py with a local copy of lake-night.jpg as the argument. Its SHA-256 must match the source above. Use both revised wall planes for the comparison. Among 1005 red or yellow candidate point lights from 32 to 135 m, 290 classify as yellow. Intersection over union with yellow rises from 0.516 to 0.721. This is agreement within the photograph used for the fit. It depends on a colour threshold and can include windows or reflections.",
+  "interpretation": "Unfold both sides at the lake corner and allow a dark deck at 76 to 83.6 m. In the unfolded, compressed height the five-pointed star is centred at 69 m with 40 m vertical radius, 39 m horizontal reach and inner fraction 0.47. Its upper tip lands at 116.6 m when the deck is restored. Place only actual display cells, skipping narrow return walls.",
+  "phase": "Techno-night-drone catches the star higher and the blue band at another height than lake-night. Sampling the mean blue minus red divided by their sum in two-metre bins on the other tower puts the drone band near 67 to 87 m. Use this phase for the band and the closer lake view for the star. The arrangement is static and is not a claim about the timing of a light show.",
+  "view": "Run the same night scene once with -- --show ordinary and once with -- --show holiday. For the latter, look for the red fins, blue band and yellow star in addition to the regular facade lights. Use the lake-night and techno-night-drone cameras in cameras.json for the wider views.",
+  "before": {
+   "at": [
+    -654.0,
+    589.7
+   ],
+   "middle": 80.0,
+   "high": 45.0,
+   "reach": [
+    33.0,
+    41.0
+   ]
+  }
+ }
+}

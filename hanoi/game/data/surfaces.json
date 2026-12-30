@@ -458,16 +458,16 @@
     ],
     [ 6, -0.55 ], [ 11, -0.8 ], [ 13.5, -2.3 ]
    ],
-   "loss": [0.9, 0.17, 0.05],
-   "body": [0.005, 0.20, 0.42],
+   "loss": [1.75, 0.45, 0.24],
+   "body": [0.005, 0.20, 0.32],
    "wind": 1.6,
    "bed": {
     "scan": "sand",
     "metres": 2.2,
     "tone": [
      0.88,
-     0.85,
-     0.77
+     0.89,
+     0.92
     ]
    },
    "shore": {
@@ -485,7 +485,7 @@
     ],
     "patches": 0.06
    },
-   "from": "colour: four photographs of the salt lagoon from the air (research/places.json), hue 184 to 198, blue to green 1.15 in light. The pale shelf is 7 to 13 m wide on the picture from the drone, by the huts of 3 m, and ends in an edge. Depths and level estimated",
+   "from": "Four aerial photographs in research/places.json show hues 184 to 198 and a blue to green ratio of 1.15 in light. The pale shelf spans 7 to 13 m in the drone photograph, scaled by 3 m huts. Depths and level are estimates. The three samples in research/lagoon.json guide the cooler bed and stronger attenuation across the shelf. See research/lagoon_optics.json.",
    "soft": 7
   },
   "pearl": {

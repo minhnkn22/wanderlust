@@ -12,13 +12,13 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from shapely.geometry import LineString, Point, Polygon
 
 HERE = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(HERE / "atum"), str(HERE / "tools")]
 import counts
 import fronts
 from tools.finish import dress, land
+from tools.grounds import frontages
 
 # The white line along the edges, which the finish does not know yet.
 land.SAME.setdefault("line_edge", "road")
@@ -36,6 +36,8 @@ def picture(name): return cv2.cvtColor(cv2.imdecode(np.fromfile(DATA / name, np.
 def over():
     surfaces, look, mine = read("surfaces.json"), read("fronts.json"), read("finish.json")
     said = mine["over"]
+    garden = read("gardens.json")
+    said["grounds"]["looks"][garden["look"]] = garden["edge"]
     rows = {NAMES.get(k, k): {**row, "scan": SCANS.get(row["scan"], row["scan"])} for k, row in surfaces["rows"].items()}
     # The leaf litter of the pack is a better floor for a wood than bare soil.
     rows["leaves"].update(scan="leaves", metres=2.3)
@@ -69,6 +71,20 @@ class Ocean(dress.Dress):
         for rows in self.rows_.values():
             for x, _, z, _, _ in rows: self.take(float(x), float(z), 0.6)
 
+        garden = read("gardens.json")
+        self.walks_ = [np.asarray(r["points"]).reshape(-1, 2) for r in read("paths.json")["lines"]]
+        obstacles = [(x, z, .34) for k, rows in self.rows_.items() if k not in {
+            "ground_cover", "hedge", "hedge_low", "ball", "bloom", "shrub", "bed", "bloom_white", "canna"}
+                     for x, _, z, *_ in rows]
+        furniture = read("ground/set.json")["set"]
+        obstacles += [(p[0], p[2], .24) for rows in furniture.values() for p in rows]
+        def available(points):
+            return not np.isin(self.land.at(*points.T), [land.CODE[k] for k in ("road", "water", "house")]).any()
+        self.gardens, planned = frontages.plan(self.land.houses, self.land.lanes, garden,
+                                               walks=self.walks_, obstacles=obstacles, clear=available)
+        frontages.install(self, garden, self.gardens)
+        print("GARDENS", len(self.gardens), planned, flush=True)
+
     def green(self, sheet):
         """Trees, palms, hedges and beds as tools/green.py has set them, for the finish to look after and for the shade under them."""
         for kind, rows in self.rows_.items():
@@ -77,13 +93,18 @@ class Ocean(dress.Dress):
             if high > 3: self.trunks += [[float(x), 0, float(z), float(y + high * size), float(reach * size)] for x, y, z, _, size in rows]
         # What stands on the grounds of schools is the engine's to plant.
         self.green_grounds(sheet)
-        # And four in a court that a photograph shows.
+        # Staked saplings measured from the feet on the paving in the courtyard study.
         for row in read("green.json")["courts"]:
             for x, z in row["spots"]:
                 if not self.clear(x, z, 1.5): continue
                 self.grown(sheet, row["kind"], x, z, row["size"])
-                self.put("pit", (x, z), 0.0, 0)
-                self.put("stakes", (x, z), 0.4, 0.8)
+                self.put("pit", (x, z), row["turn"], 0)
+                self.put("stakes", (x, z), row["turn"] + math.pi / 4 - 0.4, 0.8)
+
+        # Keep the regular street trees and fill a missing crown where the
+        # wall has room. The centre of a gate is always kept clear.
+        planted = frontages.plant(self, sheet, read("gardens.json"), self.gardens, walks=self.walks_)
+        print("GARDEN PLANTS", planted, flush=True)
 
     def only(self, styles, what):
         """Runs a step of the pack for the houses of these styles alone."""
@@ -111,34 +132,12 @@ class Ocean(dress.Dress):
 
 
 def points():
-    """Which points of light on a front belong to a star or a band of data/landmarks.json: x, y, z, turn. They lie where the shader of the fronts has its own (anka_led):
-    counted from the middle of the map along each wall, every second row half a step aside."""
+    """Decorate the finished strips without a second copy of the city's front records."""
+    import technopark
+
     index = json.loads((DATA / "finish/fronts/index.json").read_text())
-    r = np.fromfile(DATA / "finish/fronts/records.bin", "<f4").reshape(-1, index["fields"])
-    r = np.concatenate([r[s["strips"][0]:sum(s["strips"])] for s in index["sections"]])
-    r = r[np.isin(r[:, 12].astype(int), [i for i, k in enumerate(index["kinds"]) if k in ("techno glass", "techno office")])]
-    out = {}
-    for row in read("landmarks.json")["rows"]:
-        if row["make"] != "points": continue
-        line, made = LineString(row["walls"]), {}
-        middle = line.project(Point(row["star"]["at"])) if "star" in row else 0.0
-        tips = [(math.sin(math.tau * i / 10) * (0.42 if i % 2 else 1), math.cos(math.tau * i / 10) * (0.42 if i % 2 else 1)) for i in range(10)]
-        star = Polygon(tips)
-        for one in r:
-            along, a, wide = np.array([one[0], one[8]], float), np.array([one[3], one[11]], float), float(one[16])
-            along /= np.hypot(*along)
-            if max(line.distance(Point(a)), line.distance(Point(a + along * wide))) > 2.0: continue
-            begin = float(a @ along)
-            for j in range(math.ceil(row["low"] / row["grid"][1] * 2), math.floor(row["high"] / row["grid"][1] * 2) + 1):
-                half = 0.5 * (j % 2)
-                for i in range(math.ceil(begin / row["grid"][0] - half), math.floor((begin + wide) / row["grid"][0] - half) + 1):
-                    p, y = a + along * ((i + half) * row["grid"][0] - begin), j * 0.5 * row["grid"][1]
-                    if "star" in row:
-                        s = line.project(Point(p)) - middle
-                        if not star.contains(Point(s / row["star"]["reach"][0 if s < 0 else 1], (y - row["star"]["middle"]) / row["star"]["high"])): continue
-                    p = p + np.array([-along[1], along[0]]) * row["out"]
-                    made[round(p[0], 1), round(y, 1), round(p[1], 1)] = [round(float(p[0]), 2), round(y, 2), round(float(p[1]), 2), round(math.atan2(-along[1], along[0]), 4)]
-        out[row["id"]] = list(made.values())
+    r = np.memmap(DATA / "finish/fronts/records.bin", "<f4", "r").reshape(-1, index["fields"])
+    out = technopark.lights(read("landmarks.json")["rows"], read("fronts.json")["kinds"], index, r)
     (DATA / "finish/points.json").write_text(json.dumps(out))
     return {k: len(v) for k, v in out.items()}
 

@@ -14,6 +14,7 @@ import shapely
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Point, Polygon
 
+import beach_garden
 import fronts
 import green_town
 import grounds_here
@@ -23,6 +24,8 @@ from tools.planting import draw
 
 OUT = HERE / "game/data/ground"
 SURFACES = json.loads((HERE / "game/data/surfaces.json").read_text())
+BAYS = json.loads((HERE / "game/data/bays.json").read_text())["bays"]
+OPEN_SAND = [Polygon(bay["open"]) for bay in BAYS]
 RULES = json.loads((HERE / "game/data/green.json").read_text())["rules"]
 ROW = {name: i for i, name in enumerate(SURFACES["rows"])}
 FINE = 0.5
@@ -487,6 +490,7 @@ class Green:
                 front, back = rules["front"][0] < w < rules["front"][1], rules["back"][0] < e < rules["back"][1] and w > rules["front"][1]
                 x, z = L.box[0] + (i_ + 0.5) * FINE, L.box[1] + (j + 0.5) * FINE
                 if not (front and lots(x, z, "front").random() < rules["front_share"] or back): continue
+                if any(p.covers(Point(x, z)) for p in OPEN_SAND): continue
                 self.add("coconut", x, z, rules["every"] * (1.25 if front else 0.95))
 
     def clumps(self):
@@ -610,6 +614,13 @@ def main():
     if "hedge" in json.loads((HERE / "game/data/green.json").read_text())["plants"]: g.hedges()
     g.beds()
     g.strips()
+    if "lawn_beach" in RULES:
+        def ground(x, z):
+            i, j, ok = g.land.index(x, z)
+            if not ok: raise ValueError("Beach planting lies outside the town")
+            return green_town.FINISH[g.land.what[j, i]], g.land.plan["kerb"] if g.land.raised[j, i] else 0.
+
+        beach_garden.place(g.rows, RULES["lawn_beach"], lots, ground)
     (OUT / "strips.json").write_text(json.dumps({"about": "Written by tools/green.py for tools/furniture.py: a metre of high kerb each, and street trees that stand in a pit between poles: x, z, turn. Lamps of strips and paths: kind, x, z, turn, whether in a strip.", "posts": posts, "kerb_high": g.edges, "pits": g.pits}) + "\n")
     data, index, at = b"", {}, 0
     # How far the crown of each tree reaches at size 1.

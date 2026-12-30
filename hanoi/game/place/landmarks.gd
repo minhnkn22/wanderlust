@@ -39,6 +39,8 @@ func glow(row: Dictionary) -> StandardMaterial3D:
 	mat.roughness = 0.35
 	mat.emission_enabled = true
 	mat.emission = Color(row.get("light", "dfe6ff"))
+	if row.has("light_by_show") and main.parts.has("finish") and row.light_by_show.has(main.parts.finish.show):
+		mat.emission = Color(row.light_by_show[main.parts.finish.show])
 	mat.set_meta("full", row.get("bright", 6.0))
 	glows.append(mat)
 	return mat
@@ -94,7 +96,18 @@ func bars(row: Dictionary, s: Shapes, light: Shapes) -> void:
 		var high := line_at(row.top, x) - low
 		if high < 0.4: continue
 		s.bar(Transform3D(frame.basis * Basis(Vector3.BACK, PI / 2), frame * Vector3(x, low + high * 0.5, 0)), Vector3(high, row.wide, row.deep), c if i % 2 == 0 else other, 0.0)
-		if row.has("light"): light.bar(Transform3D(frame.basis * Basis(Vector3.BACK, PI / 2), frame * Vector3(x, low + high * 0.5, row.deep * 0.5 + 0.015)), Vector3(high - 0.1, row.wide * 0.55, 0.03), Color.WHITE, 0.0)
+		if not row.has("light"): continue
+		if not row.has("joint"):
+			light.bar(Transform3D(frame.basis * Basis(Vector3.BACK, PI / 2), frame * Vector3(x, low + high * 0.5, row.deep * 0.5 + 0.015)), Vector3(high - 0.1, row.wide * 0.55, 0.03), Color.WHITE, 0.0)
+			continue
+		# The fin continues through the dark joint between two lengths of light.
+		var y := line_at(row.joint.line, x)
+		var half: float = row.joint.gap * 0.5
+		var runs := [Vector2(low + 0.05, minf(y - half, low + high - 0.05)),
+				Vector2(maxf(y + half, low + 0.05), low + high - 0.05)]
+		for run: Vector2 in runs:
+			if run.y <= run.x: continue
+			light.bar(Transform3D(frame.basis * Basis(Vector3.BACK, PI / 2), frame * Vector3(x, (run.x + run.y) * 0.5, row.deep * 0.5 + 0.015)), Vector3(run.y - run.x, row.wide * 0.55, 0.03), Color.WHITE, 0.0)
 	for rail in row.get("rails", []):
 		for i in rail.line.size() - 1:
 			var a := frame * Vector3(rail.line[i][0], rail.line[i][1], rail.get("back", 0.0))
@@ -116,7 +129,14 @@ func canopy(row: Dictionary, s: Shapes, light: Shapes) -> void:
 	var w := wall(row)
 	var f: Transform3D = w[0]
 	slab(f * Transform3D(Basis(), Vector3(w[1] * 0.5, row.at, row.deep * 0.5)), Vector3(w[1], row.thick, row.deep), tone(row, "tone", "50565c", 0.45), s)
-	if row.has("light"): light.bar(f * Transform3D(Basis(), Vector3(w[1] * 0.5, row.at, row.deep + 0.02)), Vector3(w[1], 0.09, 0.03), Color.WHITE, 0.0)
+	if row.has("light") and row.get("edge", true):
+		light.bar(f * Transform3D(Basis(), Vector3(w[1] * 0.5, row.at, row.deep + 0.02)), Vector3(w[1], 0.09, 0.03), Color.WHITE, 0.0)
+	if row.has("downlights"):
+		var lamps: Dictionary = row.downlights
+		var count := floori((w[1] - lamps.first - lamps.wide * 0.5) / lamps.every) + 1
+		for i in count:
+			var p := Vector3(lamps.first + i * lamps.every, row.at - row.thick * 0.5 - 0.01, row.deep - lamps.inset)
+			light.bar(f * Transform3D(Basis(), p), Vector3(lamps.wide, 0.025, lamps.wide), Color.WHITE, 0.0)
 	# Ribs that carry it, a hand deeper at the wall than at the edge.
 	if row.has("ribs"):
 		for i in roundi(w[1] / row.ribs) + 1:
@@ -184,6 +204,56 @@ func screen(row: Dictionary, s: Shapes, _light: Shapes) -> void:
 	add_child(text)
 
 
+## A broad colonnade, an entrance awning hung on rods, and a name over the court.
+## Read the edge from the wall survey. The columns stay solid just like those of the main hall.
+func court(row: Dictionary, s: Shapes, light: Shapes) -> void:
+	var edge: Dictionary = row.traces[0]
+	var w := wall(edge)
+	var f: Transform3D = w[0]
+	var place := {"id": row.id, "from": edge.from, "to": edge.to, "seen": row.seen}
+	var bottom: float = row.head - row.thick
+	# The bright lip covers only the top of a deeper beam. The four shafts
+	# meet its underside. The lip and underside are one closed profile.
+	var deep: float = row.deep
+	var ledge: float = row.head - row.fascia
+	var profile := PackedVector2Array([Vector2(deep, row.head), Vector2(deep, ledge),
+		Vector2(deep - 0.07, ledge), Vector2(deep - 0.07, bottom),
+		Vector2(0, bottom), Vector2(0, row.head)])
+	s.plate(f.translated_local(Vector3(w[1] * 0.5, 0, 0)), profile, w[1], tone(row), 0.0, 10.0)
+	pillars(place.merged(row.columns).merged({"high": bottom}), s, light)
+	letters(place.merged(row.letters).merged({"low": row.head + 0.02, "out": row.deep - 0.2}), s, light)
+	for station in row.columns.along:
+		var h: float = bottom - row.height
+		var c := tone(row)
+		s.bar(f.translated_local(Vector3(station, row.height + h * 0.5, -0.26)), Vector3(0.55, h, 0.52), c)
+		s.bar(f.translated_local(Vector3(station, bottom - 0.18, row.deep * 0.45)), Vector3(0.55, 0.36, row.deep), c)
+	var shade: Dictionary = row.shade
+	var metal := tone(shade, "tone", "3d3839", 0.4)
+	var middle: float = w[1] * 0.5
+	s.bar(f.translated_local(Vector3(middle, shade.at, shade.deep * 0.5)), Vector3(shade.wide, shade.thick, shade.deep), metal, 0.025)
+	for i in int(shade.rods):
+		var x: float = middle + (float(i) / (shade.rods - 1) - 0.5) * (shade.wide - 0.8)
+		var a := f * Vector3(x, shade.at + 1.5, 0)
+		var b := f * Vector3(x, shade.at + shade.thick * 0.5, shade.deep - 0.2)
+		s.tube(PackedVector3Array([a, b]), PackedFloat32Array([0.024]), 6, metal)
+
+
+## The two parts of a tower number share a baseline rule. Both use the same edge as the counted balconies.
+func tower(row: Dictionary, s: Shapes, light: Shapes) -> void:
+	for trace in row.traces:
+		if not trace.has("number"): continue
+		var mark: Dictionary = trace.number
+		var frame: Transform3D = wall(trace)[0]
+		frame.origin = frame * Vector3(mark.along, mark.level, mark.out)
+		s.bar(frame, Vector3(mark.width, 0.085, 0.10), tone(mark), 0.01)
+		var a: Vector3 = frame.origin - frame.basis.x * (mark.width * 0.5)
+		var b: Vector3 = frame.origin + frame.basis.x * (mark.width * 0.5)
+		for upper in [true, false]:
+			var low: float = mark.level + (0.16 if upper else -mark.high - 0.16)
+			letters({"from": [a.x, a.z], "to": [b.x, b.z], "font": mark.font, "seen": row.seen,
+				"low": low, "high": mark.high, "words": [[mark.top if upper else mark.bottom, mark.tone]]}, s, light)
+
+
 ## Letters that stand by themselves on an edge, a colour for each word, in the middle of the line: `words` [[text, colour], ...], `high` of a capital, `low` where they stand.
 func letters(row: Dictionary, _s: Shapes, _light: Shapes) -> void:
 	var w := wall(row)
@@ -205,15 +275,23 @@ func letters(row: Dictionary, _s: Shapes, _light: Shapes) -> void:
 		mesh.material = paint
 		made_.append([mesh, mesh.get_aabb()])
 		wide += mesh.get_aabb().size.x + row.high * 0.12
-	var x: float = w[1] * 0.5 - (wide - row.high * 0.12) * 0.5
+	# Normal signs follow the type. If both dimensions were measured, fit the
+	# whole inscription, including spaces, after the font has produced its mesh.
+	var length: float = wide - row.high * 0.12
+	var stretch := Vector3.ONE
+	if row.has("span"):
+		var high := 0.0
+		for one in made_: high = maxf(high, one[1].size.y)
+		stretch = Vector3(row.span / length, row.high / high, 1.0)
+	var x: float = w[1] * 0.5 - length * stretch.x * 0.5 + row.get("shift", 0.0)
 	for one in made_:
 		var node := MeshInstance3D.new()
 		node.mesh = one[0]
 		var box: AABB = one[1]
-		node.transform = f * Transform3D(Basis(), Vector3(x - box.position.x, row.low - box.position.y, 0.0))
+		node.transform = f * Transform3D(Basis.from_scale(stretch), Vector3(x - box.position.x * stretch.x, row.low - box.position.y * stretch.y, 0.0))
 		node.visibility_range_end = row.get("seen", 500.0)
 		add_child(node)
-		x += box.size.x + row.high * 0.12
+		x += (box.size.x + row.high * 0.12) * stretch.x
 
 
 static func placed(row: Dictionary) -> Transform3D:

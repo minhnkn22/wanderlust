@@ -25,8 +25,12 @@ STREETS = {
 # research/buildings.json. TechnoPark's 186.18 m is published. Storeys not in the map were published for each cluster.
 TOWERS = {"Techno Park Tower": {"height": "186.18", "building:levels": "45"}, "VinUni": {}}
 LEVELS = {"The Zurich": 37, "The Beverly": 25, "The London": 26, "The Paris": 30, "The Paris PR6": 38}
-# Counted on photographs of the very house. The height raster had 23 m for the primary Vinschool, and its photographs (research/places.json) show four storeys: 3.8 m each by data/fronts.json, and the attic.
-SEEN = {"way/1222468000": {"height": "16.8", "building:levels": "4", "height:from": "photograph"}}
+# The photographs recorded in research/places.json show four storeys at the primary
+# school and three at the kindergarten. Estimate 3.8 m per storey and a 1.6 m
+# parapet as in data/fronts.json. Apply the same module to the two kindergarten wings.
+SEEN = {"way/1222468000": {"height": "16.8", "building:levels": "4", "height:from": "photograph"},
+        "way/1222468011": {"height": "13.0", "building:levels": "3", "height:from": "photograph"},
+        "way/1222468024": {"height": "13.0", "building:levels": "3", "height:from": "photograph"}}
 # Storeys with the room on the roof, for the low quarters: (villa, row house).
 QUARTERS = {"San Hô": (3.5, 4.5), "Ngọc Trai": (3.5, 4.5), "Sao Biển": (3.5, 4.5), "Hải Âu": (3.5, 4.5), "Hải Đăng": (3.5, 4.5), "Biển Hồ": (3.5, 4.5)}
 

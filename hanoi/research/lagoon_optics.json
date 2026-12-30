@@ -1,0 +1,23 @@
+{
+ "zones": ["shallow", "shelf_mid", "deep"],
+ "source": "See lagoon.json for attribution, pixels and the estimated camera. Median RGB is measured over each rectangle in that file. Across four aerial views in places.json the water in light ranges from 184 to 198 degrees of hue.",
+ "path_m": [1.44, 1.65, 7.06],
+ "path_tolerance_m": 0.30,
+ "before": {
+  "conditions": "The lagoon-posts view, 800 by 450, 08:39, December world, middle quality. No rain or grey cover. Low and high clouds are enabled.",
+  "loss": [0.9, 0.17, 0.05],
+  "body": [0.005, 0.20, 0.42],
+  "bed": [0.88, 0.85, 0.77],
+  "rgb": [[153, 179, 170], [142, 177, 168], [78, 148, 165]],
+  "lit_sand": [208, 196, 183],
+  "sky": [191, 188, 188]
+ },
+ "method": [
+  "Trace 9 by 9 samples per rectangle from the game camera to the packed lagoon. Interpolate the depth channel of the water triangle. Use the median path from still.gdshader without the waves.",
+  "The old frame measured 159 and 165 degrees of hue on the shelf against 193 in the photograph. Offshore green fell 31 levels against 91. Keep the existing shoreline and estimate underwater sand, attenuation and returned light together. Cooler sand shifts the shelf towards blue. Red and green fade sooner than blue as the optical path grows.",
+  "In the neutral test, use the centre value of the sand pattern, wet at 0.8, with no caustic, reflection, sun or tone mapping. This checks the direction of the colour change. It does not predict rendered brightness.",
+  "The second test uses an actual frame. Allow broad ranges for sky, lighting and atmospheric scatter. The source sky is very different, especially in red, and its exposure and possible grading are unknown. The old frame differs by 39.8 code values on average. Check hue and the green change across the shelf as well as the mean absolute error in the nine sRGB values. Individual pixels are not targets."
+ ],
+ "neutral": {"hue_degrees": 20, "green_fall": 60, "mean_rgb": 45},
+ "frame": {"hue_degrees": 25, "green_fall": 30, "mean_rgb": 35}
+}

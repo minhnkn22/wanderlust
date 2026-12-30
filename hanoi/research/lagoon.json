@@ -1,0 +1,336 @@
+{
+ "id": "lagoon-posts",
+ "about": "Salt lagoon. Fit from the resort side of the map and the skyline of the older aerial view. One plausible reconstruction of a short run, no survey or recorded drone pose. See tools/check_bay.py.",
+ "source": {
+  "by": "Vinhomes Land (publisher). Photographer unknown. The upload directory is dated July 2022. The exposure date is unknown.",
+  "use": "Reference for measurements only. No photograph in the game or repository.",
+  "url": "https://vinhomesland.vn/wp-content/uploads/2022/07/bien-ho-nuoc-man-vinhomes-ocean-park.jpg",
+  "type": "image/jpeg",
+  "bytes": 97621,
+  "sha256": "710930ad7f835818fee5f9de8d5dd91c50f1923bdd78960a10d6a8d68fe6be0a",
+  "day": "2026-12-29"
+ },
+ "size": [
+  800,
+  450
+ ],
+ "camera": {
+  "id": "lagoon-posts",
+  "at": [
+   938.4224,
+   7.5602,
+   123.8835
+  ],
+  "look": [
+   890.4268,
+   1.8612,
+   137.8986
+  ],
+  "fov": 37.6775,
+  "hour": 8.65
+ },
+ "frame": "x east, y up, z south in town metres. The field of view is vertical. No roll or distortion estimated. Solar time is a choice for long shadows within the December world. The time of the photograph is unknown.",
+ "how": [
+  "Read a left to right sequence of 24 timber post feet and eight hut poles, plus the top of each. The nearest post foot is at the crop. The earlier and last few heads overlap their neighbours.",
+  "Sight the VinUni spire over the villas and the construction crane near the future TechnoPark. Constrain the camera looking west along the southern bend of OSM way/761986887. The tower was unfinished in the image. Only its horizontal bearing constrains the fit.",
+  "Fit horizontal view, pitch, position and focal length by robust least squares. Back-project the feet to a horizontal plane and compare with distances to the mapped outline, regular spacing and heights. A 3.5 m shelter is the scale prior, with a 1 m post and a shore on the existing shelf. Other stretches are possible.",
+  "First fit at one level gave a 21.19 m span with 0.92 m centres, the near row 11.61 m onto the beach, and the rear row about 16.5. Allowing for the shelf and raised sand gave 0.93 m centres and the near row 11.43 m back. Keep the first layout. Ground in bays.json is fixed by the game.",
+  "Refit the same camera to those fixed feet, the top heights and spire. The residuals below are consistency checks on the fit. They do not independently validate the location. The shutter date and actual heights are unknown."
+ ],
+ "landmarks": [
+  {
+   "id": "vinuni spire",
+   "at": [
+    -307.75,
+    108,
+    624.88
+   ],
+   "pixel": [
+    334,
+    99
+   ]
+  },
+  {
+   "id": "TechnoPark construction",
+   "at_xz": [
+    -605,
+    609
+   ],
+   "pixel_x": 380,
+   "use": "Approximate centre below the crane. The tower changed after this picture."
+  }
+ ],
+ "marks": "[x at foot, y at foot, y of top] from the upper left in the original JPEG. Order runs east to west. The second row of shelters is an estimate and has no measured feet.",
+ "posts": [
+  [
+   119,
+   449,
+   415
+  ],
+  [
+   141,
+   438,
+   402
+  ],
+  [
+   163,
+   425,
+   391
+  ],
+  [
+   181,
+   414,
+   379
+  ],
+  [
+   200,
+   402,
+   367
+  ],
+  [
+   216,
+   388,
+   357
+  ],
+  [
+   232,
+   376,
+   347
+  ],
+  [
+   247,
+   365,
+   338
+  ],
+  [
+   261,
+   356,
+   330
+  ],
+  [
+   273,
+   347,
+   324
+  ],
+  [
+   283,
+   343,
+   319
+  ],
+  [
+   290,
+   337,
+   315
+  ],
+  [
+   299,
+   332,
+   310
+  ],
+  [
+   306,
+   327,
+   305
+  ],
+  [
+   313,
+   322,
+   300
+  ],
+  [
+   319,
+   316,
+   295
+  ],
+  [
+   326,
+   310,
+   292
+  ],
+  [
+   331,
+   307,
+   288
+  ],
+  [
+   336,
+   302,
+   285
+  ],
+  [
+   341,
+   299,
+   281
+  ],
+  [
+   345,
+   296,
+   278
+  ],
+  [
+   349,
+   292,
+   274
+  ],
+  [
+   354,
+   289,
+   271
+  ],
+  [
+   359,
+   286,
+   268
+  ]
+ ],
+ "huts": [
+  [
+   70,
+   301,
+   239
+  ],
+  [
+   118,
+   282,
+   229
+  ],
+  [
+   165,
+   266,
+   216
+  ],
+  [
+   204,
+   251,
+   201
+  ],
+  [
+   235,
+   241,
+   199
+  ],
+  [
+   261,
+   232,
+   193
+  ],
+  [
+   280,
+   225,
+   190
+  ],
+  [
+   295,
+   221,
+   188
+  ]
+ ],
+ "residual_px": {
+  "order": [
+   "median",
+   "p95",
+   "worst"
+  ],
+  "posts_foot": [
+   3.11,
+   7.44,
+   9.15
+  ],
+  "posts_top_y": [
+   0.94,
+   4.03,
+   4.7
+  ],
+  "huts_foot": [
+   2.84,
+   4.29,
+   4.5
+  ],
+  "huts_top_y": [
+   1.7,
+   10.52,
+   10.53
+  ]
+ },
+ "samples": "Median display sRGB in [left, top, right, bottom) pixel rectangles. Water and sand change with light, view and depth.",
+ "tones": {
+  "sand_lit": {
+   "box": [
+    136,
+    355,
+    174,
+    372
+   ],
+   "rgb": [
+    223,
+    218,
+    215
+   ]
+  },
+  "sand_shade": {
+   "box": [
+    10,
+    341,
+    53,
+    349
+   ],
+   "rgb": [
+    77,
+    114,
+    156
+   ]
+  },
+  "shallow": {
+   "box": [
+    428,
+    277,
+    482,
+    310
+   ],
+   "rgb": [
+    126,
+    192,
+    211
+   ]
+  },
+  "deep": {
+   "box": [
+    578,
+    322,
+    759,
+    427
+   ],
+   "rgb": [
+    13,
+    101,
+    137
+   ]
+  },
+  "shelf_mid": {
+   "box": [
+    459,
+    329,
+    486,
+    351
+   ],
+   "rgb": [
+    53,
+    137,
+    160
+   ]
+  },
+  "cloudless_sky": {
+   "box": [
+    355,
+    19,
+    562,
+    45
+   ],
+   "rgb": [
+    68,
+    116,
+    158
+   ]
+  }
+ }
+}

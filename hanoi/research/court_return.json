@@ -1,0 +1,291 @@
+{
+ "id": "school-paving",
+ "about": "Independent ground view into the same school courtyard. A check on scale and parallax. The campus and trees stay fixed at the dimensions from the first photograph.",
+ "source": {
+  "by": "Vinschool Ocean Park. Exposure and photographer unknown.",
+  "page": "https://vinschool.edu.vn/vinschool-ocean-park/",
+  "url": "https://vinschool.edu.vn/wp-content/uploads/2024/05/06/1.jpg",
+  "day": "2026-12-29",
+  "type": "image/jpeg",
+  "bytes": 245387,
+  "sha256": "8f625225fd520eae12afbfabdea394eb1937bb747b97fc1b334738d74d2a767a",
+  "use": "Measure only. No reuse licence found."
+ },
+ "size": [
+  1193,
+  795
+ ],
+ "camera": {
+  "at": [
+   -587.6664755653469,
+   1.3433156760292868,
+   -132.88872473950084
+  ],
+  "look": [
+   -548.2952885228946,
+   17.620268114005942,
+   -106.71678460889373
+  ],
+  "up": [
+   -0.2740364741637768,
+   0.9455153023377234,
+   -0.175797678804613
+  ],
+  "fov": 64.26624819373605,
+  "hour": 15.5,
+  "grey": 0.03,
+  "id": "school-paving"
+ },
+ "method": [
+  "A pinhole lens, zero distortion, principal point at the middle of the reference. Coordinates in original pixels from top left. The low afternoon sun is an estimate.",
+  "Each numeric key in marks is an index into the zero-based control points of court.json. A null horizontal coordinate constrains only the height of a window band. Tree indices are the corresponding entries in tree_feet.",
+  "Fit six pose parameters and log focal length with a soft L1 loss at 3 pixels. Include the two nearer trees, the classroom heights and pillars. Give each direction constraint 0.8 times the weight of a pixel measurement. Allow eye height 1.68 m with 0.37 m standard deviation.",
+  "The back wall alone leaves scale uncertain. The two nearer pits constrain parallax. The other pits and four points on the building are excluded from the fit. Check those errors separately. The cropped trunk at the right has no visible foot and supplies no mark.",
+  "The first projection treated a point 1.6 m below the top as the end of the columns. The actual mesh stopped only 0.81 m below the top, putting its ends 7 to 11 px too high across the two views. Keep the original camera and report both sets of errors. The final section uses the measured top, fascia and column junction. The roof and sign checks informed this correction and are no longer independent. Neither camera used the two farther pits."
+ ],
+ "lines": {
+  "receding": [
+   [
+    180,
+    223,
+    344,
+    394
+   ],
+   [
+    127.5,
+    261.1,
+    272.1,
+    379.4
+   ],
+   [
+    3,
+    666,
+    388,
+    632
+   ],
+   [
+    955,
+    196,
+    769,
+    389
+   ],
+   [
+    924.6,
+    476.2,
+    991.1,
+    450.7
+   ],
+   [
+    1129,
+    650,
+    744,
+    628
+   ]
+  ],
+  "vertical": [
+   [
+    499,
+    390,
+    489,
+    634
+   ],
+   [
+    618,
+    389,
+    628,
+    631
+   ]
+  ]
+ },
+ "marks": {
+  "2": [
+   null,
+   439
+  ],
+  "3": [
+   null,
+   465
+  ],
+  "4": [
+   null,
+   486
+  ],
+  "5": [
+   null,
+   510
+  ],
+  "6": [
+   null,
+   533
+  ],
+  "7": [
+   null,
+   558
+  ],
+  "8": [
+   null,
+   569
+  ],
+  "9": [
+   556,
+   631
+  ],
+  "11": [
+   383,
+   389
+  ],
+  "12": [
+   489,
+   634
+  ],
+  "13": [
+   500,
+   389
+  ],
+  "14": [
+   628,
+   630
+  ],
+  "15": [
+   619,
+   389
+  ],
+  "18": [
+   340,
+   360
+  ],
+  "19": [
+   773,
+   362
+  ],
+  "20": [
+   557,
+   342
+  ]
+ },
+ "trees": {
+  "2": [
+   319,
+   706
+  ],
+  "3": [
+   430,
+   664
+  ],
+  "6": [
+   680,
+   657
+  ],
+  "7": [
+   774,
+   691
+  ]
+ },
+ "holdout": {
+  "marks": [
+   8,
+   9,
+   19,
+   20
+  ],
+  "trees": [
+   3,
+   6
+  ]
+ },
+ "holdout_before_refit_px": {
+  "marks": {
+   "2": 6.0303,
+   "3": 1.2089,
+   "4": 1.8685,
+   "5": 0.0259,
+   "6": 0.3016,
+   "7": 2.0959,
+   "8": 1.2872,
+   "9": 2.836,
+   "11": 2.9751,
+   "12": 0.7736,
+   "13": 2.0514,
+   "14": 5.1195,
+   "15": 1.143,
+   "18": 5.44,
+   "19": 7.3878,
+   "20": 11.1353
+  },
+  "trees": {
+   "2": 0.525,
+   "3": 3.0994,
+   "6": 5.2221,
+   "7": 1.2166
+  }
+ },
+ "residual_px": {
+  "marks": {
+   "2": 6.0303,
+   "3": 1.2089,
+   "4": 1.8685,
+   "5": 0.0259,
+   "6": 0.3016,
+   "7": 2.0959,
+   "8": 1.2872,
+   "9": 2.836,
+   "11": 1.8633,
+   "12": 0.7736,
+   "13": 1.1064,
+   "14": 5.1195,
+   "15": 1.4422,
+   "18": 0.5232,
+   "19": 3.2497,
+   "20": 2.3058
+  },
+  "trees": {
+   "2": 0.525,
+   "3": 3.0994,
+   "6": 5.2221,
+   "7": 1.2166
+  }
+ },
+ "section": {
+  "top": 21.7,
+  "depth": 7.04,
+  "underside": 19.39,
+  "fascia": 0.73,
+  "sign": [
+   12.35,
+   1.74
+  ],
+  "top readings": [
+   [
+    290,
+    302,
+    580,
+    302
+   ],
+   [
+    340,
+    360,
+    773,
+    362
+   ]
+  ],
+  "sign boxes": [
+   [
+    387,
+    289,
+    484,
+    301
+   ],
+   [
+    486,
+    342,
+    631,
+    360
+   ]
+  ],
+  "fascia lower edge y": [
+   308,
+   368
+  ],
+  "drums": "Six intervals over the height of the middle pillars, estimated from the horizontal joints near rows 425, 466, 509, 551 and 596. The shaft flare and joint profile are estimates."
+ }
+}

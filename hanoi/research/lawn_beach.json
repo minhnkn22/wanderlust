@@ -1,0 +1,56 @@
+{
+ "id": "lagoon-lawn",
+ "about": "View across the lawn and palms to VinUni. One plausible location on the eastern shore of the salt lagoon. The photo has no recorded pose and the site may have changed since it was taken.",
+ "source": {
+  "by": "Vinhomes Ocean Park, credited by OneHousing on 15 June 2023. Photographer and date of exposure unknown.",
+  "page": "https://onehousing.vn/blog/diem-mat-cac-truong-vinschool-tai-vinhomes-ocean-park-gia-lam-n17t",
+  "url": "https://cdn-merchant.vinid.net/images/gallery/omre_trang_tin_tuc/image_upload_1686816531_2.png",
+  "type": "image/png",
+  "day": "2026-12-29",
+  "bytes": 1193021,
+  "sha256": "954b7058c9eaeb5ca51c2b95f738fa5e8687571c36ed0df9a54aa84cc723fd12",
+  "use": "Measurements only. No licence for reuse known. No photograph in the game or repository."
+ },
+ "size": [850, 566],
+ "camera": {
+  "id": "lagoon-lawn",
+  "at": [953, 1.52, -58],
+  "look": [908.495703, 3.629053, -35.210363],
+  "fov": 32.466077,
+  "hour": 10
+ },
+ "frame": "x east, y up, z south in town metres. Pixel positions from top left. Vertical angle of view. No roll or distortion estimated. Use morning light for comparison. Actual sun angle is unknown.",
+ "how": [
+  "The far tree line meets the water near y=326. Put the horizon at y=324 and the eye 1.4 m above the sand by the scale of the adults. Town elevation of both lawn and sand is 0.12 m.",
+  "Try sight lines to the VinUni tower from points on the near lawn. Use the top of its spire, the two edges of the beach and a view of the construction site to its right. The position and height of the spire give about 972 pixels of focal length here.",
+  "Check the horizontal extent of the work site against the mapped TechnoPark corners. Only its bearing is useful because the site was still being built. A second check is the bank of towers over the right hand edge of the picture.",
+  "The game retains the mapped terraces at OpenStreetMap ways 1226672959 and 1226672960. Their estimated roofs obscure part of that skyline on the right. In this view the first runs from about x=562 and y=237 to x=744 and y=209. The older reference shows a clear view here. The date, height and exact position of the camera are uncertain.",
+  "Cast rays through the feet of the three trunks to y=0.12 m, then measure height to the first fronds in the same vertical plane. The feet of the short palms to the left read a little above the sand. They may be partly buried. Their exact heights and turns are estimates.",
+  "Fit the near edge of a bed to the visible roots. The leaves run beyond the stems. Set three ranks deep and continue just out of view. The orange bracts and bright green folded leaves suggest a narrow canna-like plant. The cultivar, number of shoots and rear boundary are uncertain.",
+  "Keep the sand visible through the trees. The corners of the open polygon are a local view window and give no information about seats or trees outside it."
+ ],
+ "marks": {
+  "horizon": 324,
+  "spire": {"world": [-307.75,108,624.88], "tip": [402.5,252]},
+  "site": {
+   "x": [469,526],
+   "corners": [[-591.7,130,660.9],[-559.6,130,608.4],[-654.3,130,589.8],[-620.1,130,612.1],[-637.6,130,561.5]]
+  },
+  "palms": [
+   {"foot": [14,375], "head": [11,239]},
+   {"foot": [78,387], "head": [76,222]},
+   {"foot": [436,395], "head": [439,149]}
+  ],
+  "trunk": {
+   "which": 2,
+   "rows": [390,373,355,300,240],
+   "widths": [35,27,24,19,19],
+   "scars": [193,199,207,216,223,232,238,245,250,257,263,267,272,276,283,291]
+  },
+  "clumps": [
+   {"foot": [407,453], "tip": [407,361]},
+   {"foot": [600,471], "tip": [600,337]},
+   {"foot": [828,495], "tip": [828,329]}
+  ]
+ }
+}

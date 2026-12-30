@@ -7657,6 +7657,16 @@
    "height": "16.8",
    "building:levels": "4",
    "height:from": "photograph"
+  },
+  "way/1222468011": {
+   "height": "13.0",
+   "building:levels": "3",
+   "height:from": "photograph"
+  },
+  "way/1222468024": {
+   "height": "13.0",
+   "building:levels": "3",
+   "height:from": "photograph"
   }
  },
  "remove": [

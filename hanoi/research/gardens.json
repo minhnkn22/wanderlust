@@ -1,0 +1,367 @@
+{
+ "limits": "Vinhomes Land, reference only, 800 × 450. The street numbers and lens metadata are unknown. The photographs set the scale of an example of each house type at a mapped address in the same quarter. There is no claim that any pictured building is the one at that address. Distortion and lens shifts are unknown. Source pictures are excluded.",
+ "references": {
+  "sao1": {
+   "url": "https://vinhomesland.vn/wp-content/uploads/2023/09/biet-thu-song-lap-sao-bien-vinhomes-ocean-park.jpg",
+   "type": "image/jpeg",
+   "bytes": 146617,
+   "sha256": "e63c4d1f029f72a154a761cb386b2a3126f695b0c425c3e5d440016a00619c42",
+   "day": "2026-12-29",
+   "publisher": "Vinhomes Land",
+   "terms": "No redistribution. Measurement and visual reference only."
+  },
+  "sao2": {
+   "url": "https://vinhomesland.vn/wp-content/uploads/2023/09/lien-ke-sao-bien-vinhomes-ocean-park.jpg",
+   "type": "image/jpeg",
+   "bytes": 134546,
+   "sha256": "418de25830df54984095e6ea03b7ec5a03b2ff71bc159cc5cd43a746f02ac61f",
+   "day": "2026-12-29",
+   "publisher": "Vinhomes Land",
+   "terms": "No redistribution. Measurement and visual reference only."
+  },
+  "sao0": {
+   "url": "https://vinhomesland.vn/wp-content/uploads/2023/09/biet-thu-don-lap-sao-bien-vinhomes-ocean-park.jpg",
+   "type": "image/jpeg",
+   "bytes": 120323,
+   "sha256": "aaf5c0d147ba6b19bc8001e16afcb96090e6ca84b9165dcc0686b589306cc4da",
+   "day": "2026-12-29",
+   "publisher": "Vinhomes Land",
+   "terms": "No redistribution. Measurement and visual reference only."
+  },
+  "sao3": {
+   "url": "https://vinhomesland.vn/wp-content/uploads/2023/09/shophouse-sao-bien-vinhomes-ocean-park.jpg",
+   "type": "image/jpeg",
+   "bytes": 116463,
+   "sha256": "712b5d0045fc187012f72e3d55cfc003779f40301dbead4bc3a097d18ee226f5",
+   "day": "2026-12-29",
+   "publisher": "Vinhomes Land",
+   "terms": "No redistribution. Measurement and visual reference only."
+  },
+  "ngoc0": {
+   "url": "https://vinhomesland.vn/wp-content/uploads/2023/09/biet-thu-don-lap-ngoc-trai-vinhomes-ocean-park.jpg",
+   "type": "image/jpeg",
+   "bytes": 133468,
+   "sha256": "87c12f39cf1a396383d4cd27204d4dfae10cb52f73ff66929bf879e5d4f09d19",
+   "day": "2026-12-29",
+   "publisher": "Vinhomes Land",
+   "terms": "No redistribution. Measurement and visual reference only."
+  },
+  "ngoc1": {
+   "url": "https://vinhomesland.vn/wp-content/uploads/2023/09/biet-thu-song-lap-ngoc-trai-vinhomes-ocean-park.jpg",
+   "type": "image/jpeg",
+   "bytes": 127682,
+   "sha256": "176944b726e1bf90b65bb3ddc11e8635b2203eb95fe4fb336cfd9417238b8b90",
+   "day": "2026-12-29",
+   "publisher": "Vinhomes Land",
+   "terms": "No redistribution. Measurement and visual reference only."
+  },
+  "ngoc2": {
+   "url": "https://vinhomesland.vn/wp-content/uploads/2023/09/lien-ke-ngoc-trai-vinhomes-ocean-park.jpg",
+   "type": "image/jpeg",
+   "bytes": 176569,
+   "sha256": "07733dc9652a9608877a690ec8ddfe435e6cfc46395757f8479c09505d6511ef",
+   "day": "2026-12-29",
+   "publisher": "Vinhomes Land",
+   "terms": "No redistribution. Measurement and visual reference only."
+  },
+  "ngoc4": {
+   "url": "https://vinhomesland.vn/wp-content/uploads/2023/09/shophouse-ngoc-trai-vinhomes-ocean-park.jpg",
+   "type": "image/jpeg",
+   "bytes": 138285,
+   "sha256": "6bf250964eb028f470d33f19fe4004e0e56e16cf0218b5b3c3779b991e644999",
+   "day": "2026-12-29",
+   "publisher": "Vinhomes Land",
+   "terms": "No redistribution. Measurement and visual reference only."
+  }
+ },
+ "views": [
+  {
+   "file": "sao1",
+   "address": "way/1088071997634450",
+   "street": "Sao Biển 18",
+   "kind": "paired inner",
+   "width": 14.978,
+   "depth": 2.162,
+   "size": [
+    800,
+    450
+   ],
+   "marks": [
+    [
+     303,
+     376
+    ],
+    [
+     402,
+     376
+    ],
+    [
+     421,
+     376
+    ],
+    [
+     516,
+     376
+    ],
+    [
+     310,
+     306
+    ],
+    [
+     401,
+     308
+    ],
+    [
+     420,
+     308
+    ],
+    [
+     511,
+     307
+    ],
+    [
+     410,
+     106
+    ]
+   ],
+   "miss": [
+    4.03,
+    6.01,
+    5.29,
+    5.77,
+    6.37,
+    4.68,
+    4.68,
+    5.55,
+    2.79
+   ],
+   "camera": {
+    "at": [
+     771.49513,
+     1.66619,
+     -87.91354
+    ],
+    "look": [
+     733.28929,
+     15.31031,
+     -117.13941
+    ],
+    "fov": 67.7562,
+    "id": "sao-bien",
+    "hour": 9.75,
+    "grey": 0.27
+   },
+   "light": [
+    413,
+    383,
+    412,
+    273
+   ],
+   "samples": [
+    [
+     292,
+     335
+    ],
+    [
+     499,
+     337
+    ],
+    [
+     410,
+     324
+    ],
+    [
+     308,
+     366
+    ],
+    [
+     413,
+     359
+    ],
+    [
+     409,
+     330
+    ]
+   ],
+   "rgb": [
+    [
+     225,
+     207,
+     194
+    ],
+    [
+     154,
+     135,
+     124
+    ],
+    [
+     137,
+     140,
+     138
+    ],
+    [
+     80,
+     75,
+     48
+    ],
+    [
+     55,
+     56,
+     56
+    ],
+    [
+     198,
+     191,
+     181
+    ]
+   ]
+  },
+  {
+   "file": "ngoc0",
+   "address": "way/1223678262",
+   "street": "Ngọc Trai 12",
+   "kind": "paired outer",
+   "width": 10.857,
+   "depth": 2.221,
+   "size": [
+    800,
+    450
+   ],
+   "marks": [
+    [
+     252,
+     425
+    ],
+    [
+     325,
+     425
+    ],
+    [
+     464,
+     425
+    ],
+    [
+     571,
+     425
+    ],
+    [
+     259,
+     348
+    ],
+    [
+     329,
+     350
+    ],
+    [
+     462,
+     352
+    ],
+    [
+     565,
+     350
+    ],
+    [
+     410,
+     106
+    ]
+   ],
+   "miss": [
+    16.14,
+    9.6,
+    11.8,
+    15.16,
+    13.96,
+    6.39,
+    7.95,
+    10.77,
+    21.4
+   ],
+   "camera": {
+    "at": [
+     -54.84267,
+     2.225,
+     -411.25623
+    ],
+    "look": [
+     -26.68112,
+     17.08021,
+     -372.70433
+    ],
+    "fov": 61.9437,
+    "id": "ngoc-trai",
+    "hour": 9.75,
+    "grey": 0.52
+   },
+   "light": [
+    243,
+    429,
+    250,
+    311
+   ],
+   "samples": [
+    [
+     335,
+     370
+    ],
+    [
+     451,
+     364
+    ],
+    [
+     398,
+     365
+    ],
+    [
+     174,
+     353
+    ],
+    [
+     237,
+     397
+    ],
+    [
+     129,
+     380
+    ]
+   ],
+   "rgb": [
+    [
+     222,
+     224,
+     217
+    ],
+    [
+     219,
+     222,
+     215
+    ],
+    [
+     128,
+     132,
+     133
+    ],
+    [
+     157,
+     156,
+     149
+    ],
+    [
+     48,
+     54,
+     28
+    ],
+    [
+     70,
+     54,
+     40
+    ]
+   ]
+  }
+ ],
+ "notes": [
+  "The first four marks are the corners at the foot of the two gate openings, left to right. The next four are at the spring of the arch. The last is at the base of the roof above the third storey. Miss is the Euclidean residual in pixels per point.",
+  "Estimated from the 800 px references, assuming 1.82 m to the top of a rectangular leaf and the existing three storey heights. A 70 to 75 px rise gives about 38 to 41 px/m. Low wall and cap about 20 px. Bar pitch about 4 px. Centre rise 9 to 11 px. Street lamps fall 110 to 118 px from the bulbs to their footing, with the finial another 18 to 24 px higher. The native camera fit weighs vertical errors by 1/4 and horizontal errors by 1/5, with mild priors on a levelled eye and lens. Camera bounded to the street. Five or more centimetres in any physical estimate are plausible.",
+  "At Sao Biển (sao1) the adjacent gates take 95 and 95 px. At Ngọc Trai (ngoc0) they take 73 and 107 px. Assumed widths at grade with perspective allowed are 2.94 and 2.94 m for the first and 2.36 and 3.19 m for the second. Pictures sao0 and ngoc1 show the white piers, clipped hedge and hanging lantern detail. sao3, ngoc2 and ngoc4 show open frontages on long rows. Spacing, plot divisions and the choice between these types are rules only.",
+  "RGB medians are 7 × 7 pixel squares at the given pixel centres, in order. The pale and dark samples inform plaster and metal. Daylight, weather, intervening planting and exposure vary, so these are reference tones, not reflectance measurements. Estimated finishes in game/data/gardens.json."
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "about": "Inspection views of the kindergarten court and primary entrance at Vinhomes Ocean Park, Gia Lâm. Coordinates are in metres, X east, Y up and Z south.",
+ "source": {
+  "url": "https://onehousing.vn/blog/diem-mat-cac-truong-vinschool-tai-vinhomes-ocean-park-gia-lam-n17t",
+  "credit": "OneHousing, article on the Vinschool campuses at Vinhomes Ocean Park Gia Lâm. The existing account in research/places.json and HANDOVER.md records the front, colours and three storeys. The photograph could not be reopened to measure the camera.",
+  "map": "The two kindergarten wings are way/1222468011 and way/1222468024 in sources/ocean-park. The Google Open Buildings outline way/1036908510612989 stands beside the entrance. Its height of 3 m is an estimate."
+ },
+ "method": "Use the 37.23 m courtyard wall of way/1222468011. Its middle is at X −452.29 and Z −170.83. Place the camera along the outward normal, then move to the right as seen from the court. Check the view against the neighbouring wing, the low footprint beside the door and estimated tree positions. The canopy reaches 1.65 m out from the wall, short of the low footprint some 1.8 m away.",
+ "uncertainty": "The camera, entrance width, individual panel colours, canopy dimensions, sun and planting are estimates. The blue, taupe and mint palette and the grey band follow the recorded observations. No camera was fitted to the photograph. The low footprint partly hides the left ground-floor bays. Its use and roof form are unknown.",
+ "views": [
+  {
+   "id": "kinder-front",
+   "shows": "The main entrance from a raised point in the yard, showing the roof name, two storeys of white slats, the canopy and panels.",
+   "at": [
+    -473.76,
+    3.8,
+    -178.05
+   ],
+   "look": [
+    -453.41,
+    6.8,
+    -169.17
+   ],
+   "fov": 55,
+   "hour": 9.5,
+   "size": [
+    1000,
+    620
+   ],
+   "photo": "https://onehousing.vn/blog/diem-mat-cac-truong-vinschool-tai-vinhomes-ocean-park-gia-lam-n17t",
+   "uncertainty": "Chosen to inspect the building. The viewpoint in the photograph is unknown."
+  },
+  {
+   "id": "kinder-walk",
+   "shows": "The same front from a pedestrian’s height in the court, looking past the low building on the left.",
+   "at": [
+    -474.95,
+    1.7,
+    -179.94
+   ],
+   "look": [
+    -452.37,
+    6.8,
+    -170.88
+   ],
+   "fov": 55,
+   "hour": 9.5,
+   "size": [
+    1000,
+    620
+   ],
+   "photo": "https://onehousing.vn/blog/diem-mat-cac-truong-vinschool-tai-vinhomes-ocean-park-gia-lam-n17t",
+   "uncertainty": "Chosen to inspect the building. The viewpoint in the photograph is unknown."
+  },
+  {
+   "id": "primary-entrance",
+   "shows": "The primary school’s drive, pedestrian entrance and named guardroom together, seen from the street.",
+   "photo": "https://masterisehomes.com/masteri-waterfront/wp-content/uploads/2023/09/vinschool-ocean-park-2.jpeg",
+   "uncertainty": "Estimated by projecting the generated gates and wall. The original gate-primary view remains a separate comparison.",
+   "at": [
+    -615.3,
+    1.7,
+    -140.8
+   ],
+   "look": [
+    -591.4,
+    3,
+    -126.3
+   ],
+   "fov": 55,
+   "hour": 15.5,
+   "size": [
+    1000,
+    620
+   ]
+  }
+ ],
+ "gate": {
+  "url": "https://masterisehomes.com/masteri-waterfront/wp-content/uploads/2023/09/vinschool-ocean-park-2.jpeg",
+  "credit": "Masterise Homes. The existing notes in research/places.json record a lattice gate and the guardroom with the name facing the street. The photograph could not be reopened to measure the view.",
+  "method": "Retain the mapped drive and pedestrian entrance. Place a 3.8 m wall on the roughly 4 m straight run on the right of the pedestrian gate. Set its room 2.2 m deep to clear both the drive and the 2 m pedestrian path. The gate, dimensions, finish and colour are estimates. Use plain lettering. With the packed Be Vietnam Pro glyphs, the nominal line widths before kerning are 2.52 and 3.27 m.",
+  "checks": "On a local plan of the two schools with neighbouring buildings and roads, the wall centre came out 11.40 m to the right of the main drive. The estimated room footprint clears the mapped asphalt by 0.40 m and the walking path by 0.11 m. These clearances apply to the model alone.",
+  "entrance": "The measured court in research/court.json provides the canopy on way/1222468000. Its central door is at X −538.50 and Z −104.15. Keep the approach and omit the standard porch there. The generated porches at the other two buildings, way/1222468006 and way/1015551456260450, are estimates outside that court."
+ }
+}

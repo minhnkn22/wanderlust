@@ -70,6 +70,7 @@ def choose():
         elif row["id"].startswith("way/81000000000"): style = "terrace white"                 # tools/plots.py numbers its rows so
         elif inside("vinuni"): style = "vinuni"
         elif inside("brick"): style = "brick"
+        elif inside("vinschool") and row["use"] == "kindergarten": style = "vinschool kindergarten"
         elif inside("vinschool"): style = "vinschool"
         elif row["use"] == "parking" and area > 1500: style = "garage"
         elif inside("site") and area < 700 or high > 40 and area < 200: style = "shed"         # the height raster smears a tower over the hut beside it
@@ -125,6 +126,20 @@ def choose():
         elif (chosen[name] if isinstance(chosen[name], str) else chosen[name]["style"]) == "vinuni":
             # Storeys are counted in the map, 4.5 m each: the square tower of 13 came out 61 m high and the neck of 16 as 75. The mast of 1 m² up to 108 m, which the press gives as well, is in game/data/landmarks.json.
             chosen[name] = {"style": "vinuni", "parts": [dict(ring=ring, high=80.0 if area < 3 else high or floors * 4.5, style="mast" if area < 3 else "vinuni tower" if floors and floors > 5 else None) for ring, high, floors, area in some]}
+    # The painted number and the bays of windows share a surveyed corner.
+    for landmark in json.loads((TOWN.parent / "landmarks.json").read_text())["rows"]:
+        name = landmark.get("building")
+        if landmark["make"] == "tower":
+            chosen[name]["traces"] = [dict(t, bands=landmark["bands"]) for t in landmark["traces"]]
+        if landmark["make"] == "court":
+            traces = []
+            for t in landmark["traces"]:
+                bands = [{"floors": 4, "palette": landmark["band"]}]
+                if "entrance" in t:
+                    bands = [{"floors": 1, "cells": t["entrance"], "palette": landmark["band"]},
+                             {"floors": 3, "palette": landmark["band"]}]
+                traces.append(dict(t, bands=bands))
+            chosen[name] = dict(style=chosen[name], height=landmark["height"], traces=traces)
     count["drawn lower"] = lowered
     return chosen, count
 

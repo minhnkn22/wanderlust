@@ -7,6 +7,8 @@ PYTHON=python3 GODOT=godot ENGINE=../../atum-world sh tools/all.sh   # everythin
 $GODOT --path game                                                   # ? shows every key, F gets in and out, G drives there by itself
 ```
 
+[Checking Ocean Park 1](tests/ocean_park.md) covers the registered cameras, measured sites, shore visitors and the optional local character library.
+
 ## Try it on a Mac
 
 Once, what a Mac lacks, with [Homebrew](https://brew.sh):

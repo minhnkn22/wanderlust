@@ -20,14 +20,16 @@ from shapely.geometry import LineString, Point, Polygon
 import counts
 import furniture_signs as draw_signs
 import grounds_here
-from green import FINE, OUT, ROW, Green, away, lots
+from green import BAYS, OPEN_SAND, SURFACES, FINE, OUT, ROW, Green, away, lots
 from green_town import CODE, HERE, polygons
 from tools.planting import draw
+from tools.grounds.rails import rail
+from tools.lagoon import strand
 
 BOOK = json.loads((HERE / "game/data/furniture.json").read_text())
 R = BOOK["rules"]
 # Half sizes of what stands in the way, or a radius: metres.
-BODY = {"lamp": 0.12, "lamp_double": 0.12, "signal": 0.13, "post": 0.05, "bollard": 0.09, "hoop": (0.45, 0.7), "bin": (0.48, 0.2), "bench": (0.75, 0.3), "charger": (0.36, 0.3), "booth": (0.8, 0.8),
+BODY = {"lamp": 0.12, "lamp_scroll": 0.10, "lamp_double": 0.12, "signal": 0.13, "post": 0.05, "bollard": 0.09, "hoop": (0.45, 0.7), "bin": (0.48, 0.2), "bench": (0.75, 0.3), "charger": (0.36, 0.3), "booth": (0.8, 0.8),
         "gate": (0.18, 0.17), "planter": (0.7, 0.35), "cable_pole": 0.2, "shelter": (1.8, 0.35), "parasol": 0.05, "lounger": (0.32, 0.95), "play_tower": (0.75, 0.75), "swings": (1.8, 0.2), "scooter_box": (0.6, 0.35),
         "hoarding": (3.0, 0.08), "depot_fence": (1.5, 0.1), "cabin": (3.05, 1.25), "kerb_high": (0.5, 0.1), "stakes": 0.6}
 # Low plants that a post may stand among.
@@ -106,6 +108,10 @@ class Furniture(Green):
         for lane, line in self.lines:
             rule = R["lamps"].get(lane["kind"])
             if not rule or line.length < 12: continue
+            for own in R["lamps"].get("quarters", []):
+                if lane.get("name", "").startswith(tuple(own["streets"])):
+                    rule = own
+                    break
             mid = line.interpolate(0.5, normalized=True)
             if not self.estate.contains(mid): continue
             # One side only in narrow streets: the side of the lane that goes north or east.
@@ -114,7 +120,7 @@ class Furniture(Green):
             if rule["sides"] == 1 and (last - first) @ [0.7, -0.71] < 0: continue
             for s in np.arange(rule["every"] * 0.35, line.length - 4, rule["every"]):
                 for shift in (0, 2.2, -2.2, 4.0):
-                    spot = self.side(lane, line, min(max(s + shift, 1), line.length - 1), 0.55)
+                    spot = self.side(lane, line, min(max(s + shift, 1), line.length - 1), rule.get("off", 0.55))
                     if spot is None: continue
                     q, way, right = spot
                     if self.put(rule["kind"], *q, facing(-right), 1.7): break
@@ -462,31 +468,58 @@ class Furniture(Green):
         """Parasols with two loungers each, in rows along the salt lake, and loose groups on the sand of the others."""
         L = self.land
         sand = L.what == CODE["sand"]
-        lakes = {k: p for p in L.water for k in ["x"] if p.area > 10000}
+        self.rails, self.rail_boxes = [], []
+        # The sand seen across the lawn is open. Reserve space for the
+        # whole group, including two offset loungers, before trying it.
+        park = json.loads((HERE / "game/data/green.json").read_text())
+        blank = list(OPEN_SAND)
+        clear = park["rules"].get("lawn_beach", {}).get("open")
+        if clear:
+            blank.append(Polygon(clear).buffer(1.8))
+
+        def put(p, kind, a, way):
+            i, j, inside = L.index(a.x, a.y)
+            if not inside or self.what(a.x, a.y) != CODE["sand"] or away_from_edge(sand, j, i): return False
+            if not self.put(kind, a.x, a.y, 0, 1.6, 1.0, ("sand",)): return False
+            q = np.array([a.x, a.y])
+            near = np.array(p.exterior.interpolate(p.exterior.project(a)).coords[0]) - q
+            near /= max(np.linalg.norm(near), 1e-6)
+            for side in (-1, 1):
+                c = q + way * side * 0.75
+                turn = round(facing(near) + lots(*c, "lounger").normal(0, 0.05), 3)
+                if min(math.dist(c, one) for one in PEOPLE) > 1.35:
+                    self.set.setdefault("lounger", []).append([round(c[0], 2), self.y(*q), round(c[1], 2), turn])
+            return True
+
+        # Keep the measured gaps open between the front row and the water. Work on the actual
+        # shore cut into this town, so the footing, shelf and posts move together after a rebuild.
+        for bay in BAYS:
+            p = min(L.water, key=Point(bay["places"][0]).distance)
+            for point in bay["places"]:
+                a = Point(point)
+                along = p.exterior.project(a)
+                ends = [p.exterior.interpolate((along + d) % p.exterior.length) for d in (-0.5, 0.5)]
+                if not put(p, bay["kind"], a, np.array(ends[1].coords[0]) - np.array(ends[0].coords[0])):
+                    raise ValueError("No free sand under a measured hut at %s" % point)
+            if "rail" in bay:
+                r = bay["rail"]
+                path, level = strand(p, SURFACES["water"][bay["water"]], r["start"], r["end"], r["above"])
+                row, boxes = rail(path, lambda x, z: level, every=r["every"], high=r["high"], radius=r["radius"])
+                self.rails.append({**row, "style": r["style"]})
+                self.rail_boxes.extend(boxes)
+
         for p in L.water:
             if p.area < 10000: continue
             tags = max(((s, t) for _, t, s in L.map.areas(["natural=water"]) if s.intersects(p)), key=lambda n: n[0].intersection(p).area)[1]
-            salt = tags.get("salt") == "yes"
-            rows = R["parasols"]["salt" if salt else "fresh"]
+            rows = R["parasols"]["salt" if tags.get("salt") == "yes" else "fresh"]
             for off in rows["rows"]:
                 line = p.buffer(off).exterior
                 for s in np.arange(0, line.length, rows["every"]):
                     if lots(*line.interpolate(s).coords[0], "parasol").random() > rows["share"]: continue
-                    # In its place in the row, or a little aside where a palm stands.
                     for shift in (0, 1.4, -1.4, 2.8) if rows["every"] > 10 else (0, 0.9, -0.9):
                         a, b = line.interpolate((s + shift) % line.length), line.interpolate((s + shift + 0.5) % line.length)
-                        i, j, _ = L.index(a.x, a.y)
-                        if self.what(a.x, a.y) == CODE["sand"] and not away_from_edge(sand, j, i) and self.put(rows["kind"], a.x, a.y, 0, 1.6, 1.0, ("sand",)): break
-                    else: continue
-                    way = np.array([b.x - a.x, b.y - a.y]) * 2
-                    q = np.array([a.x, a.y])
-                    near = np.array(p.exterior.interpolate(p.exterior.project(a)).coords[0]) - q
-                    near /= max(np.linalg.norm(near), 1e-6)
-                    for f in (-1, 1):
-                        c = q + way * f * 0.75
-                        turn = round(facing(near) + lots(*c, "lounger").normal(0, 0.05), 3)
-                        # Not where somebody stands (data/people.json).
-                        if min(math.dist(c, one) for one in PEOPLE) > 1.35: self.set.setdefault("lounger", []).append([round(c[0], 2), self.y(*q), round(c[1], 2), turn])
+                        if any(area.covers(a) for area in blank): continue
+                        if put(p, rows["kind"], a, np.array([b.x - a.x, b.y - a.y]) * 2): break
 
     def poles(self, points):
         """Concrete poles of the villages, joined where the next one is near."""
@@ -591,9 +624,9 @@ def main():
     (OUT / "crossings.json").write_text(json.dumps({"about": "Written by tools/furniture.py: striped crossings, for place/ground.gd to paint and for place/life.gd, where nobody parks on them. x, z, turn, how wide the road is there.", "rows": zebras}) + "\n")
     report.update({k: len(v) for k, v in f.set.items()}, signs=len(f.signs), courts=len(courts), zebras=len(zebras), mended=len(mended), spans=len(spans), picture=picture.shape[:2])
     names = {n: i for i, n in enumerate(cells)}
-    (OUT / "set.json").write_text(json.dumps({"about": "Written by tools/furniture.py. Do not edit.", "set": f.set, "cells": [[round(v, 6) for v in cells[n]] for n in cells], "names": list(cells),
+    (OUT / "set.json").write_text(json.dumps({"about": "Written by tools/furniture.py. Do not edit.", "set": f.set, "rails": f.rails, "cells": [[round(v, 6) for v in cells[n]] for n in cells], "names": list(cells),
                                               "signs": [[names[s[0]], *s[1:]] for s in f.signs], "courts": courts, "mended": mended, "roofs": f.roofs, "buses": f.buses, "cables": [[round(v, 2) for v in s] for s in spans], "report": report}, ensure_ascii=False, separators=(",", ":")) + "\n")
-    boxes, rounds = [], []
+    boxes, rounds = f.rail_boxes, []
     for kind, rows in f.set.items():
         body = BODY.get(kind)
         for x, y, z, turn in rows:
