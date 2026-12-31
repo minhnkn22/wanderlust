@@ -4,6 +4,9 @@ One row for each source. "Use" is measured, stand-in, estimated or reference onl
 
 | What | Maker | Address | Date | Licence | Use |
 | --- | --- | --- | --- | --- | --- |
+| Ground colours on the approach roads and the city drive | USGS National Geospatial Program, including USDA NAIP | [Source mosaic catalogue](sources/through/imagery.json), [service terms](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map) | 31 Dec 2026 retrieval, different survey dates | US public domain | photometric ground layer with masks for the lanes and sea |
+| Eastern Malibu trees | USGS 3DEP, Wanderlust and Poly Haven | [Survey](../../docs/godot-trees.md), [species and CC0 credits](../../godot/regions/malibu_trees/plants/CREDITS.md) | 2023 lidar, adapted 31 Dec 2026 | public domain terrain, original forms and CC0 scans | candidate crowns and estimated species |
+| Pier car park | USDA NAIP, USGS 3DEP and Wanderlust | [Survey notes](../../docs/godot-car-park.md), [plan](../../godot/regions/malibu_lot/plan.json) | 2018–24 | public domain and original work | plan, markings and kerbs measured, vehicle mix invented |
 | Malibu Pier, deck and palms | Wanderlust, © OpenStreetMap contributors, USGS 3DEP | [Construction, map and source files](sources/through/malibu_landing/README.md), [local measurement sources](../../DATA.md) | 31 Dec 2026 conversion | original work, ODbL 1.0 map, public domain lidar | measured outline, estimated fittings |
 | Pier planks and signs | Rob Tuytel, Poly Haven, The Inter Project Authors | [Wood Planks Grey](https://polyhaven.com/a/wood_planks_grey), [Inter](https://github.com/rsms/inter) | 31 Dec 2026 conversion | CC0 1.0, SIL OFL 1.1 | scan and rasterised lettering |
 | Malibu pavement | NOAA | [Calibrated strip](../../godot/regions/malibu_road/worn.json), [source notes](../../DATA.md) | 28 Jan 2025 | US public domain | 2,740 m example reused on other approaches |
@@ -79,3 +82,5 @@ One row for each source. "Use" is measured, stand-in, estimated or reference onl
 | Fort Point: the fort's brick, its windows and gun ports, boulders, posts and chain | made here from numbers | sources/stretches/sf_gate/fort.py, shore.py | 2026 | this project's | counted and judged in the two photographs; each stone's place invented |
 
 | Highway 1 service stops (charging, fuel, restrooms along the 15 stretches, `game/data/services.json`) | OpenStreetMap contributors via Overpass API | https://www.openstreetmap.org/copyright | 2026 | ODbL 1.0 | coordinates projected; real brands replaced with invented names |
+
+Map services and data available from U.S. Geological Survey, National Geospatial Program.

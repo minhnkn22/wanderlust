@@ -138,6 +138,9 @@ var _road_way := -1
 var route := Through.new()
 var _direction := 1
 var _road_on := false
+# First point on an unloaded neighbour. Only a live assisted drive may
+# resume itself, and only while the driver has not touched the controls.
+var _resume_at := Vector3.INF
 var _travelling := false
 var _road_place := {}
 var _lit_hour := -99.0
@@ -509,6 +512,7 @@ func _detach_road(next_road := {}, next := {}) -> Road:
 		if parcel not in next_road.get("parcels", []) and parcel not in next.get("parcels", []): Later.drop_pack(parcel)
 	road = null
 	_road_on = false
+	_resume_at = Vector3.INF
 	_road_place = {}
 	# A staged replacement shares the scan cache with this road.
 	if next_road.is_empty():
@@ -990,7 +994,24 @@ func _road_target() -> Vector3:
 	return Vector3.INF
 
 
+# Town waypoints such as the top and foot of an incline can be through
+# points. Keep steering to the next one only while the player asks for it.
+func _keep_driving(arrived: Dictionary) -> void:
+	if not ride or not ride.driver.driving_itself() or ride.driver.parking_state() != "": return
+	var to := Vector3.INF
+	if road and _road_on:
+		to = _road_target()
+	elif not road and arrived.get("drive_on", false):
+		to = journey.town_goal(journey.active_pin())
+		if not to.is_finite(): to = route.goal(_mounted_scene, "", _direction)
+	if to.is_finite() and not to.is_equal_approx(ride.driver.goal):
+		if not ride.go(to):
+			_road_on = false
+			hud.say("Take the wheel · G to resume", 3.)
+
+
 func _on_road_moved(by: Vector3) -> void:
+	if _resume_at.is_finite(): _resume_at += by
 	# Extras and their solids use the owning stretch's local coordinates.
 	if town != road.here.town:
 		_remove_extras(town.footing)
@@ -1404,6 +1425,7 @@ func act(id: String) -> void:
 				_to_door = not _door_way.is_empty()
 				if not _to_door: _get_in()
 		"leave":
+			_resume_at = Vector3.INF
 			if not ride or not ride.seated:
 				return
 			# An arm in the window comes in first. While the car rolls nobody gets out anyway.
@@ -1449,7 +1471,8 @@ func act(id: String) -> void:
 				ride.cancel_pull_in(_road_target())
 				hud.say("Passing %s · Driving on" % refused_name, 4.0)
 				return
-			if ride.driver.driving_itself():
+			if ride.driver.driving_itself() or _resume_at.is_finite():
+				_resume_at = Vector3.INF
 				_road_on = false
 				_auto_stop = {}
 				_auto_need = ""
@@ -1848,6 +1871,20 @@ func _waiting_for_ground(at: Vector3) -> bool:
 	return next == null or not next.visible
 
 
+# The front axle can leave the surveyed ground before the origin of the
+# car does. Stop with all wheels supported, even when backing up. The
+# driver's yaw stays level when missing ground has already tipped the car.
+func _missing_deck() -> Vector3:
+	if road == null or road.here == null: return Vector3.INF
+	var p := ride.car.position
+	if _waiting_for_ground(p): return p
+	var speed := ride.driver.speed()
+	if absf(speed) < .001: return Vector3.INF
+	var end := p - ride.driver.pose.basis.z * (signf(speed) * ride._half.y)
+	if _waiting_for_ground(end): return end
+	return Vector3.INF
+
+
 func _process(dt: float) -> void:
 	if album.reviewing: return
 	if _restoring_road or _retry_restore.is_valid():
@@ -1875,18 +1912,30 @@ func _process(dt: float) -> void:
 	var moved := 0.0
 	var foot_speed := 0.0
 	if ride:
+		var brake := seated and not blocked and hud.keys.held("brake", "car")
+		if _resume_at.is_finite():
+			if not seated or not _road_on or not road or brake or wish != Vector2.ZERO:
+				_resume_at = Vector3.INF
+				_road_on = false
+			elif not blocked and not _waiting_for_ground(_resume_at):
+				_resume_at = Vector3.INF
+				_road_on = ride.go(_road_target())
+				hud.say("Driving on" if _road_on else "Take the wheel · G to resume", 2.)
 		var before_car := ride.car.transform
 		var before_lane := _debug_route_idx
 		var before_s := _debug_route_s
 		if _debug_cruise > 0.0 and seated and road != null and road.here != null:
 			_step_debug_cruise(minf(dt, 0.05))
 		else:
-			ride.step(dt, wish if seated else Vector2.ZERO, seated and not blocked and hud.keys.held("brake", "car"), 0.0, walker.body)
+			ride.step(dt, wish if seated else Vector2.ZERO, brake, 0.0, walker.body)
 		if seated:
-			if _waiting_for_ground(ride.car.position):
+			var missing := _missing_deck()
+			if missing.is_finite():
 				_debug_waited_ground = true
 				_debug_route_idx = before_lane
 				_debug_route_s = before_s
+				if _road_on and ride.driver.driving_itself() and not brake and wish == Vector2.ZERO:
+					_resume_at = missing
 				ride.set_down(before_car)
 				hud.say("Waiting for the next stretch of road", 2.0)
 			moved = Vector2(ride.car.position.x - before_car.origin.x, ride.car.position.z - before_car.origin.z).length()
@@ -1961,11 +2010,7 @@ func _process(dt: float) -> void:
 	if arrived.get("ok", false):
 		hud.say(str(arrived.get("message", "")), 7.0)
 		_save_now()
-		# If autopilot is driving north on Highway 1 and just reached a stop, keep driving north to the next one.
-		if road != null and _road_on and ride != null and ride.driver.driving_itself() and ride.driver.parking_state() == "":
-			var next_to := _road_target()
-			if next_to.is_finite():
-				ride.go(next_to)
+		_keep_driving(arrived)
 	if not blocked and _cross_scene(): return
 	_check_venue_cues()
 	_step_line(dt)
@@ -2291,6 +2336,7 @@ func _way_to_door() -> Array:
 
 ## Whoever is set down somewhere else is not on their way to a door any more, nor half through one, and the eye goes with them.
 func _let_go() -> void:
+	_resume_at = Vector3.INF
 	hands.clear()
 	_to_door = false
 	_to_leave = false
@@ -2624,7 +2670,7 @@ func _publish_web_state() -> void:
 		"who": who if you else "",
 		"hands": hands.words(),
 		"crossing": _crossing,
-		"itself": ride != null and ride.driver.driving_itself(),
+		"itself": ride != null and (ride.driver.driving_itself() or _resume_at.is_finite()),
 		"insides": (camera.cull_mask & Surroundings.INSIDE) != 0,
 		"drawn": shells.keys().filter(func(id): return shells[id].drawn()),
 		"beside": extra_shells.keys().filter(func(id): return extra_shells[id].drawn()),
@@ -2768,8 +2814,12 @@ func _begin_drive(start: Dictionary) -> void:
 	journey._complete_dormant_before(str(start.next))
 	journey.hour = float(start.hour)
 	var spec := journey.scene_spec(start.scene)
-	var at := _vec3(start.get("at", spec.start_at))
-	var sid := str(start.get("stretch", spec.start_stretch))
+	var at := _vec3(start.get("at", spec.get("start_at", [])))
+	var sid := str(start.get("stretch", spec.get("start_stretch", "")))
+	for cp: Dictionary in journey.checkpoints:
+		if cp.id == start.get("from", ""):
+			at = _vec3(cp.at)
+			break
 	_restoring_road = true
 	_restore_road_async.call_deferred({"start_view":start.view}, start.scene, sid, at)
 
@@ -2830,7 +2880,11 @@ func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: Stri
 		if from.has("start_view"):
 			ride.enter()
 			ride.view = str(from.start_view)
-			_place_on_road(saved_at)
+			if road:
+				_place_on_road(saved_at)
+			else:
+				_fill_town(saved_at)
+				_place_in_town("", saved_at)
 			_sync_clock_light(true)
 		else:
 			_apply_saved_pose(from)

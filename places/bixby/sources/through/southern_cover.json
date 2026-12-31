@@ -1,0 +1,11 @@
+{
+  "kinds": ["cypress","fan_palm","date_palm","blue_gum","pine","sycamore","live_oak","laurel_sumac"],
+  "cover": {
+    "W": {"pick":["live_oak","pine","blue_gum"],"height":[6,19],"breadth":[5,11],"clearance":5,"scatter":3.2},
+    "T": {"pick":["sycamore","live_oak"],"height":[6,13],"breadth":[4,9],"clearance":4,"scatter":3.2},
+    "C": {"kind":"laurel_sumac","height":[0.7,3.2],"breadth":[1.6,4.3],"scatter":2.6},
+    "G": {"kind":"laurel_sumac","height":[0.3,1.6],"breadth":[0.8,2.9],"rate":0.66,"scatter":3},
+    "U": {"pick":["sycamore","live_oak","fan_palm","date_palm","cypress"],"height":[5.0,13.0],"breadth":[3.2,6.9],"clearance":4,"green":true}
+  },
+  "view":{"variants":1,"near":17,"mid":74,"far":820,"tile":144,"spend":0.8}
+}

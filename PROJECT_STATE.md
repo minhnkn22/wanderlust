@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## The Incline to the Golden Gate Hotel · 31 December 2026
+
+[Start the coast](places/bixby/README.md#the-through-drive) with `?drive=coast`, or start at Dewey Street without a query. The updated private preview uses the two-metre Malibu inset, measured tree crowns, the pier and its car park, and 206 registered USGS ground pictures including the compact alternative. One press of G at the Incline took the car 730.213 km to the hotel with no rescue or skip in an accelerated simulation. The browser first chapter passed on its own. [See the actual views, costs and limits](records/runs/california-through/README.md). The shared renderer and parking changes landed in [Atum World #137](https://github.com/anka-ventures-labs/atum-world/pull/137). The latest lamp and reflector changes, cold-start recording and aggregate regression checks are still being verified.
+
 ## Driving from the Pacific Coast Highway to the hotel · 31 December 2026
 
 One continuous accelerated run with driving assistance reached the Golden Gate Hotel after 729.466 km and 205 sections with no rescue. The next revision puts the [Malibu Pier](places/bixby/sources/through/malibu_landing/README.md) on the corrected coastal survey. Take the `?drive=malibu` link for the approach, stop safely, leave the car and walk between the bollards to the end. A return through the journal requires the Malibu stamp. [Route and visual evidence](records/runs/california-through/README.md). The first drive and the subsequent registration check used different revisions. Further work includes the richer hill colour, browser warm-up, the revised long run and the remaining regressions.

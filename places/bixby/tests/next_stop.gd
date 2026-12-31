@@ -132,6 +132,11 @@ func _gesture(scene, key: String, seconds := 3.2) -> void:
 
 func _leave(scene) -> void:
 	if scene.state() == "car": _press(scene, "leave")
+	# The player may still have an arm on the sill. This test disables
+	# processing, so tick the normal hand-off before the door animation.
+	for i in 180:
+		if not scene._to_leave: break
+		scene._process(DT)
 	for i in 150:
 		if scene._crossing == "": break
 		scene._show_you(DT)
@@ -328,7 +333,7 @@ func test_in_order(prefix: String) -> void:
 	scene.journey.check_proximity(scene.walker.body, scene.road.here.id)
 	await _tick(scene)
 	check(line.is_step_done("bixby", "arrive") and line.current_step_key() == "bixby/out", "Arriving at Bixby in car moves to bixby/out (got %s)" % line.current_step_key())
-	_press(scene, "leave")
+	_leave(scene)
 	await _tick(scene)
 	check(line.is_step_done("bixby", "out") and line.current_step_key() == "bixby/photo", "Stepping out at Bixby moves to bixby/photo")
 	_press(scene, "photo")
@@ -366,7 +371,7 @@ func test_in_order(prefix: String) -> void:
 	await _curtain(scene)
 	await _tick(scene)
 	check(scene.journey.active_scene == "sf_bush" and line.current_step_key() == "bush/checkin", "Arrived on Bush Street at bush/checkin")
-	_press(scene, "leave")
+	_leave(scene)
 	var desk: Vector3 = scene.venue_anchor("sf/golden-gate", "checkin")
 	scene.walker.place(Vector3(desk.x, scene.town.footing.floor_height_at(desk), desk.z))
 	_press(scene, "use")

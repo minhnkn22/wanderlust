@@ -310,7 +310,14 @@ def buildings(frame, old, x, z, cuts, width):
     for key in read(SRC / "data/sectorKeys.json"):
         if key * 600 < old[0] - 500 or key * 600 > old[-1] + 500:
             continue
-        rows = np.array([r[:7] for r in read(REPO / f"public/geo/{key}.json")])
+        # Field 8 is the height estimated from lidar returns inside the
+        # footprint by art/california/raster.py. Elsewhere use the map.
+        rows = np.array(
+            [
+                [*r[:5], r[7] if len(r) > 7 else r[5], r[6]]
+                for r in read(REPO / f"public/geo/{key}.json")
+            ]
+        )
         if len(rows) == 0:
             continue
         dist, idx = tree.query(rows[:, :2])
@@ -349,6 +356,7 @@ def bake(leg, out, frame, land, line, limit=0):
         flags[(old >= a) & (old < b)] |= 1
     cuts = np.r_[np.searchsorted(old, np.arange(old[0], old[-1], 3520)), len(s) - 1]
     lots = buildings(frame, old, x, z, cuts, width)
+    landing = read(HERE / "malibu_landing/site.json") if leg == "south" else None
     meta = dict(
         version=1,
         distance_m=s[-1],
@@ -363,11 +371,23 @@ def bake(leg, out, frame, land, line, limit=0):
             name = f"{leg}_{k:03d}"
             at = slice(first, last + 1)
             r = np.radians(bearing[at, None])
-            h, rgb, code = land.at(
-                x[at, None] + offsets * np.cos(r),
-                z[at, None] + offsets * np.sin(r),
-                frame.shift(old[at, None]),
-            )
+            east = x[at, None] + offsets * np.cos(r)
+            south = z[at, None] + offsets * np.sin(r)
+            h, rgb, code = land.at(east, south, frame.shift(old[at, None]))
+            # Reserve the measured landing before Atum shares this section
+            # with its vegetation workers. Water and physics stay unchanged.
+            if (
+                landing
+                and old[first] <= landing["source_station_m"] + 500
+                and old[last] >= landing["source_station_m"] - 500
+            ):
+                a = east - landing["source_at"][0]
+                b = south - landing["source_at"][1]
+                cs, sn = np.cos(landing["yaw"]), np.sin(landing["yaw"])
+                u, v = cs * a - sn * b, sn * a + cs * b
+                for x0, z0, x1, z1 in landing["bare"]:
+                    bare = (u > x0 - 4) & (u < x1 + 4) & (v > z0 - 4) & (v < z1 + 4)
+                    code[bare & (code != ord("O"))] = ord("B")
             rows = []
             for j, i in enumerate(range(first, last + 1)):
                 ocean = np.flatnonzero(code[j] == ord("O"))

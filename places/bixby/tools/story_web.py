@@ -734,7 +734,7 @@ def _pack_runtime_textures(dst: Path, targets: list[Path], texture_format: str, 
 
 
 def stage_profiles(src: Path, dst: Path, parts: Path) -> None:
-    """Bootstrap the catalogue and lane overlaps. Only fetch the two packets being approached."""
+    """Bootstrap lane overlaps and the catalogue. Keep surveys and optional imagery off the boot path."""
     manifest = json.loads((src / "data/journey.json").read_text())
     if "connections" in manifest:
         route = Path(manifest["connections"].removeprefix("res://"))
@@ -755,8 +755,9 @@ def stage_profiles(src: Path, dst: Path, parts: Path) -> None:
         appearance = Path(spec["profile"].removeprefix("res://"))
         shutil.copy2(src / appearance, dst / appearance)
         for entry, field, prefix, folder in [(index, "links", "links_", local)] + [
-            (row, key, "" if key == "file" else "land_", remote)
-            for row in index["segments"] for key in ("file", "land")
+            (row, key, "" if key == "file" else key + "_", remote)
+            for row in index["segments"] for key in ("file", "land", "photo")
+            if key != "photo" or key in row
         ]:
             name = entry[field]
             if Path(name).name != name:
@@ -1061,6 +1062,8 @@ def stage_game(
             raw = [stage] if rel.startswith(("assets/stones/", "assets/plants/")) else sorted(stage.rglob("*.jpg.bin"))
             if raw and not car:
                 halved = ["--resize", "far.bin:768:1280", "--resize", "far_n.bin:768:1280"] if rel == "assets/plants/big_sur" else []
+                if rel == "assets/plants/southern_coast":
+                    halved = ["--resize", "far.bin:768:1408", "--resize", "far_n.bin:768:1408"]
                 print(run(os.environ["GODOT"], "--headless", "--script", dst / "addons/anka_world/pictures_pack.gd", "--", "--pad4", *halved, *zstd_args, *[p.resolve() for p in raw]).strip().splitlines()[-1])
             if texture_format == "bptc":
                 # Baked lightmaps (sf_golden_gate/lobby_light & upper_light) stay RAW; pack sf_bush plants & scans.

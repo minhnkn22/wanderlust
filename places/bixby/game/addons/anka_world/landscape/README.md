@@ -100,10 +100,10 @@ In a five-section headless check with Godot 4.7.2, retained static memory after 
 
 ### Photographed asphalt on a profile
 
-A profile can use the same `streets/worn.gd` survey as a car park or town. The existing profile lane shader still supplies the anti-aliased markings. One optional texture array supplies the variations in the asphalt beneath the paint. Load it once per road, outside the section loop.
+A profile can use the same `landscape/worn.gd` survey as a car park or town. Existing users of `streets/worn.gd` keep the same API. The existing profile lane shader still supplies the anti-aliased markings. One optional texture array supplies the variations in the asphalt beneath the paint. Load it once per road, outside the section loop.
 
 ```gdscript
-var wear := preload("res://addons/anka_world/streets/worn.gd").new()
+var wear := preload("res://addons/anka_world/landscape/worn.gd").new()
 if wear.open(surface_survey):
     road.look.road_wear = wear
     road.look.wear_start = 13000.0
@@ -113,3 +113,13 @@ if wear.open(surface_survey):
 `wear_start` is the station in profile metres corresponding to station zero of the photograph. It defaults to zero. If the sheet's `from` is 100 and `wear_start` is 13000, the first photographed pixel starts at metre 13100. The sheet extends by reflection outside its measured interval. Lateral metres on the right of the road are negative in the photo. Align the centre of the survey to the road and document the difference in widths.
 
 A section begins its own dash coordinates. The material receives the corresponding offset into the reflected pair of sheet lengths, computed before conversion to GPU floats. No road geometry or extra draw is needed. The photographed shader adds one array sampler and one filtered texture read. A plain profile keeps its old shader. A caller's `look.asphalt` still takes precedence. The same wear field can be reused in a second place as an explicitly labelled estimate.
+
+### Ground colour streamed over the vertex survey
+
+A profile section can carry one optional orthophoto. The road keeps its measured ground colours and heights. It opens as soon as its two survey packets are ready. When the picture arrives the shader fades it over the original colours in 0.65 s. A missing picture or mismatched digest leaves the original ground visible. Each section should have a distinct filename. A picture waits behind the driving data, tries once and never counts against the connection health. A custom terrain material supplied by a game is left alone.
+
+Add four fields to a section in the profile index. `photo` is a simple filename beside the two packets, `photo_bytes` the positive length up to the same packet limit, `photo_sha256` its lowercase digest, and `photo_frame` the local corner X and Z followed by positive width and depth in metres. Use the frame of that section, before rebasing. The first texel lies half a pixel inside the corner. East runs to the right and south down. RGB is sRGB reflectance with alpha as coverage over the ground. For a straight overlay use 255 alpha. Fade out painted roads and image borders in the source so they do not appear twice. The original survey still supplies green cover for the scanned surface and all contacts.
+
+Set `ProfileRoad.options.photo_strength` from 0 (skip the request) to 1 (full coverage, the default). The section owns its texture and cancels any outstanding request on retirement. The existing ground sampler is reused. Account for the decoded cost, about 21.3 MiB for an RGBA8 square of 2,048 pixels with mipmaps. Only residents need textures. `look.ground.scrub` can set the existing ground shader's distance and expected scrub diameter in metres as two positive numbers. Keep both off if the mapper has no cover data.
+
+The local hairpin and streamed estuary in `tests/anka_profile_drive.gd` exercise both paths, a shift of origin, early retirement, bad data, bad metadata and the opt-out.

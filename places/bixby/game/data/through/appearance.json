@@ -1,6 +1,10 @@
 {
   "credit": "© OpenStreetMap contributors · US Census · Mapzen · USGS · USDA",
   "wear": {"sheet":"res://data/story/malibu_road/worn.json","strength":0.78},
+  "markers": {"out":1.2,"straight":160,"tight":[6,27.5],"curve":305},
+  "lighting": {"cover":"U","spacing":62,"out":1.65,"height":9.5,"arm":2.3,"tone":"ffe3bc","energy":22},
+  "photo_strength": 0.94,
+  "ground": {"scrub":[130,2.35],"green":[0.43,0.45,0.40],"dry":[0.83,0.78,0.67],"brightest":0.34},
   "side": "right", "speed": 24.6, "budget_usec": 3000, "water": "O",
   "plants": {"W": 8, "T": 9, "C": 5, "G": 8, "U": 17},
   "green": {"W": 0.95, "T": 0.85, "C": 0.57, "G": 0.28, "S": 0, "U": 0.08},

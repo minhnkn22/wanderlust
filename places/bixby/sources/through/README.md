@@ -36,3 +36,26 @@ The statewide map uses the correction table in `src/data/registration.json`. The
 The road surface from NOAA is the original `godot/regions/malibu_road/worn.{json,webp}`, copied byte for byte to `game/data/story/malibu_road` with `.bin` on the WebP to bypass Godot import. Its start at old station 15,100 m is now 13,660.845 m from the southern profile's zero. The 2,740 m strip at 10 cm pitch has 54.1% visible and 5.5% shaded samples. It repeats in mirror order at 78% strength. Its use elsewhere represents California asphalt wear, not a photograph of that part of the road.
 
 Tighter turns take intermediate samples while the base spacing stays 8 m. In the game, `HighwayEdge` follows the actual paved width and avoids the aprons. The twelve pull-offs are invented for the journey. Four unbranded Atum World posts stand at each of the nine with charging. `tests/turnouts.gd` checks location, clearance, service and collision.
+
+## Road colour and the southern grove
+
+The approach renderer uses the same two core packets as before. An optional `.rgb` packet per section contains WebP sRGB and alpha coverage in the section's own coordinates. The renderer can start without it. A late delivery fades in, and a missing image leaves the ground's original vertex colour. Each name and digest belongs to the catalogue. No map service is contacted while playing.
+
+`aerial.py` requests the [USGS National Map imagery service](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer), including USDA NAIP. Map services and data available from U.S. Geological Survey, National Geospatial Program. [USGS terms](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map) and [source URLs and checksums](imagery.json). The service can change. Compare checksums before accepting a refresh. The outputs included in the game are sufficient to play offline from a local installation. The route's projected samples are checked against a local tangent frame with 1,200 m padding, nominal 3 m north spacing and up to 2,048 pixels a side. The checked transformation residual is under 0.11 m. This describes numerical registration alone. The input map is coarser. The renderer blends out the centre and shoulders, the image boundary and blue water. Abrupt changes of season between photos are possible.
+
+From this place directory, first bake the profiles in a fresh directory as above. Install their packets and indices in `game/data/through`, including the city drive. Then use the recipes below. Reuse an existing raw input cache by omitting `--fetch`. The image step writes the new images and updated indices only, leaving the core packets in place. Keep all source data and output directories separate.
+
+```sh
+python3 sources/through/malibu_landing/make.py
+python3 sources/through/malibu_landing/lot.py
+python3 sources/through/malibu_landing/check.py game/data/through/south
+python3 sources/through/canopy.py
+python3 sources/through/register.py
+python3 sources/through/aerial.py build/ortho-cache build/colour --fetch
+```
+
+After checking the new source record, copy each leg's `.rgb` files and `index.json` into its corresponding folder in `game/data/through`, retire unreferenced pictures and copy the new imagery.json into this recipe directory. `python3 sources/through/verify.py` validates all core and image packets, poses and image masks, survey candidates and the original pavement strip. `python3 sources/through/register.py --check` verifies all stops. Image cost and fixed views are in the [run log](../../../../records/runs/california-through/README.md).
+
+The southern grove keeps one mesh variant per species and the matching index in the original atlas. The [laser survey](../../../../docs/godot-trees.md) locates 14,217 crown candidates. The loaded ground decides which ones can stand. Species and other roadside vegetation are estimates. Away from this local survey, the southern species stand in for similar trees. The placement recipe and source masters are retained in `godot/regions/malibu_trees`. On the original road sectors, the eighth value, when present, is the laser-estimated roof height. The first seven fields remain sufficient elsewhere.
+
+Lights use Atum's StreetLamp mesh, distant lamp heads and up to five nearby spots per section. The plan infers urban positions or alternates sides in the city. The corner and straight intervals for rural delineators come from the existing roadside recipe. These are visual estimates, not an inventory of signs or lights. Vegetation, reflectors and lamp positions leave the physical lanes clear. The street-specific adaptation remains here. A second regional consumer of this profile dressing would justify promoting the adapter into Atum World.

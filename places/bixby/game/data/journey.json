@@ -236,7 +236,8 @@
       "venues": [],
       "extras": [],
       "options": {
-        "speed": 10.0
+        "speed": 10.0,
+        "lighting": {"city":true,"cover":"U","spacing":39,"out":1.45,"height":8.6,"arm":2.15,"tone":"ffd8a8","energy":23}
       },
       "ocean": false,
       "verge": false
@@ -248,7 +249,8 @@
       "stretches": "res://data/through/south",
       "profile": "res://data/through/appearance.json",
       "place": "res://data/place.json",
-      "landmarks": ["res://story/places/malibu_landing.gd"],
+      "landmarks": ["res://story/places/malibu_landing.gd","res://story/places/pier_parking.gd"],
+      "canopy": "res://assets/plants/southern_coast",
       "latitude": 34.023,
       "wear_start": 13660.845,
       "start_stretch": "south_000",
@@ -261,7 +263,7 @@
         "res://assets/forecourt/charging_post",
         "res://assets/cars/wrangler_jk",
         "res://assets/cars/defender_110",
-        "res://assets/plants/big_sur"
+        "res://assets/plants/southern_coast"
       ],
       "venues": [],
       "extras": []
@@ -354,6 +356,7 @@
     }
   },
   "drives": {
+    "coast": {"scene":"sm", "from":"incline", "hour":9.6, "view":"hood", "next":"pch"},
     "sunset": {"scene":"big_sur", "stretch":"bixby", "at":[227,96,421], "hour":18.54, "view":"hood", "next":"bixby"},
     "mist": {"scene":"big_sur", "stretch":"bixby", "at":[233,152,1324], "hour":6.48, "view":"seat", "next":"bixby"},
     "malibu": {"scene":"south", "stretch":"south_004", "at":[-130.813,6.61,-134.604], "hour":17.27, "view":"hood", "next":"cross-creek"},
@@ -487,6 +490,7 @@
       "radius": 60.0,
       "scene": "sm",
       "at": [-3975.1, 0.0, 229.9],
+      "drive_on": true,
       "cut": false,
       "allow_cut": true,
       "leg_metres": 5246.0,
@@ -499,6 +503,7 @@
       "radius": 60.0,
       "scene": "sm",
       "at": [-4451.7, 0.0, -168.3],
+      "drive_on": true,
       "cut": false,
       "allow_cut": true,
       "leg_metres": 627.0,

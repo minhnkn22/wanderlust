@@ -3,6 +3,7 @@
 //
 // Modes:
 //   --mode room    First proof: open guest room, press W to move, verify position changed.
+//   --mode coast   Start in Santa Monica and drive onto PCH using G. Then collect day and dusk views in Malibu and SF.
 //   --mode story   Full story: opening cards -> door -> car -> manual drive -> Bubuey's order (single charge)
 //                  -> skip ahead to Fort Point -> walk to 775 Bush St -> check in -> end card (17/17) -> free roam.
 //
@@ -53,7 +54,7 @@ const coldSeed = cold
   : 0
 const host = arg('--on', '')
 const atum = process.env.ATUM ?? join(process.env.HOME, 'anka-world')
-if (!['room', 'story', 'road'].includes(mode)) throw new Error('Unknown mode ' + mode)
+if (!['room', 'story', 'road', 'coast'].includes(mode)) throw new Error('Unknown mode ' + mode)
 if (host ? !arg('--url', '') : !pageDir) {
   console.error('--page FOLDER is required, or --on HOST and --url PAGE')
   process.exit(2)
@@ -226,6 +227,11 @@ await page.addInitScript(({ rec, seed }) => {
   requestAnimationFrame(tick)
 }, { rec: Boolean(recordOut), seed: coldSeed })
 
+if (mode === 'coast') {
+  const coast = new URL(url)
+  coast.searchParams.set('drive', 'coast')
+  url = coast.href
+}
 const tStart = Date.now()
 await page.goto(url, { waitUntil: 'commit' })
 await page.waitForFunction(() => window.curtain === 'open' && window.storyState?.ready === true, null, {
@@ -311,7 +317,64 @@ const saved = async () => {
   return result.ok
 }
 
-if (mode === 'road') {
+if (mode === 'coast') {
+  // Drive the first chapter change using only the controls. Debug camera
+  // cuts for shader recording and comparative views come afterwards.
+  const snap = async (name) => {
+    if (shotDir) await page.screenshot({ path: join(shotDir, name + '.png') })
+  }
+  const cmd = (value) => page.evaluate((value) => window.__storyCmds.push(value), value)
+  const arrive = async (area, stretch = '') => {
+    await page.waitForFunction(([area, id]) => {
+      const s = window.storyState
+      return s.ready && !s.changing && s.activeScene === area && (!id || s.stretch === id)
+    }, [area, stretch], { timeout: 150000 })
+  }
+  const start = await getState()
+  assert(start.activeScene === 'sm' && start.seated && start.previewCount === 3, 'Drive starts on the California Incline')
+  assert(start.view === 'hood' && start.drivenMetres === 0, 'No miles credited before starting')
+  await snap('coast-incline')
+  await page.keyboard.press('KeyG')
+  await page.waitForFunction(() => window.storyState.itself, null, { timeout: 12000 })
+  await arrive('south', 'south_000')
+  const joined = await getState()
+  assert(joined.previewCount === 4 && joined.seated && joined.itself && joined.direction === 1,
+    'Down the incline and onto the right side of the northbound road with assist')
+  assert(joined.drivenMetres > 650 && joined.drivenMetres < 920, 'No cut at the coast, ' + Math.round(joined.drivenMetres) + ' m')
+  await page.waitForFunction(() => window.storyState.station > 180, null, { timeout: 45000 })
+  await snap('coast-road')
+  await page.keyboard.down('Space')
+  await page.waitForFunction(() => !window.storyState.itself && window.storyState.speed < 0.2, null, { timeout: 20000 })
+  await page.keyboard.up('Space')
+  assert(!(await getState()).itself, 'Brake returns control to the driver')
+  const journey = JSON.parse(readFileSync(join(process.cwd(), 'places/bixby/game/data/journey.json'), 'utf8'))
+  const malibu = journey.drives.malibu
+  await cmd('stretch:' + [malibu.stretch, malibu.at[0], malibu.at[2]].join(':'))
+  await arrive(malibu.scene, malibu.stretch)
+  await cmd('plain:1')
+  await cmd('hour:' + malibu.hour)
+  await sleep(2400)
+  const pier = await getState()
+  assert(pier.seated && Math.abs(pier.station - 16195) < 5, 'Approach to the pier in road metres')
+  await snap('coast-malibu-day')
+  await cmd('hour:18.5')
+  await sleep(2300)
+  await snap('coast-malibu-sunset')
+  await cmd('hour:20.5')
+  await sleep(3200)
+  await snap('coast-malibu-night')
+  await page.evaluate(() => window.storyDebug.jumpScene('city'))
+  await arrive('city')
+  await cmd('hour:18.4')
+  await sleep(2500)
+  assert((await getState()).stretch === 'city_lincoln', 'The Presidio has its own streamed road')
+  await snap('coast-city')
+  await cmd('hour:21.55')
+  await sleep(2500)
+  await snap('coast-city-night')
+  await cmd('plain:0')
+  markMtlPhase('coast')
+} else if (mode === 'road') {
   // Visit all Highway 1 stretches in the page (all 15 on the full page, or 3 on a short checkout) south->north,
   // looking at McWay Falls, bridges, and houses wherever a stretch has them so shader recording is complete (< 3 min).
   const shoot = async (name) => { if (shotDir) await page.screenshot({ path: `${shotDir}/${name}.png` }) }

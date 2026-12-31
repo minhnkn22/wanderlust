@@ -806,7 +806,7 @@ func check_proximity(pos: Vector3, stretch_id := "") -> Dictionary:
 			line.look()
 			var msg := _arrival_text(cp)
 			last_notice = msg
-			return {"ok": true, "id": cp_id, "name": str(cp.get("name", cp_id)), "message": msg}
+			return {"ok": true, "id": cp_id, "name": str(cp.get("name", cp_id)), "message": msg, "drive_on": bool(cp.get("drive_on",false))}
 	return {}
 
 

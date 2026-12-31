@@ -1,5 +1,9 @@
 # Where the work stands
 
+## Coast starts and covered ground · 31 December 2026
+
+An updated private browser build includes the Incline start, the corrected Malibu drive, walkable pier, real parking layout and per-section USGS colour. The single assisted drive reported 730.213 km and 206 visits. The current engine pin is on the default branch. [Rebuild and test notes](sources/through/README.md), [actual views and measurements](../../records/runs/california-through/README.md). Fresh recordings, the new marker and lamp pass and the latest combined checks remain to verify.
+
 ## Malibu Pier and the through route · 31 December 2026
 
 Driving assist now reaches the hotel from the southern road in a single accelerated run. Automatic stops look for a shoulder along the planned route. The next iteration adds [the pier](sources/through/malibu_landing/README.md), 15 palms, the local height and shoreline survey, and the corrected road registration. Native pier checks and a MacBook Chrome visit passed. The shops are scenery. See [current evidence and outstanding tests](../../records/runs/california-through/README.md).

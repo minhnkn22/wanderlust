@@ -6,7 +6,8 @@ const Road := preload("res://addons/anka_world/onward/road.gd")
 const Profile := preload("res://addons/anka_world/onward/profile_road.gd")
 const Fixture := preload("res://addons/anka_world/props/fixture.gd")
 const HighwayEdge := preload("res://story/places/highway_edge.gd")
-const Worn := preload("res://addons/anka_world/streets/worn.gd")
+const RoadLighting := preload("res://story/places/road_lighting.gd")
+const Worn := preload("res://addons/anka_world/landscape/worn.gd")
 const Roadside := preload("res://addons/anka_world/streets/roadside.gd")
 
 
@@ -33,8 +34,11 @@ func make(spec: Dictionary, look: Dictionary) -> Road:
 	for key in ["fronts", "aprons", "speed"]:
 		if index.has(key): appearance[key] = index[key]
 	appearance.merge(spec.get("options", {}), true)
-	for site in spec.get("landmarks", []):
-		road.came.connect(_stand.bind(load(site)))
+	if spec.has("landmarks"):
+		look.parking = _parking
+		var sites: Array[Script] = []
+		for site: String in spec.landmarks: sites.append(load(site))
+		road.came.connect(_stand.bind(sites))
 	if spec.has("charging_post"):
 		appearance.aprons = aprons
 		road.came.connect(_put_posts.bind(str(spec.charging_post)))
@@ -45,13 +49,21 @@ func make(spec: Dictionary, look: Dictionary) -> Road:
 			look.road_wear = survey
 			look.wear_strength = wear.get("strength", 1.)
 			look.wear_start = spec.get("wear_start", 0.)
+	if look.has("ground"):
+		look.ground = look.ground.merged(appearance.get("ground", {}), true)
 	appearance.roadside = Roadside
+	if appearance.has("lighting"):
+		road.came.connect(RoadLighting.add_to.bind(appearance.lighting))
+	if spec.has("canopy") and look.has("plants"):
+		var path := str(spec.canopy)
+		appearance.growth = _read(path.path_join("cover.json"))
+		look.plants = look.plants.merged({"folder":path}, true)
 	if not look.has("plants"): appearance.erase("growth")
 	if not spec.get("ocean", true): look.erase("sea")
 	if look.has("plants") and spec.get("verge", true) and look.has("scans"):
 		var settings := {"gravel":look.scans.picture("gravel_road","diff"),
 			"verge":{"tone":[.78,1.08,1.25]}, "grass":{"thick":2.4, "reach":85.}}
-		road.came.connect(HighwayEdge.dress.bind(settings))
+		road.came.connect(HighwayEdge.dress.bind(settings, appearance.get("markers",{})))
 	road.options = appearance
 	return road
 
@@ -60,6 +72,7 @@ var aprons := {}
 var exits := {}
 var ends := {}
 var markers := {}
+var _parking := []
 var _retry_at := 0
 
 
@@ -78,6 +91,7 @@ func open(journey) -> void:
 	if not journey.data.has("connections"): return
 	var plan := _read(journey.data.connections)
 	var register := _read(plan.registration)
+	_parking = journey.data.get("traffic",[])
 	ends = register.ends
 	aprons = register.aprons
 	var installed := {}
@@ -125,17 +139,17 @@ func open(journey) -> void:
 
 ## The same landmark can be approached from either direction or loaded
 ## from a save. Its section owns the geometry and the matching contact.
-static func _stand(part: Node3D, site: Script) -> void:
-	if not site.stands_on(part): return
-	var landmark: Node3D = site.new()
-	if not landmark.setup(part): return
+static func _stand(part: Node3D, sites: Array[Script]) -> void:
 	var road = part.get_parent()
-	if road.here == part: landmark.all()
+	for site in sites:
+		if not site.stands_on(part): continue
+		var landmark: Node3D = site.new()
+		if landmark.setup(part) and road.here == part: landmark.all()
 
 
 ## Service stops share the geometry used by the map, the road and parking.
 func _put_posts(part, folder: String) -> void:
-	if not aprons.has(part.id): return
+	if not aprons.has(part.id) or not aprons[part.id].has("posts"): return
 	var lot: Dictionary = aprons[part.id]
 	var facing := Vector3(lot.out[0],0,lot.out[1]).normalized()
 	var boxes := []

@@ -1,5 +1,20 @@
 # California through drive · 31 December 2026
 
+## From the Incline through San Francisco · 31 December 2026
+
+The phase after restoring the through route added a drive start in Santa Monica, a surveyed car park, the southern grove and 206 aerial ground layers. [Full accelerated run](run-scenic.txt) from the top of the California Incline to the hotel, `tests/coast_run.gd -- coast 0`. One G action, 206 section visits, 730.213 km, 37,088 simulated seconds in the driving loop and no rescues. It recharged at the invented San Simeon turnout and rested near Santa Cruz. The hotel was reached with 28.9% battery. The odometer is the driven distance in this game, not a road atlas measurement. Gaps under accelerated streaming are explicitly reported. This is a simulation test, not video at real speed.
+
+| Evidence | Result on the M2 Air |
+|---|---|
+| [Registration](surveys.txt) | 618 packets, all four routes, photo total 102,590,828 bytes, median 498,683, maximum 933,984. It is streamed after the road. |
+| [Parking](lot-test.txt) | 125 checks, 27 occupied bays and traversals of both kerb cuts. |
+| [Withheld neighbour](gap.txt) | The car waited with its wheels on the old ground, resumed when still engaged and stayed put after G cancelled. |
+| [Lamp and post fixtures](roads-light.txt) | 173 lamps and 255 reflectors on nine sections, no fixture in the driving lanes. |
+| [Private link in Chrome](preview3.txt) | Fresh context, then five starts in order, zero browser errors. Malibu 29.3 s, sunset 34.5 s, home 20.1 s, Presidio 26.2 s and Incline 33.1 s. Repeated starts can reuse cached files. |
+| [Pier, car park and lamps](landing4.txt) | Day, sunset, night and driving views at 1280 × 720, zero browser errors. An abrupt change to night can pause rendering while shaders compile. |
+
+Fixed captures from the browser include [the Incline](coast-still.jpg), [the lot and the pier](malibu-still.jpg), [the shoreline](malibu-offshore.jpg), [the Big Sur sunset](sunset-still.jpg) and [the Presidio](city-looking.jpg). Compare the [earlier Malibu approach](malibu-before.jpg). The native tests and browser views are independent evidence.
+
 ## Uninterrupted simulation and Malibu · 31 December 2026
 
 [First whole highway run](first-whole-drive.txt), Godot 4.7.2 headless on the M2 Air. From `places/bixby`, on a built copy of the game with the full 17 sections, use `godot --headless --fixed-fps 60 --path game --script "$PWD/tests/coast_run.gd" -- south 0`. This starts at the Santa Monica map boundary and takes 0.1 second simulation steps, with ten car steps per camera update. It waits at the previous ground when necessary. No N, stop jumps or rescue. It drove for 36,923.4 simulated seconds through all 205 section visits and reached Bush Street with 11% charge. This proves the driving route and its service stops. The suite checks breakfast and hotel entry separately. Catch-up frames measure loader contention under acceleration, not pauses at real speed.

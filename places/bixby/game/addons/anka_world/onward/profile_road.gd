@@ -61,6 +61,18 @@ func _read_ends(path: String, index: Dictionary) -> bool:
 func _valid(row_data: Variant, previous: Dictionary) -> bool:
 	if not row_data is Dictionary or not row_data.has_all(["id","at","base_x","base_z","from_m","to_m","before","after","shift","file","land","bytes","land_bytes","sha256","land_sha256"]): return false
 	if not _simple(row_data.id) or not _simple(row_data.file) or not _simple(row_data.land): return false
+	if row_data.has("photo"):
+		if not _simple(row_data.photo) or row_data.photo in [row_data.file,row_data.land]: return false
+		if not row_data.has_all(["photo_bytes","photo_sha256","photo_frame"]): return false
+		var size = row_data.photo_bytes
+		if not (size is float or size is int) or not is_finite(size) or size <= 0 or size > MAX_PACKET or size != int(size): return false
+		var sha = row_data.photo_sha256
+		if not sha is String or sha.length() != 64 or not sha.is_valid_hex_number(): return false
+		var rect = row_data.photo_frame
+		if not rect is Array or rect.size() != 4: return false
+		for n in rect:
+			if not (n is float or n is int) or not is_finite(n) or absf(n) > 1.0e6: return false
+		if rect[2] < .01 or rect[3] < .01: return false
 	for name in ["from_m","to_m","base_x","base_z","bytes","land_bytes"]:
 		var n = row_data[name]
 		if not (n is int or n is float) or not is_finite(n): return false
@@ -272,6 +284,7 @@ func _pump(budget: int) -> void:
 	part.lie(origin)
 	add_child(part)
 	stretches[part.id] = part
+	part.bring_colour(folder, later, options.get("photo_strength", 1.0))
 	_show(part)
 
 

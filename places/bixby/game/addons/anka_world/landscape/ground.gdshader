@@ -8,6 +8,9 @@ render_mode diffuse_burley;
 // Made by tools/landscape/colour.py. Alpha is how green the ground is.
 // A cross-section survey instead supplies linear colour and the green fraction at its vertices.
 uniform bool sampled_colours = false;
+// A section may acquire its own north-up photograph later. Its alpha
+// is coverage. The survey still owns vegetation, the mesh and collision.
+uniform float photo_strength : hint_range(0., 1.) = 0.;
 uniform sampler2D photo : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 // x and z of its corner, and one over its breadth and depth in metres.
 uniform vec4 photo_frame = vec4(0.0, 0.0, 0.001, 0.001);
@@ -72,6 +75,9 @@ varying vec3 out_;
 void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	out_ = NORMAL;
+	// VERTEX is stable across changes of world origin. A regular map
+	// continues to read its photograph using world coordinates below.
+	if (sampled_colours) UV = (VERTEX.xz - photo_frame.xy) * photo_frame.zw;
 	if (gives > 0 && finer(at.xz, 0.5)) {
 		VERTEX.y -= 25.0;
 		at.y -= 25.0;
@@ -153,6 +159,11 @@ void fragment() {
 	vec3 up = normalize(out_);
 	float far = length(at - CAMERA_POSITION_WORLD);
 	vec4 seen = sampled_colours ? COLOR : texture(photo, (at.xz - photo_frame.xy) * photo_frame.zw);
+	if (sampled_colours && photo_strength > 0.0) {
+		vec4 sheet = texture(photo, UV);
+		float inside = step(0.0, min(UV.x, UV.y)) * step(max(UV.x, UV.y), 1.0);
+		seen.rgb = mix(seen.rgb, sheet.rgb, sheet.a * photo_strength * inside);
+	}
 	float hidden = 0.0;
 	if (below_to > 0.0 && far < below_to) {
 		vec4 under = texture(below, (at.xz - below_frame.xy) * below_frame.zw);

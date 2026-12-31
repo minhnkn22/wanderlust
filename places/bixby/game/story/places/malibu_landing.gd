@@ -88,13 +88,15 @@ func setup(part: Node3D) -> bool:
 	add_to_group("coastal_lights")
 	transform = frame(part)
 	_materials()
-	_bits.add(_clear_plants)
 	_bits.add(_contact)
 	_bits.add(_forecourt)
 	_bits.add(_picture.bind("planks"))
 	_bits.add(_picture.bind("signs"))
 	_bits.add(_open.bind("pier.bin", _piece))
-	_bits.add(_open.bind("palms.bin", _palms))
+	# The measured planting survey contains these fifteen palms. Only
+	# use the lightweight grove on its own when the survey is disabled.
+	if not _part.scene.growth:
+		_bits.add(_open.bind("palms.bin", _palms))
 	_bits.add(_lights)
 	set_process(true)
 	return true
@@ -357,24 +359,3 @@ func _in(areas: Array, p: Vector3) -> bool:
 	for a: Array in areas:
 		if q.x > a[0] and q.x < a[2] and q.z > a[1] and q.z < a[3]: return true
 	return false
-
-
-## No cypress through the planks: roots that the section guessed inside the footprint.
-func _clear_plants() -> void:
-	var growth = _part.scene.get("growth")
-	if growth == null: return
-	var stride: int = growth.STRIDE
-	var box := Rect2()
-	for key: Vector2i in growth._cells.keys():
-		var rows: PackedFloat32Array = growth._cells[key]
-		var kept := PackedFloat32Array()
-		for i in range(0, rows.size(), stride):
-			if _in(_place.bare, Vector3(rows[i + 1], 0.0, rows[i + 3])): continue
-			kept.append_array(rows.slice(i, i + stride))
-		if kept.size() == rows.size(): continue
-		growth._cells[key] = kept
-		var cell := Rect2(Vector2(key) * float(growth.CELL), Vector2.ONE * float(growth.CELL))
-		box = box.merge(cell) if box.has_area() else cell
-	var road := _part.get_parent()
-	var grove = road.get("_foliage") if road else null
-	if grove and box.has_area(): grove.forget(Rect2(box.position + Vector2(_part.position.x, _part.position.z), box.size))

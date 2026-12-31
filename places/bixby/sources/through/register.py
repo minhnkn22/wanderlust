@@ -5,6 +5,8 @@ from pathlib import Path
 import sys
 
 import numpy as np
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -133,6 +135,32 @@ def make():
             mark = point(leg, match["distance_m"])
             mark.update(scene=leg, name=item["stop"], caption=item["caption"])
             result["marks"][item["checkpoint_id"]] = mark
+    # Keep estimated roots and grass out of the public parking area
+    # before the shared planting worker sees the section.
+    landing = ROOT / "game/data/story/malibu_landing"
+    lot = read(landing / "lot.json")
+    pier = read(landing / "place.json")
+    if lot["stretch"] != pier["stretch"]:
+        raise ValueError("parking in a different frame")
+    pad = unary_union([Polygon(p).buffer(0.2) for p in lot["ground"]]).simplify(0.12)
+    outlines = list(pad.geoms) if hasattr(pad, "geoms") else [pad]
+    # The last few metres of paving join the gate to the road.
+    row = next(
+        r
+        for r in read(DRIVE / "south/index.json")["segments"]
+        if r["id"] == lot["stretch"]
+    )
+    origin = np.array(pier["at"]) - row["at"]
+    c, s = np.cos(pier["yaw"]), np.sin(pier["yaw"])
+    f = pier["forecourt"]
+    landing = [
+        [x, z]
+        for x, z in ((-1, f["from"]), (1, f["from"]), (1, f["to"]), (-1, f["to"]))
+    ]
+    gate = np.array(landing) * [f["half"], 1] @ np.array([[c, -s], [s, c]]) + origin
+    lines = [rounded(np.asarray(a.exterior.coords)[:-1].flatten()) for a in outlines]
+    lines.append(rounded(gate.flatten()))
+    result["aprons"][lot["stretch"]] = {"paving": lines}
     return result
 
 

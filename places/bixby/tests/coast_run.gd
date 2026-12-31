@@ -1,5 +1,6 @@
 extends SceneTree
 ## Long run separate from the short test list. No shortcuts after launch.
+## -- coast 0    starts at the wheel on the California Incline.
 ## -- south 0    begins where Santa Monica meets the road.
 ## -- north 100  resumes the northern profile 100 km into it.
 ## -- big_sur gorda   begins on the detailed road. No invented odometer.
@@ -46,6 +47,8 @@ func run() -> void:
 	game.hud.curtain.seconds = .02
 	var args := OS.get_cmdline_user_args()
 	var leg := args[0] if args.size() else "south"
+	var from_town := leg == "coast"
+	if from_town: leg = "sm"
 	var setup: Dictionary = game.journey.scene_spec(leg)
 	if setup.is_empty():
 		failure("Unknown road")
@@ -65,7 +68,10 @@ func run() -> void:
 	var ride = game.ride
 	ride.enter()
 	trip.active_scene = leg
-	if args.size()>1 and setup.has("profile") and float(args[1])>0.:
+	if from_town:
+		game._begin_drive(trip.data.drives.coast)
+		while game._restoring_road: await process_frame
+	elif args.size()>1 and setup.has("profile") and float(args[1])>0.:
 		var wanted := float(args[1])*1000.
 		var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(setup.road))
 		for row in book.segments:
@@ -138,17 +144,15 @@ func run() -> void:
 		if driver.driving_itself(): game._step_auto_service(DT)
 		if trip.battery <=0. and not trip.trip.is_charging():
 			resets+=1
-			print("CALL FOR CHARGE at ",trip.driven_metres)
-			trip.rescue_battery()
+			failure("Travel would require a rescue charge")
+			return
 		if road:
 			road.occupy([ride.car.position])
 			road.cross(ride.car.position)
 		var arrived: Dictionary = trip.check_proximity(game.walker.body,game.road.here.id if game.road else "")
 		if arrived.get("ok",false):
 			print("ARRIVAL ",arrived.id," at ",trip.driven_metres)
-			if game.road and game._road_on and driver.driving_itself() and driver.parking_state()=="":
-				var to: Vector3 = game._road_target()
-				if to.is_finite(): ride.go(to)
+			game._keep_driving(arrived)
 		if game._cross_scene():
 			await process_frame
 			continue

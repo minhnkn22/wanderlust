@@ -1,5 +1,15 @@
 # Wanderlust development log
 
+## A connected journey with measured ground · 31 December 2026
+
+The southern route uses a selection of the original Malibu tree assets. Candidate roots come from the 2023 lidar register. Atum rejects unusable ground, building contacts, paving and road surfaces. The existing lot and parking models supply the pier's 86 stalls, 27 vehicles, lamps and kerbs. We now preserve the full occupied footprints of parked vehicles. The pier and parking lot load together through a single section signal. The placement test and test cameras use the same registration as the road. The approach still has estimated signs and shop fronts. The buildings on the pier have no interiors.
+
+The air and the road now have separate coordinates for changing sunlight along the route and baked light at the hotel. A missing town plan or local lane file keeps the occupied scene. On a withheld neighbour, the car stops with its front or rear axle supported. The pending assisted drive resumes after loading unless the player cancelled it, braked, steered or left. The old test had left an arm on the window sill and never advanced the action that opens the door. The real handover now runs in the order fixture, which passed 201 checks. An earlier suite run also found the hotel clock, return-to-Malibu and partial-install assumptions. Rerun them before sign-off.
+
+Atum World 78a14976 is on main via #137. The country tests caught a dependency cycle. Moving the reader into landscape kept its original street API, and the rerun passed. The first independent review found no blocking issues, and the priority regression confirmed the need for a one-attempt, low-priority queue for optional colour. The final drive fixture passed 7,915 checks. The per-section photographs respect local origins, fall back to vertex colours and share the existing ground sampler.
+
+The first full Incline run passed, with an overnight rest after Santa Cruz and arrival in daylight. The updated private preview was opened at five starts in Chrome on a MacBook Air. This validates the route and the installed online presentation. It does not certify frame rates on other computers. Further work is shader coverage, the new roadside and night lights and final verification. [Test notes](records/runs/california-through/README.md).
+
 ## A pier and the first complete drive · 31 December 2026
 
 Automatic service stops now look for shoulders on the current route and respect the distance required to use a service on foot. A 4.5 km reproduction at Big Sur Valley had left the car inside a campground loop, where the route to the next chapter failed. Atum World's optional `on_route` filter also checks the lane and station at the end of the merge. Engine candidate e0377048 includes that and opt-in wear on the streamed lane surface. The game reuses the NOAA pavement strip at its measured scale, ten passing cars, a gravel and grass edge, twelve fictional service turnouts and 36 unbranded posts. Tight bends now take 2 m samples. Keep the native games on the MacBook.

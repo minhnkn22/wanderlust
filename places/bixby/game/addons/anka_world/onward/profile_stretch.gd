@@ -1,6 +1,7 @@
 extends "stretch.gd"
 ## A resident surveyed section with a real street network and a single surface for
 ## vehicles and pedestrians. All positions except away() are in the local town.
+const ProfilePictures := preload("../pictures.gd")
 const Section := preload("../landscape/profile_land.gd")
 const Survey := preload("../landscape/profile.gd")
 const ProfileFooting := preload("profile_footing.gd")
@@ -18,6 +19,8 @@ var _verge := {}
 var _post_spacing := 1.905
 var _side_view: Node3D
 var _entry := {}
+var _photo_queue: Later
+var _photo_path := ""
 var _side := 1
 var _speed := 17.0
 var _lanes := []
@@ -190,6 +193,46 @@ func publish(look: Dictionary) -> void:
 	materials = scene.materials
 	var way: Array = look.get("sea",{}).get("way",[0.,0.])
 	shore = {"level":scene.sea_level, "shore":_breakers(Vector2(way[0],way[1]).normalized())}
+
+
+## The road is already driveable. A lost picture leaves the original
+## survey colours intact and never triggers a map retry.
+func bring_colour(folder: String, queue: Later, strength: float) -> void:
+	if strength <= 0.0 or not scene.sampled_ground or not _entry.has("photo"): return
+	var path := folder.path_join(_entry.photo)
+	var take := _colour.bind(clampf(strength,0.,1.))
+	if queue:
+		_photo_queue = queue
+		_photo_path = path
+		if not queue.ask_optional(path,take):
+			_photo_queue = null
+			_photo_path = ""
+	elif FileAccess.file_exists(path):
+		take.call(FileAccess.get_file_as_bytes(path))
+
+
+func _colour(bytes: PackedByteArray, strength: float) -> bool:
+	var arriving := is_instance_valid(_photo_queue) and is_inside_tree()
+	_photo_queue = null
+	_photo_path = ""
+	if not scene or bytes.size() != _entry.photo_bytes: return true
+	var sha := HashingContext.new()
+	sha.start(HashingContext.HASH_SHA256)
+	sha.update(bytes)
+	if sha.finish().hex_encode() != _entry.photo_sha256.to_lower(): return true
+	var picture := ProfilePictures.texture_from_bytes(bytes)
+	if not picture: return true
+	var rect: Array = _entry.photo_frame
+	var ground := scene.sampled_ground
+	ground.set_shader_parameter("photo_frame",Vector4(rect[0],rect[1],1./rect[2],1./rect[3]))
+	ground.set_shader_parameter("photo",picture)
+	if arriving:
+		# A late arrival should settle into the hills over a few frames.
+		ground.set_shader_parameter("photo_strength", 0.)
+		create_tween().tween_property(ground,"shader_parameter/photo_strength",strength,.65)
+	else:
+		ground.set_shader_parameter("photo_strength",strength)
+	return true
 
 
 ## Signed offsets locate crossings of the shoreline. CoastSound needs short lengths
@@ -388,6 +431,9 @@ func follow(_dt: float, _eye: Vector3) -> void:
 
 
 func release_memory() -> void:
+	if is_instance_valid(_photo_queue): _photo_queue.cancel(_photo_path)
+	_photo_queue = null
+	_photo_path = ""
 	if _loader: _loader.cancel()
 	_loader = null
 	if scene: scene.cancel()

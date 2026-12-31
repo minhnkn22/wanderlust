@@ -54,6 +54,15 @@ func ask(path: String, then: Callable, away := 0.0) -> void:
 	_wait[path] = {"then": then, "away": away, "tries": 0, "not_before": 0}
 
 
+## A cosmetic extra that can arrive after the ground and may be missing.
+## It never takes over a required request or retries a network failure.
+func ask_optional(path: String, then: Callable) -> bool:
+	if _busy.has(path) or _wait.has(path): return false
+	ask(path, then, INF)
+	if _wait.has(path): _wait[path].optional = true
+	return true
+
+
 ## Like ask(), but decodes straight into an ImageTexture and frees source bytes immediately (zero MEMFS and zero WASM slice() copy for ATEX).
 func ask_texture(path: String, then: Callable, away := 0.0, mipmaps := true) -> void:
 	if _busy.has(path): return
@@ -497,6 +506,7 @@ func _hear() -> void:
 
 
 func _again(path: String, row: Dictionary, why: String) -> void:
+	if row.get("optional", false): return
 	_refused = true
 	failed += 1
 	row.tries += 1

@@ -9,7 +9,7 @@ const Contact := preload("../vehicles/contact.gd")
 const Bits := preload("../display/bits.gd")
 const RoadLook := preload("profile_road.gdshader")
 const WornLook := preload("profile_worn.gdshader")
-const Worn := preload("../streets/worn.gd")
+const Worn := preload("worn.gd")
 const HouseLook := preload("profile_house.gdshader")
 const Detail := preload("profile_detail.gd")
 const DetailLook := preload("profile_detail.gdshader")
@@ -27,6 +27,9 @@ var sea_level := 0.0
 var ready := false
 var _bits := Bits.new()
 var _terrain: Terrain
+## Only the section's own sampled ground accepts a photographic overlay.
+## A caller-supplied terrain material can be shared between sections.
+var sampled_ground: ShaderMaterial
 var _road := Surface.new()
 var _concrete := Surface.new()
 var _wall := Surface.new()
@@ -416,6 +419,10 @@ func _ground_finish(look: Dictionary) -> Material:
 	if look.has_all(["scans", "ground"]) and look.scans and look.ground.has_all(["plants", "soil", "rock", "cliff"]):
 		var finish := Ground.surface(look.scans, null, Rect2(0,0,1,1), look.ground)
 		finish.set_shader_parameter("sampled_colours", true)
+		var scrub = look.ground.get("scrub")
+		if scrub is Array and scrub.size() == 2 and scrub[0] > 0 and scrub[1] > 0:
+			finish.set_shader_parameter("scrub", Vector2(scrub[0],scrub[1]))
+		sampled_ground = finish
 		if has_sea(): finish.set_shader_parameter("water", sea_level)
 		return finish
 	var plain := _plain("ffffff")
