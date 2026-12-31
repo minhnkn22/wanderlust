@@ -3,7 +3,7 @@
 //
 // Modes:
 //   --mode room    First proof: open guest room, press W to move, verify position changed.
-//   --mode coast   Start in Santa Monica and drive onto PCH using G. Then collect day and dusk views in Malibu and SF.
+//   --mode coast   Drive from Santa Monica onto PCH with G. Check the pier, Point Mugu and the Presidio.
 //   --mode story   Full story: opening cards -> door -> car -> manual drive -> Bubuey's order (single charge)
 //                  -> skip ahead to Fort Point -> walk to 775 Bush St -> check in -> end card (17/17) -> free roam.
 //
@@ -11,7 +11,8 @@
 //   PLAYWRIGHT_BROWSERS_PATH=~/Wanderlust-native/tools/playwright node places/bixby/tools/story_browser_check.mjs \
 //       --page ~/Wanderlust-native/work/story/page --port 8031 --mode room
 //
-// On another Mac, in a Chrome of its own that nobody sees, on the page that this Mac serves itself:
+// Use --url to test an already served copy in isolated headless Chrome.
+// Add --on to start that browser on another Mac:
 //   node places/bixby/tools/story_browser_check.mjs --on SSH_HOST --url http://localhost:8765/story/index.html --mode story --dpr 2
 
 import { saveForReload } from './story_save.mjs'
@@ -55,8 +56,8 @@ const coldSeed = cold
 const host = arg('--on', '')
 const atum = process.env.ATUM ?? join(process.env.HOME, 'anka-world')
 if (!['room', 'story', 'road', 'coast'].includes(mode)) throw new Error('Unknown mode ' + mode)
-if (host ? !arg('--url', '') : !pageDir) {
-  console.error('--page FOLDER is required, or --on HOST and --url PAGE')
+if (!arg('--url', '') && (host || !pageDir)) {
+  console.error('Pass --page FOLDER or --url PAGE. A remote browser requires --url.')
   process.exit(2)
 }
 
@@ -79,10 +80,13 @@ if (host) {
   if (!browser) { there.kill(); throw new Error('No Chrome on ' + host) }
   context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: dpr })
 } else {
-  const { handler } = await import(pathToFileURL(join(atum, 'tools/play/web/serve.mjs')))
-  server = createServer(handler(pageDir))
-  await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve))
-  url = `http://127.0.0.1:${port}/`
+  url = arg('--url', '')
+  if (!url) {
+    const { handler } = await import(pathToFileURL(join(atum, 'tools/play/web/serve.mjs')))
+    server = createServer(handler(pageDir))
+    await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve))
+    url = `http://127.0.0.1:${port}/`
+  }
   profileDir = mkdtempSync(join(tmpdir(), 'story-check-'))
   context = await chromium.launchPersistentContext(profileDir, { viewport: { width: 1280, height: 720 }, deviceScaleFactor: dpr, channel: 'chrome', headless: true, args: FLAGS })
 }
@@ -363,6 +367,22 @@ if (mode === 'coast') {
   await cmd('hour:20.5')
   await sleep(3200)
   await snap('coast-malibu-night')
+  const headland = journey.drives.mugu
+  await cmd('stretch:' + [headland.stretch, headland.at[0], headland.at[2]].join(':'))
+  await arrive(headland.scene, headland.stretch)
+  await cmd('hour:' + headland.hour)
+  await sleep(3600)
+  const atRock = await getState()
+  assert(atRock.seated && Math.abs(atRock.station - 54312) < 5, 'Sunset approach to Point Mugu')
+  await snap('coast-mugu')
+  await page.keyboard.press('KeyG')
+  await page.waitForFunction(() => window.storyState.station >= 54800, null, { timeout: 105000 })
+  const pastRock = await getState()
+  assert(pastRock.itself && pastRock.stretch === headland.stretch && pastRock.drivenMetres - atRock.drivenMetres > 475,
+    'Drive between the two rock faces without riding ahead')
+  await page.keyboard.down('Space')
+  await page.waitForFunction(() => !window.storyState.itself && window.storyState.speed < .2, null, { timeout: 20000 })
+  await page.keyboard.up('Space')
   await page.evaluate(() => window.storyDebug.jumpScene('city'))
   await arrive('city')
   await cmd('hour:18.4')
@@ -1090,7 +1110,7 @@ if (host) {
   there.kill()
 } else {
   if (!closed) spawnSync('pkill', ['-9', '-f', profileDir])
-  server.close()
+  server?.close()
   rmSync(profileDir, { recursive: true, force: true })
 }
 

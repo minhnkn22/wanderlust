@@ -28,6 +28,7 @@ server.listen(8047, '127.0.0.1', () => {
   const home = 'http://127.0.0.1:8047/'
   console.log('Wanderlust California', home)
   console.log('Start on the incline', home + '?drive=coast')
+  console.log('Evening at Point Mugu', home + '?drive=mugu')
   console.log('Sunset at Bixby', home + '?drive=sunset')
   console.log('Keep this window open while driving. Press Control-C to stop.')
   if (process.argv.includes('--open') && process.platform === 'darwin')
@@ -43,6 +44,7 @@ Keep that window open while playing. Close it with Control-C when finished.
 http://127.0.0.1:8047/                     The morning on Dewey Street
 http://127.0.0.1:8047/?drive=coast         At the wheel on the California Incline
 http://127.0.0.1:8047/?drive=malibu        Pull in by the pier
+http://127.0.0.1:8047/?drive=mugu          The rock cut at Point Mugu
 http://127.0.0.1:8047/?drive=sunset        Evening on Highway 1
 http://127.0.0.1:8047/?drive=mist          Early mist at Big Sur
 http://127.0.0.1:8047/?drive=carmel        Point Lobos approach
@@ -109,6 +111,10 @@ def pack(page, target, notices):
         for name, file in {
             "Game sources.md": ROOT / "CREDITS.md",
             "Survey sources.md": ROOT.parents[1] / "DATA.md",
+            "Geography/relief.json": ROOT / "sources/through/relief/record.json",
+            "Geography/imagery.json": ROOT / "sources/through/imagery.json",
+            "Geography/lane_counts.json": ROOT / "sources/through/lane_counts.json",
+            "Geography/lane_ways.bin": ROOT / "sources/through/lane_ways.bin",
             "Engine license": ROOT / "atum/LICENSE",
             "Engine sources.md": ROOT / "atum/SOURCES.md",
             "Godot.txt": notices / "Godot.txt",

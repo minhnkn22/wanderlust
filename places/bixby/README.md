@@ -89,7 +89,9 @@ Wake on Dewey Street, drive to breakfast, then take the California Incline to th
 
 For the complete drive from Santa Monica, open `?drive=coast` and press G. This start puts you at the wheel on the California Incline after breakfast at 9:36 in the morning. In the accelerated test the car spent about ten simulated hours in motion and on short breaks. Longer rests can put San Francisco on the following morning. Use N for the next stop, C for the view, U for a clear screen and F to get out after stopping.
 
-For shorter drives, add `?drive=sunset`, `?drive=mist`, `?drive=malibu`, `?drive=carmel`, `?drive=bridge` or `?drive=city` to begin at the wheel. Each uses its own save and journal and resumes on a return. Open the plain address to resume the main journey. These links create no photos, receipts or road pay.
+For shorter drives, add `?drive=mugu`, `?drive=sunset`, `?drive=mist`, `?drive=malibu`, `?drive=carmel`, `?drive=bridge` or `?drive=city` to begin at the wheel. Each uses its own save and journal and resumes on a return. Open the plain address to resume the main journey. These links create no photos, receipts or road pay.
+
+At Point Mugu you join the highway roughly 340 m before the cut at sunset. Press G and U for a clear view over the hood. The drive continues toward Santa Barbara after the rock.
 
 The Malibu start faces the gate from about 110 m away. Pull clear of traffic, press F and walk between the posts to the end of the pier. The shops and benches here are scenery. G drives to the next stop and takes breaks along the way. Press G again during a turn-in to pass a stop. Steer or brake to take over.
 
@@ -109,9 +111,9 @@ Keep the archive out of the source tree and off public hosting. The package cont
 
 ### Playback evidence
 
-From the repo root, `node places/bixby/tools/story_browser_check.mjs --page /path/to/page --mode coast --dpr 1` tests a fresh start on the Incline, physical travel to the highway, braking, the pier and the city. Pass `--shots /existing/output/folder` for reference pictures. A second run at `--dpr 2` covers a denser display. The story, coast and detailed road tests all participate in `tools/story_record.sh`.
+From the repo root, `node places/bixby/tools/story_browser_check.mjs --page /path/to/page --mode coast --dpr 1` tests a fresh start on the Incline, physical travel to the highway, braking, the pier and the city. Pass `--shots /existing/output/folder` for reference pictures. Use `--url` in place of `--page` for an already served site. The coast run checks physical travel past the Point Mugu summit. A second run at `--dpr 2` covers a denser display. The story, coast and detailed road tests all participate in `tools/story_record.sh`.
 
-Use `node places/bixby/tools/coast_reel.mjs http://127.0.0.1:8047/ /path/to/takes` to record short silent driving takes in a clean Chrome context. The test selects a position and hour before each take, engages the same G control as the player and captures only the WebGL canvas. Each take records its start and end coordinates and odometer. Leave out highlights by passing just the wanted shot names after the output folder.
+Use `node places/bixby/tools/coast_reel.mjs http://127.0.0.1:8047/ /path/to/takes` to record short silent driving takes in a clean Chrome context. The test selects a position and hour before each take, engages the same G control as the player and captures the WebGL canvas. An optional `--game-audio` switch includes the game’s own final Web Audio mix. The capture does not use a microphone, system audio, personal browser data or other applications. Each take records its start and end coordinates and odometer. Leave out highlights by passing just the wanted shot names after the output folder.
 
 ## The story
 

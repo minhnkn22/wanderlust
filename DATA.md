@@ -1,5 +1,11 @@
 # California geography
 
+## Measured approaches on the through drive
+
+Map services and data available from U.S. Geological Survey, National Geospatial Program. The [terrain catalogue](places/bixby/sources/through/relief/record.json) records the 3DEP bare-earth requests, source hashes, vertical offsets, sampling intervals and compact grids for 20 coastal locations. The [imagery catalogue](places/bixby/sources/through/imagery.json) supplies surface colours. These are [public-domain National Map data](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map). The insets are estimates of ground near the highway. They do not establish the height of a bridge above a creek.
+
+© OpenStreetMap contributors. The [lane and crossing record](places/bixby/sources/through/lane_counts.json), its [way geometry and tags](places/bixby/sources/through/lane_ways.bin) and the resulting geographic database are available under [ODbL 1.0](https://www.openstreetmap.org/copyright). The source is a zlib-compressed JSON object. `sources` gives the Overpass queries, response hashes and dates. `ways` maps each way ID to its geographic points and the subset of highway tags used by the converter. The [conversion notes](places/bixby/sources/through/README.md) distinguish measured data, fits, estimates and invented stops.
+
 ## San Francisco western waterfront
 
 The existing San Francisco district and OpenFreeMap vector tiles use [OpenStreetMap contributors’ data](https://www.openstreetmap.org/copyright) under the ODbL. In district metres, X increases inland and Z increases westward along Jefferson Street. The mapped Wharf marker is near (−1, −41), Crab Station near (−24, −97), the Hyde turnaround at (54, 382), Ghirardelli Square near (159, 551), the Original Ice Cream & Chocolate Shop near (180, 496) and Fort Point near (−1098, 5154). These are local map anchors. The game shifts the service windows to (−23, −78) and (154, 515), opens the square for pedestrians and offsets the fort under the approach. The graph supplies the street connections. Boat berths, decor, play spaces and the parking spot are authored approximations.

@@ -1,5 +1,11 @@
 # Atum World integration
 
+## Denser surveys at a headland · 31 December 2026
+
+[Atum World #138](https://github.com/anka-ventures-labs/atum-world/pull/138) accepts additional ground measurements in a section's local coordinates. It protects pinned verges and existing survey points and checks for observations assigned to the wrong arm of a folded road. The two test settings are a river beneath a bridge and an outcrop beside a mountain bend. The game's first applications are the exposed cut at Point Mugu, the eastern Malibu shoreline and the approach north of Big Sur.
+
+USGS datum offsets, the planting interpretation and the selection of lane runs belong to California. A second region matching Overpass ways or the same elevation service to a profile would warrant moving the appropriate converter to the foundation. The runtime reader, its format and the game control scheme remain compatible.
+
 ## California drive contributions · December 2026
 
 The story build pins the shared engine through [places/bixby/engine.py](../places/bixby/engine.py) and [its own lock](../places/bixby/atum.lock.json). Its version is independent of the earlier Malibu example. Atum World's [mirror fix](https://github.com/anka-ventures-labs/atum-world/pull/136) applies to any vehicle with a live rear-view display. [The surveyed drive changes](https://github.com/anka-ventures-labs/atum-world/pull/137) keep the pavement aligned across moving origins, add optional registered ground imagery and restrict an assisted service stop to a route that continues to the destination. The shared tests cover a right-hand straight, a left-hand bend, a local hairpin and a streamed estuary. The game repeats the checks with measured California terrain, including a missing neighbour and manual cancellation.

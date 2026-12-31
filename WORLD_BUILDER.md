@@ -1,5 +1,11 @@
 # Wanderlust World Builder · v1.1
 
+## Correct a single view on a long drive
+
+Choose a camera station and heading, then compare the road to a geolocated reference. First check whether the ground image loads and stays fixed when the map moves. A missing summit needs elevation data. A lane count needs a road survey. Keep the vertical datum for the road and ground consistent, and interpolate bridge decks between dry approaches when the elevation survey sees the stream below.
+
+For local relief, feed extra readings to the [Atum World terrain compiler](places/bixby/atum/tools/landscape/README.md#optional-ground-beside-a-road). Choose samples by geography and keep them near the closest section. The triangle that receives a tyre or a foot is the one that is drawn. Keep the original data and checksums, test a section boundary as well as the new view, then drive through it both ways. See the [California recipe](places/bixby/sources/through/README.md#local-relief-and-through-lanes).
+
 ## Connecting a streamed road to a story
 
 A town, a full terrain survey and a narrow road profile can share one trip. The [California drive](places/bixby/sources/through/README.md) connects all three. Set out each road in its own metre frame, tie it to the source coordinates and keep its historical station separate from the distance measured on the new deck. The pier shows how to register a finer survey without applying the statewide correction twice.

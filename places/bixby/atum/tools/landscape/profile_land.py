@@ -27,8 +27,8 @@ STEP = 32  # terrain coordinate units per metre
 BED = 16  # metres per texel in the wave depth mask
 
 
-def _widths(sections):
-    """Short tapers for step changes of road category. Keep both edges clear of the next ruling."""
+def _layout(sections, with_infill):
+    """Taper widths over changes of road category. Index the same stations when adding detail."""
     roads, starts = [], []
     total = 0
     for section in sections:
@@ -39,6 +39,7 @@ def _widths(sections):
         total += len(track) - 1
         roads.append(track[:-1])
     track = np.vstack([*roads,track[-1:]])
+    centres = (cKDTree(track[:,1:3]), np.array(starts)) if with_infill else None
     s, x, z, angle, half = track.T
     # A raised-cosine taper. Nothing shifts the surveyed centre or the driving elevation.
     width = np.zeros_like(s)
@@ -58,7 +59,8 @@ def _widths(sections):
         gain = s[seq] * direction * .2
         width[seq] = np.minimum.accumulate(width[seq] - gain) + gain
     _check(np.all(width > .01), "road pinches shut")
-    return [width[k:k+len(line)+1].astype("<f4") for k,line in zip(starts,roads)]
+    widths = [width[k:k+len(line)+1].astype("<f4") for k,line in zip(starts,roads)]
+    return widths, centres
 
 
 def _samples(section, half, owner, final):
@@ -311,13 +313,41 @@ def unpack(packet):
                 frame=frame, level=level, bed=read("f2",h,w), digest=digest)
 
 
-def prepare(folder, sea_level=0., ocean="O"):
-    """Build beside an existing packed road. The previous catalogue stays valid until the end."""
+def _infill(section, points, centres, owner):
+    """Move local X/Y/Z survey readings into the plane of the shared triangulation."""
+    p = np.asarray(points)
+    if p.shape == (0,): return np.empty((0, 6))
+    _check(p.dtype.kind in "iuf", "need numeric infill observations")
+    p = p.astype(float, copy=False)
+    _check(p.ndim == 2 and p.shape[1] == 5 and np.isfinite(p).all(), "expected finite X Y Z RGB cover rows")
+    _check(np.all(np.abs(p[:, :3]) < 100000), "infill coordinates outside local range")
+    rgb, cover = p[:, 3], p[:, 4]
+    _check(np.all((rgb >= 0) & (rgb <= 0xffffff) & (rgb == np.floor(rgb))), "invalid infill RGB")
+    _check(np.all((cover >= 32) & (cover <= 126) & (cover != ord("X")) & (cover == np.floor(cover))),
+           "invalid infill cover")
+    xy = p[:,[0,2]] + [section["base_x"], section["base_z"]]
+    # Non-neighbouring sections may never be in the same triangulation window.
+    # A sample for the wrong arm of a folded road can bury the other one.
+    tree, starts = centres
+    distance, nearest = tree.query(xy)
+    owners = np.searchsorted(starts, nearest, side="right") - 1
+    _check(np.all(np.abs(owners - owner) <= 1), "infill closer to a non-adjacent section")
+    _check(np.all(distance <= np.max(np.abs(section["offsets"]))), "infill outside survey width")
+    return np.column_stack((xy, p[:, 1], rgb, cover, np.zeros(len(p))))
+
+
+def prepare(folder, sea_level=0., ocean="O", *, infill=None):
+    """Build beside a packed road. Optional infill(section) returns local X Y Z RGB cover rows or None.
+
+    Extra readings go through the same verge cut, bridge approaches, joins and water
+    masks as the cross sections. The previous catalogue stays valid until the end.
+    """
     folder = Path(folder)
     index = _index(folder)
     entries = index["segments"]
     _check(len(ocean) == 1 and ocean.isascii() and math.isfinite(sea_level), "ocean or sea level")
-    widths = _widths(road(_file(folder, entry["file"]).read_bytes()) for entry in entries)
+    sections = (road(_file(folder, entry["file"]).read_bytes()) for entry in entries)
+    widths, centres = _layout(sections, infill is not None)
     cache = OrderedDict()
 
     def fetch(k):
@@ -325,7 +355,14 @@ def prepare(folder, sea_level=0., ocean="O"):
             entry = entries[k]
             data = _file(folder, entry["file"]).read_bytes()
             _check(hashlib.sha256(data).hexdigest() == entry["sha256"], "different road from catalogue")
-            cache[k] = (*_samples(road(data), widths[k], k, k == len(entries) - 1), data[4:36])
+            section = road(data)
+            line, points = _samples(section, widths[k], k, k == len(entries) - 1)
+            readings = None
+            if infill is not None:
+                extra = infill(section)
+                if extra is not None:
+                    readings = _infill(section, extra, centres, k)
+            cache[k] = line, points, data[4:36], readings
         return cache[k]
 
     with TemporaryDirectory(dir=folder) as staging:
@@ -335,9 +372,12 @@ def prepare(folder, sea_level=0., ocean="O"):
             span = range(max(0, start - 1), min(len(entries), stop + 1))
             for old in list(cache):
                 if old not in span: del cache[old]
-            lines, chunks, _ = zip(*(fetch(k) for k in span))
+            lines, chunks, _, extra = zip(*(fetch(k) for k in span))
             lines = np.vstack(lines)
-            surface = _surface(lines, np.vstack(chunks))
+            # Resolve coincident samples in favour of the profile even if the
+            # extra observation belongs to an earlier section in this window.
+            samples = np.vstack([*chunks, *(a for a in extra if a is not None)])
+            surface = _surface(lines, samples)
             for i in range(start,stop):
                 entry = entries[i]
                 base = np.array([entry["base_x"],entry["base_z"]])

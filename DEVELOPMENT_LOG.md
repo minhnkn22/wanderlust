@@ -1,5 +1,15 @@
 # Wanderlust development log
 
+## A road cut above the Pacific · 31 December 2026
+
+The first west Malibu test used a camera several kilometres before Mugu. Reprojected the original roadbook station, took a fixed camera at the correct cut and compared both maps. A test grid on the MacBook confirmed that the browser already received and projected the right photograph. The slope and summit were missing from the mesh. A first attempt to vary the material brought out artificial rows. The closer survey in the Atum World terrain compiler now supplies the same real shape to rendering, walking and vehicles. Reused the available scans, camera, traffic, weather, sky, parked vehicles and recording bank.
+
+A bare-earth image alone made dips over five streams. Retained their separate ground and fitted approach grades across the mapped abutments. At Point Mugu the upper surface is roughly 65.4 m above local water, the road 17 m. The contact checks exercise both directions. An earlier comparison found that adding an elevation surface without fitting the lane could bury the shoulders. Rebuilding them together kept the open Pacific in view. The broad grade correction on eastern Malibu removes an artificial climb of up to 23.6 m. The visual costs and locations are recorded in the [through-drive log](records/runs/california-through/README.md).
+
+Atum World #138 merged after its hosted test passed. The independent review flagged sample precedence across a join and a reading reaching the wrong arm of a hairpin. The follow-up adds a four-part join fixture, an origin and range check, and two real ground-reader tests. The Air read the wet and dry meshes, with 9,805 ground checks and 7,915 drive checks. The engine suite also needed the tracked Git file list in its isolated copy. A broken launcher pointed to a missing Blender application. The two optional vehicle authoring tests for Blender were skipped. No Godot window is required on the Mini.
+
+Rebuilt the browser content from the same Godot 4.7.2 export. Seven of the 1,058 bootstrap resources changed, all data. Verified every decoded stream against the previous export or the compiled survey. Optional `--game-audio` captures only the browser game's final mix. Test the clip byte length before accepting it. A codec pair includes a comma and split the previous data URL in the wrong place.
+
 ## Cross Creek, Gorda and the offline edition · 31 December 2026
 
 During the final survey sweep, station recovery failed the 23 cm tolerance on the southern profile. The change of direction at a local registration knot had reached 51 degrees between samples. Fit the route after applying the browser survey offsets, keep the original local-map coordinates for lookup and resolve existing WGS84 crops back to the new plane. The maximum adjacent chord turn on the new southern line is about six degrees. The two-metre Malibu data, markings, lot, crown projections and the other connections were rebuilt. All 1,427,630 one-metre placements passed on the Air.

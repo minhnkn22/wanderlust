@@ -1,5 +1,11 @@
 # Where the work stands
 
+## The coast in section · 31 December 2026
+
+Atum World cdf9ef07 is landed. [How to bake the local terrain](sources/through/README.md#local-relief-and-through-lanes). The first west Malibu view was 13.6 km before the actual Mugu cut. The new start, `?drive=mugu`, is on the two-lane approach. Do not count a leg switch as a driven distance. Keep a metre-by-metre check for both directions, the separate browser run and an unbroken coast run.
+
+Twenty local patches coexist with the old broad terrain. The 17 mapped lane runs provide evidence only where the two-way count is stable. Local width, vehicle mix, shoulders, omitted turning lanes, bridge shape, planting and business fronts remain estimates. The sections on either side of the detailed 17-stretch Big Sur road still trade resolution for travel distance.
+
 ## Latest private drive · 31 December 2026
 
 Start in the guest room or in the car on the California Incline. The corrected profile smoothed the registered Malibu survey, and assisted starts leave room before a fork. The two regional packs now load when the southern road is selected. [The release note](../../records/runs/california-through/README.md) records the per-metre drive, clearance, lighting, offline archive and browser runs. The final aggregate native and repository checks are still in progress.

@@ -18,6 +18,9 @@ from scipy.ndimage import gaussian_filter1d, maximum_filter1d, map_coordinates
 from scipy.interpolate import CubicSpline
 from scipy.spatial import cKDTree
 
+import highway_lanes
+from relief import Relief
+
 HERE = Path(__file__).resolve().parent
 PLACE = HERE.parents[1]
 REPO = PLACE.parents[1]
@@ -236,7 +239,7 @@ class Frame:
         return lon, lat
 
 
-def points(leg, line, frame, limit):
+def points(leg, line, frame, limit, relief=None):
     lo, hi = LEGS[leg]
     if limit:
         hi = min(lo + limit, hi)
@@ -296,6 +299,14 @@ def points(leg, line, frame, limit):
         deck += (np.interp(old, knots, centre) - deck) * fade
     elif leg == "north":
         deck[:20] = np.linspace(71.5, deck[19], 20)
+    if relief is not None:
+        relief.deck(lon, lat, heading, deck)
+        # A bare-earth survey measures the channel, not the bridge. Stay
+        # on the grade between dry approaches and keep the bed independently.
+        for start, end in highway_lanes.crossings(leg, station):
+            dry = [max(0, start - 2), min(len(station) - 1, end + 2)]
+            span = slice(dry[0], dry[1] + 1)
+            deck[span] = np.interp(station[span], station[dry], deck[dry])
     deck = np.minimum.accumulate(deck - grade) + grade
     deck = np.minimum.accumulate((deck + grade)[::-1])[::-1] - grade
     # Smooth on an evenly spaced grid to avoid a change of grade at the
@@ -348,7 +359,8 @@ def buildings(frame, old, x, z, cuts, width):
 
 
 def bake(leg, out, frame, land, line, limit=0):
-    old, x, z, lon, lat, s, bearing, deck = points(leg, line, frame, limit)
+    relief = Relief(leg, profile._axes)
+    old, x, z, lon, lat, s, bearing, deck = points(leg, line, frame, limit, relief)
     offsets = np.array(OFFSETS)[None, :]
     # Traffic lanes drawn beyond the two routing lanes are manual. Width and
     # shoulder are regional estimates wherever no local road inventory exists.
@@ -356,12 +368,15 @@ def bake(leg, out, frame, land, line, limit=0):
     kinds = np.array([v[1] for v in spans])[
         np.searchsorted([v[0] for v in spans], old, "right") - 1
     ]
-    lanes = np.where(np.isin(kinds, ["motorway", "trunk"]), 4, 2)
+    estimate = np.where(np.isin(kinds, ["motorway", "trunk"]), 4, 2)
+    lanes = highway_lanes.apply(leg, s, estimate)
     width = lanes * 3.5
     shoulder = np.where(lanes == 4, 1.95, 1.25)
     flags = np.zeros(len(s), int)
     for a, b in read(SRC / "data/highland.json")["bridges"]:
         flags[(old >= a) & (old < b)] |= 1
+    for start, end in highway_lanes.crossings(leg, s):
+        flags[start:end] |= 1
     cuts = np.r_[np.searchsorted(old, np.arange(old[0], old[-1], 3520)), len(s) - 1]
     lots = buildings(frame, old, x, z, cuts, width)
     landing = read(HERE / "malibu_landing/site.json") if leg == "south" else None
@@ -382,6 +397,7 @@ def bake(leg, out, frame, land, line, limit=0):
             east = x[at, None] + offsets * np.cos(r)
             south = z[at, None] + offsets * np.sin(r)
             h, rgb, code = land.at(east, south, frame.shift(old[at, None]))
+            relief.ground(lon[at], lat[at], bearing[at], offsets[0], h, code)
             # Reserve the measured landing before Atum shares this section
             # with its vegetation workers. Water and physics stay unchanged.
             if (
@@ -464,7 +480,7 @@ def bake(leg, out, frame, land, line, limit=0):
             flush=True,
         )
         profile.pack(folder, out)
-    profile_land.prepare(out)
+    profile_land.prepare(out, infill=relief.infill if relief.sites else None)
     index = profile_links.prepare(out, reach=350.0, rails=rails)
     print(
         len(index["segments"]),

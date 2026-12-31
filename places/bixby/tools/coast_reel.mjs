@@ -1,18 +1,21 @@
 // Record the game's own WebGL canvas in a temporary Chrome context.
-// node tools/coast_reel.mjs https://host/path/ /path/to/review [shot ...]
-// No audio or desktop capture. Place changes and clock cuts happen between takes.
+// node tools/coast_reel.mjs https://host/path/ /path/to/review [--game-audio] [shot ...]
+// Only the canvas and, on request, this game's sound bus. No desktop or microphone.
 import { createRequire } from 'node:module'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-const [address, directory, ...only] = process.argv.slice(2)
+const [address, directory, ...options] = process.argv.slice(2)
+const sound = options.includes('--game-audio')
+const only = options.filter(s => s !== '--game-audio')
 if (!address || !directory) throw new Error('Pass a preview URL and an output folder')
 const output = resolve(directory)
 const { chromium } = createRequire(join(process.cwd(), 'package.json'))('playwright')
 const shots = [
   { name: '01-incline', drive: 'coast', duration: 9, hour: 9.6 },
   { name: '02-pier', drive: 'malibu', duration: 10, hour: 15.3 },
-  { name: '03-point-mugu', drive: 'malibu', duration: 9, hour: 16.7, point: ['south_011', -594.357, -186.97] },
+  { name: '03-point-mugu', drive: 'mugu', duration: 26, hour: 18.44 },
+  { name: '03-western-malibu', drive: 'malibu', duration: 9, hour: 16.7, point: ['south_011', -594.357, -186.97] },
   { name: '04-bixby', drive: 'sunset', duration: 10, hour: 18.54 },
   { name: '05-the-span', drive: 'sunset', duration: 12, hour: 18.55, point: ['bixby', 127, 173] },
   { name: '06-headlands', drive: 'carmel', duration: 10, hour: 18.4 },
@@ -20,6 +23,11 @@ const shots = [
   { name: '08-fort', drive: 'bridge', duration: 10, hour: 7.36 },
   { name: '09-presidio', drive: 'city', duration: 8, hour: 7.66 },
   { name: '10-bush', drive: 'city', duration: 11, hour: 8.16, point: ['city_nob_hill', 435.64, -82.98] },
+  { name: '11-golden', drive: 'bridge', duration: 11, hour: 17, point: ['fort_point', 285, 111], view: 'hood' },
+  { name: '12-across', drive: 'sunset', duration: 12, hour: 18.53, point: ['bixby', 35, -32], view: 'chase' },
+  { name: '13-incline', drive: 'coast', duration: 10, hour: 10.5, wait: 8200, view: 'hood' },
+  { name: '14-fog', drive: 'mist', duration: 8, hour: 7.15, wait: 3300, view: 'seat' },
+  { name: '15-wall', drive: 'bridge', duration: 12, hour: 18.45, point: ['fort_point', -103, 18], view: 'chase' },
 ]
 
 mkdirSync(output, { recursive: true })
@@ -32,6 +40,18 @@ async function take(shot) {
   // New context for every shot. Nothing is read from or written to the player's journal.
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 } })
   const page = await context.newPage()
+  if (sound) await page.addInitScript(() => {
+    const connect = AudioNode.prototype.connect
+    // Mirror just the final mix. A branch to a submix would record it twice.
+    AudioNode.prototype.connect = function (to, ...args) {
+      const result = connect.call(this, to, ...args)
+      if (to === this.context.destination && this.context instanceof AudioContext) {
+        const tap = window.roadAudio ??= this.context.createMediaStreamDestination()
+        connect.call(this, tap)
+      }
+      return result
+    }
+  })
   const errors = []
   page.on('pageerror', error => errors.push(String(error)))
   page.on('console', message => {
@@ -62,15 +82,29 @@ async function take(shot) {
     await say('hour:' + shot.hour)
     await say('plain:1')
     await page.waitForTimeout(2800)
+    if (shot.view) {
+      for (let i = 0; i < 4 && (await info()).view !== shot.view; i++) {
+        await page.keyboard.press('KeyC')
+        await page.waitForTimeout(410)
+      }
+      if ((await info()).view !== shot.view) throw new Error('Camera did not settle')
+    }
     await page.keyboard.press('KeyG')
     await page.waitForFunction(() => window.storyState.itself && window.storyState.speed > 3, null, { timeout: 35000 })
-    await page.waitForTimeout(1050)
+    await page.waitForTimeout(shot.wait ?? 1050)
     const start = await info()
-    const { mimeType, b64, elapsed } = await page.evaluate(async duration => {
+    const { mimeType, b64, elapsed, bytes } = await page.evaluate(async ({ duration, sound }) => {
       const canvas = document.querySelector('canvas')
       const lines = canvas.captureStream(30)
-      const mimeType = ['video/mp4;codecs=avc1.4D401F', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8']
-        .find(mime => MediaRecorder.isTypeSupported(mime))
+      if (sound) {
+        const tap = window.roadAudio
+        if (!tap || tap.context.state !== 'running') throw new Error('Game audio has not started')
+        lines.addTrack(tap.stream.getAudioTracks()[0])
+      }
+      const formats = sound
+        ? ['video/mp4;codecs=avc1.4D401F,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus']
+        : ['video/mp4;codecs=avc1.4D401F', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8']
+      const mimeType = formats.find(mime => MediaRecorder.isTypeSupported(mime))
       if (!mimeType) throw new Error('No video encoder')
       const writer = new MediaRecorder(lines, { mimeType, videoBitsPerSecond: 12500000 })
       const data = []
@@ -87,16 +121,19 @@ async function take(shot) {
       const elapsed = (performance.now() - began) / 1000
       lines.getTracks().forEach(t => t.stop())
       const reader = new FileReader()
+      const clip = new Blob(data, { type: mimeType })
       const b64 = await new Promise((resolve, reject) => {
-        reader.onload = () => resolve(reader.result.split(',')[1])
+        // A MIME type with both video and audio codecs already contains a comma.
+        reader.onload = () => resolve(reader.result.slice(reader.result.lastIndexOf(',') + 1))
         reader.onerror = () => reject(reader.error)
-        reader.readAsDataURL(new Blob(data, { type: mimeType }))
+        reader.readAsDataURL(clip)
       })
-      return { mimeType, b64, elapsed }
-    }, shot.duration)
+      return { mimeType, b64, elapsed, bytes: clip.size }
+    }, { duration: shot.duration, sound })
     const end = await info()
     const content = Buffer.from(b64, 'base64')
     const file = shot.name + (mimeType.startsWith('video/mp4') ? '.mp4' : '.webm')
+    if (content.length !== bytes) throw new Error('Incomplete camera recording')
     if (!content.length || end.drivenMetres <= start.drivenMetres) throw new Error('No moving picture')
     writeFileSync(join(output, file), content)
     const record = { file, bytes: content.length, mimeType, elapsed, start, end, errors }

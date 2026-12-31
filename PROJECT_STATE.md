@@ -1,5 +1,11 @@
 # Wanderlust · Project state
 
+## Point Mugu and the coastal grade · 31 December 2026
+
+The next drive build adds a sunset start at `?drive=mugu`. It uses 20 higher-resolution coastal surveys and 17 lane observations covering 271 km, with 129 km changing width class. A person can travel the same route or begin at the rock without disturbing a different save. The [survey notes](places/bixby/sources/through/README.md#local-relief-and-through-lanes) explain which parts of the landscape still depend on judgement.
+
+The road data and the browser build passed all 618 packet checks, 1,427,630 car placements, service and parking approaches, and the two display-density runs from the Incline through the Point Mugu test. The assisted run, story and offline release are checked independently. Keep the earlier working preview available until the final app checks are complete. The engine pin is the landed commit cdf9ef07 from Atum World #138.
+
 ## Playable on the coast and offline · 31 December 2026
 
 The current private preview and extracted browser package include the assembled California journey. Use [the direct starts](places/bixby/README.md#the-through-drive) or begin in the guest room. Both the public game source branch and the shared engine commit are backed up. The release candidate corrects the Cross Creek bend, reserves a safe starting position at highway forks and brings Malibu's parking and pier with the coast. The [test log](records/runs/california-through/README.md) distinguishes the full simulated journey, per-metre checks on the revised line and individual browser starts. Full regression and review of the game changes are in progress. No public game deployment.

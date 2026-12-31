@@ -6,6 +6,8 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 
 ## Looks
 
+- **Check the silhouette from the road.** A coastal survey used broad rows of heights and a finer aerial image. The colour loaded properly, but the cut in a headland was missing. Match a fixed approach view to a road photograph before changing exposure. Fit the grade and the land to the same height survey, then put extra readings where the profile would miss the rock. Run a bridge and two neighbouring triangulation windows as well as the single view. An observation belonging to another arm of a winding road can reach a tile that has never seen that arm.
+
 - **Judge rows from the driver's seat.** A planting passed cover and clearance checks yet the bushes followed the survey lines in parallel. Move estimates within each cell, then sample the floor and check cover, paving and buildings again. Preserve surveyed crowns and the same positions when returning.
 - **Measure the street wall at its door.** A six-metre building on a hillside looked four storeys high. Starting its ridge above the highest corner put a whole bank under the shop. Register the real outline and its elevation survey, keep the eaves clear of coarse terrain, and sample the ground under the entrance for the layout. Compare at driver height. Looking down at the roof hid the error.
 - **Check the plant parcel and the view together.** A road could know thousands of plausible roots and draw no leaves. Ask for roots in the active world frame, share one renderer and check the actual near and far batches at a join. Use the packed plant atlas when measuring memory. With loose source pictures the same view charged the card many times as much for the leaves.
