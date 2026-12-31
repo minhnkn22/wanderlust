@@ -1,5 +1,6 @@
 {
   "credit": "© OpenStreetMap contributors · US Census · Mapzen · USGS · USDA",
+  "wear": {"sheet":"res://data/story/malibu_road/worn.json","strength":0.78},
   "side": "right", "speed": 24.6, "budget_usec": 3000, "water": "O",
   "plants": {"W": 8, "T": 9, "C": 5, "G": 8, "U": 17},
   "green": {"W": 0.95, "T": 0.85, "C": 0.57, "G": 0.28, "S": 0, "U": 0.08},

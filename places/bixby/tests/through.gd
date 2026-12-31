@@ -72,6 +72,7 @@ func move_near(gate: Dictionary) -> void:
 		var at: float = game.road.station(game.ride.car.position)
 		check(absf(at-gate.to.station_m)<1., label+" own frame")
 		check(game._where().is_finite(),label+" weather location")
+		check(game.road.look.has("road_wear") and game.road.look.road_wear.sheet != null, label+" pavement survey loaded")
 		check(game.road.clear(game.ride.car.transform,game.ride._half),label+" car clear")
 		check(not game.hud_dict().coast.is_empty(),label+" directions")
 		check(game.ride.driver.driving_itself(), label+" driver resumes")
@@ -83,6 +84,13 @@ func run() -> void:
 	game.saves = OS.get_cache_dir().path_join("through-%d" % OS.get_process_id())
 	root.add_child(game)
 	await process_frame
+	var ground := ["grass_ground"]
+	for key in ["weathered_planks","weathered_brown_planks","sandstone_blocks_05","roof_slates_03"]:
+		var row := {"scan":key,"keep_raw":true}
+		check(not game._wants_scan(row,ground,false), "Profile downloaded " + key)
+		check(game._wants_scan(row,ground,true), "House layer missing for " + key)
+	check(game._wants_scan({"scan":"grass_ground","keep_raw":true},ground,false), "Missing ground layer")
+	check(game._wants_scan({"scan":"clean_asphalt","keep_raw":false},ground,false), "Missing road surface")
 	game.journey.skip_opening()
 	game.set_process(false)
 	game.hud.curtain.seconds = .01

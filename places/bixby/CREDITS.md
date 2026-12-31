@@ -4,6 +4,10 @@ One row for each source. "Use" is measured, stand-in, estimated or reference onl
 
 | What | Maker | Address | Date | Licence | Use |
 | --- | --- | --- | --- | --- | --- |
+| Malibu Pier, deck and palms | Wanderlust, © OpenStreetMap contributors, USGS 3DEP | [Construction, map and source files](sources/through/malibu_landing/README.md), [local measurement sources](../../DATA.md) | 31 Dec 2026 conversion | original work, ODbL 1.0 map, public domain lidar | measured outline, estimated fittings |
+| Pier planks and signs | Rob Tuytel, Poly Haven, The Inter Project Authors | [Wood Planks Grey](https://polyhaven.com/a/wood_planks_grey), [Inter](https://github.com/rsms/inter) | 31 Dec 2026 conversion | CC0 1.0, SIL OFL 1.1 | scan and rasterised lettering |
+| Malibu pavement | NOAA | [Calibrated strip](../../godot/regions/malibu_road/worn.json), [source notes](../../DATA.md) | 28 Jan 2025 | US public domain | 2,740 m example reused on other approaches |
+| 1.68 m charging post | Atum World | [Geometry credits](game/assets/forecourt/charging_post/CREDITS.md) | 31 Dec 2026 | Atum World licence | invented locations, unbranded |
 | Willow Creek and Gorda street extracts | © OpenStreetMap contributors | https://overpass-api.de/api/interpreter, boxes and hashes in each map/map.json | 29 December 2026 | [ODbL 1.0](https://www.openstreetmap.org/copyright) | measured |
 | Willow Creek ground, paint, tree heights and roofs | USDA NAIP, USGS 3DEP and NOAA CoNED | [Survey addresses and terms](../../docs/coast-south.md), exact sheets in sources/stretches/willow_creek | 18 May 2022, 4 June 2024, laser 2016 and 2018, ground 2017, accessed 29 December 2026 | public domain | measured, two roofs inferred |
 | Willow Creek Bridge | FHWA National Bridge Inventory 44 0066 | https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0 | 1961, retrieved 29 December 2026 | public domain | length, width and spans measured, supports and railing inferred |

@@ -1,5 +1,9 @@
 # Where the work stands
 
+## Malibu Pier and the through route · 31 December 2026
+
+Driving assist now reaches the hotel from the southern road in a single accelerated run. Automatic stops look for a shoulder along the planned route. The next iteration adds [the pier](sources/through/malibu_landing/README.md), 15 palms, the local height and shoreline survey, and the corrected road registration. Native pier checks and a MacBook Chrome visit passed. The shops are scenery. See [current evidence and outstanding tests](../../records/runs/california-through/README.md).
+
 ## California by road · 31 December 2026
 
 Use [the through drive](README.md#the-through-drive). The combined engine pin includes the surveyed road profiles, linked lane maps and isolated rear-view glass. The southern and northern approaches and final city streets stream beside the detailed surveys. Both full and reduced map transitions ran on the M2 Air. [Current evidence](../../records/runs/california-through/README.md).

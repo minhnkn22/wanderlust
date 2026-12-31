@@ -97,3 +97,19 @@ var options := {
 See the [profile road](../onward/README.md#plants-on-a-profile-road) for vegetation, and `tests/anka_profile_land.gd` for fixtures on a hillside and an estuary.
 
 In a five-section headless check with Godot 4.7.2, retained static memory after building and drawing one section ranged from 3.3 to 8.8 MB with the optional appearance and 3.3 to 7.7 MB with the earlier simple finish. The busiest section had 1,692 buildings. Its geometry grew from 40,443 triangles to 69,779. That measurement excludes graphics memory for scans, cars and the shared Thicket. An 880 × 496 comparison from a car with 187 adjacent buildings and a parking survey used 112.7 MB in textures with a GPU-packed atlas, against 104.2 MB without planting. Actual frame times depend on the renderer and hardware.
+
+### Photographed asphalt on a profile
+
+A profile can use the same `streets/worn.gd` survey as a car park or town. The existing profile lane shader still supplies the anti-aliased markings. One optional texture array supplies the variations in the asphalt beneath the paint. Load it once per road, outside the section loop.
+
+```gdscript
+var wear := preload("res://addons/anka_world/streets/worn.gd").new()
+if wear.open(surface_survey):
+    road.look.road_wear = wear
+    road.look.wear_start = 13000.0
+    road.look.wear_strength = 0.7
+```
+
+`wear_start` is the station in profile metres corresponding to station zero of the photograph. It defaults to zero. If the sheet's `from` is 100 and `wear_start` is 13000, the first photographed pixel starts at metre 13100. The sheet extends by reflection outside its measured interval. Lateral metres on the right of the road are negative in the photo. Align the centre of the survey to the road and document the difference in widths.
+
+A section begins its own dash coordinates. The material receives the corresponding offset into the reflected pair of sheet lengths, computed before conversion to GPU floats. No road geometry or extra draw is needed. The photographed shader adds one array sampler and one filtered texture read. A plain profile keeps its old shader. A caller's `look.asphalt` still takes precedence. The same wear field can be reused in a second place as an explicitly labelled estimate.

@@ -1,0 +1,582 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCENE sm: streets 104 ms, places 1110 ms
+DASH sm 251.7 ms
+STORY READY at (441.9695, 13.73, 1226.894)
+DASH south_000 7.3 ms
+SCENE south: road 1410 ms
+DRIVE south_000 0.0 s, 0.000 km, 0.0 m/s, 9.60 h, 78.0%, (1485.047, 6.192724, 911.9182), 70.00 m, 11 cars,
+DASH south_001 5.9 ms
+DRIVE south_001 173.3 s, 3.449 km, 21.3 m/s, 9.67 h, 77.3%, (1597.334, 9.497722, 134.4873), 3518.21 m, 11 cars,
+DASH south_002 5.8 ms
+DRIVE south_002 345.7 s, 6.967 km, 20.8 m/s, 9.72 h, 76.6%, (1694.36, 13.99688, -184.711), 7036.28 m, 11 cars,
+DASH south_003 5.7 ms
+DRIVE south_003 516.8 s, 10.488 km, 20.9 m/s, 9.77 h, 75.9%, (1754.773, 6.48895, 111.2011), 10557.05 m, 11 cars,
+Catch-up frames 11 from south_003 in 173 ms
+DASH south_004 6.8 ms
+DRIVE south_004 687.2 s, 14.010 km, 21.0 m/s, 9.81 h, 75.2%, (1758.906, 23.01632, -203.731), 14078.64 m, 11 cars,
+ARRIVAL cross-creek at 16653.2074935853
+DASH south_005 5.1 ms
+DRIVE south_005 862.8 s, 17.525 km, 20.9 m/s, 9.86 h, 74.4%, (1677.95, 5.0, -134.2), 17594.23 m, 11 cars,
+DASH south_006 5.0 ms
+DRIVE south_006 1030.3 s, 21.050 km, 21.0 m/s, 9.91 h, 73.7%, (1643.375, 38.22626, -462.8271), 21118.36 m, 11 cars,
+DASH south_007 4.8 ms
+DRIVE south_007 1197.9 s, 24.569 km, 21.0 m/s, 9.96 h, 73.0%, (1756.68, 14.49086, -360.3272), 24637.81 m, 11 cars,
+DASH south_008 5.3 ms
+DRIVE south_008 1365.3 s, 28.091 km, 21.0 m/s, 10.00 h, 72.3%, (1437.416, 42.82974, -160.8251), 28160.67 m, 11 cars,
+DASH south_009 4.9 ms
+DRIVE south_009 1532.3 s, 31.604 km, 21.2 m/s, 10.05 h, 71.6%, (1520.222, 4.5, 873.1868), 31673.77 m, 11 cars,
+DASH south_010 4.4 ms
+DRIVE south_010 1700.3 s, 35.124 km, 21.0 m/s, 10.09 h, 70.9%, (1734.207, 35.68627, 255.1333), 35193.91 m, 11 cars,
+DASH south_011 4.7 ms
+DRIVE south_011 1867.8 s, 38.649 km, 21.0 m/s, 10.14 h, 70.2%, (1721.48, 36.80822, 300.006), 38718.62 m, 11 cars,
+DASH south_012 4.5 ms
+DRIVE south_012 2035.4 s, 42.171 km, 20.9 m/s, 10.19 h, 69.4%, (1579.861, 22.49759, 765.6425), 42241.05 m, 11 cars,
+DASH south_013 5.5 ms
+DRIVE south_013 2202.9 s, 45.692 km, 20.9 m/s, 10.23 h, 68.7%, (1692.61, 13.01055, 411.0955), 45762.32 m, 11 cars,
+DASH south_014 4.9 ms
+DRIVE south_014 2376.6 s, 49.209 km, 18.5 m/s, 10.28 h, 68.0%, (1513.466, 15.98742, 991.1595), 49279.84 m, 11 cars,
+DRIVE south_014 2415.2 s, 50.001 km, 19.1 m/s, 10.29 h, 67.8%, (904.4139, 6.415588, 598.8167), 50070.61 m, 11 cars,
+DASH south_015 8.6 ms
+DRIVE south_015 2545.8 s, 52.732 km, 20.9 m/s, 10.33 h, 67.3%, (1532.617, 10.6745, 682.1875), 52801.20 m, 11 cars,
+DASH south_016 5.0 ms
+DRIVE south_016 2717.7 s, 56.248 km, 20.9 m/s, 10.38 h, 66.6%, (809.0068, 4.5, 1487.796), 56318.57 m, 11 cars,
+DASH south_017 4.2 ms
+DRIVE south_017 2891.1 s, 59.764 km, 20.9 m/s, 10.43 h, 65.9%, (1030.484, 4.0, 1502.694), 59835.00 m, 11 cars,
+DASH south_018 4.6 ms
+DRIVE south_018 3058.4 s, 63.285 km, 21.0 m/s, 10.47 h, 65.1%, (1436.264, 5.5, 986.491), 63355.32 m, 11 cars,
+DASH south_019 4.7 ms
+DRIVE south_019 3226.6 s, 66.805 km, 12.5 m/s, 10.52 h, 64.4%, (1334.758, 10.99727, 1040.78), 66876.75 m, 11 cars,
+DASH south_020 4.4 ms
+DRIVE south_020 3407.6 s, 70.301 km, 21.2 m/s, 10.57 h, 63.7%, (212.0938, 13.0, 1611.874), 70372.34 m, 11 cars,
+DASH south_021 5.3 ms
+DRIVE south_021 3577.0 s, 73.816 km, 20.9 m/s, 10.62 h, 63.0%, (432.2671, 20.51241, 1601.836), 73888.75 m, 11 cars,
+DASH south_022 4.6 ms
+DRIVE south_022 3750.3 s, 77.330 km, 21.0 m/s, 10.67 h, 62.3%, (1552.032, 21.18523, 850.4661), 77399.94 m, 11 cars,
+DASH south_023 5.6 ms
+DRIVE south_023 3917.7 s, 80.852 km, 20.9 m/s, 10.71 h, 61.6%, (1584.829, 46.5, 431.8974), 80922.32 m, 11 cars,
+DASH south_024 6.2 ms
+DRIVE south_024 4085.4 s, 84.373 km, 20.9 m/s, 10.76 h, 60.9%, (1546.49, 17.50265, 849.4969), 84443.42 m, 11 cars,
+DASH south_025 5.4 ms
+DRIVE south_025 4252.6 s, 87.892 km, 21.0 m/s, 10.81 h, 60.2%, (1704.538, 11.48621, 476.4711), 87963.01 m, 11 cars,
+DASH south_026 5.2 ms
+DRIVE south_026 4420.1 s, 91.417 km, 21.0 m/s, 10.85 h, 59.4%, (1326.374, 37.32328, 1055.728), 91487.41 m, 11 cars,
+DASH south_027 4.9 ms
+DRIVE south_027 4595.8 s, 94.920 km, 21.2 m/s, 10.90 h, 58.7%, (1447.658, 4.002617, 960.821), 94991.30 m, 11 cars,
+DASH south_028 5.2 ms
+DRIVE south_028 4763.1 s, 98.443 km, 21.0 m/s, 10.95 h, 58.0%, (1288.676, 4.502745, 779.7334), 98511.82 m, 11 cars,
+DRIVE south_028 4837.6 s, 100.001 km, 21.1 m/s, 10.97 h, 57.7%, (20.99939, 5.5, 445.0892), 100072.49 m, 11 cars,
+DASH south_029 4.8 ms
+DRIVE south_029 4930.7 s, 101.961 km, 21.0 m/s, 10.99 h, 57.3%, (1216.696, 5.013259, 1123.838), 102032.30 m, 11 cars,
+DASH south_030 5.1 ms
+DRIVE south_030 5098.7 s, 105.483 km, 20.1 m/s, 11.04 h, 56.6%, (1336.082, 7.82728, 1020.925), 105553.21 m, 11 cars,
+DASH south_031 5.7 ms
+DRIVE south_031 5266.2 s, 109.003 km, 21.0 m/s, 11.09 h, 55.9%, (1438.204, 7.0, 632.51), 109073.43 m, 11 cars,
+DASH south_032 6.1 ms
+DRIVE south_032 5433.9 s, 112.523 km, 21.0 m/s, 11.13 h, 55.2%, (1353.018, 34.87442, 768.8622), 112593.55 m, 11 cars,
+DASH south_033 5.4 ms
+DRIVE south_033 5601.6 s, 116.044 km, 21.0 m/s, 11.18 h, 54.4%, (1554.081, 10.5, 767.4031), 116114.07 m, 11 cars,
+DASH south_034 7.4 ms
+DRIVE south_034 5769.1 s, 119.567 km, 20.8 m/s, 11.23 h, 53.7%, (1724.835, 10.50256, 130.5764), 119637.48 m, 11 cars,
+DASH south_035 7.3 ms
+DRIVE south_035 5936.5 s, 123.089 km, 20.9 m/s, 11.27 h, 53.0%, (1763.407, 23.80792, 14.11371), 123159.72 m, 11 cars,
+DASH south_036 7.7 ms
+DRIVE south_036 6104.0 s, 126.613 km, 20.9 m/s, 11.32 h, 52.3%, (1564.951, 14.32097, -163.1269), 126682.25 m, 11 cars,
+DASH south_037 6.4 ms
+DRIVE south_037 6271.3 s, 130.134 km, 20.9 m/s, 11.37 h, 51.6%, (1506.216, 6.014749, -455.5254), 130203.95 m, 11 cars,
+DASH south_038 6.2 ms
+DRIVE south_038 6438.8 s, 133.653 km, 20.9 m/s, 11.41 h, 50.9%, (1503.598, 16.49737, 795.7104), 133723.93 m, 11 cars,
+ARRIVAL santa-barbara at 133659.083635193
+DASH south_039 5.3 ms
+DRIVE south_039 6606.2 s, 137.175 km, 21.0 m/s, 11.46 h, 50.1%, (1506.123, 46.58706, 646.2552), 137245.04 m, 11 cars,
+DASH south_040 5.2 ms
+DRIVE south_040 6773.6 s, 140.697 km, 21.0 m/s, 11.51 h, 49.4%, (1752.787, 38.80237, 30.35504), 140767.38 m, 11 cars,
+DASH south_041 5.1 ms
+DRIVE south_041 6941.0 s, 144.220 km, 21.0 m/s, 11.55 h, 48.7%, (1703.683, 22.69317, -213.8563), 144289.59 m, 11 cars,
+DASH south_042 6.7 ms
+DRIVE south_042 7108.4 s, 147.744 km, 21.0 m/s, 11.60 h, 48.0%, (1663.88, 9.802074, -353.3423), 147813.83 m, 11 cars,
+DRIVE south_042 7215.7 s, 150.002 km, 20.6 m/s, 11.63 h, 47.5%, (-545.3962, 21.99885, 75.50484), 150070.89 m, 11 cars,
+DASH south_043 4.9 ms
+DRIVE south_043 7275.8 s, 151.267 km, 20.9 m/s, 11.65 h, 47.3%, (1668.779, 30.12606, 248.2045), 151337.17 m, 11 cars,
+DASH south_044 5.3 ms
+DRIVE south_044 7443.2 s, 154.790 km, 20.9 m/s, 11.69 h, 46.6%, (1707.12, 31.33547, 493.9768), 154860.85 m, 11 cars,
+DASH south_045 5.4 ms
+DRIVE south_045 7610.6 s, 158.312 km, 20.9 m/s, 11.74 h, 45.9%, (1503.594, 29.01253, 729.7811), 158382.96 m, 11 cars,
+DASH south_046 5.5 ms
+DRIVE south_046 7778.1 s, 161.836 km, 20.9 m/s, 11.79 h, 45.1%, (1820.595, 44.02715, 165.6288), 161906.28 m, 11 cars,
+DASH south_047 5.2 ms
+DRIVE south_047 7945.5 s, 165.360 km, 20.9 m/s, 11.83 h, 44.4%, (1797.422, 36.99741, 33.54669), 165429.71 m, 11 cars,
+DASH south_048 6.0 ms
+DRIVE south_048 8112.9 s, 168.882 km, 20.9 m/s, 11.88 h, 43.7%, (1631.248, 21.12479, -167.0681), 168952.54 m, 11 cars,
+DASH south_049 7.9 ms
+DRIVE south_049 8280.3 s, 172.404 km, 21.0 m/s, 11.93 h, 43.0%, (1584.75, 29.30449, 552.0352), 172474.31 m, 11 cars,
+DASH south_050 5.6 ms
+DRIVE south_050 8447.7 s, 175.927 km, 20.9 m/s, 11.97 h, 42.3%, (1711.938, 29.73159, -207.1287), 175997.04 m, 11 cars,
+DASH south_051 4.9 ms
+DRIVE south_051 8615.0 s, 179.449 km, 21.0 m/s, 12.02 h, 41.6%, (1673.209, 28.1956, 132.2692), 179519.05 m, 11 cars,
+DASH south_052 6.3 ms
+DRIVE south_052 8782.5 s, 182.974 km, 20.9 m/s, 12.06 h, 40.8%, (662.5709, 44.66743, 1088.333), 183043.66 m, 11 cars,
+SERVICE gaviota_rest_nb water 48 -> 48 approach (660.4772, 44.63719, 1088.358)
+SERVICE gaviota_rest_nb water 48 -> 48 pull_off (-460.2468, 16.64545, 495.1629)
+SERVICE gaviota_rest_nb water 48 -> 48 parked (-466.4475, 16.06907, 469.5674)
+SERVICE gaviota_rest_nb water 48 -> 48 wait_gap (-466.4475, 16.06907, 469.5674)
+SERVICE gaviota_rest_nb water 48 -> 48 rejoin (-466.4475, 16.06907, 469.5674)
+DASH south_053 6.6 ms
+DRIVE south_053 8967.8 s, 186.491 km, 20.1 m/s, 12.16 h, 40.1%, (448.9503, 69.1103, 1057.18), 186560.92 m, 11 cars,
+DASH south_054 5.3 ms
+DRIVE south_054 9143.0 s, 190.003 km, 20.9 m/s, 12.20 h, 39.4%, (1698.835, 144.4597, 375.8026), 190072.65 m, 11 cars,
+DASH south_055 8.8 ms
+DRIVE south_055 9310.7 s, 193.526 km, 20.9 m/s, 12.25 h, 38.7%, (1586.53, 296.7225, 22.65356), 193595.43 m, 11 cars,
+DASH south_056 7.0 ms
+DRIVE south_056 9478.1 s, 197.048 km, 20.9 m/s, 12.30 h, 38.0%, (1414.138, 230.9117, 727.7502), 197116.39 m, 11 cars,
+DRIVE south_056 9618.5 s, 200.001 km, 20.8 m/s, 12.34 h, 37.4%, (-1120.607, 182.5421, -286.5141), 200071.90 m, 11 cars,
+Catch-up frames 1 from south_056 in 4 ms
+DASH south_057 8.4 ms
+DRIVE south_057 9645.4 s, 200.567 km, 21.0 m/s, 12.34 h, 37.3%, (881.5735, 103.8421, 1542.043), 200637.84 m, 11 cars,
+Catch-up frames 19 from south_057 in 150 ms
+DASH south_058 12.8 ms
+DRIVE south_058 9812.6 s, 204.086 km, 21.0 m/s, 12.39 h, 36.6%, (1005.297, 88.24641, 1330.933), 204157.00 m, 11 cars,
+Catch-up frames 13 from south_058 in 120 ms
+DASH south_059 10.0 ms
+DRIVE south_059 9984.6 s, 207.606 km, 19.9 m/s, 12.44 h, 35.8%, (1225.364, 67.49691, 771.988), 207675.08 m, 11 cars,
+DASH south_060 9.3 ms
+DRIVE south_060 10154.9 s, 211.125 km, 20.4 m/s, 12.49 h, 35.1%, (696.6218, 65.87273, 1412.574), 211194.83 m, 11 cars,
+DASH south_061 8.3 ms
+DRIVE south_061 10325.9 s, 214.640 km, 20.9 m/s, 12.53 h, 34.4%, (953.3556, 82.99744, 1098.208), 214711.82 m, 11 cars,
+DASH south_062 8.3 ms
+DRIVE south_062 10509.5 s, 218.146 km, 21.1 m/s, 12.58 h, 33.7%, (549.1785, 33.69418, 1355.854), 218214.83 m, 11 cars,
+Catch-up frames 13 from south_062 in 37 ms
+DASH south_063 14.3 ms
+DRIVE south_063 10683.8 s, 221.649 km, 21.2 m/s, 12.63 h, 33.0%, (44.11133, 16.02286, 1616.887), 221721.35 m, 11 cars,
+Catch-up frames 26 from south_063 in 43 ms
+DASH south_064 12.6 ms
+DRIVE south_064 10856.7 s, 225.160 km, 20.8 m/s, 12.68 h, 32.3%, (1301.008, 34.85593, 1096.826), 225231.11 m, 11 cars,
+DASH south_065 12.2 ms
+DRIVE south_065 11024.3 s, 228.681 km, 20.9 m/s, 12.73 h, 31.6%, (875.4333, 85.37256, 1376.823), 228752.65 m, 11 cars,
+DASH south_066 14.0 ms
+DRIVE south_066 11191.7 s, 232.201 km, 21.0 m/s, 12.77 h, 30.8%, (622.7542, 147.8275, 1505.022), 232271.91 m, 11 cars,
+DASH south_067 12.7 ms
+DRIVE south_067 11366.3 s, 235.706 km, 21.2 m/s, 12.82 h, 30.1%, (-1355.135, 191.0891, 753.4379), 235778.84 m, 11 cars,
+DASH south_068 22.9 ms
+DRIVE south_068 11534.8 s, 239.225 km, 21.0 m/s, 12.87 h, 29.4%, (-1484.358, 77.82252, 940.7856), 239299.20 m, 11 cars,
+DASH south_069 12.4 ms
+DRIVE south_069 11702.1 s, 242.745 km, 21.0 m/s, 12.92 h, 28.7%, (-585.8115, 188.6337, 1418.216), 242818.99 m, 11 cars,
+DASH south_070 16.4 ms
+DRIVE south_070 11874.0 s, 246.264 km, 20.9 m/s, 12.96 h, 28.0%, (171.5391, 172.2538, 1727.532), 246335.60 m, 11 cars,
+Catch-up frames 22 from south_070 in 39 ms
+DASH south_071 14.3 ms
+DRIVE south_071 12041.2 s, 249.781 km, 20.9 m/s, 13.01 h, 27.3%, (910.1191, 68.73067, 1301.664), 249852.97 m, 11 cars,
+DRIVE south_071 12051.7 s, 250.001 km, 20.7 m/s, 13.01 h, 27.2%, (911.0677, 109.8109, 1081.47), 250073.20 m, 11 cars,
+Catch-up frames 43 from south_071 in 137 ms
+DASH south_072 15.1 ms
+DRIVE south_072 12209.0 s, 253.302 km, 21.0 m/s, 13.06 h, 26.6%, (1589.468, 70.71572, 889.2424), 253372.06 m, 11 cars,
+Catch-up frames 38 from south_072 in 100 ms
+DASH south_073 21.6 ms
+DRIVE south_073 12376.4 s, 256.826 km, 20.9 m/s, 13.10 h, 25.8%, (1394.565, 48.30854, 962.9605), 256896.26 m, 11 cars,
+Catch-up frames 49 from south_073 in 156 ms
+DASH south_074 15.3 ms
+DRIVE south_074 12543.7 s, 260.347 km, 21.0 m/s, 13.15 h, 25.1%, (1213.663, 22.59471, 1269.98), 260417.31 m, 11 cars,
+Catch-up frames 38 from south_074 in 90 ms
+DASH south_075 17.4 ms
+DRIVE south_075 12711.4 s, 263.866 km, 21.0 m/s, 13.20 h, 24.4%, (299.2672, 28.23675, 1685.465), 263937.73 m, 11 cars,
+Catch-up frames 52 from south_075 in 262 ms
+DASH south_076 17.6 ms
+DRIVE south_076 12878.6 s, 267.384 km, 21.0 m/s, 13.24 h, 23.7%, (-229.7735, 15.44021, 1794.691), 267456.68 m, 11 cars,
+Catch-up frames 58 from south_076 in 231 ms
+DASH south_077 17.7 ms
+DRIVE south_077 13048.1 s, 270.904 km, 20.9 m/s, 13.29 h, 23.0%, (-295.2858, 27.48555, 1789.472), 270975.81 m, 11 cars,
+Catch-up frames 62 from south_077 in 288 ms
+DASH south_078 19.5 ms
+DRIVE south_078 13215.7 s, 274.421 km, 21.0 m/s, 13.34 h, 22.3%, (347.4167, 23.03462, 1450.947), 274493.52 m, 11 cars,
+Catch-up frames 54 from south_078 in 242 ms
+DASH south_079 18.0 ms
+DRIVE south_079 13387.7 s, 277.941 km, 20.9 m/s, 13.39 h, 21.6%, (1008.661, 44.18213, 787.8232), 278010.59 m, 11 cars,
+Catch-up frames 68 from south_079 in 324 ms
+DASH south_080 16.5 ms
+DRIVE south_080 13560.4 s, 281.455 km, 20.9 m/s, 13.43 h, 20.8%, (-624.791, 16.89683, 1580.361), 281527.51 m, 11 cars,
+Catch-up frames 38 from south_080 in 82 ms
+DASH south_081 13.0 ms
+DRIVE south_081 13733.2 s, 284.970 km, 12.1 m/s, 13.48 h, 20.1%, (1389.967, 21.51036, 349.4574), 285041.78 m, 11 cars,
+Catch-up frames 47 from south_081 in 191 ms
+DASH south_082 10.4 ms
+DRIVE south_082 13913.3 s, 288.488 km, 16.5 m/s, 13.53 h, 19.4%, (956.4131, 5.377108, 1468.761), 288558.33 m, 11 cars,
+SERVICE pismo_pacific_terrace battery 76 -> 76 approach (955.3652, 8.554098, 1468.441)
+SERVICE pismo_pacific_terrace battery 76 -> 76 pull_off (-461.9654, 7.0, -437.257)
+SERVICE pismo_pacific_terrace battery 76 -> 76 parked (-468.0967, 6.965621, -462.6835)
+SERVICE pismo_pacific_terrace battery 76 -> 76 wait_gap (-468.0967, 6.965621, -462.6835)
+SERVICE pismo_pacific_terrace battery 76 -> 76 rejoin (-468.0967, 6.96562, -462.6835)
+DASH south_083 14.7 ms
+DRIVE south_083 14135.3 s, 292.004 km, 20.9 m/s, 14.35 h, 99.8%, (923.2212, 7.012533, 1453.192), 292074.41 m, 11 cars,
+ARRIVAL pismo at 294119.508154611
+Catch-up frames 33 from south_083 in 82 ms
+DASH south_084 12.4 ms
+DRIVE south_084 14317.2 s, 295.519 km, 21.0 m/s, 14.40 h, 99.1%, (1604.92, 21.2667, 790.2405), 295588.25 m, 11 cars,
+Catch-up frames 33 from south_084 in 80 ms
+DASH south_085 14.3 ms
+DRIVE south_085 14484.5 s, 299.041 km, 21.0 m/s, 14.45 h, 98.4%, (737.7515, 17.04239, 1567.037), 299110.72 m, 11 cars,
+DRIVE south_085 14530.2 s, 300.001 km, 20.7 m/s, 14.46 h, 98.2%, (119.299, 38.51251, 847.2104), 300071.23 m, 11 cars,
+Catch-up frames 25 from south_085 in 54 ms
+DASH south_086 10.4 ms
+DRIVE south_086 14651.8 s, 302.560 km, 20.9 m/s, 14.49 h, 97.6%, (-287.5641, 18.49721, 1609.019), 302631.38 m, 11 cars,
+Catch-up frames 16 from south_086 in 28 ms
+DASH south_087 12.8 ms
+DRIVE south_087 14819.0 s, 306.078 km, 20.9 m/s, 14.54 h, 96.9%, (-679.4548, 22.12874, 1500.09), 306149.95 m, 11 cars,
+Catch-up frames 32 from south_087 in 68 ms
+DASH south_088 12.3 ms
+DRIVE south_088 14986.2 s, 309.595 km, 20.9 m/s, 14.58 h, 96.2%, (-433.4282, 19.96667, 1603.885), 309667.27 m, 11 cars,
+Catch-up frames 53 from south_088 in 204 ms
+DASH south_089 13.2 ms
+DRIVE south_089 15153.5 s, 313.115 km, 20.9 m/s, 14.63 h, 95.5%, (73.11581, 59.49721, 1513.475), 313187.35 m, 11 cars,
+Catch-up frames 6 from south_089 in 18 ms
+DASH south_090 12.4 ms
+DRIVE south_090 15328.5 s, 316.625 km, 21.1 m/s, 14.68 h, 94.8%, (1417.598, 95.48891, 747.5806), 316695.71 m, 11 cars,
+Catch-up frames 15 from south_090 in 23 ms
+DASH south_091 10.8 ms
+DRIVE south_091 15495.9 s, 320.148 km, 20.9 m/s, 14.73 h, 94.1%, (1606.825, 64.38099, 710.5195), 320216.60 m, 11 cars,
+DASH south_092 12.7 ms
+DRIVE south_092 15663.2 s, 323.668 km, 21.0 m/s, 14.77 h, 93.4%, (1406.513, 81.00334, 908.8195), 323737.65 m, 11 cars,
+Catch-up frames 15 from south_092 in 20 ms
+DASH south_093 9.0 ms
+DRIVE south_093 15830.6 s, 327.189 km, 20.9 m/s, 14.82 h, 92.6%, (1546.136, 21.13024, 727.2581), 327259.66 m, 11 cars,
+Catch-up frames 7 from south_093 in 28 ms
+DASH south_094 10.3 ms
+DRIVE south_094 15998.0 s, 330.714 km, 20.9 m/s, 14.87 h, 91.9%, (1748.527, 13.19372, 395.4514), 330783.38 m, 11 cars,
+Catch-up frames 5 from south_094 in 26 ms
+DASH south_095 9.2 ms
+DRIVE south_095 16165.4 s, 334.237 km, 20.9 m/s, 14.91 h, 91.2%, (715.3074, 31.84908, 1541.261), 334306.82 m, 11 cars,
+DASH south_096 8.2 ms
+DRIVE south_096 16332.6 s, 337.755 km, 20.9 m/s, 14.96 h, 90.5%, (790.0193, 13.68923, 1555.887), 337826.26 m, 11 cars,
+Catch-up frames 22 from south_096 in 81 ms
+DASH south_097 59.6 ms
+DRIVE south_097 16499.8 s, 341.273 km, 21.0 m/s, 15.00 h, 89.8%, (903.0405, 17.21601, 1355.287), 341344.07 m, 11 cars,
+DASH south_098 9.4 ms
+DRIVE south_098 16667.2 s, 344.794 km, 21.0 m/s, 15.05 h, 89.1%, (1664.946, 20.70736, -183.0657), 344864.47 m, 11 cars,
+DASH south_099 9.0 ms
+DRIVE south_099 16834.9 s, 348.318 km, 21.0 m/s, 15.10 h, 88.4%, (1534.184, 23.82655, 776.9089), 348387.04 m, 11 cars,
+SERVICE estero_bluffs_rest comfort 60 -> 60 approach (1532.798, 23.84872, 776.7466)
+DRIVE south_099 16915.0 s, 350.002 km, 20.7 m/s, 15.12 h, 88.0%, (-35.04472, 16.14339, 197.4814), 350072.00 m, 11 cars, approach
+SERVICE estero_bluffs_rest comfort 60 -> 60 pull_off (-154.247, 14.70048, 115.1401)
+SERVICE estero_bluffs_rest comfort 60 -> 60 parked (-173.4229, 14.86257, 97.19193)
+SERVICE estero_bluffs_rest comfort 60 -> 60 wait_gap (-173.4229, 14.86257, 97.19193)
+SERVICE estero_bluffs_rest comfort 60 -> 60 rejoin (-173.4229, 14.86257, 97.19193)
+Catch-up frames 3 from south_099 in 5 ms
+DASH south_100 10.8 ms
+DRIVE south_100 17018.1 s, 351.839 km, 21.0 m/s, 15.26 h, 87.6%, (1160.714, 5.669626, 1240.001), 351908.43 m, 11 cars,
+Catch-up frames 5 from south_100 in 10 ms
+DASH south_101 9.0 ms
+DRIVE south_101 17185.4 s, 355.359 km, 20.9 m/s, 15.31 h, 86.9%, (1228.772, 25.92502, 1336.761), 355429.10 m, 11 cars,
+Catch-up frames 15 from south_101 in 17 ms
+DASH south_102 8.3 ms
+DRIVE south_102 17352.8 s, 358.881 km, 21.0 m/s, 15.36 h, 86.2%, (1111.23, 31.16701, 1334.939), 358949.95 m, 11 cars,
+Catch-up frames 40 from south_102 in 110 ms
+DASH south_103 19.7 ms
+DRIVE south_103 17520.1 s, 362.400 km, 20.9 m/s, 15.40 h, 85.5%, (1171.352, 16.02061, 1170.747), 362470.51 m, 11 cars,
+Catch-up frames 42 from south_103 in 136 ms
+DASH south_104 12.6 ms
+DRIVE south_104 17687.6 s, 365.921 km, 21.0 m/s, 15.45 h, 84.8%, (1375.973, 50.69204, 851.6938), 365989.61 m, 11 cars,
+Catch-up frames 37 from south_104 in 134 ms
+DASH south_105 10.2 ms
+DRIVE south_105 17855.3 s, 369.442 km, 20.9 m/s, 15.50 h, 84.1%, (755.5874, 20.0, 1516.127), 369511.04 m, 11 cars,
+Catch-up frames 15 from south_105 in 28 ms
+DASH south_106 11.4 ms
+DRIVE south_106 18022.5 s, 372.960 km, 20.9 m/s, 15.54 h, 83.4%, (1201.146, 7.438092, 1365.94), 373029.99 m, 11 cars,
+Catch-up frames 30 from south_106 in 129 ms
+DASH south_107 12.7 ms
+DRIVE south_107 18189.8 s, 376.481 km, 20.9 m/s, 15.59 h, 82.6%, (1287.248, 11.943, 1107.428), 376550.55 m, 11 cars,
+SERVICE san_simeon_pre_big_sur water 84 -> 84 approach (1286.385, 19.07413, 1106.331)
+SERVICE san_simeon_pre_big_sur water 84 -> 84 pull_off (-374.4829, 15.5, -931.4029)
+SERVICE san_simeon_pre_big_sur water 84 -> 84 parked (-385.3772, 15.332, -941.244)
+SERVICE san_simeon_pre_big_sur water 84 -> 84 wait_gap (-385.3772, 15.332, -941.244)
+SERVICE san_simeon_pre_big_sur water 84 -> 84 rejoin (-385.3772, 15.332, -941.244)
+DASH south_108 12.0 ms
+DRIVE south_108 18391.0 s, 380.003 km, 21.0 m/s, 15.78 h, 81.9%, (1537.085, 13.88066, 679.8044), 380071.00 m, 11 cars,
+DASH south_109 10.1 ms
+DRIVE south_109 18560.7 s, 383.527 km, 21.0 m/s, 15.83 h, 81.2%, (1587.838, 22.52096, 406.1753), 383594.61 m, 11 cars,
+ARRIVAL piedras-blancas at 385709.863491882
+DASH south_110 10.0 ms
+DRIVE south_110 18729.1 s, 387.047 km, 20.7 m/s, 15.88 h, 80.5%, (1371.827, 5.002826, 871.4762), 387115.29 m, 11 cars,
+DASH south_111 10.8 ms
+DRIVE south_111 18897.7 s, 390.576 km, 21.0 m/s, 15.92 h, 79.8%, (779.491, 16.81478, 1346.136), 390644.71 m, 11 cars,
+DASH south_112 9.1 ms
+DRIVE south_112 19067.2 s, 394.156 km, 21.0 m/s, 15.97 h, 79.0%, (495.9153, 17.5, 1539.041), 394223.90 m, 11 cars,
+Catch-up frames 17 from south_112 in 28 ms
+DASH south_113 10.6 ms
+DRIVE south_113 19238.1 s, 397.682 km, 21.0 m/s, 16.02 h, 78.3%, (129.0083, 27.54037, 1637.225), 397751.82 m, 11 cars,
+DRIVE south_113 19348.3 s, 400.000 km, 21.4 m/s, 16.05 h, 77.9%, (368.8804, 40.79911, -668.0027), 400070.18 m, 11 cars,
+Catch-up frames 48 from south_113 in 237 ms
+DASH south_114 10.2 ms
+DRIVE south_114 19406.2 s, 401.202 km, 20.9 m/s, 16.06 h, 77.6%, (398.0135, 38.98902, 1338.11), 401270.58 m, 11 cars,
+ARRIVAL ragged-point at 404181.4909557
+Catch-up frames 42 from south_114 in 364 ms
+DASH south_115 10.1 ms
+DRIVE south_115 19628.4 s, 404.680 km, 18.5 m/s, 16.13 h, 76.9%, (929.5096, 56.51699, 1112.105), 404748.38 m, 11 cars,
+DASH south_116 10.3 ms
+DRIVE south_116 19873.7 s, 408.106 km, 10.8 m/s, 16.20 h, 76.2%, (931.4735, 221.9877, 544.2549), 408173.51 m, 11 cars,
+Catch-up frames 21 from south_116 in 161 ms
+DASH south_117 11.1 ms
+DRIVE south_117 20095.7 s, 411.572 km, 13.2 m/s, 16.26 h, 75.5%, (1099.462, 84.95995, 1129.255), 411642.31 m, 11 cars,
+Catch-up frames 15 from south_117 in 127 ms
+DASH south_118 12.0 ms
+DRIVE south_118 20315.6 s, 415.056 km, 12.6 m/s, 16.32 h, 74.8%, (971.6771, 109.4769, 1278.262), 415126.67 m, 11 cars,
+DASH south_119 7.1 ms
+DRIVE south_119 20530.6 s, 418.543 km, 20.0 m/s, 16.38 h, 74.1%, (1287.8, 27.68793, 781.5305), 418613.83 m, 11 cars,
+DASH gorda 9.9 ms
+SCENE big_sur: road 404 ms
+DRIVE gorda 20687.6 s, 421.664 km, 15.6 m/s, 16.43 h, 73.5%, (1166.277, 84.61961, 1365.899), 0.00 m, 11 cars,
+ARRIVAL gorda at 422375.742095937
+Catch-up frames 1966 from gorda in 2037 ms
+DASH willow_creek 18.8 ms
+DRIVE willow_creek 20861.7 s, 425.000 km, 16.3 m/s, 16.47 h, 72.8%, (44.39661, 38.7534, 1070.51), 0.00 m, 11 cars,
+Catch-up frames 1544 from willow_creek in 2607 ms
+DASH plaskett 24.5 ms
+DRIVE plaskett 20992.6 s, 427.499 km, 23.9 m/s, 16.51 h, 72.3%, (233.1381, 61.20162, 1967.964), 0.00 m, 11 cars,
+Catch-up frames 1008 from plaskett in 2514 ms
+DASH pacific_valley 16.7 ms
+DRIVE pacific_valley 21200.8 s, 431.675 km, 14.4 m/s, 16.57 h, 71.4%, (475.5699, 37.61771, 1967.087), 0.00 m, 11 cars,
+Catch-up frames 1843 from pacific_valley in 5932 ms
+DASH kirk_creek 41.6 ms
+DRIVE kirk_creek 21386.6 s, 435.812 km, 17.1 m/s, 16.62 h, 70.6%, (1222.914, 23.2292, 1967.629), 0.00 m, 11 cars,
+Catch-up frames 1227 from kirk_creek in 4447 ms
+DASH lucia 22.9 ms
+DRIVE lucia 21674.6 s, 441.562 km, 22.5 m/s, 16.70 h, 69.4%, (1839.428, 105.6333, 257.5735), 0.00 m, 11 cars,
+Catch-up frames 202 from lucia in 923 ms
+DASH gamboa 43.2 ms
+DRIVE gamboa 21910.3 s, 446.170 km, 18.7 m/s, 16.77 h, 68.5%, (707.5376, 94.12255, 1903.474), 0.00 m, 11 cars,
+DRIVE gamboa 22109.0 s, 450.002 km, 22.2 m/s, 16.82 h, 67.7%, (-742.8019, 65.24515, -1288.941), 0.00 m, 11 cars,
+Catch-up frames 1802 from gamboa in 6294 ms
+DASH big_creek 33.1 ms
+DRIVE big_creek 22142.4 s, 450.666 km, 20.2 m/s, 16.83 h, 67.6%, (1265.909, 58.77349, 1903.253), 0.00 m, 11 cars,
+Catch-up frames 1137 from big_creek in 4059 ms
+DASH esalen 31.3 ms
+DRIVE esalen 22420.0 s, 455.713 km, 20.3 m/s, 16.92 h, 66.5%, (1006.077, 83.73322, 1902.541), 0.00 m, 11 cars,
+Catch-up frames 1331 from esalen in 5767 ms
+DASH mcway 25.2 ms
+DRIVE mcway 22680.3 s, 460.412 km, 21.2 m/s, 17.01 h, 65.6%, (962.0427, 97.25225, 1903.585), 0.00 m, 11 cars,
+ARRIVAL julia-pfeiffer at 463833.006129016
+Catch-up frames 2816 from mcway in 5629 ms
+DASH partington 31.6 ms
+DRIVE partington 22950.5 s, 465.620 km, 17.3 m/s, 17.09 h, 64.5%, (1967.834, 133.2947, 1903.261), 0.00 m, 11 cars,
+Catch-up frames 1171 from partington in 5131 ms
+DASH nepenthe 99.5 ms
+DRIVE nepenthe 23353.7 s, 471.900 km, 14.8 m/s, 17.22 h, 63.3%, (1967.934, 157.4562, 1252.861), 0.00 m, 11 cars,
+SERVICE nepenthe_cafe_1 food 13 -> 13 approach (1966.652, 157.4089, 1252.118)
+SERVICE nepenthe_cafe_1 food 13 -> 13 pull_off (1915.107, 155.6327, 1165.149)
+SERVICE nepenthe_cafe_1 food 13 -> 13 parked (1902.451, 155.9084, 1141.475)
+SERVICE nepenthe_cafe_1 food 13 -> 13 wait_gap (1902.451, 155.9084, 1141.475)
+SERVICE nepenthe_cafe_1 food 13 -> 13 rejoin (1902.451, 155.9083, 1141.475)
+SERVICE nepenthe_food_3 water 137 -> 137 approach (1884.393, 156.4408, 1128.995)
+SERVICE nepenthe_food_3 water 137 -> 137 pull_off (-358.2841, 174.0488, -579.5138)
+SERVICE nepenthe_food_3 water 137 -> 137 parked (-368.4551, 174.5418, -582.9711)
+SERVICE nepenthe_food_3 water 137 -> 137 wait_gap (-368.4551, 174.5418, -582.9711)
+SERVICE nepenthe_food_3 water 137 -> 137 rejoin (-368.4551, 174.5417, -582.9711)
+Catch-up frames 3637 from nepenthe in 11205 ms
+DASH big_sur 157.4 ms
+DRIVE big_sur 23842.0 s, 478.719 km, 21.9 m/s, 17.43 h, 61.9%, (993.236, 238.0017, 1902.455), 0.00 m, 11 cars,
+Catch-up frames 1532 from big_sur in 7706 ms
+DASH molera 58.6 ms
+DRIVE molera 24197.8 s, 484.499 km, 19.2 m/s, 17.53 h, 60.7%, (1839.652, 46.20122, 1109.936), 0.00 m, 11 cars,
+Catch-up frames 746 from molera in 7769 ms
+DASH point_sur 39.2 ms
+DRIVE point_sur 24486.8 s, 489.179 km, 20.0 m/s, 17.68 h, 59.8%, (2414.446, 30.76682, 1271.84), 0.00 m, 11 cars,
+Catch-up frames 901 from point_sur in 2955 ms
+DASH little_sur 23.0 ms
+DRIVE little_sur 24772.9 s, 494.627 km, 18.8 m/s, 17.77 h, 58.6%, (-40.2019, 72.92847, 1967.788), 0.00 m, 11 cars,
+Catch-up frames 834 from little_sur in 3643 ms
+DASH bixby 53.9 ms
+DRIVE bixby 25098.7 s, 499.848 km, 17.2 m/s, 17.86 h, 57.6%, (72.73706, 164.1258, 1774.642), 0.00 m, 11 cars,
+DRIVE bixby 25108.9 s, 500.000 km, 12.9 m/s, 17.86 h, 57.6%, (27.39614, 169.924, 1630.734), 0.00 m, 11 cars,
+ARRIVAL bixby at 501906.428216362
+DASH north_000 9.8 ms
+SCENE north: road 206 ms
+DRIVE north_000 25374.8 s, 504.157 km, 15.9 m/s, 17.95 h, 56.7%, (564.3818, 71.05536, 1466.947), 70.00 m, 11 cars,
+DASH north_001 7.6 ms
+DRIVE north_001 25544.6 s, 507.598 km, 21.2 m/s, 17.99 h, 56.0%, (400.638, 23.91111, 1673.302), 3511.77 m, 11 cars,
+Catch-up frames 19 from north_001 in 61 ms
+DASH north_002 8.1 ms
+DRIVE north_002 25711.9 s, 511.119 km, 21.0 m/s, 18.04 h, 55.3%, (383.3627, 26.50355, 1504.744), 7031.55 m, 11 cars,
+Catch-up frames 1 from north_002 in 5 ms
+DASH north_003 10.3 ms
+DRIVE north_003 25880.0 s, 514.637 km, 20.9 m/s, 18.09 h, 54.6%, (192.2184, 29.32169, 1666.602), 10550.56 m, 11 cars,
+DASH north_004 11.0 ms
+DRIVE north_004 26067.4 s, 518.143 km, 15.3 m/s, 18.14 h, 53.9%, (-761.4738, 30.14872, 1395.641), 14058.12 m, 11 cars,
+ARRIVAL point-lobos at 519352.629411065
+Catch-up frames 31 from north_004 in 110 ms
+DASH north_005 9.6 ms
+DRIVE north_005 26241.5 s, 521.660 km, 20.8 m/s, 18.19 h, 53.2%, (-499.1835, 17.56058, 1577.498), 17574.80 m, 11 cars,
+Catch-up frames 16 from north_005 in 53 ms
+DASH north_006 9.9 ms
+DRIVE north_006 26412.9 s, 525.180 km, 20.9 m/s, 18.24 h, 52.4%, (-515.9552, 67.64938, 1297.434), 21093.99 m, 11 cars,
+Catch-up frames 1 from north_006 in 6 ms
+DASH north_007 9.9 ms
+DRIVE north_007 26583.5 s, 528.696 km, 20.9 m/s, 18.28 h, 51.7%, (-1488.844, 77.42051, 821.4602), 24612.13 m, 11 cars,
+DASH north_008 10.0 ms
+DRIVE north_008 26751.0 s, 532.218 km, 20.9 m/s, 18.33 h, 51.0%, (-928.0646, 9.015198, 1338.331), 28133.31 m, 11 cars,
+DASH north_009 9.3 ms
+DRIVE north_009 26918.6 s, 535.737 km, 20.4 m/s, 18.38 h, 50.3%, (-1150.319, 30.14409, 1166.793), 31652.78 m, 11 cars,
+Catch-up frames 1 from north_009 in 5 ms
+DASH north_010 10.4 ms
+DRIVE north_010 27086.1 s, 539.258 km, 20.9 m/s, 18.42 h, 49.6%, (-462.8734, 25.37053, 1550.214), 35173.47 m, 11 cars,
+Catch-up frames 1 from north_010 in 5 ms
+DASH north_011 8.8 ms
+DRIVE north_011 27253.4 s, 542.778 km, 21.0 m/s, 18.47 h, 48.9%, (-458.8432, 22.30354, 1565.314), 38692.97 m, 11 cars,
+Catch-up frames 3 from north_011 in 8 ms
+DASH north_012 12.6 ms
+DRIVE north_012 27421.5 s, 546.297 km, 21.0 m/s, 18.52 h, 48.2%, (-793.506, 7.283118, 1522.064), 42212.06 m, 11 cars,
+Catch-up frames 16 from north_012 in 18 ms
+DASH north_013 12.1 ms
+DRIVE north_013 27588.8 s, 549.817 km, 20.9 m/s, 18.56 h, 47.4%, (-739.5472, 4.67987, 1493.965), 45732.60 m, 11 cars,
+DRIVE north_013 27597.6 s, 550.002 km, 21.2 m/s, 18.56 h, 47.4%, (-619.059, 5.609787, 1354.161), 45917.16 m, 11 cars,
+Catch-up frames 13 from north_013 in 18 ms
+DASH north_014 10.8 ms
+DRIVE north_014 27756.1 s, 553.337 km, 20.5 m/s, 18.61 h, 46.7%, (605.0405, 4.504671, 1516.631), 49250.98 m, 11 cars,
+SERVICE moss_landing_elkhorn_rest water 80 -> 80 approach (604.7897, 4.502875, 1515.291)
+SERVICE moss_landing_elkhorn_rest water 80 -> 80 pull_off (-271.2606, 5.0, -624.5671)
+SERVICE moss_landing_elkhorn_rest water 80 -> 80 parked (-274.7234, 5.0, -633.0059)
+SERVICE moss_landing_elkhorn_rest water 80 -> 80 wait_gap (-274.7234, 5.0, -633.0059)
+SERVICE moss_landing_elkhorn_rest water 80 -> 80 rejoin (-274.7234, 5.0, -633.0059)
+DASH north_015 9.6 ms
+DRIVE north_015 27940.7 s, 556.860 km, 20.9 m/s, 18.71 h, 46.0%, (155.2698, 3.326218, 1641.147), 52772.50 m, 11 cars,
+DASH north_016 8.8 ms
+DRIVE north_016 28108.1 s, 560.379 km, 20.9 m/s, 18.75 h, 45.3%, (-625.0579, 3.0, 1445.718), 56291.83 m, 11 cars,
+DASH north_017 8.8 ms
+DRIVE north_017 28275.8 s, 563.899 km, 20.9 m/s, 18.80 h, 44.6%, (-72.5061, 47.14592, 1810.948), 59811.19 m, 11 cars,
+DASH north_018 8.2 ms
+DRIVE north_018 28443.1 s, 567.418 km, 20.9 m/s, 18.85 h, 43.9%, (531.9766, 25.91151, 1757.222), 63330.26 m, 11 cars,
+Catch-up frames 1 from north_018 in 4 ms
+DASH north_019 8.4 ms
+DRIVE north_019 28610.4 s, 570.937 km, 21.0 m/s, 18.89 h, 43.2%, (1161.187, 3.34413, 1281.368), 66849.19 m, 11 cars,
+DASH north_020 7.3 ms
+DRIVE north_020 28777.8 s, 574.460 km, 21.0 m/s, 18.94 h, 42.4%, (1517.553, 25.56509, 698.6819), 70371.31 m, 11 cars,
+DASH north_021 7.3 ms
+DRIVE north_021 28945.3 s, 577.984 km, 21.0 m/s, 18.99 h, 41.7%, (1204.299, 120.5429, 1375.675), 73894.71 m, 11 cars,
+DASH north_022 8.5 ms
+DRIVE north_022 29112.6 s, 581.504 km, 21.0 m/s, 19.03 h, 41.0%, (1505.496, 86.88415, 529.5298), 77415.93 m, 11 cars,
+DASH north_023 6.9 ms
+DRIVE north_023 29280.1 s, 585.029 km, 21.0 m/s, 19.08 h, 40.3%, (1612.645, 18.76851, 389.4434), 80939.43 m, 11 cars,
+Catch-up frames 19 from north_023 in 28 ms
+DASH north_024 7.8 ms
+DRIVE north_024 29447.5 s, 588.553 km, 21.0 m/s, 19.12 h, 39.6%, (1763.015, 20.09657, -1.620972), 84463.18 m, 11 cars,
+Catch-up frames 25 from north_024 in 46 ms
+DASH north_025 8.0 ms
+DRIVE north_025 29614.9 s, 592.076 km, 21.0 m/s, 19.17 h, 38.9%, (1741.321, 20.52331, 233.7906), 87986.77 m, 11 cars,
+Catch-up frames 25 from north_025 in 42 ms
+DASH north_026 13.2 ms
+DRIVE north_026 29782.3 s, 595.601 km, 21.0 m/s, 19.22 h, 38.1%, (949.3691, 11.84669, -1145.977), 91511.19 m, 11 cars,
+ARRIVAL santa-cruz at 597637.97417263
+Catch-up frames 2 from north_026 in 82 ms
+DASH north_027 8.0 ms
+DRIVE north_027 29957.3 s, 599.117 km, 19.3 m/s, 19.27 h, 37.4%, (1677.964, 13.84263, -388.3235), 95025.95 m, 11 cars,
+SERVICE santa_cruz_wilder_terrace comfort 100 -> 102 approach (1677.111, 22.16381, -387.3667)
+DRIVE north_027 30002.9 s, 600.001 km, 20.5 m/s, 19.28 h, 37.2%, (1057.952, 18.52087, 200.1365), 95910.40 m, 11 cars, approach
+SERVICE santa_cruz_wilder_terrace comfort 100 -> 102 pull_off (-1375.325, 26.35243, 111.4807)
+SERVICE santa_cruz_wilder_terrace comfort 100 -> 102 parked (-1400.649, 26.00439, 108.1033)
+SERVICE santa_cruz_wilder_terrace comfort 100 -> 102 wait_gap (-1400.649, 26.00439, 108.1033)
+SERVICE santa_cruz_wilder_terrace comfort 100 -> 102 rejoin (-1400.649, 26.00439, 108.1033)
+DASH north_028 9.1 ms
+DRIVE north_028 30163.1 s, 602.636 km, 18.3 m/s, 19.53 h, 36.7%, (1716.746, 25.0, 301.7675), 98544.91 m, 11 cars,
+Catch-up frames 13 from north_028 in 22 ms
+DASH north_029 14.7 ms
+DRIVE north_029 30330.9 s, 606.158 km, 21.0 m/s, 19.58 h, 36.0%, (1441.937, 14.98945, 786.3464), 102067.84 m, 11 cars,
+Catch-up frames 11 from north_029 in 37 ms
+DASH north_030 8.5 ms
+DRIVE north_030 30498.3 s, 609.680 km, 20.9 m/s, 19.62 h, 35.3%, (1551.946, 25.18405, 937.6259), 105589.74 m, 11 cars,
+Catch-up frames 4 from north_030 in 10 ms
+DASH north_031 8.2 ms
+DRIVE north_031 30665.7 s, 613.202 km, 20.9 m/s, 19.67 h, 34.6%, (1294.797, 20.64265, 1173.929), 109113.00 m, 11 cars,
+Catch-up frames 5 from north_031 in 17 ms
+DASH north_032 11.7 ms
+DRIVE north_032 30833.0 s, 616.723 km, 21.0 m/s, 19.72 h, 33.9%, (1214.845, 17.61466, 1320.136), 112633.30 m, 11 cars,
+Catch-up frames 25 from north_032 in 227 ms
+DASH north_033 8.7 ms
+DRIVE north_033 31000.5 s, 620.245 km, 20.9 m/s, 19.76 h, 33.1%, (1061.757, 51.55849, 1385.987), 116156.03 m, 11 cars,
+Catch-up frames 17 from north_033 in 158 ms
+DASH north_034 11.0 ms
+DRIVE north_034 31167.8 s, 623.766 km, 20.9 m/s, 19.81 h, 32.4%, (892.1997, 66.68193, 1453.448), 119677.14 m, 11 cars,
+DASH north_035 10.5 ms
+DRIVE north_035 31335.3 s, 627.287 km, 20.9 m/s, 19.86 h, 31.7%, (1103.827, 7.791813, 1256.035), 123196.92 m, 11 cars,
+Catch-up frames 2 from north_035 in 5 ms
+DASH north_036 7.4 ms
+DRIVE north_036 31502.6 s, 630.807 km, 20.9 m/s, 19.90 h, 31.0%, (1112.634, 29.01608, 1358.179), 126717.84 m, 11 cars,
+DASH north_037 6.8 ms
+DRIVE north_037 31670.0 s, 634.329 km, 20.9 m/s, 19.95 h, 30.3%, (1191.186, 27.01554, 1084.077), 130238.79 m, 11 cars,
+DASH north_038 7.6 ms
+DRIVE north_038 31837.3 s, 637.849 km, 20.9 m/s, 19.99 h, 29.6%, (1114.87, 9.862836, 1208.648), 133760.48 m, 11 cars,
+DASH north_039 7.2 ms
+DRIVE north_039 32005.0 s, 641.372 km, 21.0 m/s, 20.04 h, 28.8%, (876.4845, 15.99193, 1420.398), 137281.07 m, 11 cars,
+Catch-up frames 5 from north_039 in 24 ms
+DASH north_040 12.0 ms
+DRIVE north_040 32172.9 s, 644.891 km, 20.9 m/s, 20.09 h, 28.1%, (598.9788, 14.7178, 1625.113), 140801.88 m, 11 cars,
+Catch-up frames 4 from north_040 in 21 ms
+DASH north_041 11.1 ms
+DRIVE north_041 32340.2 s, 648.411 km, 20.9 m/s, 20.13 h, 27.4%, (-315.2355, 11.0, 1646.228), 144322.15 m, 11 cars,
+DRIVE north_041 32415.8 s, 650.000 km, 21.4 m/s, 20.16 h, 27.1%, (-178.0552, 15.99628, 117.9172), 145912.65 m, 11 cars,
+Catch-up frames 17 from north_041 in 108 ms
+DASH north_042 10.3 ms
+DRIVE north_042 32507.4 s, 651.928 km, 21.0 m/s, 20.18 h, 26.7%, (-276.8262, 7.143703, 1715.312), 147840.79 m, 11 cars,
+Catch-up frames 12 from north_042 in 79 ms
+DASH north_043 8.5 ms
+DRIVE north_043 32674.9 s, 655.448 km, 20.9 m/s, 20.23 h, 26.0%, (-394.4537, 11.32181, 1583.999), 151360.42 m, 11 cars,
+Catch-up frames 11 from north_043 in 52 ms
+DASH north_044 9.0 ms
+DRIVE north_044 32843.4 s, 658.963 km, 19.4 m/s, 20.27 h, 25.3%, (115.1035, 38.03595, 1636.644), 154878.40 m, 11 cars,
+Catch-up frames 3 from north_044 in 8 ms
+DASH north_045 7.7 ms
+DRIVE north_045 33021.5 s, 662.480 km, 17.8 m/s, 20.32 h, 24.6%, (282.8789, 14.12518, 1595.558), 158391.79 m, 11 cars,
+DASH north_046 6.2 ms
+DRIVE north_046 33191.1 s, 666.000 km, 20.9 m/s, 20.37 h, 23.8%, (879.0623, 57.6759, 1595.069), 161912.08 m, 11 cars,
+DASH north_047 5.7 ms
+DRIVE north_047 33358.4 s, 669.521 km, 20.9 m/s, 20.42 h, 23.1%, (260.2278, 45.36935, 1806.23), 165432.54 m, 11 cars,
+Catch-up frames 2 from north_047 in 49 ms
+DASH north_048 6.3 ms
+DRIVE north_048 33525.7 s, 673.040 km, 20.9 m/s, 20.46 h, 22.4%, (376.4586, 16.61014, 1592.745), 168952.09 m, 11 cars,
+SERVICE half_moon_bay_charge water 8 -> 8 approach (376.2307, 26.5501, 1590.664)
+SERVICE half_moon_bay_charge water 8 -> 8 pull_off (373.377, 28.6833, 1564.601)
+SERVICE half_moon_bay_charge water 8 -> 8 parked (373.8319, 28.93092, 1538.207)
+SERVICE half_moon_bay_charge water 8 -> 8 wait_gap (373.8319, 28.93092, 1538.207)
+SERVICE half_moon_bay_charge water 8 -> 8 rejoin (373.8319, 28.93092, 1538.207)
+DASH north_049 5.5 ms
+DRIVE north_049 33709.7 s, 676.560 km, 21.0 m/s, 20.55 h, 21.7%, (1068.172, 14.99143, 1371.703), 172469.72 m, 11 cars,
+DASH north_050 4.5 ms
+DRIVE north_050 33877.2 s, 680.082 km, 21.0 m/s, 20.60 h, 21.0%, (1506.112, 10.0, 901.0764), 175991.47 m, 11 cars,
+DASH north_051 4.9 ms
+DRIVE north_051 34044.6 s, 683.606 km, 21.0 m/s, 20.65 h, 20.3%, (894.0601, 17.19036, 1281.616), 179515.61 m, 11 cars,
+DASH north_052 6.0 ms
+DRIVE north_052 34212.0 s, 687.124 km, 21.0 m/s, 20.69 h, 19.6%, (-139.6102, 29.48842, 1658.634), 183035.23 m, 11 cars,
+DASH north_053 5.5 ms
+DRIVE north_053 34393.2 s, 690.640 km, 20.9 m/s, 20.74 h, 18.8%, (-362.2799, 66.88334, 1483.384), 186550.06 m, 11 cars,
+DASH north_054 5.5 ms
+DRIVE north_054 34582.9 s, 694.149 km, 20.7 m/s, 20.80 h, 18.1%, (-746.9113, 4.002633, 1416.342), 190061.89 m, 11 cars,
+DASH north_055 5.2 ms
+DRIVE north_055 34752.0 s, 697.670 km, 20.9 m/s, 20.84 h, 17.4%, (353.4089, 19.18806, 1648.196), 193581.66 m, 11 cars,
+DRIVE north_055 34863.2 s, 700.001 km, 21.3 m/s, 20.87 h, 16.9%, (-168.9328, 19.95746, -563.3851), 195911.40 m, 11 cars,
+DASH north_056 5.9 ms
+DRIVE north_056 34920.5 s, 701.188 km, 21.0 m/s, 20.89 h, 16.7%, (-689.1104, 33.26613, 1158.561), 197099.86 m, 11 cars,
+DASH north_057 5.2 ms
+DRIVE north_057 35098.3 s, 704.702 km, 20.8 m/s, 20.94 h, 16.0%, (-269.9314, 124.2545, 1674.586), 200614.67 m, 11 cars,
+DASH north_058 4.6 ms
+DRIVE north_058 35265.7 s, 708.222 km, 21.0 m/s, 20.99 h, 15.3%, (186.4858, 61.31932, 1680.147), 204134.09 m, 11 cars,
+DASH north_059 4.5 ms
+DRIVE north_059 35436.8 s, 711.742 km, 20.9 m/s, 21.03 h, 14.6%, (77.14407, 70.84343, 1708.591), 207653.93 m, 11 cars,
+DASH north_060 5.6 ms
+DRIVE north_060 35604.6 s, 715.263 km, 18.6 m/s, 21.08 h, 13.8%, (-323.8143, 71.64169, 1460.498), 211173.43 m, 11 cars,
+DASH north_061 2.5 ms
+DRIVE north_061 35785.5 s, 718.775 km, 21.0 m/s, 21.13 h, 13.1%, (-12.33466, 62.22507, 755.8284), 214687.34 m, 11 cars,
+DASH fort_point 1.6 ms
+SCENE sf: road 602 ms
+DRIVE fort_point 35864.5 s, 720.267 km, 6.0 m/s, 21.15 h, 12.8%, (412.0657, 26.59892, 399.0862), 0.00 m, 1 cars,
+ARRIVAL san-francisco at 720266.843731831
+ARRIVAL fort-point at 721134.018320526
+DASH city_lincoln 4.2 ms
+SCENE city: road 20 ms
+DRIVE city_lincoln 36139.2 s, 722.062 km, 4.0 m/s, 21.39 h, 12.5%, (-580.6378, 26.79956, -380.4585), 5.54 m, 11 cars,
+DASH city_presidio 4.7 ms
+DRIVE city_presidio 36337.6 s, 723.983 km, 9.9 m/s, 21.45 h, 12.1%, (-548.4128, 14.24914, -871.7222), 1922.97 m, 11 cars,
+DASH city_bush 2.0 ms
+DRIVE city_bush 36597.9 s, 726.537 km, 9.9 m/s, 21.53 h, 11.6%, (-692.4084, 55.71885, 123.9955), 4476.68 m, 11 cars,
+DASH city_nob_hill 1.9 ms
+DRIVE city_nob_hill 36741.0 s, 727.954 km, 9.9 m/s, 21.57 h, 11.3%, (-637.6246, 69.82433, 91.16475), 5892.99 m, 11 cars,
+DASH city 14.2 ms
+SCENE sf_bush: streets 232 ms, places 331 ms
+DRIVE sf_bush 36887.3 s, 729.393 km, 5.0 m/s, 21.61 h, 11.0%, (-87.99579, 51.92324, 37.82027), 0.00 m, 1 cars,
+DRIVE sf_bush 36923.4 s, 729.466 km, 0.0 m/s, 21.81 h, 11.0%, (-15.29185, 49.57697, 29.5983), 0.00 m, 0 cars,
+COAST RUN OK 205 sections, slowest four metres 21.1 s, rescues 0

@@ -14,7 +14,8 @@ import zlib
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter1d
+from scipy.ndimage import gaussian_filter1d, maximum_filter1d, map_coordinates
+from scipy.interpolate import CubicSpline
 from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent
@@ -93,13 +94,62 @@ class TileGrid:
             k = self.lookup(u + i, v + j)
             valid &= k >= 0
             height += (
-                (1 - abs(a - u - i)) * (1 - abs(b - v - j)) * self.h[k, (v + j) % self.n, (u + i) % self.n]
+                (1 - abs(a - u - i))
+                * (1 - abs(b - v - j))
+                * self.h[k, (v + j) % self.n, (u + i) % self.n]
             )
         return valid, height
 
 
+class Inset:
+    """The denser Malibu survey uses the original local metres of art/california.
+    The regional grid uses the registered origin instead. Mix at the perimeter
+    in world metres so there is no change of datum across the seam.
+    """
+
+    def __init__(self):
+        info = read(REPO / "godot/regions/malibu.json")["terrain"]
+        self.left, self.top = info["firstSample"]
+        self.right, self.bottom = info["lastSample"]
+        self.rgb = np.asarray(Image.open(SRC / "assets/pch.webp").convert("RGB"))
+        self.dem = np.frombuffer(raw("pch"), "<i2").reshape(self.rgb.shape[:2]) * 0.1
+        self.tide = (
+            np.frombuffer(raw("tide"), "u1")
+            .reshape(*(n // 2 + 1 for n in self.dem.shape))
+            .astype(float)
+            - 127
+        )
+
+    def apply(self, x, z, y, rgb, sea, labels):
+        inner = np.minimum.reduce(
+            [x - self.left, self.right - x, z - self.top, self.bottom - z]
+        )
+        k = inner > 0
+        if not k.any():
+            return
+        uv = np.stack((z[k] - self.top, x[k] - self.left))
+        mix = np.clip(inner[k] / 135, 0, 1)
+        mix = mix * mix * (3 - 2 * mix)
+        height = map_coordinates(self.dem, uv / 2, order=1)
+        colour = np.column_stack(
+            [map_coordinates(c, uv / 2, order=1) for c in self.rgb.transpose(2, 0, 1)]
+        )
+        # The laser survey returns the sea surface. Use the mapped edge,
+        # not those returns, to decide where waves can reach the sand.
+        tide = map_coordinates(self.tide, uv / 4, order=1)
+        height = np.where(tide > 0, -np.minimum(4, 0.1 * tide + 0.65), height)
+        y[k] += mix * (height - y[k])
+        rgb[k] = np.rint(rgb[k] + mix[:, None] * (colour - rgb[k]))
+        sea[k] = np.where(mix > 0.5, tide > 0, sea[k])
+        labels[k] = np.where((labels[k] == 8) & ~sea[k], 0, labels[k])
+        labels[k] = np.where(
+            (mix > 0.5) & (tide <= 0) & (tide >= -28) & (height < 4), 7, labels[k]
+        )
+
+
 class Land:
     def __init__(self):
+        self.inset = Inset()
         m = read(SRC / "data/coastal.json")
         n = m["n"]
         self.local = TileGrid(m["cells"], n, m["size"] / n)
@@ -115,7 +165,8 @@ class Land:
         h = b.reshape(-1, m["side"], m["side"]).cumsum(2) * m["vertical"]
         self.far.h = np.where(h > 0, h, -8)
 
-    def at(self, x, z):
+    def at(self, east, south, shift):
+        x, z = east + shift[0], south + shift[1]
         grid = self.local
         valid, y = grid.sample(x, z)
         seen, hills = self.far.sample(x, z)
@@ -127,7 +178,9 @@ class Land:
         labels = np.where(k >= 0, self.labels[k, j % grid.n, i % grid.n], 0)
         side = self.samples + 1
         tx, tz = x / (grid.n * grid.step), z / (grid.n * grid.step)
-        tile = grid.lookup(np.floor(tx).astype(int) * grid.n, np.floor(tz).astype(int) * grid.n)
+        tile = grid.lookup(
+            np.floor(tx).astype(int) * grid.n, np.floor(tz).astype(int) * grid.n
+        )
         px = (tile % self.columns) * side + np.rint(tx % 1 * self.samples).astype(int)
         pz = (tile // self.columns) * side + np.rint(tz % 1 * self.samples).astype(int)
         rgb = self.picture[pz, px].astype(int)
@@ -140,6 +193,7 @@ class Land:
                 missing = tile[:, indices][:, j] < 0
                 part[missing, j] = part[missing, j - 1]
         sea = (labels == 8) | ((y < 0.0) & (labels == 0))
+        self.inset.apply(east, south, y, rgb, sea, labels)
         y = np.where(sea, np.minimum(y, -0.65), np.maximum(1.0, y))
         r, g, b = rgb.transpose(2, 0, 1)
         green = (g > r * 0.94) & (g > b * 1.07)
@@ -157,16 +211,28 @@ class Frame:
     def __init__(self):
         pts = np.asarray(read(SRC / "data/road.json")["points"])[:, :2]
         base = read(SRC / "builder/bigSur.json")["tie"]
+        self.offsets = np.array(read(SRC / "data/registration.json")["offsets"]).T
         self.lat0 = base[1]
         lat = self.lat0 - pts[:, 1] / 110980
-        self.lon = base[0] + np.cumsum(np.diff(pts[:, 0], prepend=0) / (111320 * np.cos(np.radians(lat))))
+        self.lon = base[0] + np.cumsum(
+            np.diff(pts[:, 0], prepend=0) / (111320 * np.cos(np.radians(lat)))
+        )
         self.x = pts[:, 0]
         self.dist = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
 
+    def shift(self, station):
+        # Same 20 m tie points as the original routePosition.highwayProjection.
+        axis, dx, dz = self.offsets
+        return tuple(np.interp(station, axis, a, left=0, right=0) for a in (dx, dz))
+
     def gps(self, x, z, original):
+        dx, dz = self.shift(original)
+        x, z = x + dx, z + dz
         lat = self.lat0 - z / 110980
         a = np.interp(original, self.dist, self.x)
-        lon = np.interp(original, self.dist, self.lon) + (x - a) / (111320 * np.cos(np.radians(lat)))
+        lon = np.interp(original, self.dist, self.lon) + (x - a) / (
+            111320 * np.cos(np.radians(lat))
+        )
         return lon, lat
 
 
@@ -183,34 +249,64 @@ def points(leg, line, frame, limit):
         goal = np.array([(-122.47010 - lon) * 88055, (lat - 37.80586) * 110980])
         steps = int(np.linalg.norm(goal) / 8)
         u = np.linspace(0, 1, steps + 1)[1:, None]
-        curve = 3 * (1 - u) ** 2 * u * [6, -95] + 3 * (1 - u) * u**2 * (goal + [48, 65]) + u**3 * goal
+        curve = (
+            3 * (1 - u) ** 2 * u * [6, -95]
+            + 3 * (1 - u) * u**2 * (goal + [48, 65])
+            + u**3 * goal
+        )
         x, z = np.r_[x, x[-1] + curve[:, 0]], np.r_[z, z[-1] + curve[:, 1]]
         old = np.r_[old, old[-1] + np.arange(1, steps + 1) * 8]
         deck = np.r_[deck, deck[-1] + (27.2 - deck[-1]) * u[:, 0]]
     # The source's urban intersections have right-angle vertices and the
     # occasional divided-highway crossover. Round them at car scale.
     x, z = [gaussian_filter1d(a, 1.65, mode="nearest") for a in (x, z)]
+    # An 8 m chord cuts into tight hairpins. Keep the section endpoints and
+    # only spend extra samples where the tangent rotates over a chord. The
+    # original station is still the reference for service points and bridges.
+    path = CubicSpline(old, np.column_stack((x, z)))
+    turns = np.abs(np.diff(np.unwrap(np.arctan2(*np.diff(path(old), axis=0).T))))
+    dense = maximum_filter1d(np.r_[0, turns], size=5) > np.radians(5)
+    extra = old[:-1][dense, None] + np.array([2.0, 4.0, 6.0])
+    finer = np.sort(np.r_[old, extra.ravel()])
+    deck = np.interp(finer, old, deck)
+    old = finer
+    x, z = path(old).T
     lon, lat = frame.gps(x, z, old)
     xy, lengths = profile._trace(lon, lat, np.zeros(2))
     station = np.r_[0, np.cumsum(lengths)]
-    tangent = np.gradient(xy, axis=0)
+    tangent = np.gradient(xy, station, axis=0)
     angle = np.arctan2(tangent[:, 0], -tangent[:, 1])
     heading = np.degrees(angle) % 360
     grade = station * 0.076
     deck = np.maximum(3.0, deck)
     if leg == "south":
         deck[:20] = np.linspace(5.6, deck[19], 20)
+        # Laser returns averaged along the highway at four metre stations.
+        centre = read(SRC / "data/pch.json")["base"]
+        knots = 13500 + np.arange(len(centre)) * 4
+        fade = np.clip(np.minimum(old - knots[0], knots[-1] - old) / 400, 0, 1)
+        deck += (np.interp(old, knots, centre) - deck) * fade
     elif leg == "north":
         deck[:20] = np.linspace(71.5, deck[19], 20)
     deck = np.minimum.accumulate(deck - grade) + grade
     deck = np.minimum.accumulate((deck + grade)[::-1])[::-1] - grade
-    deck = gaussian_filter1d(deck, 1.4, mode="nearest")
+    # Smooth on an evenly spaced grid to avoid a change of grade at the
+    # boundary of a tighter sampling interval.
+    grid = np.arange(0, station[-1] + 2.0, 2.0)
+    deck = np.interp(
+        station,
+        grid,
+        gaussian_filter1d(np.interp(grid, station, deck), 5.6, mode="nearest"),
+    )
     return old, x, z, lon, lat, station, heading, deck
 
 
 def buildings(frame, old, x, z, cuts, width):
     tree = cKDTree(np.column_stack((x, z)))
     lots = [[] for _ in cuts[:-1]]
+    landing = read(HERE / "malibu_landing/site.json")
+    px, pz = landing["source_at"]
+    cs, sn = math.cos(landing["yaw"]), math.sin(landing["yaw"])
     for key in read(SRC / "data/sectorKeys.json"):
         if key * 600 < old[0] - 500 or key * 600 > old[-1] + 500:
             continue
@@ -220,7 +316,15 @@ def buildings(frame, old, x, z, cuts, width):
         dist, idx = tree.query(rows[:, :2])
         for row, d, i in zip(rows, dist, idx):
             a, b, w, h, rot, tall, _ = row
-            if d < math.hypot(w, h) * 0.5 + width[i] * 0.5 + 6 or d > 245 or min(w, h, tall) < 1:
+            if (
+                d < math.hypot(w, h) * 0.5 + width[i] * 0.5 + 6
+                or d > 245
+                or min(w, h, tall) < 1
+            ):
+                continue
+            # Remove the old aerial boxes before producing fronts or collision.
+            u, v = cs * (a - px) - sn * (b - pz), sn * (a - px) + cs * (b - pz)
+            if any(x0 < u < x1 and z0 < v < z1 for x0, z0, x1, z1 in landing["clear"]):
                 continue
             lon, lat = frame.gps(a, b, old[i])
             part = min(len(lots) - 1, int(np.searchsorted(cuts, i, side="right") - 1))
@@ -234,14 +338,16 @@ def bake(leg, out, frame, land, line, limit=0):
     # Traffic lanes drawn beyond the two routing lanes are manual. Width and
     # shoulder are regional estimates wherever no local road inventory exists.
     spans = read(SRC / "data/roadbook.json")["spans"]
-    kinds = np.array([v[1] for v in spans])[np.searchsorted([v[0] for v in spans], old, "right") - 1]
+    kinds = np.array([v[1] for v in spans])[
+        np.searchsorted([v[0] for v in spans], old, "right") - 1
+    ]
     lanes = np.where(np.isin(kinds, ["motorway", "trunk"]), 4, 2)
     width = lanes * 3.5
     shoulder = np.where(lanes == 4, 1.95, 1.25)
     flags = np.zeros(len(s), int)
     for a, b in read(SRC / "data/highland.json")["bridges"]:
         flags[(old >= a) & (old < b)] |= 1
-    cuts = np.r_[np.arange(0, len(s) - 1, 440), len(s) - 1]
+    cuts = np.r_[np.searchsorted(old, np.arange(old[0], old[-1], 3520)), len(s) - 1]
     lots = buildings(frame, old, x, z, cuts, width)
     meta = dict(
         version=1,
@@ -257,7 +363,11 @@ def bake(leg, out, frame, land, line, limit=0):
             name = f"{leg}_{k:03d}"
             at = slice(first, last + 1)
             r = np.radians(bearing[at, None])
-            h, rgb, code = land.at(x[at, None] + offsets * np.cos(r), z[at, None] + offsets * np.sin(r))
+            h, rgb, code = land.at(
+                x[at, None] + offsets * np.cos(r),
+                z[at, None] + offsets * np.sin(r),
+                frame.shift(old[at, None]),
+            )
             rows = []
             for j, i in enumerate(range(first, last + 1)):
                 ocean = np.flatnonzero(code[j] == ord("O"))
@@ -285,20 +395,32 @@ def bake(leg, out, frame, land, line, limit=0):
                 )
             for side in [-1, 1]:
                 # Infer protection where the measured ground drops away rapidly.
-                cliff = (deck[at] - h[:, len(OFFSETS) // 2 + side * 4] > 7.5) & (flags[at] == 0)
+                cliff = (deck[at] - h[:, len(OFFSETS) // 2 + side * 4] > 7.5) & (
+                    flags[at] == 0
+                )
                 edges = np.flatnonzero(np.diff(np.r_[False, cliff, False]))
                 for a, b in edges.reshape(-1, 2):
                     if b - a < 6:
                         continue
                     indices = range(first + a, first + b)
-                    rail = [[s[i], round(side * (width[i] / 2 + shoulder[i] + 0.32), 2)] for i in indices]
+                    rail = [
+                        [s[i], round(side * (width[i] / 2 + shoulder[i] + 0.32), 2)]
+                        for i in indices
+                    ]
                     rails.append(dict(id=f"{name}_{side}_{a}", line=rail))
             write(
                 folder / (name + ".json"),
-                dict(version=1, id=name, offsets_m=OFFSETS, rows=rows, buildings=lots[k]),
+                dict(
+                    version=1, id=name, offsets_m=OFFSETS, rows=rows, buildings=lots[k]
+                ),
             )
             meta["segments"].append(
-                dict(id=name, file=name + ".json", source_from_m=int(old[first]), source_to_m=int(old[last]))
+                dict(
+                    id=name,
+                    file=name + ".json",
+                    source_from_m=int(old[first]),
+                    source_to_m=int(old[last]),
+                )
             )
         write(folder / "index.json", meta)
         print(
@@ -317,7 +439,11 @@ def bake(leg, out, frame, land, line, limit=0):
     profile_land.prepare(out)
     index = profile_links.prepare(out, reach=350.0, rails=rails)
     print(
-        len(index["segments"]), "sections", sum(f.stat().st_size for f in out.iterdir()) / 1e6, "MB", flush=True
+        len(index["segments"]),
+        "sections",
+        sum(f.stat().st_size for f in out.iterdir()) / 1e6,
+        "MB",
+        flush=True,
     )
 
 
@@ -325,7 +451,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("--leg", choices=LEGS)
-    parser.add_argument("--limit", type=int, default=0, help="Trial metres from the start (do not publish)")
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=0,
+        help="Trial metres from the start (do not publish)",
+    )
     args = parser.parse_args()
     line = np.array(json.loads(subprocess.check_output(["node", HERE / "spine.mjs"])))
     frame, land = Frame(), Land()

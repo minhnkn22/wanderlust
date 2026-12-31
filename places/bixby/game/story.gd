@@ -132,7 +132,6 @@ var _bringing_bubueys := false
 var _bringing_scans := false
 var _scans_ready := false
 var _scans_loaded := {}
-var _scans_let_go := {}
 var _warm_ground := {}
 var _road_scans: RefCounted
 var _road_way := -1
@@ -231,6 +230,7 @@ func _ready() -> void:
 	_tell_air()
 	rig.update_light()
 	rig.update_sky()
+	get_tree().call_group("coastal_lights", "light", 1.0 - rig.day)
 	for sh: Shell in shells.values(): _light_place(sh)
 
 	Panel_.fit(get_window(), Vector2i(1280, 720))
@@ -281,6 +281,9 @@ func _ready() -> void:
 
 ## Opens a candidate Town without disturbing the currently mounted scene. Returns null on failure.
 func _prepare_town(at: String) -> Town:
+	if not FileAccess.file_exists(at.path_join("town.json")):
+		push_warning("No installed street plan in " + at)
+		return null
 	var next := Town.new()
 	if OS.has_feature("web"):
 		next.later = later
@@ -495,6 +498,11 @@ func _detach_road(next_road := {}, next := {}) -> Road:
 	if road == null:
 		return null
 	var old := road
+	if ride and not ride.models.is_empty():
+		ride.driver.release()
+		ride.traffic.setup(ride.traffic.net)
+		ride.models.clear()
+		ride.fleet.dress([])
 	if old.moved.is_connected(_on_road_moved):
 		old.moved.disconnect(_on_road_moved)
 	for parcel: String in journey.scene_spec(_mounted_scene).get("parcels", []):
@@ -507,7 +515,6 @@ func _detach_road(next_road := {}, next := {}) -> Road:
 		_road_scans = null
 		_scans_ready = false
 		_scans_loaded.clear()
-		_scans_let_go.clear()
 		_warm_ground = {}
 		Later.drop_pack(ROAD_SCANS_PARCEL)
 	camera.far = 2000.0
@@ -590,13 +597,18 @@ func _warm_road_textures(ground: Dictionary) -> void:
 	for key in _scans_loaded.keys():
 		if _scans_loaded[key] and key.get_slice("/", 0) in names:
 			_scans_loaded.erase(key)
-			_scans_let_go[key] = true
+			_scans_ready = false
 
 
-func _ensure_road_scans(timeout_ms: int, ground := {}) -> bool:
+# Profile buildings use their own finishes. Detailed roads may acquire a
+# Fronts array several stretches after we have built the first ground.
+static func _wants_scan(row: Dictionary, wanted: Array, detailed: bool) -> bool:
+	return detailed or not row.get("keep_raw", false) or str(row.scan) in wanted
+
+
+func _ensure_road_scans(timeout_ms: int, ground := {}, detailed := true) -> bool:
 	var wanted := _ground_scans(ground)
-	var gone := func(key: String) -> bool: return not _scans_loaded.has(key) and key.get_slice("/", 0) in wanted
-	if _scans_ready and _road_scans != null and not _scans_let_go.keys().any(gone):
+	if _scans_ready and _road_scans != null and not FileAccess.file_exists(ROAD_SCANS_MANIFEST):
 		return true
 	if not OS.has_feature("web") or FileAccess.file_exists("res://assets/scans/clean_asphalt/clean_asphalt_diff.jpg"):
 		_road_scans = Scanned.open("res://assets/scans")
@@ -612,7 +624,7 @@ func _ensure_road_scans(timeout_ms: int, ground := {}) -> bool:
 		var base := str(parsed.get("base", ROAD_SCANS_PARCEL))
 		var missing := func(row: Dictionary) -> bool:
 			var key := "%s/%s" % [str(row.scan), str(row.part)]
-			return not _scans_loaded.has(key) and (not _scans_let_go.has(key) or str(row.scan) in wanted)
+			return not _scans_loaded.has(key) and _wants_scan(row, wanted, detailed)
 		var entries: Array = parsed.files.filter(missing)
 		var pending_paths := []
 		for row in entries:
@@ -662,12 +674,15 @@ func _ensure_road_scans(timeout_ms: int, ground := {}) -> bool:
 # supply it, so let the next candidate request the discarded channels again.
 func _release_road_buffers() -> void:
 	_warm_ground = {}
+	# The arrays in Fronts are weakly held. Keep the four compressed
+	# facade pairs while a detailed web road can still stream houses.
+	if OS.has_feature("web") and road != null and not road is Through.Profile and FileAccess.file_exists(ROAD_SCANS_MANIFEST):
+		return
 	if _road_scans:
 		_road_scans.release_raw()
 		for key in _scans_loaded.keys():
 			if _scans_loaded[key]:
 				_scans_loaded.erase(key)
-				_scans_let_go[key] = true
 				_scans_ready = false
 	Later.drop_pack(ROAD_SCANS_PARCEL)
 
@@ -726,10 +741,10 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 	var place_raw = JSON.parse_string(FileAccess.get_file_as_string(str(spec.get("place", "res://data/place.json"))))
 	if not place_raw is Dictionary:
 		return {"ok": false, "reason": "place"}
-	if not await _ensure_road_scans(road_load_timeout_ms, place_raw.look.ground):
+	if not await _ensure_road_scans(road_load_timeout_ms, place_raw.look.ground, not spec.has("profile")):
 		return {"ok": false, "reason": "scans"}
 	var look := _road_look(place_raw)
-	var candidate := Through.make(spec, look)
+	var candidate := route.make(spec, look)
 	candidate.look = look
 	_warm_road_textures(place_raw.look.ground)
 	if OS.has_feature("web") or not _is_road_local(spec, start_stretch, allow_fallback):
@@ -756,6 +771,12 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 		candidate.cancel_bring(sid)
 		candidate.queue_free()
 		return {"ok": false, "reason": "stretch"}
+	# A partially restored local stretch can have the town marker without
+	# its lanes. Keep the occupied map until a complete one is available.
+	var local_town := str(spec.stretches).path_join(sid).path_join("town")
+	if not spec.has("profile") and FileAccess.file_exists(local_town.path_join("town.json")) and not FileAccess.file_exists(local_town.path_join("network.json")):
+		candidate.queue_free()
+		return {"ok": false, "reason": "start"}
 	var at: Vector3 = resolved.at
 	if not candidate.start(sid, at, ROAD_SOON):
 		candidate.queue_free()
@@ -807,6 +828,7 @@ func _commit_road_candidate(scene_id: String, spec: Dictionary, staged: Dictiona
 	walker.setup(road.here.town.footing)
 	if ride:
 		ride.carry_over(road.here.town, Vector3.ZERO, {"parked": road.here.parked.bodies() if road.here.parked else [], "net": road.here.net})
+		_flow(spec)
 		_fit_dash()
 	_free_road(retiring)
 	if old_net != null and (ride == null or ride.traffic == null or ride.traffic.net != old_net) and not owned_by_road:
@@ -836,7 +858,7 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF, 
 	if road != null:
 		road.trim_to_current(_occupied_points())
 	var look := _road_look(place_raw)
-	var candidate := Through.make(spec, look)
+	var candidate := route.make(spec, look)
 	candidate.look = look
 	_warm_road_textures(place_raw.look.ground)
 	if OS.has_feature("web"):
@@ -869,6 +891,7 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF, 
 	walker.setup(road.here.town.footing)
 	if ride:
 		ride.carry_over(road.here.town, Vector3.ZERO, {"parked": road.here.parked.bodies() if road.here.parked else [], "net": road.here.net})
+		_flow(spec)
 		_fit_dash()
 	if retiring != null:
 		retiring_out.append(retiring)
@@ -880,6 +903,20 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF, 
 	road.light(rig.sky_light() + rig.sun_light() * 0.3, rig.sun_direction, 0.45 * smoothstep(0.12, -0.08, rig.sun_direction.y))
 	_release_road_buffers()
 	return true
+
+
+## A light two-way flow for the open road. Ride carries these same cars
+## over changes of origin. A different map gets its own population.
+func _flow(spec: Dictionary) -> void:
+	var count := int(spec.get("passing", 0))
+	if count <= 0: return
+	for model: Dictionary in journey.data.get("traffic", []):
+		if FileAccess.file_exists(str(model.folder).path_join("body.glb.bin")):
+			ride.models.append(model)
+	if ride.models.is_empty(): return
+	ride.fleet.reach = 205.0
+	ride.fleet.dress(ride.models)
+	ride.traffic.fill(count, ride.fleet.kinds(ride.models))
 
 
 func _place_on_road(at: Vector3) -> void:
@@ -1160,6 +1197,7 @@ func card_open() -> bool:
 
 
 func credit_text() -> String:
+	if road is Through.Profile: return str(road.options.credit)
 	if road != null and not _road_place.is_empty():
 		var credits: Array = _road_place.get("credits", [])
 		if not credits.is_empty(): return str(credits[0])
@@ -2020,7 +2058,7 @@ func _scene_occasions(scene_id: String, at := Vector3.INF, venue_id := "", hour 
 		else:
 			names.append("drive")
 	elif scene_id != "":
-		names.append(scene_id)
+		names.append("coast" if spec.has("profile") else scene_id)
 	var lat := _scene_latitude(spec)
 	var hr := journey.hour if is_nan(hour) else hour
 	var sun_y := Clock.Atmosphere.sun_direction(lat, hr, clock.declination).y
@@ -2060,6 +2098,8 @@ func _ahead_step() -> void:
 		over.append("town")
 		over.append("bubueys")
 		over.append("sf_bush")
+	elif road is Through.Profile:
+		tag = "coast"
 	elif shells.has("sm/bubueys") and shells["sm/bubueys"].drawn():
 		tag = "bubueys"
 	elif from_home > 350.0:
@@ -2078,6 +2118,8 @@ func _ahead_step() -> void:
 			var away := Vector2(camera.global_position.x - b_at.x, camera.global_position.z - b_at.z).length()
 			if away < 2000.0:
 				soon.append("bubueys")
+	if journey.active_scene == "sm" and state() == "car":
+		soon.append("coast")
 	if journey.active_scene == "sm" and journey.earned_preview_count() >= 5:
 		soon.append("big_sur")
 	if journey.active_scene == "big_sur":
@@ -2874,7 +2916,11 @@ func _step_auto_service(dt: float) -> void:
 		var sz := float(cand.at[1])
 		var sy: float = road.height_at(sx, sz)
 		var pt := Vector3(sx, sy if is_finite(sy) else ride.car.position.y, sz)
-		var res := ride.pull_in(pt, {"continue_to": _road_target(), "search_radius": 160.0})
+		# The closest lane can be a loop inside a campground. Only ask for
+		# a bay with an exit on the assisted route through this stretch.
+		var goal := _road_target()
+		var res := ride.pull_in(pt, {"continue_to": goal, "search_radius": float(cand.get("radius", 28.0)),
+			"on_route": ride.driver.route_to(goal)})
 		if res.get("ok", false):
 			_auto_stop = cand
 			_auto_need = chosen_need
@@ -2895,6 +2941,14 @@ func _step_auto_service(dt: float) -> void:
 func _on_pulled_in(_stop: Dictionary) -> void:
 	if _auto_stop.is_empty():
 		return
+	# The lane projection might be within reach but its nearest *clear*
+	# bay can be further down the road. Use the same reach as a manual stop.
+	var point := Vector2(_auto_stop.at[0], _auto_stop.at[1])
+	var pos := ride.car.position
+	if point.distance_to(Vector2(pos.x, pos.z)) > float(_auto_stop.get("radius", 28.0)):
+		_refused_stops[str(_auto_stop.id)] = true
+		hud.say("No space near %s · Driving on" % str(_auto_stop.name), 4.5)
+		return
 	var res := journey.use_service(_auto_stop, _auto_need)
 	_auto_succeeded = bool(res.get("ok", false)) and (journey.trip.is_charging() or bool(res.get("gained", false)))
 	_sync_clock_light(true)
@@ -2911,9 +2965,10 @@ func _on_rejoined() -> void:
 	_auto_need = ""
 	_auto_wait = 0.0
 	_auto_succeeded = false
+	var resumed := ride.driver.driving_itself()
 	if road != null:
-		_road_on = true
-	hud.say("Back on the road", 3.5)
+		_road_on = resumed
+	hud.say("Back on the road" if resumed else "Take the wheel · G to resume", 3.5)
 
 
 func _on_pull_in_aborted(reason: String) -> void:
@@ -2950,13 +3005,17 @@ func _sync_clock_light(force := false) -> void:
 	if not force and absf(clock.hour - _lit_hour) < 0.02:
 		return
 	_lit_hour = clock.hour
-	var location := _where()
-	if location.is_finite(): clock.latitude = location.x
+	# A road crosses latitudes as the origin moves. Towns keep the fixed
+	# clock of their baked lighting, including the first frame after a load.
+	if road != null:
+		var location := _where()
+		if location.is_finite(): clock.latitude = location.x
 	rig.sun_direction = clock.sun()
 	if force: air.settle()
 	_tell_air()
 	rig.update_light()
 	rig.update_sky()
+	get_tree().call_group("coastal_lights", "light", 1.0 - rig.day)
 	for sh: Shell in shells.values():
 		for one in [sh.root, sh.outside]:
 			if one != null and one.has_method("set_hour"):

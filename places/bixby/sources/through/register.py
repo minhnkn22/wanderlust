@@ -48,16 +48,56 @@ def ends(leg, entry, exit):
     return dict(start=point(leg, entry), end=point(leg, exit))
 
 
+def apron(leg, spot, charging):
+    """A tapered lay-by on the right, projected onto the profile's own terrain.
+
+    The 16 m section including 5.5 m parking stripes and the 28 m tapers
+    are design choices. This same centre sets the service, paint and posts.
+    """
+    folder = DRIVE / leg
+    book = read(folder / "index.json")
+    row = next(r for r in book["segments"] if r["id"] == spot["stretch"])
+    station = spot["station_m"]
+    if not row["from_m"] + 32 < station < row["to_m"] - 32:
+        raise ValueError("A rest area cannot straddle a packet: " + row["id"])
+    road = profile.unpack((folder / row["file"]).read_bytes())
+    i = int(np.searchsorted(road["s"], station))
+    shoulder = road["width"][i] * 0.5 + road["shoulder"][i]
+    shape = [(-30, shoulder), (-10, 19.5), (10, 19.5), (30, shoulder)]
+    forward = np.array(spot["forward"])[::2]
+    forward /= np.linalg.norm(forward)
+    side = np.array([-forward[1], forward[0]])
+    centre = np.array(spot["at"])[::2] - 12.0 * side
+
+    def xy(at, offset):
+        return rounded(centre + at * forward + offset * side)
+
+    def corners(points):
+        return [n for a, b in points for n in xy(a, b)]
+
+    lot = {"paving": [corners(shape)], "paint": [], "posts": []}
+    for a in [-6, -3, 0, 3, 6]:
+        lot["paint"].append(
+            corners([(a, 12.0), (a + 0.12, 12.0), (a + 0.12, 17.5), (a, 17.5)])
+        )
+    if charging:
+        lot["posts"] = [xy(a, 18.1) for a in [-4.5, -1.5, 1.5, 4.5]]
+    lot["out"] = rounded(-side)
+    return lot
+
+
 def make():
     source = read(HERE / "stops.json")
-    result = dict(version=1, ends={}, marks={}, services=[])
+    result = dict(version=1, ends={}, marks={}, services=[], aprons={})
     for leg in ("south", "central", "north", "city"):
         index = read(DRIVE / leg / "index.json")
         portals = index.get("story_stations_m", {})
         # The surveys overlap the older street maps so wheels are never on the
         # first or last vertex at a change of frame.
         result["ends"][leg] = ends(
-            leg, portals.get("sf_fort", 70.0), portals.get("sf_bush", index["distance_m"] - 60.0)
+            leg,
+            portals.get("sf_fort", 70.0),
+            portals.get("sf_bush", index["distance_m"] - 60.0),
         )
     # End of the older 15-section install, from the mapped Plaskett lane.
     plaskett = profile.locate(DRIVE / "central", -121.4671884, 35.9124427)
@@ -72,6 +112,9 @@ def make():
             # The marker sits beside the shoulder. Never ask the car to park on
             # a distant building centroid across a field.
             spot = point(leg, match["distance_m"], 12.0)
+            result["aprons"][spot["stretch"]] = apron(
+                leg, spot, "charge" in item["services"]
+            )
             result["services"].append(
                 dict(
                     id=item["id"],

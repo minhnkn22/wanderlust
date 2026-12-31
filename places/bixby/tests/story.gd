@@ -449,6 +449,7 @@ func run() -> void:
 		if cp_id in ["cross-creek", "gorda"]:
 			var cp_row: Dictionary = scene.journey.next_unearned()
 			var saved_stretch_id: String = str(cp_row.get("stretch", ""))
+			var occupied: String = scene.road.here.id if scene.road else ""
 			cp_row["stretch"] = "missing"
 			var driven_pre_fail: float = scene.journey.driven_metres
 			var cash_pre_fail: int = scene.journey.cash_cents
@@ -460,7 +461,7 @@ func run() -> void:
 			if cp_id == "cross-creek":
 				check(scene.road == null and scene.shells.has("sm/bubueys") and scene.ears.places.size() == 3, "The café and town stay mounted")
 			else:
-				check(scene.road != null and scene.road.here.id == "south_114", "The last point on the southern approach stays drivable")
+				check(scene.road != null and scene.road.here.id == occupied and occupied.begins_with("south_"), "The last point on the southern approach stays drivable")
 			check(absf(scene.journey.driven_metres - driven_pre_fail) < 0.001 and scene.journey.cash_cents == cash_pre_fail and absf(scene.journey.battery - batt_pre_fail) < 0.001, "A failed download applies zero driving updates, road pay, or battery drain")
 			check(scene.keep.read("auto").journey.active_scene == ("sm" if cp_id == "cross-creek" else "south"), "A failed change preserves the last playable scene")
 			cp_row["stretch"] = saved_stretch_id
@@ -472,8 +473,10 @@ func run() -> void:
 		_press(scene, "advance")
 		await _curtain(scene)
 		if cp_id == "gorda":
-			var expected_start := "plaskett" if FileAccess.file_exists("res://data/stretches/plaskett/town/town.json") else "point_sur"
-			check(scene.road != null and scene.road.here.id == expected_start and scene.ears.places.is_empty(), "The road takes over from the café on %s (got %s)" % [expected_start, scene.road.here.id if (scene.road and scene.road.here) else "none"])
+			var expected_start := "point_sur"
+			for source in ["plaskett", "gorda"]:
+				if FileAccess.file_exists("res://data/stretches/%s/town/town.json" % source): expected_start = source
+			check(scene.road != null and scene.road.here.id == expected_start and scene.ears.places.is_empty(), "The detailed road takes over on %s (got %s)" % [expected_start, scene.road.here.id if (scene.road and scene.road.here) else "none"])
 			if expected_start == "point_sur":
 				check(scene._waiting_for_ground(Vector3(-1460, 0, -2250)), "The overlapping physics strip cannot be entered before the next ground is drawn")
 			# As on the page, the stretch came from Later. Async road restore now handles reload on Highway 1, so saves record the active stretch.

@@ -1,6 +1,9 @@
 {
   "version": 1,
   "registration": "res://data/through/registration.json",
+  "detailed_marks": {
+    "gorda":{"scene":"big_sur","stretch":"gorda","at":[591.314,102.705,795.6]}
+  },
   "connections": [
     [{"scene":"sm","at":[-4580,5.6,-280],"forward":[-0.76,0,-0.65],"radius":20,"target":[-4652,5.7,-350],"passed":"pch"},
      {"scene":"south","end":"start"}],

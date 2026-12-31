@@ -255,6 +255,8 @@ its triangles and no shadow. Beside a wide road in Malibu 341 cars cost 1.5 to 3
 
 `driver.pull_in(target, opts)` approaches on-lane, signals toward the kerb, transitions smoothly off-lane along a $C^3$ septic Frenet curve (bounded lateral acceleration and jerk, zero steering jump) while `driver.seen()` keeps traffic informed so following cars pass cleanly. `driver.rejoin(to)` signals back toward the lane, waits for a safe TTC gap in `traffic`, and merges smoothly back onto the lane. Any manual input immediately hands the wheel back to the player. Verified by `tests/anka_parking.gd` on right-hand straight and left-hand sloped winding networks.
 
+For assisted stops along a planned drive, pass `{"on_route": driver.route_to(goal), "continue_to": goal}` to `driver.pull_in(point, ...)`. A closer spur without an exit is left alone. Both a shoulder and a kerb stop must rejoin the same route before its goal. An empty route declines even if the spur is reachable. Compute a fresh route for this request in the active network. The extra route search is only at planning time. Omit this option for a free choice of nearby roads. A caller supplying an explicit bay still owns its route.
+
 ## A roadside on the way
 
 Set `near` before `lay(sheet, ground, true)` to assemble the nearest pieces first. Both a single rail and a sheet with multiple edges use the same ground check. Rings default to 300 m. Use `more_left()` to count pending work, including a ring awaiting a piece of ground. `Roadside.along` arranges this and cancels outstanding requests if the road abandons the stretch.

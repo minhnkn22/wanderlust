@@ -28,3 +28,11 @@ Compare the south, central and north directories to the corresponding folders in
 Run `tests/through.gd` on a copy of the game to approach each change of map, carry the driver through it and return. Run `tests/drive_sections.gd` for per-metre deck, clearance, streaming and direction checks over the longer approaches. Both use Godot 4.7.2. The latter accepts one or more leg names after `--`. Keep the separate southern survey and travel tests. Place transitions use the existing loading curtain. Normal section changes within a road stream during the drive.
 
 Atum World contributed the profile converter, terrain, overlap loader, roadside, house fronts and shared camera fix. This folder is the California conversion recipe. Another consumer of the same historic station atlas would justify moving the adapter upstream.
+
+## Malibu registration and the two shoulders
+
+The statewide map uses the correction table in `src/data/registration.json`. The Malibu inset uses its own legacy projection. Apply the offset only to statewide elevation, colour and geography. The two-metre `pch.bin` height grid, smoothed four-metre deck, `pch.webp` and four-metre `tide.bin` signed shore distances are sampled before the correction. The local survey fades into the regional one over 135 m. Cross Creek is the original station 18,566 m transformed with `src/routePosition.js`. Keep the aerial boxes off the [pier decks](malibu_landing/README.md).
+
+The road surface from NOAA is the original `godot/regions/malibu_road/worn.{json,webp}`, copied byte for byte to `game/data/story/malibu_road` with `.bin` on the WebP to bypass Godot import. Its start at old station 15,100 m is now 13,660.845 m from the southern profile's zero. The 2,740 m strip at 10 cm pitch has 54.1% visible and 5.5% shaded samples. It repeats in mirror order at 78% strength. Its use elsewhere represents California asphalt wear, not a photograph of that part of the road.
+
+Tighter turns take intermediate samples while the base spacing stays 8 m. In the game, `HighwayEdge` follows the actual paved width and avoids the aprons. The twelve pull-offs are invented for the journey. Four unbranded Atum World posts stand at each of the nine with charging. `tests/turnouts.gd` checks location, clearance, service and collision.

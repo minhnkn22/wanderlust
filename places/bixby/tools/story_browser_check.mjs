@@ -620,11 +620,12 @@ if (mode === 'road') {
   await page.keyboard.up('ArrowLeft')
   await shoot('dewey-traveller')
   await page.keyboard.press('Digit8')
-  await sleep(900)
+  // The second traveller arrives in a streamed parcel on the first switch.
+  await page.waitForFunction(() => window.storyState.who === 'pm', null, { timeout: 15000 })
   await shoot('dewey-traveller-2')
   assert((await getState()).who === 'pm', '8 lets the other one take the trip')
   await page.keyboard.press('Digit8')
-  await sleep(600)
+  await page.waitForFunction(() => window.storyState.who === 'pf', null, { timeout: 15000 })
   await page.keyboard.press('KeyC')
   await sleep(400)
   assert((await getState()).view === 'eyes', 'C looks out of their eyes')
@@ -895,7 +896,7 @@ if (mode === 'road') {
     await sleep(250)
   }
   s = await getState()
-  assert((reached.has('plaskett') || reached.has('point_sur')) && reached.has('bixby'), `The story entered Highway 1 and reached Bixby (${[...reached]})`)
+  assert((reached.has('gorda') || reached.has('plaskett') || reached.has('point_sur')) && reached.has('bixby'), `The story entered Highway 1 and reached Bixby (${[...reached]})`)
   assert(s.activeScene === 'sf', `Arrived in SF scene (${s.activeScene})`)
   assert(s.previewCount === 16, `Reached Fort Point with 16 preview stamps (${s.previewCount})`)
   // Skipping ahead is the same trip: Santa Monica to Fort Point is about 720 km, and every ten miles pay six dollars, once.

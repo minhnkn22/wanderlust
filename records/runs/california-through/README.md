@@ -1,5 +1,11 @@
 # California through drive · 31 December 2026
 
+## Uninterrupted simulation and Malibu · 31 December 2026
+
+[First whole highway run](first-whole-drive.txt), Godot 4.7.2 headless on the M2 Air. From `places/bixby`, on a built copy of the game with the full 17 sections, use `godot --headless --fixed-fps 60 --path game --script "$PWD/tests/coast_run.gd" -- south 0`. This starts at the Santa Monica map boundary and takes 0.1 second simulation steps, with ten car steps per camera update. It waits at the previous ground when necessary. No N, stop jumps or rescue. It drove for 36,923.4 simulated seconds through all 205 section visits and reached Bush Street with 11% charge. This proves the driving route and its service stops. The suite checks breakfast and hotel entry separately. Catch-up frames measure loader contention under acceleration, not pauses at real speed.
+
+The subsequent survey correction moved the pier's station to 16,305.765 m. [The gate at sunset](malibu-gate.jpg) and [the approach before higher-resolution terrain](malibu-before.jpg) are Chrome captures at 1280 × 720 in the revised survey. The Godot fixture made 1,016 checks. [Fixed views and moving frames](malibu-browser.txt) include the scene, active section, resident sections, transition, car state, speed, view, real odometer, draw calls, loader queue, notice, station, hour and sample count followed by median, 95th percentile, maximum frame interval in ms and count over 100 ms. The first sample includes startup and the night jump includes shader compilation. The second moving sample had a median of 16.7 ms. No frame-rate target is inferred.
+
 ## First integrated browser build
 
 The M2 MacBook Air ran the measurements below. Its Chrome and Godot work ran while other jobs were active, so these are observations about playability and coverage. They do not certify a sustained frame rate. The first private build of the connected game is `v-bd6deab175f8`. The initial download was about 58 MB. It asks for road packets, sounds and models during play. The earlier preview passed 53 of 53 assertions before this change.

@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Driving from the Pacific Coast Highway to the hotel · 31 December 2026
+
+One continuous accelerated run with driving assistance reached the Golden Gate Hotel after 729.466 km and 205 sections with no rescue. The next revision puts the [Malibu Pier](places/bixby/sources/through/malibu_landing/README.md) on the corrected coastal survey. Take the `?drive=malibu` link for the approach, stop safely, leave the car and walk between the bollards to the end. A return through the journal requires the Malibu stamp. [Route and visual evidence](records/runs/california-through/README.md). The first drive and the subsequent registration check used different revisions. Further work includes the richer hill colour, browser warm-up, the revised long run and the remaining regressions.
+
 ## California by road · 31 December 2026
 
 The through-drive branch links all three chapters. The optional N shortcut remains. [Controls, bookmarks and status](places/bixby/README.md#the-through-drive) and [measurements](records/runs/california-through/README.md). The 82.5 km detailed survey is restored and its grade and seam checks pass. The long road uses real geography at reduced detail. A mapped arrival does not imply an explorable attraction. Outstanding work includes individual venues, denser roadside detail, shader hitches and integrated regression checks.

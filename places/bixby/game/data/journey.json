@@ -189,6 +189,11 @@
     "big_sur": "Big Sur",
     "sf": "San Francisco"
   },
+  "traffic": [
+    {"folder":"res://assets/cars/wrangler_jk","paints":["#3d4d45","#e8e2d7","#28343f","#9b3727","#504f4a"]},
+    {"folder":"res://assets/cars/defender_110","paints":["#9d9b87","#30423d","#433f3b","#7d8587","#e6e4d7"]},
+    {"folder":"res://assets/cars/model_y","paints":["#393e43","#e8e8e3","#852322","#2a3750"]}
+  ],
   "connections": "res://data/through/connections.json",
   "scenes": {
     "central": {
@@ -202,7 +207,10 @@
       "start_stretch": "central_000",
       "way": 1,
       "shadows": true,
+      "passing": 10,
       "parcels": [
+        "res://assets/cars/wrangler_jk",
+        "res://assets/cars/defender_110",
         "res://assets/plants/big_sur"
       ],
       "venues": [],
@@ -219,7 +227,10 @@
       "start_stretch": "city_lincoln",
       "way": 1,
       "shadows": true,
+      "passing": 10,
       "parcels": [
+        "res://assets/cars/wrangler_jk",
+        "res://assets/cars/defender_110",
         "res://assets/plants/big_sur"
       ],
       "venues": [],
@@ -227,7 +238,8 @@
       "options": {
         "speed": 10.0
       },
-      "ocean": false
+      "ocean": false,
+      "verge": false
     },
     "south": {
       "label": "Pacific Coast Highway",
@@ -236,12 +248,19 @@
       "stretches": "res://data/through/south",
       "profile": "res://data/through/appearance.json",
       "place": "res://data/place.json",
+      "landmarks": ["res://story/places/malibu_landing.gd"],
       "latitude": 34.023,
+      "wear_start": 13660.845,
       "start_stretch": "south_000",
       "start_at": [1532.38, 5.67, 956.6],
       "way": 1,
       "shadows": true,
+      "passing": 10,
+      "charging_post": "res://assets/forecourt/charging_post",
       "parcels": [
+        "res://assets/forecourt/charging_post",
+        "res://assets/cars/wrangler_jk",
+        "res://assets/cars/defender_110",
         "res://assets/plants/big_sur"
       ],
       "venues": [],
@@ -259,7 +278,12 @@
       "start_at": [575.07, 71.44, 1531.12],
       "way": 1,
       "shadows": true,
+      "passing": 10,
+      "charging_post": "res://assets/forecourt/charging_post",
       "parcels": [
+        "res://assets/forecourt/charging_post",
+        "res://assets/cars/wrangler_jk",
+        "res://assets/cars/defender_110",
         "res://assets/plants/big_sur"
       ],
       "venues": [],
@@ -286,7 +310,12 @@
       "fallback_at": [1490.0, 35.0, 876.0],
       "way": -1,
       "shadows": true,
-      "parcels": ["res://assets/plants/big_sur"],
+      "passing": 10,
+      "parcels": [
+        "res://assets/cars/wrangler_jk",
+        "res://assets/cars/defender_110",
+        "res://assets/plants/big_sur"
+      ],
       "venues": [],
       "extras": []
     },
@@ -325,9 +354,9 @@
     }
   },
   "drives": {
-    "sunset": {"scene":"big_sur", "stretch":"bixby", "at":[243,126,896], "hour":18.18, "view":"hood", "next":"bixby"},
+    "sunset": {"scene":"big_sur", "stretch":"bixby", "at":[227,96,421], "hour":18.54, "view":"hood", "next":"bixby"},
     "mist": {"scene":"big_sur", "stretch":"bixby", "at":[233,152,1324], "hour":6.48, "view":"seat", "next":"bixby"},
-    "malibu": {"scene":"south", "hour":16.75, "view":"chase", "next":"cross-creek"},
+    "malibu": {"scene":"south", "stretch":"south_004", "at":[-130.813,6.61,-134.604], "hour":17.27, "view":"hood", "next":"cross-creek"},
     "carmel": {"scene":"north", "hour":17.94, "view":"hood", "next":"point-lobos"},
     "city": {"scene":"city", "hour":18.28, "view":"chase", "next":"bush"},
     "bridge": {"scene":"sf", "hour":18.65, "view":"seat", "next":"fort-point"}

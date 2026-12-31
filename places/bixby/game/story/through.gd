@@ -4,6 +4,9 @@ extends RefCounted
 
 const Road := preload("res://addons/anka_world/onward/road.gd")
 const Profile := preload("res://addons/anka_world/onward/profile_road.gd")
+const Fixture := preload("res://addons/anka_world/props/fixture.gd")
+const HighwayEdge := preload("res://story/places/highway_edge.gd")
+const Worn := preload("res://addons/anka_world/streets/worn.gd")
 const Roadside := preload("res://addons/anka_world/streets/roadside.gd")
 
 
@@ -22,7 +25,7 @@ static func local(spec: Dictionary, id: String) -> bool:
 	return false
 
 
-static func make(spec: Dictionary, look: Dictionary) -> Road:
+func make(spec: Dictionary, look: Dictionary) -> Road:
 	if not spec.has("profile"): return Road.new()
 	var road := Profile.new()
 	var appearance: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(spec.profile))
@@ -30,13 +33,30 @@ static func make(spec: Dictionary, look: Dictionary) -> Road:
 	for key in ["fronts", "aprons", "speed"]:
 		if index.has(key): appearance[key] = index[key]
 	appearance.merge(spec.get("options", {}), true)
+	for site in spec.get("landmarks", []):
+		road.came.connect(_stand.bind(load(site)))
+	if spec.has("charging_post"):
+		appearance.aprons = aprons
+		road.came.connect(_put_posts.bind(str(spec.charging_post)))
+	var wear: Dictionary = appearance.get("wear", {})
+	if wear.has("sheet"):
+		var survey := Worn.new()
+		if survey.open(wear.sheet):
+			look.road_wear = survey
+			look.wear_strength = wear.get("strength", 1.)
+			look.wear_start = spec.get("wear_start", 0.)
 	appearance.roadside = Roadside
 	if not look.has("plants"): appearance.erase("growth")
 	if not spec.get("ocean", true): look.erase("sea")
+	if look.has("plants") and spec.get("verge", true) and look.has("scans"):
+		var settings := {"gravel":look.scans.picture("gravel_road","diff"),
+			"verge":{"tone":[.78,1.08,1.25]}, "grass":{"thick":2.4, "reach":85.}}
+		road.came.connect(HighwayEdge.dress.bind(settings))
 	road.options = appearance
 	return road
 
 
+var aprons := {}
 var exits := {}
 var ends := {}
 var markers := {}
@@ -59,6 +79,7 @@ func open(journey) -> void:
 	var plan := _read(journey.data.connections)
 	var register := _read(plan.registration)
 	ends = register.ends
+	aprons = register.aprons
 	var installed := {}
 	for spec in journey.data.scenes.values():
 		if not spec.has("road") or spec.has("profile"): continue
@@ -89,10 +110,47 @@ func open(journey) -> void:
 		if not register.marks.has(cp.id): continue
 		var place: Dictionary = register.marks[cp.id]
 		markers.get_or_add(place.scene, []).append(place)
+		var detailed: Dictionary = plan.get("detailed_marks", {}).get(cp.id,{})
+		if not detailed.is_empty() and installed.has(detailed.stretch):
+			cp.merge(detailed, true)
+			# Standalone entry uses the first landmark on the installed road.
+			var target: Dictionary = journey.scene_spec(detailed.scene)
+			target.start_stretch = detailed.stretch
+			target.start_at = detailed.at
 		if cp.has("stretch"): continue
 		cp.merge({"scene":place.scene, "stretch":place.stretch, "at":place.at,
 			"station_m":place.station_m, "passage":true, "cut":false, "allow_cut":true}, true)
 	journey.set_service_stops(journey.service_stops + register.services)
+
+
+## The same landmark can be approached from either direction or loaded
+## from a save. Its section owns the geometry and the matching contact.
+static func _stand(part: Node3D, site: Script) -> void:
+	if not site.stands_on(part): return
+	var landmark: Node3D = site.new()
+	if not landmark.setup(part): return
+	var road = part.get_parent()
+	if road.here == part: landmark.all()
+
+
+## Service stops share the geometry used by the map, the road and parking.
+func _put_posts(part, folder: String) -> void:
+	if not aprons.has(part.id): return
+	var lot: Dictionary = aprons[part.id]
+	var facing := Vector3(lot.out[0],0,lot.out[1]).normalized()
+	var boxes := []
+	for xy: Array in lot.posts:
+		var post := Fixture.new()
+		part.add_child(post)
+		post.open(folder, {"without":["mark"],"reach":180.})
+		var y: float = part.scene.height_at(xy[0],xy[1])
+		post.transform = Transform3D(Basis.looking_at(facing), Vector3(xy[0],y+.02,xy[1]))
+		post.add_to_group("coastal_lights")
+		var solid: Array = post.sheet.solid
+		var low := _point(solid[0])
+		var high := _point(solid[1])
+		boxes.append({"at":post.transform*((low+high)*.5), "size":high-low, "rotation":post.rotation.y})
+	part.town.footing.add_boxes(boxes)
 
 
 func find_exit(scene_id: String, sid: String, step: int) -> Dictionary:

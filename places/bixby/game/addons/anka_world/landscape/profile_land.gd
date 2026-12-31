@@ -8,6 +8,8 @@ const Walking := preload("../walking/ground.gd")
 const Contact := preload("../vehicles/contact.gd")
 const Bits := preload("../display/bits.gd")
 const RoadLook := preload("profile_road.gdshader")
+const WornLook := preload("profile_worn.gdshader")
+const Worn := preload("../streets/worn.gd")
 const HouseLook := preload("profile_house.gdshader")
 const Detail := preload("profile_detail.gd")
 const DetailLook := preload("profile_detail.gdshader")
@@ -435,7 +437,16 @@ func _road_finish(look: Dictionary) -> Material:
 	var finishes: Dictionary = look.get("finishes", {})
 	var scan: Material = finishes.get("road")
 	var mat := ShaderMaterial.new()
-	mat.shader = RoadLook
+	var wear: Worn = look.get("road_wear")
+	if wear and wear.sheet and float(wear.facts.long) > 0.0:
+		mat.shader = WornLook
+		wear.bind(mat,clampf(look.get("wear_strength",1.0),0.,2.))
+		# Keep the large subtraction in doubles. A float at the far end
+		# of a 700 km road would round the detail in 6 cm steps.
+		var phase := fposmod(_station - float(look.get("wear_start",0.)),2. * float(wear.facts.long))
+		mat.set_shader_parameter("wear_shift",phase)
+	else:
+		mat.shader = RoadLook
 	mat.set_shader_parameter("colour", _tint(scan, Color("5e5e5c")))
 	mat.set_shader_parameter("centre_tint", _tint(finishes.get("line_centre"), Color("dbd9d1")))
 	mat.set_shader_parameter("edge_tint", _tint(finishes.get("line_edge"), Color("dbd9d1")))

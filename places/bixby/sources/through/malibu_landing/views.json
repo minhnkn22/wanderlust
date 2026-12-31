@@ -1,0 +1,104 @@
+{
+  "about": "Fixed cameras in the own metres of south_004 (part.position is their zero). fov: height of the picture in degrees. Made by hand, eyes 1.18 m over the pavement at the wheel.",
+  "stretch": "south_004",
+  "views": {
+    "wheel_up": {
+      "eye": [
+        -175.61,
+        7.96,
+        -115.133
+      ],
+      "to": [
+        -215.073,
+        10.3,
+        -60.371
+      ],
+      "fov": 62,
+      "what": "From the wheel with the station rising, through lane, 62 m short of the gate"
+    },
+    "wheel_down": {
+      "eye": [
+        -267.625,
+        8.59,
+        -55.042
+      ],
+      "to": [
+        -214.113,
+        9.9,
+        -58.621
+      ],
+      "fov": 62,
+      "what": "From the wheel with the station falling, through lane, 48 m short of the gate"
+    },
+    "wheel_far": {
+      "eye": [
+        -59.437,
+        7.68,
+        -169.055
+      ],
+      "to": [
+        -203.483,
+        11.3,
+        -39.361
+      ],
+      "fov": 50,
+      "what": "From the wheel with the station rising, 190 m short of the gate"
+    },
+    "gate": {
+      "eye": [
+        -222.783,
+        9.0,
+        -84.671
+      ],
+      "to": [
+        -214.553,
+        10.5,
+        -58.371
+      ],
+      "fov": 65,
+      "what": "On foot across the highway"
+    },
+    "beach": {
+      "eye": [
+        -129.123,
+        4.8,
+        -59.841
+      ],
+      "to": [
+        -172.073,
+        5.8,
+        17.549
+      ],
+      "fov": 62,
+      "what": "From the sand on one side, along the piles to the end"
+    },
+    "walk": {
+      "eye": [
+        -144.963,
+        8.96,
+        65.409
+      ],
+      "to": [
+        -123.263,
+        10.1,
+        105.969
+      ],
+      "fov": 62,
+      "what": "On the planks towards the two houses"
+    },
+    "sea": {
+      "eye": [
+        -177.923,
+        16.3,
+        203.539
+      ],
+      "to": [
+        -174.483,
+        7.3,
+        13.169
+      ],
+      "fov": 55,
+      "what": "From over the water, back to the shore"
+    }
+  }
+}

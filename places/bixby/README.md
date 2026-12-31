@@ -87,6 +87,8 @@ Wake on Dewey Street, drive to breakfast, then take the California Incline to th
 
 In the browser, add `?drive=sunset`, `?drive=mist`, `?drive=malibu`, `?drive=carmel`, `?drive=bridge` or `?drive=city` to begin at the wheel. Each uses its own save and journal and resumes on a return. Open the plain address to resume the main journey. These links create no photos, receipts or road pay.
 
+The Malibu start faces the gate from about 110 m away. Pull clear of traffic, press F and walk between the posts to the end of the pier. The shops and benches here are scenery. G drives to the next stop and takes breaks along the way. Press G again during a turn-in to pass a stop. Steer or brake to take over.
+
 The coast streams in sections. Expect a brief curtain between the different town and road surveys. The journey passes the named coastal towns. Detailed attraction activities are still missing in several, including the King City side trip. [How the measured and inferred terrain fit together](sources/through/README.md).
 
 ## The story
