@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Private playtest v-d748b44cc8b6 · 31 December 2026
+
+The private browser link and the new full offline package are ready for playtesting. Use `?drive=mugu` for the rock cut, `?drive=sunset` for the Bixby approach, `?drive=coast` for the whole highway or the plain address for the story. [Point Mugu, the earlier save, frame times, load sizes and the full route](records/runs/california-through/README.md#the-point-mugu-drive). The release passed all 41 native cases and 196 browser assertions after the documented retries. First loads and the slower tail of the moving frames still need attention. The long normal-speed browser test is separate from these results.
+
 ## California playtest · 31 December 2026
 
 The [current route](places/bixby/README.md#the-through-drive) links the guest room and breakfast, the California Incline, Malibu, Point Mugu, Big Sur and the Golden Gate Hotel in San Francisco. The latest [accelerated run](records/runs/california-through/final-journey.txt) covered 738.908 km on the odometer and 105.94 m on foot. It used one press of G to reach the café, then a second after breakfast. The guest entered free roam after checking in and walking upstairs. Malibu, Point Mugu and the detailed Big Sur sections have denser surveys. Several intermediate towns and turnouts are still simplified. The complete offline installation includes detailed terrain parcels kept outside Git.

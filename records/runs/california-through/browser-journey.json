@@ -1,0 +1,966 @@
+[
+ {
+  "mode": "story",
+  "dpr": 1,
+  "readyMs": 9023,
+  "bytesBeforeMove": 58828505,
+  "totalTransferBytes": 657571227,
+  "elapsedSec": 365,
+  "ahead": {
+   "all": 239,
+   "done": 239,
+   "taken": 355,
+   "waited": 0,
+   "hurried": 0,
+   "missed": 31,
+   "pipesAll": 319,
+   "pipesDone": 319,
+   "pipesWarmed": 564,
+   "pipesSkipped": 0
+  },
+  "frames": {
+   "count": 180,
+   "medianMs": 16.7,
+   "p95Ms": 16.7,
+   "maxMs": 16.8,
+   "jsHeapMb": 196
+  },
+  "checks": [
+   {
+    "ok": true,
+    "msg": "Camera renders insides layer after warm-up (insides=true)"
+   },
+   {
+    "ok": true,
+    "msg": "Starts on opening card 1 (index 0), got 0"
+   },
+   {
+    "ok": true,
+    "msg": "Starts with 1 preview flag (dewey), got 1"
+   },
+   {
+    "ok": true,
+    "msg": "Opening cards closed, got -1"
+   },
+   {
+    "ok": true,
+    "msg": "Only the room is drawn (sm/dewey)"
+   },
+   {
+    "ok": true,
+    "msg": "Room door opened, got true"
+   },
+   {
+    "ok": true,
+    "msg": "On the forecourt beside the parked car"
+   },
+   {
+    "ok": true,
+    "msg": "Somebody is there, seen over the shoulder (view=shoulder, who=pf)"
+   },
+   {
+    "ok": true,
+    "msg": "8 lets the other one take the trip"
+   },
+   {
+    "ok": true,
+    "msg": "C looks out of their eyes"
+   },
+   {
+    "ok": true,
+    "msg": "The eye sees the inside of a car and of a place"
+   },
+   {
+    "ok": true,
+    "msg": "Somebody gets in through the door (in)"
+   },
+   {
+    "ok": true,
+    "msg": "Through the door by now ()"
+   },
+   {
+    "ok": true,
+    "msg": "Entered car, got seated=true at x=434.571319580078, z=1231.37731933594"
+   },
+   {
+    "ok": true,
+    "msg": "C goes through the four views of the car (wide,hood,seat,chase)"
+   },
+   {
+    "ok": true,
+    "msg": "Drove off by hand (11.3 m)"
+   },
+   {
+    "ok": true,
+    "msg": "The car drives itself to breakfast"
+   },
+   {
+    "ok": true,
+    "msg": "It left the drive the short way (x=253)"
+   },
+   {
+    "ok": true,
+    "msg": "It gets on (252 m in 32 s)"
+   },
+   {
+    "ok": true,
+    "msg": "At Bubuey's in the car, and the room is gone (sm/bubueys)"
+   },
+   {
+    "ok": true,
+    "msg": "Exited car near Bubuey's, seated=false"
+   },
+   {
+    "ok": true,
+    "msg": "One hears it ({\"start\":0.00265,\"steps\":0.00359,\"drive\":0.00969,\"arrival\":0.00448,\"café\":0.00643})"
+   },
+   {
+    "ok": true,
+    "msg": "Sun and sky are one light ({\"light\":383,\"colour\":383,\"shade\":383,\"corners\":0,\"bright\":0,\"strange\":0})"
+   },
+   {
+    "ok": true,
+    "msg": "Payment logged at the counter (previewCount=2)"
+   },
+   {
+    "ok": true,
+    "msg": "Charged $20.13 once (before=5000, after=2987)"
+   },
+   {
+    "ok": true,
+    "msg": "No duplicate charge on repeat order (cash=2987)"
+   },
+   {
+    "ok": true,
+    "msg": "Sitting leaves the meal to enjoy"
+   },
+   {
+    "ok": true,
+    "msg": "A seat at the picnic table"
+   },
+   {
+    "ok": true,
+    "msg": "The bite has yet to reach the mouth"
+   },
+   {
+    "ok": true,
+    "msg": "Breakfast leaves the Incline ahead"
+   },
+   {
+    "ok": true,
+    "msg": "The two portions reach the player"
+   },
+   {
+    "ok": true,
+    "msg": "Stand and take the cup"
+   },
+   {
+    "ok": true,
+    "msg": "N reaches the California Incline (3, -3975.23071289062, 227.93733215332)"
+   },
+   {
+    "ok": true,
+    "msg": "and all that one sees there stands"
+   },
+   {
+    "ok": true,
+    "msg": "Window down on the Incline"
+   },
+   {
+    "ok": true,
+    "msg": "The car knows the way down to the highway"
+   },
+   {
+    "ok": true,
+    "msg": "It drives to the Pacific Coast Highway by itself (4, 569 m)"
+   },
+   {
+    "ok": true,
+    "msg": "Rest an arm above the open window"
+   },
+   {
+    "ok": true,
+    "msg": "The wheel is back, and the car stands (itself=false, 0)"
+   },
+   {
+    "ok": true,
+    "msg": "IndexedDB /userfs/godot/app_userdata/Wanderlust/story-preview-v1.auto saved (timestamp 1798723117184, requested 1798723117182, 3708 bytes)"
+   },
+   {
+    "ok": true,
+    "msg": "The page opened again at the highway, whole (true, 4, 0.0 m off)"
+   },
+   {
+    "ok": true,
+    "msg": "Out of the car beside the highway"
+   },
+   {
+    "ok": true,
+    "msg": "The story entered Highway 1 and reached Bixby (south_004,south_038,south_083,south_109,south_114,gorda,mcway,bixby,north_004,north_026,fort_point)"
+   },
+   {
+    "ok": true,
+    "msg": "Arrived in SF scene (sf)"
+   },
+   {
+    "ok": true,
+    "msg": "Reached Fort Point with 16 preview stamps (16)"
+   },
+   {
+    "ok": true,
+    "msg": "Skipping ahead counts its miles once (718.4 km)"
+   },
+   {
+    "ok": true,
+    "msg": "and its road pay once (27000 for 27000 cents)"
+   },
+   {
+    "ok": true,
+    "msg": "The fort and the bridge are drawn (sf/fort-point)"
+   },
+   {
+    "ok": true,
+    "msg": "N arrives on Bush Street, not yet at the hotel (sf_bush, 16)"
+   },
+   {
+    "ok": true,
+    "msg": "Collecting the key leaves the view to find"
+   },
+   {
+    "ok": true,
+    "msg": "The last view at the hotel (17)"
+   },
+   {
+    "ok": true,
+    "msg": "The last view earns a stamp, skipped stops do not (3)"
+   },
+   {
+    "ok": true,
+    "msg": "End card shown (true)"
+   },
+   {
+    "ok": true,
+    "msg": "Free roam active after closing end card (endCard=false, freeRoam=true)"
+   }
+  ],
+  "errors": []
+ },
+ {
+  "mode": "story",
+  "dpr": 2,
+  "readyMs": 9600,
+  "bytesBeforeMove": 58828505,
+  "totalTransferBytes": 649664981,
+  "elapsedSec": 388,
+  "ahead": {
+   "all": 257,
+   "done": 257,
+   "taken": 389,
+   "waited": 0,
+   "hurried": 0,
+   "missed": 39,
+   "pipesAll": 328,
+   "pipesDone": 301,
+   "pipesWarmed": 530,
+   "pipesSkipped": 0
+  },
+  "frames": {
+   "count": 181,
+   "medianMs": 16.7,
+   "p95Ms": 16.8,
+   "maxMs": 16.8,
+   "jsHeapMb": 187
+  },
+  "checks": [
+   {
+    "ok": true,
+    "msg": "Camera renders insides layer after warm-up (insides=true)"
+   },
+   {
+    "ok": true,
+    "msg": "Starts on opening card 1 (index 0), got 0"
+   },
+   {
+    "ok": true,
+    "msg": "Starts with 1 preview flag (dewey), got 1"
+   },
+   {
+    "ok": true,
+    "msg": "Opening cards closed, got -1"
+   },
+   {
+    "ok": true,
+    "msg": "Only the room is drawn (sm/dewey)"
+   },
+   {
+    "ok": true,
+    "msg": "Room door opened, got true"
+   },
+   {
+    "ok": true,
+    "msg": "On the forecourt beside the parked car"
+   },
+   {
+    "ok": true,
+    "msg": "Somebody is there, seen over the shoulder (view=shoulder, who=pf)"
+   },
+   {
+    "ok": true,
+    "msg": "8 lets the other one take the trip"
+   },
+   {
+    "ok": true,
+    "msg": "C looks out of their eyes"
+   },
+   {
+    "ok": true,
+    "msg": "The eye sees the inside of a car and of a place"
+   },
+   {
+    "ok": true,
+    "msg": "Somebody gets in through the door (in)"
+   },
+   {
+    "ok": true,
+    "msg": "Through the door by now ()"
+   },
+   {
+    "ok": true,
+    "msg": "Entered car, got seated=true at x=434.571319580078, z=1231.37731933594"
+   },
+   {
+    "ok": true,
+    "msg": "C goes through the four views of the car (wide,hood,seat,chase)"
+   },
+   {
+    "ok": true,
+    "msg": "Drove off by hand (11.9 m)"
+   },
+   {
+    "ok": true,
+    "msg": "The car drives itself to breakfast"
+   },
+   {
+    "ok": true,
+    "msg": "It left the drive the short way (x=254)"
+   },
+   {
+    "ok": true,
+    "msg": "It gets on (251 m in 32 s)"
+   },
+   {
+    "ok": true,
+    "msg": "At Bubuey's in the car, and the room is gone (sm/bubueys)"
+   },
+   {
+    "ok": true,
+    "msg": "Exited car near Bubuey's, seated=false"
+   },
+   {
+    "ok": true,
+    "msg": "One hears it ({\"start\":0.00228,\"steps\":0.0037,\"drive\":0.00973,\"arrival\":0.00439,\"café\":0.00831})"
+   },
+   {
+    "ok": true,
+    "msg": "Sun and sky are one light ({\"light\":401,\"colour\":401,\"shade\":401,\"corners\":0,\"bright\":12,\"strange\":0})"
+   },
+   {
+    "ok": true,
+    "msg": "Payment logged at the counter (previewCount=2)"
+   },
+   {
+    "ok": true,
+    "msg": "Charged $20.13 once (before=5000, after=2987)"
+   },
+   {
+    "ok": true,
+    "msg": "No duplicate charge on repeat order (cash=2987)"
+   },
+   {
+    "ok": true,
+    "msg": "Sitting leaves the meal to enjoy"
+   },
+   {
+    "ok": true,
+    "msg": "A seat at the picnic table"
+   },
+   {
+    "ok": true,
+    "msg": "The bite has yet to reach the mouth"
+   },
+   {
+    "ok": true,
+    "msg": "Breakfast leaves the Incline ahead"
+   },
+   {
+    "ok": true,
+    "msg": "The two portions reach the player"
+   },
+   {
+    "ok": true,
+    "msg": "Stand and take the cup"
+   },
+   {
+    "ok": true,
+    "msg": "N reaches the California Incline (3, -3975.23071289062, 227.93733215332)"
+   },
+   {
+    "ok": true,
+    "msg": "and all that one sees there stands"
+   },
+   {
+    "ok": true,
+    "msg": "Window down on the Incline"
+   },
+   {
+    "ok": true,
+    "msg": "The car knows the way down to the highway"
+   },
+   {
+    "ok": true,
+    "msg": "It drives to the Pacific Coast Highway by itself (4, 563 m)"
+   },
+   {
+    "ok": true,
+    "msg": "Rest an arm above the open window"
+   },
+   {
+    "ok": true,
+    "msg": "The wheel is back, and the car stands (itself=false, 0)"
+   },
+   {
+    "ok": true,
+    "msg": "IndexedDB /userfs/godot/app_userdata/Wanderlust/story-preview-v1.auto saved (timestamp 1798723488758, requested 1798723488182, 3708 bytes)"
+   },
+   {
+    "ok": true,
+    "msg": "The page opened again at the highway, whole (true, 4, 0.0 m off)"
+   },
+   {
+    "ok": true,
+    "msg": "Out of the car beside the highway"
+   },
+   {
+    "ok": true,
+    "msg": "The story entered Highway 1 and reached Bixby (south_004,south_038,south_083,south_109,south_114,gorda,mcway,bixby,north_004,north_026,fort_point)"
+   },
+   {
+    "ok": true,
+    "msg": "Arrived in SF scene (sf)"
+   },
+   {
+    "ok": true,
+    "msg": "Reached Fort Point with 16 preview stamps (16)"
+   },
+   {
+    "ok": true,
+    "msg": "Skipping ahead counts its miles once (718.4 km)"
+   },
+   {
+    "ok": true,
+    "msg": "and its road pay once (27000 for 27000 cents)"
+   },
+   {
+    "ok": true,
+    "msg": "The fort and the bridge are drawn (sf/fort-point)"
+   },
+   {
+    "ok": true,
+    "msg": "N arrives on Bush Street, not yet at the hotel (sf_bush, 16)"
+   },
+   {
+    "ok": true,
+    "msg": "Collecting the key leaves the view to find"
+   },
+   {
+    "ok": true,
+    "msg": "The last view at the hotel (17)"
+   },
+   {
+    "ok": true,
+    "msg": "The last view earns a stamp, skipped stops do not (3)"
+   },
+   {
+    "ok": true,
+    "msg": "End card shown (true)"
+   },
+   {
+    "ok": true,
+    "msg": "Free roam active after closing end card (endCard=false, freeRoam=true)"
+   }
+  ],
+  "errors": []
+ },
+ {
+  "mode": "coast",
+  "dpr": 1,
+  "readyMs": 20384,
+  "bytesBeforeMove": 74507091,
+  "totalTransferBytes": 183080051,
+  "elapsedSec": 180,
+  "ahead": {
+   "all": 239,
+   "done": 239,
+   "taken": 385,
+   "waited": 0,
+   "hurried": 0,
+   "missed": 10,
+   "pipesAll": 262,
+   "pipesDone": 262,
+   "pipesWarmed": 514,
+   "pipesSkipped": 0
+  },
+  "frames": {
+   "count": 180,
+   "medianMs": 16.7,
+   "p95Ms": 16.8,
+   "maxMs": 16.8,
+   "jsHeapMb": 177
+  },
+  "checks": [
+   {
+    "ok": true,
+    "msg": "Drive starts on the California Incline"
+   },
+   {
+    "ok": true,
+    "msg": "No miles credited before starting"
+   },
+   {
+    "ok": true,
+    "msg": "Down the incline and onto the right side of the northbound road with assist"
+   },
+   {
+    "ok": true,
+    "msg": "No cut at the coast, 783 m"
+   },
+   {
+    "ok": true,
+    "msg": "Brake returns control to the driver"
+   },
+   {
+    "ok": true,
+    "msg": "Approach to the pier in road metres"
+   },
+   {
+    "ok": true,
+    "msg": "Sunset approach to Point Mugu"
+   },
+   {
+    "ok": true,
+    "msg": "Drive between the two rock faces without riding ahead"
+   },
+   {
+    "ok": true,
+    "msg": "The Presidio has its own streamed road"
+   }
+  ],
+  "errors": []
+ },
+ {
+  "mode": "coast",
+  "dpr": 2,
+  "readyMs": 15992,
+  "bytesBeforeMove": 74507091,
+  "totalTransferBytes": 183080051,
+  "elapsedSec": 187,
+  "ahead": {
+   "all": 257,
+   "done": 257,
+   "taken": 386,
+   "waited": 0,
+   "hurried": 0,
+   "missed": 10,
+   "pipesAll": 273,
+   "pipesDone": 273,
+   "pipesWarmed": 522,
+   "pipesSkipped": 0
+  },
+  "frames": {
+   "count": 180,
+   "medianMs": 16.7,
+   "p95Ms": 16.8,
+   "maxMs": 16.8,
+   "jsHeapMb": 237
+  },
+  "checks": [
+   {
+    "ok": true,
+    "msg": "Drive starts on the California Incline"
+   },
+   {
+    "ok": true,
+    "msg": "No miles credited before starting"
+   },
+   {
+    "ok": true,
+    "msg": "Down the incline and onto the right side of the northbound road with assist"
+   },
+   {
+    "ok": true,
+    "msg": "No cut at the coast, 783 m"
+   },
+   {
+    "ok": true,
+    "msg": "Brake returns control to the driver"
+   },
+   {
+    "ok": true,
+    "msg": "Approach to the pier in road metres"
+   },
+   {
+    "ok": true,
+    "msg": "Sunset approach to Point Mugu"
+   },
+   {
+    "ok": true,
+    "msg": "Drive between the two rock faces without riding ahead"
+   },
+   {
+    "ok": true,
+    "msg": "The Presidio has its own streamed road"
+   }
+  ],
+  "errors": []
+ },
+ {
+  "mode": "road",
+  "dpr": 1,
+  "readyMs": 12025,
+  "bytesBeforeMove": 58828505,
+  "totalTransferBytes": 1254622017,
+  "elapsedSec": 316,
+  "ahead": {
+   "all": 239,
+   "done": 239,
+   "taken": 238,
+   "waited": 0,
+   "hurried": 0,
+   "missed": 30,
+   "pipesAll": 357,
+   "pipesDone": 229,
+   "pipesWarmed": 239,
+   "pipesSkipped": 0
+  },
+  "frames": {
+   "count": 141,
+   "medianMs": 16.7,
+   "p95Ms": 33.4,
+   "maxMs": 33.4,
+   "jsHeapMb": 213
+  },
+  "checks": [
+   {
+    "ok": true,
+    "msg": "Camera renders insides layer after warm-up (insides=true)"
+   },
+   {
+    "ok": true,
+    "msg": "Missing stretch refused 84 requests before road textures (0 requested)"
+   },
+   {
+    "ok": true,
+    "msg": "Without a line the player is told soon (10433 ms, 57 after the last file)"
+   },
+   {
+    "ok": true,
+    "msg": "Offline road failure kept player in sm with room drawn (scene=sm, drawn=sm/dewey)"
+   },
+   {
+    "ok": true,
+    "msg": "Offline road failure showed plain notice (Could not load Highway 1 right now. Check connection and press N to try again.)"
+   },
+   {
+    "ok": true,
+    "msg": "Retry into Big Sur succeeded on gorda (scene=big_sur, stretch=gorda)"
+   },
+   {
+    "ok": true,
+    "msg": "ears.settle() left no stale places/rooms on Highway 1 (places=0, rooms=0)"
+   },
+   {
+    "ok": true,
+    "msg": "Seated in Model Y on Highway 1 (seated=true)"
+   },
+   {
+    "ok": true,
+    "msg": "Car is heard on Highway 1 (rms=0.00752)"
+   },
+   {
+    "ok": true,
+    "msg": "Drove on gorda (22.8 m)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch gorda (got gorda)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch willow_creek (got willow_creek)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch plaskett (got plaskett)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch pacific_valley (got pacific_valley)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch kirk_creek (got kirk_creek)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch lucia (got lucia)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch gamboa (got gamboa)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch big_creek (got big_creek)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch esalen (got esalen)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch mcway (got mcway)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch partington (got partington)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch nepenthe (got nepenthe)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch big_sur (got big_sur)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch molera (got molera)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch point_sur (got point_sur)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch little_sur (got little_sur)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch bixby (got bixby)"
+   },
+   {
+    "ok": true,
+    "msg": "Visited all 17 stretches (17)"
+   },
+   {
+    "ok": true,
+    "msg": "Looked at McWay Falls (1)"
+   },
+   {
+    "ok": true,
+    "msg": "Looked at bridges (17) and houses (16)"
+   },
+   {
+    "ok": true,
+    "msg": "bixby streamed in ahead of crossing (little_sur,bixby)"
+   },
+   {
+    "ok": true,
+    "msg": "Crossed seamlessly into bixby (stretch=bixby, x=72.3, z=1773.5)"
+   },
+   {
+    "ok": true,
+    "msg": "Only bixby remains after eviction (bixby)"
+   },
+   {
+    "ok": true,
+    "msg": "IndexedDB /userfs/godot/app_userdata/Wanderlust/story-preview-v1.auto saved (timestamp 1798722849331, requested 1798722849307, 2560 bytes)"
+   },
+   {
+    "ok": true,
+    "msg": "Reload on Highway 1 restored big_sur/bixby (scene=big_sur, stretch=bixby)"
+   }
+  ],
+  "errors": []
+ },
+ {
+  "mode": "road",
+  "dpr": 2,
+  "readyMs": 9914,
+  "bytesBeforeMove": 58828505,
+  "totalTransferBytes": 1211361792,
+  "elapsedSec": 342,
+  "ahead": {
+   "all": 257,
+   "done": 257,
+   "taken": 239,
+   "waited": 0,
+   "hurried": 0,
+   "missed": 30,
+   "pipesAll": 367,
+   "pipesDone": 227,
+   "pipesWarmed": 237,
+   "pipesSkipped": 0
+  },
+  "frames": {
+   "count": 123,
+   "medianMs": 16.7,
+   "p95Ms": 33.4,
+   "maxMs": 50,
+   "jsHeapMb": 200
+  },
+  "checks": [
+   {
+    "ok": true,
+    "msg": "Camera renders insides layer after warm-up (insides=true)"
+   },
+   {
+    "ok": true,
+    "msg": "Missing stretch refused 84 requests before road textures (0 requested)"
+   },
+   {
+    "ok": true,
+    "msg": "Without a line the player is told soon (10700 ms, 79 after the last file)"
+   },
+   {
+    "ok": true,
+    "msg": "Offline road failure kept player in sm with room drawn (scene=sm, drawn=sm/dewey)"
+   },
+   {
+    "ok": true,
+    "msg": "Offline road failure showed plain notice (Could not load Highway 1 right now. Check connection and press N to try again.)"
+   },
+   {
+    "ok": true,
+    "msg": "Retry into Big Sur succeeded on gorda (scene=big_sur, stretch=gorda)"
+   },
+   {
+    "ok": true,
+    "msg": "ears.settle() left no stale places/rooms on Highway 1 (places=0, rooms=0)"
+   },
+   {
+    "ok": true,
+    "msg": "Seated in Model Y on Highway 1 (seated=true)"
+   },
+   {
+    "ok": true,
+    "msg": "Car is heard on Highway 1 (rms=0.00836)"
+   },
+   {
+    "ok": true,
+    "msg": "Drove on gorda (21.5 m)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch gorda (got gorda)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch willow_creek (got willow_creek)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch plaskett (got plaskett)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch pacific_valley (got pacific_valley)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch kirk_creek (got kirk_creek)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch lucia (got lucia)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch gamboa (got gamboa)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch big_creek (got big_creek)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch esalen (got esalen)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch mcway (got mcway)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch partington (got partington)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch nepenthe (got nepenthe)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch big_sur (got big_sur)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch molera (got molera)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch point_sur (got point_sur)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch little_sur (got little_sur)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch bixby (got bixby)"
+   },
+   {
+    "ok": true,
+    "msg": "Visited all 17 stretches (17)"
+   },
+   {
+    "ok": true,
+    "msg": "Looked at McWay Falls (1)"
+   },
+   {
+    "ok": true,
+    "msg": "Looked at bridges (17) and houses (16)"
+   },
+   {
+    "ok": true,
+    "msg": "bixby streamed in ahead of crossing (little_sur,bixby)"
+   },
+   {
+    "ok": true,
+    "msg": "Crossed seamlessly into bixby (stretch=bixby, x=72.5, z=1774.1)"
+   },
+   {
+    "ok": true,
+    "msg": "Only bixby remains after eviction (bixby)"
+   },
+   {
+    "ok": true,
+    "msg": "IndexedDB /userfs/godot/app_userdata/Wanderlust/story-preview-v1.auto saved (timestamp 1798722527346, requested 1798722527123, 2560 bytes)"
+   },
+   {
+    "ok": true,
+    "msg": "Reload on Highway 1 restored big_sur/bixby (scene=big_sur, stretch=bixby)"
+   }
+  ],
+  "errors": []
+ }
+]

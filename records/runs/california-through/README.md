@@ -4,6 +4,25 @@
 
 Use `?drive=mugu` for the rock cut, `?drive=coast` to start at the California Incline and the ordinary address for Dewey Street. Each start resumes independently. The version in this section is `v-d748b44cc8b6`. All native and browser measurements here used the M2 MacBook Air. The local server and game preparation ran separately.
 
+| Earlier profile | Fitted ground and through lanes |
+| --- | --- |
+| ![Earlier rock and highway](point-mugu-before.jpg) | ![Approach to the road cut](point-mugu-sunset.jpg) |
+
+Both hood cameras face along the highway at station 54,311.994 m on the southern survey. The earlier terrain smoothed over the crest and carried four lanes through the headland. The fitted terrain carries the road between the higher faces with two through lanes. Both runs started the comparison at 18.44 solar hours. The earlier parked clock ran faster, so the photographs are about 84 in-game seconds apart. [The new direct start with controls](point-mugu-guide.jpg) shows the local area above the map and the next stop above the road.
+
+For the [moving comparison](point-mugu.json) use a new browser profile at 1280 × 720 and 1×. Start at Malibu, select the `south_015` stretch at local x 50.249, z 489.297 and set the hour. Wait 5.2 s at rest, press G, then brake after station 54,845 m. Measure animation frame intervals and draw calls between stations 54,360 and 54,790 m. The order was earlier, fitted, fitted, earlier. Other jobs were running on this machine. The two direct starts at the bottom also exercised the guide, camera change and F after stopping.
+
+| Version | Moving samples | Median interval | 95th percentile | Median draws | Peak draws |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Earlier, first | 1,327 | 16.7 ms | 16.8 ms | 101 | 128 |
+| Fitted, first | 1,150 | 16.7 ms | 33.4 ms | 103 | 131 |
+| Fitted, second | 1,272 | 16.7 ms | 33.3 ms | 102 | 128 |
+| Earlier, second | 1,332 | 16.7 ms | 16.8 ms | 102 | 128 |
+| Local package | 1,086 | 16.7 ms | 33.4 ms | 111 | 247 |
+| Private web playtest | 1,175 | 16.7 ms | 33.4 ms | 111 | 247 |
+
+The more detailed version missed more refreshes in this sample. Each of the four comparison runs had one gap above 100 ms. Direct starts also include first-use work that had already finished in the Malibu runs. Check those separately before attributing changes to one part of the scene.
+
 ### One day from bed to window
 
 The [final run](final-journey.txt) used G once to reach the café and once after breakfast. The car had to stop within five metres of the bay. The guest got out, went through the gate, paid, ate and drank, then returned to the car. The same session ended with the key, stairs, window and free roam at the Golden Gate Hotel. It covered **738.908 in-game km by car and 105.94 m on foot**, with 206 section visits, 11 service stops, 11% charge left and no rescue or ride-ahead. It entered Bixby's survey at about 5:09 pm and reached the desk at about 10:38 pm. A different pace, longer rests or a different start will change these times.
@@ -14,11 +33,17 @@ The [earlier test](door-to-door.txt) toggled G off when the car was already craw
 
 The [outage experiment](blocked-road.json) denies every request for the first detailed stretch. Before the change the test crossed its 20 s limit. One instrumented run requested 37 surface files totalling 60,611,846 bytes before learning the stretch was unavailable. The revised loader requested zero. It kept the guest room, reported the problem within 10.433 s at 1× and 10.700 s at 2×, then entered Big Sur after the block was removed. The same tests saved and reopened a trip on the highway. The threshold is unchanged. The [road and bridge test](crossings-and-materials.txt) checked 314 conditions, including geographic labels, backward service search and continuity of shader coordinates across survey changes.
 
+The [browser checks](browser-journey.json) passed 54 story, 9 coastal and 35 highway assertions at each of 1× and 2×. The first 2× coastal attempt exceeded its 150 s allowance for reaching the highway. On a repeat with the same deadline and additional observations, the car left the Incline, crossed at 776 m and was already on the highway by the 84 s sample. The six successful runs reported no browser errors. Their short closing samples are separate from the moving comparison above.
+
+An [earlier browser save](malibu-save.json) was reopened in the same test origin. Its station, local x and z, camera, cash and odometer matched at station 11,999.377 m, where the deck changed by 23.598 m. Pressing G and then braking recorded another 135.46 m. The ordinary address still opened at the first story card with no distance credited.
+
 ### Transfer and recovery
 
 The [size and archive record](installed-size.json) compares the approach packets against `ee3f2a11`. The web bootstrap uses 58,854,402 compressed bytes. It also needs the first scene's streamed files. A complete download of the compressed game uses 1,126,107,640 bytes. The separate offline archive includes the server, launcher, instructions and source notices. Its 11,169 entries matched the extracted copy by CRC and size. Reassembling the six startup pieces reproduced the 90,450,952-byte game pack, whose 1,058 resources were checked individually. All 11,113 streamed files were decoded and matched by SHA-256. Their compressed bytes also matched the test server.
 
 The [reviewed revision](reviewed-native.txt) passed all 41 native cases. Three long routes exceeded the 150 s limit when the machine ran several game tests at once. Those same rows passed in isolation with the original arguments and budgets. The independent assessment covered the geography, clock, parking and through drive at `3a925eb3`. Later changes to loading, map names, direction hints, the interaction probe and test teardown have their own evidence here.
+
+The [release revision](release-native.txt) also passed all 41 cases. Its saves test and two of the long road rows initially ran out of time on the shared MacBook. They passed separately in 66, 94 and 97 seconds respectively with the same 150 s limit. The legacy renderer's production build, game data checks and all 34 Realism Lab benchmark scripts passed separately. A local run of the legacy California browser test stopped before launch because that checkout lacked a Playwright browser. The hosted matrix covers that browser separately.
 
 ## A single guest from one room to the next · 31 December 2026
 

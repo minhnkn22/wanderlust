@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## A playable comparison at Point Mugu · 31 December 2026
+
+The private browser playtest and the separate offline game now contain the same controller, labels and world packets from `991b642b`. The earlier browser page stays available for existing sessions. A save on the most changed deck in Malibu reopened at exactly the former survey station, drove on and stopped. The two new starts on the installed package and the private web address each crossed the cut. The observer braked, changed camera and got out.
+
+The [fixed cameras](records/runs/california-through/README.md#the-point-mugu-drive) show the earlier four-lane slope and the two-lane cut in the revised ground. The median moving frame interval on the M2 Air stayed at 16.7 ms, but the 95th percentile rose from 16.8 to about 33 ms. Both comparisons ran on a shared machine. Keep the measurements with the images and distinguish steady motion from a cold arrival.
+
+The final native run reached 38 passes before separately exercising three timed-out rows under their original deadlines. The [final count](records/runs/california-through/release-native.txt) is 41. The browser tests at 1× and 2× reached 98 passes apiece after one repeat of the 2× Incline run. The 206 registered ground images and all other streamed files were checked again in the local package.
+
 ## Getting the road before its surfaces · 31 December 2026
 
 The cold browser check blocked every file of the first detailed stretch. It took 20.283 seconds to tell the driver on one run, outside the 20-second limit. In the instrumented reproduction, the first blocked request came **11.949 seconds** into the change of scene. The browser had already requested 37 asphalt, rock and other surface textures. The 8-second allowance for a failed connection had barely started.
