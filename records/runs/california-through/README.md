@@ -1,5 +1,16 @@
 # California through drive · 31 December 2026
 
+## Cross Creek correction and packaged drive · 31 December 2026
+
+The unbroken simulated drive below exercised the actual service and map transitions. A separate per-metre sweep then caught a local station error at 17,403.78 m. The raw registration table made a kink after the original smoothing pass. The corrected line now applies the offset first and samples bends in the registered frame. The 421,772.784 m southern survey is 2.31 m shorter than the preceding one. Its origin frames stay in place. Three image masks changed.
+
+- [Registered sections](registered-sections.txt) passed 1,427,630 one-metre car placements, both directions, including the smaller-install route and the city. This uses the same 0.23 m horizontal projection and 0.01 m deck tolerance as before.
+- [Survey inputs](surveys-final.txt) passed 618 packet checks. Each road has the same coordinate frame as its photo. Registration residual up to 0.1042 m describes the approximation to the game survey. Real-world error depends on the source, the lane estimates and smoothing.
+- [Junction starts and return trip](return-trip.txt) passed 182 checks. [Malibu parking](pier-parking.txt) passed 131 with the reshaped road. A reversible route from a free bay to the pier must admit the same 18.4 cm radius and 20 cm step as the player. Manual photos taken on the pier or in its lot carry the Malibu label without advancing the journey.
+- [Browser recording runs](browser-checks.json) include 30 road checks and eight coastal checks at each of 1× and 2×. The first direct start at Gorda previously crawled 5.8 m from a standstill at the last sample before a fork. After leaving room to join the lane, the tests travelled 22.5 m and 25.0 m respectively. These are short independent trials. The story tests passed at both densities. Six recording passes supply 974 programs in 139,708 compressed bytes. The recording can encounter new shaders while it learns each view. Report cold-start pauses separately from a warmed-up frame rate.
+
+The packaged game uses a 59 MB initial transfer before streaming. The private offline archive contains the whole route. Its 11,165 files passed ZIP CRC verification. All 11,113 decompressed streamed resources match the MacBook export byte for byte. It uses the existing Atum loopback HTTP server, Node.js 22 or later, its own browser storage and no paid runtime service. Private build artefacts and personal saves stay out of Git.
+
 ## From the Incline through San Francisco · 31 December 2026
 
 The phase after restoring the through route added a drive start in Santa Monica, a surveyed car park, the southern grove and 206 aerial ground layers. [Full accelerated run](run-scenic.txt) from the top of the California Incline to the hotel, `tests/coast_run.gd -- coast 0`. One G action, 206 section visits, 730.213 km, 37,088 simulated seconds in the driving loop and no rescues. It recharged at the invented San Simeon turnout and rested near Santa Cruz. The hotel was reached with 28.9% battery. The odometer is the driven distance in this game, not a road atlas measurement. Gaps under accelerated streaming are explicitly reported. This is a simulation test, not video at real speed.

@@ -944,7 +944,13 @@ func _place_on_road(at: Vector3) -> void:
 			var score: float = on.away + (0.0 if w.dot(want_dir) > 0.0 else 40.0)
 			if score < best_away:
 				best_away = score
-				best_pose = Transform3D(Basis.looking_at(w), net.point(id, on.s))
+				# Choose the lane before allowing room to join it. A
+				# nearer side street should never win because of the gap.
+				var s: float = on.s
+				if net.lanes[id].next.size() > 1:
+					var length: float = net.length(id)
+					s = minf(s, length - minf(10., length*.45))
+				best_pose = Transform3D(Basis.looking_at(net.way(id,s)), net.point(id,s))
 				placed = true
 	if ride:
 		ride.driver.release()
@@ -3181,11 +3187,18 @@ func _photo_stop_ids() -> Array:
 	# A flag from an earlier visit says where we have been. Only the
 	# current position can tell us where this picture was taken.
 	var out := []
+	# near_stop checks the checkpoint's registered scene AND local frame.
+	# A through stop can have a working location before its activities open.
 	for stop: Dictionary in journey.line.stops:
-		if str(stop.get("scene", "")) != journey.active_scene: continue
 		var cp := str(stop.get("checkpoint", stop.id))
 		if _ask_line(PackedStringArray(["near_stop", cp])):
 			out.append(str(stop.id))
+	if road is Through.Profile and road.here:
+		for site in road.here.get_children():
+			if not site.has_method("photo_at"): continue
+			var id := str(site.photo_at(walker.body - road.here.position))
+			if not id.is_empty() and id not in out and not journey.line.stop_by_id(id).is_empty():
+				out.append(id)
 	return out
 
 

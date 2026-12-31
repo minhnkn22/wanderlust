@@ -1,5 +1,11 @@
 # Atum World integration
 
+## California drive contributions · December 2026
+
+The story build pins the shared engine through [places/bixby/engine.py](../places/bixby/engine.py) and [its own lock](../places/bixby/atum.lock.json). Its version is independent of the earlier Malibu example. Atum World's [mirror fix](https://github.com/anka-ventures-labs/atum-world/pull/136) applies to any vehicle with a live rear-view display. [The surveyed drive changes](https://github.com/anka-ventures-labs/atum-world/pull/137) keep the pavement aligned across moving origins, add optional registered ground imagery and restrict an assisted service stop to a route that continues to the destination. The shared tests cover a right-hand straight, a left-hand bend, a local hairpin and a streamed estuary. The game repeats the checks with measured California terrain, including a missing neighbour and manual cancellation.
+
+The original Malibu pier, the lidar and imagery registration, the chosen regional species, the fog observations, service destinations and story stay with the game. They use the shared profile, lighting, planting, fixtures, parking and vehicle systems. A second historic road atlas with overlapping local surveys would justify extracting the coordinate adapter. A second regional lighting plan driven by this same cover format would justify a profile dressing recipe upstream.
+
 [Atum World](https://github.com/anka-ventures-labs/atum-world) owns reusable
 native runtime systems and independent measurement tools. Wanderlust owns
 Malibu's content, local coordinates, regional lighting decisions, actors,

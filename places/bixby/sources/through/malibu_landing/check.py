@@ -24,7 +24,12 @@ def ask(ok, what):
 
 
 # The pier itself
-sizes = {f.name: f.stat().st_size for f in DATA.iterdir()}
+sizes = {f.name: f.stat().st_size for f in DATA.iterdir() if f.is_file() and f.suffix in (".bin", ".json")}
+park = DATA.parent / "malibu_parking/lot.json"
+if park.is_file():
+    layout = json.loads(park.read_text())
+    ask(layout["stretch"] == told["stretch"] and len(layout["stalls"]) == 86, "86 parking places in the pier frame")
+    ask(park.stat().st_size < 1000000, f"{park.stat().st_size} parking bytes in their own parcel")
 ask(sum(sizes.values()) < 1_300_000, f"{sum(sizes.values())} bytes to load")
 site = json.loads((HERE / "site.json").read_text())
 ask(all(told[k] == v for k, v in site.items()), "place.json carries site.json as it is")

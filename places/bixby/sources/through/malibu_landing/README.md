@@ -12,11 +12,12 @@ down every solid it draws.
 | `shims.mjs` | stands in for the page: no walkers, dolphins, surfers or streamed pictures |
 | `check.py` | the pier against the road's own packets, without an engine |
 | `views.json`, `views.py` | seven fixed cameras, and plain pictures of them without an engine |
-| `game/story/places/malibu_landing.gd` | the node, with `pier.gdshader` beside the data |
+| `game/story/places/malibu_landing.gd` | the node, with `pier.gdshader` beside the script |
 | `tests/malibu_landing.gd` | the same questions put to the engine |
 
 ```sh
 NODE_ROOT=/a/folder/with/node_modules python3 sources/through/malibu_landing/make.py     # node 22, three 0.187, Inter, Pillow
+python3 sources/through/malibu_landing/lot.py
 python3 sources/through/malibu_landing/check.py game/data/through/south                  # numpy, Pillow
 python3 sources/through/malibu_landing/views.py /tmp/views game/data/through/south
 godot --headless --path game --script ../tests/malibu_landing.gd
@@ -24,7 +25,7 @@ godot --headless --path game --script ../tests/malibu_landing.gd
 
 ## Hang it on the road
 
-Only **`south_004`** needs it. The nearest join is 1,579 m away.
+Only **`south_004`** needs it. The nearest join is about 1,579 m away.
 
 ```gdscript
 const Landing := preload("res://story/places/malibu_landing.gd")
@@ -86,7 +87,7 @@ The source survey had five envelopes inside the two decks. The conversion filter
 
 ## Costs and checks
 
-The original six pier files total about 0.95 MB including the shader. The pier takes three draws and 35,464 triangles by the gate, three draws and 17,614 triangles from afar. The forecourt takes one draw. The small fallback palms take another two when the regional planting is off. At night three short-range lamps turn on. See [the seven current cameras](views.json) and [Chrome measurements](../../../../../records/runs/california-through/README.md). The camera position is local to the section. Add `part.position` before looking from another origin.
+The five streamed pier files total 944,031 bytes. The shader is compiled with the game. The separate parking parcel contains 927,803 bytes of JSON. The pier takes three draws and 35,464 triangles by the gate, three draws and 17,614 triangles from afar. The forecourt takes one draw. The small fallback palms take another two when the regional planting is off. At night three short-range lamps turn on. See [the seven current cameras](views.json) and [Chrome measurements](../../../../../records/runs/california-through/README.md). The camera position is local to the section. Add `part.position` before looking from another origin.
 
 The original road survey used a local coordinate frame in this region. Its two origins differed by hundreds of metres at the pier. The route now applies `src/data/registration.json` to the statewide frame and uses the local two-metre map in its own coordinates. To refresh the landmark, convert `source_at` in `site.json` to longitude and latitude with `-118.497 + x/90600` and `34.011 - z/111100`. Use `profile.locate` on the southern packets. Record its distance, global X and global Z as `station_m` and `at`. Rebuild and check deck clearance, camera coordinates and the approach. This version has a 3.6–5.1 m forecourt and all 15 palms on the ground.
 
@@ -97,3 +98,5 @@ The 31 December build passed the offline checks and 1,016 Godot checks on the M2
 `lot.py` reads the existing [parking survey](../../../../../godot/regions/malibu_lot/plan.json), reprojects every triangle, object, kerb, parking space and marking into the approach section, and restores the grade against the two nearest lane segments. The kerb cuts come from the surveyed pedestrian path. A narrow extension meets the new shoulder. The resulting JSON is about 0.93 MB. The precomputed surface answers height and walking queries through Atum's Lot. The shared parking selector and distant-car renderer use the trip's actual traffic assets. The same parked bodies supply the physical footprints.
 
 The town's original lidar candidate trees take precedence over the standalone fallback palms. The parking and forecourt footprints keep plants and gravel out of the asphalt before the shared planting worker reads it. `tests/pier_parking.gd` drives across both lowered kerbs, checks the 86 bays, the parked bodies and lamps, leaves and re-enters the car. The 27 parked vehicles are one deterministic, invented occupancy.
+
+The parking area and the planks carry the same journal label as the Malibu stop. They do not award visits, film progress or money. The latest parking fixture searches outward from a usable parking space using the player's 18.4 cm radius, 20 cm step and two-way clearance, all the way to the pier gate. The deck fixture then checks every step to the end and the rails.

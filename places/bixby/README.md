@@ -9,6 +9,8 @@ $GODOT --path game        # W A S D to walk, mouse to look, H for all keys, Esca
 You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive south by itself, over the bridge, across the Little Sur River, past Point Sur, through the redwoods of Big Sur, with ferns and needles below them, past Nepenthe, along the high coast below Partington Ridge past McWay Falls, Esalen and Big Creek, through the rock shed at Rain Rocks, and past Limekiln and Pacific Valley to Plaskett, some 75 km without a stop. Rocky Creek Bridge, the smaller sister of
 the same year, lies some 900 m to the north.
 
+For the Santa Monica to San Francisco journey, run `$GODOT --path game res://story.tscn` in a built place or use the [through-drive browser build](#the-through-drive). The default scene above remains the local bridge study.
+
 ## Road journal in the story
 
 Press **7** for a photograph of the current view. **Shift 6** opens and closes the viewfinder. Both let you keep moving. Finishing a stop earns a stamped picture. **P** pauses the trip to open your journal. Use the arrow keys or scroll wheel to turn the pages. **P** or **Esc** closes it.
@@ -93,6 +95,24 @@ The Malibu start faces the gate from about 110 m away. Pull clear of traffic, pr
 
 The coast streams in sections. Expect a brief curtain between the different town and road surveys. The journey passes the named coastal towns. Detailed attraction activities are still missing in several, including the King City side trip. [How the measured and inferred terrain fit together](sources/through/README.md).
 
+### Making a local playtest copy
+
+Use the packed `page` made by the browser build below. For the full drive, restore the private detailed terrain parcels first. Source tools need the project setup described above. The finished copy just needs Node.js 22 or newer and a WebGL 2 browser.
+
+```sh
+mkdir -p build/notices
+"$GODOT" --headless --path game --script "$PWD/tools/story_notices.gd" -- "$PWD/build/notices"
+python3 tools/story_portable.py ~/Wanderlust-native/work/story/page build/California.zip --notices build/notices
+```
+
+Keep the archive out of the source tree and off public hosting. The package contains its own loopback server, the static game files and source notices. On a Mac open `Play California.command` in the extracted folder. Alternatively run `node start.mjs` in that folder. The ordinary journey and the drive starts use separate browser saves. A private website and the offline address have different browser storage.
+
+### Playback evidence
+
+From the repo root, `node places/bixby/tools/story_browser_check.mjs --page /path/to/page --mode coast --dpr 1` tests a fresh start on the Incline, physical travel to the highway, braking, the pier and the city. Pass `--shots /existing/output/folder` for reference pictures. A second run at `--dpr 2` covers a denser display. The story, coast and detailed road tests all participate in `tools/story_record.sh`.
+
+Use `node places/bixby/tools/coast_reel.mjs http://127.0.0.1:8047/ /path/to/takes` to record short silent driving takes in a clean Chrome context. The test selects a position and hour before each take, engages the same G control as the player and captures only the WebGL canvas. Each take records its start and end coordinates and odometer. Leave out highlights by passing just the wanted shot names after the output folder.
+
 ## The story
 
 The story uses its own save prefix (`user://story-preview-v1`) and keeps the separate highway game's saves intact.
@@ -105,7 +125,7 @@ What one hears (`game/story/heard.gd`; `tools/story_browser_check.mjs` listens w
 
 ```sh
 $GODOT --path game res://story.tscn                                              # run the story scene locally
-$GODOT --headless --path game --script ../tests/story.gd                         # 96 logic and flow checks
+$GODOT --headless --path game --script ../tests/story.gd                         # logic and flow checks
 python3 tools/story_web.py --out ~/Wanderlust-native/work/story --template WEB_NOTHREADS_ZIP
 node ~/anka-world/tools/play/web/serve.mjs ~/Wanderlust-native/work/story/page --port 8031
 ```

@@ -97,7 +97,24 @@ func run() -> void:
 	game.ride.enter()
 	var path := ["sm","south"]
 	var complete := FileAccess.file_exists("res://data/stretches/gorda/town/town.json")
-	if not complete: path.append("central")
+	if not complete:
+		path.append("central")
+	else:
+		# This landmark lies on a fork. Starting beside it must take
+		# the highway and not turn into the uphill service road.
+		var entry: Dictionary = game.journey.scene_spec("big_sur")
+		game.journey.active_scene = "big_sur"
+		game._enter_scene("big_sur",entry.start_stretch,game._vec3(entry.start_at))
+		var start: Transform3D = game.ride.car.transform
+		game.act("auto")
+		for i in 540: game.ride.step(1./60.)
+		var progress: float = (game.ride.car.position-start.origin).dot(-start.basis.z)
+		check(progress > 30. and game.ride.driver.driving_itself(), "First assisted move led off Highway 1, progress %.2f m" % progress)
+		game.ride.driver.release()
+		# Start the handoff itinerary in its own coordinate frame.
+		game.journey.active_scene = path[0]
+		game._mount_scene(path[0])
+		check(game.road == null and game._mounted_scene == path[0], "Town did not remount")
 	path.append_array(["big_sur","north","sf","city","sf_bush"])
 	for step in [1,-1]:
 		if step < 0: path.reverse()

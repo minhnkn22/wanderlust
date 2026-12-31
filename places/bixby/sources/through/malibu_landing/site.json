@@ -1,10 +1,11 @@
 {
   "about": "Where Malibu Pier lies on the southern road. bake.mjs adds `contact` from the browser pier's own layout and writes game/data/story/malibu_landing/place.json. Map metres are those of the road's index: east, south. Pier metres: x across, y over the planks, z out to sea.",
   "stretch": "south_004",
+  "photo_stop": "cross-creek",
   "source_station_m": 17698,
   "source_at": [-16281.63, -2922.66],
-  "station_m": 16305.765,
-  "at": [-15385.977, -1601.621],
+  "station_m": 16305.427,
+  "at": [-15385.978, -1601.621],
   "yaw": 0.504363,
   "deck": 7.3,
   "deck_note": "Inferred about 20 cm over the 7.08 m road crown abreast of the gate, with the planks clear of the mapped ground.",

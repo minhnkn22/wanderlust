@@ -1,5 +1,15 @@
 # Wanderlust World Builder · v1.1
 
+## Connecting a streamed road to a story
+
+A town, a full terrain survey and a narrow road profile can share one trip. The [California drive](places/bixby/sources/through/README.md) connects all three. Set out each road in its own metre frame, tie it to the source coordinates and keep its historical station separate from the distance measured on the new deck. The pier shows how to register a finer survey without applying the statewide correction twice.
+
+1. Build an Atum World profile and its local lane links. Use an overlap at each end. Keep each section's own coordinates and the offsets of its neighbours. Sample tighter bends more closely.
+2. Describe the scene in the journey data. A crossing in [the connections file](places/bixby/game/data/through/connections.json) has two approaches. Author a point, heading, target, speed allowance where needed and an optional departure from a different street. Keep triggers clear of doors and parked vehicles.
+3. Map each stop to a section and a station. Check the actual forward and return lanes. A drive-through mark can be visited without a shop interior. Give an interactive stop its own tested approach, use and exit. Preserve the checkpoint ID when replacing a placeholder.
+4. Register optional ground photos in section-local X and Z. Mask the pavement and image boundaries. Keep core lanes and terrain independent of the image request. Give the section ownership of its decorations, solids, lighting and cleanup. Remove a landmark's old footprint during conversion, before generating houses or vegetation.
+5. Verify a missed download, a return from a save, a reverse trip and a smaller installation. Record the elapsed time in the car separately from loading and simulated rest stops. [The fixed views](records/runs/california-through/README.md) show the tested release. [The source and checks](places/bixby/sources/through/README.md) include the command sequence.
+
 ## Connecting a coastal drive
 
 Follow the [West Cliff survey](lab/cliffSurvey.md) to build the road, approach and land surface in one local frame. Use metres east and south of an existing street node. Trace the shoreline east to west with the ocean to the south. Rotate another coast into that frame before baking. Keep the approach endpoint and road junction at the same position and elevation. Register the gateway, block IDs, turn indices, stop distances and seats in the [route pack](src/builder/cliffStops.json). Recheck indices after changing the survey.

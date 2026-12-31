@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## Cross Creek, Gorda and the offline edition · 31 December 2026
+
+During the final survey sweep, station recovery failed the 23 cm tolerance on the southern profile. The change of direction at a local registration knot had reached 51 degrees between samples. Fit the route after applying the browser survey offsets, keep the original local-map coordinates for lookup and resolve existing WGS84 crops back to the new plane. The maximum adjacent chord turn on the new southern line is about six degrees. The two-metre Malibu data, markings, lot, crown projections and the other connections were rebuilt. All 1,427,630 one-metre placements passed on the Air.
+
+A separate cold Gorda start exposed a routing issue at the end of a through lane. Reserve stopping distance after selecting the intended lane, so a service spur cannot win by the amount of the setback. Both road recording passes now drive more than the 15 m required. New tests visit the registered Malibu mark and the deck with the camera, take a foot path from a free space to the gate and back, and retry the Gorda start before crossing each chapter in both directions. The pier and lot are delivered in separate southern packs. See [browser recording, archive and controls](places/bixby/README.md#making-a-local-playtest-copy).
+
+The reusable reader, surface overlay, route-constrained stops and opportunistic texture request are on the Atum World main branch. The player package uses the existing server. Its first extraction exposed a missing publish module import, corrected before the release candidate was tested. The MacBook ran the engine and browser. The Mini assembled and served static files only. The principal remaining gates are the combined game test run, cross-family checkpoint review, exact-head CI and owner playtesting.
+
 ## A connected journey with measured ground · 31 December 2026
 
 The southern route uses a selection of the original Malibu tree assets. Candidate roots come from the 2023 lidar register. Atum rejects unusable ground, building contacts, paving and road surfaces. The existing lot and parking models supply the pier's 86 stalls, 27 vehicles, lamps and kerbs. We now preserve the full occupied footprints of parked vehicles. The pier and parking lot load together through a single section signal. The placement test and test cameras use the same registration as the road. The approach still has estimated signs and shop fronts. The buildings on the pier have no interiors.

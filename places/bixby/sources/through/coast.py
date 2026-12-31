@@ -259,7 +259,11 @@ def points(leg, line, frame, limit):
         deck = np.r_[deck, deck[-1] + (27.2 - deck[-1]) * u[:, 0]]
     # The source's urban intersections have right-angle vertices and the
     # occasional divided-highway crossover. Round them at car scale.
-    x, z = [gaussian_filter1d(a, 1.65, mode="nearest") for a in (x, z)]
+    # The local overlay is piecewise linear. Fit the final registered
+    # alignment, otherwise a 20 m registration knot can reintroduce an
+    # abrupt turn after the base line has already been rounded.
+    dx, dz = frame.shift(old)
+    x, z = [gaussian_filter1d(a, 1.65, mode="nearest") for a in (x + dx, z + dz)]
     # An 8 m chord cuts into tight hairpins. Keep the section endpoints and
     # only spend extra samples where the tangent rotates over a chord. The
     # original station is still the reference for service points and bridges.
@@ -271,6 +275,10 @@ def points(leg, line, frame, limit):
     deck = np.interp(finer, old, deck)
     old = finer
     x, z = path(old).T
+    # Preserve the local-map inputs for the finer Malibu height inset
+    # and its building inventory. gps() and the statewide tiles add this once.
+    dx, dz = frame.shift(old)
+    x, z = x - dx, z - dz
     lon, lat = frame.gps(x, z, old)
     xy, lengths = profile._trace(lon, lat, np.zeros(2))
     station = np.r_[0, np.cumsum(lengths)]

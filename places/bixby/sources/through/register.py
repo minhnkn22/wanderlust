@@ -138,7 +138,7 @@ def make():
     # Keep estimated roots and grass out of the public parking area
     # before the shared planting worker sees the section.
     landing = ROOT / "game/data/story/malibu_landing"
-    lot = read(landing / "lot.json")
+    lot = read(landing.parent / "malibu_parking/lot.json")
     pier = read(landing / "place.json")
     if lot["stretch"] != pier["stretch"]:
         raise ValueError("parking in a different frame")

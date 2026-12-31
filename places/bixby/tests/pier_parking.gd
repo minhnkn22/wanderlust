@@ -17,6 +17,33 @@ func _initialize() -> void:
 	run.call_deferred()
 
 
+# Search at shoe height from the open door using the same clearance
+# and step limits as the walker. Every accepted edge is reversible.
+func reaches(foot, origin: Vector3, target: Vector3) -> bool:
+	var pending: Array[Vector3] = [origin]
+	var seen := {}
+	var towards := func(a: Vector3,b: Vector3) -> bool:
+		return a.distance_squared_to(target) > b.distance_squared_to(target)
+	while not pending.is_empty() and seen.size() < 4200:
+		var from := pending.pop_back() as Vector3
+		var here := Vector2i(roundi(from.x*2.),roundi(from.z*2.))
+		if seen.has(here): continue
+		seen[here] = true
+		if from.distance_to(target) < .8 and foot.opens(from,target,.184,.2) and foot.opens(target,from,.184,.2):
+			return true
+		var next: Array[Vector3] = []
+		for offset in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+			var key: Vector2i = here + offset
+			if seen.has(key): continue
+			var step := Vector3(key.x*.5,from.y,key.y*.5)
+			step.y = foot.floor_height_at(step)
+			if step.is_finite() and foot.opens(from,step,.184,.2) and foot.opens(step,from,.184,.2):
+				next.append(step)
+		next.sort_custom(towards)
+		pending.append_array(next)
+	return false
+
+
 func run() -> void:
 	var game = load("res://story.tscn").instantiate()
 	game.saves = OS.get_cache_dir().path_join("pier-lot-%d" % OS.get_process_id())
@@ -35,6 +62,16 @@ func run() -> void:
 		quit(1)
 		return
 	lot.all()
+	var pier = part.get_node("MalibuLanding")
+	pier.all()
+	var before: int = game.journey.earned_preview_count()
+	check(not game._photo_stop_ids().has("cross-creek"), "The highway approach is not yet a pier picture")
+	game.walker.body = pier.global_transform * Vector3(0.,0.,142.)
+	check(game._photo_stop_ids() == ["cross-creek"], "A picture on the deck knows Malibu")
+	var registered: Dictionary = game.route.markers.south[0]
+	game.walker.body = game._vec3(registered.at)
+	check(game._photo_stop_ids() == ["cross-creek"], "A drive-through checkpoint knows its photo")
+	check(game.journey.earned_preview_count() == before, "Looking up a photograph stamped a stop")
 	var foot = part.town.footing
 	var ride = game.ride
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Parking.DATA))
@@ -77,8 +114,12 @@ func run() -> void:
 		check(worst < .24,"wheel drops at the road edge")
 	if not empty.is_empty():
 		ride.set_down(lot.place(empty))
+		game.walker.body = lot.place(empty).origin
+		check(game._photo_stop_ids().has("cross-creek"), "A picture in the lot knows Malibu")
 		var out: Vector3 = ride.leave()
 		check(out.is_finite() and foot.room(out) and ride.near(out), "cannot leave in a vacant stall")
+		var gate: Vector3 = pier.transform * Vector3(0,0,1.)
+		check(out.is_finite() and reaches(foot,out,gate), "no walk between the car door and the pier")
 		ride.enter(game.camera)
 		check(ride.seated, "cannot return")
 	print("Stalls ",lot.stalls.size()," occupied ",occupied.size())

@@ -1,5 +1,9 @@
 # Where the work stands
 
+## Latest private drive · 31 December 2026
+
+Start in the guest room or in the car on the California Incline. The corrected profile smoothed the registered Malibu survey, and assisted starts leave room before a fork. The two regional packs now load when the southern road is selected. [The release note](../../records/runs/california-through/README.md) records the per-metre drive, clearance, lighting, offline archive and browser runs. The final aggregate native and repository checks are still in progress.
+
 ## Coast starts and covered ground · 31 December 2026
 
 An updated private browser build includes the Incline start, the corrected Malibu drive, walkable pier, real parking layout and per-section USGS colour. The single assisted drive reported 730.213 km and 206 visits. The current engine pin is on the default branch. [Rebuild and test notes](sources/through/README.md), [actual views and measurements](../../records/runs/california-through/README.md). Fresh recordings, the new marker and lamp pass and the latest combined checks remain to verify.

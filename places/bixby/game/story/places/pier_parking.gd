@@ -5,7 +5,7 @@ const Parked := preload("res://addons/anka_world/streets/lot_cars.gd")
 const StreetLamp := preload("res://addons/anka_world/props/street_lamp.gd")
 const Bench := preload("res://addons/anka_world/props/bench.gd")
 const LampGlass := preload("res://addons/anka_world/props/lamp_glass.gdshader")
-const DATA := "res://data/story/malibu_landing/lot.json"
+const DATA := "res://data/story/malibu_parking/lot.json"
 const NAME := &"PierParking"
 var standing: Parked
 var _lamps: Array[SpotLight3D] = []
@@ -53,6 +53,10 @@ func has_point(point: Vector2) -> bool:
 	if point.x < bounds.position.x or point.x > bounds.end.x or point.y < bounds.position.z or point.y > bounds.end.z:
 		return false
 	return is_finite(height(point.x, point.y)) and not is_finite(_part.scene.road_height(point.x,point.y))
+
+
+func photo_at(local_at: Vector3) -> String:
+	return Landing.place().photo_stop if has_point(Vector2(local_at.x,local_at.z)) else ""
 
 
 func _furnish(boxes: Array) -> void:

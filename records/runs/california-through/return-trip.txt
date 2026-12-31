@@ -1,0 +1,54 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCENE sm: streets 245 ms, places 1684 ms
+DASH sm 400.7 ms
+STORY READY at (441.9695, 13.73, 1226.894)
+DASH gorda 12.4 ms
+SCENE big_sur: road 10578 ms
+DASH big_sur 399.4 ms
+SCENE sm: streets 1085 ms, places 2768 ms
+DASH south_000 10.2 ms
+SCENE south: road 51 ms
+sm -> south (1485.047, 6.192723, 911.9182) speed 4.78114368673381 auto true
+DASH south_119 7.3 ms
+DASH gorda 11.5 ms
+SCENE big_sur: road 502 ms
+south -> big_sur (1166.277, 84.61961, 1365.899) speed 6.25784378849907 auto true
+DASH bixby 38.0 ms
+DASH north_000 6.3 ms
+SCENE north: road 170 ms
+big_sur -> north (564.3818, 71.05536, 1466.947) speed 5.96763252181219 auto true
+DASH north_061 3.5 ms
+DASH fort_point 2.6 ms
+SCENE sf: road 1692 ms
+north -> sf (412.0657, 26.59892, 399.0862) speed 6.0 auto true
+DASH city_lincoln 12.9 ms
+SCENE city: road 27 ms
+sf -> city (-580.6378, 26.79956, -380.4585) speed 4.0 auto true
+DASH city_nob_hill 4.3 ms
+DASH city 27.8 ms
+SCENE sf_bush: streets 386 ms, places 473 ms
+city -> sf_bush (-87.99579, 51.92324, 37.82027) speed 5.0 auto false
+DASH city_nob_hill 2.9 ms
+SCENE city: road 9 ms
+sf_bush -> city (796.7742, 51.90028, -142.962) speed 6.9568522426798 auto true
+DASH city_lincoln 6.1 ms
+DASH fort_point 2.2 ms
+SCENE sf: road 647 ms
+city -> sf (412.0657, 26.59892, 399.0862) speed 5.52876767893985 auto true
+DASH north_061 4.6 ms
+SCENE north: road 17 ms
+sf -> north (-24.64772, 28.64003, -735.2884) speed 4.13608875766154 auto true
+DASH north_000 7.4 ms
+DASH bixby 45.9 ms
+SCENE big_sur: road 779 ms
+north -> big_sur (112.083, 71.45645, -2047.459) speed 6.07607600699858 auto true
+DASH gorda 11.3 ms
+DASH south_119 8.8 ms
+SCENE south: road 45 ms
+big_sur -> south (-1213.287, 87.0223, -925.368) speed 4.39052379962017 auto true
+DASH south_000 6.4 ms
+DASH south 657.6 ms
+SCENE sm: streets 1527 ms, places 3942 ms
+south -> sm (-4580.438, 5.673991, -279.4711) speed 6.07547315263426 auto false
+THROUGH OK 182 checks

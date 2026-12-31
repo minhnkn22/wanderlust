@@ -1,4 +1,4 @@
-"""Everything in game/data/story/malibu_landing but its shader: python3 make.py   (needs node 22 and Pillow; NODE_ROOT is a folder with three and Inter in node_modules)"""
+"""Everything in game/data/story/malibu_landing from the game's source meshes and scans. Run python3 make.py   (needs node 22 and Pillow; NODE_ROOT is a folder with three and Inter in node_modules)"""
 import subprocess, sys, tempfile
 from pathlib import Path
 

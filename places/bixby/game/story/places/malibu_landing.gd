@@ -10,7 +10,7 @@ extends Node3D
 const Bits := preload("res://addons/anka_world/display/bits.gd")
 const Pictures := preload("res://addons/anka_world/pictures.gd")
 const Panels := preload("res://addons/anka_world/landscape/profile_surface.gd")
-const Look := preload("res://data/story/malibu_landing/pier.gdshader")
+const Look := preload("res://story/places/pier.gdshader")
 const DATA := "res://data/story/malibu_landing/"
 const NAME := &"MalibuLanding"
 const FORMAT := (Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA8_SNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
@@ -352,7 +352,10 @@ func _road_at(u: float, v: float) -> float:
 	return _part.scene.road_height(p.x, p.z) - position.y
 
 
-# -- What the survey saw from the air and the pier now is --
+## A player can mark a picture here before reaching the through checkpoint.
+func photo_at(local_at: Vector3) -> String:
+	return _place.photo_stop if _in(_place.bare, local_at) else ""
+
 
 func _in(areas: Array, p: Vector3) -> bool:
 	var q := transform.affine_inverse() * p

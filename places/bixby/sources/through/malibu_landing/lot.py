@@ -13,7 +13,7 @@ from scipy.spatial import cKDTree
 SITE = Path(__file__).resolve().parent
 BASE = SITE.parents[2]
 SOURCE = BASE.parents[1] / "godot/regions/malibu_lot"
-TARGET = BASE / "game/data/story/malibu_landing"
+TARGET = BASE / "game/data/story/malibu_parking"
 sys.path.insert(0, str(BASE / "atum"))
 from tools.landscape import profile  # noqa: E402
 
@@ -115,6 +115,7 @@ def build(folder):
         )
     lot["access"] = entry
     lot["stretch"] = site["stretch"]
+    TARGET.mkdir(exist_ok=True, parents=True)
     (TARGET / "lot.json").write_text(json.dumps(lot, separators=(",", ":")) + "\n")
     print(len(lot["stalls"]), "parking spaces", len(lot["things"]), "items", entry)
 

@@ -6,6 +6,7 @@ sets its coverage near the lane. Heading and elevation still come from the surve
 
 import argparse
 import datetime
+from functools import lru_cache
 import hashlib
 import io
 import json
@@ -42,6 +43,12 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+@lru_cache(maxsize=1)
+def sources():
+    records = HERE / "imagery.json"
+    return read(records)["sheets"] if records.is_file() else {}
+
+
 def region(road):
     """An exact angular box in WGS84 and its metric rect in this section's local plane."""
     xy = road["points"][:, [0, 2]].astype(float)
@@ -63,6 +70,31 @@ def region(road):
     error = float(np.max(np.linalg.norm(xy - georef, axis=1)))
     if error > 1.8:
         raise ValueError(("registration residual (m)", road["id"], error))
+    # A later road fit can move a vertex without changing the coverage.
+    # Reuse the geographic crop, recomputing its local frame, instead of
+    # requesting the same public map again for a rounding difference.
+    saved = sources().get(road["id"])
+    if saved:
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(saved["url"]).query)
+        original = np.array([float(n) for n in query["bbox"][0].split(",")])
+        pixels = tuple(int(n) for n in query["size"][0].split(","))
+        if (
+            len(original) == 4
+            and len(pixels) == 2
+            and min(pixels) > 0
+            and max(pixels) <= MAX_AXIS
+            and np.max(np.abs((original - box) * [east, north, east, north])) < 10.0
+        ):
+            west, south, right, top = original
+            mean_x, mean_z = xy.mean(0)
+            rect = [
+                mean_x + (west - lon) * east,
+                mean_z + (lat - top) * north,
+                (right - west) * east,
+                (top - south) * north,
+            ]
+            box = original
+            width, height = pixels
     query = dict(
         bbox=",".join(f"{x:.12f}" for x in box),
         bboxSR=4326,

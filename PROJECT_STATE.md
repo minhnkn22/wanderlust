@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Playable on the coast and offline · 31 December 2026
+
+The current private preview and extracted browser package include the assembled California journey. Use [the direct starts](places/bixby/README.md#the-through-drive) or begin in the guest room. Both the public game source branch and the shared engine commit are backed up. The release candidate corrects the Cross Creek bend, reserves a safe starting position at highway forks and brings Malibu's parking and pier with the coast. The [test log](records/runs/california-through/README.md) distinguishes the full simulated journey, per-metre checks on the revised line and individual browser starts. Full regression and review of the game changes are in progress. No public game deployment.
+
 ## The Incline to the Golden Gate Hotel · 31 December 2026
 
 [Start the coast](places/bixby/README.md#the-through-drive) with `?drive=coast`, or start at Dewey Street without a query. The updated private preview uses the two-metre Malibu inset, measured tree crowns, the pier and its car park, and 206 registered USGS ground pictures including the compact alternative. One press of G at the Incline took the car 730.213 km to the hotel with no rescue or skip in an accelerated simulation. The browser first chapter passed on its own. [See the actual views, costs and limits](records/runs/california-through/README.md). The shared renderer and parking changes landed in [Atum World #137](https://github.com/anka-ventures-labs/atum-world/pull/137). The latest lamp and reflector changes, cold-start recording and aggregate regression checks are still being verified.

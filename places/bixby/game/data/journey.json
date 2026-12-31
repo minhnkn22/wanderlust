@@ -252,7 +252,7 @@
       "landmarks": ["res://story/places/malibu_landing.gd","res://story/places/pier_parking.gd"],
       "canopy": "res://assets/plants/southern_coast",
       "latitude": 34.023,
-      "wear_start": 13660.845,
+      "wear_start": 13660.52,
       "start_stretch": "south_000",
       "start_at": [1532.38, 5.67, 956.6],
       "way": 1,
@@ -263,7 +263,9 @@
         "res://assets/forecourt/charging_post",
         "res://assets/cars/wrangler_jk",
         "res://assets/cars/defender_110",
-        "res://assets/plants/southern_coast"
+        "res://assets/plants/southern_coast",
+        "res://data/story/malibu_landing",
+        "res://data/story/malibu_parking"
       ],
       "venues": [],
       "extras": []

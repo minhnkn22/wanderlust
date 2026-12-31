@@ -47,7 +47,7 @@
     2048,
     882
    ],
-   "residual_m": 0.031
+   "residual_m": 0.025
   },
   "south_005": {
    "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-118.740215614653%2C34.022967314766%2C-118.679709355618%2C34.045982146694&bboxSR=4326&imageSR=4326&size=2048%2C779&format=jpg&f=image",
