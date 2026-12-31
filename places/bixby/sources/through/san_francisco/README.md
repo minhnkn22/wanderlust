@@ -42,7 +42,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
 The source survey is temporary. The script packs it with Atum's `profile.pack`, builds the triangulated land with `profile_land.prepare`, clips the crossings and sidewalks to that deck, then calls `profile_links.prepare`. The default output is `places/bixby/game/data/through/city`. Both Python scripts accept `--out DIR`. For an intentional source change use a fresh output directory, inspect the new catalogue, then replace the previous packets together. The shared packer preserves old hashes and the reproducibility test rejects extras.
 
-For the coordinator's separate Godot 4.7.2 verification host, copy the engine's `project.godot` and `addons/anka_world` into a small scratch project, then copy the two GDScript fixtures there. Use absolute paths for their arguments. Run `check.gd` as a SceneTree with the city folder after `--`. For `views.gd` use Compatibility at 640 × 360 and pass the city folder, existing output folder and absolute `places/bixby/game/assets/plants/big_sur` path after `--`. No editor import is needed. The views use plain lighting to isolate the geometry.
+For the coordinator's separate Godot 4.7.2 verification host, copy the engine's `project.godot` and `addons/anka_world` into a small scratch project, then copy the two GDScript fixtures there. Use absolute paths for their arguments. Run `tests/drive_sections.gd` as a SceneTree with `city` after `--`. For `views.gd` use Compatibility at 640 × 360 and pass the city folder, existing output folder and absolute `places/bixby/game/assets/plants/big_sur` path after `--`. No editor import is needed. The views use plain lighting to isolate the geometry.
 
 ## Survey and rights
 

@@ -4,7 +4,7 @@ The full installation carries seventeen consecutive stretches from Bixby through
 
 ## Install and check
 
-Start in `places/bixby`. Set `ATUM_STORE` to the folder holding the road packs. The new Gorda pack has 329 files. Its contents digest starts with `1e16e97d763a`. The seven house files, roadside description and swell come from this repository. If the private store lacks the pack, use the matching archive from the build delivery or [rebuild it](../places/bixby/sources/stretches/gorda/rebuild/GORDA.md).
+Start in `places/bixby`. Set `ATUM_STORE` to the folder holding the road packs. The new Gorda pack has 329 files. Its contents digest starts with `10bb078de12a`. The seven house files, roadside description and swell come from this repository. If the private store lacks the pack, use the matching archive from the build delivery or [rebuild it](../places/bixby/sources/stretches/gorda/rebuild/GORDA.md).
 
 ```sh
 python3 atum/tools/play/store.py get store.json

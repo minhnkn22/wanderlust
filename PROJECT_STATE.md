@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## California by road · 31 December 2026
+
+The through-drive branch links all three chapters. The optional N shortcut remains. [Controls, bookmarks and status](places/bixby/README.md#the-through-drive) and [measurements](records/runs/california-through/README.md). The 82.5 km detailed survey is restored and its grade and seam checks pass. The long road uses real geography at reduced detail. A mapped arrival does not imply an explorable attraction. Outstanding work includes individual venues, denser roadside detail, shader hitches and integrated regression checks.
+
 **29 December 2026.** The car crossed the Willow Creek and Gorda join both ways with 27 cars in the northbound run. A saved trip reopens in Gorda on its own when parked beyond the 1,200 m preload radius. The test now looks for a lane inside that stretch and confirms its distance from the join. Gorda’s survey origin is close enough to request Willow Creek, so the old fixture also loaded the neighbour.
 
 **29 December 2026.** The [Big Sur drive](docs/coast-south.md) continues south across Willow Creek to Gorda. Seventeen installed stretches cover 82.5 km by the lane survey. Use the private Gorda runtime pack with the Git assets, or rebuild it from the measurements and recipe.

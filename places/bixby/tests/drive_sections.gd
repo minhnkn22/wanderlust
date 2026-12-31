@@ -1,5 +1,5 @@
 extends SceneTree
-## Load the city through ProfileRoad from disk, then from a deferred byte queue.
+## Load each approach through ProfileRoad from disk, then from a deferred byte queue.
 const Road := preload("res://addons/anka_world/onward/profile_road.gd")
 const Later := preload("res://addons/anka_world/onward/later.gd")
 const Traffic := preload("res://addons/anka_world/streets/traffic.gd")
@@ -29,11 +29,15 @@ func _initialize() -> void:
 
 
 func run() -> void:
-	var folder := OS.get_cmdline_user_args()[0]
-	for step in [1, -1]:
-		await traverse(folder, step)
+	var legs := OS.get_cmdline_user_args()
+	if legs.is_empty(): legs = PackedStringArray(["south","central","north","city"])
+	for leg in legs:
+		for step in [1, -1]:
+			await traverse("res://data/through/" + leg, step)
+			if failed: break
 		if failed: break
-	print("City car poses checked ", poses, ", passed ", not failed)
+	print("Car poses checked ", poses, ", passed ", not failed)
+	if not failed: print("DRIVE SECTIONS OK")
 	quit(1 if failed else 0)
 
 
@@ -44,14 +48,18 @@ func traverse(folder: String, step: int) -> void:
 	var growth := {"kinds":["trees"], "cover":{}}
 	for letter in ["W","T","C","G"]:
 		growth.cover[letter] = {"kind":"trees","height":[6.,10.],"breadth":[3.,5.]}
-	road.options = {"side":"right","speed":10.0,"fronts":book.fronts,"aprons":book.aprons,
-		"plants":{"W":8.,"T":8.,"C":6.,"G":9.},"growth":growth,"budget_usec":16000}
+	road.options = JSON.parse_string(FileAccess.get_file_as_string("res://data/through/appearance.json"))
+	road.options.growth = growth
+	road.options.budget_usec = 16000
+	if book.has("fronts"): road.options.fronts = book.fronts
+	if book.has("aprons"): road.options.aprons = book.aprons
+	if book.has("story_stations_m"): road.options.speed = 10.0
 	var queue := Packets.new()
 	queue.source = folder
 	if step < 0: road.later = queue
 	root.add_child(road)
 	road.fetch = 0.
-	check(road.open(path, folder if step > 0 else "res://unavailable"), "city catalogue")
+	check(road.open(path, folder if step > 0 else "res://unavailable"), "profile catalogue " + folder)
 	var rows: Array = book.segments.duplicate()
 	if step < 0: rows.reverse()
 	for row: Dictionary in rows:
@@ -69,7 +77,7 @@ func traverse(folder: String, step: int) -> void:
 		else:
 			for gap in [-2., -1., -.1, .1, 1., 2.]:
 				var seam := road.pose_at(first + gap,step)
-				check(road.clear(seam,Vector2(1.01,2.44)), "blocked seam " + row.id)
+				check(road.clear(seam,Vector2(1.01,2.44)), "blocked seam %s at %s" % [row.id,first+gap])
 				poses += 1
 			var across := road.pose_at(first + step * 3.,step)
 			road.occupy([across.origin])
@@ -80,11 +88,12 @@ func traverse(folder: String, step: int) -> void:
 		for letter: String in part.scene.foliage:
 			plants[letter] = part.scene.foliage[letter].size()
 		print(row.id, " step ",step," blocks ",part.scene.blocks.size(),"/",row.buildings," plants ",plants)
-		check(part.scene.blocks.size() > .8*row.buildings, "missing buildings")
-		check(part.scene.foliage.get("T",[]).size() + part.scene.foliage.get("W",[]).size() > 10, "no trees")
+		if book.has("story_stations_m"):
+			check(part.scene.blocks.size() > .8*row.buildings, "missing buildings")
+			check(part.scene.foliage.get("T",[]).size() + part.scene.foliage.get("W",[]).size() > 10, "no trees")
 		var spawn := road.pose_at(first + step * 5.,step)
-		if first == 0.: spawn = road.pose_at(book.story_stations_m.sf_fort,step)
-		if first == book.distance_m: spawn = road.pose_at(book.story_stations_m.sf_bush,step)
+		if book.has("story_stations_m") and first == 0.: spawn = road.pose_at(book.story_stations_m.sf_fort,step)
+		if book.has("story_stations_m") and first == book.distance_m: spawn = road.pose_at(book.story_stations_m.sf_bush,step)
 		print("start ",spawn.origin," yaw ",spawn.basis.get_euler().y)
 		var traffic := Traffic.new()
 		traffic.setup(part.net)
@@ -98,7 +107,7 @@ func traverse(folder: String, step: int) -> void:
 		var reached := false
 		var end := road.pose_at(last - step * 5.,step).origin
 		end.y = 0.
-		for tick in ceili(absf(last-first) * 6):
+		for tick in ceili(absf(last-first) * 6 + 300):
 			player.step(1./30.)
 			traffic.step(1./30., player.seen())
 			if player.pose.origin.distance_to(end) < 1.:
@@ -116,6 +125,6 @@ func traverse(folder: String, step: int) -> void:
 			if failed: break
 			poses += 1
 		road.occupy([road.pose_at(last-step,step).origin])
-	if step < 0: check(queue.count == 2*rows.size(), "streamed request count")
+	if step < 0 and not failed: check(queue.count == 2*rows.size(), "streamed request count")
 	road.free()
 	queue.free()

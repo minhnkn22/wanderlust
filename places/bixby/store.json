@@ -113,9 +113,9 @@
    "size": 4591800
   },
   "gorda": {
-   "bytes": 20254284,
-   "contents": "1e16e97d763a36859df1db4b90a880ed10b53c6183eb2d652d5910cc0ab593d2",
-   "file": "gorda-6b7563684c32.tar.xz",
+   "bytes": 20235456,
+   "contents": "10bb078de12a2543a57da09465d980384e2c6fd964bde0782d3613ac1d86a3dd",
+   "file": "gorda-160a1b470785.tar.xz",
    "files": 329,
    "holds": [
     "game/data/stretches/gorda"
@@ -125,8 +125,8 @@
     "game/data/stretches/gorda/roadside.json",
     "game/data/stretches/gorda/swell.*"
    ],
-   "sha256": "6b7563684c328b66577636c562ef90d1d92a34b0e8219178021ef21ef746b0c5",
-   "size": 22547238
+   "sha256": "160a1b4707850e3290e2d6d5500bb3f438d9dba1aa61da063c400d4c12e71137",
+   "size": 22610012
   },
   "gorda_map": {
    "bytes": 376604,
@@ -337,20 +337,20 @@
    "size": 5646080
   },
   "plaskett": {
-   "bytes": 37487284,
-   "contents": "0a0a3c39e9160d7ae0c3e21741196403464dda9d81593c7fd5ce35bb0bc16b6d",
-   "file": "plaskett-274307a5be3f.tar.xz",
-   "files": 661,
+   "bytes": 37191252,
+   "contents": "556de50ec36acbea119efadeaf84552a48957fb0eb2df82aec499194c5af91ff",
+   "file": "plaskett-66bb03829c7b.tar.xz",
+   "files": 652,
    "holds": [
     "game/data/stretches/plaskett"
    ],
    "leave": [
-    "houses",
+    "game/data/stretches/plaskett/houses",
     "game/data/stretches/plaskett/roadside.json",
-    "swell.*"
+    "game/data/stretches/plaskett/swell.*"
    ],
-   "sha256": "274307a5be3fed9ea254ff2631797208d04fdf90b0c8258239c95381b545180b",
-   "size": 40208012
+   "sha256": "66bb03829c7b4827e90fe69773ef9361a5f44a263e9ac30dbfae117f7223e010",
+   "size": 39804540
   },
   "plaskett_map": {
    "bytes": 357216,

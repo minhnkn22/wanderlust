@@ -446,7 +446,7 @@ func run() -> void:
 	for cp_id in expected_cuts:
 		var next_pin: Dictionary = scene.journey.active_pin()
 		check(next_pin.id == cp_id and next_pin.allow_cut and not (cp_id in driven_stops and next_pin.cut), "Next is %s, got %s" % [cp_id, next_pin])
-		if cp_id == "gorda":
+		if cp_id in ["cross-creek", "gorda"]:
 			var cp_row: Dictionary = scene.journey.next_unearned()
 			var saved_stretch_id: String = str(cp_row.get("stretch", ""))
 			cp_row["stretch"] = "missing"
@@ -456,9 +456,13 @@ func run() -> void:
 			scene.keep.every = 0.0
 			_press(scene, "advance")
 			await _curtain(scene)
-			check(scene.journey.active_pin().id == cp_id and scene.road == null and scene.shells.has("sm/bubueys") and scene.ears.places.size() == 3, "A failed download leaves the café and the next cut intact")
+			check(scene.journey.active_pin().id == cp_id, "A failed download keeps the next destination")
+			if cp_id == "cross-creek":
+				check(scene.road == null and scene.shells.has("sm/bubueys") and scene.ears.places.size() == 3, "The café and town stay mounted")
+			else:
+				check(scene.road != null and scene.road.here.id == "south_114", "The last point on the southern approach stays drivable")
 			check(absf(scene.journey.driven_metres - driven_pre_fail) < 0.001 and scene.journey.cash_cents == cash_pre_fail and absf(scene.journey.battery - batt_pre_fail) < 0.001, "A failed download applies zero driving updates, road pay, or battery drain")
-			check(scene.keep.read("auto").journey.active_scene == "sm", "The autosave stays in town until a road opens")
+			check(scene.keep.read("auto").journey.active_scene == ("sm" if cp_id == "cross-creek" else "south"), "A failed change preserves the last playable scene")
 			cp_row["stretch"] = saved_stretch_id
 			scene.keep.every = 12.0
 			if not ok:
@@ -496,8 +500,9 @@ func run() -> void:
 			check(scene._places_whole(), "All that one sees there stands before the curtain lifts")
 		if cp_id == "bixby":
 			check(scene.road.here.id == next_pin.stretch and scene.walker.body.distance_to(next_pin.at) < next_pin.radius and scene.ride.near(scene.walker.body), "N reaches Bixby in its own frame, beside the car")
-		if cp_id in ["point-lobos", "santa-cruz"]:
-			check(scene.road != null and scene.road.here.id == "bixby", "An unbuilt stop does not send the player back to Santa Monica")
+		if cp_id in ["cross-creek", "santa-barbara", "pismo", "piedras-blancas", "ragged-point", "point-lobos", "santa-cruz"]:
+			check(scene.road != null and scene.road.here.id == next_pin.stretch, "The ride arrives in the right local frame for "+cp_id)
+			check(absf(scene.road.station(scene.walker.body) - float(scene.route.markers[next_pin.scene].filter(func(m): return m.stretch == next_pin.stretch)[0].station_m)) < 12., "The ride landed near the marked destination")
 		check(scene.journey.preview_stamps.get(cp_id, false), "Cut earned preview flag for " + cp_id)
 	check(scene.journey.driven_metres > driven_before_cuts + 700000.0, "Cuts ran the same driving updates over the real route distance (%.0f m)" % (scene.journey.driven_metres - driven_before_cuts))
 	check(scene.journey.cash_cents > cash_before_cuts and scene.journey.road_pay_cents > 0, "Cuts credited road pay ($%d.%02d)" % [scene.journey.road_pay_cents / 100, scene.journey.road_pay_cents % 100])

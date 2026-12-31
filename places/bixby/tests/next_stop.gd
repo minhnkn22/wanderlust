@@ -146,7 +146,13 @@ func _eat_at_court(scene, lessons := false) -> void:
 	await _tick(scene, 22)
 	check(line.current_step_key() == "berkeley/sit" and not scene.journey.stamps.has("berkeley"), "The receipt leaves the bench to find")
 	if lessons: check(line.current_lesson().get("id") == "sit" and scene.hud.lesson.text.contains("E"), "The picnic seat teaches E")
+	# The fixture skipped the drive and the walk. Finish the old door camera
+	# interpolation too, so the streaming eye is actually back at the table.
 	scene.walker.place(Vector3(bench.x, scene.town.footing.floor_height_at(bench), bench.z))
+	scene._ease = 1.0
+	scene._sync_camera(0.0)
+	scene._show_places(scene.walker.body)
+	check(not scene._seats("sm/bubueys").is_empty(), "The court is loaded at the seat")
 	_press(scene, "use")
 	await _tick(scene, 22)
 	check(line.current_step_key() == "berkeley/eat" and scene.hands.answers("seated_at_table"), "Sat at the court table")

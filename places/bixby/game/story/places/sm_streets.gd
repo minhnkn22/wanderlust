@@ -387,6 +387,13 @@ class Part extends RefCounted:
 
 	func _put_homes() -> void:
 		if "sm_homes" not in brings: return
+		# A truncated parcel can still have its JSON. Retry it before sending
+		# an incomplete GLB header to the model reader.
+		var file := FileAccess.open(folder("sm_homes").path_join("homes.glb.bin"), FileAccess.READ)
+		if not file or file.get_length() < 20 or file.get_32() != 0x46546c67 or file.get_32() != 2 or file.get_32() != file.get_length():
+			_fail("sm_homes")
+			return
+		file.close()
 		homes = Homes.new()
 		homes.reach = SEEN
 		homes.stucco(load("res://story/places/sm_dewey/stucco.jpg"), load("res://story/places/sm_dewey/stucco_n.png"), 1.7, Color(.934, .934, .934))

@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## The through drive · 31 December 2026
+
+From the California Incline one can drive north through Malibu, Pismo, Big Sur and Monterey, visit Fort Point and drive through the Presidio to Bush Street. The two long approaches use 182 streamed road sections from the previous California survey. Four more cover San Francisco. A smaller install has a substitute for missing central terrain. [Sources and limitations](places/bixby/sources/through/README.md) explain where the measurements end. The sun follows the car's latitude. On the open road the clock now follows elapsed time so a full drive does not consume more than a day. The near-shore light, clouds, haze, panel fades, journal, return route and directions share the same story.
+
+The original Gorda archive was missing. Rebuilt it from the public survey, restored Willow Creek and removed the old Plaskett pack's overlap with the tracked swell and houses. All 28 store entries checked locally. Both replacement archives restored into a fresh folder. Upstream camera work is in Atum World #136. Keep testing on the MacBook. The first route checks and limitations are in [the run record](records/runs/california-through/README.md).
+
 ## Joining the coast · 31 December 2026
 
 The California through-drive branch starts from the Willow Creek and Gorda survey (00b7adc1). Pin Atum World 5ab18f9d for the profile road, terrain, lane links, frontages, moving sea and clock. The long approaches can use the same Ride, Town, driver, road streaming and footing as the detailed stretches. Keep the existing Big Sur survey intact. The game owns California map registration, appearance and the connections between maps. No second driving controller or renderer is needed.

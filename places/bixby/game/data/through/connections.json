@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "registration": "res://data/through/registration.json",
+  "connections": [
+    [{"scene":"sm","at":[-4580,5.6,-280],"forward":[-0.76,0,-0.65],"radius":20,"target":[-4652,5.7,-350],"passed":"pch"},
+     {"scene":"south","end":"start"}],
+    [{"scene":"south","end":"end"},
+     {"scene":"big_sur","label":"Big Sur","stretch":"gorda","at":[1165.7,86.0,1367.6],"forward":[-0.94,0,-0.34],"radius":23,"requires":"gorda","way":-1}],
+    [{"scene":"south","end":"end"},
+     {"scene":"central","end":"start","unless":"gorda"}],
+    [{"scene":"central","end":"plaskett","requires":"plaskett"},
+     {"scene":"big_sur","label":"Big Sur","stretch":"plaskett","at":[220.7,60.8,1950.0],"forward":[-0.56,0,-0.83],"way":-1,"radius":22,"unless":"gorda"}],
+    [{"scene":"central","end":"end","unless":"plaskett"},
+     {"scene":"big_sur","label":"Big Sur","stretch":"point_sur","at":[1490,35,876],"forward":[-0.85,0,-0.52],"way":-1,"radius":20,"unless":"plaskett"}],
+    [{"scene":"big_sur","label":"Big Sur","stretch":"bixby","at":[115,71.45,-2048],"forward":[-0.19,0,-0.98],"way":-1,"radius":19,"target":[92,69.6,-2173],"passed":"bixby"},
+     {"scene":"north","end":"start","label":"Point Lobos"}],
+    [{"scene":"north","end":"end"},
+     {"scene":"sf","label":"Fort Point","stretch":"fort_point","at":[412,26.7,399],"forward":[0.76,0,-0.65],"max_speed":6,"radius":13,"way":-1,"target":[404,27,402]}],
+    [{"scene":"sf","label":"Fort Point","stretch":"fort_point","at":[412,26.7,399],"forward":[-0.76,0,0.65],"radius":13,"target":[404,27,402],"passed":"fort-point"},
+     {"scene":"city","end":"start","label":"Bush Street","max_speed":4}],
+    [{"scene":"city","end":"end"},
+     {"scene":"sf_bush","label":"Golden Gate Hotel","at":[-88,51.9,37.8],"forward":[0.987,0,-0.16],"max_speed":5,"radius":10,
+      "depart":{"at":[-170,68.42,-55],"target":[-205,68.4,-49],"radius":12}}]
+  ]
+}

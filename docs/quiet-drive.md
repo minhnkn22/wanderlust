@@ -3,8 +3,7 @@
 31 December 2026. For driving California end to end with the coast in view instead of panels.
 Code: `places/bixby/game/story/hud.gd`. Test: `places/bixby/tests/quiet_drive.gd`.
 
-**Not yet run.** The owner stopped Godot on the Mac mini while this was made. One headless start had
-found a mistake in the test file, which is corrected, and nothing has run since. The commands are below.
+The M2 Air passed all 39 headless display checks.
 
 ## What the player sees
 

@@ -6,6 +6,8 @@ extends ReflectionProbe
 
 const LAYER := 1 << 9
 const INSIDE := 1 << 1
+## Live mirror surfaces are visible to the driver, never to their own cameras or probes.
+const MIRROR := 1 << 18
 ## Metres travelled, or share of light changed, before the picture is stale.
 var stride := 1.2
 var _at := Vector3.INF
@@ -28,7 +30,7 @@ func setup(extent: Vector3, middle: Vector3) -> void:
 	ambient_mode = AMBIENT_ENVIRONMENT
 	blend_distance = 0.2
 	update_mode = UPDATE_ONCE
-	cull_mask = 0xFFFFF & ~(LAYER | INSIDE)
+	cull_mask = 0xFFFFF & ~(LAYER | INSIDE | MIRROR)
 	reflection_mask = LAYER
 
 

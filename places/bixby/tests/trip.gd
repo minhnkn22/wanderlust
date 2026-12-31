@@ -41,7 +41,7 @@ func run() -> void:
 	var cash0 := j.cash_cents
 	var res := j.step_trip(900.0, 20.0, false, true, 18000.0)
 	check(j.food < f0 and j.water < w0 and j.comfort < c0 and j.energy < e0 and j.battery < b0, "All five gauges move while driving")
-	check(absf(j.hour - (h0 + 1.0)) < 1e-3, "900 s highway drive at 20 m/s advances 1 game hour (0.2x routeClock)")
+	check(absf(j.hour - (h0 + 0.25)) < 1e-3, "Fifteen minutes on the open road advances the sun by fifteen minutes")
 	check(res.road_pay == 600 and j.cash_cents == cash0 + 600 and j.road_pay_cents == 600, "18 km drive pays $6.00 road pay")
 	check(res.notices.is_empty(), "No notice while all gauges are comfortable")
 

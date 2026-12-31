@@ -1,0 +1,18 @@
+bixby: 4806 m, at most 7.8% over 8 m, at [230.5, 1319.3] on way/121666414
+little_sur: 5222 m, at most 7.2% over 8 m, at [116.5, -212.4] on way/121666414
+point_sur: 5452 m, at most 5.0% over 8 m, at [-1385.5, -2149.8] on way/552156208
+molera: 4692 m, at most 9.8% over 8 m, at [32.6, 185.9] on way/552156208
+big_sur: 5770 m, at most 13.4% over 8 m, at [434.3, 1443.0] on way/1226974138
+nepenthe: 6830 m, at most 9.6% over 8 m, at [-968.6, -1134.8] on way/1072399428
+partington: 6290 m, at most 7.8% over 8 m, at [760.7, 1014.9] on way/127969513
+mcway: 5210 m, at most 7.0% over 8 m, at [-1420.8, -1122.4] on way/121808824
+esalen: 4706 m, at most 7.6% over 8 m, at [-370.2, -775.3] on way/73905500
+big_creek: 5050 m, at most 11.6% over 8 m, at [919.3, 1628.9] on way/121810899
+gamboa: 4500 m, at most 7.1% over 8 m, at [-401.7, 80.4] on way/121810899
+lucia: 4612 m, at most 8.7% over 8 m, at [287.2, -279.7] on way/416820923
+kirk_creek: 5756 m, at most 8.2% over 8 m, at [-2208.2, -1704.0] on way/416820925
+pacific_valley: 4146 m, at most 6.1% over 8 m, at [-578.8, -1433.3] on way/208136016
+plaskett: 4180 m, at most 6.1% over 8 m, at [16.2, -595.0] on way/122142051
+willow_creek: 2500 m, at most 9.0% over 8 m, at [107.8, 746.0] on way/122142051
+gorda: 2820 m, at most 8.5% over 8 m, at [-4.4, 145.0] on way/495557890
+All of it is there, and nowhere is it too steep

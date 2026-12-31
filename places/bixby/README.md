@@ -81,9 +81,17 @@ Take a newer engine with `git -C ENGINE fetch` and `python3 engine.py update ENG
 [AGENTS.md](AGENTS.md). Make a Mac app with `python3 atum/tools/play/package_mac.py game build/app --version 0.1.0`. It puts `NOTICES.txt` with every
 credit beside the app: pass both on together.
 
+## The through drive
+
+Wake on Dewey Street, drive to breakfast, then take the California Incline to the Pacific Coast Highway. Keep driving north. The coast connects to Big Sur, Fort Point and Bush Street without pressing N. At the fort follow Long Avenue back up to Lincoln Boulevard for the hotel. The reverse route leaves on Pine Street. Press G to let the car drive, steer to take over, C for the next camera, U for a clear view, H for keys, T for visited stops and N to ride ahead. Slow to see the panels again. E uses a nearby charging stop. R can call for a roadside charge.
+
+In the browser, add `?drive=sunset`, `?drive=mist`, `?drive=malibu`, `?drive=carmel`, `?drive=bridge` or `?drive=city` to begin at the wheel. Each uses its own save and journal and resumes on a return. Open the plain address to resume the main journey. These links create no photos, receipts or road pay.
+
+The coast streams in sections. Expect a brief curtain between the different town and road surveys. The journey passes the named coastal towns. Detailed attraction activities are still missing in several, including the King City side trip. [How the measured and inferred terrain fit together](sources/through/README.md).
+
 ## The story
 
-`game/story.tscn` (`story.gd`) plays the California story: one wakes in the guest room on Dewey Street, drives 3.7 km of real streets to Bubuey's in its court off Berkeley Street, and goes on. Legs that are not built yet are still cut across, and San Francisco is still a model street. It uses its own save prefix (`user://story-preview-v1`) and leaves `main.tscn` and `user://game` saves untouched.
+The story uses its own save prefix (`user://story-preview-v1`) and keeps the separate highway game's saves intact.
 
 The first morning is one in late May (`start.declination` 20 in `journey.json`): Bubuey's court is 3.5 m wide beside a hall of 6.6 m, and in autumn no sun reaches its floor. Dewey Street's light is baked for the same season (`DECLINATION` in `sources/venues/sm_dewey/block.py`): change both together. The café's dishes have our own names, `sources/venues/sm_bubueys/names.json`.
 

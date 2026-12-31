@@ -20,6 +20,8 @@ An independent check compares visible ground colour across the ownership line wi
 
 The 29 December build measured 1,627 land pairs across the cut. Their mean absolute colour change fell from 20.43 to 5.27 sRGB byte values, compared with a maximum of 5.62 for ordinary neighbouring rows. For the green coverage estimate, 733,010 withheld samples gave a mean absolute error of 0.1553 on the 0–1 scale. At the growth tool's 0.12 threshold the green intersection divided by the union was 90.18%. These measurements compare two surveys in their common area. The southern part of the pack is an extrapolation.
 
+On 31 December the saved archive was missing from the road store. The original map and 553 laser files gave the same coverage and elevation range using Atum World 5ab18f9d on Apple Silicon. The new 329-file pack has content hash `10bb078de12a2543a57da09465d980384e2c6fd964bde0782d3613ac1d86a3dd`. Street triangulation differs by ten triangles and the lane file has a new hash. The newly prepared pack passed the integrated seam tests, using the existing tracked houses, swell and verge. See [the second build record](gorda-mac.json). Keep the December 29 report as the historical reference.
+
 Use the matching Atum World tools for measurement, streets, landscape and houses, with their pinned Python and street compiler dependencies. The measured build used Python 3.12.14, NumPy 2.3.5, SciPy 1.16.3, Shapely 2.1.2, Pillow 11.3.0, laspy 2.7.0 and lazrs 0.9.0. Use the shared roadside tools for the verge. The small source inputs are the existing Gorda plans, the matching map extract, the house style and the shared roadside rules and verge command. Keep the same town coordinate system. The supplied `roads.json` uses one service mosaic and incorporates the five accepted building corrections. The individual source URLs and SHA-256 values are recorded alongside the scratch inputs.
 
 Run one phase at a time in an isolated directory. The following scripts use relative input and output paths. Use Atum World `009c4c21c40d740e82d2162e630e9364f8ccc452` for the compiler. This revision includes the sparse grading improvement from `f184506`. Its grader is byte-for-byte identical to the one used during this build, which started from `23b4795` before the improvement landed. The other measured build phases use unchanged modules.
@@ -28,7 +30,8 @@ In an empty working directory, set `BIXBY` to the absolute path of the installed
 
 ```sh
 (cd "$BIXBY" && python3 atum/tools/play/store.py get store.json gorda_map willow_creek)
-mkdir -p sources/stretches
+mkdir -p sources/stretches input
+cp "$BIXBY/sources/stretches/gorda/rebuild/input/house-registration.json" input/
 cp -R "$BIXBY/sources/stretches/gorda" "$BIXBY/sources/stretches/willow_creek" sources/stretches/
 cp "$BIXBY"/sources/stretches/gorda/rebuild/*.py .
 export PYTHONPATH="$ATUM"

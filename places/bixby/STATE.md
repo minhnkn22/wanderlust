@@ -1,5 +1,9 @@
 # Where the work stands
 
+## California by road · 31 December 2026
+
+Use [the through drive](README.md#the-through-drive). The combined engine pin includes the surveyed road profiles, linked lane maps and isolated rear-view glass. The southern and northern approaches and final city streets stream beside the detailed surveys. Both full and reduced map transitions ran on the M2 Air. [Current evidence](../../records/runs/california-through/README.md).
+
 **29 December 2026.** The car crossed the Willow Creek and Gorda join both ways with 27 cars in the northbound run. A saved trip reopens in Gorda on its own when parked beyond the 1,200 m preload radius. The test now looks for a lane inside that stretch and confirms its distance from the join. Gorda’s survey origin is close enough to request Willow Creek, so the old fixture also loaded the neighbour.
 
 - **29 December 2026.** The [southern drive](../../docs/coast-south.md) now reaches Gorda. Check all 17 road sections with the profile tool and the last three with `tests/south_coast.gd`. The Gorda archive contains 329 files. The map, houses, roadside and swell arrive separately.

@@ -13,6 +13,11 @@ def space(folder='.'):
     return total
 
 def rss(group):
+    if sys.platform == "darwin":
+        # BSD ps reports resident memory in KiB. Count only this child group.
+        rows = subprocess.check_output(["ps", "-axo", "pgid=,rss="], text=True)
+        return sum(int(size) * 1024 for pgid, size in
+                   (row.split() for row in rows.splitlines()) if int(pgid) == group)
     total=0
     for name in os.listdir('/proc'):
         if not name.isdecimal():continue

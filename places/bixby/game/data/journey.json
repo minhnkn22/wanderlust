@@ -37,9 +37,9 @@
       "start_hour": 8.1,
       "hours_per_day": 24.0,
       "seconds_per_hour": 180.0,
-      "highway_slow_speed": 3.0,
-      "highway_fast_speed": 14.0,
-      "highway_min_scale": 0.2,
+      "highway_slow_speed": 0.8,
+      "highway_fast_speed": 8.0,
+      "highway_min_scale": 0.05,
       "use_12h": true
     },
     "wallet": {
@@ -189,7 +189,82 @@
     "big_sur": "Big Sur",
     "sf": "San Francisco"
   },
+  "connections": "res://data/through/connections.json",
   "scenes": {
+    "central": {
+      "label": "Highway 1 · Big Sur",
+      "area": "Big Sur",
+      "road": "res://data/through/central/index.json",
+      "stretches": "res://data/through/central",
+      "profile": "res://data/through/appearance.json",
+      "place": "res://data/place.json",
+      "latitude": 35.87,
+      "start_stretch": "central_000",
+      "way": 1,
+      "shadows": true,
+      "parcels": [
+        "res://assets/plants/big_sur"
+      ],
+      "venues": [],
+      "extras": []
+    },
+    "city": {
+      "label": "Bush Street",
+      "area": "San Francisco",
+      "road": "res://data/through/city/index.json",
+      "stretches": "res://data/through/city",
+      "profile": "res://data/through/appearance.json",
+      "place": "res://data/place.json",
+      "latitude": 37.81,
+      "start_stretch": "city_lincoln",
+      "way": 1,
+      "shadows": true,
+      "parcels": [
+        "res://assets/plants/big_sur"
+      ],
+      "venues": [],
+      "extras": [],
+      "options": {
+        "speed": 10.0
+      },
+      "ocean": false
+    },
+    "south": {
+      "label": "Pacific Coast Highway",
+      "area": "Malibu",
+      "road": "res://data/through/south/index.json",
+      "stretches": "res://data/through/south",
+      "profile": "res://data/through/appearance.json",
+      "place": "res://data/place.json",
+      "latitude": 34.023,
+      "start_stretch": "south_000",
+      "start_at": [1532.38, 5.67, 956.6],
+      "way": 1,
+      "shadows": true,
+      "parcels": [
+        "res://assets/plants/big_sur"
+      ],
+      "venues": [],
+      "extras": []
+    },
+    "north": {
+      "label": "Cabrillo Highway",
+      "area": "Monterey Bay",
+      "road": "res://data/through/north/index.json",
+      "stretches": "res://data/through/north",
+      "profile": "res://data/through/appearance.json",
+      "place": "res://data/place.json",
+      "latitude": 36.39,
+      "start_stretch": "north_000",
+      "start_at": [575.07, 71.44, 1531.12],
+      "way": 1,
+      "shadows": true,
+      "parcels": [
+        "res://assets/plants/big_sur"
+      ],
+      "venues": [],
+      "extras": []
+    },
     "sm": {
       "label": "Santa Monica",
       "area": "Santa Monica",
@@ -248,6 +323,14 @@
       "entry_car": [-88.0, 51.9, 37.8],
       "entry_yaw": -1.412
     }
+  },
+  "drives": {
+    "sunset": {"scene":"big_sur", "stretch":"bixby", "at":[243,126,896], "hour":18.18, "view":"hood", "next":"bixby"},
+    "mist": {"scene":"big_sur", "stretch":"bixby", "at":[233,152,1324], "hour":6.48, "view":"seat", "next":"bixby"},
+    "malibu": {"scene":"south", "hour":16.75, "view":"chase", "next":"cross-creek"},
+    "carmel": {"scene":"north", "hour":17.94, "view":"hood", "next":"point-lobos"},
+    "city": {"scene":"city", "hour":18.28, "view":"chase", "next":"bush"},
+    "bridge": {"scene":"sf", "hour":18.65, "view":"seat", "next":"fort-point"}
   },
   "opening": [
     {
@@ -507,6 +590,8 @@
       "rule": "near",
       "radius": 180.0,
       "scene": "sf",
+      "stretch": "fort_point",
+      "at": [410.5,26.8,398.0],
       "cut": true,
       "leg_metres": 120292.0,
       "stage": 11
