@@ -20,6 +20,7 @@ from scipy.spatial import cKDTree
 
 import highway_lanes
 from relief import Relief
+from withheld import Colour, positions
 
 HERE = Path(__file__).resolve().parent
 PLACE = HERE.parents[1]
@@ -153,6 +154,7 @@ class Inset:
 class Land:
     def __init__(self):
         self.inset = Inset()
+        self.withheld = Colour()
         m = read(SRC / "data/coastal.json")
         n = m["n"]
         self.local = TileGrid(m["cells"], n, m["size"] / n)
@@ -168,7 +170,7 @@ class Land:
         h = b.reshape(-1, m["side"], m["side"]).cumsum(2) * m["vertical"]
         self.far.h = np.where(h > 0, h, -8)
 
-    def at(self, east, south, shift):
+    def at(self, east, south, shift, geo):
         x, z = east + shift[0], south + shift[1]
         grid = self.local
         valid, y = grid.sample(x, z)
@@ -187,6 +189,8 @@ class Land:
         px = (tile % self.columns) * side + np.rint(tx % 1 * self.samples).astype(int)
         pz = (tile // self.columns) * side + np.rint(tz % 1 * self.samples).astype(int)
         rgb = self.picture[pz, px].astype(int)
+        # Complete the picture before its edge colour is carried outwards.
+        self.withheld.apply(*geo, rgb, tile >= 0)
         # The colour atlas is narrower than the elevation grid. Carry each side's
         # own hill colour outwards beyond its edge, with separate water and land.
         mid = x.shape[1] // 2
@@ -396,7 +400,11 @@ def bake(leg, out, frame, land, line, limit=0):
             r = np.radians(bearing[at, None])
             east = x[at, None] + offsets * np.cos(r)
             south = z[at, None] + offsets * np.sin(r)
-            h, rgb, code = land.at(east, south, frame.shift(old[at, None]))
+            geo = positions(
+                dict(lon=lon[at], lat=lat[at], bearing=bearing[at], offsets=OFFSETS),
+                profile._axes,
+            )
+            h, rgb, code = land.at(east, south, frame.shift(old[at, None]), geo)
             relief.ground(lon[at], lat[at], bearing[at], offsets[0], h, code)
             # Reserve the measured landing before Atum shares this section
             # with its vegetation workers. Water and physics stay unchanged.

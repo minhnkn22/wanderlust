@@ -8,6 +8,17 @@ from PIL import Image
 
 from aerial import DRIVE, HERE, LEGS, PLACE, digest, profile, read, region
 from canopy import OUT, survey
+import withheld
+
+
+def missing_ground(road, image):
+    """Share of the section with no colour in the profile or in its picture."""
+    packed = road["colors"]
+    land = road["cover"] != ord("O")
+    dark = (packed >> 16 & 255 < withheld.DARK) & (packed >> 8 & 255 < withheld.DARK)
+    dark &= packed & 255 < withheld.DARK
+    paper = withheld.blank(image) & (np.asarray(image.getchannel("A")) > 24)
+    return float((dark & land).mean()), float(paper.mean())
 
 
 def verify():
@@ -51,6 +62,9 @@ def verify():
             with Image.open(io.BytesIO(raw)) as image:
                 if image.size != size or image.mode != "RGBA":
                     raise ValueError(("size or mask", name))
+                bare, paper = missing_ground(road, image)
+                if bare > 0.01 or paper > 0.001:
+                    raise ValueError(("ground without colour", name, bare, paper))
                 channel = np.asarray(image.getchannel("A"))
                 if (
                     np.max(channel) < 128
@@ -68,6 +82,7 @@ def verify():
         for f in folder.glob("*.rgb"):
             if f not in packets:
                 raise ValueError(("unreferenced image", f.name))
+    withheld.Colour()
     if set(source["sheets"]) != names:
         raise ValueError("unexpected or missing source")
     print(

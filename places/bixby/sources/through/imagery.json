@@ -587,7 +587,25 @@
     2048,
     1459
    ],
-   "residual_m": 0.044
+   "residual_m": 0.044,
+   "withheld": [
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.501488814620,34.682361940218,-120.445501387010,34.722247514868/2048x1459.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412020_ne_10_1_20120519_20120730",
+     "sha256": "4f6ee402737e528dafc642537dc6e2a2208ceac95cd0fe74e3b8dcc0eecf48e0"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.501488814620,34.682361940218,-120.445501387010,34.722247514868/2048x1459.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412020_se_10_1_20120519_20120730",
+     "sha256": "4a90d1b118aac798db8fc24388e8a7bfe05b4227bd1cb77b6ef68c359c4230c3"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.501488814620,34.682361940218,-120.445501387010,34.722247514868/2048x1459.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412021_nw_10_1_20120518_20120730",
+     "sha256": "9899eddfacac932959831a84448453db7929ef0a46661b0ed1a722c8b6e02acf"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.501488814620,34.682361940218,-120.445501387010,34.722247514868/2048x1459.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412021_sw_10_1_20120518_20120730",
+     "sha256": "3b9887e1a5f95b6fc52fc4416ccca817834c0f476da7376a647ac27064c2b29b"
+    }
+   ]
   },
   "south_065": {
    "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.521015247290%2C34.700609439173%2C-120.475285994379%2C34.748772537596&bboxSR=4326&imageSR=4326&size=1691%2C1781&format=jpg&f=image",
@@ -596,7 +614,25 @@
     1691,
     1781
    ],
-   "residual_m": 0.064
+   "residual_m": 0.064,
+   "withheld": [
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.521015247290,34.700609439173,-120.475285994379,34.748772537596/1691x1781.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412012_se_10_1_20120519_20120730",
+     "sha256": "228b439d8c56efcd87410ffde08518315d06d490a3e6d39764ea1e7fcffb5fd1"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.521015247290,34.700609439173,-120.475285994379,34.748772537596/1691x1781.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_sw_10_1_20120518_20120730",
+     "sha256": "f876ab05c830f65cfb89223e981770cf5b2d03917e0ab943d04f3f9d04f97348"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.521015247290,34.700609439173,-120.475285994379,34.748772537596/1691x1781.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412020_ne_10_1_20120519_20120730",
+     "sha256": "2c142d3f6f1ab52ce2bf4c8ee27a333ea08402b8ea9bd2437af261030266d5db"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.521015247290,34.700609439173,-120.475285994379,34.748772537596/1691x1781.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412021_nw_10_1_20120518_20120730",
+     "sha256": "bde13f137d2fa598bfe73163438bd3b273000c55040a432171e4c0093b540381"
+    }
+   ]
   },
   "south_066": {
    "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.533419339184%2C34.727138065538%2C-120.494802482532%2C34.774597857853&bboxSR=4326&imageSR=4326&size=1428%2C1755&format=jpg&f=image",
@@ -605,7 +641,25 @@
     1428,
     1755
    ],
-   "residual_m": 0.077
+   "residual_m": 0.077,
+   "withheld": [
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.533419339184,34.727138065538,-120.494802482532,34.774597857853/1428x1755.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412012_se_10_1_20120519_20120730",
+     "sha256": "18ff2d84303859fc1cddb5878ef22169b967f9dcc956b7d257e56a8562256bad"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.533419339184,34.727138065538,-120.494802482532,34.774597857853/1428x1755.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_sw_10_1_20120518_20120730",
+     "sha256": "ea3d93be93971ee45cc2ca7ea1a9c5946173c595c4b2021959983184c83ff706"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.533419339184,34.727138065538,-120.494802482532,34.774597857853/1428x1755.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412020_ne_10_1_20120519_20120730",
+     "sha256": "0c085e6492fdf7f8a3cb58541aadcd032e39abd3f8092b1873ee7399798fe88a"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.533419339184,34.727138065538,-120.494802482532,34.774597857853/1428x1755.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412021_nw_10_1_20120518_20120730",
+     "sha256": "2d8d6a8cd2b346ac59c2d3d57df18d14bb1c551cb51c0c63326bc684ed97fa8c"
+    }
+   ]
   },
   "south_067": {
    "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.525866702932%2C34.752963755458%2C-120.471700542954%2C34.786766900727&bboxSR=4326&imageSR=4326&size=2003%2C1250&format=jpg&f=image",
@@ -614,7 +668,25 @@
     2003,
     1250
    ],
-   "residual_m": 0.036
+   "residual_m": 0.036,
+   "withheld": [
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.525866702932,34.752963755458,-120.471700542954,34.786766900727/2003x1250.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412012_se_10_1_20120519_20120730",
+     "sha256": "07db41889ec9686caecd83fd11d0eb133150c2789c7d629866fc0f0a598ec085"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.525866702932,34.752963755458,-120.471700542954,34.786766900727/2003x1250.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_sw_10_1_20120518_20120730",
+     "sha256": "df5e0387824a85b9b116524426e1439d4d61ed41fa594e2886b7a3715d8ad86f"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.525866702932,34.752963755458,-120.471700542954,34.786766900727/2003x1250.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412020_ne_10_1_20120519_20120730",
+     "sha256": "f7165ca15ea5984c3acac036631952fed69d7a3243ec0c09daf9006ceeaf4c69"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.525866702932,34.752963755458,-120.471700542954,34.786766900727/2003x1250.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412021_nw_10_1_20120518_20120730",
+     "sha256": "3abbe301f21f5b219bfd7558ab4dbde7c344b219431e274f415c3a3c37435258"
+    }
+   ]
   },
   "south_068": {
    "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.497923058684%2C34.765142199677%2C-120.440895561360%2C34.803234785780&bboxSR=4326&imageSR=4326&size=2048%2C1368&format=jpg&f=image",
@@ -623,7 +695,21 @@
     2048,
     1368
    ],
-   "residual_m": 0.056
+   "residual_m": 0.056,
+   "withheld": [
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.497923058684,34.765142199677,-120.440895561360,34.803234785780/2048x1368.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412012_se_10_1_20120519_20120730",
+     "sha256": "7379bc50fde55c36db3e29780ede576fef2b5869b83043d41e230961ade91d12"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.497923058684,34.765142199677,-120.440895561360,34.803234785780/2048x1368.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_se_10_1_20120518_20120730",
+     "sha256": "4b65c65f485a4c47c201b02c9a80cf468efbf25ff7709ce40df83b119275df7a"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.497923058684,34.765142199677,-120.440895561360,34.803234785780/2048x1368.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_sw_10_1_20120518_20120730",
+     "sha256": "55af7c85454cc2a0881fb3325db87cef1cf0b8be250a4c294863d685d7363a3d"
+    }
+   ]
   },
   "south_069": {
    "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.467121231308%2C34.781604594219%2C-120.429802751799%2C34.829848193816&bboxSR=4326&imageSR=4326&size=1380%2C1784&format=jpg&f=image",
@@ -632,7 +718,25 @@
     1380,
     1784
    ],
-   "residual_m": 0.092
+   "residual_m": 0.092,
+   "withheld": [
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.467121231308,34.781604594219,-120.429802751799,34.829848193816/1380x1784.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_ne_10_1_20120518_20120730",
+     "sha256": "d960e3bb4e58c9744dd6d93e4e6ceba63b09b0dda193d6eddf6bff5057226916"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.467121231308,34.781604594219,-120.429802751799,34.829848193816/1380x1784.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_nw_10_1_20120518_20120730",
+     "sha256": "51cf71c74e52c25c414ccdce3c08ac511e6d3edfa4680c51f8ecb234cdbf6789"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.467121231308,34.781604594219,-120.429802751799,34.829848193816/1380x1784.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_se_10_1_20120518_20120730",
+     "sha256": "14bdfe870570b3f7fe45f9b4cc5644f0137af022559992fbe3a317871ffd2205"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.467121231308,34.781604594219,-120.429802751799,34.829848193816/1380x1784.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_sw_10_1_20120518_20120730",
+     "sha256": "163b3ddb8d7cb2176c7f8524c5b37d1adf014d7a5664d328def8a2ae59820fdd"
+    }
+   ]
   },
   "south_070": {
    "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.465468789099%2C34.808216504146%2C-120.436425422561%2C34.861381549411&bboxSR=4326&imageSR=4326&size=1074%2C1966&format=jpg&f=image",
@@ -641,7 +745,25 @@
     1074,
     1966
    ],
-   "residual_m": 0.006
+   "residual_m": 0.006,
+   "withheld": [
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.465468789099,34.808216504146,-120.436425422561,34.861381549411/1074x1966.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_ne_10_1_20120518_20120730",
+     "sha256": "6b30686e4bc7982b8f7959012ab65d3b011140a5357b0571bdfc210b0fd08dda"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.465468789099,34.808216504146,-120.436425422561,34.861381549411/1074x1966.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_nw_10_1_20120518_20120730",
+     "sha256": "fd3f9faa084295455c687a9678f36a0cbf5d03a79bcf7f86c3fdb2919902b5dc"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.465468789099,34.808216504146,-120.436425422561,34.861381549411/1074x1966.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_se_10_1_20120518_20120730",
+     "sha256": "31bde68e4497194e6d4544cf9fabf745150b04ae89085bf6d944a29efea67af5"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.465468789099,34.808216504146,-120.436425422561,34.861381549411/1074x1966.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_sw_10_1_20120518_20120730",
+     "sha256": "7df54b31caaa33245da3f3e683dc4d5da9c13fa7f9da7b058498b08faeaea0e2"
+    }
+   ]
   },
   "south_071": {
    "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.487422380158%2C34.839755539230%2C-120.439206296081%2C34.884131643532&bboxSR=4326&imageSR=4326&size=1783%2C1641&format=jpg&f=image",
@@ -668,7 +790,25 @@
     2048,
     1408
    ],
-   "residual_m": 0.054
+   "residual_m": 0.054,
+   "withheld": [
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.552443534108,34.877405043762,-120.494792198022,34.917040337321/2048x1408.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412004_se_10_1_20120519_20120730",
+     "sha256": "215d484668ce0c087d389b548c1db3bcea933329c5f2e92d2010439b7b48402f"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.552443534108,34.877405043762,-120.494792198022,34.917040337321/2048x1408.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412005_sw_10_1_20120518_20120730",
+     "sha256": "295442abe0c7309bac9567295a2247ed3e2ae23cf70b641072394b58aea39653"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.552443534108,34.877405043762,-120.494792198022,34.917040337321/2048x1408.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412012_ne_10_1_20120519_20120730",
+     "sha256": "96d310fb64d825d6a1b9230ba6b92044cc593fef667b5a5d544e0f4be06fe7fc"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.552443534108,34.877405043762,-120.494792198022,34.917040337321/2048x1408.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_nw_10_1_20120518_20120730",
+     "sha256": "f1e3fb8c2ba691dc853efd2aef49540c5689f832e1c6722dd6c4bf5338366c52"
+    }
+   ]
   },
   "south_074": {
    "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.579271269498%2C34.895404546440%2C-120.526188067521%2C34.939266468807&bboxSR=4326&imageSR=4326&size=1963%2C1622&format=jpg&f=image",
@@ -677,7 +817,17 @@
     1963,
     1622
    ],
-   "residual_m": 0.06
+   "residual_m": 0.06,
+   "withheld": [
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.579271269498,34.895404546440,-120.526188067521,34.939266468807/1963x1622.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412004_se_10_1_20120519_20120730",
+     "sha256": "06faef7dec252ce1c82241d32e77ab28975ae46e897664a4a3e8fdedc46b4bd8"
+    },
+    {
+     "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.579271269498,34.895404546440,-120.526188067521,34.939266468807/1963x1622.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412004_sw_10_1_20120519_20120730",
+     "sha256": "9e2c409532e690b8f2ec04115fe3ef2d5f51e352f40bb8c651dfee7313cf53c0"
+    }
+   ]
   },
   "south_075": {
    "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.587357044517%2C34.917626531048%2C-120.553014012094%2C34.969438539019&bboxSR=4326&imageSR=4326&size=1270%2C1916&format=jpg&f=image",
@@ -1858,5 +2008,6 @@
    ],
    "residual_m": 0.004
   }
- }
+ },
+ "also": "Sheets with a \"withheld\" list are completed from sources/through/withheld/record.json."
 }

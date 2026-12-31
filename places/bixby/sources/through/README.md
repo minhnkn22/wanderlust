@@ -69,6 +69,24 @@ Lights use Atum's StreetLamp mesh, distant lamp heads and up to five nearby spot
 
 Apply the local offsets **before** rounding the route and selecting denser samples. Reverse that shift only for inputs measured in Malibu's original frame. A previously shipped geographic crop can outlive a small road correction. The colour tool reuses the recorded service box when its edges remain within 10 m, projects the original bounds into the current plane and recomputes its clearance mask. Use the per-metre drive test in addition to observing the actual car. The first complete trip missed a kink that the station projection check caught.
 
+## Ground that the current maps leave blank
+
+The National Map draws two kinds of gap in its photographs: pure white around Vandenberg and beyond the coastal flight lines, and one black tile south of Guadalupe. Our statewide 16 m colour atlas has the same hole in black. On the drive, sections `south_064` to `south_069` (about 240 to 251 km from Santa Monica) crossed chalk white land with black strips beside the road.
+
+`withheld.py` completes both layers from an earlier flight:
+
+- USDA flew the area for NAIP on 18 and 19 May 2012 at one metre. The [2012 sheets](https://planetarycomputer.microsoft.com/dataset/naip) are public domain and cover the whole gap. The 2014 sheets and all later ones we checked are blank or absent there. [record.json](withheld/record.json) lists the sheets, the exact requests, their checksums and the two colour fits.
+- `aerial.py` finds large plain white or black areas in each sheet. Inside the recorded box it lays the 2012 picture into the gap with a 45 m soft edge. Elsewhere the gap becomes transparent, so the ground keeps its own colour. All of those other gaps are open sea. `imagery.json` lists the added sources under `withheld`.
+- `coast.py` takes the same flight at 16 m from [vandenberg.webp](withheld/vandenberg.webp) wherever the atlas is missing, before the edge colour is carried outwards. Vegetation follows, because the cover of unmapped land comes from its colour.
+
+Gain and offset per channel are fitted where both pictures show ground, or against road sections that this step never changes. The 2012 picture shows late spring and the current one summer, so a change of season can still be seen at some edges. Buildings and roads in the picture are as they stood in 2012. Heights, road, lanes, links and shoreline are unchanged.
+
+`verify.py` now fails if more than 1% of a section is land without colour, or if a picture shows a plain white or black block. It rejects all of the earlier packets listed above. To rebuild the inset, with the aerial cache in place:
+
+```sh
+python3 sources/through/withheld.py build/flight-cache build/ortho-cache --fetch
+```
+
 ## Local relief and through lanes
 
 Twenty [coastal insets](relief/record.json) retain the bare ground and colour at selected locations. The largest visual error at Point Mugu was the shape of the rock between cross sections. The old survey also put an artificial climb in eastern Malibu and made the road dip into creeks at five mapped crossings. The new fit keeps the alignment, station values, camera starts, section origins and stop IDs. It adds a Point Mugu start and rebuilds the affected approach roads and the links used before the next section arrives.
