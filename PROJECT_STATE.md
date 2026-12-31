@@ -1,5 +1,11 @@
 # Wanderlust · Project state
 
+## California playtest · 31 December 2026
+
+The [current route](places/bixby/README.md#the-through-drive) links the guest room and breakfast, the California Incline, Malibu, Point Mugu, Big Sur and the Golden Gate Hotel in San Francisco. The latest [accelerated run](records/runs/california-through/final-journey.txt) covered 738.908 km on the odometer and 105.94 m on foot. It used one press of G to reach the café, then a second after breakfast. The guest entered free roam after checking in and walking upstairs. Malibu, Point Mugu and the detailed Big Sur sections have denser surveys. Several intermediate towns and turnouts are still simplified. The complete offline installation includes detailed terrain parcels kept outside Git.
+
+The [lab record](records/runs/california-through/README.md#the-point-mugu-drive) includes the recovery check for an unavailable road. The game now fetches a detailed stretch before its surface scans. Labels follow the district as the car travels, with service suggestions in the current direction. The Atum World pin remains `cdf9ef07` from [#138](https://github.com/anka-ventures-labs/atum-world/pull/138).
+
 ## The full day on one save · 31 December 2026
 
 [From the bed to the window](records/runs/california-through/door-to-door.txt) passed without ride-ahead or rescue on the MacBook. The new run follows both pedestrian routes, buys and eats breakfast, covers 738.908 in-game km through Santa Monica, Big Sur and San Francisco, checks in and enters free roam. It uses the same accelerated driving loop as the direct Incline test. The town clock and the last movement into a charging bay were corrected as a result. See [the player controls](places/bixby/README.md#the-through-drive) and [the verification record](records/runs/california-through/README.md).

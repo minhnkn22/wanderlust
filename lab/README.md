@@ -4,6 +4,8 @@
 
 [The Pacific Dream](pacificDream.md) covers the PCH approach and pier service.
 
+[The Point Mugu drive](../records/runs/california-through/README.md#the-point-mugu-drive) compares the same hood camera before and after fitting the coastal relief. It includes transfer sizes and moving frame intervals for the connected browser game.
+
  See [Boardwalk](boardwalk.md) for the current driver, commerce and crossing study.
 
 The current study covers PCH route metres 15,330–15,430, the white Model Y Performance and one player rig. The stretch combines existing map and coastal data with art-directed placements. The gateway, cruisers and call boxes are fictional set dressing. Riding the bikes and placing calls are outside this build.

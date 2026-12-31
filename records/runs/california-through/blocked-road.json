@@ -1,0 +1,74 @@
+{
+ "scenario": "Abort every detailed road file requested while moving from Santa Monica to Big Sur. Other requests continue. Cold profiles, M2 Air, Chrome, 2x.",
+ "previous": "v-cc318a7805cd",
+ "first_run": "ASSERT FAILED: Without a line the player is told soon (20283 ms, 2 after the last file)",
+ "timing_probe": {
+  "curtain_ms": 20633,
+  "first_denied_request_ms": 11949,
+  "denials": 84,
+  "texture_responses": 37,
+  "after_jump_until_last_texture_ms": 11546,
+  "road_texture_bytes": 60611846
+ },
+ "new_assertion_before": {
+  "dark": 17466,
+  "quiet": 15,
+  "denied": 84,
+  "textures": 37,
+  "errors": [
+   "ASSERT FAILED: Missing stretch refused 84 requests before road textures (37 requested)"
+  ],
+  "checks": [
+   {
+    "ok": true,
+    "msg": "Camera renders insides layer after warm-up (insides=true)"
+   },
+   {
+    "ok": false,
+    "msg": "Missing stretch refused 84 requests before road textures (37 requested)"
+   },
+   {
+    "ok": true,
+    "msg": "Without a line the player is told soon (17466 ms, 15 after the last file)"
+   },
+   {
+    "ok": true,
+    "msg": "Offline road failure kept player in sm with room drawn (scene=sm, drawn=sm/dewey)"
+   },
+   {
+    "ok": true,
+    "msg": "Offline road failure showed plain notice (Could not load Highway 1 right now. Check connection and press N to try again.)"
+   }
+  ]
+ },
+ "release": "v-d748b44cc8b6",
+ "new_assertion_after": {
+  "dark": 10849,
+  "quiet": 55,
+  "denied": 84,
+  "textures": 0,
+  "errors": [],
+  "checks": [
+   {
+    "ok": true,
+    "msg": "Camera renders insides layer after warm-up (insides=true)"
+   },
+   {
+    "ok": true,
+    "msg": "Missing stretch refused 84 requests before road textures (0 requested)"
+   },
+   {
+    "ok": true,
+    "msg": "Without a line the player is told soon (10849 ms, 55 after the last file)"
+   },
+   {
+    "ok": true,
+    "msg": "Offline road failure kept player in sm with room drawn (scene=sm, drawn=sm/dewey)"
+   },
+   {
+    "ok": true,
+    "msg": "Offline road failure showed plain notice (Could not load Highway 1 right now. Check connection and press N to try again.)"
+   }
+  ]
+ }
+}

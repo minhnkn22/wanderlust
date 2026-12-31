@@ -524,7 +524,17 @@ if (mode === 'coast') {
   if (!recordOut) {
     const folders = Object.keys(parts).filter((k) => k.startsWith('data/stretches/')).map((k) => `/${parts[k]}/`)
     const roadFiles = (url) => url.pathname.includes('/parts/data/stretches/') || folders.some((f) => url.pathname.includes(f))
-    const blockRoad = (route) => route.abort()
+    const scans = Object.keys(parts).filter(k => k.startsWith('assets/road_scans/')).map(k => `/${parts[k]}/`)
+    let textures = 0, denied = 0
+    const countScans = request => {
+      const path = new URL(request.url()).pathname
+      if (path.includes('/parts/assets/road_scans/') || scans.some(f => path.includes(f))) textures++
+    }
+    page.on('request', countScans)
+    const blockRoad = route => {
+      denied++
+      return route.abort()
+    }
     heldBack = true
     await page.route(roadFiles, blockRoad)
     const before = (await getPast()).length, began = Date.now()
@@ -538,6 +548,8 @@ if (mode === 'coast') {
     const seen = Date.now(), last = arrivals.at(-1), quiet = last ? Math.min(dark, seen - last[0]) : dark
     console.error(`without a line: told after ${dark} ms, ${quiet} ms after the last of ${arrivals.length} files (${arrivals.slice(-3).map(([t, f]) => `${f} ${t - began}`).join(', ')})`)
     arrivals = null
+    page.off('request', countScans)
+    assert(denied > 0 && textures === 0, `Missing stretch refused ${denied} requests before road textures (${textures} requested)`)
     assert(!s.changing && dark !== null && quiet < 12000 && dark < 20000, `Without a line the player is told soon (${dark} ms, ${quiet} after the last file)`)
     assert(s.activeScene === 'sm' && s.drawn?.includes('sm/dewey'), `Offline road failure kept player in sm with room drawn (scene=${s.activeScene}, drawn=${s.drawn})`)
     assert(String(s.notice || '').includes('Could not load Highway 1'), `Offline road failure showed plain notice (${s.notice})`)
@@ -691,12 +703,18 @@ if (mode === 'coast') {
   await sleep(1100)
   s = await getState()
   assert(s.doorOpen === true, `Room door opened, got ${s.doorOpen}`)
+  // A first-use shader can pause the walk. Reach the game's actual F
+  // interaction zone before turning the camera away from the driveway.
   await page.keyboard.down('KeyW')
-  await sleep(4000)
-  await page.keyboard.up('KeyW')
+  try {
+    await page.waitForFunction(() => window.storyState.besideCar, null, { timeout: 20000 })
+  } finally {
+    await page.keyboard.up('KeyW')
+  }
   await sleep(250)
   await shoot('dewey-forecourt')
   s = await getState()
+  assert(s.besideCar, 'On the forecourt beside the parked car')
   assert(s.view === 'shoulder' && s.who === 'pf', `Somebody is there, seen over the shoulder (view=${s.view}, who=${s.who})`)
   await page.keyboard.down('ArrowLeft')
   await sleep(1300)
@@ -717,25 +735,8 @@ if (mode === 'coast') {
   assert((await getState()).insides, 'The eye sees the inside of a car and of a place')
   await listen('steps')
   const walked = (await getPast()).length
-  // While shaders are made for the first time seconds pass in which nobody walks: whoever is not at the car yet goes on, and asks again.
-  for (let tries = 0; tries < 8 && !(await getState()).seated; tries++) {
-    if (tries) {
-      await page.keyboard.down('KeyW')
-      await sleep(700)
-      await page.keyboard.up('KeyW')
-    }
-    await page.keyboard.press('KeyF')
-    let was = null
-    for (let i = 0; i < 150; i++) {
-      await sleep(100)
-      const now = await getState()
-      if (now.seated) break
-      if (i % 10 === 9) {
-        if (was && Math.hypot(now.x - was.x, now.z - was.z) < 0.05) break
-        was = now
-      }
-    }
-  }
+  await page.keyboard.press('KeyF')
+  await page.waitForFunction(() => window.storyState.seated, null, { timeout: 15000 })
   // Seen getting in, not set into the seat.
   // The page notes a frame after the game says so.
   await page.waitForFunction((n) => window.__past.slice(n).some((v) => v.crossing === 'in'), walked, { timeout: 2000 }).catch(() => {})

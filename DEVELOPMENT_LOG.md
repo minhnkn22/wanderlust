@@ -1,5 +1,15 @@
 # Wanderlust development log
 
+## Getting the road before its surfaces · 31 December 2026
+
+The cold browser check blocked every file of the first detailed stretch. It took 20.283 seconds to tell the driver on one run, outside the 20-second limit. In the instrumented reproduction, the first blocked request came **11.949 seconds** into the change of scene. The browser had already requested 37 asphalt, rock and other surface textures. The 8-second allowance for a failed connection had barely started.
+
+The game now asks the existing Atum Road for the destination files before downloading that texture set. The new candidate has its planting and geographic data when it opens. When its files are ready, the game adds the scanned shaders to the candidate's material list so they follow the same moving origin as the road. ProfileRoad builds the deck during loading and still receives its surfaces up front. A failure leaves the old map and the traveller in place. The closed curtain names the road during a long wait. The player can drive forward to retry a crossing or repeat N for a shortcut.
+
+The [repeated outage](records/runs/california-through/blocked-road.json) requested zero road textures. The same limits apply. On the M2 Air both browser densities then passed the blocked transfer, retry, driving and saved-trip checks. The [two-way crossings](records/runs/california-through/crossings-and-materials.txt) check every road and bridge shader exactly once on the detailed roads. This change orders the existing shared loader around this game's two types of road and its scan manifest. A second game with an equivalent split would justify a shared helper for the late material registration.
+
+The region title follows the current survey station in both directions. When the driver turns back, the service search also looks the other way. The region data supplies the captions and intervals. The first walk in the browser now waits for the actual car interaction range before turning around and pressing F once. The whole-day test lets the car stop itself at the café. In a separate [audio shutdown reproduction](records/runs/california-through/cafe-and-mixer.txt), fixed simulation frames outran the mixer. The three long road fixtures now leave the main loop alive briefly **after** freeing the game. This interval adds no game time.
+
 ## From the guest room to the hotel window · 31 December 2026
 
 Testing the whole day, starting at the bed, exposed two problems that the shorter starts could miss. The local clock consumed almost seven hours by the Pacific. The approach now uses four in-game seconds for each second of travel. Open-road cruising above 8 m/s stays at real time. Gauge drain and caffeine rates were rescaled with the local clock to preserve their amount per in-game hour. The same 200 in-game seconds still cross the low-food threshold. The test now checks the quiet period, crossing and duplicate suppression separately.
@@ -8,7 +18,7 @@ At Pismo the car issued the stop signal inside its last moving step. Starting a 
 
 [The complete accelerated drive](records/runs/california-through/door-to-door.txt) started in the room at 8:06, passed the coast at about 9:26, parked and charged at Pismo, passed Bixby in late afternoon, rested near Santa Cruz and reached the hotel after dark. The same guest paid for breakfast, sat outside, ate and drank, then drove to the hotel. The driver walked to check-in, climbed the stairs and opened the last view. The run recorded 738.908 km in the vehicle and 106.28 m of walking, 206 road and town section visits, 11 percent battery left, zero rescue charges and free roam. Its route is longer than the 730.211 km direct Incline test, which starts after the first town legs. Neither is a claim about road atlas distance.
 
-The browser build uses a fresh web export of the revised controller. A control export of the preceding script matched the original compiled resource byte for byte. Checked all 1,058 bootstrap hashes again, then verified the 11,113 streamed resources. No asset or save data changed with the controller fix. Use the additional full-day test before judging the lighting schedule or service stops from a shortcut.
+The browser build uses a fresh web export of the revised controller. A control export of the preceding script matched the original compiled resource byte for byte. Checked all 1,058 bootstrap hashes again, then verified the 11,113 streamed resources. The controller and trip settings changed together. Streamed art and the save format stayed the same. [The two Pismo runs and control checks](records/runs/california-through/pismo.txt) show the effect of the ordering change. Use the additional full-day test before judging the lighting schedule or service stops from a shortcut.
 
 ## A road cut above the Pacific · 31 December 2026
 

@@ -68,8 +68,6 @@ func run() -> void:
 	await process_frame
 	await trial("north",false)
 	await trial("south",true)
-	game.free()
-	await process_frame
-	await process_frame
+	await preload("close_drive.gd").finish(game)
 	if not failed: print("STREAM GAP OK")
 	quit(1 if failed else 0)

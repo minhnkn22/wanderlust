@@ -1,5 +1,11 @@
 # Where the work stands
 
+## Regional captions and road loading · 31 December 2026
+
+In the story, `areas_m` in the scene description maps local metres to place names, on foot and in the car. The name, next stop and odometer can all be different. Road service lookahead now respects the direction of the trip as well as that of the map.
+
+The detailed road gets its local files before the game requests full surface textures. A profile still needs those surfaces when it opens. If a crossing fails, drive toward it again after reconnecting. Retry a failed shortcut with N. The [outage comparison](../../records/runs/california-through/blocked-road.json) and [314 handoff assertions](../../records/runs/california-through/crossings-and-materials.txt) cover both routes. The longer browser test in [Playback evidence](README.md#playback-evidence) uses the actual game's clock. Run that separately from the fast native simulation.
+
 ## A whole day from the bed · 31 December 2026
 
 Use `tests/whole_day.gd` to exercise the real first morning and the arrival on foot. It shares the measured driving loop with `tests/coast_run.gd`. In the full trip, town time and slow stops run at 4× and cruising on Highway 1 at 1×. The pull-in sequence lets the last driving step finish before starting service. Trip checks passed 69 assertions and the parking test passed 25. [Full run](../../records/runs/california-through/door-to-door.txt).

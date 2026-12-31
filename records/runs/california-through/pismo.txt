@@ -1,0 +1,30 @@
+Pismo Dunes charging order · Godot 4.7.2 · M2 MacBook Air · 31 December 2026
+Southern survey, station 289,200 m to 292,400 m, initial charge fixed at 16%.
+The driving line records charge as a percentage. The parking line records the instant the controller changes state.
+
+Before · service triggered during the final parking step
+DRIVE south_082 0.0 s, 0.000 km, 0.0 m/s, 9.60 h, 16.0%, (442.7592, 10.79987, 1031.67), 289200.00 m, 11 cars,
+PARK approach -> pull_off charging false active pismo_pacific_terrace speed 10.7569131851196 pose (-462.0664, 7.0, -437.2554) notice Pulling in at Pismo Dunes · Coastline Charge (low battery) · G to pass
+PULLED IN [X: (0.934439, 0.0, -0.356122), Y: (0.0, 1.0, 0.0), Z: (0.356122, 0.0, 0.934439), O: (-468.1991, 0.0, -462.6838)] (-468.1991, 6.965543, -462.6838) vs [-461.728, -465.15] Charging · 34s true
+PARK pull_off -> parked charging true active pismo_pacific_terrace speed 0.0 pose (-468.1991, 6.965543, -462.6838) notice Charging · 34s
+PARK wait_gap -> rejoin charging false active pismo_pacific_terrace speed 0.00016869271349 pose (-468.1991, 6.965543, -462.6838) notice Charging · 34s
+PARK rejoin ->  charging false active <null> speed 2.84690172341506 pose (-478.9978, 7.0, -481.681) notice Back on the road
+DRIVE south_083 162.6 s, 2.840 km, 20.9 m/s, 9.70 h, 15.4%, (923.0356, 7.012915, 1452.991), 292039.54 m, 11 cars,
+DRIVE south_083 179.8 s, 3.200 km, 20.8 m/s, 9.70 h, 15.4%, (841.3686, 8.0, 1104.295), 292400.39 m, 11 cars,
+COAST RUN OK 2 sections, slowest four metres 4.1 s, rescues 0
+
+After · service starts after counting the final movement
+DRIVE south_082 0.0 s, 0.000 km, 0.0 m/s, 9.60 h, 16.0%, (442.7592, 10.79987, 1031.67), 289200.00 m, 11 cars,
+PARK approach -> pull_off charging false active pismo_pacific_terrace speed 10.7569131851196 pose (-462.0664, 7.0, -437.2554) notice Pulling in at Pismo Dunes · Coastline Charge (low battery) · G to pass
+PULLED IN [X: (0.934439, 0.0, -0.356122), Y: (0.0, 1.0, 0.0), Z: (0.356122, 0.0, 0.934439), O: (-468.1991, 0.0, -462.6838)] (-468.1991, 6.965543, -462.6838) vs [-461.728, -465.15] Pulling in at Pismo Dunes · Coastline Charge (low battery) · G to pass false
+PARK pull_off -> parked charging false active pismo_pacific_terrace speed 0.0 pose (-468.1991, 6.965543, -462.6838) notice Pulling in at Pismo Dunes · Coastline Charge (low battery) · G to pass
+PARK wait_gap -> rejoin charging false active pismo_pacific_terrace speed 0.00016869271349 pose (-468.1991, 6.965543, -462.6838) notice Charging · 34s
+PARK rejoin ->  charging false active <null> speed 2.84690172341506 pose (-478.9978, 7.0, -481.681) notice Back on the road
+DRIVE south_083 196.6 s, 2.840 km, 20.9 m/s, 10.26 h, 99.8%, (923.0356, 7.012915, 1452.991), 292039.54 m, 11 cars,
+DRIVE south_083 213.8 s, 3.200 km, 20.8 m/s, 10.26 h, 99.7%, (841.3686, 8.0, 1104.295), 292400.39 m, 11 cars,
+COAST RUN OK 2 sections, slowest four metres 3.3 s, rescues 0
+
+Trip clock and service controls on the corrected build
+TRIP STORY OK, 69 checks
+HIGHWAY 1 ASSISTED METRICS: stops=1, max_a_lat=1.27 m/s^2, max_j_lat=2.47 m/s^3, pull_time=5.03 s, join_time=4.82 s, contacts=0, battery=100.0
+PULL-IN OK, 25 checks

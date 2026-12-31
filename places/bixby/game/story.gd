@@ -435,20 +435,15 @@ static func _centre_line() -> Material:
 	return _plain_wet(Sheet.TINTS.line_yellow[1], {"level": true})
 
 
-func _road_look(place: Dictionary) -> Dictionary:
+func _road_surfaces(place: Dictionary) -> Dictionary:
 	if _road_scans == null:
 		var scan_dir := ROAD_SCANS_PARCEL if DirAccess.dir_exists_absolute(ROAD_SCANS_PARCEL) else "res://assets/scans"
 		_road_scans = Scanned.open(scan_dir)
 	# Wet keeps every material it makes. Only this candidate should own its scans and finishes.
 	var wet := Wet.new()
 	var look: Dictionary = place.look
-	var out := {
+	return {
 		"scans": _road_scans,
-		"ground": look.ground,
-		"sea": place.sea,
-		"bind": rig.bind,
-		"compress_land": not (OS.has_feature("web") and bool(JavaScriptBridge.eval("!!window.atumLandRaw"))),
-		"reach": 1600.0 if OS.has_feature("web") else 4000.0,
 		"finishes": {
 			"road": wet.over(_road_scans.surface("clean_asphalt"), {"level": true}),
 			"dirt": wet.over(_road_scans.surface("gravel_road", _tone(look.get("dirt"), Color(1.37, 1.68, 1.81))), {"level": true}),
@@ -472,6 +467,18 @@ func _road_look(place: Dictionary) -> Dictionary:
 			"steel": _plain_wet(Color(0.5, 0.51, 0.52), {"puddles": 0.0, "porous": 0.0}),
 		},
 	}
+
+
+func _road_look(place: Dictionary, with_surfaces := true) -> Dictionary:
+	var look: Dictionary = place.look
+	var out := {
+		"ground": look.ground,
+		"sea": place.sea,
+		"bind": rig.bind,
+		"compress_land": not (OS.has_feature("web") and bool(JavaScriptBridge.eval("!!window.atumLandRaw"))),
+		"reach": 1600.0 if OS.has_feature("web") else 4000.0,
+	}
+	if with_surfaces: out.merge(_road_surfaces(place))
 	# What a place says of its own plants and of the cars that stand there, as onward/road.gd takes them.
 	for more: String in ["plants", "cars"]:
 		if look.has(more) and not (more == "plants" and _bare_road("plants")): out[more] = look[more]
@@ -746,12 +753,15 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 	var place_raw = JSON.parse_string(FileAccess.get_file_as_string(str(spec.get("place", "res://data/place.json"))))
 	if not place_raw is Dictionary:
 		return {"ok": false, "reason": "place"}
-	if not await _ensure_road_scans(road_load_timeout_ms, place_raw.look.ground, not spec.has("profile")):
+	# A profile builds the deck as it loads. A detailed Road can stage its
+	# actual files before we spend the player's bandwidth on surface scans.
+	var profile := spec.has("profile")
+	if profile and not await _ensure_road_scans(road_load_timeout_ms, place_raw.look.ground, false):
 		return {"ok": false, "reason": "scans"}
-	var look := _road_look(place_raw)
+	var look := _road_look(place_raw, profile)
 	var candidate := route.make(spec, look)
 	candidate.look = look
-	_warm_road_textures(place_raw.look.ground)
+	if profile: _warm_road_textures(place_raw.look.ground)
 	if OS.has_feature("web") or not _is_road_local(spec, start_stretch, allow_fallback):
 		candidate.later = later
 		candidate.incremental = true
@@ -770,7 +780,11 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 	if not candidate.ready_stretch(sid):
 		candidate.bring(sid, 0.0)
 		var began := Time.get_ticks_msec()
+		var announced := false
 		while not candidate.ready_stretch(sid) and not candidate.failed_stretch(sid) and _worth_waiting(began, road_load_timeout_ms):
+			if not announced and hud.curtain.busy and Time.get_ticks_msec() - began > 2000:
+				hud.curtain.show_progress("Loading %s…" % str(spec.get("label", "the road")).get_slice(" · ", 0))
+				announced = true
 			await get_tree().process_frame
 	if not candidate.ready_stretch(sid):
 		candidate.cancel_bring(sid)
@@ -782,6 +796,17 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 	if not spec.has("profile") and FileAccess.file_exists(local_town.path_join("town.json")) and not FileAccess.file_exists(local_town.path_join("network.json")):
 		candidate.queue_free()
 		return {"ok": false, "reason": "start"}
+	if not profile:
+		if hud.curtain.busy and OS.has_feature("web"): hud.curtain.show_progress("Preparing road surfaces…")
+		if not await _ensure_road_scans(road_load_timeout_ms, place_raw.look.ground, true):
+			candidate.queue_free()
+			return {"ok": false, "reason": "scans"}
+		var surfaces := _road_surfaces(place_raw)
+		candidate.look.merge(surfaces)
+		# Materials added after Road.open also need the moving survey origin.
+		for mat: ShaderMaterial in surfaces.finishes.values() + surfaces.bridges.values():
+			candidate.materials.append(mat)
+		_warm_road_textures(place_raw.look.ground)
 	var at: Vector3 = resolved.at
 	if not candidate.start(sid, at, ROAD_SOON):
 		candidate.queue_free()
@@ -1318,8 +1343,21 @@ func _nearest_interaction() -> Dictionary:
 	return best
 
 
+## Region captions follow the car or walker in the local survey, independently
+## of which stop is pinned or how many kilometres this player has driven.
+static func _area_at(areas: Array, station: float, fallback: String) -> String:
+	if not is_finite(station): return fallback
+	for i in range(areas.size()-1, -1, -1):
+		if station >= float(areas[i][0]): return str(areas[i][1])
+	return fallback
+
+
 func hud_dict() -> Dictionary:
 	var info := journey.hud_state()
+	if road is Through.Profile and road.here:
+		var areas: Array = journey.scene_spec().get("areas_m", [])
+		if not areas.is_empty():
+			info.area = _area_at(areas, road.station(walker.body), info.area)
 	if ride and ride.seated:
 		info.coast = route.cue(_mounted_scene, road, ride.car.position, _direction, str(journey.scene_spec().get("label", "")))
 	var extra := []
@@ -1487,7 +1525,7 @@ func act(id: String) -> void:
 				if to.is_finite() and ride.go(to):
 					_road_on = true
 					journey.line.did("autopilot")
-					hud.say("Autopilot north on Highway 1. Steer or brake to take over", 4.0)
+					hud.say("Autopilot on. Steer or brake to take over", 4.0)
 				else:
 					hud.say("No road leads there yet", 3.0)
 				return
@@ -1597,7 +1635,7 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 				ride.driver.release()
 				ride.driver.drive.stop(ride.car.rotation.y)
 				route.delay()
-			hud.say(_no_way(spec), 6.0)
+			hud.say(_no_way(spec, not passage.is_empty()), 6.0)
 			return
 		_arrive_by_road(passage)
 		journey.trip.stop_charge()
@@ -1788,8 +1826,11 @@ func _place_in_town(venue_id: String, at: Vector3) -> void:
 		_show_places(at)
 
 
-func _no_way(spec: Dictionary) -> String:
-	return "Could not load %s right now. Check connection and press N to try again." % str(spec.get("label", "the next place")).get_slice(" · ", 0)
+func _no_way(spec: Dictionary, at_crossing := false) -> String:
+	var place := str(spec.get("label", "the next place")).get_slice(" · ", 0)
+	if at_crossing:
+		return "Could not load %s. Check the connection, then drive forward in a few seconds to retry." % place
+	return "Could not load %s right now. Check connection and press N to try again." % place
 
 
 ## Where the car stands for whoever comes into a town without a place in it to go to.
@@ -2666,6 +2707,7 @@ func _publish_web_state() -> void:
 		"x": walker.body.x,
 		"z": walker.body.z,
 		"seated": state() == "car",
+		"besideCar": ride != null and not ride.seated and ride.near(walker.body),
 		"view": (ride.view if state() == "car" else "shoulder" if you and over_shoulder else "eyes") if ride else "",
 		"who": who if you else "",
 		"hands": hands.words(),
@@ -2909,7 +2951,7 @@ func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: Stri
 		_publish_web_state()
 
 
-## Upcoming stretches along `_road_way` with offsets in `road.here`'s local frame so autopilot can plan across joins.
+## The survey can run either way. Look ahead in the direction of this trip.
 func _ahead_stretch_offsets(max_ahead := 2) -> Array:
 	if road == null or road.here == null:
 		return []
@@ -2923,7 +2965,7 @@ func _ahead_stretch_offsets(max_ahead := 2) -> Array:
 	var here_at := road.here.at
 	var out := []
 	for step in range(1, max_ahead + 1):
-		var idx := here_idx + _road_way * step
+		var idx := here_idx + _road_way * _direction * step
 		if idx < 0 or idx >= road.list.size():
 			break
 		var r: Dictionary = road.list[idx]

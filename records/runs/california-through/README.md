@@ -1,5 +1,25 @@
 # California through drive · 31 December 2026
 
+## The Point Mugu drive
+
+Use `?drive=mugu` for the rock cut, `?drive=coast` to start at the California Incline and the ordinary address for Dewey Street. Each start resumes independently. The version in this section is `v-d748b44cc8b6`. All native and browser measurements here used the M2 MacBook Air. The local server and game preparation ran separately.
+
+### One day from bed to window
+
+The [final run](final-journey.txt) used G once to reach the café and once after breakfast. The car had to stop within five metres of the bay. The guest got out, went through the gate, paid, ate and drank, then returned to the car. The same session ended with the key, stairs, window and free roam at the Golden Gate Hotel. It covered **738.908 in-game km by car and 105.94 m on foot**, with 206 section visits, 11 service stops, 11% charge left and no rescue or ride-ahead. It entered Bixby's survey at about 5:09 pm and reached the desk at about 10:38 pm. A different pace, longer rests or a different start will change these times.
+
+The [earlier test](door-to-door.txt) toggled G off when the car was already crawling near the café and recorded a slightly different walking distance. Both tests advance the controllers in an accelerated harness. Neither measures ten hours of browser performance. The [control reproduction](cafe-and-mixer.txt) includes the stop without a second input and the timing of audio cleanup. Existing tightly packed meshes still elicit byte-stride warnings under the verbose glTF importer. The new full-day run finished without script errors or an ObjectDB leak warning.
+
+### Playing through a failed download
+
+The [outage experiment](blocked-road.json) denies every request for the first detailed stretch. Before the change the test crossed its 20 s limit. One instrumented run requested 37 surface files totalling 60,611,846 bytes before learning the stretch was unavailable. The revised loader requested zero. It kept the guest room, reported the problem within 10.433 s at 1× and 10.700 s at 2×, then entered Big Sur after the block was removed. The same tests saved and reopened a trip on the highway. The threshold is unchanged. The [road and bridge test](crossings-and-materials.txt) checked 314 conditions, including geographic labels, backward service search and continuity of shader coordinates across survey changes.
+
+### Transfer and recovery
+
+The [size and archive record](installed-size.json) compares the approach packets against `ee3f2a11`. The web bootstrap uses 58,854,402 compressed bytes. It also needs the first scene's streamed files. A complete download of the compressed game uses 1,126,107,640 bytes. The separate offline archive includes the server, launcher, instructions and source notices. Its 11,169 entries matched the extracted copy by CRC and size. Reassembling the six startup pieces reproduced the 90,450,952-byte game pack, whose 1,058 resources were checked individually. All 11,113 streamed files were decoded and matched by SHA-256. Their compressed bytes also matched the test server.
+
+The [reviewed revision](reviewed-native.txt) passed all 41 native cases. Three long routes exceeded the 150 s limit when the machine ran several game tests at once. Those same rows passed in isolation with the original arguments and budgets. The independent assessment covered the geography, clock, parking and through drive at `3a925eb3`. Later changes to loading, map names, direction hints, the interaction probe and test teardown have their own evidence here.
+
 ## A single guest from one room to the next · 31 December 2026
 
 The [whole day](door-to-door.txt) on a MacBook Air with Godot 4.7.2 goes from Dewey Street through breakfast to the window above Bush Street. No ride-ahead, starting stamps or rescue. The visitor walked 106.28 m and drove 738.908 in-game kilometres. The last view earned the hotel stamp. The test closed the end card and checked that free roam began. The four-metre delay in the log includes parking. Catch-up frames record the pressure of advancing ten driving ticks per rendered frame. They cannot be used to estimate the time taken to stream the same scene at real speed.

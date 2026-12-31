@@ -93,10 +93,11 @@ func set_off() -> bool:
 func drive_to_breakfast() -> bool:
 	game.act("auto")
 	var target: Vector3 = game.venue_anchor(CAFE,"bay")
+	# One press of G. Leave both the approach and the final stop to the car.
+	if not game.ride.driver.driving_itself(): return problem("No route to breakfast")
 	for i in 12500:
-		var braking: bool = not game.ride.driver.driving_itself()
 		var old: Vector3 = game.ride.car.position
-		game.ride.step(DT, Vector2.ZERO, braking, 0., old)
+		game.ride.step(DT)
 		var now: Vector3 = game.ride.car.position
 		var distance := Vector2(now.x-old.x, now.z-old.z).length()
 		if not is_finite(distance) or distance > 4.: return problem("Unexpected street displacement")
@@ -109,11 +110,12 @@ func drive_to_breakfast() -> bool:
 			game._show_places(now)
 			game._step_line(DT)
 			await process_frame
-		if now.distance_to(target) < 5. and speed < .45 and not braking: game.act("auto")
-		if braking and speed < .03: break
+		if not game.ride.driver.driving_itself() and speed < .03: break
 	game._show_places(game.walker.body)
 	marker("by the cafe")
-	if game.walker.body.distance_to(target)>15. or game.journey.driven_metres<2000.:
+	if game.ride.driver.driving_itself() or absf(game.ride.driver.speed()) >= .03:
+		return problem("Did not stop independently")
+	if game.walker.body.distance_to(target)>5. or game.journey.driven_metres<2000.:
 		return problem("Did not reach the cafe")
 	return true
 

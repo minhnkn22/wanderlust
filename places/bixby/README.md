@@ -93,7 +93,9 @@ For the complete drive from Santa Monica, open `?drive=coast` and press G. This 
 
 For shorter drives, add `?drive=mugu`, `?drive=sunset`, `?drive=mist`, `?drive=malibu`, `?drive=carmel`, `?drive=bridge` or `?drive=city` to begin at the wheel. Each uses its own save and journal and resumes on a return. Open the plain address to resume the main journey. These links create no photos, receipts or road pay.
 
-At Point Mugu you join the highway roughly 340 m before the cut at sunset. Press G and U for a clear view over the hood. The drive continues toward Santa Barbara after the rock.
+At Point Mugu you join the highway roughly 340 m before the cut at sunset. Press G and U for a clear view over the hood. The drive continues toward Santa Barbara after the rock. Regional captions follow your position even if you turn back or leave the car. They mark the scenery around you. The next stop can be farther along the road.
+
+If the next section fails to load at a map crossing, check the connection, wait a few seconds and drive forward again. Only press N if you want to skip ahead or retry a failed shortcut.
 
 The Malibu start faces the gate from about 110 m away. Pull clear of traffic, press F and walk between the posts to the end of the pier. The shops and benches here are scenery. G drives to the next stop and takes breaks along the way. Press G again during a turn-in to pass a stop. Steer or brake to take over.
 
@@ -112,6 +114,10 @@ python3 tools/story_portable.py ~/Wanderlust-native/work/story/page build/Califo
 Keep the archive out of the source tree and off public hosting. The package contains its own loopback server, the static game files and source notices. On a Mac open `Play California.command` in the extracted folder. Alternatively run `node start.mjs` in that folder. The ordinary journey and the drive starts use separate browser saves. A private website and the offline address have different browser storage.
 
 ### Playback evidence
+
+To test what a player actually sees over many hours, run `node places/bixby/tools/drive_to_hotel.mjs URL NEW_FOLDER` from the repository root on a machine with Chrome and the project’s Playwright dependency. Supply the address of the running playtest. A fresh browser starts on the California Incline and presses G once. It must park near the hotel entrance. The test only reads the published game state. It cannot jump between sections, move the clock or put the car back on the road.
+
+Add `--photos` to hide the HUD with U and keep a JPEG at the start, once per kilometre and on arrival. Allow space for about 730 pictures. The drive log records the first frame of each section, charging and parking states, charge, notices and three-second samples of frame intervals, including any delays during picture capture. The arrival report is written independently of the log. A drive that arrives with browser errors still fails the test.
 
 On an installed copy, `"$GODOT" --headless --fixed-fps 60 --path game --script "$PWD/tests/whole_day.gd"` is the long test from bed to window. It walks the visitor through real entrances and up the hotel stairs and uses the car's normal assisted control. It does not advance to an unearned stop, give the player a stamp, place the vehicle on a new leg or change the story clock manually. It is an accelerated simulation with sparse camera updates. Use the browser checks separately for input, streaming and rendering. See [the run](../../records/runs/california-through/door-to-door.txt).
 

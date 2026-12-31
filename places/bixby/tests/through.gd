@@ -75,7 +75,18 @@ func move_near(gate: Dictionary) -> void:
 		check(game.road.look.has("road_wear") and game.road.look.road_wear.sheet != null, label+" pavement survey loaded")
 		check(game.road.clear(game.ride.car.transform,game.ride._half),label+" car clear")
 		check(not game.hud_dict().coast.is_empty(),label+" directions")
+		var ahead: Array = game._ahead_stretch_offsets(1)
+		if game.road.list.size() > 1:
+			check(ahead.size() == 1, label+" next section for service stops")
+			if not ahead.is_empty():
+				var next: Dictionary = game.road.row(ahead[0].id)
+				check((next.from_m-at)*step > 0, label+" service search follows the driver")
 		check(game.ride.driver.driving_itself(), label+" driver resumes")
+	elif game.road != null:
+		var look: Dictionary = game.road.look
+		check(look.scans != null and look.finishes.has("road") and look.bridges.has("concrete"), label+" road surfaces loaded")
+		for mat in look.finishes.values() + look.bridges.values():
+			check(game.road.materials.count(mat) == 1, label+" moving origin reaches each surface once")
 	game.ride.driver.release()
 
 
@@ -84,6 +95,18 @@ func run() -> void:
 	game.saves = OS.get_cache_dir().path_join("through-%d" % OS.get_process_id())
 	root.add_child(game)
 	await process_frame
+	var bands := [[0, "Bay"], [42, "Hills"]]
+	check(game._area_at(bands, 41.9, "") == "Bay" and game._area_at(bands, 42., "") == "Hills", "The map follows the surveyed station")
+	check(game._area_at([], 42., "Town") == "Town", "A place without regions keeps its name")
+	for spec: Dictionary in game.journey.data.scenes.values():
+		var last_m := -1.
+		for band: Array in spec.get("areas_m", []):
+			check(band.size() == 2 and band[0] > last_m and not str(band[1]).is_empty(), "Increasing named areas")
+			last_m = band[0]
+	var southern: Dictionary = game.journey.scene_spec("south")
+	check(game._area_at(southern.areas_m, 54312., "") == "Point Mugu", "The Mugu start has its own name")
+	check(not game._no_way(southern, true).contains("press N") and game._no_way(southern).contains("press N"),
+			"Driving forward retries a boundary. N retries an explicit trip request")
 	var ground := ["grass_ground"]
 	for key in ["weathered_planks","weathered_brown_planks","sandstone_blocks_05","roof_slates_03"]:
 		var row := {"scan":key,"keep_raw":true}
@@ -130,8 +153,6 @@ func run() -> void:
 			await move_near(gate)
 			if failures: break
 		if failures: break
-	game.free()
-	await process_frame
-	await process_frame
+	await preload("close_drive.gd").finish(game)
 	if not failures: print("THROUGH OK ",checks," checks")
 	quit(1 if failures else 0)

@@ -1,0 +1,21 @@
+M2 Air · Godot 4.7.2 headless · 60 Hz fixed simulation step · 31 December 2026
+
+Missing ground test, original teardown with two process frames
+STREAM GAP OK
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+5 AudioStreamPlaybackWAV, 5 AudioStreamWAV, all with a single reference.
+
+Same test with the post-release mixer interval
+STREAM GAP OK
+No ObjectDB warning.
+
+One G to breakfast, no other driving inputs
+VISIT guest room at (441.9695, 13.73, 1226.894) • 0.000 km, 8.10 h, 78.0% • foot
+VISIT at the wheel on Dewey Street at (433.7501, 13.49042, 1232.48) • 0.000 km, 8.11 h, 78.0% • car
+VISIT by the cafe at (-150.1192, 47.679, -1196.376) • 3.418 km, 8.54 h, 77.3% • car
+VISIT after breakfast at (-157.7837, 47.679, -1192.738) • 3.418 km, 8.57 h, 77.3% • foot
+VISIT return to the car at (-149.4299, 47.679, -1197.675) • 3.418 km, 8.59 h, 77.3% • car
+MORNING OK, no other driving inputs
+No ObjectDB warning.
+
+The verbose glTF reader also reports missing buffer strides on existing meshes. It reads them as packed data on both runs.

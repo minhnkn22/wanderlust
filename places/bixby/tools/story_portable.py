@@ -55,6 +55,14 @@ Drive with W A S D. G toggles driving assistance. Steering and braking give you 
 C cycles the camera. U hides the displays. Stop and press F to get out. E interacts.
 7 takes a picture and P opens the album. T returns to visited stops. N rides ahead.
 The browser keeps a separate journey and album for each start. These are separate from any hosted playtest.
+
+For the whole story, open the plain address above. Press Enter for the opening cards.
+Walk to the door, press E, then walk to the car and press F. G drives to Bubuey’s.
+Step out when the car stops, walk through the gate and press Q at the counter.
+At a table use E to sit, 3 to eat, 4 to sip and E to stand. Return to the car, press F and then G.
+At the hotel, take the key at the desk with E. Follow the hall to the stairs and the room to its window.
+Enter closes the end card. You can keep exploring. H shows all the controls.
+
 Map services and data available from U.S. Geological Survey, National Geospatial Program.
 © OpenStreetMap contributors. https://www.openstreetmap.org/copyright
 """

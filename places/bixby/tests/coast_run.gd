@@ -192,7 +192,5 @@ func drive_to_hotel(args: PackedStringArray) -> void:
 		failure("Could not finish the visit")
 		return
 	print("COAST RUN OK ",changed," sections, slowest four metres ",worst," s, rescues ",resets)
-	game.free()
-	await process_frame
-	await process_frame
+	await preload("close_drive.gd").finish(game)
 	quit(0)
