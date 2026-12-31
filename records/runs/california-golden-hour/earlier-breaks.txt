@@ -1,0 +1,32 @@
+Earlier rest trials, accelerated fresh saves
+RESTCLOCK values are scene, section, odometer in metres, decimal hours, energy percentage and urgent needs.
+
+42% energy, 90 minute short rest
+RESTCLOCK big_sur gorda 431107.555085471 15.8978678704318 50.1191758100086 ["comfort"]
+RESTCLOCK big_sur plaskett 436943.453457942 15.9825623148755 49.5898355322385 ["comfort"]
+RESTCLOCK big_sur molera 493940.231054836 16.8850161671329 43.9494989556576 ["comfort", "water"]
+RESTCLOCK big_sur bixby 509289.279705369 17.1469735967881 42.3122650203201 ["comfort", "water"]
+RESTCLOCK north north_027 608559.787684169 18.6164057680686 33.6283139498593 ["energy"]
+SERVICE santa_cruz_wilder_terrace energy 100 -> 102 approach (1676.612, 23.81538, -386.7966)
+SERVICE santa_cruz_wilder_terrace energy 100 -> 102 pull_off (-1374.977, 26.35844, 111.4841)
+SERVICE santa_cruz_wilder_terrace energy 100 -> 102 parked (-1400.653, 25.85011, 108.1032)
+SERVICE santa_cruz_wilder_terrace energy 100 -> 102 wait_gap (-1400.653, 25.85011, 108.1032)
+SERVICE santa_cruz_wilder_terrace energy 100 -> 102 rejoin (-1400.653, 25.85011, 108.1032)
+RESTCLOCK north north_028 612076.818004047 20.1752222701252 55.7607108120066 ["water"]
+WHOLE DAY OK • walked 105.94 m, drove 738.908 km, free roam
+COAST RUN OK 206 sections, slowest four metres 23.7000000000001 s, rescues 0
+
+52% energy, 90 minute short rest
+RESTCLOCK big_sur gorda 431107.555085471 15.8978678704318 50.1191758100086 ["energy", "comfort"]
+RESTCLOCK big_sur plaskett 436943.453457942 15.9825623148755 49.5898355322385 ["comfort", "energy"]
+RESTCLOCK big_sur molera 493940.231054836 16.8850161671329 43.9494989556576 ["comfort", "water", "energy"]
+RESTCLOCK big_sur bixby 509289.279705369 17.1469735967881 42.3122650203201 ["comfort", "water", "energy"]
+RESTCLOCK north north_027 608559.787684169 18.6164057680686 33.6283139498593 ["energy"]
+SERVICE santa_cruz_wilder_terrace energy 100 -> 102 approach (1676.612, 22.17032, -386.7966)
+SERVICE santa_cruz_wilder_terrace energy 100 -> 102 pull_off (-1374.977, 26.35844, 111.4841)
+SERVICE santa_cruz_wilder_terrace energy 100 -> 102 parked (-1400.653, 25.85011, 108.1032)
+SERVICE santa_cruz_wilder_terrace energy 100 -> 102 wait_gap (-1400.653, 25.85011, 108.1032)
+SERVICE santa_cruz_wilder_terrace energy 100 -> 102 rejoin (-1400.653, 25.85011, 108.1032)
+RESTCLOCK north north_028 612076.818004047 20.1752222701252 55.7607108120066 ["water"]
+WHOLE DAY OK • walked 105.94 m, drove 738.908 km, free roam
+COAST RUN OK 206 sections, slowest four metres 23.7000000000001 s, rescues 0

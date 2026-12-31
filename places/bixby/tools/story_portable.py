@@ -57,6 +57,8 @@ Drive with W A S D. G toggles driving assistance. Steering and braking give you 
 C changes the camera. Use the left and right arrows to look around.
 U hides the displays across map changes. Press U again for the guide.
 Stop and press F to get out. E interacts.
+On the assisted drive, Pismo offers a 90-minute in-game rest after the battery fills.
+Press G within eight seconds of that message to drive on with the full battery.
 7 takes a picture and P opens the album. T returns to visited stops. N rides ahead.
 The browser keeps a separate journey and album for each start. These are separate from any hosted playtest.
 

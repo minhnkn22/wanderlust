@@ -1,5 +1,9 @@
 # Atum World integration
 
+## A break after charging · 1 January 2027
+
+The [Pismo stop](../records/runs/california-golden-hour/README.md) uses the existing Atum World parking, charge-completed event, in-car sleep and rejoin behaviour. The overnight rules, charge curve and movement clock stay in the shared simulation. The choice of a break at one location and the eight-second opportunity to pass belong to the California itinerary. The same optional field on a Point Sur fixture uses a different duration. If a second game needs an optional activity after a service, extract the decision and cancellation handling alongside the shared parking controller.
+
 ## Bridge approaches and driving after dark · 31 December 2026
 
 The story [pins](../places/bixby/atum.lock.json) [`82b82058`](https://github.com/anka-ventures-labs/atum-world/commit/82b820589e7e5ceb8e5970262a2348ba74c47e0c). [Atum World #140](https://github.com/anka-ventures-labs/atum-world/pull/140) adds optional approach bends to the suspension bridge builder. It keeps the original straight bridge reproducible and tests the bend on both sides of a span. The California [Marin sheet](../places/bixby/sources/stretches/sf_gate/README.md#marin-approach--31-december-2026) owns the local measurements, support positions and inferred concrete shapes.

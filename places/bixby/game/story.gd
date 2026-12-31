@@ -147,6 +147,7 @@ var _lit_hour := -99.0
 var _auto_stop := {}
 var _auto_need := ""
 var _auto_wait := 0.0
+var _auto_rest_min := 0
 var _auto_pending := false
 var _auto_succeeded := false
 var _auto_ahead_id := ""
@@ -2007,7 +2008,7 @@ func _process(dt: float) -> void:
 		_sync_clock_light(false)
 		# Autopilot service pull-in, charging/wait, rejoin, and empty-battery rescue (never strands anyone).
 		if seated and ride and ride.driver.driving_itself():
-			_step_auto_service(step_dt)
+			_step_auto_service(step_dt, trip_res.charge_done)
 			if journey.battery <= 0.0 and not journey.trip.is_charging() and ride.driver.parking_state() == "":
 				var resc := journey.rescue_battery()
 				_sync_clock_light(true)
@@ -2980,7 +2981,7 @@ func _ahead_stretch_offsets(max_ahead := 2) -> Array:
 	return out
 
 
-func _step_auto_service(dt: float) -> void:
+func _step_auto_service(dt: float, charge_done := false) -> void:
 	if road == null or road.here == null or ride == null:
 		return
 	var pstate: String = ride.driver.parking_state()
@@ -3042,9 +3043,24 @@ func _step_auto_service(dt: float) -> void:
 			return
 		if journey.trip.is_charging():
 			return
+		# Only a completed assisted charge can start a planned break.
+		# G rejoins with the full battery and clears the pending rest.
+		if charge_done and _auto_succeeded:
+			_auto_rest_min = int(_auto_stop.get("rest_after_charge_min", 0))
+			if _auto_rest_min > 0:
+				_auto_wait = 8.0
+				hud.say("Charged · %d min break in 8 seconds · G to leave now" % _auto_rest_min, _auto_wait)
+				_save_now()
+				return
 		_auto_wait = maxf(0.0, _auto_wait - dt)
-		if _auto_wait <= 0.0:
-			ride.rejoin(_road_target())
+		if _auto_wait > 0.0: return
+		if _auto_rest_min > 0:
+			var rest := journey.rest_in_car(_auto_rest_min)
+			_auto_rest_min = 0
+			_sync_clock_light(true)
+			hud.say(rest.message, 3.0)
+			_save_now()
+		ride.rejoin(_road_target())
 
 
 func _serve_parked_car() -> void:
@@ -3071,6 +3087,7 @@ func _clear_auto_service() -> void:
 	_auto_stop = {}
 	_auto_need = ""
 	_auto_wait = 0.0
+	_auto_rest_min = 0
 	_auto_succeeded = false
 	_auto_pending = false
 

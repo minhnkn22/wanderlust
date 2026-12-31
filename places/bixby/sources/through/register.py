@@ -131,6 +131,11 @@ def make():
                     estimated=True,
                 )
             )
+            if "rest_after_charge_min" in item:
+                minutes = item["rest_after_charge_min"]
+                if type(minutes) is not int or minutes <= 0 or "charge" not in item["services"]:
+                    raise ValueError(f"Invalid charging break at {item['id']}")
+                result["services"][-1]["rest_after_charge_min"] = minutes
         else:
             mark = point(leg, match["distance_m"])
             mark.update(scene=leg, name=item["stop"], caption=item["caption"])

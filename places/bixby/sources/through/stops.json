@@ -135,6 +135,7 @@
       "lat": 35.115682,
       "lon": -120.627226,
       "station_m": 292800,
+      "rest_after_charge_min": 90,
       "services": [
         "charge",
         "restroom",

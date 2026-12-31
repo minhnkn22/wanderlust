@@ -1,5 +1,9 @@
 # Where the work stands
 
+## Late light on the cliffs · 1 January 2027
+
+The full story and Incline starts now both reach Bixby in low light in the [continuous native checks](../../records/runs/california-golden-hour/README.md). Pismo is an authored break at an existing charge point. The site data controls its duration. Use G when the full-charge prompt appears to leave immediately. The [through-road recipe](sources/through/README.md#checks-and-limits) describes the timing and registration. Run `tests/pull_in.gd` normally and again with `-- decline` to exercise both responses.
+
 ## The clear view and the walks · 1 January 2027
 
 The [evening version](../../records/runs/california-evening/README.md) is installed as California Journey. U stays in effect across normal map changes, in either direction. H still opens help. The [browser observer](tools/drive_to_hotel.mjs) now has `--story` for an entire day, `--breakfast` for the first walk and meal, and `--night --story` for parking and walking up to the room. Its [on-foot controls](tools/story_on_foot.mjs) are test inputs only. Two real-time short browser visits and the accelerated native route serve different purposes. Keep both when changing a door, a curb or a stop.

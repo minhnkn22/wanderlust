@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Golden Hour · 1 January 2027
+
+The [Golden Hour playtest](records/runs/california-golden-hour/README.md) is available as a separate offline installation. With driving assistance, the car now offers a 90-minute in-game rest at Pismo after it has charged. Press G within eight seconds to leave early. The traveller still wakes at 8:06 am. In the accelerated whole-day check the sun was 3.89° above the horizon when the car passed the Bixby viewpoint. The Incline start reached it with 1.34° of daylight left above the horizon. The [playback instructions](places/bixby/README.md#the-through-drive) cover both routes and the direct starts.
+
 ## California Journey · 1 January 2027
 
 The current [playtest](places/bixby/README.md#the-through-drive), `v-430ef6a8cc52`, covers the guest room on Dewey Street, breakfast, the California Incline, the coast, Fort Point and the hotel on Bush Street. The offline copy is installed separately. Press G to drive with assistance, U to keep the road clear of panels and C to change camera. The left and right arrows turn the view. There are nine optional starts in the car. The new one at `?drive=night` begins on Nob Hill.

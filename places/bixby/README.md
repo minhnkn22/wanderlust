@@ -95,6 +95,8 @@ For shorter drives, add `?drive=mugu`, `?drive=sunset`, `?drive=mist`, `?drive=m
 
 For the last few blocks after dark, use `?drive=night` and press G. The car heads down Nob Hill and stops by the Golden Gate Hotel. Get out with F, cross to the hotel and use E at the desk. The final view is upstairs.
 
+For late light on the Big Sur cliffs, let the car finish charging at Pismo Dunes. You have eight seconds after the charge to press G and leave with the full battery. Otherwise the traveller rests in the car for 90 minutes of game time, free of charge, then drives on. Your pace, detours and stops all affect when you reach Bixby. The sunset start is available for a shorter visit.
+
 At Point Mugu you join the highway roughly 340 m before the cut at sunset. Press G and U for a clear view over the hood. Hold the left arrow for a glance out to sea. The drive continues toward Santa Barbara after the rock. Press U again to see the guide. Regional captions follow your position even if you turn back or leave the car. They mark the scenery around you. The next stop can be farther along the road.
 
 Hidden panels stay hidden as you drive from one survey to the next. A brief loading curtain and urgent messages can still appear. A deliberate jump, a failed transfer, a title card or an empty battery brings the guide back.

@@ -27,6 +27,10 @@ Compare the south, central and north directories to the corresponding folders in
 
 ## Checks and limits
 
+An assisted charge can offer a break at a particular stop. Set `rest_after_charge_min` on a charging stop in [stops.json](stops.json), then rebuild the registration. It must be a positive whole number of minutes. The stop and duration are authored for this trip. The existing car-rest calculation handles the clock, energy and other needs. Manual charging, cancelling before full charge and stops without this field keep their usual behaviour. The player can press G during the eight seconds after charging to leave immediately.
+
+Pismo Dunes is the first use. The earlier assisted itinerary made a two-hour stop near Santa Cruz during sunset. Raising the threshold for seeking a rest still missed the campgrounds further south. The new break uses the same pull-in that the car already makes for power. It changes neither the solar model nor the rate at which the clock advances on a moving road. `tests/whole_day.gd` checks the angle of the sun as the car passes the evening camera. The player can reach that point under very different light.
+
 Run `tests/through.gd` on a copy of the game to approach each change of map, carry the driver through it and return. Run `tests/drive_sections.gd` for per-metre deck, clearance, streaming and direction checks over the longer approaches. Both use Godot 4.7.2. The latter accepts one or more leg names after `--`. Keep the separate southern survey and travel tests. Place transitions use the existing loading curtain. Normal section changes within a road stream during the drive.
 
 Atum World contributed the profile converter, terrain, overlap loader, roadside, house fronts and shared camera fix. This folder is the California conversion recipe. Another consumer of the same historic station atlas would justify moving the adapter upstream.

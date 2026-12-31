@@ -188,6 +188,8 @@ func finish_visit() -> bool:
 	game.act("skip")
 	if not game.journey.free_roam or game.journey.end_card_open: return problem("No free roam")
 	if game.journey.driven_metres < 737000. or walked < 95.: return problem("Incomplete journey")
+	if not (sunset_angle > 0. and sunset_angle < 8.):
+		return problem("The assisted trip missed the low sun at the evening viewpoint")
 	print("WHOLE DAY OK • walked %.2f m, drove %.3f km, free roam" % [walked, game.journey.driven_metres / 1000.])
 	return true
 

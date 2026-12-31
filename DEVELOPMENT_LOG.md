@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## Rest at the charger · 1 January 2027
+
+Two trials changed the energy threshold for looking for a bed. Both stopped near Santa Cruz during sunset. The new itinerary keeps the original fatigue rules and offers a break at the existing Pismo charging turnout. A completed automatic charge is the only event that can start the eight-second choice. G cancels the break and retains the full charge. If the player stays, the existing Atum World car-rest rules advance the clock and adjust needs once. No extra real-time wait of 90 minutes and no change to the sun, road speed, starting time or save format.
+
+Both choices passed in the [Pismo browser test and a Point Sur fixture](records/runs/california-golden-hour/README.md#when-to-take-a-break). The [two continuous simulations](records/runs/california-golden-hour/light-on-the-road.txt) reached Bixby in the last light and finished in San Francisco. The whole-day fixture now checks the solar elevation at the approach. The installer’s last blocks and walk to the upstairs window passed in Chrome.
+
 ## A clear view through the crossings · 1 January 2027
 
 A series of ten photographs on the last 425 metres showed the guide coming back as the car entered Bush Street. The story had treated the loading curtain at a normal map boundary like a selected jump. It now preserves U through the final frame of that transition. A failed crossing, a jump, a title or an empty battery still restores the guide. The shared curtain has no California rules.

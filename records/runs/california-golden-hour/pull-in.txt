@@ -1,0 +1,9 @@
+Pismo and Point Sur · browser decision tested at Pismo, physical pull-in fixture at Point Sur.
+
+pull-accept
+HIGHWAY 1 ASSISTED METRICS: stops=1, max_a_lat=1.27 m/s^2, max_j_lat=2.47 m/s^3, pull_time=5.03 s, join_time=4.82 s, contacts=0, battery=100.0
+PULL-IN OK, 31 checks
+
+pull-decline
+HIGHWAY 1 ASSISTED METRICS: stops=1, max_a_lat=1.27 m/s^2, max_j_lat=2.47 m/s^3, pull_time=5.03 s, join_time=4.82 s, contacts=0, battery=100.0
+PULL-IN OK, 31 checks

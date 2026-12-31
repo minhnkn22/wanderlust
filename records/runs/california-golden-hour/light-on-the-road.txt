@@ -1,0 +1,57 @@
+Dewey Street
+VISIT guest room at (441.9695, 13.73, 1226.894) • 0.000 km, 8.10 h, 78.0% • foot
+VISIT at the wheel on Dewey Street at (433.7501, 13.49042, 1232.48) • 0.000 km, 8.11 h, 78.0% • car
+VISIT by the cafe at (-150.1192, 47.679, -1196.376) • 3.418 km, 8.54 h, 77.3% • car
+VISIT after breakfast at (-157.7837, 47.679, -1192.738) • 3.418 km, 8.57 h, 77.3% • foot
+VISIT return to the car at (-149.4299, 47.679, -1197.675) • 3.418 km, 8.59 h, 77.3% • car
+DRIVE sm 0.0 s, 3.418 km, 0.0 m/s, 8.59 h, 77.3%, (-150.1192, 47.679, -1196.376), 0.00 m, 1 cars,
+STOP CLOCK gaviota_rest_nb 11.902 to 11.982 h
+DRIVE south_082 14709.3 s, 297.932 km, 16.5 m/s, 13.43 h, 17.5%, (956.3154, 5.377136, 1468.762), 288523.24 m, 11 cars,
+SERVICE pismo_pacific_terrace battery 76 -> 76 approach (955.2675, 8.554146, 1468.442)
+DRIVE south_082 14813.4 s, 300.002 km, 21.1 m/s, 13.45 h, 17.1%, (-321.5427, 5.5, -68.53209), 290594.12 m, 11 cars, approach
+SERVICE pismo_pacific_terrace battery 76 -> 76 pull_off (-462.0669, 7.0, -437.2567)
+SERVICE pismo_pacific_terrace battery 76 -> 76 parked (-468.1991, 6.965543, -462.6838)
+STOP CLOCK pismo_pacific_terrace 14.059 to 15.559 h
+SERVICE pismo_pacific_terrace battery 76 -> 76 wait_gap (-468.1991, 6.965543, -462.6838)
+SERVICE pismo_pacific_terrace battery 76 -> 76 rejoin (-468.1991, 6.965543, -462.6838)
+DRIVE south_083 14939.5 s, 301.449 km, 20.9 m/s, 15.58 h, 99.8%, (922.7688, 7.014466, 1452.349), 292040.24 m, 11 cars,
+DRIVE gorda 21473.9 s, 431.108 km, 15.7 m/s, 17.41 h, 73.5%, (1166.277, 84.61961, 1365.899), 0.00 m, 11 cars,
+DRIVE mcway 23483.6 s, 469.857 km, 21.2 m/s, 17.97 h, 65.6%, (962.0154, 97.25175, 1903.524), 0.00 m, 11 cars,
+DRIVE bixby 25880.6 s, 509.289 km, 17.2 m/s, 18.66 h, 57.6%, (72.91626, 164.1047, 1775.097), 0.00 m, 11 cars,
+SUNSET VIEW bixby 18.685 h, 3.89 degrees above the horizon
+DRIVE north_000 26156.7 s, 513.598 km, 15.9 m/s, 18.73 h, 56.7%, (564.3818, 71.05536, 1466.947), 70.00 m, 11 cars,
+STOP CLOCK carmel_river_gateway 18.992 to 19.072 h
+DRIVE north_027 30772.4 s, 608.560 km, 19.3 m/s, 20.13 h, 37.4%, (1677.885, 13.84344, -388.2368), 95026.07 m, 11 cars,
+DRIVE north_028 30961.7 s, 612.077 km, 18.3 m/s, 20.18 h, 36.7%, (1717.959, 14.56624, 301.7797), 98543.70 m, 11 cars,
+DRIVE fort_point 36647.9 s, 729.707 km, 6.0 m/s, 21.76 h, 12.8%, (412.0657, 26.59892, 399.0862), 0.00 m, 1 cars,
+DRIVE sf_bush 37670.7 s, 738.833 km, 5.0 m/s, 22.07 h, 11.0%, (-87.99579, 51.92324, 37.82027), 0.00 m, 1 cars,
+DRIVE sf_bush 37706.8 s, 738.907 km, 0.0 m/s, 22.11 h, 11.0%, (-15.29185, 49.57697, 29.5983), 0.00 m, 0 cars,
+VISIT key at the desk at (-14.72229, 49.45, 42.73474) • 738.907 km, 22.13 h, 11.0% • foot
+VISIT above Bush Street at (-12.53692, 53.45, 38.42362) • 738.907 km, 22.16 h, 11.0% • foot
+WHOLE DAY OK • walked 105.94 m, drove 738.907 km, free roam
+COAST RUN OK 206 sections, slowest four metres 23.7000000000001 s, rescues 0
+
+California Incline
+DRIVE sm 0.0 s, 0.000 km, 0.0 m/s, 9.60 h, 78.0%, (-3976.436, 23.78398, 229.2746), 0.00 m, 1 cars,
+DRIVE south_082 13964.0 s, 289.230 km, 16.5 m/s, 13.54 h, 19.3%, (956.3154, 5.377136, 1468.762), 288523.24 m, 11 cars,
+SERVICE pismo_pacific_terrace battery 76 -> 76 approach (955.2675, 8.554146, 1468.442)
+SERVICE pismo_pacific_terrace battery 76 -> 76 pull_off (-462.0669, 7.0, -437.2567)
+SERVICE pismo_pacific_terrace battery 76 -> 76 parked (-468.1991, 6.965543, -462.6838)
+STOP CLOCK pismo_pacific_terrace 14.178 to 15.678 h
+SERVICE pismo_pacific_terrace battery 76 -> 76 wait_gap (-468.1991, 6.965543, -462.6838)
+SERVICE pismo_pacific_terrace battery 76 -> 76 rejoin (-468.1991, 6.965543, -462.6838)
+DRIVE south_083 14194.2 s, 292.747 km, 20.9 m/s, 15.70 h, 99.8%, (922.7688, 7.014466, 1452.349), 292040.24 m, 11 cars,
+STOP CLOCK estero_bluffs_rest 16.475 to 16.555 h
+DRIVE gorda 20746.6 s, 422.405 km, 15.7 m/s, 17.63 h, 73.5%, (1166.277, 84.61961, 1365.899), 0.00 m, 11 cars,
+DRIVE mcway 22740.5 s, 461.154 km, 21.2 m/s, 18.19 h, 65.6%, (961.7203, 97.24643, 1902.88), 0.00 m, 11 cars,
+DRIVE bixby 25162.5 s, 500.589 km, 17.2 m/s, 18.89 h, 57.6%, (72.73706, 164.1258, 1774.642), 0.00 m, 11 cars,
+SUNSET VIEW bixby 18.915 h, 1.34 degrees above the horizon
+DRIVE north_000 25438.6 s, 504.898 km, 15.9 m/s, 18.96 h, 56.7%, (564.3818, 71.05536, 1466.947), 70.00 m, 11 cars,
+DRIVE north_027 30020.8 s, 599.858 km, 19.3 m/s, 20.25 h, 37.4%, (1678.088, 23.79219, -388.4596), 95025.76 m, 11 cars,
+DRIVE north_027 30027.9 s, 600.000 km, 21.0 m/s, 20.25 h, 37.4%, (1595.301, 24.49925, -273.345), 95167.43 m, 11 cars, approach
+STOP CLOCK santa_cruz_wilder_terrace 20.295 to 20.375 h
+DRIVE north_028 30229.3 s, 603.377 km, 18.3 m/s, 20.41 h, 36.7%, (1716.741, 25.0, 301.7675), 98544.92 m, 11 cars,
+DRIVE fort_point 35915.3 s, 721.006 km, 6.0 m/s, 21.98 h, 12.8%, (412.0657, 26.59892, 399.0862), 0.00 m, 1 cars,
+DRIVE sf_bush 36938.1 s, 730.132 km, 5.0 m/s, 22.30 h, 11.0%, (-87.99579, 51.92324, 37.82027), 0.00 m, 1 cars,
+DRIVE sf_bush 36974.2 s, 730.206 km, 0.0 m/s, 22.34 h, 11.0%, (-15.29185, 49.57697, 29.5983), 0.00 m, 0 cars,
+COAST RUN OK 206 sections, slowest four metres 22.0 s, rescues 0

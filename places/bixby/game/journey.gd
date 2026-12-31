@@ -945,10 +945,11 @@ func sleep_at_venue(venue_id: String, hours := -1.0) -> Dictionary:
 	return res
 
 
-## Two-hour car nap (matches src/play.js carRest).
-func rest_in_car() -> Dictionary:
-	var res := trip.sleep(float(trip.rules.rest.get("short_hours", 2.0)), false, false)
-	var msg := "Two hours later · %d%% energy" % roundi(res.energy)
+## A car break uses the ordinary sleep rules, without a hotel or breakfast.
+func rest_in_car(minutes := 0) -> Dictionary:
+	var hours := minutes / 60.0 if minutes > 0 else float(trip.rules.rest.get("short_hours", 2.0))
+	var res := trip.sleep(hours, false, false)
+	var msg := "Rested %d min · %d%% energy" % [roundi(hours * 60.0), roundi(res.energy)]
 	last_notice = msg
 	res["ok"] = true
 	res["message"] = msg

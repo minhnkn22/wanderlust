@@ -394,7 +394,8 @@
    ],
    "radius": 23.0,
    "station_m": 291014.654,
-   "estimated": true
+   "estimated": true,
+   "rest_after_charge_min": 90
   },
   {
    "id": "estero_bluffs_rest",

@@ -5,6 +5,7 @@ extends SceneTree
 ## -- north 100  resumes the northern profile 100 km into it.
 ## -- big_sur gorda   begins on the detailed road. No invented odometer.
 const Profile := preload("res://addons/anka_world/onward/profile_road.gd")
+const Atmosphere := preload("res://addons/anka_world/lighting/atmosphere.gd")
 const DT := .1
 var game
 var elapsed := 0.
@@ -16,6 +17,7 @@ var worst := 0.
 var previous := 0.
 var resets := 0
 var old_service := ""
+var sunset_angle := INF
 
 
 func _initialize() -> void: run.call_deferred()
@@ -99,6 +101,8 @@ func finish_visit() -> bool:
 func drive_to_hotel(args: PackedStringArray) -> void:
 	var trip = game.journey
 	var ride = game.ride
+	var sunset: Dictionary = trip.data.drives.sunset
+	var sunset_at: Vector3 = game._vec3(sunset.at)
 	var limit := float(args[2])*1000. if args.size()>2 else INF
 	var tick := 0
 	var driver = ride.driver
@@ -127,6 +131,10 @@ func drive_to_hotel(args: PackedStringArray) -> void:
 			failure("Driver released")
 			return
 		if tick%10 == 0:
+			if sunset_angle == INF and sid == sunset.stretch and ride.car.position.distance_to(sunset_at) < 50.0:
+				var sun: Vector3 = Atmosphere.sun_direction(game._where().x, trip.hour, game.clock.declination)
+				sunset_angle = rad_to_deg(asin(sun.y))
+				print("SUNSET VIEW %s %.3f h, %.2f degrees above the horizon" % [sid, trip.hour, sunset_angle])
 			game.camera.position = ride.car.position+Vector3.UP*1.5
 			if road:
 				road.follow(1.,game.camera.position)
@@ -155,8 +163,12 @@ func drive_to_hotel(args: PackedStringArray) -> void:
 		if moved>11. or not is_finite(moved):
 			failure("Unexpected step "+str(moved))
 			return
-		trip.step_trip(DT,absf(driver.speed()),false,road!=null,moved)
-		if driver.driving_itself(): game._step_auto_service(DT)
+		var result: Dictionary = trip.step_trip(DT,absf(driver.speed()),false,road!=null,moved)
+		if driver.driving_itself():
+			var before: float = trip.hour
+			game._step_auto_service(DT, result.charge_done)
+			if absf(before - trip.hour) > .001:
+				print("STOP CLOCK %s %.3f to %.3f h" % [game._auto_stop.get("id"), before, trip.hour])
 		if trip.battery <=0. and not trip.trip.is_charging():
 			resets+=1
 			failure("Travel would require a rescue charge")
