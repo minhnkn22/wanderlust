@@ -147,6 +147,7 @@ var _lit_hour := -99.0
 var _auto_stop := {}
 var _auto_need := ""
 var _auto_wait := 0.0
+var _auto_pending := false
 var _auto_succeeded := false
 var _auto_ahead_id := ""
 var _refused_stops := {}
@@ -1192,7 +1193,6 @@ func _setup_car() -> void:
 		return
 	ride.view = "chase"
 	ride.arm = 2.6
-	ride.pulled_in.connect(_on_pulled_in)
 	ride.rejoined.connect(_on_rejoined)
 	ride.pull_in_aborted.connect(_on_pull_in_aborted)
 	_fit_dash()
@@ -1471,18 +1471,14 @@ func act(id: String) -> void:
 				if not _auto_stop.is_empty():
 					_refused_stops[str(_auto_stop.get("id", ""))] = true
 				journey.trip.stop_charge()
-				_auto_stop = {}
-				_auto_need = ""
-				_auto_wait = 0.0
+				_clear_auto_service()
 				ride.cancel_pull_in(_road_target())
 				hud.say("Passing %s · Driving on" % refused_name, 4.0)
 				return
 			if ride.driver.driving_itself() or _resume_at.is_finite():
 				_resume_at = Vector3.INF
 				_road_on = false
-				_auto_stop = {}
-				_auto_need = ""
-				_auto_wait = 0.0
+				_clear_auto_service()
 				ride.driver.release()
 				hud.say("The wheel is yours", 2.5)
 				return
@@ -1974,9 +1970,7 @@ func _process(dt: float) -> void:
 				hud.say(str(trip_res.notices[0]), 5.0)
 		else:
 			if not _auto_stop.is_empty():
-				_auto_stop = {}
-				_auto_need = ""
-				_auto_wait = 0.0
+				_clear_auto_service()
 			if not trip_res.notices.is_empty():
 				hud.say(str(trip_res.notices[0]), 5.0)
 	var did_cross := false
@@ -2985,12 +2979,19 @@ func _step_auto_service(dt: float) -> void:
 			_auto_stop = cand
 			_auto_need = chosen_need
 			_auto_wait = 0.0
+			_auto_pending = true
 			_auto_succeeded = false
 			hud.say("Pulling in at %s (%s) · G to pass" % [str(cand.name), journey.service_reason_text(chosen_need)], 5.0)
 		else:
 			_refused_stops[str(cand.id)] = true
 			hud.say("No clear shoulder at %s · Driving on" % str(cand.name), 4.5)
 	elif pstate == "parked" and not _auto_stop.is_empty():
+		# Ride emits pulled_in during its last moving step. Wait for the trip
+		# to count those metres first, or it will unplug a brand new charge.
+		if _auto_pending:
+			_auto_pending = false
+			_serve_parked_car()
+			return
 		if journey.trip.is_charging():
 			return
 		_auto_wait = maxf(0.0, _auto_wait - dt)
@@ -2998,7 +2999,7 @@ func _step_auto_service(dt: float) -> void:
 			ride.rejoin(_road_target())
 
 
-func _on_pulled_in(_stop: Dictionary) -> void:
+func _serve_parked_car() -> void:
 	if _auto_stop.is_empty():
 		return
 	# The lane projection might be within reach but its nearest *clear*
@@ -3018,13 +3019,18 @@ func _on_pulled_in(_stop: Dictionary) -> void:
 	_save_now()
 
 
-func _on_rejoined() -> void:
-	if not _auto_stop.is_empty() and _auto_succeeded:
-		_refused_stops[str(_auto_stop.get("id", ""))] = true
+func _clear_auto_service() -> void:
 	_auto_stop = {}
 	_auto_need = ""
 	_auto_wait = 0.0
 	_auto_succeeded = false
+	_auto_pending = false
+
+
+func _on_rejoined() -> void:
+	if not _auto_stop.is_empty() and _auto_succeeded:
+		_refused_stops[str(_auto_stop.get("id", ""))] = true
+	_clear_auto_service()
 	var resumed := ride.driver.driving_itself()
 	if road != null:
 		_road_on = resumed
@@ -3035,10 +3041,7 @@ func _on_pull_in_aborted(reason: String) -> void:
 	var name_txt := str(_auto_stop.get("name", "stop"))
 	if not _auto_stop.is_empty():
 		_refused_stops[str(_auto_stop.get("id", ""))] = true
-	_auto_stop = {}
-	_auto_need = ""
-	_auto_wait = 0.0
-	_auto_succeeded = false
+	_clear_auto_service()
 	hud.say("Passing %s (%s) · Driving on" % [name_txt, reason], 4.5)
 
 

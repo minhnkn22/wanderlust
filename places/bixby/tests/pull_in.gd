@@ -173,6 +173,7 @@ func run() -> void:
 	# 3. Player presses G to REFUSE ps_charge_1 -> drives on, does not ask again for ps_charge_1, then stops at ps_charge_2!
 	_press(scene, "auto")
 	check(scene._refused_stops.get("ps_charge_1", false), "G refusal recorded ps_charge_1")
+	check(not scene._auto_pending, "Refusing a stop cancels its pending service")
 	check(scene.ride.driver.driving_itself(), "Autopilot continues driving on after refusing ps_charge_1")
 	check(scene.hud._notice.contains("Passing"), "One-line refusal notice shown: " + scene.hud._notice)
 
@@ -190,6 +191,8 @@ func run() -> void:
 	var saw_unplug_hint := false
 	var contacts := 0
 	scene.ride.pulled_in.connect(func(_s):
+		# At this point the last moving frame has not reached Trip.step yet.
+		check(not scene.journey.trip.is_charging(), "Count the last displacement before plugging in")
 		m.stops += 1
 		var st: Dictionary = scene.ride.driver.last_lateral_stats()
 		m.max_a_lat = maxf(m.max_a_lat, float(st.max_lat_accel))
@@ -256,7 +259,7 @@ func run() -> void:
 	scene._auto_wait = 1.0
 	scene.journey.cash_cents = 5000
 	scene.journey.food = 15.0
-	scene._on_pulled_in({})
+	scene._serve_parked_car()
 	var cash_after_auto: int = scene.journey.cash_cents
 	var food_after_auto: float = scene.journey.food
 	check(cash_after_auto < 5000 and food_after_auto > 15.0, "Point E setup: automatic food service ran once")

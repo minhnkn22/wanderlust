@@ -87,6 +87,8 @@ credit beside the app: pass both on together.
 
 Wake on Dewey Street, drive to breakfast, then take the California Incline to the Pacific Coast Highway. Keep driving north. The coast connects to Big Sur, Fort Point and Bush Street without pressing N. At the fort follow Long Avenue back up to Lincoln Boulevard for the hotel. The reverse route leaves on Pine Street. Press G to let the car drive, steer to take over, C for the next camera, U for a clear view, H for keys, T for visited stops and N to ride ahead. Slow to see the panels again. E uses a nearby charging stop. R can call for a roadside charge.
 
+For the story from bed to window, open the ordinary address. Press Enter through the cards. Walk to the door with W, open it with E, get in with F and press G to go to Bubuey's. After stopping, F steps out. At the counter Q pays for the order. Use E at a table, 3 to eat, 4 to sip and E to stand. Return to the car, press F and then G. At Bush Street step out, cross the pavement and use E at the front desk. Follow the hall to the stairs, then walk into the room and up to the window. Enter dismisses the end card and leaves the town open.
+
 For the complete drive from Santa Monica, open `?drive=coast` and press G. This start puts you at the wheel on the California Incline after breakfast at 9:36 in the morning. In the accelerated test the car spent about ten simulated hours in motion and on short breaks. Longer rests can put San Francisco on the following morning. Use N for the next stop, C for the view, U for a clear screen and F to get out after stopping.
 
 For shorter drives, add `?drive=mugu`, `?drive=sunset`, `?drive=mist`, `?drive=malibu`, `?drive=carmel`, `?drive=bridge` or `?drive=city` to begin at the wheel. Each uses its own save and journal and resumes on a return. Open the plain address to resume the main journey. These links create no photos, receipts or road pay.
@@ -110,6 +112,8 @@ python3 tools/story_portable.py ~/Wanderlust-native/work/story/page build/Califo
 Keep the archive out of the source tree and off public hosting. The package contains its own loopback server, the static game files and source notices. On a Mac open `Play California.command` in the extracted folder. Alternatively run `node start.mjs` in that folder. The ordinary journey and the drive starts use separate browser saves. A private website and the offline address have different browser storage.
 
 ### Playback evidence
+
+On an installed copy, `"$GODOT" --headless --fixed-fps 60 --path game --script "$PWD/tests/whole_day.gd"` is the long test from bed to window. It walks the visitor through real entrances and up the hotel stairs and uses the car's normal assisted control. It does not advance to an unearned stop, give the player a stamp, place the vehicle on a new leg or change the story clock manually. It is an accelerated simulation with sparse camera updates. Use the browser checks separately for input, streaming and rendering. See [the run](../../records/runs/california-through/door-to-door.txt).
 
 From the repo root, `node places/bixby/tools/story_browser_check.mjs --page /path/to/page --mode coast --dpr 1` tests a fresh start on the Incline, physical travel to the highway, braking, the pier and the city. Pass `--shots /existing/output/folder` for reference pictures. Use `--url` in place of `--page` for an already served site. The coast run checks physical travel past the Point Mugu summit. A second run at `--dpr 2` covers a denser display. The story, coast and detailed road tests all participate in `tools/story_record.sh`.
 

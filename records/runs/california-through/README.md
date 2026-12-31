@@ -1,5 +1,11 @@
 # California through drive · 31 December 2026
 
+## A single guest from one room to the next · 31 December 2026
+
+The [whole day](door-to-door.txt) on a MacBook Air with Godot 4.7.2 goes from Dewey Street through breakfast to the window above Bush Street. No ride-ahead, starting stamps or rescue. The visitor walked 106.28 m and drove 738.908 in-game kilometres. The last view earned the hotel stamp. The test closed the end card and checked that free roam began. The four-metre delay in the log includes parking. Catch-up frames record the pressure of advancing ten driving ticks per rendered frame. They cannot be used to estimate the time taken to stream the same scene at real speed.
+
+The [ground and lane checks](fitted-surface.txt) include 223,095 local terrain readings at 20 sites. The verifier found the corresponding mesh vertices for all 196,765 readings more than 24 m from the lane samples. The terrain under a bridge has its own elevation. Five crossings use the approaches on either side of the channel. The car-placement run passed 1,427,630 samples including both directions and the smaller installation. The Pismo charging reproduction began 289.2 km along the southern profile at 16 percent battery and covered 3.2 km. Before the sequencing fix it ended at 15.4 percent. Afterward it ended at 99.7 percent. The change preserves slow-roll unplugging and the manual E action.
+
 ## Cross Creek correction and packaged drive · 31 December 2026
 
 The unbroken simulated drive below exercised the actual service and map transitions. A separate per-metre sweep then caught a local station error at 17,403.78 m. The raw registration table made a kink after the original smoothing pass. The corrected line now applies the offset first and samples bends in the registered frame. The 421,772.784 m southern survey is 2.31 m shorter than the preceding one. Its origin frames stay in place. Three image masks changed.

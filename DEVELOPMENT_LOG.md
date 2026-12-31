@@ -1,5 +1,15 @@
 # Wanderlust development log
 
+## From the guest room to the hotel window · 31 December 2026
+
+Testing the whole day, starting at the bed, exposed two problems that the shorter starts could miss. The local clock consumed almost seven hours by the Pacific. The approach now uses four in-game seconds for each second of travel. Open-road cruising above 8 m/s stays at real time. Gauge drain and caffeine rates were rescaled with the local clock to preserve their amount per in-game hour. The same 200 in-game seconds still cross the low-food threshold. The test now checks the quiet period, crossing and duplicate suppression separately.
+
+At Pismo the car issued the stop signal inside its last moving step. Starting a charge at that moment let the trip count the final centimetres as driving away. A controlled pass from 16 percent battery returned with 15.4 percent. It now leaves the same test stretch with 99.7 percent. Service starts once after that step reaches the odometer. One reset path covers refusal, takeover, a failed stop and departure. This ordering lives in the story because it joins the traffic controller to this game's trip and services. A second game using the same combination would warrant promoting the coordinator. Atum World's rule that driving away disconnects a car is intact.
+
+[The complete accelerated drive](records/runs/california-through/door-to-door.txt) started in the room at 8:06, passed the coast at about 9:26, parked and charged at Pismo, passed Bixby in late afternoon, rested near Santa Cruz and reached the hotel after dark. The same guest paid for breakfast, sat outside, ate and drank, then drove to the hotel. The driver walked to check-in, climbed the stairs and opened the last view. The run recorded 738.908 km in the vehicle and 106.28 m of walking, 206 road and town section visits, 11 percent battery left, zero rescue charges and free roam. Its route is longer than the 730.211 km direct Incline test, which starts after the first town legs. Neither is a claim about road atlas distance.
+
+The browser build uses a fresh web export of the revised controller. A control export of the preceding script matched the original compiled resource byte for byte. Checked all 1,058 bootstrap hashes again, then verified the 11,113 streamed resources. No asset or save data changed with the controller fix. Use the additional full-day test before judging the lighting schedule or service stops from a shortcut.
+
 ## A road cut above the Pacific · 31 December 2026
 
 The first west Malibu test used a camera several kilometres before Mugu. Reprojected the original roadbook station, took a fixed camera at the correct cut and compared both maps. A test grid on the MacBook confirmed that the browser already received and projected the right photograph. The slope and summit were missing from the mesh. A first attempt to vary the material brought out artificial rows. The closer survey in the Atum World terrain compiler now supplies the same real shape to rendering, walking and vehicles. Reused the available scans, camera, traffic, weather, sky, parked vehicles and recording bank.

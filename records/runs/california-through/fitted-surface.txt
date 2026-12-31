@@ -1,0 +1,12 @@
+206 sections across 4 profiles 618 verified packets
+Packet bytes {'file': 15897345, 'land': 12291045, 'photo': 102590532}
+Image median 498683 largest 933984 maximum projection error in metres 0.1042
+Surveyed crown candidates before grounding 14217 {'live_oak': 7270, 'cypress': 36, 'fan_palm': 451, 'laurel_sumac': 2426, 'sycamore': 1518, 'date_palm': 288, 'pine': 999, 'blue_gum': 1229}
+THROUGH INPUTS OK
+Point Mugu summit 65.38 m, deck 16.96 m
+20 insets, 223095 additional readings, 196765 checked outside the shoulder
+17 lane spans, 5 dry bridge decks
+COAST SURVEY OK
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TURNOUTS OK 12 stops, 36 posts

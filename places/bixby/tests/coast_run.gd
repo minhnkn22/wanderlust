@@ -89,6 +89,16 @@ func run() -> void:
 	trip.hour = 16.43 if leg == "big_sur" else 9.6
 	if leg == "big_sur": trip.battery = 73.5
 	game.act("auto")
+	await drive_to_hotel(args)
+
+
+func finish_visit() -> bool:
+	return true
+
+
+func drive_to_hotel(args: PackedStringArray) -> void:
+	var trip = game.journey
+	var ride = game.ride
 	var limit := float(args[2])*1000. if args.size()>2 else INF
 	var tick := 0
 	var driver = ride.driver
@@ -118,7 +128,12 @@ func run() -> void:
 			return
 		if tick%10 == 0:
 			game.camera.position = ride.car.position+Vector3.UP*1.5
-			if road: road.follow(1.,game.camera.position)
+			if road:
+				road.follow(1.,game.camera.position)
+			else:
+				game.town.follow(game.camera.position)
+				game._show_places(ride.car.position)
+			game._step_line(DT)
 			await process_frame
 		var old: Vector3 = ride.car.position
 		ride.step(DT)
@@ -173,6 +188,9 @@ func run() -> void:
 		failure("Out of time")
 		return
 	report()
+	if not await finish_visit():
+		failure("Could not finish the visit")
+		return
 	print("COAST RUN OK ",changed," sections, slowest four metres ",worst," s, rescues ",resets)
 	game.free()
 	await process_frame

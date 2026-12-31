@@ -1,5 +1,9 @@
 # Where the work stands
 
+## A whole day from the bed · 31 December 2026
+
+Use `tests/whole_day.gd` to exercise the real first morning and the arrival on foot. It shares the measured driving loop with `tests/coast_run.gd`. In the full trip, town time and slow stops run at 4× and cruising on Highway 1 at 1×. The pull-in sequence lets the last driving step finish before starting service. Trip checks passed 69 assertions and the parking test passed 25. [Full run](../../records/runs/california-through/door-to-door.txt).
+
 ## The coast in section · 31 December 2026
 
 Atum World cdf9ef07 is landed. [How to bake the local terrain](sources/through/README.md#local-relief-and-through-lanes). The first west Malibu view was 13.6 km before the actual Mugu cut. The new start, `?drive=mugu`, is on the two-lane approach. Do not count a leg switch as a driven distance. Keep a metre-by-metre check for both directions, the separate browser run and an unbroken coast run.

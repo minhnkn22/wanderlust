@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## The full day on one save · 31 December 2026
+
+[From the bed to the window](records/runs/california-through/door-to-door.txt) passed without ride-ahead or rescue on the MacBook. The new run follows both pedestrian routes, buys and eats breakfast, covers 738.908 in-game km through Santa Monica, Big Sur and San Francisco, checks in and enters free roam. It uses the same accelerated driving loop as the direct Incline test. The town clock and the last movement into a charging bay were corrected as a result. See [the player controls](places/bixby/README.md#the-through-drive) and [the verification record](records/runs/california-through/README.md).
+
 ## Point Mugu and the coastal grade · 31 December 2026
 
 The next drive build adds a sunset start at `?drive=mugu`. It uses 20 higher-resolution coastal surveys and 17 lane observations covering 271 km, with 129 km changing width class. A person can travel the same route or begin at the rock without disturbing a different save. The [survey notes](places/bixby/sources/through/README.md#local-relief-and-through-lanes) explain which parts of the landscape still depend on judgement.
