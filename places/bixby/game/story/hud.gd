@@ -1,5 +1,6 @@
 extends CanvasLayer
 ## The screen of the story, out of Atum World's panels: the hour and how one is, what comes next, a map of the streets, a card about the place, the speed, and film titles at the beginning and the end.
+## On the open road it steps back by itself and leaves the sign, the speed and what is urgent. See docs/quiet-drive.md.
 
 const Directions := preload("res://addons/anka_world/streets/directions.gd")
 const Keys := preload("res://addons/anka_world/interface/keys.gd")
@@ -15,6 +16,14 @@ const Chart := preload("res://addons/anka_world/interface/chart.gd")
 const Card := preload("res://addons/anka_world/interface/card.gd")
 const Titles := preload("res://addons/anka_world/interface/titles.gd")
 const MPH := 0.44704
+## The panels leave after SETTLE seconds at CRUISE metres a second or more, and come back below SLOW. Between the two nothing changes, so a bend does not
+## bring them back.
+const CRUISE := 10.0
+const SLOW := 6.0
+const SETTLE := 8.0
+## How long new directions are shown, and from how far before the place they are shown again.
+const FRESH := 8.0
+const SOON := 1609.344
 const PINS := {"cafe": Color("5b3a29"), "hotel": Color("6a4c93"), "charge": Color("2a9d8f"), "fuel": Color("c87d28"), "restroom": Color("4a6fa5")}
 
 var keys := Keys.new([
@@ -38,6 +47,7 @@ var keys := Keys.new([
 	{"id": "lights", "keys": [KEY_L], "shows": "L", "says": "Lights", "in": ["car"], "group": "Car"},
 	{"id": "photo", "keys": [KEY_7], "shows": "7", "says": "Take a photo", "group": "Pictures"},
 	{"id": "film", "keys": [KEY_6], "shift": true, "shows": "Shift + 6", "says": "Film camera", "group": "Pictures"},
+	{"id": "hide", "keys": [KEY_U], "shows": "U", "says": "Hide the words", "group": "Pictures"},
 	{"id": "album", "keys": [KEY_P], "shows": "P", "says": "View album", "group": "Pictures"},
 	{"id": "tips", "keys": [KEY_I], "shows": "I", "says": "Show or hide tips", "group": "Story"},
 	{"id": "who", "keys": [KEY_8], "shows": "8", "says": "Change character", "group": "Story"},
@@ -65,6 +75,14 @@ var stops_rows := VBoxContainer.new()
 var stop_buttons := {}
 var game
 var _directions := Directions.new()
+## The panels have stepped back while the car cruises.
+var quiet := false
+## Nothing but the world, until the player asks for the words again.
+var hidden := false
+var _cruised := 0.0
+var _directions_left := 0.0
+var _told := ""
+var _brief := false
 var _notice := ""
 var _notice_left := 0.0
 
@@ -79,11 +97,12 @@ func setup(for_game) -> void:
 		glass.add_child(legend)
 		legend.font = Look.inter(560)
 		legend.plate = Look.plate
-	guide.columns = PackedFloat32Array([240, 240, 240])
+	guide.columns = PackedFloat32Array([240, 240, 240, 240])
 	guide.pad = Vector2(28, 22)
 	guide.show_rows(keys.guide())
 	guide.visible = false
 	_setup_stops_panel()
+	cue.most = 500.0
 	logo.text = "WANDERLUST"
 	for row in [[logo, Look.LOGO, 26, 0.45], [source, Look.inter(500), 9, 0.6]]:
 		row[0].mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -114,7 +133,9 @@ func say(words: String, seconds := 4.5) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	var id: String = keys.pressed(event, game.state())
-	if game.album.film and id in ["guide", "stops", "tips", "advance"]: game.album.toggle_film()
+	if game.album.film and id in ["guide", "stops", "tips", "advance", "hide"]: game.album.toggle_film()
+	# Whoever asks for something to read gets the panels too.
+	if id in ["guide", "stops", "tips"]: _wake()
 	if id == "":
 		if event.keycode == KEY_SPACE and game.card_open(): game.act("skip_all")
 	elif id == "guide":
@@ -126,7 +147,21 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif guide.visible and id != "tips": return
 	# Nobody drives, boards or changes behind an open list.
 	elif stops_open(): return
+	elif id == "hide": set_hidden(not hidden)
 	else: game.act(id)
+
+
+func _wake() -> void:
+	quiet = false
+	_cruised = 0.0
+
+
+## Only the world, or everything again. Titles, the curtain, the list of keys, the stops and notices are never hidden.
+func set_hidden(on: bool) -> void:
+	if on and not game.can_choose_stop(): return
+	if hidden and not on: _wake()
+	hidden = on
+	if on: say("Words hidden   ·   %s to show them again" % action_cap("hide"), 2.5)
 
 
 func _setup_stops_panel() -> void:
@@ -213,6 +248,24 @@ static func far(metres: float) -> String:
 	return "%d ft" % roundi(snappedf(metres / 0.3048, 10.0)) if metres < 160.0 else "%.1f mi" % (metres / 1609.344)
 
 
+## A connected road to the next place: {name, metres, road, instruction}. The game sends it as `through` only while such a road is driven. Before that, the
+## same name carries how far a film title has come, as a number.
+static func leg_of(info: Dictionary) -> Dictionary:
+	var told = info.get("through")
+	return told if told is Dictionary and str(told.get("name", "")) != "" else {}
+
+
+## Says on the sign what fits there, and returns directions that are too long for it.
+static func leg_cue(sign: Cue, leg: Dictionary) -> String:
+	var metres := float(leg.get("metres", INF))
+	var on := str(leg.get("road", ""))
+	var turn := str(leg.get("instruction", ""))
+	var below := " · ".join(PackedStringArray([on, turn].filter(func(words): return words != "")))
+	var fits := Look.wide(below, Look.inter(500), 12) <= sign.most - 83.0
+	sign.show_cue("arrive" if metres < 160.0 else "straight", far(maxf(metres, 0.0)) if is_finite(metres) else "", str(leg.name), below if fits else on)
+	return "" if fits else turn
+
+
 static func town_cue(sign: Cue, route: Dictionary, title: String, below: String) -> void:
 	if route.left < 160.0:
 		sign.show_cue("arrive", "Next stop", title, below)
@@ -232,19 +285,29 @@ func show_now(dt: float) -> void:
 	var ends: bool = film.get("kind", "") == "end"
 	titles.leave = "Keep exploring" if ends else "Skip intro"
 	if film.get("index", 0) == 1: film["grand"] = true
-	titles.show_title(film, film.get("index", 1) - 1, film.get("of", 1), -1.0 if ends else info.get("through", -1.0))
+	var shot = info.get("through", -1.0)
+	titles.show_title(film, film.get("index", 1) - 1, film.get("of", 1), -1.0 if ends or shot is Dictionary else shot)
 	glass.visible = film.is_empty()
-	if film: return
+	if film or curtain.busy: hidden = false
+	if film:
+		_wake()
+		return
 	var seated: bool = game.state() == "car"
 	var level := {}
 	for row in info.gauges: level[row.id] = row.value / 100.0
 	stats.show_state(info.clock, [["food", level.food], ["water", level.water], ["comfort", level.comfort], ["rest", level.energy], ["battery", level.battery]], info.purse)
+	_settle(dt, game.ride.driver.speed() if seated else 0.0)
+	# An empty battery needs R, and that is told among the keys.
+	if seated and level.battery <= 0.0: hidden = false
 	var pin: Dictionary = info.pin
 	var ns: Dictionary = info.get("next_stop", {})
+	var leg := leg_of(info) if seated else {}
 	var route := {}
-	if seated and game.road == null and game.ride and not pin.is_empty():
+	if leg.is_empty() and seated and game.road == null and game.ride and not pin.is_empty():
 		route = _directions.follow(game.ride.driver, game.journey.town_goal(pin), dt)
-	if not ns.is_empty():
+	var long_directions := ""
+	if leg: long_directions = leg_cue(cue, leg)
+	elif not ns.is_empty():
 		var stop: Dictionary = ns.stop
 		var step: Dictionary = ns.step
 		var ns_pin: Dictionary = ns.pin
@@ -291,18 +354,52 @@ func show_now(dt: float) -> void:
 	if seated:
 		var speed: float = game.ride.driver.speed()
 		pace.show_pace(roundi(absf(speed) / MPH), "mph", "R" if speed < -0.1 else "D", absf(speed) / MPH / 155.0, "Model Y")
-	card.show_card(info.story)
+	_directions_left = maxf(0.0, _directions_left - dt)
+	if long_directions != _told:
+		_told = long_directions
+		_directions_left = FRESH
+	# While a road is driven the guide tells the way there, not the errand of an earlier stop.
+	if leg: card.show_card({"kicker": str(leg.get("road", "")).to_upper(), "title": str(leg.name).get_slice(" · ", 0), "story": long_directions} if long_directions else {})
+	else: card.show_card(info.story)
 	source.text = info.credit
 	var rows: Array = []
 	var les: Dictionary = ns.get("lesson", {})
-	if stops_open() or guide.visible: les = {}
+	if stops_open() or guide.visible or (leg and les.has("at")): les = {}
 	lesson.present(les, Line.format_actions(str(les.get("text", "")), action_cap), action_cap)
 	if info.extra_hints:
 		rows.append(info.extra_hints)
 	rows.append_array(keys.hint(game.state()))
-	hint.show_rows(rows)
+	# What only waits, such as food and the ride ahead, steps back with the panels. What has to be done now stays.
+	var waits := ["eat", "sip", "advance"].map(action_cap)
+	var urgent: Array = info.extra_hints.filter(func(row): return not row[0] in waits)
+	_brief = quiet and (_brief or hint.modulate.a <= 0.0)
+	hint.show_rows([urgent] if _brief else rows)
+	hint.visible = not hint.rows.is_empty()
+	var low: bool = level.values().any(func(share): return share <= stats.low)
+	for part in [logo, stats, chart, source]: part.visible = true
+	for part in [logo, chart, lesson]: _fade(part, not quiet, dt)
+	_fade(stats, not quiet or low, dt)
+	_fade(card, not quiet or (long_directions != "" and (_directions_left > 0.0 or float(leg.get("metres", INF)) < SOON)), dt)
+	_fade(hint, not quiet or (_brief and not urgent.is_empty()), dt)
+	for part in [cue, pace]: _fade(part, true, dt)
+	# Whose map and pictures these are is told at all times, and beside the keys if the words are hidden.
+	_fade(source, true, dt, guide.visible)
 	notice.show_rows([[["", _notice, 1.0]]] if _notice_left > 0.0 else [])
 	_lay_out(get_viewport().get_visible_rect().size)
+
+
+func _settle(dt: float, speed: float) -> void:
+	if speed < SLOW: _wake()
+	elif speed >= CRUISE: _cruised += dt
+	quiet = _cruised >= SETTLE
+
+
+# Out slowly, so that nobody notices, and back at once when needed. A panel that is gone takes no click.
+func _fade(part: Control, on: bool, dt: float, always := false) -> void:
+	on = on and (not hidden or always)
+	# A picture without time, as while a road is restored, shows how things stand.
+	part.modulate.a = move_toward(part.modulate.a, 1.0 if on else 0.0, dt / (0.25 if on else 0.9) if dt > 0.0 else 1.0)
+	part.visible = part.visible and part.modulate.a > 0.0
 
 
 func _lay_out(size: Vector2) -> void:
@@ -313,12 +410,13 @@ func _lay_out(size: Vector2) -> void:
 	logo.position = Vector2(36, 37)
 	lesson.position = Vector2(36, 91)
 	stats.position = Vector2((wide - stats.size.x) * 0.5, 32)
-	cue.position = Vector2((wide - cue.size.x) * 0.5, 88)
+	# The sign moves up into the place of the gauges, and a notice down into that of the keys.
+	cue.position = Vector2((wide - cue.size.x) * 0.5, lerpf(32.0, 88.0, stats.modulate.a))
 	card.position = Vector2(wide - 36.0 - card.size.x, 32)
 	chart.position = Vector2(36, tall - 29.0 - chart.size.y)
 	source.position = Vector2(48, tall - 22.0)
 	pace.position = Vector2(wide - 36.0 - pace.size.x, tall - 12.0 - pace.size.y)
 	hint.position = Vector2((wide - hint.size.x) * 0.5, tall - hint.size.y - 24.0)
-	notice.position = Vector2((wide - notice.size.x) * 0.5, hint.position.y - notice.size.y - 12.0)
+	notice.position = Vector2((wide - notice.size.x) * 0.5, lerpf(tall - 24.0, hint.position.y - 12.0, hint.modulate.a if hint.visible else 0.0) - notice.size.y)
 	guide.position = Vector2((wide - guide.size.x) * 0.5, (tall - guide.size.y) * 0.5)
 	stops_panel.position = Vector2((wide - stops_panel.size.x) * 0.5, (tall - stops_panel.size.y) * 0.5)
