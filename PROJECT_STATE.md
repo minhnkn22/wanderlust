@@ -1,5 +1,11 @@
 # Wanderlust · Project state
 
+## California Journey · 1 January 2027
+
+The current [playtest](places/bixby/README.md#the-through-drive), `v-430ef6a8cc52`, covers the guest room on Dewey Street, breakfast, the California Incline, the coast, Fort Point and the hotel on Bush Street. The offline copy is installed separately. Press G to drive with assistance, U to keep the road clear of panels and C to change camera. The left and right arrows turn the view. There are nine optional starts in the car. The new one at `?drive=night` begins on Nob Hill.
+
+The [release record](records/runs/california-evening/README.md) includes six Chrome runs at two pixel densities, a save upgrade from the preceding private build, all 41 native cases after the recorded timeout rechecks and keyboard-only walks through the café and hotel. The [long browser test](places/bixby/README.md#playback-evidence) uses those same walking controls at both ends of one drive. Short runs and the accelerated simulation cannot establish its wall-clock duration. Some small coastal towns, roadside services and interiors are still approximate. Shader compilation and a change of survey can interrupt motion.
+
 ## Evening drive candidate · 31 December 2026
 
 The [evening build](records/runs/california-evening/README.md) uses Atum World `82b82058`. The far end of the Golden Gate Bridge follows the measured bend into Marin. Point Mugu has a continuous shadow at low sun. Lit rooms and a wider dipped beam guide the car down Nob Hill. The new `?drive=night` start covers the final 425 m to the hotel. It has its own save.

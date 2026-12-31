@@ -13,9 +13,10 @@ The M2 Air passed all 39 headless display checks.
 - The sign for the next place, the speed and the map and photograph credits stay. So do notices, the red gauges
   (any at 20% or less brings the bar back) and whatever can be done now, such as R at an empty battery. Food,
   sips and "N Cut to" wait for the panels.
-- U hides every word and U brings them back. The key and its name are those of the Bixby view (`game/hud.gd`).
-  Titles, the end, the curtain, the list of keys, the stops and notices still show. A title, a jump or an empty
-  battery ends it. H also shows the credits. It is not saved.
+- U hides the panels and U brings them back. A drive across a survey boundary keeps the same setting, including
+  the frames while the map finishes loading. The loading curtain, titles, the list of keys, the stops and notices
+  still show. A title, a deliberate jump, a failed crossing or an empty battery restores the panels. H also shows
+  the credits. The setting applies to the current session.
 - Shift + 6 stays the film camera. It was not enough for this: it draws a finder and hides notices with the rest.
 - On a connected road the sign reads `9.9 mi Malibu`, below it `Pacific Coast Highway · Turn left on Cross Creek Road`.
   Directions too long for the sign open in the Coast guide for 8 s, and again within the last mile. The errand and

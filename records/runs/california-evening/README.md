@@ -59,3 +59,42 @@ The city medians held, but three revised city frames exceeded 100 ms. The faster
 Atum World `82b82058` reproduced the regional sheet, bridge model and suspension data byte for byte. The seven retained elevation samples matched the original grid. The [crossings](hand-offs.txt) passed 323 checks including restoring daytime shadows. The [installed package](installed-size.json) added 4,445 bytes to compressed startup and 13,859 bytes to all compressed game files combined. The sole change among the streamed groups was Fort Point. The browser also fetches the current location before play.
 
 The extracted game’s six startup pieces reassembled to the same 90,454,244-byte export tested on the Air. All 1,060 startup resources were checked. Every one of the 11,113 streamed files decoded to its recorded SHA-256 digest, including 206 ground photographs. All 11,170 archive entries matched the independent installation by CRC and size. The runtime comparison against the MacBook test tree covered 417 files, including the engine scripts, shaders, journey settings, bridge, driver and browser fixtures.
+
+## Keeping the view clear into San Francisco
+
+| The guide came back on entering Bush Street | The driver’s choice now persists |
+| --- | --- |
+| ![Earlier arrival with the guide visible](dash-before.jpg) | ![The same arrival with an unobstructed view](dash-after.jpg) |
+
+In the [first installed run](nob-hill-installed.json) the browser pressed U once and G once. The guide reappeared at the transition from the Nob Hill survey to the street outside the hotel. The HUD cleared its hidden setting every time a map finished loading. A new [test on the first frame of the transition](continuous-hud.txt) reproduced the same problem leaving Santa Monica.
+
+The story controller now distinguishes driving over a boundary from jumping to a stop. Its HUD keeps the hidden setting until the next press of U, an explicit jump, a title, a failed crossing or an empty battery. The loading curtain and brief notices remain visible. The setting lasts for the session. All twelve crossings were exercised with the panels hidden. The separate HUD fixture also tests leaving a film view, viewing the credits, jumping and running out of charge.
+
+On the [corrected installation](nob-hill-continuous.json) the browser took the first photograph at rest before pressing G and a further nine through the last 425 metres. All ten photographs were clear of the guide. The car parked at the hotel with no intervention, rescue or browser error. That visit took 108 seconds including 23 seconds to readiness, compared with 143 seconds including 48 to readiness on the earlier visit. The machine was under variable load and the second test waits for the opening notice, so these figures describe the runs rather than a speed comparison.
+
+In [`v-430ef6a8cc52`](continuous-size.json) two of 1,060 startup resources changed from the lighting build, the story controller and its HUD. The 11,113 streamed resources are identical. All 501 checked scripts, shaders, test files, bridge inputs and journey data matched the MacBook test copy. The complete archive was installed separately and verified again.
+
+## Two display settings and the walks at both ends · 1 January 2027
+
+The [six browser runs](browser-journey.json) on the M2 Air passed 202 assertions. Each density exercised 54 story checks, 12 coast checks and 35 road checks. The coast runs drove off the Incline with U engaged. Both kept the panels hidden across the boundary and restored them after an explicit jump. In the blocked-road runs the game explained the outage after 10.2 and 11.5 seconds. Both preserved the old scene. The normal script then removed the network failure and continued.
+
+Those checks use test positions to visit different scenes. Two additional browser tests used only ordinary keyboard controls. [The first morning](breakfast.json) began with the opening cards in a fresh browser. The traveller walked out to the car and pressed G once. After 3,420 m the car stopped at Bubuey’s. The traveller got out, walked round the bumper and through the gate, went up to the counter, paid $20.13 once, sat at the table and finished both portions. The test ended at the wheel 530 seconds after launch, with $29.87 left and the California Incline next.
+
+The [keyboard visit from Nob Hill](hotel-stairs.json) began at the night start, drove the last 425 m and parked after 119 seconds including loading. The traveller got out, walked around the parked car, reached the front desk at 153 seconds and collected the key. The end card appeared upstairs at 184 seconds. Enter opened free roam a second later. No positioning or clock commands were used. The direct start supplies the preceding preview flags. These do not credit visits to earlier stops.
+
+Run the short checks with a fresh output directory for each. The [longer drive](../../../places/bixby/README.md#playback-evidence) uses `--story` without either shortcut.
+
+```sh
+node places/bixby/tools/drive_to_hotel.mjs "$GAME_URL" "$OUTPUT/morning" --breakfast --photos
+node places/bixby/tools/drive_to_hotel.mjs "$GAME_URL" "$OUTPUT/night" --night --story --photos
+```
+
+The separate Three.js game passed its complete `npm test` run on the same MacBook using Chrome and Node 24.21.0. The only changes in its test copy redirected screenshots to a dedicated folder. An earlier staging copy lacked `DATA.md`, which the game imports for the credits. Restoring that tracked file let `npm run build` reproduce the earlier standalone HTML byte for byte. This also resolved the outstanding local browser coverage in the [previous record](../california-through/README.md).
+
+## Save upgrade and regression checks
+
+The [save check](save-update.json) used a fresh browser profile. It served the previous `v-d748b44cc8b6` index with the previous immutable resources, saved on the Malibu approach, then reopened the same trip on `v-430ef6a8cc52` at the same origin. Both reported station 11,999.377 m and identical coordinates, camera, cash and odometer. Pressing G and braking again added 135.904 m. The night start opened on Nob Hill with no mileage, and the main story still opened on the first card.
+
+All [41 native cases](release-native.txt) passed on Godot 4.7.2. The first batch passed 35. Six groups of long Big Sur crossings ran out of time while the shared machine was also running browser tests. With those tests closed, five groups passed in 79 to 128 seconds. The remaining group reached the last of three crossings before timing out, then passed alone in 121 seconds. Each rerun used the original arguments and 150-second limit. No failed assertion or engine error was treated as a timeout.
+
+The [accelerated whole day](final-journey.txt) then ran through 206 section visits, 738.908 km by car and 105.94 m on foot without a rescue or a jump. The traveller reached the window above Bush Street and entered free roam. There is a timing issue to check against the scenery. On this fastest assisted itinerary the car reached Bixby shortly after 5 pm. An automatic rest at Wilder Terrace near Santa Cruz took it from the low sun to darkness, passing over sunset. A player can drive past a planned service with G. The next test is whether a daytime break earlier along the road can keep the late light in view.

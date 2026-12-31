@@ -21,7 +21,15 @@ func _initialize() -> void:
 func settle() -> void:
 	await process_frame
 	var until := Time.get_ticks_msec() + 90000
-	while game.hud.curtain.busy and Time.get_ticks_msec() < until: await process_frame
+	var drew_hud := false
+	while game.hud.curtain.busy and Time.get_ticks_msec() < until:
+		# The fixture pauses _process. Reproduce the first HUD frame after
+		# mounting the new map, while the curtain is still opening.
+		if not game._travelling and not drew_hud:
+			game.hud.show_now(0.)
+			drew_hud = true
+		await process_frame
+	check(drew_hud, "No frame during the road change")
 	check(not game.hud.curtain.busy, "Stuck behind curtain")
 	await process_frame
 
@@ -53,6 +61,8 @@ func move_near(gate: Dictionary) -> void:
 	game._road_on = game.road != null
 	var cash: int = game.journey.cash_cents
 	var km: float = game.journey.driven_metres
+	game.hud.set_hidden(true)
+	check(game.hud.hidden, "Could not hide the panels before driving across")
 	for i in 540:
 		game.ride.step(1./30.)
 		game.walker.body = game.ride.car.position
@@ -61,6 +71,8 @@ func move_near(gate: Dictionary) -> void:
 	if not game.hud.curtain.busy: return
 	await settle()
 	var label := "%s -> %s" % [edge.scene,gate.to.scene]
+	check(game.hud.hidden and not game.hud.driving_across, label+" lost the hidden view or kept the crossing open")
+	game.hud.set_hidden(false)
 	print(label, " ", game.ride.car.position, " speed ", game.ride.driver.speed(), " auto ",game.ride.driver.driving_itself())
 	check(game.journey.active_scene == gate.to.scene and game._mounted_scene == gate.to.scene, label+" active")
 	check(game.ride.seated and game.ride.car.position.is_finite(), label+" seated")

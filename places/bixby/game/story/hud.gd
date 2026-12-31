@@ -79,6 +79,8 @@ var _directions := Directions.new()
 var quiet := false
 ## Nothing but the world, until the player asks for the words again.
 var hidden := false
+## Changing surveys under the same moving car should not change the player's view.
+var driving_across := false
 var _cruised := 0.0
 var _directions_left := 0.0
 var _told := ""
@@ -286,7 +288,7 @@ func show_now(dt: float) -> void:
 	if film.get("index", 0) == 1: film["grand"] = true
 	titles.show_title(film, film.get("index", 1) - 1, film.get("of", 1), -1.0 if ends else info.get("through", -1.0))
 	glass.visible = film.is_empty()
-	if film or curtain.busy: hidden = false
+	if film or (curtain.busy and not driving_across): hidden = false
 	if film:
 		_wake()
 		return

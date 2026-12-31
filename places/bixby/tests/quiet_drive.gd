@@ -237,6 +237,10 @@ func run() -> void:
 	game.can_choose = true
 	press(KEY_U)
 	hud.curtain.busy = true
+	hud.driving_across = true
+	hud.show_now(0.05)
+	check(hud.hidden, "A road crossing keeps the view")
+	hud.driving_across = false
 	hud.show_now(0.05)
 	check(not hud.hidden, "A jump ends it")
 	hud.curtain.busy = false

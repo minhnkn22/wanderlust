@@ -1,0 +1,94 @@
+{
+  "release": "v-430ef6a8cc52",
+  "drive": "night",
+  "ready_s": 30,
+  "observed_to_curb_s": 119,
+  "observed_to_free_roam_s": 185,
+  "driven_m": 425.004,
+  "sections_visited": 2,
+  "samples": 28,
+  "frame_intervals": 4468,
+  "images": 10,
+  "max_image_gap_m": 74.0,
+  "lowest_battery_pct": 77.91,
+  "battery_at_hotel_pct": 77.91,
+  "rescues": 0,
+  "errors": 0,
+  "photo_mode_visible_panels": 0,
+  "checkpoints_at_curb": 16,
+  "parking": [],
+  "charging": [],
+  "changing_surveys": [
+    {
+      "section": "city_nob_hill",
+      "m": 351.3,
+      "hour": 21.568,
+      "elapsed_s": 79,
+      "samples": 2,
+      "seconds_between_samples": 3
+    }
+  ],
+  "scenes": [
+    {
+      "scene": "city",
+      "from_m": 0,
+      "through_m": 351.3,
+      "moving_windows": 13,
+      "median_of_window_medians_ms": 16.7,
+      "median_of_window_p95_ms": 16.8,
+      "windows_over_100_ms": 2,
+      "longest_interval_ms": 2216.5,
+      "near_m": 257.2
+    },
+    {
+      "scene": "sf_bush",
+      "from_m": 351.3,
+      "through_m": 425.0,
+      "moving_windows": 5,
+      "median_of_window_medians_ms": 16.7,
+      "median_of_window_p95_ms": 33.4,
+      "windows_over_100_ms": 1,
+      "longest_interval_ms": 649.9,
+      "near_m": 358.7
+    }
+  ],
+  "visits": [
+    {
+      "label": "key-at-desk",
+      "at_m": 425.0,
+      "elapsed_s": 153,
+      "game_hour": 21.635,
+      "preview_count": 16,
+      "cash_cents": 5000,
+      "seated": false,
+      "end_card": false,
+      "free_roam": false
+    },
+    {
+      "label": "window",
+      "at_m": 425.0,
+      "elapsed_s": 184,
+      "game_hour": 21.666,
+      "preview_count": 17,
+      "cash_cents": 5000,
+      "seated": false,
+      "end_card": true,
+      "free_roam": false
+    },
+    {
+      "label": "free-roam",
+      "at_m": 425.0,
+      "elapsed_s": 185,
+      "game_hour": 21.667,
+      "preview_count": 17,
+      "cash_cents": 5000,
+      "seated": false,
+      "end_card": false,
+      "free_roam": true
+    }
+  ],
+  "first_and_last_section": [
+    "city_nob_hill",
+    "sf_bush"
+  ]
+}

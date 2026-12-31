@@ -1,5 +1,9 @@
 # Where the work stands
 
+## The clear view and the walks · 1 January 2027
+
+The [evening version](../../records/runs/california-evening/README.md) is installed as California Journey. U stays in effect across normal map changes, in either direction. H still opens help. The [browser observer](tools/drive_to_hotel.mjs) now has `--story` for an entire day, `--breakfast` for the first walk and meal, and `--night --story` for parking and walking up to the room. Its [on-foot controls](tools/story_on_foot.mjs) are test inputs only. Two real-time short browser visits and the accelerated native route serve different purposes. Keep both when changing a door, a curb or a stop.
+
 ## Evening drive · 31 December 2026
 
 The [Atum World pin](atum.lock.json) includes curved bridge approaches, shared window colours, a dipped beam for the web and a fix for sharing seated drivers between cars. The [Fort Point sheet](sources/stretches/sf_gate/README.md#marin-approach--31-december-2026) regenerates the installed geometry with this pin. The highway light changes from two shadow maps to one at low sun to cover the long shadows of the bluffs. Towns retain the original two maps.

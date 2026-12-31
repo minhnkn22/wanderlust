@@ -1,5 +1,15 @@
 # Wanderlust development log
 
+## A clear view through the crossings · 1 January 2027
+
+A series of ten photographs on the last 425 metres showed the guide coming back as the car entered Bush Street. The story had treated the loading curtain at a normal map boundary like a selected jump. It now preserves U through the final frame of that transition. A failed crossing, a jump, a title or an empty battery still restores the guide. The shared curtain has no California rules.
+
+The new regression failed on the previous build on the first drive out of Santa Monica. The revised build passed 359 checks across the twelve transitions in both directions, plus 40 separate HUD checks. Both display densities kept the view clear through the Incline and restored the guide after a deliberate jump. [Before and after, build sizes, comparison results and native rechecks](records/runs/california-evening/README.md#keeping-the-view-clear-into-san-francisco).
+
+The browser observer can start in the guest room, walk out, eat breakfast, drive and walk upstairs at the end using the same keys available to a player. It measures its heading from a short step after leaving the car. It navigates to the existing venue anchors without assigning a position. The [morning](records/runs/california-evening/breakfast.json) and [night](records/runs/california-evening/hotel-stairs.json) checks cover the two walks in isolation. The observer records additional frames near mapped viewpoints because a short landmark can pass between kilometre marks.
+
+The [full native day](records/runs/california-evening/final-journey.txt) completed in free roam. The browser passed 202 checks across six runs and reopened a save from the previous playtest at the same station. The native trip also showed a missed opportunity. The scheduled rest at Santa Cruz can coincide with sunset. Check the day’s rest needs against the existing places to stop before setting the final itinerary.
+
 ## Connecting the far shore and the final blocks · 31 December 2026
 
 The disappearing northern approach at Fort Point was a model alignment problem. Fitting the carriageways into the tower frame placed the landing about 66 m west of the extended straight. The new bridge reaches the upper road bench and nine supporting structures reach the installed hills. See the [Marin reconstruction](places/bixby/sources/stretches/sf_gate/README.md#marin-approach--31-december-2026) for which dimensions come from observations and which were inferred. The player continues through the Presidio.

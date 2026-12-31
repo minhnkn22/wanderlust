@@ -6,6 +6,8 @@ The story [pins](../places/bixby/atum.lock.json) [`82b82058`](https://github.com
 
 [Atum World #141](https://github.com/anka-ventures-labs/atum-world/pull/141) adds a dipped beam for the Compatibility renderer, shares the lamp colours between close façades and distant windows, and keeps the original driver material available to other traffic when a seat takes its own copy. The [browser comparison](../records/runs/california-evening/README.md) uses a highway cut and a city street. The game still owns the choice of sun angle, time of day, regional weather and arrival. Its low-sun shadow setting depends on the size of California’s bluff shadows. Test a second mountainous route before making it a shared default.
 
+The choice to preserve an unobstructed view while driving between surveys belongs to Wanderlust’s story HUD. Atum World’s curtain still handles loading and transitions. A second game that also distinguishes a continuous drive from a selected jump could share this behaviour by passing the reason for a transition alongside the curtain request. The two browser walks test this itinerary’s entrances and interactions with the shared vehicle and walker.
+
 ## Denser surveys at a headland · 31 December 2026
 
 [Atum World #138](https://github.com/anka-ventures-labs/atum-world/pull/138) accepts additional ground measurements in a section's local coordinates. It protects pinned verges and existing survey points and checks for observations assigned to the wrong arm of a folded road. The two test settings are a river beneath a bridge and an outcrop beside a mountain bend. The game's first applications are the exposed cut at Point Mugu, the eastern Malibu shoreline and the approach north of Big Sur.

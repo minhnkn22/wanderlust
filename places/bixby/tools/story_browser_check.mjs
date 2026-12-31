@@ -365,6 +365,8 @@ if (mode === 'coast') {
   assert(start.activeScene === 'sm' && start.seated && start.previewCount === 3, 'Drive starts on the California Incline')
   assert(start.view === 'hood' && start.drivenMetres === 0, 'No miles credited before starting')
   await snap('coast-incline')
+  await page.keyboard.press('KeyU')
+  await page.waitForFunction(() => window.storyState.wordsHidden, null, { timeout: 8000 })
   await page.keyboard.press('KeyG')
   await page.waitForFunction(() => window.storyState.itself, null, { timeout: 12000 })
   await arrive('south', 'south_000')
@@ -372,6 +374,7 @@ if (mode === 'coast') {
   assert(joined.previewCount === 4 && joined.seated && joined.itself && joined.direction === 1,
     'Down the incline and onto the right side of the northbound road with assist')
   assert(joined.drivenMetres > 650 && joined.drivenMetres < 920, 'No cut at the coast, ' + Math.round(joined.drivenMetres) + ' m')
+  assert(joined.wordsHidden, 'The coast stays clear of panels after driving out of town')
   await page.waitForFunction(() => window.storyState.station > 180, null, { timeout: 45000 })
   await snap('coast-road')
   await page.keyboard.down('Space')
@@ -382,6 +385,7 @@ if (mode === 'coast') {
   const malibu = journey.drives.malibu
   await cmd('stretch:' + [malibu.stretch, malibu.at[0], malibu.at[2]].join(':'))
   await arrive(malibu.scene, malibu.stretch)
+  assert(!(await getState()).wordsHidden, 'A deliberate jump restores the guide')
   await cmd('plain:1')
   await cmd('hour:' + malibu.hour)
   await sleep(2400)

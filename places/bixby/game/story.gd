@@ -1586,7 +1586,10 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 	_travelling = true
 	var occ := _scene_occasions(scene_id, at, venue_id, journey.hour)
 	ahead.ask(occ, true)
-	hud.curtain.across(func() -> void:
+	# The same curtain also serves deliberate jumps. Preserve U only when
+	# crossing a map boundary in the car, through the last frame of the fade.
+	hud.driving_across = not passage.is_empty()
+	await hud.curtain.across(func() -> void:
 		var spec := journey.scene_spec(scene_id)
 		var arrived := true
 		var staged := {}
@@ -1632,6 +1635,7 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 		_travelling = false
 		if not arrived:
 			if not passage.is_empty():
+				hud.set_hidden(false)
 				ride.driver.release()
 				ride.driver.drive.stop(ride.car.rotation.y)
 				route.delay()
@@ -1655,6 +1659,7 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 			if passage.automatic:
 				var target := _road_target() if road else journey.town_goal(journey.active_pin())
 				if target.is_finite(): _road_on = ride.go(target) and road != null)
+	hud.driving_across = false
 
 
 func _arrive_by_road(passage: Dictionary) -> void:
@@ -2703,6 +2708,7 @@ func _publish_web_state() -> void:
 	var payload := {
 		"ready": not _restoring_road,
 		"changing": hud.curtain.busy or _restoring_road,
+		"wordsHidden": hud.hidden,
 		"stood": _stood,
 		"x": walker.body.x,
 		"z": walker.body.z,
