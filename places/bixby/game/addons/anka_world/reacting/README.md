@@ -87,7 +87,7 @@ Three projects got the same blows in newton seconds on the same person, except t
 
 ## Cannot
 
-- Push other people or cars. Limbs are stopped by what is on layer 1, people who stand there too, and nobody feels that.
+- Push other people or cars. Limbs meet the configured support layers (1 by default). Other characters do not feel that contact.
 - Keep both feet planted before the first step: a hard shove drags them by up to 9 cm, for the leg is too short for a body that leans so far.
 - Show the blow itself while pain is shown: from the belt up one sees the recording then.
 - Step over things, hold on to something, or fall down stairs believably. Not tried.
@@ -95,3 +95,36 @@ Three projects got the same blows in newton seconds on the same person, except t
 - Set the feet right on a slope, or be turned over by somebody.
 - Show blood, wounds or a face in pain, or make a sound.
 - Slow down with a game's own slow motion. Use `Engine.time_scale`.
+
+## Fixed supports and seated occupants
+
+Set `body.support_mask` to the layers carrying floors and fixed walls. It defaults to 1. The limbs, wall reach and get-up ground search use that mask, excluding the limbs' own layer. Keep loose glass and props out of it. Give the walker capsule its own movement mask for anything that can block the path. Mercado uses `1 | 8` for supports and `1 | 8 | 16 | 64` for movement. Held glazing has bit 64.
+
+`restraint.gd` models the torso and head as two coupled effective masses above a fixed pelvis. Call `advance(local_delta_velocity, dt)` once per physics tick with the change of velocity at the seat in current vehicle axes, including rotation. Read `torso` and `head` as two pairs of radians, positive forward and left. Head motion is relative to the chest. `tension` is the peak shoulder belt force in newtons during that tick. The solver takes steps of at most 1/240 s. The seat cushion, neck stops, headrest, belt slack and load limiter use gameplay estimates. A load limiter operated in the actual [NCAP 11288 test](https://nrd-static.nhtsa.dot.gov/reports/vehdb/v10000/v11200/v11288R001.pdf#page=23), p. 19. Frontal protection is optional. The simulation omits injuries and reaction forces back into the vehicle.
+
+`tools/impact/response5.gd` applies this state to the existing m08 driver with `dynamics6` enabled. The grip is fixed to the baked wheel. Each elbow follows a two-segment reach solve between the moving shoulder and that wrist. The landmarks are estimates from the seated mesh and `recipes/people/rocketbox/m08/recipe.json`. Other clothing or drivers need their own fitted weights.
+
+`godot --headless --fixed-fps 60 --script tests/anka_occupants7.gd` exercises the shop pillar and empty lane, oblique and rear driver impulses, grip continuity, belt slack, settling, and agreement between 60 and 120 Hz on an invented pulse. Two alternating runs per driver on the shared Linux machine, 15,000 pose ticks per run with a velocity pulse every second, cost 4.70–6.57 µs per tick for the earlier pose and 15.32–15.38 µs with the restraint and elbows. These are headless averages for one driver, excluding mesh preparation, pedestrians, vehicle physics and rendering.
+
+### Front seats in moving collisions
+
+Set `frontal=true` on each occupied seat to enable a single pretensioner and a vented frontal airbag. Use `passenger=true` on a seat facing the dash. Supply `advance(seat_delta, dt, body_delta)` with two velocity changes in current vehicle axes. The centre signal drives the deployment decision shared by both seats. Local acceleration at the hips includes the effect of rotation. It can move the two occupants differently. Omitting the third argument uses the seat signal for both.
+
+[NHTSA’s air bag guide](https://www.nhtsa.gov/vehicle-safety/air-bags) describes frontal or near-frontal impacts equivalent to hitting a solid wall at 8–14 mph or higher and inflation in under 50 ms. These are general references. The solver uses an estimated 50 ms exponential velocity integral, pretension above 1.8 m/s and deployment above 3.4 m/s of frontal loss with an angular gate. It fills in 31 ms and then vents. A one-way spring and damper reduce head travel on contact. The thresholds, geometry, belt slack and forces are gameplay estimates. They cannot predict injury or the behaviour of a production restraint.
+
+In `tools/impact/response5.gd`, set `advanced=true` before `attach(player)` and use `attach_other(traffic)` for the crossing driver. Reuse the fitted Rocketbox m08 and m09 drivers and f05 passenger. Each seat has its own restraint, mirrored sash and elbow solve. The passenger mesh omits the baked steering ring and targets the lap. The driver's forearms move apart as the bag fills. The fabric shell uses a shared mesh with a raised seam, anchored at the wheel or dash. These meshes are stand-ins for the exterior car models. Close views may show contact overlap with sleeves or hands. There is no cloth solver, finger release or face animation. The moving pileup adds the opt-in side curtain below.
+
+`occupants()` returns each seat’s deployment state, peak and current head excursion in metres, current and peak webbing load in newtons, and normalised bag pressure. On a settled snapshot, call `restore_bags(records)` after placing the vehicles and setting their velocities. It preserves spent cartridges and maximum readings while clearing transients.
+
+Run `godot --headless --fixed-fps 60 --script tests/anka_restraints8.gd`. The synthetic oblique pulse reached 210 mm of forward head travel at 60, 120 and 240 Hz. The test also checks off-axis rejection, independent seat response, spent bags after reloading and passenger geometry. In two alternating sets of 4,000 headless ticks on the shared Linux worker, updating two legacy belted drivers took 19–25 µs per tick and updating the enhanced three seats took 44–46 µs per tick. This excludes initial asset loading, rendering, the car physics and pedestrians.
+
+
+### Side impact and anticipation
+
+Enable `lateral=true` alongside `advanced=true` on the impact response before attaching the seats. A driver and front passenger can now notice another car on a closing trajectory or react to heavy braking. The estimate uses the next 720 ms of relative travel, the forward and side field of view and a 145 ms response delay. As `brace` rises, the driver holds the wheel with raised elbows, the passenger lifts both forearms and the torso and neck gain stiffness and damping. A surprise side strike can fire a curtain before anyone braces. This predictor does not look through the world for intervening obstructions or animate eye tracking.
+
+The independent `restraint.gd` setting requires `frontal=true`. Set `window` to +1 beside a left window, −1 beside a right window, or 0 to disable. Drive `threat` from the approaching hazard. The body velocity signal selects the struck side. A rolling lateral change of at least 2.65 m/s exceeding 47% of the absolute longitudinal change fires the adjacent cartridge once. The head feels a unilateral spring and damper force near the inflated surface. The opposite window contributes no force during inward lean. Positive `lateral` means leftward head travel in metres. Read `peak_lateral` for the maximum absolute travel and `peak_side_load` for peak cushion force in newtons. A save retains the spent cartridge, peak travel, load and brace. Transient pressure and muscle activity clear on reload.
+
+[IIHS](https://www.iihs.org/research-areas/airbags) describes side deployment in the first 10–20 ms. The [S90 manual](https://www.volvocars.com/static/support-content/pdfs/uk_en-GB_s90-recharge-plug-in-hybrid_2024_UM_473ae36cde36b4fd94adf740e3b17e7a.pdf#page=133) shows its attachment above both rows and explains the longer inflation. Measured Model Y mesh clearances from the front eye point to the upper side glazing were 300–330 mm near the front row and about 250 mm towards the rear. The curved fabric mesh in `tools/impact/side_curtain.gd` approximates that taper using each car’s dimensions. The 14 ms fill, 2.8 s hold, venting, deployment thresholds, tissue motion, grip and fabric response are estimates for play. Only windows next to simulated occupants have cartridges. There is no rollover sensor, separate thorax bag, deformation of the seat mounts or injury prediction. Severe intrusions can leave visible clipping.
+
+Run `godot --headless --fixed-fps 60 --path . --script tests/anka_occupants9.gd`. A 7 m/s synthetic side pulse at 60 Hz gave 184 mm of head excursion towards the cabin centre and 128 mm towards the protected window. The latter changed by less than 1 mm at 120 and 240 Hz. The two oriented vehicles test approach, hand movement, opposite windows, pressure, recovery and restoring spent bags. Add `-- timing` for alternating four-thousand-tick runs. Two runs per setting on a shared four-core Linux worker measured 84–89 µs per tick for three seats without side response and 80–119 µs with it. Concurrent loads make these ranges overlap. They exclude mesh fitting at startup, vehicle integration and rendering.

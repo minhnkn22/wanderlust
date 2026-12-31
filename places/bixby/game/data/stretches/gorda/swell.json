@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "about": "Seconds by which the swell comes later than over deep water: tools/landscape/swell.py",
+ "way": [
+  1,
+  0.35
+ ],
+ "length": 110,
+ "swell": 1.6,
+ "level": 0.9,
+ "x": -2560.0,
+ "z": -1856.0,
+ "cell": 8.0,
+ "columns": 601,
+ "rows": 465,
+ "bytes": 1117860
+}

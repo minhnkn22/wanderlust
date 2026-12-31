@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "pack": "gorda",
+  "map_sha256": "f6aecae3368a5c60e272549c71c616f60e806b03ab67c79a5e603fd797b48cee",
+  "network_sha256": "1a606f479e775dca72796923b17cc83af7d4ab562a5506421a786869d4076649",
+  "holds": [
+    "game/data/stretches/gorda"
+  ],
+  "leave": [
+    "game/data/stretches/gorda/houses",
+    "game/data/stretches/gorda/roadside.json",
+    "game/data/stretches/gorda/swell.*"
+  ],
+  "map_store": {
+    "holds": [
+      "sources/stretches/gorda/map/map.osm"
+    ],
+    "leave": [],
+    "contents": "86a729a9b80cb99df5d417e0386298a7c65c38c0dd3af26026833075938bfab7",
+    "files": 1,
+    "size": 4632145
+  },
+  "files": 329,
+  "size": 22547238,
+  "contents": "1e16e97d763a36859df1db4b90a880ed10b53c6183eb2d652d5910cc0ab593d2",
+  "runtime_files": 337,
+  "runtime_bytes": 22846317,
+  "runtime_contents": "f2513a5ad1ca1a14132122263e608b17cc8363bc883841d09cfe86a2cf34fd39",
+  "observation": {
+    "ground_grid": {
+      "cells": 4161537,
+      "with_survey": 1892803,
+      "crags": 0,
+      "house_samples": [
+        182970,
+        479141
+      ]
+    },
+    "laser_nodes": 553,
+    "photo_rgb": [
+      4480,
+      3712
+    ],
+    "ground_texture": [
+      2241,
+      1857
+    ]
+  },
+  "network": {
+    "lanes": 82,
+    "primary_nonturn": 22
+  },
+  "surfaces": {
+    "sections": 309,
+    "triangles": 284969,
+    "bridge_pieces": 6,
+    "shore_pieces": 364,
+    "shore_m": 7601.2
+  },
+  "homes": {
+    "total": 20,
+    "roofs": 17
+  },
+  "passing": {
+    "rails": 17,
+    "rail_length_m": 1547.379,
+    "trees": 41246
+  },
+  "bridge_plans": [
+    "way_122142050_bridge.json"
+  ],
+  "evidence": {
+    "heights": {
+      "source": [
+        "/vsicurl/https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/dem/CA_Central_CoNED_DEM_2017_8657/CA_Central_CoNED_DEM_2017_m8657_EPSG-3717.vrt",
+        "/vsicurl/https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n36w122/USGS_13_n36w122.tif"
+      ],
+      "shape": [
+        1857,
+        2241
+      ],
+      "sha256_of_float32_metres": "616e7ff81db23c0fc9ad418abb1ced090469691c98c81b6875b4e60da117f0f6",
+      "lowest_m": -74.766,
+      "highest_m": 689.37
+    },
+    "area": {
+      "at": [
+        -121.45261254011177,
+        35.88329634256054
+      ],
+      "is": [
+        0,
+        0
+      ],
+      "metres": [
+        90296.34456336369,
+        110956.8387420483
+      ]
+    },
+    "imagery": {
+      "aerial": 12,
+      "aerial_fine": 35
+    },
+    "vegetation": {
+      "method": "Visible colour and observed canopy calibrated on registered Willow Creek vegetation",
+      "measured_overlap": "ground.webp",
+      "willow_sha256": "8f076d13b736200cb0915716c118a8d13413421cc9f4676ff75d93d9eed729fc",
+      "rgb_sha256": "cd6b33f7c3d7b94a302ddc2616c1084fa66eb0307ae241e482a5ffc84fec3a18",
+      "colour_registration": {
+        "land_pairs": 1627,
+        "before": 20.4266,
+        "after": 5.2667,
+        "largest_ordinary_step": 5.6218,
+        "changed_rgb_samples": 2997384,
+        "transition_m": 96
+      },
+      "changed_rgb_samples": 2997384,
+      "check": {
+        "n": 733010,
+        "mae": 0.1553,
+        "mean_seen": 0.6434,
+        "mean_inferred": 0.6514,
+        "overlap_green": 0.9018
+      },
+      "green_share": 0.4368,
+      "output_sha256": "97c24e6fdae6ca2ecb1356edcc3c2e04ebfe28d81119ebe76a96c5e84b758018"
+    },
+    "inputs": {
+      "sources/stretches/gorda/map/map.json": "5f795f4ad494b150f003277eff2e88f235b9a2c3c30be12c782544bb3478fdf8",
+      "sources/stretches/gorda/map/map.osm": "f6aecae3368a5c60e272549c71c616f60e806b03ab67c79a5e603fd797b48cee",
+      "sources/stretches/gorda/map/changes.json": "8cb3b88de373c030f4849f9ee61f6399e1a4bcc4de46f082c21bb30710722492",
+      "sources/stretches/gorda/map/rules.json": "d1aca75ff31c00f8d490477d1b4c8c5a28d944fce6fd5e4670da480c9e582452",
+      "sources/stretches/gorda/map/bridges.json": "dbd7bc4eb550829e381c233c45aaa99485eaca5f1c83f2ef17ee270a2feb3137",
+      "sources/stretches/gorda/roads.json": "73bbb1e7b4f870493b8f6adcb2d0d09866dd0af98c5c92a7d3d53582d6d10caf",
+      "sources/stretches/gorda/crossings.json": "1d181711e8e430ff61a1cab119cf9888d4aac3a40f90960f13b2e774a5b167dc",
+      "sources/stretches/gorda/colour.json": "60d9f56c12439ee5214e85b96d19914e51c6872e5dfb7697d3a249c75648c9d1",
+      "sources/stretches/gorda/growing.json": "f766b02d6bced4dca90e30fa5e0876dee5312c4f26997b5eb11904c8ee886079",
+      "sources/stretches/gorda/houses.json": "d29f30ee4f958572595a2905d624405de17d8f4e199c32adc7fa06fe633c0c9a",
+      "sources/stretches/gorda/shore.json": "cd8c954569c23ac7f2977c5e9f97eff814b8ac3d94d861715417002c4387814f",
+      "sources/stretches/gorda/ground.json": "f0b8363047177924067fc742247e290ecb5c7e3291af973c118de6cc1e5c276c",
+      "sources/stretches/gorda/way_122142050_bridge.json": "45679919e99a3ffc1aa4d22c4b6d5f967dd2167878756560ba47655b29b7053c",
+      "input/tiles-source.json": "f9c6f44422808fa1aaa18482fb98de9696cf158b79849788f2c420d414bc4251",
+      "input/aerial-sources.json": "fd97c65c3616a1f32b4bcd22ca7491b753f2a3b5400512b38ebbf91431364019",
+      "input/aerial_fine-sources.json": "8ad446fb2e489a4737c916aa5cc234e657de5dace442222ceea45c854a9f4cdd",
+      "input/lidar-sources.json": "66f649e4d32d60ab78e1789ee60f19f0b71910f5b2f041744d13900f9793056f",
+      "input/house-registration.json": "3492ef58958943a20c124a54a15118af854210866fe588fe4fd1303c019c1d6e",
+      "input/greenness.json": "3a3578a4682cb5f4f381235be28de8f770e7ec0729c337594299662d6afe2d28"
+    }
+  }
+}

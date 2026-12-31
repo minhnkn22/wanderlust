@@ -281,6 +281,40 @@ def paint(town, made, rules, asphalt):
     return {k: v for k, v in done.items() if not v.is_empty}
 
 
+def inlays(rows, plane):
+    """Lines cut into existing surfaces. Keep the host's level, including on a raised median."""
+    by_finish = {}
+    for index, row in enumerate(rows):
+        message = f"Invalid inlay {index}"
+        try:
+            points = [plane.metres(lon, lat) for lon, lat in row["line"]]
+            width, over, finish = float(row["width"]), row["over"], row["finish"]
+        except (KeyError, TypeError, ValueError):
+            raise SystemExit(message)
+        if not math.isfinite(width) or width <= 0 or len(set(points)) < 2 or not np.isfinite(points).all():
+            raise SystemExit(message + ": give a positive width and at least two distinct points")
+        if not isinstance(over, list) or not over or not all(isinstance(k, str) and k for k in over):
+            raise SystemExit(message + ": over must list the original finishes")
+        if not isinstance(finish, str) or not finish or finish in ("sheet", "wall", "roof", "water"):
+            raise SystemExit(message + ": expected a surface finish")
+        area = LineString(points).buffer(width / 2, cap_style="flat", join_style="mitre", mitre_limit=2)
+        for name in set(over):
+            by_finish.setdefault(name, []).append((finish, area))
+    return by_finish
+
+
+def divide(piece, name, strips):
+    """Earlier strokes win. A line can cross a change of level without changing the kerb or the ground."""
+    for finish, area in strips:
+        if not piece.intersects(area): continue
+        within = cut(piece, area)
+        if within.is_empty: continue
+        yield finish, within
+        piece = less(piece, area)
+        if piece.is_empty: return
+    yield name, piece
+
+
 class Mesh:
     """Triangles of one finish. Metres serve as the texture layout."""
 

@@ -78,6 +78,25 @@ The game tells feet and wheels how high it is there: `town.footing.places.append
 `rules.json` holds what is usual in a region: the driving side, which has no default, kerb height, storey, usual widths and speeds, paint, how
 round a corner is. A place gives only what differs. Look the numbers up in the country's road standard and write down which one it was.
 
+## Strips set into the ground
+
+Use `paint` on a traced street for lane markings. A rail crossing or a border that continues across a raised footway can span several original finishes. Put `inlays` in the map corrections file. Give each line as pairs of longitude and latitude, with the width in metres.
+
+```json
+{
+  "inlays": [
+    {"line": [[1.0, 1.0], [1.0, 1.001]], "width": 0.07, "over": ["road", "concrete_road"], "finish": "rail"},
+    {"line": [[1.0, 1.0], [1.0, 1.001]], "width": 0.18, "over": ["road"], "finish": "dirt"}
+  ]
+}
+```
+
+The first matching strip owns the overlap. Each takes the host surface's slope and height, even when the same line crosses a kerb. A level crossing also needs a `flush` polygon where the tracks cut through an otherwise raised island. A strip does not lower that island, remove vertical kerbs or change vehicle routing. It affects only the horizontal surface triangles named by `over`.
+
+The builder splits triangles before writing a section. This adds vertices along each edge and costs polygon intersections at build time. With a sheet, matching materials share the same draw. Without a sheet each new finish can add one draw per section. There is no extra surface or texture layered on top. Use the town's existing finish names and leave enough width to survive the millimetre grid. For an incremental rebuild, `sheet` in the rules can be the previous town's ordered list of finishes in place of `true`. This keeps their texture-coordinate slots stable and appends new names, up to 32 in all.
+
+`tests/streets.py` checks a quarter on level ground and one rotated on a slope. It reads the final GLB triangles, the material indices of a packed sheet and the unaltered walking levels, walls and lanes.
+
 ## Streets traced over a photograph
 
 A map knows a street as a line and a number of lanes. Where a place is to look like itself, `"traced": "traced.json"` among the corrections names what somebody read off an aerial photograph of it: both kerbs, where the pavements end, islands and verges,
@@ -137,6 +156,8 @@ no street level in a dense town: level ground is then the better guess.
 With `"country": true` in the rules the ground around the roads comes along, as `land.bin`, and the roads are graded into it: level across, smooth along, with cuts and banks. Bridges in the open keep the
 height that was measured for them. Gravel and earth are then drawn as such and without paint. A town does that with `"dirt_roads": true`. With `"concrete_roads": true` what the map calls `surface=concrete`, often the deck of a bridge, gets the finish `concrete_road`. A pavement is raised by itself there, while in a town
 the whole block behind it lies as high. This part needs scipy as well. [tools/landscape](../landscape/README.md) has the order of work, `straighten.py` for roads that the map draws beside themselves, and `bridge.py`.
+
+On a large height grid the grader first visits blocks of 16 by 16 cells. It tests the individual cells only in blocks touched by a road or a bridge. The tests still include a corner or edge contact and keep the full resolution of the supplied ground.
 
 **Few houses in the country have a height on the map.** `"above": "../growth.npz"` in the rules, from the folder of the map, names a laser survey of how high things stand on the ground (`tools/measuring/ground.py`, as for
 `landscape/growth.py`). A house without a height or storeys then gets that of its roof, `known: laser`. Where a wood hides it or it was not yet built the guess stays, so set `storeys` to what is usual there: the usual 2 to 4

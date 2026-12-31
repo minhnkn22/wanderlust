@@ -1,0 +1,13 @@
+sm -> south (1485.047, 6.192723, 911.9182) speed 4.78114368673381 auto true
+south -> big_sur (1166.277, 84.61961, 1365.899) speed 6.25772557090951 auto true
+big_sur -> north (564.3818, 71.05536, 1466.947) speed 5.96763252181219 auto true
+north -> sf (412.0657, 26.59892, 399.0862) speed 6.0 auto true
+sf -> city (-580.6378, 26.79956, -380.4585) speed 4.0 auto true
+city -> sf_bush (-87.99579, 51.92324, 37.82027) speed 5.0 auto false
+sf_bush -> city (796.7742, 51.90028, -142.962) speed 6.9568522426798 auto true
+city -> sf (412.0657, 26.59892, 399.0862) speed 5.52876767893985 auto true
+sf -> north (-24.64772, 28.64003, -735.2884) speed 4.13608875766154 auto true
+north -> big_sur (112.083, 71.45645, -2047.459) speed 6.07607600699858 auto true
+big_sur -> south (-1213.288, 87.02234, -925.3683) speed 4.39052379962017 auto true
+south -> sm (-4580.438, 5.673991, -279.4711) speed 6.07547315263426 auto false
+THROUGH OK 323 checks

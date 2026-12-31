@@ -1,9 +1,11 @@
 extends Node3D
 ## The story on a model street: a journey out of data, places that are still plain blocks, Atum World's Walker and Ride and its panels, and saves of its own.
 
+const Through := preload("res://story/through.gd")
 const Approach := preload("res://story/approach.gd")
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
+const PacificLight := preload("res://story/pacific_light.gd")
 const Sheet := preload("res://addons/anka_world/streets/sheet.gd")
 const Dash := preload("res://addons/anka_world/streets/dash.gd")
 const Hands := preload("res://story/hands.gd")
@@ -67,6 +69,7 @@ var road_load_timeout_ms := 60000
 var _stood := true
 
 var rig := Rig.new()
+var air := PacificLight.new()
 var clock := Clock.new(34.01, 20.0, 8.1)
 var _eye_level := 1.0
 var _viewer := Transform3D()
@@ -129,17 +132,23 @@ var _bringing_bubueys := false
 var _bringing_scans := false
 var _scans_ready := false
 var _scans_loaded := {}
-var _scans_let_go := {}
 var _warm_ground := {}
 var _road_scans: RefCounted
 var _road_way := -1
+var route := Through.new()
+var _direction := 1
 var _road_on := false
+# First point on an unloaded neighbour. Only a live assisted drive may
+# resume itself, and only while the driver has not touched the controls.
+var _resume_at := Vector3.INF
 var _travelling := false
 var _road_place := {}
 var _lit_hour := -99.0
 var _auto_stop := {}
 var _auto_need := ""
 var _auto_wait := 0.0
+var _auto_rest_min := 0
+var _auto_pending := false
 var _auto_succeeded := false
 var _auto_ahead_id := ""
 var _refused_stops := {}
@@ -170,13 +179,22 @@ func _ready() -> void:
 	if not journey.open(journey_path):
 		push_error("Could not open journey data: " + journey_path)
 		return
+	route.open(journey)
+	# A link into a drive must never replace the traveller's own trip or album.
+	var drive := ""
+	if OS.has_feature("web"):
+		drive = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('drive') || ''"))
+	if not journey.data.get("drives", {}).has(drive): drive = ""
+	if not drive.is_empty(): saves += "-" + drive
 	clock.hour = journey.hour
 	clock.declination = float(journey.data.get("start", {}).get("declination", clock.declination))
 	clock.held = true
 
 	add_child(later)
 	add_child(rig)
-	rig.setup({"atmosphere": {"aerosol_depth": 0.06}})
+	rig.setup(PacificLight.profile())
+	add_child(air)
+	air.setup(rig)
 	# Two steps over 90 m are enough for a street and halve what the shade costs.
 	rig.sun.directional_shadow_max_distance = 90.0
 	rig.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -214,8 +232,10 @@ func _ready() -> void:
 	add_child(camera)
 
 	rig.sun_direction = clock.sun()
+	_tell_air()
 	rig.update_light()
 	rig.update_sky()
+	get_tree().call_group("coastal_lights", "light", 1.0 - rig.day)
 	for sh: Shell in shells.values(): _light_place(sh)
 
 	Panel_.fit(get_window(), Vector2i(1280, 720))
@@ -239,6 +259,8 @@ func _ready() -> void:
 		_restore(saved_data)
 		if not _restoring_road and journey.scene_spec(saved_data.journey.active_scene).has("road") and road == null:
 			_set_aside_missing_save()
+	elif not drive.is_empty() and not keep.has("auto"):
+		_begin_drive(journey.data.drives[drive])
 	elif not keep.has("auto"):
 		var m_prefix := legacy_malibu_saves
 		var r_prefix := legacy_road_saves
@@ -264,6 +286,9 @@ func _ready() -> void:
 
 ## Opens a candidate Town without disturbing the currently mounted scene. Returns null on failure.
 func _prepare_town(at: String) -> Town:
+	if not FileAccess.file_exists(at.path_join("town.json")):
+		push_warning("No installed street plan in " + at)
+		return null
 	var next := Town.new()
 	if OS.has_feature("web"):
 		next.later = later
@@ -399,7 +424,7 @@ static func _plain_wet(colour: Color, how := {}) -> Material:
 ## rails and delineators as it comes. The stretch's page has to bring that file with it.
 func _lay_roadside() -> void:
 	var look: Dictionary = _road_place.get("look", {})
-	if road == null or not look.has("roadside") or _bare_road("roadside"): return
+	if road == null or road is Through.Profile or not look.has("roadside") or _bare_road("roadside"): return
 	var edge: Dictionary = look.roadside.duplicate(true)
 	if _road_scans and _road_scans.has("gravel_road"): edge.gravel = _road_scans.picture("gravel_road", "diff")
 	if edge.has("stones") and not DirAccess.dir_exists_absolute(str(edge.stones)): edge.erase("stones")
@@ -411,20 +436,15 @@ static func _centre_line() -> Material:
 	return _plain_wet(Sheet.TINTS.line_yellow[1], {"level": true})
 
 
-func _road_look(place: Dictionary) -> Dictionary:
+func _road_surfaces(place: Dictionary) -> Dictionary:
 	if _road_scans == null:
 		var scan_dir := ROAD_SCANS_PARCEL if DirAccess.dir_exists_absolute(ROAD_SCANS_PARCEL) else "res://assets/scans"
 		_road_scans = Scanned.open(scan_dir)
 	# Wet keeps every material it makes. Only this candidate should own its scans and finishes.
 	var wet := Wet.new()
 	var look: Dictionary = place.look
-	var out := {
+	return {
 		"scans": _road_scans,
-		"ground": look.ground,
-		"sea": place.sea,
-		"bind": rig.bind,
-		"compress_land": not (OS.has_feature("web") and bool(JavaScriptBridge.eval("!!window.atumLandRaw"))),
-		"reach": 1600.0 if OS.has_feature("web") else 4000.0,
 		"finishes": {
 			"road": wet.over(_road_scans.surface("clean_asphalt"), {"level": true}),
 			"dirt": wet.over(_road_scans.surface("gravel_road", _tone(look.get("dirt"), Color(1.37, 1.68, 1.81))), {"level": true}),
@@ -448,6 +468,18 @@ func _road_look(place: Dictionary) -> Dictionary:
 			"steel": _plain_wet(Color(0.5, 0.51, 0.52), {"puddles": 0.0, "porous": 0.0}),
 		},
 	}
+
+
+func _road_look(place: Dictionary, with_surfaces := true) -> Dictionary:
+	var look: Dictionary = place.look
+	var out := {
+		"ground": look.ground,
+		"sea": place.sea,
+		"bind": rig.bind,
+		"compress_land": not (OS.has_feature("web") and bool(JavaScriptBridge.eval("!!window.atumLandRaw"))),
+		"reach": 1600.0 if OS.has_feature("web") else 4000.0,
+	}
+	if with_surfaces: out.merge(_road_surfaces(place))
 	# What a place says of its own plants and of the cars that stand there, as onward/road.gd takes them.
 	for more: String in ["plants", "cars"]:
 		if look.has(more) and not (more == "plants" and _bare_road("plants")): out[more] = look[more]
@@ -478,19 +510,24 @@ func _detach_road(next_road := {}, next := {}) -> Road:
 	if road == null:
 		return null
 	var old := road
+	if ride and not ride.models.is_empty():
+		ride.driver.release()
+		ride.traffic.setup(ride.traffic.net)
+		ride.models.clear()
+		ride.fleet.dress([])
 	if old.moved.is_connected(_on_road_moved):
 		old.moved.disconnect(_on_road_moved)
 	for parcel: String in journey.scene_spec(_mounted_scene).get("parcels", []):
 		if parcel not in next_road.get("parcels", []) and parcel not in next.get("parcels", []): Later.drop_pack(parcel)
 	road = null
 	_road_on = false
+	_resume_at = Vector3.INF
 	_road_place = {}
 	# A staged replacement shares the scan cache with this road.
 	if next_road.is_empty():
 		_road_scans = null
 		_scans_ready = false
 		_scans_loaded.clear()
-		_scans_let_go.clear()
 		_warm_ground = {}
 		Later.drop_pack(ROAD_SCANS_PARCEL)
 	camera.far = 2000.0
@@ -508,6 +545,7 @@ func _free_road(old_road: Road) -> void:
 
 func _road_known_in_file(spec: Dictionary, sid: String) -> bool:
 	var list_raw = JSON.parse_string(FileAccess.get_file_as_string(str(spec.get("road", ""))))
+	if spec.has("profile") and list_raw is Dictionary: list_raw = list_raw.get("segments", [])
 	if not list_raw is Array:
 		return false
 	for row in list_raw:
@@ -540,6 +578,7 @@ func _resolve_stretch_in(spec: Dictionary, candidate: Road, wanted_sid: String, 
 func _is_road_local(spec: Dictionary, start_stretch := "", allow_fallback := false) -> bool:
 	var stretches_dir := str(spec.get("stretches", ""))
 	var sid := start_stretch if not start_stretch.is_empty() else str(spec.get("start_stretch", ""))
+	if spec.has("profile"): return Through.local(spec, sid)
 	if sid.is_empty():
 		var list_raw = JSON.parse_string(FileAccess.get_file_as_string(str(spec.get("road", ""))))
 		if list_raw is Array and not list_raw.is_empty(): sid = str(list_raw[0].id)
@@ -571,13 +610,18 @@ func _warm_road_textures(ground: Dictionary) -> void:
 	for key in _scans_loaded.keys():
 		if _scans_loaded[key] and key.get_slice("/", 0) in names:
 			_scans_loaded.erase(key)
-			_scans_let_go[key] = true
+			_scans_ready = false
 
 
-func _ensure_road_scans(timeout_ms: int, ground := {}) -> bool:
+# Profile buildings use their own finishes. Detailed roads may acquire a
+# Fronts array several stretches after we have built the first ground.
+static func _wants_scan(row: Dictionary, wanted: Array, detailed: bool) -> bool:
+	return detailed or not row.get("keep_raw", false) or str(row.scan) in wanted
+
+
+func _ensure_road_scans(timeout_ms: int, ground := {}, detailed := true) -> bool:
 	var wanted := _ground_scans(ground)
-	var gone := func(key: String) -> bool: return not _scans_loaded.has(key) and key.get_slice("/", 0) in wanted
-	if _scans_ready and _road_scans != null and not _scans_let_go.keys().any(gone):
+	if _scans_ready and _road_scans != null and not FileAccess.file_exists(ROAD_SCANS_MANIFEST):
 		return true
 	if not OS.has_feature("web") or FileAccess.file_exists("res://assets/scans/clean_asphalt/clean_asphalt_diff.jpg"):
 		_road_scans = Scanned.open("res://assets/scans")
@@ -593,7 +637,7 @@ func _ensure_road_scans(timeout_ms: int, ground := {}) -> bool:
 		var base := str(parsed.get("base", ROAD_SCANS_PARCEL))
 		var missing := func(row: Dictionary) -> bool:
 			var key := "%s/%s" % [str(row.scan), str(row.part)]
-			return not _scans_loaded.has(key) and (not _scans_let_go.has(key) or str(row.scan) in wanted)
+			return not _scans_loaded.has(key) and _wants_scan(row, wanted, detailed)
 		var entries: Array = parsed.files.filter(missing)
 		var pending_paths := []
 		for row in entries:
@@ -643,12 +687,15 @@ func _ensure_road_scans(timeout_ms: int, ground := {}) -> bool:
 # supply it, so let the next candidate request the discarded channels again.
 func _release_road_buffers() -> void:
 	_warm_ground = {}
+	# The arrays in Fronts are weakly held. Keep the four compressed
+	# facade pairs while a detailed web road can still stream houses.
+	if OS.has_feature("web") and road != null and not road is Through.Profile and FileAccess.file_exists(ROAD_SCANS_MANIFEST):
+		return
 	if _road_scans:
 		_road_scans.release_raw()
 		for key in _scans_loaded.keys():
 			if _scans_loaded[key]:
 				_scans_loaded.erase(key)
-				_scans_let_go[key] = true
 				_scans_ready = false
 	Later.drop_pack(ROAD_SCANS_PARCEL)
 
@@ -700,18 +747,22 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 	# may set aside a saved trip. A failed download keeps that exact trip on N.
 	if not FileAccess.file_exists(str(spec.road)):
 		return {"ok": false, "reason": "open"}
-	if not FileAccess.file_exists(str(spec.stretches).path_join("manifest.json")) and not _is_road_local(spec, start_stretch, allow_fallback):
+	if not spec.has("profile") and not FileAccess.file_exists(str(spec.stretches).path_join("manifest.json")) and not _is_road_local(spec, start_stretch, allow_fallback):
 		if not start_stretch.is_empty() and not _road_known_in_file(spec, start_stretch):
 			return {"ok": false, "reason": "missing_stretch"}
 		return {"ok": false, "reason": "stretch"}
 	var place_raw = JSON.parse_string(FileAccess.get_file_as_string(str(spec.get("place", "res://data/place.json"))))
 	if not place_raw is Dictionary:
 		return {"ok": false, "reason": "place"}
-	if not await _ensure_road_scans(road_load_timeout_ms, place_raw.look.ground):
+	# A profile builds the deck as it loads. A detailed Road can stage its
+	# actual files before we spend the player's bandwidth on surface scans.
+	var profile := spec.has("profile")
+	if profile and not await _ensure_road_scans(road_load_timeout_ms, place_raw.look.ground, false):
 		return {"ok": false, "reason": "scans"}
-	var candidate := Road.new()
-	candidate.look = _road_look(place_raw)
-	_warm_road_textures(place_raw.look.ground)
+	var look := _road_look(place_raw, profile)
+	var candidate := route.make(spec, look)
+	candidate.look = look
+	if profile: _warm_road_textures(place_raw.look.ground)
 	if OS.has_feature("web") or not _is_road_local(spec, start_stretch, allow_fallback):
 		candidate.later = later
 		candidate.incremental = true
@@ -730,12 +781,33 @@ func _stage_road_candidate(spec: Dictionary, start_stretch := "", start_at := Ve
 	if not candidate.ready_stretch(sid):
 		candidate.bring(sid, 0.0)
 		var began := Time.get_ticks_msec()
+		var announced := false
 		while not candidate.ready_stretch(sid) and not candidate.failed_stretch(sid) and _worth_waiting(began, road_load_timeout_ms):
+			if not announced and hud.curtain.busy and Time.get_ticks_msec() - began > 2000:
+				hud.curtain.show_progress("Loading %s…" % str(spec.get("label", "the road")).get_slice(" · ", 0))
+				announced = true
 			await get_tree().process_frame
 	if not candidate.ready_stretch(sid):
 		candidate.cancel_bring(sid)
 		candidate.queue_free()
 		return {"ok": false, "reason": "stretch"}
+	# A partially restored local stretch can have the town marker without
+	# its lanes. Keep the occupied map until a complete one is available.
+	var local_town := str(spec.stretches).path_join(sid).path_join("town")
+	if not spec.has("profile") and FileAccess.file_exists(local_town.path_join("town.json")) and not FileAccess.file_exists(local_town.path_join("network.json")):
+		candidate.queue_free()
+		return {"ok": false, "reason": "start"}
+	if not profile:
+		if hud.curtain.busy and OS.has_feature("web"): hud.curtain.show_progress("Preparing road surfaces…")
+		if not await _ensure_road_scans(road_load_timeout_ms, place_raw.look.ground, true):
+			candidate.queue_free()
+			return {"ok": false, "reason": "scans"}
+		var surfaces := _road_surfaces(place_raw)
+		candidate.look.merge(surfaces)
+		# Materials added after Road.open also need the moving survey origin.
+		for mat: ShaderMaterial in surfaces.finishes.values() + surfaces.bridges.values():
+			candidate.materials.append(mat)
+		_warm_road_textures(place_raw.look.ground)
 	var at: Vector3 = resolved.at
 	if not candidate.start(sid, at, ROAD_SOON):
 		candidate.queue_free()
@@ -774,7 +846,7 @@ func _commit_road_candidate(scene_id: String, spec: Dictionary, staged: Dictiona
 	_cued.clear()
 	var retiring := _detach_road(spec)
 	_road_place = staged.place
-	clock.latitude = float(_road_place.latitude.value)
+	clock.latitude = float(spec.get("latitude", _road_place.latitude.value))
 	road = staged.road
 	road.moved.connect(_on_road_moved)
 	_lay_roadside()
@@ -787,6 +859,7 @@ func _commit_road_candidate(scene_id: String, spec: Dictionary, staged: Dictiona
 	walker.setup(road.here.town.footing)
 	if ride:
 		ride.carry_over(road.here.town, Vector3.ZERO, {"parked": road.here.parked.bodies() if road.here.parked else [], "net": road.here.net})
+		_flow(spec)
 		_fit_dash()
 	_free_road(retiring)
 	if old_net != null and (ride == null or ride.traffic == null or ride.traffic.net != old_net) and not owned_by_road:
@@ -815,8 +888,9 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF, 
 		return false
 	if road != null:
 		road.trim_to_current(_occupied_points())
-	var candidate := Road.new()
-	candidate.look = _road_look(place_raw)
+	var look := _road_look(place_raw)
+	var candidate := route.make(spec, look)
+	candidate.look = look
 	_warm_road_textures(place_raw.look.ground)
 	if OS.has_feature("web"):
 		candidate.later = later
@@ -836,7 +910,7 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF, 
 		return false
 	var retiring := _detach_road(spec)
 	_road_place = place_raw
-	clock.latitude = float(_road_place.latitude.value)
+	clock.latitude = float(spec.get("latitude", _road_place.latitude.value))
 	road = candidate
 	road.moved.connect(_on_road_moved)
 	_lay_roadside()
@@ -848,6 +922,7 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF, 
 	walker.setup(road.here.town.footing)
 	if ride:
 		ride.carry_over(road.here.town, Vector3.ZERO, {"parked": road.here.parked.bodies() if road.here.parked else [], "net": road.here.net})
+		_flow(spec)
 		_fit_dash()
 	if retiring != null:
 		retiring_out.append(retiring)
@@ -861,6 +936,20 @@ func _open_road(spec: Dictionary, start_stretch := "", start_at := Vector3.INF, 
 	return true
 
 
+## A light two-way flow for the open road. Ride carries these same cars
+## over changes of origin. A different map gets its own population.
+func _flow(spec: Dictionary) -> void:
+	var count := int(spec.get("passing", 0))
+	if count <= 0: return
+	for model: Dictionary in journey.data.get("traffic", []):
+		if FileAccess.file_exists(str(model.folder).path_join("body.glb.bin")):
+			ride.models.append(model)
+	if ride.models.is_empty(): return
+	ride.fleet.reach = 205.0
+	ride.fleet.dress(ride.models)
+	ride.traffic.fill(count, ride.fleet.kinds(ride.models))
+
+
 func _place_on_road(at: Vector3) -> void:
 	if road == null or road.here == null:
 		return
@@ -870,7 +959,11 @@ func _place_on_road(at: Vector3) -> void:
 	var best_away := INF
 	var best_pose := Transform3D.IDENTITY
 	var want_dir := Vector3(0, 0, -1) if _road_way < 0 else Vector3(0, 0, 1)
-	if net:
+	if road is Through.Profile:
+		var d: float = road.station(at)
+		best_pose = road.pose_at(d, _road_way)
+		placed = best_pose.origin.is_finite()
+	elif net:
 		for id in net.lanes.size():
 			if net.is_turn(id): continue
 			var on: Dictionary = net.project(id, at)
@@ -878,7 +971,13 @@ func _place_on_road(at: Vector3) -> void:
 			var score: float = on.away + (0.0 if w.dot(want_dir) > 0.0 else 40.0)
 			if score < best_away:
 				best_away = score
-				best_pose = Transform3D(Basis.looking_at(w), net.point(id, on.s))
+				# Choose the lane before allowing room to join it. A
+				# nearer side street should never win because of the gap.
+				var s: float = on.s
+				if net.lanes[id].next.size() > 1:
+					var length: float = net.length(id)
+					s = minf(s, length - minf(10., length*.45))
+				best_pose = Transform3D(Basis.looking_at(net.way(id,s)), net.point(id,s))
 				placed = true
 	if ride:
 		ride.driver.release()
@@ -917,15 +1016,35 @@ func _road_target() -> Vector3:
 	if road == null or road.here == null:
 		return Vector3.INF
 	var pin: Dictionary = journey.active_pin()
-	if not pin.is_empty() and str(pin.get("stretch", "")) == road.here.id and pin.at.is_finite():
+	if not road is Through.Profile and _direction > 0 and not pin.is_empty() and str(pin.get("stretch", "")) == road.here.id and pin.at.is_finite():
 		return pin.at
-	var to := road.onward(_road_way)
+	if not road is Through.Profile:
+		var gate := route.goal(_mounted_scene, road.here.id, _direction)
+		if gate.is_finite(): return gate
+	var to := road.onward(_road_way * _direction)
 	if to.is_finite():
 		return to
 	return Vector3.INF
 
 
+# Town waypoints such as the top and foot of an incline can be through
+# points. Keep steering to the next one only while the player asks for it.
+func _keep_driving(arrived: Dictionary) -> void:
+	if not ride or not ride.driver.driving_itself() or ride.driver.parking_state() != "": return
+	var to := Vector3.INF
+	if road and _road_on:
+		to = _road_target()
+	elif not road and arrived.get("drive_on", false):
+		to = journey.town_goal(journey.active_pin())
+		if not to.is_finite(): to = route.goal(_mounted_scene, "", _direction)
+	if to.is_finite() and not to.is_equal_approx(ride.driver.goal):
+		if not ride.go(to):
+			_road_on = false
+			hud.say("Take the wheel · G to resume", 3.)
+
+
 func _on_road_moved(by: Vector3) -> void:
+	if _resume_at.is_finite(): _resume_at += by
 	# Extras and their solids use the owning stretch's local coordinates.
 	if town != road.here.town:
 		_remove_extras(town.footing)
@@ -1100,7 +1219,6 @@ func _setup_car() -> void:
 		return
 	ride.view = "chase"
 	ride.arm = 2.6
-	ride.pulled_in.connect(_on_pulled_in)
 	ride.rejoined.connect(_on_rejoined)
 	ride.pull_in_aborted.connect(_on_pull_in_aborted)
 	_fit_dash()
@@ -1132,6 +1250,7 @@ func card_open() -> bool:
 
 
 func credit_text() -> String:
+	if road is Through.Profile: return str(road.options.credit)
 	if road != null and not _road_place.is_empty():
 		var credits: Array = _road_place.get("credits", [])
 		if not credits.is_empty(): return str(credits[0])
@@ -1225,8 +1344,23 @@ func _nearest_interaction() -> Dictionary:
 	return best
 
 
+## Region captions follow the car or walker in the local survey, independently
+## of which stop is pinned or how many kilometres this player has driven.
+static func _area_at(areas: Array, station: float, fallback: String) -> String:
+	if not is_finite(station): return fallback
+	for i in range(areas.size()-1, -1, -1):
+		if station >= float(areas[i][0]): return str(areas[i][1])
+	return fallback
+
+
 func hud_dict() -> Dictionary:
 	var info := journey.hud_state()
+	if road is Through.Profile and road.here:
+		var areas: Array = journey.scene_spec().get("areas_m", [])
+		if not areas.is_empty():
+			info.area = _area_at(areas, road.station(walker.body), info.area)
+	if ride and ride.seated:
+		info.coast = route.cue(_mounted_scene, road, ride.car.position, _direction, str(journey.scene_spec().get("label", "")))
 	var extra := []
 	if _retry_restore.is_valid():
 		# The retry notice must also be visible when the saved trip has its end card open.
@@ -1245,7 +1379,7 @@ func hud_dict() -> Dictionary:
 			extra.append(["R", "Roadside charge (+8%)"])
 		if journey.can_advance_cut():
 			var pin: Dictionary = info.pin
-			extra.append(["N", "Cut to " + str(pin.get("name", "next stop"))])
+			extra.append(["N", "Ride ahead · " + str(pin.get("name", "next stop"))])
 	info["extra_hints"] = extra
 	info["credit"] = credit_text()
 	info["through"] = _shot
@@ -1336,6 +1470,7 @@ func act(id: String) -> void:
 				_to_door = not _door_way.is_empty()
 				if not _to_door: _get_in()
 		"leave":
+			_resume_at = Vector3.INF
 			if not ride or not ride.seated:
 				return
 			# An arm in the window comes in first. While the car rolls nobody gets out anyway.
@@ -1375,17 +1510,14 @@ func act(id: String) -> void:
 				if not _auto_stop.is_empty():
 					_refused_stops[str(_auto_stop.get("id", ""))] = true
 				journey.trip.stop_charge()
-				_auto_stop = {}
-				_auto_need = ""
-				_auto_wait = 0.0
+				_clear_auto_service()
 				ride.cancel_pull_in(_road_target())
 				hud.say("Passing %s · Driving on" % refused_name, 4.0)
 				return
-			if ride.driver.driving_itself():
+			if ride.driver.driving_itself() or _resume_at.is_finite():
+				_resume_at = Vector3.INF
 				_road_on = false
-				_auto_stop = {}
-				_auto_need = ""
-				_auto_wait = 0.0
+				_clear_auto_service()
 				ride.driver.release()
 				hud.say("The wheel is yours", 2.5)
 				return
@@ -1394,12 +1526,13 @@ func act(id: String) -> void:
 				if to.is_finite() and ride.go(to):
 					_road_on = true
 					journey.line.did("autopilot")
-					hud.say("Autopilot north on Highway 1. Steer or brake to take over", 4.0)
+					hud.say("Autopilot on. Steer or brake to take over", 4.0)
 				else:
 					hud.say("No road leads there yet", 3.0)
 				return
 			var pin: Dictionary = journey.active_pin()
 			var to := journey.town_goal(pin)
+			if not to.is_finite(): to = route.goal(_mounted_scene, "", 1)
 			if to.is_finite() and ride.go(to):
 				journey.line.did("autopilot")
 				hud.say("Autopilot to %s. Steer or brake to take over" % pin.name, 4.0)
@@ -1447,14 +1580,17 @@ func act(id: String) -> void:
 
 
 # Commit the cut only once the destination exists. Later and the curtain keep processing while play is paused.
-func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, venue_id := "") -> void:
+func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, venue_id := "", passage := {}) -> void:
 	if hud.curtain.busy: return
 	_let_go()
 	_save_now()
 	_travelling = true
 	var occ := _scene_occasions(scene_id, at, venue_id, journey.hour)
 	ahead.ask(occ, true)
-	hud.curtain.across(func() -> void:
+	# The same curtain also serves deliberate jumps. Preserve U only when
+	# crossing a map boundary in the car, through the last frame of the fade.
+	hud.driving_across = not passage.is_empty()
+	await hud.curtain.across(func() -> void:
 		var spec := journey.scene_spec(scene_id)
 		var arrived := true
 		var staged := {}
@@ -1499,8 +1635,14 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 			_place_in_town(venue_id, at)
 		_travelling = false
 		if not arrived:
-			hud.say(_no_way(spec), 6.0)
+			if not passage.is_empty():
+				hud.set_hidden(false)
+				ride.driver.release()
+				ride.driver.drive.stop(ride.car.rotation.y)
+				route.delay()
+			hud.say(_no_way(spec, not passage.is_empty()), 6.0)
 			return
+		_arrive_by_road(passage)
 		journey.trip.stop_charge()
 		_release_aside_save()
 		if advance:
@@ -1512,7 +1654,44 @@ func _travel(scene_id: String, sid := "", at := Vector3.INF, advance := false, v
 			journey.active_scene = scene_id
 			_sync_clock_light(true)
 			_save_now()
-		await _settled())
+		await _settled()
+		if not passage.is_empty() and ride.seated:
+			ride.driver.drive.speed = minf(passage.speed, passage.to.get("max_speed", 24.5))
+			if passage.automatic:
+				var target := _road_target() if road else journey.town_goal(journey.active_pin())
+				if target.is_finite(): _road_on = ride.go(target) and road != null)
+	hud.driving_across = false
+
+
+func _arrive_by_road(passage: Dictionary) -> void:
+	_direction = int(passage.get("step", 1))
+	if passage.is_empty() or not ride or not ride.seated: return
+	var entry: Dictionary = passage.to
+	var at := _vec3(entry.at)
+	var direction := _vec3(entry.forward) * _direction
+	if road is Through.Profile:
+		ride.set_down(road.pose_at(float(entry.station_m), _direction))
+	else:
+		var lane := ride.traffic.net.nearest(at, direction, 40.)
+		if not lane.is_empty():
+			var net = ride.traffic.net
+			ride.set_down(Transform3D(Basis.looking_at(net.way(lane.lane,lane.s)), net.point(lane.lane,lane.s)))
+	walker.body = ride.car.position
+	yaw = 0.0
+	_sync_camera(0.)
+	if _direction > 0 and passage.from.has("passed"):
+		journey.leave_behind(passage.from.passed)
+
+
+func _cross_scene() -> bool:
+	if not ride or not ride.seated or hud.curtain.busy or _travelling: return false
+	var sid: String = road.here.id if road and road.here else ""
+	var crossing := route.crossing(_mounted_scene, sid, ride.car.transform, ride.driver.speed(), _direction)
+	if crossing.is_empty(): return false
+	var target: Dictionary = crossing.to
+	var passage := crossing.merged({"speed":ride.driver.speed(), "automatic":ride.driver.driving_itself()})
+	_travel(target.scene, target.get("stretch",""), _vec3(target.at), false, "", passage)
+	return true
 
 
 # A place brings its house, then its neighbours and its street, each in a picture of its own, and the first pictures of a new
@@ -1653,8 +1832,11 @@ func _place_in_town(venue_id: String, at: Vector3) -> void:
 		_show_places(at)
 
 
-func _no_way(spec: Dictionary) -> String:
-	return "Could not load %s right now. Check connection and press N to try again." % str(spec.get("label", "the next place")).get_slice(" · ", 0)
+func _no_way(spec: Dictionary, at_crossing := false) -> String:
+	var place := str(spec.get("label", "the next place")).get_slice(" · ", 0)
+	if at_crossing:
+		return "Could not load %s. Check the connection, then drive forward in a few seconds to retry." % place
+	return "Could not load %s right now. Check connection and press N to try again." % place
 
 
 ## Where the car stands for whoever comes into a town without a place in it to go to.
@@ -1738,6 +1920,20 @@ func _waiting_for_ground(at: Vector3) -> bool:
 	return next == null or not next.visible
 
 
+# The front axle can leave the surveyed ground before the origin of the
+# car does. Stop with all wheels supported, even when backing up. The
+# driver's yaw stays level when missing ground has already tipped the car.
+func _missing_deck() -> Vector3:
+	if road == null or road.here == null: return Vector3.INF
+	var p := ride.car.position
+	if _waiting_for_ground(p): return p
+	var speed := ride.driver.speed()
+	if absf(speed) < .001: return Vector3.INF
+	var end := p - ride.driver.pose.basis.z * (signf(speed) * ride._half.y)
+	if _waiting_for_ground(end): return end
+	return Vector3.INF
+
+
 func _process(dt: float) -> void:
 	if album.reviewing: return
 	if _restoring_road or _retry_restore.is_valid():
@@ -1765,18 +1961,30 @@ func _process(dt: float) -> void:
 	var moved := 0.0
 	var foot_speed := 0.0
 	if ride:
+		var brake := seated and not blocked and hud.keys.held("brake", "car")
+		if _resume_at.is_finite():
+			if not seated or not _road_on or not road or brake or wish != Vector2.ZERO:
+				_resume_at = Vector3.INF
+				_road_on = false
+			elif not blocked and not _waiting_for_ground(_resume_at):
+				_resume_at = Vector3.INF
+				_road_on = ride.go(_road_target())
+				hud.say("Driving on" if _road_on else "Take the wheel · G to resume", 2.)
 		var before_car := ride.car.transform
 		var before_lane := _debug_route_idx
 		var before_s := _debug_route_s
 		if _debug_cruise > 0.0 and seated and road != null and road.here != null:
 			_step_debug_cruise(minf(dt, 0.05))
 		else:
-			ride.step(dt, wish if seated else Vector2.ZERO, seated and not blocked and hud.keys.held("brake", "car"), 0.0, walker.body)
+			ride.step(dt, wish if seated else Vector2.ZERO, brake, 0.0, walker.body)
 		if seated:
-			if _waiting_for_ground(ride.car.position):
+			var missing := _missing_deck()
+			if missing.is_finite():
 				_debug_waited_ground = true
 				_debug_route_idx = before_lane
 				_debug_route_s = before_s
+				if _road_on and ride.driver.driving_itself() and not brake and wish == Vector2.ZERO:
+					_resume_at = missing
 				ride.set_down(before_car)
 				hud.say("Waiting for the next stretch of road", 2.0)
 			moved = Vector2(ride.car.position.x - before_car.origin.x, ride.car.position.z - before_car.origin.z).length()
@@ -1800,7 +2008,7 @@ func _process(dt: float) -> void:
 		_sync_clock_light(false)
 		# Autopilot service pull-in, charging/wait, rejoin, and empty-battery rescue (never strands anyone).
 		if seated and ride and ride.driver.driving_itself():
-			_step_auto_service(step_dt)
+			_step_auto_service(step_dt, trip_res.charge_done)
 			if journey.battery <= 0.0 and not journey.trip.is_charging() and ride.driver.parking_state() == "":
 				var resc := journey.rescue_battery()
 				_sync_clock_light(true)
@@ -1809,9 +2017,7 @@ func _process(dt: float) -> void:
 				hud.say(str(trip_res.notices[0]), 5.0)
 		else:
 			if not _auto_stop.is_empty():
-				_auto_stop = {}
-				_auto_need = ""
-				_auto_wait = 0.0
+				_clear_auto_service()
 			if not trip_res.notices.is_empty():
 				hud.say(str(trip_res.notices[0]), 5.0)
 	var did_cross := false
@@ -1829,6 +2035,7 @@ func _process(dt: float) -> void:
 		_to_leave = false
 		if seated: act("leave")
 	_sync_camera(dt)
+	air.follow(dt, camera.global_position, _where())
 	_show_you(dt)
 	if road != null and road.here != null:
 		if not did_cross:
@@ -1850,11 +2057,8 @@ func _process(dt: float) -> void:
 	if arrived.get("ok", false):
 		hud.say(str(arrived.get("message", "")), 7.0)
 		_save_now()
-		# If autopilot is driving north on Highway 1 and just reached a stop, keep driving north to the next one.
-		if road != null and _road_on and ride != null and ride.driver.driving_itself() and ride.driver.parking_state() == "":
-			var next_to := _road_target()
-			if next_to.is_finite():
-				ride.go(next_to)
+		_keep_driving(arrived)
+	if not blocked and _cross_scene(): return
 	_check_venue_cues()
 	_step_line(dt)
 	_tend_figure()
@@ -1877,12 +2081,12 @@ func _step_warm() -> void:
 	match _warm:
 		0:
 			if ride:
-				camera.cull_mask = 1 | Surroundings.LAYER | Surroundings.INSIDE
+				camera.cull_mask = 1 | Surroundings.LAYER | Surroundings.INSIDE | Surroundings.MIRROR | PacificLight.LAYER
 				camera.global_transform = ride.car.global_transform * ride.car.view(0.0, 0.0)
 				ride.car.show_at(0.0, camera, {"daylight": rig.day, "rain": 0.0, "inside": true, "cut": true})
 				ride.car.light(rig)
 		1:
-			camera.cull_mask = 1 | Surroundings.LAYER
+			camera.cull_mask = 1 | Surroundings.LAYER | PacificLight.LAYER
 			if ride:
 				ride.car.show_at(0.0, camera, {"daylight": rig.day, "rain": 0.0, "inside": false})
 				ride.car.light(rig)
@@ -1946,7 +2150,7 @@ func _scene_occasions(scene_id: String, at := Vector3.INF, venue_id := "", hour 
 		else:
 			names.append("drive")
 	elif scene_id != "":
-		names.append(scene_id)
+		names.append("coast" if spec.has("profile") else scene_id)
 	var lat := _scene_latitude(spec)
 	var hr := journey.hour if is_nan(hour) else hour
 	var sun_y := Clock.Atmosphere.sun_direction(lat, hr, clock.declination).y
@@ -1986,6 +2190,8 @@ func _ahead_step() -> void:
 		over.append("town")
 		over.append("bubueys")
 		over.append("sf_bush")
+	elif road is Through.Profile:
+		tag = "coast"
 	elif shells.has("sm/bubueys") and shells["sm/bubueys"].drawn():
 		tag = "bubueys"
 	elif from_home > 350.0:
@@ -2004,6 +2210,8 @@ func _ahead_step() -> void:
 			var away := Vector2(camera.global_position.x - b_at.x, camera.global_position.z - b_at.z).length()
 			if away < 2000.0:
 				soon.append("bubueys")
+	if journey.active_scene == "sm" and state() == "car":
+		soon.append("coast")
 	if journey.active_scene == "sm" and journey.earned_preview_count() >= 5:
 		soon.append("big_sur")
 	if journey.active_scene == "big_sur":
@@ -2175,6 +2383,7 @@ func _way_to_door() -> Array:
 
 ## Whoever is set down somewhere else is not on their way to a door any more, nor half through one, and the eye goes with them.
 func _let_go() -> void:
+	_resume_at = Vector3.INF
 	hands.clear()
 	_to_door = false
 	_to_leave = false
@@ -2500,19 +2709,23 @@ func _publish_web_state() -> void:
 	var payload := {
 		"ready": not _restoring_road,
 		"changing": hud.curtain.busy or _restoring_road,
+		"wordsHidden": hud.hidden,
 		"stood": _stood,
 		"x": walker.body.x,
 		"z": walker.body.z,
 		"seated": state() == "car",
+		"besideCar": ride != null and not ride.seated and ride.near(walker.body),
 		"view": (ride.view if state() == "car" else "shoulder" if you and over_shoulder else "eyes") if ride else "",
 		"who": who if you else "",
 		"hands": hands.words(),
 		"crossing": _crossing,
-		"itself": ride != null and ride.driver.driving_itself(),
+		"itself": ride != null and (ride.driver.driving_itself() or _resume_at.is_finite()),
 		"insides": (camera.cull_mask & Surroundings.INSIDE) != 0,
 		"drawn": shells.keys().filter(func(id): return shells[id].drawn()),
 		"beside": extra_shells.keys().filter(func(id): return extra_shells[id].drawn()),
 		"speed": absf(ride.driver.speed()) if ride else 0.0,
+		"station": road.station(walker.body) if road is Through.Profile and road.here else -1.0,
+		"direction": _direction,
 		"doorOpen": d_open,
 		"cardIndex": journey.card_index,
 		"endCardOpen": journey.end_card_open,
@@ -2571,6 +2784,7 @@ func snapshot() -> Dictionary:
 		"doors": door_states,
 		"ride": ride.state() if ride else kept.get("ride", {}),
 		"over_shoulder": over_shoulder,
+		"direction": _direction,
 		"who": _saved_who if _saved_who in FIGURES else who,
 		"journey": journey.snapshot(),
 		"hands": hands.state(),
@@ -2600,6 +2814,7 @@ func _restore(from: Dictionary) -> void:
 		_saved_who = ""
 	if from.get("journey") is Dictionary:
 		journey.restore(from.journey)
+	_direction = -1 if int(from.get("direction", 1)) < 0 else 1
 	hands.restore(from.get("hands"))
 	var saved_stretch := str(from.get("stretch", ""))
 	var saved_at: Vector3 = from.get("at", Vector3.INF) if from.get("at") is Vector3 else Vector3.INF
@@ -2635,6 +2850,27 @@ func _restore(from: Dictionary) -> void:
 		return
 	hud.show_streets()
 	_apply_saved_pose(from)
+
+
+## A new highlight enters by the same loading path as a returning trip.
+## Retire earlier lessons without awarding photos or changing money or distance.
+func _begin_drive(start: Dictionary) -> void:
+	journey.skip_opening()
+	for cp: Dictionary in journey.checkpoints:
+		if cp.id == start.next: break
+		journey.preview_stamps[cp.id] = true
+		journey.line.complete_stop(cp.id, false)
+	journey._complete_dormant_before(str(start.next))
+	journey.hour = float(start.hour)
+	var spec := journey.scene_spec(start.scene)
+	var at := _vec3(start.get("at", spec.get("start_at", [])))
+	var sid := str(start.get("stretch", spec.get("start_stretch", "")))
+	for cp: Dictionary in journey.checkpoints:
+		if cp.id == start.get("from", ""):
+			at = _vec3(cp.at)
+			break
+	_restoring_road = true
+	_restore_road_async.call_deferred({"start_view":start.view}, start.scene, sid, at)
 
 
 func _apply_saved_pose(from: Dictionary) -> void:
@@ -2690,7 +2926,17 @@ func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: Stri
 				_mount_scene(scene_id)
 			hud.show_streets()
 		journey.active_scene = scene_id
-		_apply_saved_pose(from)
+		if from.has("start_view"):
+			ride.enter()
+			ride.view = str(from.start_view)
+			if road:
+				_place_on_road(saved_at)
+			else:
+				_fill_town(saved_at)
+				_place_in_town("", saved_at)
+			_sync_clock_light(true)
+		else:
+			_apply_saved_pose(from)
 		hud.say("")
 	else:
 		journey.active_scene = _mounted_scene
@@ -2712,7 +2958,7 @@ func _restore_road_async(from: Dictionary, scene_id: String, saved_stretch: Stri
 		_publish_web_state()
 
 
-## Upcoming stretches along `_road_way` with offsets in `road.here`'s local frame so autopilot can plan across joins.
+## The survey can run either way. Look ahead in the direction of this trip.
 func _ahead_stretch_offsets(max_ahead := 2) -> Array:
 	if road == null or road.here == null:
 		return []
@@ -2726,7 +2972,7 @@ func _ahead_stretch_offsets(max_ahead := 2) -> Array:
 	var here_at := road.here.at
 	var out := []
 	for step in range(1, max_ahead + 1):
-		var idx := here_idx + _road_way * step
+		var idx := here_idx + _road_way * _direction * step
 		if idx < 0 or idx >= road.list.size():
 			break
 		var r: Dictionary = road.list[idx]
@@ -2735,7 +2981,7 @@ func _ahead_stretch_offsets(max_ahead := 2) -> Array:
 	return out
 
 
-func _step_auto_service(dt: float) -> void:
+func _step_auto_service(dt: float, charge_done := false) -> void:
 	if road == null or road.here == null or ride == null:
 		return
 	var pstate: String = ride.driver.parking_state()
@@ -2773,26 +3019,60 @@ func _step_auto_service(dt: float) -> void:
 		var sz := float(cand.at[1])
 		var sy: float = road.height_at(sx, sz)
 		var pt := Vector3(sx, sy if is_finite(sy) else ride.car.position.y, sz)
-		var res := ride.pull_in(pt, {"continue_to": _road_target(), "search_radius": 160.0})
+		# The closest lane can be a loop inside a campground. Only ask for
+		# a bay with an exit on the assisted route through this stretch.
+		var goal := _road_target()
+		var res := ride.pull_in(pt, {"continue_to": goal, "search_radius": float(cand.get("radius", 28.0)),
+			"on_route": ride.driver.route_to(goal)})
 		if res.get("ok", false):
 			_auto_stop = cand
 			_auto_need = chosen_need
 			_auto_wait = 0.0
+			_auto_pending = true
 			_auto_succeeded = false
 			hud.say("Pulling in at %s (%s) · G to pass" % [str(cand.name), journey.service_reason_text(chosen_need)], 5.0)
 		else:
 			_refused_stops[str(cand.id)] = true
 			hud.say("No clear shoulder at %s · Driving on" % str(cand.name), 4.5)
 	elif pstate == "parked" and not _auto_stop.is_empty():
+		# Ride emits pulled_in during its last moving step. Wait for the trip
+		# to count those metres first, or it will unplug a brand new charge.
+		if _auto_pending:
+			_auto_pending = false
+			_serve_parked_car()
+			return
 		if journey.trip.is_charging():
 			return
+		# Only a completed assisted charge can start a planned break.
+		# G rejoins with the full battery and clears the pending rest.
+		if charge_done and _auto_succeeded:
+			_auto_rest_min = int(_auto_stop.get("rest_after_charge_min", 0))
+			if _auto_rest_min > 0:
+				_auto_wait = 8.0
+				hud.say("Charged · %d min break in 8 seconds · G to leave now" % _auto_rest_min, _auto_wait)
+				_save_now()
+				return
 		_auto_wait = maxf(0.0, _auto_wait - dt)
-		if _auto_wait <= 0.0:
-			ride.rejoin(_road_target())
+		if _auto_wait > 0.0: return
+		if _auto_rest_min > 0:
+			var rest := journey.rest_in_car(_auto_rest_min)
+			_auto_rest_min = 0
+			_sync_clock_light(true)
+			hud.say(rest.message, 3.0)
+			_save_now()
+		ride.rejoin(_road_target())
 
 
-func _on_pulled_in(_stop: Dictionary) -> void:
+func _serve_parked_car() -> void:
 	if _auto_stop.is_empty():
+		return
+	# The lane projection might be within reach but its nearest *clear*
+	# bay can be further down the road. Use the same reach as a manual stop.
+	var point := Vector2(_auto_stop.at[0], _auto_stop.at[1])
+	var pos := ride.car.position
+	if point.distance_to(Vector2(pos.x, pos.z)) > float(_auto_stop.get("radius", 28.0)):
+		_refused_stops[str(_auto_stop.id)] = true
+		hud.say("No space near %s · Driving on" % str(_auto_stop.name), 4.5)
 		return
 	var res := journey.use_service(_auto_stop, _auto_need)
 	_auto_succeeded = bool(res.get("ok", false)) and (journey.trip.is_charging() or bool(res.get("gained", false)))
@@ -2803,27 +3083,56 @@ func _on_pulled_in(_stop: Dictionary) -> void:
 	_save_now()
 
 
-func _on_rejoined() -> void:
-	if not _auto_stop.is_empty() and _auto_succeeded:
-		_refused_stops[str(_auto_stop.get("id", ""))] = true
+func _clear_auto_service() -> void:
 	_auto_stop = {}
 	_auto_need = ""
 	_auto_wait = 0.0
+	_auto_rest_min = 0
 	_auto_succeeded = false
+	_auto_pending = false
+
+
+func _on_rejoined() -> void:
+	if not _auto_stop.is_empty() and _auto_succeeded:
+		_refused_stops[str(_auto_stop.get("id", ""))] = true
+	_clear_auto_service()
+	var resumed := ride.driver.driving_itself()
 	if road != null:
-		_road_on = true
-	hud.say("Back on the road", 3.5)
+		_road_on = resumed
+	hud.say("Back on the road" if resumed else "Take the wheel · G to resume", 3.5)
 
 
 func _on_pull_in_aborted(reason: String) -> void:
 	var name_txt := str(_auto_stop.get("name", "stop"))
 	if not _auto_stop.is_empty():
 		_refused_stops[str(_auto_stop.get("id", ""))] = true
-	_auto_stop = {}
-	_auto_need = ""
-	_auto_wait = 0.0
-	_auto_succeeded = false
+	_clear_auto_service()
 	hud.say("Passing %s (%s) · Driving on" % [name_txt, reason], 4.5)
+
+
+func _tell_air() -> void:
+	# The low sun can put the shadow of a distant bluff across the whole
+	# lane. One map keeps that shadow continuous right up to the bonnet.
+	# Use the detailed two-split map in town and under a higher sun.
+	var low := 1.0 - smoothstep(.15, .42, rig.sun_direction.y) if road != null else 0.0
+	var mode := DirectionalLight3D.SHADOW_ORTHOGONAL if low > .5 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	if rig.sun.directional_shadow_mode != mode: rig.sun.directional_shadow_mode = mode
+	rig.sun.directional_shadow_pancake_size = lerpf(20.0, 360.0, low)
+	air.tell(_where(), clock.hour, camera.global_position.y if camera.is_inside_tree() else 0.0, journey.day, clock.declination)
+
+
+## Latitude and longitude of the eye.
+func _where() -> Vector2:
+	var eye := camera.global_position if camera.is_inside_tree() else Vector3.ZERO
+	if road is Through.Profile and road.here != null:
+		# The moving origin carries an exact WGS84 sample in this section.
+		var survey = road.here.profile
+		var middle: int = survey.s.size() / 2
+		return PacificLight.place({"latitude": survey.lat[middle], "longitude": survey.lon[middle]}, eye - road.here.position - survey.points[middle])
+	if road != null and road.here != null:
+		for row: Dictionary in road.list:
+			if row.id == road.here.id: return PacificLight.place(row, eye - road.here.position)
+	return PacificLight.place(town.plan, eye) if town else Vector2.INF
 
 
 func _sync_clock_light(force := false) -> void:
@@ -2831,9 +3140,17 @@ func _sync_clock_light(force := false) -> void:
 	if not force and absf(clock.hour - _lit_hour) < 0.02:
 		return
 	_lit_hour = clock.hour
+	# A road crosses latitudes as the origin moves. Towns keep the fixed
+	# clock of their baked lighting, including the first frame after a load.
+	if road != null:
+		var location := _where()
+		if location.is_finite(): clock.latitude = location.x
 	rig.sun_direction = clock.sun()
+	if force: air.settle()
+	_tell_air()
 	rig.update_light()
 	rig.update_sky()
+	get_tree().call_group("coastal_lights", "light", 1.0 - rig.day)
 	for sh: Shell in shells.values():
 		for one in [sh.root, sh.outside]:
 			if one != null and one.has_method("set_hour"):
@@ -2945,11 +3262,18 @@ func _photo_stop_ids() -> Array:
 	# A flag from an earlier visit says where we have been. Only the
 	# current position can tell us where this picture was taken.
 	var out := []
+	# near_stop checks the checkpoint's registered scene AND local frame.
+	# A through stop can have a working location before its activities open.
 	for stop: Dictionary in journey.line.stops:
-		if str(stop.get("scene", "")) != journey.active_scene: continue
 		var cp := str(stop.get("checkpoint", stop.id))
 		if _ask_line(PackedStringArray(["near_stop", cp])):
 			out.append(str(stop.id))
+	if road is Through.Profile and road.here:
+		for site in road.here.get_children():
+			if not site.has_method("photo_at"): continue
+			var id := str(site.photo_at(walker.body - road.here.position))
+			if not id.is_empty() and id not in out and not journey.line.stop_by_id(id).is_empty():
+				out.append(id)
 	return out
 
 

@@ -1,0 +1,61 @@
+{
+ "url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-122.4845%2C37.8240%2C-122.4750%2C37.8340&bboxSR=4326&imageSR=4326&size=558%2C741&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+ "bounds": [
+  -122.4845,
+  37.82269220430107,
+  -122.475,
+  37.835307795698924
+ ],
+ "shape": [
+  741,
+  558
+ ],
+ "sha256": "f485386b824e7545b73eb5b790097dab505f750bbbb7e14a5b7fa1284b493060",
+ "credit": "Map services and data available from U.S. Geological Survey, National Geospatial Program.",
+ "terms": "https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map",
+ "service": "USGS 3DEP bare-earth elevation service",
+ "read_utc": "2026-12-31",
+ "description": "Heights at the northern highway landing, sampled in metres with the GeoTIFF pixel centres. The installed 64 m terrain is coarser. Use the median of the first six metres on each side to set the crown of the final deck.",
+ "units": [
+  "longitude",
+  "latitude",
+  "elevation_m"
+ ],
+ "samples": [
+  [
+   -122.480903294,
+   37.832310162,
+   73.637
+  ],
+  [
+   -122.480858057,
+   37.832313488,
+   73.697
+  ],
+  [
+   -122.480812821,
+   37.832316813,
+   73.754
+  ],
+  [
+   -122.480767584,
+   37.832320139,
+   73.832
+  ],
+  [
+   -122.480722348,
+   37.832323465,
+   73.898
+  ],
+  [
+   -122.480677111,
+   37.832326791,
+   73.232
+  ],
+  [
+   -122.480631874,
+   37.832330116,
+   68.765
+  ]
+ ]
+}

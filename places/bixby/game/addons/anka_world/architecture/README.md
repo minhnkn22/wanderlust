@@ -116,6 +116,11 @@ Rain runs down from every ledge and dirt splashes up from the pavement, because 
 room behind each window from four numbers: a back wall with shelves or furniture, curtains, a blind or slats by its seed, a lamp of its own warmth after
 dark, and before all of it a mirror of the sky above and the street below. Three pictures between them (palettes, the scan and its relief). One draw each.
 
+Give every vertex of a window the same colour payload (seed, lamp, kind). `sash.gdshader` reads it flat
+so the same blind stays behind the glass when the camera moves. UV and the reflected view still vary across
+the pane. This uses the same mesh, draws and textures. On a rendering device run
+`godot --path . --script tests/anka_sash_views.gd` to check a lit upper sash and a shop from opposite angles.
+
 `Frames.DEFAULTS`, `EntryLights.DEFAULTS` and `WindowLight.DEFAULTS` list every size a style may
 override. The node `Frames.build` returns carries `panes`, `members` and
 `triangles` as metadata, `EntryLights` has `fittings`, `lights` and

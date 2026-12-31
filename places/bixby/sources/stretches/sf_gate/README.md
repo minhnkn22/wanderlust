@@ -1,5 +1,25 @@
 # The Golden Gate Bridge from Fort Point: the facts
 
+## Marin approach · 31 December 2026
+
+From Marine Drive, the older deck ended in mid-air. It stopped at 1,900 m along the laser axis with its last height taken at 1,880 m. The installed hills are only about 22 m high at that end of the straight line. The updated bridge follows the bend into the headland. This is the view from the approach below the bridge. The playable car continues into the city.
+
+- **Measured alignment.** [marin.py](marin.py) projects both carriageways in the [retained survey](../../through/lane_ways.bin) into the original tower frame. The northbound way is 1557712986. The other direction uses 1557712987 and 1321812310. The straight part places the mapped midpoint about 1.5 m off the laser axis. Subtract that offset before fitting the bend. Use the mean of the last two projected stations for the landing, 2,046.901 m along the axis and 65.815 m west of it. These are coordinates in the model, not claims of millimetre accuracy. © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright). The north query, timestamp and original response hash are in [the lane record](../../through/lane_counts.json).
+- **Measured height.** Keep all deck observations through station 1,920. The next and final level is 74 m, rounded from three central samples on the upper highway bench. The [seven readings](marin_elevation.json) include the actual raster bounds, source URL and hash. The service expanded the requested north and south limits to give square pixels. Map services and data available from U.S. Geological Survey, National Geospatial Program. [National Map terms](https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map).
+- **Inferred structures.** The [District's description of the north viaduct](https://www.goldengate.org/district/district-projects/seismic-retrofit/phase-1/) gives four support towers and five spans between the N2 and N11 supports. The [historic evaluation](https://www.goldengate.org/assets/1/6/suicide-deterrent-historic-resources-evaluation-report.pdf#page=128) supplies the 175 ft nominal span length and approximate dimensions of the anchorage. Follow this spacing around the bend. The second pylon, anchorage, concrete end supports and the north cable tail are approximations. Set their feet from the installed 64 m grid. Check both possible cell diagonals at the footprint so that the rendered supports reach the hillside even where it differs from the survey.
+
+The regional sheet owns the survey fit. Atum World bends the slabs, railings, trusses and lamps together before writing the same five mesh groups. The new model has 22,920 triangles and 5,093 strands. It takes 2,470,988 bytes, an increase of 133,440 bytes before compression. The towers, hanger count and main span measurements stay unchanged.
+
+From the place root with the pinned tools installed, regenerate and check the model offline. For an independent elevation comparison, add `--raster /path/to/the/original.tif` to the last command.
+
+```sh
+python3 -I sources/stretches/sf_gate/sheet.py
+PYTHONPATH=atum python3 -m tools.streets.suspension sources/stretches/sf_gate/bridge.json game/data/story/sf_fort/bridge
+python3 sources/stretches/sf_gate/check_marin.py
+```
+
+## Earlier measurements
+
 Slice 11 of `docs/end-to-end.md`. What is known about the bridge and the shore below it, before anything is built.
 Each number is **M** measured, **I** inferred or **V** invented.
 
@@ -180,7 +200,7 @@ The page itself is 222 MB (146 MB travel as 87), since it brings the engine, fiv
 ## Not yet known
 
 - The laser strip ends 260 m east of the bridge; Marine Drive east of that needs its own cut (step 3).
-- The north end beyond the tower (pylon, viaduct, anchorage) is inferred from the south: nobody stands nearer than 1.7 km.
+- The northern roadway alignment has been fitted. Support shapes and the internal arrangement of the anchorage are still inferred.
 - Tide datums from NOAA.
 
 Nothing here is about people or private homes.

@@ -1,0 +1,65 @@
+{
+  "previous": "ee3f2a11dfe296c1ce90bf917a46a482fb6f4df2",
+  "insets": {
+    "south_003": {
+      "old_bytes": 50854,
+      "new_bytes": 168767
+    },
+    "south_011": {
+      "old_bytes": 44299,
+      "new_bytes": 144567
+    },
+    "south_015": {
+      "old_bytes": 52969,
+      "new_bytes": 202706
+    },
+    "north_000": {
+      "old_bytes": 55727,
+      "new_bytes": 216615
+    }
+  },
+  "legs": {
+    "south": {
+      "roads": 24,
+      "land": 32,
+      "changed": 32,
+      "initial_bytes": 14777267,
+      "current_bytes": 16239711,
+      "delta": 1462444,
+      "changed_lane_count_m": 32110.85,
+      "largest_deck_change": {
+        "metres": 23.598,
+        "section": "south_003",
+        "station_m": 11999.377
+      }
+    },
+    "north": {
+      "roads": 36,
+      "land": 36,
+      "changed": 36,
+      "initial_bytes": 7628244,
+      "current_bytes": 8709876,
+      "delta": 1081632,
+      "changed_lane_count_m": 97224.0,
+      "largest_deck_change": {
+        "metres": 6.537,
+        "section": "north_003",
+        "station_m": 13415.077
+      }
+    }
+  },
+  "lane_changes_km": 129.335,
+  "boot_web": 58854402,
+  "before_boot_web": 58771425,
+  "transferred_bytes_with_all_parts": 1126107640,
+  "prior_bytes_with_all_parts": 1123481214,
+  "release": "v-d748b44cc8b6",
+  "streamed_resources": 11113,
+  "archive": {
+    "sha256": "0b620cf4b18d403781eb9c9f8dc9039d3a8a56da8f5073931d0beac93af8c674",
+    "bytes": 1129405727,
+    "files": 11169
+  },
+  "startup_resources": 1058,
+  "decoded_stream_bytes": 2010117536
+}

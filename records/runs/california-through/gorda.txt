@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DRIVE plaskett dir=1 along=4176.70214551687 width 1.95m grade=0.06128514325711 deck difference=0.0004997253418 stops=0 route=[51, 114, 49, 126, 47, 138, 45, 123, 55, 122, 43, 96, 41, 155, 39, 85, 37, 116, 35, 180, 33, 136, 31, 159, 29, 166, 27, 173, 25, 102, 23, 157, 21, 134, 19]
+DRIVE plaskett dir=-1 along=4176.8631208539 width 1.95m grade=0.06065726616874 deck difference=0.00049996376038 stops=0 route=[20, 133, 22, 156, 24, 100, 26, 171, 28, 164, 30, 158, 32, 135, 34, 178, 36, 115, 38, 84, 40, 154, 42, 94, 44, 121, 56, 124, 46, 137, 48, 125, 50, 112, 52]
+DRIVE willow_creek dir=1 along=2499.97065067291 width 1.95m grade=0.09137446574785 deck difference=0.0004950761795 stops=0 route=[14, 59, 12, 56, 30]
+DRIVE willow_creek dir=-1 along=2499.63498544693 width 1.95m grade=0.08905264735659 deck difference=0.00049310922623 stops=0 route=[31, 57, 13, 58, 15]
+MEET plaskett/willow_creek dir=1 line=0.02623567730188 height=0.00000023841858 +/-120 m lane=0.11284410953522 height=0.00368356704712 xyz=(239.709, 61.62, 1984.0) delta=(-0.032043, -0.000999, 0.0)
+MEET plaskett/willow_creek dir=-1 line=0.02850644849241 height=0.0000002682209 +/-120 m lane=0.10025074332952 height=0.00294750928879 xyz=(244.179, 61.691, 1984.0) delta=(-0.034973, 0.0, 0.0)
+DRIVE gorda dir=1 along=2819.59443902969 width 1.95m grade=0.08492628266853 deck difference=0.00051307678223 stops=0 route=[18, 62, 16, 75, 14, 72, 30, 56, 28, 41, 26, 71, 24, 47, 22, 54, 20]
+DRIVE gorda dir=-1 along=2819.63514328003 width 1.95m grade=0.0849794828625 deck difference=0.00050038099289 stops=0 route=[21, 52, 23, 45, 25, 70, 27, 40, 29, 55, 31, 73, 15, 74, 17, 60, 19]
+BRIDGE way_122142050 moved 0.00390625 m, drawn by willow_creek
+MEET willow_creek/gorda dir=1 line=0.0009765625 height=0.00000005960464 +/-120 m lane=0.0022520837374 height=0.00202549993992 xyz=(40.153, 39.742, 1088.0) delta=(-0.000977, 0.0, 0.0)
+MEET willow_creek/gorda dir=-1 line=0.0009765625 height=0.00000000745058 +/-120 m lane=0.00306895188987 height=0.00288932025433 xyz=(43.815, 39.731, 1088.0) delta=(-0.000977, 0.0, 0.0)
+NATIVE LANE CHECKS 170 FAILED 0 VEHICLE SAMPLES 6386

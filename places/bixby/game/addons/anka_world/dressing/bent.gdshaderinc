@@ -1,7 +1,14 @@
 // Sheet metal that was pushed in: vehicles/wreck.gd gives how far each place of a car has gone, in a coarse grid, and every finish of the car follows it.
 // xyz: metres it moved. w: above 0 how much it was squeezed along the car, which folds it, below 0 how much it was scraped.
 uniform bool bends = false;
+uniform bool sheet_metal = false;
+uniform bool flat_pane = false;
 uniform sampler3D bent_grid : filter_linear, repeat_disable, hint_default_black;
+// The hit changes the physical grid immediately. Ease the visible metal
+// from the previous hit over the short collapse interval of the shell.
+uniform sampler3D bent_before : filter_linear, repeat_disable, hint_default_black;
+uniform float bent_fraction = 1.;
+uniform bool bent_prior = false;
 uniform vec3 bent_from;
 uniform vec3 bent_step = vec3(1.);
 // Metres from the middle to where a bonnet ends.
@@ -9,7 +16,11 @@ uniform float bent_lid = .7;
 
 vec4 bent_by(vec3 p) {
 	vec3 many = vec3(textureSize(bent_grid, 0));
-	return textureLod(bent_grid, ((p - bent_from) / bent_step + .5) / many, 0.);
+	vec3 uvw = ((p - bent_from) / bent_step + .5) / many;
+	vec4 now = textureLod(bent_grid, uvw, 0.);
+	if (bent_fraction >= 1.) return now;
+	vec4 previous = bent_prior ? textureLod(bent_before, uvw, 0.) : vec4(0.);
+	return mix(previous, now, bent_fraction);
 }
 
 float bent_seed(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -23,8 +34,48 @@ float bent_hills(vec3 p) {
 		mix(mix(bent_seed(i + o.xxy), bent_seed(i + o.yxy), f.x), mix(bent_seed(i + o.xyy), bent_seed(i + o.yyy), f.x), f.y), f.z) * 2. - 1.;
 }
 
+// Transverse crests behind the bumper, diagonal ones on the door and
+// crosswise ones at the roof rail. Keep the pattern in the original sheet
+// as the car slides along the obstacle. One period spans roughly 30 cm.
+vec3 bent_crests(vec3 p) {
+	float x = sqrt(p.x*p.x + .0064);
+	float z = abs(p.z);
+	vec3 q = vec3(z + .27*x + .12*p.y, p.y + .26*p.z, x + .34*p.z);
+	q += vec3(.047, .034, .052) * sin(vec3(6.3*x + 4.*p.y, 5.6*p.z, 4.8*p.z + 2.*p.x));
+	return q / vec3(.32, .27, .37);
+}
+
+// Equivalent shortening at the three creases. A press into the flank
+// takes up the old scrape channel, even if the nose is still crushed.
+vec3 bent_load(vec3 p, vec4 by) {
+	vec3 strain = vec3(max(by.w, 0.), 0., 0.);
+	strain.x = max(strain.x, .28 * smoothstep(.06, .46, abs(by.z)));
+	strain.x *= smoothstep(.015, .16, abs(by.z));
+	strain.y = .35 * smoothstep(.04, .38, abs(by.x));
+	strain.z = .42 * smoothstep(.025, .32, -by.y) * smoothstep(.85, 1.33, p.y);
+	return clamp(strain, vec3(0.), vec3(.65)) * smoothstep(.12, .34, p.y);
+}
+
+vec3 bent_sheet(vec3 p, vec4 by) {
+	vec3 e = bent_load(p, by);
+	if (dot(e, e) < 1e-9) return vec3(0.);
+	// The two slopes of a zigzag keep their length as the projected
+	// run shrinks. Peak amplitude = wavelength / 4 * sqrt(1 - (1-e)^2).
+	// The lid has already taken much of it. Clip compound peaks at 55 mm.
+	vec3 wave = 1. - 4. * abs(fract(bent_crests(p)) - .5);
+	vec3 lift = wave * vec3(.049, .033, .053) * sqrt(e * (2. - e));
+	float lid = smoothstep(.52, .81, p.y) * (1. - smoothstep(.74, 1.13, abs(p.x) / max(bent_lid, .01)));
+	vec3 radial = vec3(p.x * (1. - .9*lid), p.y - .51 + .4*lid, 0.);
+	vec3 fold = radial / (.14 + length(radial)) * lift.x;
+	fold.x += clamp(p.x * 1.5, -1., 1.) * lift.y;
+	fold.y += lift.z;
+	return fold * (.055 / max(.055, length(fold)));
+}
+
 vec3 bent_place(vec3 p) {
 	vec4 by = bent_by(p);
+	if (flat_pane) return p + by.xyz;
+	if (sheet_metal) return p + by.xyz + bent_sheet(p, by);
 	// A sheet that gets shorter by the share e while its length stays is thrown into folds as high as wave / pi * sqrt(e). Steel takes a few wide ones with sharp backs, and no two are alike.
 	float e = max(by.w, 0.);
 	if (e > 0.) {

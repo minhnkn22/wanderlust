@@ -56,6 +56,8 @@ func cut(hit: Dictionary) -> Dictionary:
 func _land(blow: Dictionary, energy: float, heard := true) -> Dictionary:
 	var surface := Blow.surface(blow.on, blow.shape)
 	var came := Blow.land(blow)
+	# A complete facade can have a glass window behind its shared wall mesh.
+	surface = came.get("surface", surface)
 	_mark(blow, came, energy, heard, surface)
 	landed.emit(blow, came, surface)
 	return came
@@ -90,6 +92,11 @@ func bang(sheet: Dictionary, at: Vector3, normal := Vector3.UP, exclude: Array[R
 		felt[key] = true
 		var strong: float = minf(hit.area / MAN, 3.0) * PUSH if hit.collider is RigidBody3D and who == null else HEAP if who and not (hit.collider is RigidBody3D or hit.collider is CharacterBody3D or hit.collider is PhysicalBone3D) else PUSH
 		var blow := Blow.of(hit.position, hit.way + Vector3.UP * 0.33, 0.0, hit.share * strong, "blast", {"on": hit.collider, "by": by, "share": hit.share, "open": hit.open, "from": at})
+		# The sheet can tune vehicle motion independently of the force on a
+		# single panel. Both receive the same cover and distance attenuation.
+		if hit.collider.has_meta("car"):
+			var scale: float = sheet.blast.get("vehicle_impulse", 1400.0)
+			blow.vehicle_push = maxf(0., scale) * hit.share
 		landed.emit(blow, Blow.land(blow), Blow.surface(hit.collider))
 	_scatter(flying, felt)
 	if impact: impact.strike(at, out, -out, 20000.0, Blow.surface(below.get("collider"), below.get("shape", -1), "earth"))
@@ -107,7 +114,8 @@ func _scatter(flying: Array[Dictionary], felt: Dictionary) -> void:
 		if took[key] <= EACH and (who or hit.collider is RigidBody3D):
 			felt[key] = true
 			var came := Blow.land(blow)
-			landed.emit(blow, came, Blow.surface(hit.collider, hit.shape))
+			hit.surface = came.get("surface", Blow.surface(hit.collider, hit.shape))
+			landed.emit(blow, came, hit.surface)
 			hit.broke = came.get("broke", false)
 	# Which of them is seen is left to chance, or all would lie where the grenade lay.
 	var seen := 0
@@ -120,7 +128,7 @@ func _scatter(flying: Array[Dictionary], felt: Dictionary) -> void:
 		on[hit.collider] = on.get(hit.collider, 0) + 1
 		if hit.distance < CRATER or on[hit.collider] > EACH_MARKS: continue
 		seen += 1
-		_mark(Blow.out_of(hit, "fragment"), {"broke": hit.get("broke", false)}, hit.energy)
+		_mark(Blow.out_of(hit, "fragment"), {"broke": hit.get("broke", false)}, hit.energy, true, hit.get("surface", Blow.surface(hit.collider, hit.shape)))
 
 
 # Something came apart, by a blow or where it landed.

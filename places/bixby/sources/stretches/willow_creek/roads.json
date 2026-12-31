@@ -1,0 +1,36 @@
+{
+ "map": "map",
+ "photo": "../../../build/willow_creek/aerial.png",
+ "area": {
+  "at": [
+   -1792,
+   -1792
+  ]
+ },
+ "step": 1,
+ "houses": {
+  "clear": 1.0,
+  "most": 8
+ },
+ "paint": {
+  "photo": "../../../build/willow_creek/aerial_fine.png",
+  "area": {
+   "at": [
+    -800.0,
+    -1792.0
+   ]
+  },
+  "step": 0.4,
+  "roads": [
+   "primary"
+  ],
+  "older": [
+   "../../../build/willow_creek/aerial_fine_2022.png"
+  ]
+ },
+ "roads": {
+  "primary": 7.3,
+  "unclassified": 5.0,
+  "residential": 4.6
+ }
+}

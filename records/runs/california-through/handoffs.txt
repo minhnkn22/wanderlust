@@ -1,0 +1,50 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCENE sm: streets 81 ms, places 951 ms
+DASH sm 326.6 ms
+STORY READY at (441.9695, 13.73, 1226.894)
+DASH south_000 4.8 ms
+SCENE south: road 19 ms
+sm -> south (1485.047, 6.192723, 911.9182) speed 4.78114368673381 auto true
+DASH south_119 5.4 ms
+DASH gorda 9.2 ms
+SCENE big_sur: road 349 ms
+south -> big_sur (1166.277, 84.61961, 1365.899) speed 6.29721202254863 auto true
+DASH bixby 28.1 ms
+DASH north_000 4.7 ms
+SCENE north: road 19 ms
+big_sur -> north (564.3818, 71.05536, 1466.947) speed 5.96763252181219 auto true
+DASH north_061 2.5 ms
+DASH fort_point 1.6 ms
+SCENE sf: road 607 ms
+north -> sf (412.0657, 26.59892, 399.0862) speed 6.0 auto true
+DASH city_lincoln 4.3 ms
+SCENE city: road 31 ms
+sf -> city (-580.6378, 26.79956, -380.4585) speed 4.0 auto true
+DASH city_nob_hill 1.8 ms
+DASH city 15.0 ms
+SCENE sf_bush: streets 229 ms, places 308 ms
+city -> sf_bush (-87.99579, 51.92324, 37.82027) speed 5.0 auto false
+DASH city_nob_hill 1.8 ms
+SCENE city: road 5 ms
+sf_bush -> city (796.7742, 51.90028, -142.962) speed 6.95685460735633 auto true
+DASH city_lincoln 4.5 ms
+DASH fort_point 1.6 ms
+SCENE sf: road 482 ms
+city -> sf (412.0657, 26.59892, 399.0862) speed 5.52876767893985 auto true
+DASH north_061 2.6 ms
+SCENE north: road 11 ms
+sf -> north (-24.64794, 28.64597, -735.2891) speed 4.13608875766154 auto true
+DASH north_000 4.8 ms
+DASH bixby 22.8 ms
+SCENE big_sur: road 350 ms
+north -> big_sur (112.083, 71.45645, -2047.459) speed 6.07890968009034 auto true
+DASH gorda 7.4 ms
+DASH south_119 4.6 ms
+SCENE south: road 17 ms
+big_sur -> south (-1213.185, 87.02046, -925.3681) speed 4.39052379962017 auto true
+DASH south_000 4.4 ms
+DASH south 247.7 ms
+SCENE sm: streets 563 ms, places 1209 ms
+south -> sm (-4580.438, 5.673991, -279.4711) speed 6.07547368301084 auto false
+THROUGH OK 164 checks

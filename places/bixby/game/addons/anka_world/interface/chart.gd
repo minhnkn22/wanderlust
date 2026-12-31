@@ -96,6 +96,62 @@ static func lanes(net) -> Array:
 	return out
 
 
+## Water polygons from a Heights grid, in the same metres as the ground. Sample every
+## stride cells. Interpolate the waterline on each row, keeping the first and last
+## samples. Only join matching channels, so a bend or an island cannot flood a bank.
+static func water(grid, level: float, stride := 1) -> Array:
+	var out := []
+	if not is_finite(level) or stride < 1 or grid == null: return out
+	var width: int = grid.columns
+	var depth: int = grid.rows
+	var cell: float = grid.cell
+	var heights: PackedFloat32Array = grid.y
+	if width < 2 or depth < 2 or cell <= 0. or heights.size() != width * depth: return out
+	var previous := PackedVector2Array()
+	var last: float = grid.z
+	var row := 0
+	while true:
+		var z: float = grid.z + row * cell
+		var wet := PackedVector2Array()
+		var start: float = grid.x
+		var i := row * width
+		var col := 0
+		while col < width - 1:
+			var right := mini(width - 1, col + stride)
+			var a := heights[i + col]
+			var b := heights[i + right]
+			if (a < level) != (b < level):
+				var edge: float = grid.x + cell * (col + (right - col) * (level - a) / (b - a))
+				if a < level:
+					if start < edge: wet.append(Vector2(start, edge))
+				else: start = edge
+			col = right
+		if heights[i + col] < level: wet.append(Vector2(start, grid.x + cell * col))
+		if row > 0:
+			var match_rows := previous.size() == wet.size()
+			if match_rows:
+				for k in wet.size():
+					if wet[k].x >= previous[k].y or previous[k].x >= wet[k].y:
+						match_rows = false
+						break
+			if match_rows:
+				_bands(out, previous, wet, last, z)
+			else:
+				var middle := (z + last) * 0.5
+				_bands(out, previous, previous, last, middle)
+				_bands(out, wet, wet, middle, z)
+		if row == depth - 1: break
+		row = mini(depth - 1, row + stride)
+		last = z
+		previous = wet
+	return out
+
+
+static func _bands(result: Array, a: PackedVector2Array, b: PackedVector2Array, near: float, far: float) -> void:
+	for i in a.size():
+		result.append(PackedVector2Array([Vector2(a[i].x, near), Vector2(a[i].y, near), Vector2(b[i].y, far), Vector2(b[i].x, far)]))
+
+
 static func _joined(polygons: Array) -> ArrayMesh:
 	var points := PackedVector2Array()
 	var order := PackedInt32Array()

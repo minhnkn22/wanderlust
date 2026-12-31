@@ -1,5 +1,61 @@
 # Wanderlust · Project state
 
+## Golden Hour · 1 January 2027
+
+The [Golden Hour playtest](records/runs/california-golden-hour/README.md) is on the private link and available as a separate offline installation, `v-4c5e307dfbc1`. Its [release checks](records/runs/california-golden-hour/README.md#release-checks) are recorded, and a normal-speed browser drive of the whole route is still running. With driving assistance, the car now offers a 90-minute in-game rest at Pismo after it has charged. Press G within eight seconds to leave early. The traveller still wakes at 8:06 am. In the accelerated whole-day check the sun was 3.89° above the horizon when the car passed the Bixby viewpoint. The Incline start reached it with 1.34° of daylight left above the horizon. The [playback instructions](places/bixby/README.md#the-through-drive) cover both routes and the direct starts.
+
+## California Journey · 1 January 2027
+
+The preceding [playtest](places/bixby/README.md#the-through-drive), `v-430ef6a8cc52`, covers the guest room on Dewey Street, breakfast, the California Incline, the coast, Fort Point and the hotel on Bush Street. The offline copy is installed separately. Press G to drive with assistance, U to keep the road clear of panels and C to change camera. The left and right arrows turn the view. There are nine optional starts in the car. The new one at `?drive=night` begins on Nob Hill.
+
+The [release record](records/runs/california-evening/README.md) includes six Chrome runs at two pixel densities, a save upgrade from the preceding private build, all 41 native cases after the recorded timeout rechecks and keyboard-only walks through the café and hotel. The [long browser test](places/bixby/README.md#playback-evidence) uses those same walking controls at both ends of one drive. Short runs and the accelerated simulation cannot establish its wall-clock duration. Some small coastal towns, roadside services and interiors are still approximate. Shader compilation and a change of survey can interrupt motion.
+
+## Evening drive candidate · 31 December 2026
+
+The [evening build](records/runs/california-evening/README.md) uses Atum World `82b82058`. The far end of the Golden Gate Bridge follows the measured bend into Marin. Point Mugu has a continuous shadow at low sun. Lit rooms and a wider dipped beam guide the car down Nob Hill. The new `?drive=night` start covers the final 425 m to the hotel. It has its own save.
+
+The package is built and checked against its source. The two coastal browser runs passed ten assertions each, including the moving shadow test. The native crossings passed 323 checks. At this checkpoint the full release suite is running. The long browser drive will follow. Keep the earlier installation available during validation.
+
+## Private playtest v-d748b44cc8b6 · 31 December 2026
+
+The private browser link and the new full offline package are ready for playtesting. Use `?drive=mugu` for the rock cut, `?drive=sunset` for the Bixby approach, `?drive=coast` for the whole highway or the plain address for the story. [Point Mugu, the earlier save, frame times, load sizes and the full route](records/runs/california-through/README.md#the-point-mugu-drive). The release passed all 41 native cases and 196 browser assertions after the documented retries. First loads and the slower tail of the moving frames still need attention. The long normal-speed browser test is separate from these results.
+
+## California playtest · 31 December 2026
+
+The [current route](places/bixby/README.md#the-through-drive) links the guest room and breakfast, the California Incline, Malibu, Point Mugu, Big Sur and the Golden Gate Hotel in San Francisco. The latest [accelerated run](records/runs/california-through/final-journey.txt) covered 738.908 km on the odometer and 105.94 m on foot. It used one press of G to reach the café, then a second after breakfast. The guest entered free roam after checking in and walking upstairs. Malibu, Point Mugu and the detailed Big Sur sections have denser surveys. Several intermediate towns and turnouts are still simplified. The complete offline installation includes detailed terrain parcels kept outside Git.
+
+The [lab record](records/runs/california-through/README.md#the-point-mugu-drive) includes the recovery check for an unavailable road. The game now fetches a detailed stretch before its surface scans. Labels follow the district as the car travels, with service suggestions in the current direction. The Atum World pin remains `cdf9ef07` from [#138](https://github.com/anka-ventures-labs/atum-world/pull/138).
+
+## The full day on one save · 31 December 2026
+
+[From the bed to the window](records/runs/california-through/door-to-door.txt) passed without ride-ahead or rescue on the MacBook. The new run follows both pedestrian routes, buys and eats breakfast, covers 738.908 in-game km through Santa Monica, Big Sur and San Francisco, checks in and enters free roam. It uses the same accelerated driving loop as the direct Incline test. The town clock and the last movement into a charging bay were corrected as a result. See [the player controls](places/bixby/README.md#the-through-drive) and [the verification record](records/runs/california-through/README.md).
+
+## Point Mugu and the coastal grade · 31 December 2026
+
+The next drive build adds a sunset start at `?drive=mugu`. It uses 20 higher-resolution coastal surveys and 17 lane observations covering 271 km, with 129 km changing width class. A person can travel the same route or begin at the rock without disturbing a different save. The [survey notes](places/bixby/sources/through/README.md#local-relief-and-through-lanes) explain which parts of the landscape still depend on judgement.
+
+The road data and the browser build passed all 618 packet checks, 1,427,630 car placements, service and parking approaches, and the two display-density runs from the Incline through the Point Mugu test. The assisted run, story and offline release are checked independently. Keep the earlier working preview available until the final app checks are complete. The engine pin is the landed commit cdf9ef07 from Atum World #138.
+
+## Playable on the coast and offline · 31 December 2026
+
+The current private preview and extracted browser package include the assembled California journey. Use [the direct starts](places/bixby/README.md#the-through-drive) or begin in the guest room. Both the public game source branch and the shared engine commit are backed up. The release candidate corrects the Cross Creek bend, reserves a safe starting position at highway forks and brings Malibu's parking and pier with the coast. The [test log](records/runs/california-through/README.md) distinguishes the full simulated journey, per-metre checks on the revised line and individual browser starts. Full regression and review of the game changes are in progress. No public game deployment.
+
+## The Incline to the Golden Gate Hotel · 31 December 2026
+
+[Start the coast](places/bixby/README.md#the-through-drive) with `?drive=coast`, or start at Dewey Street without a query. The updated private preview uses the two-metre Malibu inset, measured tree crowns, the pier and its car park, and 206 registered USGS ground pictures including the compact alternative. One press of G at the Incline took the car 730.213 km to the hotel with no rescue or skip in an accelerated simulation. The browser first chapter passed on its own. [See the actual views, costs and limits](records/runs/california-through/README.md). The shared renderer and parking changes landed in [Atum World #137](https://github.com/anka-ventures-labs/atum-world/pull/137). The latest lamp and reflector changes, cold-start recording and aggregate regression checks are still being verified.
+
+## Driving from the Pacific Coast Highway to the hotel · 31 December 2026
+
+One continuous accelerated run with driving assistance reached the Golden Gate Hotel after 729.466 km and 205 sections with no rescue. The next revision puts the [Malibu Pier](places/bixby/sources/through/malibu_landing/README.md) on the corrected coastal survey. Take the `?drive=malibu` link for the approach, stop safely, leave the car and walk between the bollards to the end. A return through the journal requires the Malibu stamp. [Route and visual evidence](records/runs/california-through/README.md). The first drive and the subsequent registration check used different revisions. Further work includes the richer hill colour, browser warm-up, the revised long run and the remaining regressions.
+
+## California by road · 31 December 2026
+
+The through-drive branch links all three chapters. The optional N shortcut remains. [Controls, bookmarks and status](places/bixby/README.md#the-through-drive) and [measurements](records/runs/california-through/README.md). The 82.5 km detailed survey is restored and its grade and seam checks pass. The long road uses real geography at reduced detail. A mapped arrival does not imply an explorable attraction. Outstanding work includes individual venues, denser roadside detail, shader hitches and integrated regression checks.
+
+**29 December 2026.** The car crossed the Willow Creek and Gorda join both ways with 27 cars in the northbound run. A saved trip reopens in Gorda on its own when parked beyond the 1,200 m preload radius. The test now looks for a lane inside that stretch and confirms its distance from the join. Gorda’s survey origin is close enough to request Willow Creek, so the old fixture also loaded the neighbour.
+
+**29 December 2026.** The [Big Sur drive](docs/coast-south.md) continues south across Willow Creek to Gorda. Seventeen installed stretches cover 82.5 km by the lane survey. Use the private Gorda runtime pack with the Git assets, or rebuild it from the measurements and recipe.
+
 **29 December 2026.** The combined browser recording added 119 programs across four Chrome runs. The 130,188-byte compressed list covers 898 programs. Story checks passed 52/52 twice and road checks 28/28 twice, at 1× and 2×. See [the recording and its limits](docs/story-slice.md). The MacBook measurement is outstanding.
 
 **29 December 2026.** The [Next stop line](docs/next-stop.md) connects the room at Dewey Street to a photograph for Ellis at the Golden Gate Hotel. The sign follows the lanes and shows the next turn. The road journal keeps local pictures. The first pass joins the eight playable stops of the preview, including breakfast, to the story. The nine surveyed replacements for the remaining stops follow the coastal road work.

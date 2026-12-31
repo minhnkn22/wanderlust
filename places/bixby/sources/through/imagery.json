@@ -1,0 +1,1862 @@
+{
+ "credit": "Map services and data available from U.S. Geological Survey, National Geospatial Program.",
+ "terms": "https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map",
+ "provider": "USGSImageryOnly, including USDA NAIP",
+ "retrieved": "2026-12-31",
+ "sheets": {
+  "south_000": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-118.555665549100%2C34.012045725273%2C-118.497098977457%2C34.049765113943&bboxSR=4326&imageSR=4326&size=2048%2C1319&format=jpg&f=image",
+   "sha256": "0cd5e99ba7af8d4cb68990ecbbf6769ec8ea182803d4951d4b088c1a532d33cc",
+   "pixels": [
+    2048,
+    1319
+   ],
+   "residual_m": 0.048
+  },
+  "south_001": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-118.592052965430%2C34.027712471789%2C-118.529676793402%2C34.052900506099&bboxSR=4326&imageSR=4326&size=2048%2C827&format=jpg&f=image",
+   "sha256": "6fc8243b3393d533a611ceafc24d740f0983b07b3aad12be719dde12366683d6",
+   "pixels": [
+    2048,
+    827
+   ],
+   "residual_m": 0.011
+  },
+  "south_002": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-118.628818196594%2C34.026029907819%2C-118.566062804541%2C34.050911440215&bboxSR=4326&imageSR=4326&size=2048%2C812&format=jpg&f=image",
+   "sha256": "9ce36fe55987b24669bce28a49664d03a82cb93420e3ec461e0f04d61086efab",
+   "pixels": [
+    2048,
+    812
+   ],
+   "residual_m": 0.009
+  },
+  "south_003": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-118.668797713900%2C34.026109469978%2C-118.602828059864%2C34.049752890907&bboxSR=4326&imageSR=4326&size=2048%2C734&format=jpg&f=image",
+   "sha256": "49ca34b75a040bed6115bb85ff0021f3f8e7284a0bcdea4a2d3fd9a0875f2c86",
+   "pixels": [
+    2048,
+    734
+   ],
+   "residual_m": 0.005
+  },
+  "south_004": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-118.705698644314%2C34.023412239850%2C-118.642808372755%2C34.050496819691&bboxSR=4326&imageSR=4326&size=2048%2C882&format=jpg&f=image",
+   "sha256": "9f7a3979464363a7ed4503768d43552a625a904df9df37b1be10fff10ca25537",
+   "pixels": [
+    2048,
+    882
+   ],
+   "residual_m": 0.025
+  },
+  "south_005": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-118.740215614653%2C34.022967314766%2C-118.679709355618%2C34.045982146694&bboxSR=4326&imageSR=4326&size=2048%2C779&format=jpg&f=image",
+   "sha256": "c6141426e49258f910281d2faf94f4c2b913289b1f1f74eba37f29ae05c2b552",
+   "pixels": [
+    2048,
+    779
+   ],
+   "residual_m": 0.005
+  },
+  "south_006": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-118.776423048010%2C34.015282181401%2C-118.714227539032%2C34.044770384144&bboxSR=4326&imageSR=4326&size=2048%2C971&format=jpg&f=image",
+   "sha256": "951b89da5a93dbd038f5f88147e48db00454478bcc1bb41cdaad627f1ba9d6b5",
+   "pixels": [
+    2048,
+    971
+   ],
+   "residual_m": 0.027
+  },
+  "south_007": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-118.813146281648%2C34.009611949539%2C-118.750436287569%2C34.036925091492&bboxSR=4326&imageSR=4326&size=2048%2C892&format=jpg&f=image",
+   "sha256": "7779d21cf820cbdae63852b700a908b0d1890665336b04ec93d0f7e27a4f0ce1",
+   "pixels": [
+    2048,
+    892
+   ],
+   "residual_m": 0.022
+  },
+  "south_008": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-118.845509578092%2C34.005586644842%2C-118.787161131682%2C34.034447473071&bboxSR=4326&imageSR=4326&size=2048%2C1013&format=jpg&f=image",
+   "sha256": "30a7de522204450b9d1a985f693e9401a3b4d449738df01bc7c403bde9b3f4d1",
+   "pixels": [
+    2048,
+    1013
+   ],
+   "residual_m": 0.019
+  },
+  "south_009": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-118.878543094946%2C34.012805096707%2C-118.819522886029%2C34.048684081132&bboxSR=4326&imageSR=4326&size=2048%2C1245&format=jpg&f=image",
+   "sha256": "2f25c9c6c52c251adb037e868b804a3da31a624f15d53645b76dc0c3b2b7b972",
+   "pixels": [
+    2048,
+    1245
+   ],
+   "residual_m": 0.05
+  },
+  "south_010": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-118.916089543812%2C34.027037466867%2C-118.852554123566%2C34.053469194430&bboxSR=4326&imageSR=4326&size=2048%2C852&format=jpg&f=image",
+   "sha256": "583db44d31253fb26dc136032ab9981bf2b2101ec620dbf921b0c3f78a15da81",
+   "pixels": [
+    2048,
+    852
+   ],
+   "residual_m": 0.013
+  },
+  "south_011": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-118.952973625835%2C34.031825499491%2C-118.890098224000%2C34.057921247322&bboxSR=4326&imageSR=4326&size=2048%2C850&format=jpg&f=image",
+   "sha256": "ce580cf06b6293a458df0014d124756a21b1234267e51bfb3be56fc43c88baac",
+   "pixels": [
+    2048,
+    850
+   ],
+   "residual_m": 0.012
+  },
+  "south_012": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-118.987117266383%2C34.034557099298%2C-118.926980230671%2C34.069764279874&bboxSR=4326&imageSR=4326&size=2048%2C1199&format=jpg&f=image",
+   "sha256": "7d0b40baa91f51ed84396e9dbb608133ddfda0ff7ef2a60a6afdebe4afe0d1da",
+   "pixels": [
+    2048,
+    1199
+   ],
+   "residual_m": 0.045
+  },
+  "south_013": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.022349120475%2C34.048134159973%2C-118.961121511066%2C34.078389209153&bboxSR=4326&imageSR=4326&size=2048%2C1012&format=jpg&f=image",
+   "sha256": "1138b40d7d3a1940b14ecfaa46bd87401f6b2b88d9c5f89c6865c73055ac143f",
+   "pixels": [
+    2048,
+    1012
+   ],
+   "residual_m": 0.027
+  },
+  "south_014": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.053314749990%2C34.056751696943%2C-118.996349206020%2C34.095025421798&bboxSR=4326&imageSR=4326&size=2048%2C1376&format=jpg&f=image",
+   "sha256": "4fdc79be7a143f54dd438bfd69a913f78d2da30ffd9b09c701c17eb7a1bdef46",
+   "pixels": [
+    2048,
+    1376
+   ],
+   "residual_m": 0.057
+  },
+  "south_015": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.086143097382%2C34.073388239458%2C-119.027311476699%2C34.106797016242&bboxSR=4326&imageSR=4326&size=2048%2C1163&format=jpg&f=image",
+   "sha256": "b293106ada17e9f184d5366ae0b4c081094162a796e9cf62110b16d4a0cc54a2",
+   "pixels": [
+    2048,
+    1163
+   ],
+   "residual_m": 0.041
+  },
+  "south_016": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.102487636246%2C34.085165468689%2C-119.060134444552%2C34.132630252485&bboxSR=4326&imageSR=4326&size=1566%2C1755&format=jpg&f=image",
+   "sha256": "303d6116ac5c8b1cd41a1b303b65f59bf19565ef76297a7fcae5137f59245ff6",
+   "pixels": [
+    1566,
+    1755
+   ],
+   "residual_m": 0.058
+  },
+  "south_017": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.125151099655%2C34.110996870499%2C-119.076469481031%2C34.158055768501&bboxSR=4326&imageSR=4326&size=1800%2C1740&format=jpg&f=image",
+   "sha256": "fce87fdb7ccb7f350e58b69eac9c422e38476d9b451778f7e38fce63e99642fc",
+   "pixels": [
+    1800,
+    1740
+   ],
+   "residual_m": 0.062
+  },
+  "south_018": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.155408887305%2C34.136422659431%2C-119.099125717322%2C34.176601367690&bboxSR=4326&imageSR=4326&size=2048%2C1462&format=jpg&f=image",
+   "sha256": "f01c558434f6cb0b74efbe8af80e853f8621cd272e0fb262b804c8441e2f48a4",
+   "pixels": [
+    2048,
+    1462
+   ],
+   "residual_m": 0.046
+  },
+  "south_019": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.184231640934%2C34.154795049837%2C-119.129384028634%2C34.195687352499&bboxSR=4326&imageSR=4326&size=2028%2C1512&format=jpg&f=image",
+   "sha256": "e5cbbceb7b38ed04fe6feb41c2cb12b29ee402c1717b8e0c7228bc6b21c402ce",
+   "pixels": [
+    2028,
+    1512
+   ],
+   "residual_m": 0.057
+  },
+  "south_020": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.190470337379%2C34.174046321243%2C-119.158205578930%2C34.225215577727&bboxSR=4326&imageSR=4326&size=1193%2C1892&format=jpg&f=image",
+   "sha256": "ca6993ba2ee231475405f3b64051347269161f84bc190fb5567e125eef8e88cd",
+   "pixels": [
+    1193,
+    1892
+   ],
+   "residual_m": 0.07
+  },
+  "south_021": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.200954539704%2C34.203577419834%2C-119.163984130985%2C34.252745088490&bboxSR=4326&imageSR=4326&size=1367%2C1818&format=jpg&f=image",
+   "sha256": "506a668cae7a8e41045ab34b769e681ab1d8f4f45fbfc2c8aeeba2a1626f142c",
+   "pixels": [
+    1367,
+    1818
+   ],
+   "residual_m": 0.076
+  },
+  "south_022": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.233944955274%2C34.231117307462%2C-119.174896794889%2C34.268627882003&bboxSR=4326&imageSR=4326&size=2048%2C1301&format=jpg&f=image",
+   "sha256": "60f3e7e9deabec406ce227526ab2822d9c4de39c4ca6cd745d16234fd3ef10d4",
+   "pixels": [
+    2048,
+    1301
+   ],
+   "residual_m": 0.052
+  },
+  "south_023": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.267714937826%2C34.246999349198%2C-119.207888812062%2C34.275919204914&bboxSR=4326&imageSR=4326&size=2048%2C990&format=jpg&f=image",
+   "sha256": "f0d437ad39c16a3fe7f37e349d19bd3428838710b48954d2274c8e6fa8b05907",
+   "pixels": [
+    2048,
+    990
+   ],
+   "residual_m": 0.02
+  },
+  "south_024": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.299376024007%2C34.248429252010%2C-119.241655051088%2C34.285547670631&bboxSR=4326&imageSR=4326&size=2048%2C1317&format=jpg&f=image",
+   "sha256": "07e11fba8aa797ecb9e0898db39ab34392e62ce16d8ba4f11d1edb2f16bc957e",
+   "pixels": [
+    2048,
+    1317
+   ],
+   "residual_m": 0.054
+  },
+  "south_025": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.334738284238%2C34.263916998202%2C-119.273314239420%2C34.295888693405&bboxSR=4326&imageSR=4326&size=2048%2C1066&format=jpg&f=image",
+   "sha256": "615f4e0f61fbd91af56f9c5200b254756d241053a64873335617439dbf1f56a4",
+   "pixels": [
+    2048,
+    1066
+   ],
+   "residual_m": 0.028
+  },
+  "south_026": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.362628473556%2C34.274252653794%2C-119.308674408929%2C34.315793226860&bboxSR=4326&imageSR=4326&size=1995%2C1536&format=jpg&f=image",
+   "sha256": "3b4de30c85de6ebe5c4f7222a2eaf4490babaf9476ac9f8d405dba679797d999",
+   "pixels": [
+    1995,
+    1536
+   ],
+   "residual_m": 0.063
+  },
+  "south_027": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.393549053585%2C34.294157236573%2C-119.336559528985%2C34.332196631167&bboxSR=4326&imageSR=4326&size=2048%2C1367&format=jpg&f=image",
+   "sha256": "5fc8266fbe32f5cf4c8d4fb78fc7764d1e2d4147485853b2a5c2b3377a21570f",
+   "pixels": [
+    2048,
+    1367
+   ],
+   "residual_m": 0.06
+  },
+  "south_028": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.421476358361%2C34.307782153844%2C-119.367468491906%2C34.347213034811&bboxSR=4326&imageSR=4326&size=1997%2C1458&format=jpg&f=image",
+   "sha256": "17d8534ab988111581726945f7c5e6c9b88e221df9fda0b1cfc8680594d34b25",
+   "pixels": [
+    1997,
+    1458
+   ],
+   "residual_m": 0.062
+  },
+  "south_029": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.449370713604%2C34.325572781777%2C-119.395390084258%2C34.367329340750&bboxSR=4326&imageSR=4326&size=1996%2C1544&format=jpg&f=image",
+   "sha256": "bf0e43ee4c945498220cebc233dc71c4cbc2f4d4e3e17b83525e8b76d7fdb10f",
+   "pixels": [
+    1996,
+    1544
+   ],
+   "residual_m": 0.07
+  },
+  "south_030": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.477500266065%2C34.345495264693%2C-119.423276394593%2C34.386251062354&bboxSR=4326&imageSR=4326&size=2005%2C1507&format=jpg&f=image",
+   "sha256": "4d6e0db85622d7df63840b3bfe8e6580dd85d09e81bdca336ea45bcdd76d4c64",
+   "pixels": [
+    2005,
+    1507
+   ],
+   "residual_m": 0.068
+  },
+  "south_031": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.509746986385%2C34.364625656969%2C-119.451401648636%2C34.398869356175&bboxSR=4326&imageSR=4326&size=2048%2C1202&format=jpg&f=image",
+   "sha256": "80bb3a636fdd1801d8e0a25d6f6badf065c5b2ad5454ebce3b2ea0726bb15526",
+   "pixels": [
+    2048,
+    1202
+   ],
+   "residual_m": 0.049
+  },
+  "south_032": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.540974584403%2C34.377239202420%2C-119.483649145177%2C34.414467148792&bboxSR=4326&imageSR=4326&size=2048%2C1330&format=jpg&f=image",
+   "sha256": "eb8dd90802c368d6c573aaf9ce29f034a8d6fa63a43405ffedec452b74319c9c",
+   "pixels": [
+    2048,
+    1330
+   ],
+   "residual_m": 0.062
+  },
+  "south_033": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.574599327904%2C34.392832530824%2C-119.514872710491%2C34.427128674417&bboxSR=4326&imageSR=4326&size=2048%2C1176&format=jpg&f=image",
+   "sha256": "45a2177ca74a5c4b284ad6ee67739dfbefad7f6c1416a2adc1259684b122a0f0",
+   "pixels": [
+    2048,
+    1176
+   ],
+   "residual_m": 0.046
+  },
+  "south_034": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.611786078819%2C34.404815720663%2C-119.548494266015%2C34.431640571011&bboxSR=4326&imageSR=4326&size=2048%2C868&format=jpg&f=image",
+   "sha256": "3e577e39c8e7cff6962c0b5709a957757cb620f0450f2df53fa504cf40f296be",
+   "pixels": [
+    2048,
+    868
+   ],
+   "residual_m": 0.014
+  },
+  "south_035": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.649437787935%2C34.410006986937%2C-119.585678868963%2C34.433574126420&bboxSR=4326&imageSR=4326&size=2048%2C757&format=jpg&f=image",
+   "sha256": "c786d8712010241433a7826cace5b9fc87b2e3ba6d1cbd7e2193f10f93f18954",
+   "pixels": [
+    2048,
+    757
+   ],
+   "residual_m": 0.005
+  },
+  "south_036": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.685586767265%2C34.408940836040%2C-119.623329868972%2C34.434050307715&bboxSR=4326&imageSR=4326&size=2048%2C826&format=jpg&f=image",
+   "sha256": "e1af72b1e5fd157c8b5445e30b2c643d2e8bf7ce15fbe59e98657ba2711ccc2f",
+   "pixels": [
+    2048,
+    826
+   ],
+   "residual_m": 0.01
+  },
+  "south_037": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.719055379586%2C34.401447077156%2C-119.659479937796%2C34.431263887622&bboxSR=4326&imageSR=4326&size=2048%2C1025&format=jpg&f=image",
+   "sha256": "0beec187b1e095af26c71c9111425c44a3de7dfea911d732fa41daab56ce8fd4",
+   "pixels": [
+    2048,
+    1025
+   ],
+   "residual_m": 0.035
+  },
+  "south_038": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.752445104899%2C34.404691478482%2C-119.692947085878%2C34.439786013139&bboxSR=4326&imageSR=4326&size=2048%2C1208&format=jpg&f=image",
+   "sha256": "9de0ae82fe68c6182cb2fdb1c44adacc5ef0f58dacc5c267e4e384113d2929e6",
+   "pixels": [
+    2048,
+    1208
+   ],
+   "residual_m": 0.048
+  },
+  "south_039": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.785266256025%2C34.418160101297%2C-119.726334419680%2C34.452258844494&bboxSR=4326&imageSR=4326&size=2048%2C1185&format=jpg&f=image",
+   "sha256": "ae39229877a513dd4821132ff13ef8c038446db30f97064cc0b3c60270ce2f47",
+   "pixels": [
+    2048,
+    1185
+   ],
+   "residual_m": 0.049
+  },
+  "south_040": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.823409763212%2C34.430631589752%2C-119.759153214230%2C34.453221782753&bboxSR=4326&imageSR=4326&size=2048%2C720&format=jpg&f=image",
+   "sha256": "302607e82a9d221f95016d6dc583e1751b2c45af71d5196d5b25d5f5c0fb0e47",
+   "pixels": [
+    2048,
+    720
+   ],
+   "residual_m": 0.003
+  },
+  "south_041": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.861439613899%2C34.427175385826%2C-119.797295883179%2C34.452732653535&bboxSR=4326&imageSR=4326&size=2048%2C816&format=jpg&f=image",
+   "sha256": "09908001843f3992a85493ee5a4347c7f3aaee6331ff3282e06a89dddd61622c",
+   "pixels": [
+    2048,
+    816
+   ],
+   "residual_m": 0.013
+  },
+  "south_042": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.898986663040%2C34.421737693461%2C-119.835326788038%2C34.448811790691&bboxSR=4326&imageSR=4326&size=2048%2C871&format=jpg&f=image",
+   "sha256": "03015a6492ee0281870ea681219f379255d8e85b8d4244c267c1d3eea1f84155",
+   "pixels": [
+    2048,
+    871
+   ],
+   "residual_m": 0.023
+  },
+  "south_043": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.936173535528%2C34.421599097116%2C-119.872874337022%2C34.448087091804&bboxSR=4326&imageSR=4326&size=2048%2C857&format=jpg&f=image",
+   "sha256": "b2788916a8e596c899f1599f262fcfc2602a05a7a7e8c074c9533ff7bc74f624",
+   "pixels": [
+    2048,
+    857
+   ],
+   "residual_m": 0.014
+  },
+  "south_044": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-119.971829035689%2C34.426440358714%2C-119.910060483461%2C34.458078645475&bboxSR=4326&imageSR=4326&size=2048%2C1049&format=jpg&f=image",
+   "sha256": "f80940d14bda87cd783a51cea742b296f1e2d37ea49e4a7002b0ad5572c035f7",
+   "pixels": [
+    2048,
+    1049
+   ],
+   "residual_m": 0.029
+  },
+  "south_045": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.005969119072%2C34.436430761444%2C-119.945712745663%2C34.470089595028&bboxSR=4326&imageSR=4326&size=2048%2C1144&format=jpg&f=image",
+   "sha256": "e2ece429f377bcf14addab69ae3753b9c9d3f64a383e8594b57e14f089efdaf9",
+   "pixels": [
+    2048,
+    1144
+   ],
+   "residual_m": 0.041
+  },
+  "south_046": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.043834751029%2C34.448454838461%2C-119.979849889607%2C34.474729871887&bboxSR=4326&imageSR=4326&size=2048%2C841&format=jpg&f=image",
+   "sha256": "d0a5e9076915506be2d57d0d3a827191714a303662d45cac46d9026b85b130fd",
+   "pixels": [
+    2048,
+    841
+   ],
+   "residual_m": 0.017
+  },
+  "south_047": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.081169381703%2C34.451671873090%2C-120.017714104669%2C34.476552042748&bboxSR=4326&imageSR=4326&size=2048%2C803&format=jpg&f=image",
+   "sha256": "c0070c1b9da936bec24d0b1decbc7c63cde98e5524d3f039ee26f30ac733ee53",
+   "pixels": [
+    2048,
+    803
+   ],
+   "residual_m": 0.009
+  },
+  "south_048": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.117210118093%2C34.450847870643%2C-120.055048323226%2C34.476981320536&bboxSR=4326&imageSR=4326&size=2048%2C861&format=jpg&f=image",
+   "sha256": "7234f952a8f0eecfe68ef0a519ceff8c89e4a6109b6cc799a9b9ea422a1ed334",
+   "pixels": [
+    2048,
+    861
+   ],
+   "residual_m": 0.015
+  },
+  "south_049": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.153435513559%2C34.455354510146%2C-120.091087555866%2C34.485554302153&bboxSR=4326&imageSR=4326&size=2048%2C992&format=jpg&f=image",
+   "sha256": "336dfb2650a2700e031817d665f60a84f72f881772db9b5e503d64c1300f39bc",
+   "pixels": [
+    2048,
+    992
+   ],
+   "residual_m": 0.029
+  },
+  "south_050": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.191489721655%2C34.460868182313%2C-120.127312172662%2C34.485592833756&bboxSR=4326&imageSR=4326&size=2048%2C789&format=jpg&f=image",
+   "sha256": "c21cac253ec72ea283d8402b0bbf4ef4fe6a294c2f6de6d94af7a0d1727a4d74",
+   "pixels": [
+    2048,
+    789
+   ],
+   "residual_m": 0.014
+  },
+  "south_051": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.229647810536%2C34.460846420285%2C-120.165365487481%2C34.484418697929&bboxSR=4326&imageSR=4326&size=2048%2C751&format=jpg&f=image",
+   "sha256": "bc7347ade8c959c02d6fdee5461b8587ba663a69945f407b8b7f1229c768b002",
+   "pixels": [
+    2048,
+    751
+   ],
+   "residual_m": 0.009
+  },
+  "south_052": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.243441798733%2C34.462584871528%2C-120.203525136791%2C34.505314089595&bboxSR=4326&imageSR=4326&size=1476%2C1580&format=jpg&f=image",
+   "sha256": "3582a423160790af54ce6a2883509782a8c99f6be77a0d04169a977f410adc8e",
+   "pixels": [
+    1476,
+    1580
+   ],
+   "residual_m": 0.094
+  },
+  "south_053": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.256003629068%2C34.483682185703%2C-120.212814842152%2C34.525302438091&bboxSR=4326&imageSR=4326&size=1597%2C1539&format=jpg&f=image",
+   "sha256": "f14d85aca80400bcb34cd1f36ac14a715daf57793eb518777ba569956d19d761",
+   "pixels": [
+    1597,
+    1539
+   ],
+   "residual_m": 0.082
+  },
+  "south_054": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.292773780314%2C34.503670864168%2C-120.229868830444%2C34.533679719648&bboxSR=4326&imageSR=4326&size=2048%2C977&format=jpg&f=image",
+   "sha256": "b38be2fb66a85d08f21d252f77f61da9f9284cd95a0fe332e422c641b953ab4f",
+   "pixels": [
+    2048,
+    977
+   ],
+   "residual_m": 0.028
+  },
+  "south_055": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.328114218779%2C34.507435952448%2C-120.266635284305%2C34.537064716279&bboxSR=4326&imageSR=4326&size=2048%2C987&format=jpg&f=image",
+   "sha256": "0ee73f4777cefe5d49e560b15628c550344528ecc9284a4b84f8676b1dabb888",
+   "pixels": [
+    2048,
+    987
+   ],
+   "residual_m": 0.021
+  },
+  "south_056": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.359029897340%2C34.506773952312%2C-120.301973986519%2C34.542489615238&bboxSR=4326&imageSR=4326&size=2048%2C1282&format=jpg&f=image",
+   "sha256": "6685d04a862a9504c3796904aebed794dd7f782db998157807a1bae916d4404d",
+   "pixels": [
+    2048,
+    1282
+   ],
+   "residual_m": 0.052
+  },
+  "south_057": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.376513150274%2C34.520846419462%2C-120.332891938933%2C34.570363119998&bboxSR=4326&imageSR=4326&size=1613%2C1831&format=jpg&f=image",
+   "sha256": "3fa8c739c5ffdd95fe6d2264b0490190bb3d0c5240bce75eafaacce1d9a1f61e",
+   "pixels": [
+    1613,
+    1831
+   ],
+   "residual_m": 0.064
+  },
+  "south_058": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.399208072562%2C34.548724260287%2C-120.350367681607%2C34.594427616164&bboxSR=4326&imageSR=4326&size=1806%2C1690&format=jpg&f=image",
+   "sha256": "e3f33eaee5c6733c8356fd9c7bcd2edb683ac27b5a4637dbc041aefa7eca7d6e",
+   "pixels": [
+    1806,
+    1690
+   ],
+   "residual_m": 0.072
+  },
+  "south_059": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.425895128027%2C34.572799082355%2C-120.373052438933%2C34.607684992760&bboxSR=4326&imageSR=4326&size=1954%2C1290&format=jpg&f=image",
+   "sha256": "fe96c8060b5212ff4264bf60d7eedfa48841029a771a6a1514f90ebe3c36843e",
+   "pixels": [
+    1954,
+    1290
+   ],
+   "residual_m": 0.048
+  },
+  "south_060": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.441971529630%2C34.586051920919%2C-120.399729978833%2C34.633026039827&bboxSR=4326&imageSR=4326&size=1562%2C1737&format=jpg&f=image",
+   "sha256": "a522c73888adc1555695ded7ba388beb4f1a804d736be1540bef2e84c383faf0",
+   "pixels": [
+    1562,
+    1737
+   ],
+   "residual_m": 0.048
+  },
+  "south_061": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.461010197466%2C34.611394702373%2C-120.415794084691%2C34.652040526237&bboxSR=4326&imageSR=4326&size=1672%2C1503&format=jpg&f=image",
+   "sha256": "df11e6df14d7e50415c963f29c65842369f7c6ae575b8915b73d2a470561ab60",
+   "pixels": [
+    1672,
+    1503
+   ],
+   "residual_m": 0.05
+  },
+  "south_062": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.470953920908%2C34.628112561053%2C-120.434824372125%2C34.673355626259&bboxSR=4326&imageSR=4326&size=1336%2C1673&format=jpg&f=image",
+   "sha256": "918a844454a914306727ded69c0d5d7459cd40b572b7e4ae2c72c7fd2430d93c",
+   "pixels": [
+    1336,
+    1673
+   ],
+   "residual_m": 0.079
+  },
+  "south_063": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.472557512386%2C34.651726990541%2C-120.442837323132%2C34.704000990384&bboxSR=4326&imageSR=4326&size=1099%2C1933&format=jpg&f=image",
+   "sha256": "e4f3eba67fada3d9d46dbdb1c8c0eb8324fdb6e952433e5e1c4329cd284e9a59",
+   "pixels": [
+    1099,
+    1933
+   ],
+   "residual_m": 0.011
+  },
+  "south_064": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.501488814620%2C34.682361940218%2C-120.445501387010%2C34.722247514868&bboxSR=4326&imageSR=4326&size=2048%2C1459&format=jpg&f=image",
+   "sha256": "d4b3d96148315a862505a70509fb3d0cc1f85c85294e2df1a2d7c93303d5a710",
+   "pixels": [
+    2048,
+    1459
+   ],
+   "residual_m": 0.044
+  },
+  "south_065": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.521015247290%2C34.700609439173%2C-120.475285994379%2C34.748772537596&bboxSR=4326&imageSR=4326&size=1691%2C1781&format=jpg&f=image",
+   "sha256": "b612f2e33a81783fe8d28baa954327e02f028f45d0c7c309095ac149fc274ee0",
+   "pixels": [
+    1691,
+    1781
+   ],
+   "residual_m": 0.064
+  },
+  "south_066": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.533419339184%2C34.727138065538%2C-120.494802482532%2C34.774597857853&bboxSR=4326&imageSR=4326&size=1428%2C1755&format=jpg&f=image",
+   "sha256": "e8d6dc35b7615c84912fa867f1e14928aee0ade9bc6a3b835589d67ca9e6657a",
+   "pixels": [
+    1428,
+    1755
+   ],
+   "residual_m": 0.077
+  },
+  "south_067": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.525866702932%2C34.752963755458%2C-120.471700542954%2C34.786766900727&bboxSR=4326&imageSR=4326&size=2003%2C1250&format=jpg&f=image",
+   "sha256": "0499023e143fb4bdd476d704d19466d4273d7d1b410318aa84d9ba5495296c5d",
+   "pixels": [
+    2003,
+    1250
+   ],
+   "residual_m": 0.036
+  },
+  "south_068": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.497923058684%2C34.765142199677%2C-120.440895561360%2C34.803234785780&bboxSR=4326&imageSR=4326&size=2048%2C1368&format=jpg&f=image",
+   "sha256": "32a42d1a35fcbe07b3262da0382dbca61bd3e13641a42691fe1453e38a37751c",
+   "pixels": [
+    2048,
+    1368
+   ],
+   "residual_m": 0.056
+  },
+  "south_069": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.467121231308%2C34.781604594219%2C-120.429802751799%2C34.829848193816&bboxSR=4326&imageSR=4326&size=1380%2C1784&format=jpg&f=image",
+   "sha256": "1f638222b103832f21332f6b8a53dce07a058003158be6ba0716eeb4d735ee68",
+   "pixels": [
+    1380,
+    1784
+   ],
+   "residual_m": 0.092
+  },
+  "south_070": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.465468789099%2C34.808216504146%2C-120.436425422561%2C34.861381549411&bboxSR=4326&imageSR=4326&size=1074%2C1966&format=jpg&f=image",
+   "sha256": "7dd560a2d3ec731bf43e9794752256ea34c5048030638316bf9d0c22e8461e66",
+   "pixels": [
+    1074,
+    1966
+   ],
+   "residual_m": 0.006
+  },
+  "south_071": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.487422380158%2C34.839755539230%2C-120.439206296081%2C34.884131643532&bboxSR=4326&imageSR=4326&size=1783%2C1641&format=jpg&f=image",
+   "sha256": "570f4b35eaec1bd651f132b04fff37cb74ec4441eb80252bb6778e5b59aedb86",
+   "pixels": [
+    1783,
+    1641
+   ],
+   "residual_m": 0.083
+  },
+  "south_072": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.521047173324%2C34.862496243073%2C-120.461169693088%2C34.899042556693&bboxSR=4326&imageSR=4326&size=2048%2C1250&format=jpg&f=image",
+   "sha256": "7da8a8faa75059bcd60a81a38e196f749f9afb18e2a974934869a3caeccdfed7",
+   "pixels": [
+    2048,
+    1250
+   ],
+   "residual_m": 0.051
+  },
+  "south_073": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.552443534108%2C34.877405043762%2C-120.494792198022%2C34.917040337321&bboxSR=4326&imageSR=4326&size=2048%2C1408&format=jpg&f=image",
+   "sha256": "36b5fcab70918bf99799a52b0047c3409563a893bf50e93962c7bdf8755e3d52",
+   "pixels": [
+    2048,
+    1408
+   ],
+   "residual_m": 0.054
+  },
+  "south_074": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.579271269498%2C34.895404546440%2C-120.526188067521%2C34.939266468807&bboxSR=4326&imageSR=4326&size=1963%2C1622&format=jpg&f=image",
+   "sha256": "54034a27762ceb21c6f08127e82312fb3db67c612f3d330cd6a64f3f6ff9f0e7",
+   "pixels": [
+    1963,
+    1622
+   ],
+   "residual_m": 0.06
+  },
+  "south_075": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.587357044517%2C34.917626531048%2C-120.553014012094%2C34.969438539019&bboxSR=4326&imageSR=4326&size=1270%2C1916&format=jpg&f=image",
+   "sha256": "bf013b27da568ffe82ba81cdcd5082da9e16feecb0304e48c4087debb36b3db2",
+   "pixels": [
+    1270,
+    1916
+   ],
+   "residual_m": 0.058
+  },
+  "south_076": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.587187091991%2C34.947806745542%2C-120.557414268244%2C35.000619029628&bboxSR=4326&imageSR=4326&size=1101%2C1953&format=jpg&f=image",
+   "sha256": "14518fd469ea4ba58857aba751e85fb59c1a842a9f4203bc5b267082bfe19166",
+   "pixels": [
+    1101,
+    1953
+   ],
+   "residual_m": 0.006
+  },
+  "south_077": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.583736278738%2C34.978995564045%2C-120.550367092405%2C35.031374910826&bboxSR=4326&imageSR=4326&size=1234%2C1937&format=jpg&f=image",
+   "sha256": "fed82548d5042fcdf46b31612d1820c69ee3ade0443cdda249b2f034c9d18aa3",
+   "pixels": [
+    1234,
+    1937
+   ],
+   "residual_m": 0.044
+  },
+  "south_078": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.586210241590%2C35.009743562342%2C-120.548000817856%2C35.058120532660&bboxSR=4326&imageSR=4326&size=1413%2C1789&format=jpg&f=image",
+   "sha256": "6cbfc8a2c8aed9020d8980e8e62689e8a040b2e241e09eda385c6bf71cda24a2",
+   "pixels": [
+    1413,
+    1789
+   ],
+   "residual_m": 0.072
+  },
+  "south_079": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.610473396123%2C35.036432640583%2C-120.559906210649%2C35.073479188230&bboxSR=4326&imageSR=4326&size=1870%2C1370&format=jpg&f=image",
+   "sha256": "60d1c7cb9e889810e79f21af3788b062d0bcf20900e4b8a51320c10ec764e500",
+   "pixels": [
+    1870,
+    1370
+   ],
+   "residual_m": 0.061
+  },
+  "south_080": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.610481786328%2C35.051850384360%2C-120.568378699937%2C35.101876530682&bboxSR=4326&imageSR=4326&size=1557%2C1850&format=jpg&f=image",
+   "sha256": "e6220fb10bfac89f2bd2703cfd0528b1e1c1a500d615f52939d6da450562d3a0",
+   "pixels": [
+    1557,
+    1850
+   ],
+   "residual_m": 0.047
+  },
+  "south_081": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.624702453605%2C35.080243134227%2C-120.568275760270%2C35.109090179111&bboxSR=4326&imageSR=4326&size=2048%2C1047&format=jpg&f=image",
+   "sha256": "cea6a5e5a104e6b32383c5668663d2e8cf5fd6f630112d39783009484a376abc",
+   "pixels": [
+    2048,
+    1047
+   ],
+   "residual_m": 0.029
+  },
+  "south_082": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.644046652288%2C35.087457353694%2C-120.598374380476%2C35.135184742532&bboxSR=4326&imageSR=4326&size=1689%2C1765&format=jpg&f=image",
+   "sha256": "141076c59c703b94ed19dff68e59fd259685324e26a0ca885b213a052208ebcc",
+   "pixels": [
+    1689,
+    1765
+   ],
+   "residual_m": 0.076
+  },
+  "south_083": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.663931931431%2C35.113554108910%2C-120.617719059211%2C35.160199635287&bboxSR=4326&imageSR=4326&size=1709%2C1725&format=jpg&f=image",
+   "sha256": "e185a807d30b3f1dbfcf70836ec43aeb40eecb4a742ad121f169652174f63d85",
+   "pixels": [
+    1709,
+    1725
+   ],
+   "residual_m": 0.061
+  },
+  "south_084": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.698751357341%2C35.138559394718%2C-120.637601150087%2C35.173971575286&bboxSR=4326&imageSR=4326&size=2048%2C1186&format=jpg&f=image",
+   "sha256": "cd214366df33e9f5f73e2910db363b9b4f95b9f7c99a8c10998b02f946a326bc",
+   "pixels": [
+    2048,
+    1186
+   ],
+   "residual_m": 0.045
+  },
+  "south_085": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.714756240881%2C35.152330916789%2C-120.672410476216%2C35.201274616689&bboxSR=4326&imageSR=4326&size=1566%2C1810&format=jpg&f=image",
+   "sha256": "c9aaa55779d423bb3ad5f58eea1b2f28585c1fcbf8c4f7836380c61076a24b62",
+   "pixels": [
+    1566,
+    1810
+   ],
+   "residual_m": 0.076
+  },
+  "south_086": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.714248505092%2C35.179635160610%2C-120.679555435906%2C35.231688284681&bboxSR=4326&imageSR=4326&size=1283%2C1925&format=jpg&f=image",
+   "sha256": "535fadc3da511b63853d774b6f546edf161b52771ad28d149b7082362f81367f",
+   "pixels": [
+    1283,
+    1925
+   ],
+   "residual_m": 0.044
+  },
+  "south_087": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.705911882661%2C35.210047142283%2C-120.666297619514%2C35.260180141515&bboxSR=4326&imageSR=4326&size=1465%2C1854&format=jpg&f=image",
+   "sha256": "d093e6d85cf46576ddff75998aa13e9ebd01de595976d7cf729669c6cd5111ad",
+   "pixels": [
+    1465,
+    1854
+   ],
+   "residual_m": 0.04
+  },
+  "south_088": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.692662721329%2C35.238540134686%2C-120.656509809831%2C35.290403473694&bboxSR=4326&imageSR=4326&size=1337%2C1918&format=jpg&f=image",
+   "sha256": "65c800b2733471d9156f55e25d7f3024f0d0b821dea5bd02169d686d950a150c",
+   "pixels": [
+    1337,
+    1918
+   ],
+   "residual_m": 0.05
+  },
+  "south_089": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.691305440720%2C35.268766556370%2C-120.650528822749%2C35.316330263937&bboxSR=4326&imageSR=4326&size=1508%2C1759&format=jpg&f=image",
+   "sha256": "36eb070e4e14844b3603d9d67ae90fc728e5713817314cfa25a86589a69ec459",
+   "pixels": [
+    1508,
+    1759
+   ],
+   "residual_m": 0.063
+  },
+  "south_090": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.722983207867%2C35.294691870903%2C-120.664913475650%2C35.331155579707&bboxSR=4326&imageSR=4326&size=2048%2C1286&format=jpg&f=image",
+   "sha256": "bca56a106db51a4f6421be7ca080e3bcd47f408a4530d72203dae9d8ffac8064",
+   "pixels": [
+    2048,
+    1286
+   ],
+   "residual_m": 0.058
+  },
+  "south_091": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.756878188883%2C35.308855315608%2C-120.696589437092%2C35.344298507578&bboxSR=4326&imageSR=4326&size=2048%2C1204&format=jpg&f=image",
+   "sha256": "49ba9f0a386e8107b4cb292a909c9de770414dad933e5eeeea41fa3086ce750c",
+   "pixels": [
+    2048,
+    1204
+   ],
+   "residual_m": 0.054
+  },
+  "south_092": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.787031848994%2C35.322441983443%2C-120.730480195645%2C35.361514536904&bboxSR=4326&imageSR=4326&size=2048%2C1415&format=jpg&f=image",
+   "sha256": "396a904aa236c172f6870b73441aecfc722918e08ec2732790080ed9c53c405f",
+   "pixels": [
+    2048,
+    1415
+   ],
+   "residual_m": 0.069
+  },
+  "south_093": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.822808336024%2C35.339881220766%2C-120.760629193019%2C35.373156777765&bboxSR=4326&imageSR=4326&size=2048%2C1096&format=jpg&f=image",
+   "sha256": "18de83ad6b844bfc4e10d7fee1018f5f21e217eb2d8fd07596d4cf90129bab77",
+   "pixels": [
+    2048,
+    1096
+   ],
+   "residual_m": 0.038
+  },
+  "south_094": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.859539524636%2C35.351524518953%2C-120.796401511738%2C35.381860361088&bboxSR=4326&imageSR=4326&size=2048%2C984&format=jpg&f=image",
+   "sha256": "15b2a346ec34dd1212214e96827f97a712ef35ba0e833f58e66797bb4c7fd09d",
+   "pixels": [
+    2048,
+    984
+   ],
+   "residual_m": 0.028
+  },
+  "south_095": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.875638814643%2C35.360229461354%2C-120.833132269152%2C35.409414834285&bboxSR=4326&imageSR=4326&size=1572%2C1819&format=jpg&f=image",
+   "sha256": "759dcbe7bb5af7c8ab25688c1eebce700d0684fc9f476eec63f2a27843d516f3",
+   "pixels": [
+    1572,
+    1819
+   ],
+   "residual_m": 0.082
+  },
+  "south_096": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.893434888628%2C35.387789556926%2C-120.849225044212%2C35.437191016098&bboxSR=4326&imageSR=4326&size=1635%2C1827&format=jpg&f=image",
+   "sha256": "a4b6f9afa4ebbe3ebe73d800e61dd86254c999da3bcdd01e902b622f3e111d6d",
+   "pixels": [
+    1635,
+    1827
+   ],
+   "residual_m": 0.063
+  },
+  "south_097": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.914645882759%2C35.415570963664%2C-120.867002221380%2C35.463160545971&bboxSR=4326&imageSR=4326&size=1762%2C1760&format=jpg&f=image",
+   "sha256": "06ef10f39fc2f85742eea4007dcef4696f228ad0db712481910a33c60765b6c3",
+   "pixels": [
+    1762,
+    1760
+   ],
+   "residual_m": 0.068
+  },
+  "south_098": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.952020651948%2C35.438605994047%2C-120.888207007554%2C35.464343333046&bboxSR=4326&imageSR=4326&size=2048%2C826&format=jpg&f=image",
+   "sha256": "03d99f077a25be42ec2f4138766afabc6387c63a53420d2b8bb572d4c05b1857",
+   "pixels": [
+    2048,
+    826
+   ],
+   "residual_m": 0.014
+  },
+  "south_099": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-120.985764035649%2C35.439805448003%2C-120.925582705310%2C35.476302133687&bboxSR=4326&imageSR=4326&size=2048%2C1242&format=jpg&f=image",
+   "sha256": "7792bdfb05cece2eaa6d773fb4b956c180b0ae22574d77de404cdf04fb77d16a",
+   "pixels": [
+    2048,
+    1242
+   ],
+   "residual_m": 0.056
+  },
+  "south_100": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.012514812828%2C35.454663647120%2C-120.959328360580%2C35.497926648441&bboxSR=4326&imageSR=4326&size=1967%2C1600&format=jpg&f=image",
+   "sha256": "d7f7618c74b85e63cf37ca6635b857db1f5cb998975989728d608efe9664e1a0",
+   "pixels": [
+    1967,
+    1600
+   ],
+   "residual_m": 0.06
+  },
+  "south_101": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.039204634515%2C35.476284373017%2C-120.986072470012%2C35.520439500056&bboxSR=4326&imageSR=4326&size=1965%2C1633&format=jpg&f=image",
+   "sha256": "cc755360e1d91178900841b11a02ee09874e2989a851997cf5d2c61391a57d44",
+   "pixels": [
+    1965,
+    1633
+   ],
+   "residual_m": 0.068
+  },
+  "south_102": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.063958853767%2C35.498797832261%2C-121.012746665841%2C35.544412912003&bboxSR=4326&imageSR=4326&size=1894%2C1687&format=jpg&f=image",
+   "sha256": "791e6415f664dded4e27040a261f121007666e792223a36a928ac10a1e3840b2",
+   "pixels": [
+    1894,
+    1687
+   ],
+   "residual_m": 0.061
+  },
+  "south_103": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.091331192940%2C35.522771372136%2C-121.037496417876%2C35.566331303140&bboxSR=4326&imageSR=4326&size=1991%2C1611&format=jpg&f=image",
+   "sha256": "65b0ce1c3f03378b7a17598d91792c0c03b58c10a45a5886d6e17fe42c32f2e7",
+   "pixels": [
+    1991,
+    1611
+   ],
+   "residual_m": 0.061
+  },
+  "south_104": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.121469093701%2C35.543981367910%2C-121.064864786156%2C35.581100305914&bboxSR=4326&imageSR=4326&size=2048%2C1343&format=jpg&f=image",
+   "sha256": "e5c902bf84a921a1c0ece5f80e0c91a78789445e4f45264773067f4c5c9ed2b7",
+   "pixels": [
+    2048,
+    1343
+   ],
+   "residual_m": 0.064
+  },
+  "south_105": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.139878447952%2C35.559467427764%2C-121.094993889633%2C35.608407819667&bboxSR=4326&imageSR=4326&size=1660%2C1810&format=jpg&f=image",
+   "sha256": "b4d22f2a62cd0588e12612f6ecb49a5a64a094548019c5fe111a51712c38cbb0",
+   "pixels": [
+    1660,
+    1810
+   ],
+   "residual_m": 0.058
+  },
+  "south_106": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.166476196089%2C35.586783007776%2C-121.113399081311%2C35.631505141165&bboxSR=4326&imageSR=4326&size=1963%2C1654&format=jpg&f=image",
+   "sha256": "560cb688d427a4eae4ad67b92256f4a37a7766a7ff4658fafbf6f0db618628d0",
+   "pixels": [
+    1963,
+    1654
+   ],
+   "residual_m": 0.057
+  },
+  "south_107": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.193392028289%2C35.609872599061%2C-121.139990659238%2C35.652674810305&bboxSR=4326&imageSR=4326&size=1975%2C1583&format=jpg&f=image",
+   "sha256": "adabec9c3272966becf1dba70c588d1c6528669a6cb047d0471f58df194f10db",
+   "pixels": [
+    1975,
+    1583
+   ],
+   "residual_m": 0.08
+  },
+  "south_108": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.228853507798%2C35.631045585687%2C-121.166896255820%2C35.663778860413&bboxSR=4326&imageSR=4326&size=2048%2C1082&format=jpg&f=image",
+   "sha256": "a04d566bdb29d926faab520f0c37ec4ce5b6faff601384e8741cbd88c8db9bd7",
+   "pixels": [
+    2048,
+    1082
+   ],
+   "residual_m": 0.04
+  },
+  "south_109": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.265193348629%2C35.641612373330%2C-121.202351699952%2C35.669964757792&bboxSR=4326&imageSR=4326&size=2048%2C924&format=jpg&f=image",
+   "sha256": "edaf4e5c4d4754eedf917ccad5c1d10139cbc4a174dfe82a336a8698d2820f73",
+   "pixels": [
+    2048,
+    924
+   ],
+   "residual_m": 0.019
+  },
+  "south_110": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.297183495932%2C35.648346628107%2C-121.238687919323%2C35.686448727324&bboxSR=4326&imageSR=4326&size=2048%2C1334&format=jpg&f=image",
+   "sha256": "db3cfd7af46cd5a5b8270bd2a0e34ebb85df537fe8311a47369014d7bdc26fc7",
+   "pixels": [
+    2048,
+    1334
+   ],
+   "residual_m": 0.038
+  },
+  "south_111": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.315153702872%2C35.664819888393%2C-121.270675518008%2C35.712407490436&bboxSR=4326&imageSR=4326&size=1645%2C1760&format=jpg&f=image",
+   "sha256": "2811fb9a8af16d0b7c5a65feee76e04f259f7d4609767d4f75b9c186d2665481",
+   "pixels": [
+    1645,
+    1760
+   ],
+   "residual_m": 0.096
+  },
+  "south_112": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.328065758537%2C35.690766895269%2C-121.288643925689%2C35.740949969182&bboxSR=4326&imageSR=4326&size=1458%2C1856&format=jpg&f=image",
+   "sha256": "8e1b45af7f32407cb87175245644a547b8c611b058fa4641d0a9405e619c2cbe",
+   "pixels": [
+    1458,
+    1856
+   ],
+   "residual_m": 0.043
+  },
+  "south_113": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.333234275270%2C35.719306196482%2C-121.298517276228%2C35.769597176403&bboxSR=4326&imageSR=4326&size=1284%2C1860&format=jpg&f=image",
+   "sha256": "42b4ec5532bf8764c246f0007e995e7bcdcf801b3200841509313964d7992602",
+   "pixels": [
+    1284,
+    1860
+   ],
+   "residual_m": 0.088
+  },
+  "south_114": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.344350582758%2C35.747953583084%2C-121.305659136134%2C35.794134568991&bboxSR=4326&imageSR=4326&size=1431%2C1708&format=jpg&f=image",
+   "sha256": "9e74fcf14776dd5ce82e212fb9112790d3e5bd1dee8bed3e753d9ff2262ba8bd",
+   "pixels": [
+    1431,
+    1708
+   ],
+   "residual_m": 0.041
+  },
+  "south_115": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.363420639846%2C35.772500009546%2C-121.317807628187%2C35.814895505859&bboxSR=4326&imageSR=4326&size=1687%2C1568&format=jpg&f=image",
+   "sha256": "9407e4e31990accd54376e3a7b8ee0f13b754b28c72202b2eec02f25ce798ec7",
+   "pixels": [
+    1687,
+    1568
+   ],
+   "residual_m": 0.05
+  },
+  "south_116": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.382839229943%2C35.792740446639%2C-121.336874852221%2C35.826456669591&bboxSR=4326&imageSR=4326&size=1700%2C1247&format=jpg&f=image",
+   "sha256": "ef9ed0cb5f1d5efaeace07074582fa87eb2989a62fd5e2e0470b204e646bcfb4",
+   "pixels": [
+    1700,
+    1247
+   ],
+   "residual_m": 0.036
+  },
+  "south_117": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.405496751660%2C35.803497629270%2C-121.356287934493%2C35.844541027324&bboxSR=4326&imageSR=4326&size=1820%2C1518&format=jpg&f=image",
+   "sha256": "df1f8bde1aacbe0893b1bcb3934f8b4665279f5089e7fbc7559ef74546e1e735",
+   "pixels": [
+    1820,
+    1518
+   ],
+   "residual_m": 0.046
+  },
+  "south_118": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.425395151696%2C35.822909341515%2C-121.378700997420%2C35.866331930842&bboxSR=4326&imageSR=4326&size=1727%2C1606&format=jpg&f=image",
+   "sha256": "9fa90736525c05b9d2a6bdf3ae4d0171f2ca26a94544ed3e2782804158d89d25",
+   "pixels": [
+    1727,
+    1606
+   ],
+   "residual_m": 0.046
+  },
+  "south_119": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.453701611137%2C35.844703110807%2C-121.398815214993%2C35.881906894597&bboxSR=4326&imageSR=4326&size=2030%2C1376&format=jpg&f=image",
+   "sha256": "3ead508a89d7f0f8763d292b7fa05bd9308fa916f803ec42fad9c494ffadf826",
+   "pixels": [
+    2030,
+    1376
+   ],
+   "residual_m": 0.044
+  },
+  "north_000": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.928044785099%2C36.377910898472%2C-121.887897528538%2C36.427709717721&bboxSR=4326&imageSR=4326&size=1485%2C1842&format=jpg&f=image",
+   "sha256": "87bef522876e634d913c0ad07aa2938493dbc3efbc81fccf00e777bf6cf10e1d",
+   "pixels": [
+    1485,
+    1842
+   ],
+   "residual_m": 0.023
+  },
+  "north_001": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.938233721248%2C36.406080272926%2C-121.898951780617%2C36.456906183722&bboxSR=4326&imageSR=4326&size=1453%2C1880&format=jpg&f=image",
+   "sha256": "f8a7d0690aca68e6914263e908cdad0e3c6007c88b75389be8ee362647636e96",
+   "pixels": [
+    1453,
+    1880
+   ],
+   "residual_m": 0.052
+  },
+  "north_002": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.948932836503%2C36.435270682495%2C-121.910543238469%2C36.484852740801&bboxSR=4326&imageSR=4326&size=1420%2C1834&format=jpg&f=image",
+   "sha256": "d20c58627c8111989aa50859d648e43667befd82ffa09d07b8f74efb5f85e8b2",
+   "pixels": [
+    1420,
+    1834
+   ],
+   "residual_m": 0.07
+  },
+  "north_003": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.951675466889%2C36.463219657608%2C-121.922153479238%2C36.514991275147&bboxSR=4326&imageSR=4326&size=1092%2C1915&format=jpg&f=image",
+   "sha256": "2e91af5ca61115ab6f357644d28baef1fb1d4d9275c6c3e6f8dbd1b8a5cb3c59",
+   "pixels": [
+    1092,
+    1915
+   ],
+   "residual_m": 0.027
+  },
+  "north_004": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.951478389714%2C36.493359179321%2C-121.906303454851%2C36.539318119636&bboxSR=4326&imageSR=4326&size=1671%2C1700&format=jpg&f=image",
+   "sha256": "38a910986a33f859c19f3fd1fb52e770bd5e4354cf30b4215c1fe2f12a428dd4",
+   "pixels": [
+    1671,
+    1700
+   ],
+   "residual_m": 0.081
+  },
+  "north_005": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.933093222591%2C36.517681208123%2C-121.894731184931%2C36.567776243911&bboxSR=4326&imageSR=4326&size=1419%2C1853&format=jpg&f=image",
+   "sha256": "0bf56f0baff8531bfbe22a80782919c7854ee6749dc82ab5e79e82ce4d22fad9",
+   "pixels": [
+    1419,
+    1853
+   ],
+   "residual_m": 0.083
+  },
+  "north_006": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.926435528490%2C36.546139467355%2C-121.885180996746%2C36.592854952842&bboxSR=4326&imageSR=4326&size=1526%2C1728&format=jpg&f=image",
+   "sha256": "1f876a037917cf7dfedcc648aee806167bbdf2f0b743bfc6d18905e8a1469452",
+   "pixels": [
+    1526,
+    1728
+   ],
+   "residual_m": 0.104
+  },
+  "north_007": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.911996410319%2C36.571220384154%2C-121.853170263160%2C36.607211186102&bboxSR=4326&imageSR=4326&size=2048%2C1253&format=jpg&f=image",
+   "sha256": "70a754e78c893ff712479f3a40336503c7d079e35138bb6eedfc8e77dfc0fb95",
+   "pixels": [
+    2048,
+    1253
+   ],
+   "residual_m": 0.06
+  },
+  "north_008": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.879996422869%2C36.585583591110%2C-121.832037661217%2C36.632974633486&bboxSR=4326&imageSR=4326&size=1774%2C1753&format=jpg&f=image",
+   "sha256": "24109d457e272fc4962cdb2d9a455a409f6f64b066f3aaf556cda6c6b0ea7e33",
+   "pixels": [
+    1774,
+    1753
+   ],
+   "residual_m": 0.058
+  },
+  "north_009": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.858875973314%2C36.611356976845%2C-121.805023963279%2C36.655476695909&bboxSR=4326&imageSR=4326&size=1992%2C1632&format=jpg&f=image",
+   "sha256": "1a94806b747772afbc13da09dc8a001c2a65c1db299b92e2ca39a498757a4946",
+   "pixels": [
+    1992,
+    1632
+   ],
+   "residual_m": 0.072
+  },
+  "north_010": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.831862446520%2C36.633850489870%2C-121.796393805470%2C36.684755559303&bboxSR=4326&imageSR=4326&size=1312%2C1883&format=jpg&f=image",
+   "sha256": "dbbbecc8b66b7405df0d446e3cf1b7401e096986cf6d9753ec21c3f5318596d3",
+   "pixels": [
+    1312,
+    1883
+   ],
+   "residual_m": 0.063
+  },
+  "north_011": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.823240714156%2C36.663128649092%2C-121.787231573031%2C36.714547107366&bboxSR=4326&imageSR=4326&size=1332%2C1902&format=jpg&f=image",
+   "sha256": "64ecd75e237214e01cd4ebcea9b3b848c4736a673a6fcd8c17cab0a10943e319",
+   "pixels": [
+    1332,
+    1902
+   ],
+   "residual_m": 0.06
+  },
+  "north_012": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.814096477188%2C36.692930116032%2C-121.769436711191%2C36.742482991984&bboxSR=4326&imageSR=4326&size=1652%2C1833&format=jpg&f=image",
+   "sha256": "cfd473a20fc73c533b54c1c2704aeff629dd65b6d2dca8ac2002a6ba3889db42",
+   "pixels": [
+    1652,
+    1833
+   ],
+   "residual_m": 0.071
+  },
+  "north_013": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.796303499274%2C36.720867145063%2C-121.751806135641%2C36.769960226690&bboxSR=4326&imageSR=4326&size=1646%2C1816&format=jpg&f=image",
+   "sha256": "dc6ee5c68325e7efb38d89883c72e4ce3fae504baaa933d617afe3ad996d2e2a",
+   "pixels": [
+    1646,
+    1816
+   ],
+   "residual_m": 0.068
+  },
+  "north_014": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.794873658931%2C36.748337263989%2C-121.751620048215%2C36.796510972924&bboxSR=4326&imageSR=4326&size=1600%2C1782&format=jpg&f=image",
+   "sha256": "bd6441c546e8270a7b9bb71ab94edfe3354688e1ce8557055d13f42dfa24ad5a",
+   "pixels": [
+    1600,
+    1782
+   ],
+   "residual_m": 0.062
+  },
+  "north_015": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.799325006661%2C36.774885037044%2C-121.767993320980%2C36.827681225254&bboxSR=4326&imageSR=4326&size=1159%2C1953&format=jpg&f=image",
+   "sha256": "0d36bbd076d08cfa4351d21f5a9e6a69ef6bcc478de3a67456860ffe5ddf7634",
+   "pixels": [
+    1159,
+    1953
+   ],
+   "residual_m": 0.024
+  },
+  "north_016": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.799448724637%2C36.806062605769%2C-121.757520150362%2C36.853803329283&bboxSR=4326&imageSR=4326&size=1551%2C1766&format=jpg&f=image",
+   "sha256": "d8ca4e0d55659b929cb679f4158f672fd61f3173d95d105d19fb7abf5e3d3e7f",
+   "pixels": [
+    1551,
+    1766
+   ],
+   "residual_m": 0.058
+  },
+  "north_017": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.784599330865%2C36.832181531389%2C-121.756755221476%2C36.885436769736&bboxSR=4326&imageSR=4326&size=1030%2C1970&format=jpg&f=image",
+   "sha256": "8267692efdec5c36a51d48327c238677ff5da215beb3409a96305a009281c830",
+   "pixels": [
+    1030,
+    1970
+   ],
+   "residual_m": 0.008
+  },
+  "north_018": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.794390829219%2C36.863807390316%2C-121.757301589769%2C36.915683666193&bboxSR=4326&imageSR=4326&size=1372%2C1919&format=jpg&f=image",
+   "sha256": "e74ed98bbfe5917ce72ff80e0c4c76fa3eb9d237d9aea75d077232665d0ae34f",
+   "pixels": [
+    1372,
+    1919
+   ],
+   "residual_m": 0.06
+  },
+  "north_019": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.818394552269%2C36.894054393671%2C-121.767464671269%2C36.939956165400&bboxSR=4326&imageSR=4326&size=1884%2C1698&format=jpg&f=image",
+   "sha256": "8f8ff21ea52a4298fb19e7e94bc223c62e92c820b0d5c358c5ef5c80b812fd62",
+   "pixels": [
+    1884,
+    1698
+   ],
+   "residual_m": 0.082
+  },
+  "north_020": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.854242464335%2C36.918332498930%2C-121.791458336914%2C36.952882162799&bboxSR=4326&imageSR=4326&size=2048%2C1127&format=jpg&f=image",
+   "sha256": "48dee98a3f6c3f62d7a57d53e17b6c19794b1950afe2e1d404612c042e8f3e78",
+   "pixels": [
+    2048,
+    1127
+   ],
+   "residual_m": 0.041
+  },
+  "north_021": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.881046671929%2C36.931262100913%2C-121.827305693447%2C36.976082293229&bboxSR=4326&imageSR=4326&size=1988%2C1658&format=jpg&f=image",
+   "sha256": "a2f796c12d00b4ee423390de6b6a346cc9332c8f2f83c618c5b30624f6766ca3",
+   "pixels": [
+    1988,
+    1658
+   ],
+   "residual_m": 0.07
+  },
+  "north_022": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.916487929016%2C36.954457149725%2C-121.854104076574%2C36.986166910658&bboxSR=4326&imageSR=4326&size=2048%2C1041&format=jpg&f=image",
+   "sha256": "e73b1c845320301218816e7204988b4ae03eb7b0030d26cf575553d361addfb1",
+   "pixels": [
+    2048,
+    1041
+   ],
+   "residual_m": 0.036
+  },
+  "north_023": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.953609643019%2C36.964367350848%2C-121.889533401182%2C36.994715961484&bboxSR=4326&imageSR=4326&size=2048%2C970&format=jpg&f=image",
+   "sha256": "152dd7d6e14ff271623bfeabe1cf50025b32b54d0120a7d2cc6ab86ddf4d5aa4",
+   "pixels": [
+    2048,
+    970
+   ],
+   "residual_m": 0.038
+  },
+  "north_024": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.992683027884%2C36.971837087528%2C-121.926653566321%2C36.996050039498&bboxSR=4326&imageSR=4326&size=2048%2C751&format=jpg&f=image",
+   "sha256": "23068634e6e6e3010a6cee0960c5577efba5bb68ffad0e302fa794490b240681",
+   "pixels": [
+    2048,
+    751
+   ],
+   "residual_m": 0.007
+  },
+  "north_025": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.031764981819%2C36.974421993447%2C-121.965725219772%2C36.999831823766&bboxSR=4326&imageSR=4326&size=2048%2C788&format=jpg&f=image",
+   "sha256": "a8570629631b83021b5f5325d1aed170002f7396b100c0fcdbf1c0ffc8f145f2",
+   "pixels": [
+    2048,
+    788
+   ],
+   "residual_m": 0.011
+  },
+  "north_026": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.053766886281%2C36.955825384523%2C-122.004810907591%2C36.999969566301&bboxSR=4326&imageSR=4326&size=1811%2C1633&format=jpg&f=image",
+   "sha256": "ea1e5a38190d59b0db81a8672623e4faaeef7b8c73aa3f5aa927209450d29cef",
+   "pixels": [
+    1811,
+    1633
+   ],
+   "residual_m": 0.084
+  },
+  "north_027": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.089978746128%2C36.949602735415%2C-122.026815788406%2C36.977452418434&bboxSR=4326&imageSR=4326&size=2048%2C903&format=jpg&f=image",
+   "sha256": "e5ca1346cc7c7ddc1d8769db6577b3c989f61fdfdefe5e718f3493350f848ee6",
+   "pixels": [
+    2048,
+    903
+   ],
+   "residual_m": 0.013
+  },
+  "north_028": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.127572337656%2C36.950523232686%2C-122.063028849743%2C36.978950100898&bboxSR=4326&imageSR=4326&size=2048%2C902&format=jpg&f=image",
+   "sha256": "53b674a7064ddc5d2ef6492de89616c04f8df2f45029fb21ec3bdde756b39aca",
+   "pixels": [
+    2048,
+    902
+   ],
+   "residual_m": 0.022
+  },
+  "north_029": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.160832914723%2C36.957325854470%2C-122.100619877897%2C36.994900200692&bboxSR=4326&imageSR=4326&size=2048%2C1278&format=jpg&f=image",
+   "sha256": "e5c35ce65305e04d97d4cf1cedff6bc7f838be2e2473acce234eb7a9a2f05db8",
+   "pixels": [
+    2048,
+    1278
+   ],
+   "residual_m": 0.061
+  },
+  "north_030": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.193935872175%2C36.973277727091%2C-122.133875892360%2C37.011782977822&bboxSR=4326&imageSR=4326&size=2048%2C1313&format=jpg&f=image",
+   "sha256": "773b12369cae60b2a42763cbddff6323835cbde302016f682f5574013b81e016",
+   "pixels": [
+    2048,
+    1313
+   ],
+   "residual_m": 0.06
+  },
+  "north_031": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.222894957856%2C36.990161947236%2C-122.166972500449%2C37.032977578688&bboxSR=4326&imageSR=4326&size=2048%2C1568&format=jpg&f=image",
+   "sha256": "7dda5ed95b97ceb25056b2c4bc2c1521d4a64104d5acab9d44239de29693e381",
+   "pixels": [
+    2048,
+    1568
+   ],
+   "residual_m": 0.052
+  },
+  "north_032": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.248341380592%2C37.011344551878%2C-122.195925716428%2C37.056596651832&bboxSR=4326&imageSR=4326&size=1939%2C1674&format=jpg&f=image",
+   "sha256": "75a738afffc9fc8b336b997cffcd23229f2ca5b01a7e36025e3cef955d0f9992",
+   "pixels": [
+    1939,
+    1674
+   ],
+   "residual_m": 0.063
+  },
+  "north_033": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.271853362480%2C37.034959679543%2C-122.221357199947%2C37.081941655177&bboxSR=4326&imageSR=4326&size=1868%2C1738&format=jpg&f=image",
+   "sha256": "27319328f5dbdc3efed33c4b14d61e2384ffec6d261f17e01b78eb9fe3881059",
+   "pixels": [
+    1868,
+    1738
+   ],
+   "residual_m": 0.067
+  },
+  "north_034": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.293215604856%2C37.060308691909%2C-122.244855202849%2C37.107939227591&bboxSR=4326&imageSR=4326&size=1789%2C1762&format=jpg&f=image",
+   "sha256": "57b30345da50645cf4d2fe3f90459e094e038029cfa40eddbb195c27e8d8b7a1",
+   "pixels": [
+    1789,
+    1762
+   ],
+   "residual_m": 0.063
+  },
+  "north_035": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.319059535872%2C37.086310358301%2C-122.266212021494%2C37.131237503517&bboxSR=4326&imageSR=4326&size=1955%2C1662&format=jpg&f=image",
+   "sha256": "be00e39d8c891ed5ac76080e15cb6704feb1d64a46eee6f620763fa606e1a879",
+   "pixels": [
+    1955,
+    1662
+   ],
+   "residual_m": 0.059
+  },
+  "north_036": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.344086621429%2C37.109603540156%2C-122.292050287156%2C37.154476431009&bboxSR=4326&imageSR=4326&size=1925%2C1660&format=jpg&f=image",
+   "sha256": "958964440b7007c31af28886ee606376ef74583f10ad6436e1fe18fcce8f7857",
+   "pixels": [
+    1925,
+    1660
+   ],
+   "residual_m": 0.087
+  },
+  "north_037": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.373068347256%2C37.132848425484%2C-122.317073047381%2C37.174106681104&bboxSR=4326&imageSR=4326&size=2048%2C1509&format=jpg&f=image",
+   "sha256": "4bf230f9f846f5d855be503ecb635e544aae98b516be8fe8801072cdd8fa8efd",
+   "pixels": [
+    2048,
+    1509
+   ],
+   "residual_m": 0.076
+  },
+  "north_038": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.399520061618%2C37.152491977041%2C-122.346051420847%2C37.194688411948&bboxSR=4326&imageSR=4326&size=1978%2C1561&format=jpg&f=image",
+   "sha256": "67dc98226f384d50cec1aac0edbb8f09e910f4b167e0adc79876a40de95bfbfa",
+   "pixels": [
+    1978,
+    1561
+   ],
+   "residual_m": 0.083
+  },
+  "north_039": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.417804430812%2C37.173066503016%2C-122.372499502696%2C37.220533957534&bboxSR=4326&imageSR=4326&size=1676%2C1756&format=jpg&f=image",
+   "sha256": "dfde3abd29cbb8a4a49abea2a1db611a855c89a6a90979f600a967d31980c48d",
+   "pixels": [
+    1676,
+    1756
+   ],
+   "residual_m": 0.094
+  },
+  "north_040": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.430266837473%2C37.198900780198%2C-122.390773895622%2C37.249746929152&bboxSR=4326&imageSR=4326&size=1461%2C1881&format=jpg&f=image",
+   "sha256": "07374797bdc17db2bf0a0bd7d2594b2fd18fd7bc5825d44acd283fe25a52c96d",
+   "pixels": [
+    1461,
+    1881
+   ],
+   "residual_m": 0.051
+  },
+  "north_041": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.431566662052%2C37.228112136312%2C-122.396317833951%2C37.280282564406&bboxSR=4326&imageSR=4326&size=1304%2C1930&format=jpg&f=image",
+   "sha256": "4359f16934af79c31bd8fa5e54cb2c790cd30b13b5bfcd3ca649ee828551c91e",
+   "pixels": [
+    1304,
+    1930
+   ],
+   "residual_m": 0.038
+  },
+  "north_042": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.423379144840%2C37.258656200069%2C-122.391130959149%2C37.310853389147&bboxSR=4326&imageSR=4326&size=1193%2C1931&format=jpg&f=image",
+   "sha256": "5cb068c3034a8d7b744466914d22513bd779d29ba64f2b02f1217857c69d7e62",
+   "pixels": [
+    1193,
+    1931
+   ],
+   "residual_m": 0.025
+  },
+  "north_043": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.418206109687%2C37.289233627018%2C-122.381038444848%2C37.339862744286&bboxSR=4326&imageSR=4326&size=1375%2C1873&format=jpg&f=image",
+   "sha256": "949653cf8de34878670e6a9785754d93fea626e7de1ba5054a22ce65865293f8",
+   "pixels": [
+    1375,
+    1873
+   ],
+   "residual_m": 0.084
+  },
+  "north_044": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.412274726686%2C37.318068053867%2C-122.377702196113%2C37.367858985310&bboxSR=4326&imageSR=4326&size=1279%2C1842&format=jpg&f=image",
+   "sha256": "cad231181cc400916124358b0c4808cb0873876d749607d38e4c7aaf13611e26",
+   "pixels": [
+    1279,
+    1842
+   ],
+   "residual_m": 0.028
+  },
+  "north_045": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.419004056734%2C37.346239220258%2C-122.383485618830%2C37.397246292043&bboxSR=4326&imageSR=4326&size=1314%2C1887&format=jpg&f=image",
+   "sha256": "aa854eb58c899c04ab827b50c7451e00cc5a6bee195a1e60e8bec5daa31e1ec7",
+   "pixels": [
+    1314,
+    1887
+   ],
+   "residual_m": 0.071
+  },
+  "north_046": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.436840275324%2C37.375623326048%2C-122.391915344225%2C37.424765037684&bboxSR=4326&imageSR=4326&size=1662%2C1818&format=jpg&f=image",
+   "sha256": "fa2863d071c84f13bd3fd151cbcbfcf0c3a1bf9233056b428a6edfe4218273df",
+   "pixels": [
+    1662,
+    1818
+   ],
+   "residual_m": 0.069
+  },
+  "north_047": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.442057370447%2C37.403142131192%2C-122.409728884192%2C37.456094894214&bboxSR=4326&imageSR=4326&size=1196%2C1959&format=jpg&f=image",
+   "sha256": "406f492ffee51d1bae160063a57f87411ddf85a1ca11bbea9a61abc2ab00824b",
+   "pixels": [
+    1196,
+    1959
+   ],
+   "residual_m": 0.031
+  },
+  "north_048": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.451586171506%2C37.434471621946%2C-122.414932995956%2C37.485775255569&bboxSR=4326&imageSR=4326&size=1356%2C1898&format=jpg&f=image",
+   "sha256": "b8e82ded867cd92ff9c43f2b5ebf3b96a5a4698024d1b07de5f05ccb11dbc910",
+   "pixels": [
+    1356,
+    1898
+   ],
+   "residual_m": 0.044
+  },
+  "north_049": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.477029268220%2C37.464143663475%2C-122.424455449709%2C37.509040893576&bboxSR=4326&imageSR=4326&size=1945%2C1661&format=jpg&f=image",
+   "sha256": "ae122c1c744f83180d1068b6c562c97db92b26c4f24a61d25f5e609dc306127f",
+   "pixels": [
+    1945,
+    1661
+   ],
+   "residual_m": 0.084
+  },
+  "north_050": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.510002788480%2C37.487412272385%2C-122.449886556004%2C37.526364538252&bboxSR=4326&imageSR=4326&size=2048%2C1327&format=jpg&f=image",
+   "sha256": "a478a4058451c2a47da62b5ad7d52976c12a9fc214b56bf099787705556c095c",
+   "pixels": [
+    2048,
+    1327
+   ],
+   "residual_m": 0.063
+  },
+  "north_051": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.531538098746%2C37.504740292837%2C-122.482856954958%2C37.550664370181&bboxSR=4326&imageSR=4326&size=1801%2C1699&format=jpg&f=image",
+   "sha256": "39d81b276cee651ec547e228ec75e940e8c6b6a4dac8205ea02a2dd9edbdba67",
+   "pixels": [
+    1801,
+    1699
+   ],
+   "residual_m": 0.089
+  },
+  "north_052": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.530418754862%2C37.529037500727%2C-122.498361254724%2C37.579907833999&bboxSR=4326&imageSR=4326&size=1186%2C1882&format=jpg&f=image",
+   "sha256": "db8647f2a31fa78daf6f17f034019bd99cd6550f4607a38ed3cced030bfdeacb",
+   "pixels": [
+    1186,
+    1882
+   ],
+   "residual_m": 0.048
+  },
+  "north_053": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.529377724849%2C37.558281327169%2C-122.490319660480%2C37.606475464726&bboxSR=4326&imageSR=4326&size=1445%2C1783&format=jpg&f=image",
+   "sha256": "f4fcbd2ca73c4f683cf527462f95742e1ed13fa333a1c4f2ec501f74bce0c6f2",
+   "pixels": [
+    1445,
+    1783
+   ],
+   "residual_m": 0.034
+  },
+  "north_054": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.517749745631%2C37.584852105009%2C-122.471583040549%2C37.632045938191&bboxSR=4326&imageSR=4326&size=1708%2C1746&format=jpg&f=image",
+   "sha256": "f457a00074bb7dcbf794fcd832f9f3ac0fbca7b95b12963ea6824a7ecc127d82",
+   "pixels": [
+    1708,
+    1746
+   ],
+   "residual_m": 0.048
+  },
+  "north_055": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.505742776773%2C37.610415656592%2C-122.471577414516%2C37.662420527623&bboxSR=4326&imageSR=4326&size=1264%2C1924&format=jpg&f=image",
+   "sha256": "a340d1307678489f04e45582b6e6c2fd5fd70bad8a51d69d3802096bc7d9fcd6",
+   "pixels": [
+    1264,
+    1924
+   ],
+   "residual_m": 0.048
+  },
+  "north_056": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.505090577473%2C37.640797561902%2C-122.461221804384%2C37.683720304765&bboxSR=4326&imageSR=4326&size=1623%2C1588&format=jpg&f=image",
+   "sha256": "17f23dd0fe88a346fc823a5041ff62e51476f5e1610be04b3fe0cde918ccb829",
+   "pixels": [
+    1623,
+    1588
+   ],
+   "residual_m": 0.069
+  },
+  "north_057": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.488428326505%2C37.662100629977%2C-122.456993228095%2C37.714807802720&bboxSR=4326&imageSR=4326&size=1163%2C1950&format=jpg&f=image",
+   "sha256": "2c16936e6daeb87e4149ee5846f8532287adf2b535b60fc10d9a188ccbc9c471",
+   "pixels": [
+    1163,
+    1950
+   ],
+   "residual_m": 0.045
+  },
+  "north_058": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.488993793429%2C37.693181174877%2C-122.457639948805%2C37.745671835445&bboxSR=4326&imageSR=4326&size=1160%2C1942&format=jpg&f=image",
+   "sha256": "0d7d99cfbfa9d1685b41762121907ba4a46b127191deacf30cdf0209f4f47d54",
+   "pixels": [
+    1160,
+    1942
+   ],
+   "residual_m": 0.009
+  },
+  "north_059": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.491220882779%2C37.724044227954%2C-122.461624092237%2C37.777318450931&bboxSR=4326&imageSR=4326&size=1095%2C1971&format=jpg&f=image",
+   "sha256": "7dac3901d096ba7eb34a9f85c23b3e94e3d58afa5fc40edea41e703a2fc00f61",
+   "pixels": [
+    1095,
+    1971
+   ],
+   "residual_m": 0.011
+  },
+  "north_060": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.493181176132%2C37.755696331156%2C-122.456097513419%2C37.802699603356&bboxSR=4326&imageSR=4326&size=1372%2C1739&format=jpg&f=image",
+   "sha256": "37f582e5488ea7953cc2339f9b28b965dda06b31511b42eb259cfad8a214dc41",
+   "pixels": [
+    1372,
+    1739
+   ],
+   "residual_m": 0.033
+  },
+  "north_061": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.483716550265%2C37.781080993578%2C-122.455498473383%2C37.816650906583&bboxSR=4326&imageSR=4326&size=1044%2C1316&format=jpg&f=image",
+   "sha256": "6bed3d4b34c0541b8e1a3cdaf4b2ed2dcd2d2e40c0eb3f6d40f80ef727097373",
+   "pixels": [
+    1044,
+    1316
+   ],
+   "residual_m": 0.005
+  },
+  "central_000": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.474455041284%2C35.859799599584%2C-121.425787451034%2C35.904519707513&bboxSR=4326&imageSR=4326&size=1800%2C1654&format=jpg&f=image",
+   "sha256": "73a04e099eaf7b0a4c1c5b048bb093548b69bdf4b9017d7a79c2c121ce0447ea",
+   "pixels": [
+    1800,
+    1654
+   ],
+   "residual_m": 0.065
+  },
+  "central_001": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.482518751565%2C35.882889685396%2C-121.446613043189%2C35.932476333862&bboxSR=4326&imageSR=4326&size=1328%2C1834&format=jpg&f=image",
+   "sha256": "181b48a88b40f5c02fbd2f14953ab6b785d5bd9e9f86fc9ec6cd6a9baf6bb5ad",
+   "pixels": [
+    1328,
+    1834
+   ],
+   "residual_m": 0.02
+  },
+  "central_002": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.493193167024%2C35.910833443300%2C-121.452745366823%2C35.961636529248&bboxSR=4326&imageSR=4326&size=1496%2C1879&format=jpg&f=image",
+   "sha256": "7a37b1b76f4bfcd9fe885700f8c43e7cdc9a066a031cd563ba50da0fa5facff6",
+   "pixels": [
+    1496,
+    1879
+   ],
+   "residual_m": 0.059
+  },
+  "central_003": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.503305914234%2C35.940005129114%2C-121.466589440209%2C35.991375748146&bboxSR=4326&imageSR=4326&size=1358%2C1900&format=jpg&f=image",
+   "sha256": "26d0958256ef353ac8c98d8cad3c2c5ff35727f094adc7501be6224f246d7ac1",
+   "pixels": [
+    1358,
+    1900
+   ],
+   "residual_m": 0.041
+  },
+  "central_004": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.523871244683%2C35.969748621758%2C-121.476691612658%2C36.017360846397&bboxSR=4326&imageSR=4326&size=1745%2C1761&format=jpg&f=image",
+   "sha256": "167a5ac74c2e8ca240847fd81ee3defbc5f72efc649496c978765ebfc1de241a",
+   "pixels": [
+    1745,
+    1761
+   ],
+   "residual_m": 0.079
+  },
+  "central_005": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.557023070845%2C35.995734937876%2C-121.497248018601%2C36.031430684407&bboxSR=4326&imageSR=4326&size=2048%2C1223&format=jpg&f=image",
+   "sha256": "f13857406db71a8e532ca1d71f0211897f012ed6b5f03810316677bdd10c7a64",
+   "pixels": [
+    2048,
+    1223
+   ],
+   "residual_m": 0.052
+  },
+  "central_006": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.588608383851%2C36.009689349246%2C-121.530398902699%2C36.042062688618&bboxSR=4326&imageSR=4326&size=2048%2C1139&format=jpg&f=image",
+   "sha256": "3f1c575ac2a92c65d211565f1ba8cec59bed668c043139d8cba2cc7cd686aa0a",
+   "pixels": [
+    2048,
+    1139
+   ],
+   "residual_m": 0.032
+  },
+  "central_007": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.603609156379%2C36.020425341979%2C-121.561972475749%2C36.068280487899&bboxSR=4326&imageSR=4326&size=1540%2C1770&format=jpg&f=image",
+   "sha256": "b9f6105fb39f1db38f39a11af8eef5601f280c18216457a740df2c963ab79b22",
+   "pixels": [
+    1540,
+    1770
+   ],
+   "residual_m": 0.07
+  },
+  "central_008": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.625124048255%2C36.046641301241%2C-121.576971685413%2C36.091224819672&bboxSR=4326&imageSR=4326&size=1781%2C1649&format=jpg&f=image",
+   "sha256": "ce1d8f97f557b1f5cb5eca8c271a663954a5461efa316599d2ef5d7c74f2febf",
+   "pixels": [
+    1781,
+    1649
+   ],
+   "residual_m": 0.051
+  },
+  "central_009": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.638449977453%2C36.069585022745%2C-121.598489911042%2C36.119629733792&bboxSR=4326&imageSR=4326&size=1478%2C1851&format=jpg&f=image",
+   "sha256": "77ec67321dc855a6f4fd011b74404587939ac75c2a6f70ad0593310283824e53",
+   "pixels": [
+    1478,
+    1851
+   ],
+   "residual_m": 0.062
+  },
+  "central_010": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.659525213989%2C36.097987840185%2C-121.611805855614%2C36.144733885868&bboxSR=4326&imageSR=4326&size=1765%2C1729&format=jpg&f=image",
+   "sha256": "b46c404121b2a399b1841478ac77e24018802952abba52d163510ef465f435ee",
+   "pixels": [
+    1765,
+    1729
+   ],
+   "residual_m": 0.056
+  },
+  "central_011": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.683802226168%2C36.123094230264%2C-121.632865740810%2C36.168650481766&bboxSR=4326&imageSR=4326&size=1884%2C1685&format=jpg&f=image",
+   "sha256": "f01cc46efcaf6bbea63cb6a3592770f7acc98af433f7f4f0595fc10b749a5376",
+   "pixels": [
+    1884,
+    1685
+   ],
+   "residual_m": 0.051
+  },
+  "central_012": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.709012431654%2C36.147015631001%2C-121.657021736381%2C36.187921466648&bboxSR=4326&imageSR=4326&size=1923%2C1513&format=jpg&f=image",
+   "sha256": "2f4bc5696990056d555cb4f3bfbc6f8eaa6b18ebf735357199ff3c89474ffa88",
+   "pixels": [
+    1923,
+    1513
+   ],
+   "residual_m": 0.059
+  },
+  "central_013": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.729641119828%2C36.165971028598%2C-121.682327837217%2C36.207606717295&bboxSR=4326&imageSR=4326&size=1750%2C1540&format=jpg&f=image",
+   "sha256": "3cfc6d6d06ec607884416ba87d786fc8537fffefdec0246cf0c0d39c298a89c0",
+   "pixels": [
+    1750,
+    1540
+   ],
+   "residual_m": 0.051
+  },
+  "central_014": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.755479641017%2C36.185980159501%2C-121.702948517583%2C36.221965195677&bboxSR=4326&imageSR=4326&size=1943%2C1331&format=jpg&f=image",
+   "sha256": "f61ae087e78910f6ce1d042ba56d335edc9c25e8b5170d7d2f1e4e8818b639b9",
+   "pixels": [
+    1943,
+    1331
+   ],
+   "residual_m": 0.044
+  },
+  "central_015": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.778097564360%2C36.200342798549%2C-121.728783861567%2C36.239193561110&bboxSR=4326&imageSR=4326&size=1824%2C1437&format=jpg&f=image",
+   "sha256": "a7113d04bd2749384f64e3be3011a8c0c6829dfab6157113439d3e3d0455ec32",
+   "pixels": [
+    1824,
+    1437
+   ],
+   "residual_m": 0.046
+  },
+  "central_016": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.800672599345%2C36.217566599117%2C-121.751386106738%2C36.262905846568&bboxSR=4326&imageSR=4326&size=1823%2C1677&format=jpg&f=image",
+   "sha256": "ef5646c81284b270a47988b96ed40fc91c856e07eda5c4326adb2d78bb7fe808",
+   "pixels": [
+    1823,
+    1677
+   ],
+   "residual_m": 0.047
+  },
+  "central_017": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.824703622727%2C36.241275316311%2C-121.773957381915%2C36.283370093585&bboxSR=4326&imageSR=4326&size=1877%2C1557&format=jpg&f=image",
+   "sha256": "e3350a7a3a28969280929f2decb78e56c9c89aae2590f87f4d8e8d7c248ee638",
+   "pixels": [
+    1877,
+    1557
+   ],
+   "residual_m": 0.056
+  },
+  "central_018": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.856572341028%2C36.261735330459%2C-121.797987113368%2C36.298780188770&bboxSR=4326&imageSR=4326&size=2048%2C1295&format=jpg&f=image",
+   "sha256": "ee5d06e880957c8b43bac3b3f1e1c9d861b9021fa4bcc1666f75cd59790814c2",
+   "pixels": [
+    2048,
+    1295
+   ],
+   "residual_m": 0.055
+  },
+  "central_019": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.874577430921%2C36.277157419269%2C-121.829860378309%2C36.303598336714&bboxSR=4326&imageSR=4326&size=1654%2C978&format=jpg&f=image",
+   "sha256": "d7b068d1c2b2e9d154514f053226097dbbd9159a8cfee2d988cdf8eddf965799",
+   "pixels": [
+    1654,
+    978
+   ],
+   "residual_m": 0.007
+  },
+  "city_lincoln": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.483679840021%2C37.788806822199%2C-122.442974471292%2C37.816754598604&bboxSR=4326&imageSR=4326&size=1506%2C1034&format=jpg&f=image",
+   "sha256": "e113a6c5343918f0a108ed1f046cb82bba7f29a0757d918c17d40e66db893d0b",
+   "pixels": [
+    1506,
+    1034
+   ],
+   "residual_m": 0.006
+  },
+  "city_presidio": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.470224627204%2C37.774598634594%2C-122.429357032957%2C37.812520086134&bboxSR=4326&imageSR=4326&size=1512%2C1403&format=jpg&f=image",
+   "sha256": "405a7127dfa9f16c3a5d0fd601e01ae7bed24d4d972d174224ca9a908834826b",
+   "pixels": [
+    1512,
+    1403
+   ],
+   "residual_m": 0.036
+  },
+  "city_bush": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.456598805308%2C37.775005483733%2C-122.413487763561%2C37.798655741745&bboxSR=4326&imageSR=4326&size=1595%2C875&format=jpg&f=image",
+   "sha256": "dbcd2265c8876ac15160b9a84a15e31c485e9a3662880de058e3faf72ed1423a",
+   "pixels": [
+    1595,
+    875
+   ],
+   "residual_m": 0.003
+  },
+  "city_nob_hill": {
+   "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-122.440724396064%2C37.777035195151%2C-122.397126849975%2C37.800739502603&bboxSR=4326&imageSR=4326&size=1613%2C877&format=jpg&f=image",
+   "sha256": "a035e0ac1b3b8790499acec28e00db57c605f7fd04be203c9597c270112aa73a",
+   "pixels": [
+    1613,
+    877
+   ],
+   "residual_m": 0.004
+  }
+ }
+}

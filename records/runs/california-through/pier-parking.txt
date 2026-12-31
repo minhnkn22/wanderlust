@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCENE sm: streets 147 ms, places 1442 ms
+DASH sm 362.0 ms
+STORY READY at (441.9695, 13.73, 1226.894)
+DASH south_004 6.4 ms
+SCENE south: road 2418 ms
+Access (-71.448, 6.503625, -154.043) to (-64.77484, 6.614645, -139.468) max step 0.00500726699829
+Access (-186.499, 6.828359, -99.442) to (-178.719, 6.879851, -85.4266) max step 0.0043420791626
+Stalls 86 occupied 27
+PIER PARKING OK 131 checks

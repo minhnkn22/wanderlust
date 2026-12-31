@@ -132,6 +132,11 @@ func _gesture(scene, key: String, seconds := 3.2) -> void:
 
 func _leave(scene) -> void:
 	if scene.state() == "car": _press(scene, "leave")
+	# The player may still have an arm on the sill. This test disables
+	# processing, so tick the normal hand-off before the door animation.
+	for i in 180:
+		if not scene._to_leave: break
+		scene._process(DT)
 	for i in 150:
 		if scene._crossing == "": break
 		scene._show_you(DT)
@@ -146,7 +151,13 @@ func _eat_at_court(scene, lessons := false) -> void:
 	await _tick(scene, 22)
 	check(line.current_step_key() == "berkeley/sit" and not scene.journey.stamps.has("berkeley"), "The receipt leaves the bench to find")
 	if lessons: check(line.current_lesson().get("id") == "sit" and scene.hud.lesson.text.contains("E"), "The picnic seat teaches E")
+	# The fixture skipped the drive and the walk. Finish the old door camera
+	# interpolation too, so the streaming eye is actually back at the table.
 	scene.walker.place(Vector3(bench.x, scene.town.footing.floor_height_at(bench), bench.z))
+	scene._ease = 1.0
+	scene._sync_camera(0.0)
+	scene._show_places(scene.walker.body)
+	check(not scene._seats("sm/bubueys").is_empty(), "The court is loaded at the seat")
 	_press(scene, "use")
 	await _tick(scene, 22)
 	check(line.current_step_key() == "berkeley/eat" and scene.hands.answers("seated_at_table"), "Sat at the court table")
@@ -322,7 +333,7 @@ func test_in_order(prefix: String) -> void:
 	scene.journey.check_proximity(scene.walker.body, scene.road.here.id)
 	await _tick(scene)
 	check(line.is_step_done("bixby", "arrive") and line.current_step_key() == "bixby/out", "Arriving at Bixby in car moves to bixby/out (got %s)" % line.current_step_key())
-	_press(scene, "leave")
+	_leave(scene)
 	await _tick(scene)
 	check(line.is_step_done("bixby", "out") and line.current_step_key() == "bixby/photo", "Stepping out at Bixby moves to bixby/photo")
 	_press(scene, "photo")
@@ -360,7 +371,7 @@ func test_in_order(prefix: String) -> void:
 	await _curtain(scene)
 	await _tick(scene)
 	check(scene.journey.active_scene == "sf_bush" and line.current_step_key() == "bush/checkin", "Arrived on Bush Street at bush/checkin")
-	_press(scene, "leave")
+	_leave(scene)
 	var desk: Vector3 = scene.venue_anchor("sf/golden-gate", "checkin")
 	scene.walker.place(Vector3(desk.x, scene.town.footing.floor_height_at(desk), desk.z))
 	_press(scene, "use")

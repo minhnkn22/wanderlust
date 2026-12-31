@@ -9,6 +9,8 @@ $GODOT --path game        # W A S D to walk, mouse to look, H for all keys, Esca
 You begin beside the car, north of Bixby Creek Bridge in Big Sur. F gets in, and G lets it drive south by itself, over the bridge, across the Little Sur River, past Point Sur, through the redwoods of Big Sur, with ferns and needles below them, past Nepenthe, along the high coast below Partington Ridge past McWay Falls, Esalen and Big Creek, through the rock shed at Rain Rocks, and past Limekiln and Pacific Valley to Plaskett, some 75 km without a stop. Rocky Creek Bridge, the smaller sister of
 the same year, lies some 900 m to the north.
 
+For the Santa Monica to San Francisco journey, run `$GODOT --path game res://story.tscn` in a built place or use the [through-drive browser build](#the-through-drive). The default scene above remains the local bridge study.
+
 ## Road journal in the story
 
 Press **7** for a photograph of the current view. **Shift 6** opens and closes the viewfinder. Both let you keep moving. Finishing a stop earns a stamped picture. **P** pauses the trip to open your journal. Use the arrow keys or scroll wheel to turn the pages. **P** or **Esc** closes it.
@@ -31,18 +33,18 @@ $GODOT --headless --path game --import
 The names of those to come stand in `sources/road/onward.json`. So does `more`, which gives a stretch the ground of a landmark that stands off the road, as Point Sur's rock does. `sh sources/rebuild.sh STRETCH STEP ...` does single steps, and `shared` what all have in common. The surveyed heights of a stretch (`map/heights.npz`, 20 MB) are not in Git
 except those of Bixby Creek: the step `heights` brings the same ones again. The cars in the turn-outs stand where they stood on an aerial photograph: `sources/stretches/bixby/parked.json` lists them, `people.json` the visitors beside them.
 
-A saved game begins in its own stretch at once, 21 seconds instead of 30 in Big Sur, and the next stretch comes by itself if it is more than 1.2 km off (`SOON` in `game/main.gd`). `tests/onward.gd` drives over the first two lines, `-- far` over the others (`far 0/6` to `far 5/6` share them; when that takes longer than its limit, make it more parts in `tests/checks.json`), and `-- saved` looks at the waterfall and stops far down the road, in the car and far from it.
+A saved game begins in its own stretch at once, 21 seconds instead of 30 in Big Sur, and the next stretch comes by itself if it is more than 1.2 km off (`SOON` in `game/main.gd`). `tests/onward.gd` drives over the first two lines, `-- far` over the others (`far 0/14` to `far 13/14` share them, one each; when that takes longer than its limit, make it more parts in `tests/checks.json`), and `-- saved` looks at the waterfall and stops far down the road, in the car and far from it.
 
 `tests/seam_pace.gd -- LINE` measures the pace over the end of a stretch, counted from the north. In a stretch's folder `floor.webp` tells what the ground is like under its trees, where the photograph shows crowns: the step `growth` makes it.
 
-A stretch is 32 to 87 MB of game data, so not all 101 can lie in Git. The first three do, and the houses and the swell of all. From Molera on they lie in a store, packed by `atum/tools/play/store.py`, and `store.json` lists each with its hash. The owner's is the folder `Wanderlust/road` in their Google Drive. Without it the game runs as well, and the road ends at Molera for now.
+The detailed drive covers [seventeen stretches to Gorda](../../docs/coast-south.md). The first three stretches, the house assets, roadside data and swell are in Git. The remaining runtime files and survey downloads have hashes in `store.json`. Use the road store or the matching build archives. A checkout without packs includes the northern three stretches.
 
 Hills beyond the ground of the stretches end 24 km from their middle. `onward` therefore gives a stretch a sheet of its own wherever the last one ends, the step `hills` makes it, and the game finds it in that stretch's folder. The first, around Bixby Creek, is `rebuild.sh shared far`.
 
 ```sh
 export ATUM_STORE="$HOME/My Drive/Wanderlust/road"                       # wherever the store is. Never write it into store.json
 python3 atum/tools/play/store.py get store.json                          # what is missing here, or name one: get store.json molera
-python3 atum/tools/play/store.py put store.json big_creek game/data/stretches/big_creek --leave houses --leave 'swell.*'     # after a stretch was built, and the same with its map:
+python3 atum/tools/play/store.py put store.json big_creek game/data/stretches/big_creek --leave game/data/stretches/big_creek/houses --leave game/data/stretches/big_creek/roadside.json --leave 'game/data/stretches/big_creek/swell.*'     # after a stretch was built, and the same with its map:
 python3 atum/tools/play/store.py put store.json big_creek_map sources/stretches/big_creek/map/map.osm
 ```
 
@@ -81,9 +83,59 @@ Take a newer engine with `git -C ENGINE fetch` and `python3 engine.py update ENG
 [AGENTS.md](AGENTS.md). Make a Mac app with `python3 atum/tools/play/package_mac.py game build/app --version 0.1.0`. It puts `NOTICES.txt` with every
 credit beside the app: pass both on together.
 
+## The through drive
+
+Wake on Dewey Street, drive to breakfast, then take the California Incline to the Pacific Coast Highway. Keep driving north. The coast connects to Big Sur, Fort Point and Bush Street without pressing N. At the fort follow Long Avenue back up to Lincoln Boulevard for the hotel. The reverse route leaves on Pine Street. Press G to let the car drive, steer to take over, C for the next camera, U for a clear view, H for keys, T for visited stops and N to ride ahead. Slow to see the panels again. E uses a nearby charging stop. R can call for a roadside charge.
+
+For the story from bed to window, open the ordinary address. Press Enter through the cards. Walk to the door with W, open it with E, get in with F and press G to go to Bubuey's. After stopping, F steps out. At the counter Q pays for the order. Use E at a table, 3 to eat, 4 to sip and E to stand. Return to the car, press F and then G. At Bush Street step out, cross the pavement and use E at the front desk. Follow the hall to the stairs, then walk into the room and up to the window. Enter dismisses the end card and leaves the town open.
+
+For the complete drive from Santa Monica, open `?drive=coast` and press G. This start puts you at the wheel on the California Incline after breakfast at 9:36 in the morning. In the accelerated test the car spent about ten simulated hours in motion and on short breaks. Longer rests can put San Francisco on the following morning. Use N for the next stop, C for the view, U for a clear screen and F to get out after stopping.
+
+For shorter drives, add `?drive=mugu`, `?drive=sunset`, `?drive=mist`, `?drive=malibu`, `?drive=carmel`, `?drive=bridge`, `?drive=city` or `?drive=night` to begin at the wheel. Each uses its own save and journal and resumes on a return. Open the plain address to resume the main journey. These links create no photos, receipts or road pay.
+
+For the last few blocks after dark, use `?drive=night` and press G. The car heads down Nob Hill and stops by the Golden Gate Hotel. Get out with F, cross to the hotel and use E at the desk. The final view is upstairs.
+
+For late light on the Big Sur cliffs, let the car finish charging at Pismo Dunes. You have eight seconds after the charge to press G and leave with the full battery. Otherwise the traveller rests in the car for 90 minutes of game time, free of charge, then drives on. Your pace, detours and stops all affect when you reach Bixby. The sunset start is available for a shorter visit.
+
+At Point Mugu you join the highway roughly 340 m before the cut at sunset. Press G and U for a clear view over the hood. Hold the left arrow for a glance out to sea. The drive continues toward Santa Barbara after the rock. Press U again to see the guide. Regional captions follow your position even if you turn back or leave the car. They mark the scenery around you. The next stop can be farther along the road.
+
+Hidden panels stay hidden as you drive from one survey to the next. A brief loading curtain and urgent messages can still appear. A deliberate jump, a failed transfer, a title card or an empty battery brings the guide back.
+
+If the next section fails to load at a map crossing, check the connection, wait a few seconds and drive forward again. Only press N if you want to skip ahead or retry a failed shortcut.
+
+The Malibu start faces the gate from about 110 m away. Pull clear of traffic, press F and walk between the posts to the end of the pier. The shops and benches here are scenery. G drives to the next stop and takes breaks along the way. Press G again during a turn-in to pass a stop. Steer or brake to take over.
+
+The coast streams in sections. Expect a brief curtain between the different town and road surveys. The journey passes the named coastal towns. Detailed attraction activities are still missing in several, including the King City side trip. [How the measured and inferred terrain fit together](sources/through/README.md).
+
+### Making a local playtest copy
+
+Use the packed `page` made by the browser build below. For the full drive, restore the private detailed terrain parcels first. Source tools need the project setup described above. The finished copy just needs Node.js 22 or newer and a WebGL 2 browser.
+
+```sh
+mkdir -p build/notices
+"$GODOT" --headless --path game --script "$PWD/tools/story_notices.gd" -- "$PWD/build/notices"
+python3 tools/story_portable.py ~/Wanderlust-native/work/story/page build/California.zip --notices build/notices
+```
+
+Keep the archive out of the source tree and off public hosting. The package contains its own loopback server, the static game files and source notices. On a Mac open `Play California.command` in the extracted folder. Alternatively run `node start.mjs` in that folder. The ordinary journey and the drive starts use separate browser saves. A private website and the offline address have different browser storage.
+
+### Playback evidence
+
+To test what a player actually sees over many hours, run `node places/bixby/tools/drive_to_hotel.mjs URL NEW_FOLDER` from the repository root on a machine with Chrome and the project’s Playwright dependency. Supply the address of the running playtest. A fresh browser starts on the California Incline and presses G once. It must park near the hotel entrance. The test only reads the published game state. It cannot jump between sections, move the clock or put the car back on the road.
+
+Use `--story` for the full trip. The browser starts on Dewey Street, walks to the car and presses G. After the car parks at the café the browser gets out, walks to the counter, pays, eats at the table, returns to the car and presses G a second time. In San Francisco it walks from the kerb to the desk and up to the window. The [walking fixture](tools/story_on_foot.mjs) uses the venue plans to choose a route, measures its heading from a short step and steers with W, A, S and D. Every stop is recorded in `visits.jsonl`. The car’s arrival and the end of the story are separate checks. To try the two ends separately, use `--breakfast` for the first morning or `--night --story` for the approach to the hotel and the walk upstairs.
+
+Add `--photos` to hide the HUD with U and keep a JPEG at the start, once per kilometre and on arrival. Close to a mapped start or checkpoint the observer also takes a picture after each additional 90 m, so a short bridge or cut can appear in several views. Allow space for about 900 pictures. Add `--night` to exercise only the last 425 m from Nob Hill with picture intervals of 50 m. The drive log records the first frame of each section, charging and parking states, charge, notices and three-second samples of frame intervals, including any delays during picture capture. The arrival report is written independently of the log. A drive that arrives with browser errors still fails the test.
+
+On an installed copy, `"$GODOT" --headless --fixed-fps 60 --path game --script "$PWD/tests/whole_day.gd"` is the long test from bed to window. It walks the visitor through real entrances and up the hotel stairs and uses the car's normal assisted control. It does not advance to an unearned stop, give the player a stamp, place the vehicle on a new leg or change the story clock manually. It is an accelerated simulation with sparse camera updates. Use the browser checks separately for input, streaming and rendering. See [the run](../../records/runs/california-through/door-to-door.txt).
+
+From the repo root, `node places/bixby/tools/story_browser_check.mjs --page /path/to/page --mode coast --dpr 1` tests a fresh start on the Incline, physical travel to the highway, braking, the pier and the city. Pass `--shots /existing/output/folder` for reference pictures. Use `--url` in place of `--page` for an already served site. The coast run checks physical travel past the Point Mugu summit. A second run at `--dpr 2` covers a denser display. The story, coast and detailed road tests all participate in `tools/story_record.sh`.
+
+Use `node places/bixby/tools/coast_reel.mjs http://127.0.0.1:8047/ /path/to/takes` to record short silent driving takes in a clean Chrome context. The test selects a position and hour before each take, engages the same G control as the player and captures the WebGL canvas. An optional `--game-audio` switch includes the game’s own final Web Audio mix. The capture does not use a microphone, system audio, personal browser data or other applications. Each take records its start and end coordinates and odometer. Leave out highlights by passing just the wanted shot names after the output folder.
+
 ## The story
 
-`game/story.tscn` (`story.gd`) plays the California story: one wakes in the guest room on Dewey Street, drives 3.7 km of real streets to Bubuey's in its court off Berkeley Street, and goes on. Legs that are not built yet are still cut across, and San Francisco is still a model street. It uses its own save prefix (`user://story-preview-v1`) and leaves `main.tscn` and `user://game` saves untouched.
+The story uses its own save prefix (`user://story-preview-v1`) and keeps the separate highway game's saves intact.
 
 The first morning is one in late May (`start.declination` 20 in `journey.json`): Bubuey's court is 3.5 m wide beside a hall of 6.6 m, and in autumn no sun reaches its floor. Dewey Street's light is baked for the same season (`DECLINATION` in `sources/venues/sm_dewey/block.py`): change both together. The café's dishes have our own names, `sources/venues/sm_bubueys/names.json`.
 
@@ -93,7 +145,7 @@ What one hears (`game/story/heard.gd`; `tools/story_browser_check.mjs` listens w
 
 ```sh
 $GODOT --path game res://story.tscn                                              # run the story scene locally
-$GODOT --headless --path game --script ../tests/story.gd                         # 96 logic and flow checks
+$GODOT --headless --path game --script ../tests/story.gd                         # logic and flow checks
 python3 tools/story_web.py --out ~/Wanderlust-native/work/story --template WEB_NOTHREADS_ZIP
 node ~/anka-world/tools/play/web/serve.mjs ~/Wanderlust-native/work/story/page --port 8031
 ```

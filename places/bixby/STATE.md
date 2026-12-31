@@ -1,5 +1,55 @@
 # Where the work stands
 
+## Late light on the cliffs · 1 January 2027
+
+The full story and Incline starts now both reach Bixby in low light in the [continuous native checks](../../records/runs/california-golden-hour/README.md). Pismo is an authored break at an existing charge point. The site data controls its duration. Use G when the full-charge prompt appears to leave immediately. The [through-road recipe](sources/through/README.md#checks-and-limits) describes the timing and registration. Run `tests/pull_in.gd` normally and again with `-- decline` to exercise both responses.
+
+## The clear view and the walks · 1 January 2027
+
+The [evening version](../../records/runs/california-evening/README.md) is installed as California Journey. U stays in effect across normal map changes, in either direction. H still opens help. The [browser observer](tools/drive_to_hotel.mjs) now has `--story` for an entire day, `--breakfast` for the first walk and meal, and `--night --story` for parking and walking up to the room. Its [on-foot controls](tools/story_on_foot.mjs) are test inputs only. Two real-time short browser visits and the accelerated native route serve different purposes. Keep both when changing a door, a curb or a stop.
+
+## Evening drive · 31 December 2026
+
+The [Atum World pin](atum.lock.json) includes curved bridge approaches, shared window colours, a dipped beam for the web and a fix for sharing seated drivers between cars. The [Fort Point sheet](sources/stretches/sf_gate/README.md#marin-approach--31-december-2026) regenerates the installed geometry with this pin. The highway light changes from two shadow maps to one at low sun to cover the long shadows of the bluffs. Towns retain the original two maps.
+
+Use `?drive=night` to test the hotel turn-in after dark. The [check](tools/drive_to_hotel.mjs) takes `--night` for this shorter drive. Leave it out for the highway run at normal speed. The [measurements](../../records/runs/california-evening/README.md) distinguish the early trials from the release candidate.
+
+## Regional captions and road loading · 31 December 2026
+
+In the story, `areas_m` in the scene description maps local metres to place names, on foot and in the car. The name, next stop and odometer can all be different. Road service lookahead now respects the direction of the trip as well as that of the map.
+
+The detailed road gets its local files before the game requests full surface textures. A profile still needs those surfaces when it opens. If a crossing fails, drive toward it again after reconnecting. Retry a failed shortcut with N. The [outage comparison](../../records/runs/california-through/blocked-road.json) and [314 handoff assertions](../../records/runs/california-through/crossings-and-materials.txt) cover both routes. The longer browser test in [Playback evidence](README.md#playback-evidence) uses the actual game's clock. Run that separately from the fast native simulation.
+
+## A whole day from the bed · 31 December 2026
+
+Use `tests/whole_day.gd` to exercise the real first morning and the arrival on foot. It shares the measured driving loop with `tests/coast_run.gd`. In the full trip, town time and slow stops run at 4× and cruising on Highway 1 at 1×. The pull-in sequence lets the last driving step finish before starting service. Trip checks passed 69 assertions and the parking test passed 25. [Full run](../../records/runs/california-through/door-to-door.txt).
+
+## The coast in section · 31 December 2026
+
+Atum World cdf9ef07 is landed. [How to bake the local terrain](sources/through/README.md#local-relief-and-through-lanes). The first west Malibu view was 13.6 km before the actual Mugu cut. The new start, `?drive=mugu`, is on the two-lane approach. Do not count a leg switch as a driven distance. Keep a metre-by-metre check for both directions, the separate browser run and an unbroken coast run.
+
+Twenty local patches coexist with the old broad terrain. The 17 mapped lane runs provide evidence only where the two-way count is stable. Local width, vehicle mix, shoulders, omitted turning lanes, bridge shape, planting and business fronts remain estimates. The sections on either side of the detailed 17-stretch Big Sur road still trade resolution for travel distance.
+
+## Latest private drive · 31 December 2026
+
+Start in the guest room or in the car on the California Incline. The corrected profile smoothed the registered Malibu survey, and assisted starts leave room before a fork. The two regional packs now load when the southern road is selected. [The release note](../../records/runs/california-through/README.md) records the per-metre drive, clearance, lighting, offline archive and browser runs. The final aggregate native and repository checks are still in progress.
+
+## Coast starts and covered ground · 31 December 2026
+
+An updated private browser build includes the Incline start, the corrected Malibu drive, walkable pier, real parking layout and per-section USGS colour. The single assisted drive reported 730.213 km and 206 visits. The current engine pin is on the default branch. [Rebuild and test notes](sources/through/README.md), [actual views and measurements](../../records/runs/california-through/README.md). Fresh recordings, the new marker and lamp pass and the latest combined checks remain to verify.
+
+## Malibu Pier and the through route · 31 December 2026
+
+Driving assist now reaches the hotel from the southern road in a single accelerated run. Automatic stops look for a shoulder along the planned route. The next iteration adds [the pier](sources/through/malibu_landing/README.md), 15 palms, the local height and shoreline survey, and the corrected road registration. Native pier checks and a MacBook Chrome visit passed. The shops are scenery. See [current evidence and outstanding tests](../../records/runs/california-through/README.md).
+
+## California by road · 31 December 2026
+
+Use [the through drive](README.md#the-through-drive). The combined engine pin includes the surveyed road profiles, linked lane maps and isolated rear-view glass. The southern and northern approaches and final city streets stream beside the detailed surveys. Both full and reduced map transitions ran on the M2 Air. [Current evidence](../../records/runs/california-through/README.md).
+
+**29 December 2026.** The car crossed the Willow Creek and Gorda join both ways with 27 cars in the northbound run. A saved trip reopens in Gorda on its own when parked beyond the 1,200 m preload radius. The test now looks for a lane inside that stretch and confirms its distance from the join. Gorda’s survey origin is close enough to request Willow Creek, so the old fixture also loaded the neighbour.
+
+- **29 December 2026.** The [southern drive](../../docs/coast-south.md) now reaches Gorda. Check all 17 road sections with the profile tool and the last three with `tests/south_coast.gd`. The Gorda archive contains 329 files. The map, houses, roadside and swell arrive separately.
+
 **29 December 2026.** The combined browser recording added 119 programs across four Chrome runs. The 130,188-byte compressed list covers 898 programs. Story checks passed 52/52 twice and road checks 28/28 twice, at 1× and 2×. See [the recording and its limits](docs/story-slice.md). The MacBook measurement is outstanding.
 
 - **29 December 2026.** The sign follows real turns. Use I for tips, 7 for a photograph, Shift + 6 for the film camera and P for the road journal. Walk upstairs at Bush Street after collecting the key. See [Next stop](../../docs/next-stop.md) for the story tests. The shared pin includes Atum's typed WebGL input fix.

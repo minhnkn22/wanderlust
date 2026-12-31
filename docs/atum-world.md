@@ -1,5 +1,29 @@
 # Atum World integration
 
+## A break after charging · 1 January 2027
+
+The [Pismo stop](../records/runs/california-golden-hour/README.md) uses the existing Atum World parking, charge-completed event, in-car sleep and rejoin behaviour. The overnight rules, charge curve and movement clock stay in the shared simulation. The choice of a break at one location and the eight-second opportunity to pass belong to the California itinerary. The same optional field on a Point Sur fixture uses a different duration. If a second game needs an optional activity after a service, extract the decision and cancellation handling alongside the shared parking controller.
+
+## Bridge approaches and driving after dark · 31 December 2026
+
+The story [pins](../places/bixby/atum.lock.json) [`82b82058`](https://github.com/anka-ventures-labs/atum-world/commit/82b820589e7e5ceb8e5970262a2348ba74c47e0c). [Atum World #140](https://github.com/anka-ventures-labs/atum-world/pull/140) adds optional approach bends to the suspension bridge builder. It keeps the original straight bridge reproducible and tests the bend on both sides of a span. The California [Marin sheet](../places/bixby/sources/stretches/sf_gate/README.md#marin-approach--31-december-2026) owns the local measurements, support positions and inferred concrete shapes.
+
+[Atum World #141](https://github.com/anka-ventures-labs/atum-world/pull/141) adds a dipped beam for the Compatibility renderer, shares the lamp colours between close façades and distant windows, and keeps the original driver material available to other traffic when a seat takes its own copy. The [browser comparison](../records/runs/california-evening/README.md) uses a highway cut and a city street. The game still owns the choice of sun angle, time of day, regional weather and arrival. Its low-sun shadow setting depends on the size of California’s bluff shadows. Test a second mountainous route before making it a shared default.
+
+The choice to preserve an unobstructed view while driving between surveys belongs to Wanderlust’s story HUD. Atum World’s curtain still handles loading and transitions. A second game that also distinguishes a continuous drive from a selected jump could share this behaviour by passing the reason for a transition alongside the curtain request. The two browser walks test this itinerary’s entrances and interactions with the shared vehicle and walker.
+
+## Denser surveys at a headland · 31 December 2026
+
+[Atum World #138](https://github.com/anka-ventures-labs/atum-world/pull/138) accepts additional ground measurements in a section's local coordinates. It protects pinned verges and existing survey points and checks for observations assigned to the wrong arm of a folded road. The two test settings are a river beneath a bridge and an outcrop beside a mountain bend. The game's first applications are the exposed cut at Point Mugu, the eastern Malibu shoreline and the approach north of Big Sur.
+
+USGS datum offsets, the planting interpretation and the selection of lane runs belong to California. A second region matching Overpass ways or the same elevation service to a profile would warrant moving the appropriate converter to the foundation. The runtime reader, its format and the game control scheme remain compatible.
+
+## California drive contributions · December 2026
+
+The story build pins the shared engine through [places/bixby/engine.py](../places/bixby/engine.py) and [its own lock](../places/bixby/atum.lock.json). Its version is independent of the earlier Malibu example. Atum World's [mirror fix](https://github.com/anka-ventures-labs/atum-world/pull/136) applies to any vehicle with a live rear-view display. [The surveyed drive changes](https://github.com/anka-ventures-labs/atum-world/pull/137) keep the pavement aligned across moving origins, add optional registered ground imagery and restrict an assisted service stop to a route that continues to the destination. The shared tests cover a right-hand straight, a left-hand bend, a local hairpin and a streamed estuary. The game repeats the checks with measured California terrain, including a missing neighbour and manual cancellation.
+
+The original Malibu pier, the lidar and imagery registration, the chosen regional species, the fog observations, service destinations and story stay with the game. They use the shared profile, lighting, planting, fixtures, parking and vehicle systems. A second historic road atlas with overlapping local surveys would justify extracting the coordinate adapter. A second regional lighting plan driven by this same cover format would justify a profile dressing recipe upstream.
+
 [Atum World](https://github.com/anka-ventures-labs/atum-world) owns reusable
 native runtime systems and independent measurement tools. Wanderlust owns
 Malibu's content, local coordinates, regional lighting decisions, actors,

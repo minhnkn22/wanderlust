@@ -64,7 +64,7 @@ name="Web"
 platform="Web"
 runnable=true
 export_filter="all_resources"
-include_filter="data/story/*,data/story/town/*,data/journey.json,data/services.json,data/road.json,data/place.json,data/road_scans.json,data/stretches/manifest.json,data/venues/*.json,assets/story/*,assets/sounds/everyday/*,assets/people/players/*,assets/scans/polyhaven.json,assets/cars/model_y/*,assets/cars/model_y/scans/*,assets/cars/*/far.glb.bin,assets/cars/*/plain.glb.bin,assets/cars/*/sheet.json"
+include_filter="data/through/*,data/story/*,data/story/town/*,data/journey.json,data/services.json,data/road.json,data/place.json,data/road_scans.json,data/stretches/manifest.json,data/venues/*.json,assets/story/*,assets/sounds/everyday/*,assets/people/players/*,assets/scans/polyhaven.json,assets/cars/model_y/*,assets/cars/model_y/scans/*,assets/cars/*/far.glb.bin,assets/cars/*/plain.glb.bin,assets/cars/*/sheet.json"
 exclude_filter=""
 export_path=""
 [preset.0.options]
@@ -733,6 +733,41 @@ def _pack_runtime_textures(dst: Path, targets: list[Path], texture_format: str, 
         print(out.splitlines()[-1])
 
 
+def stage_profiles(src: Path, dst: Path, parts: Path) -> None:
+    """Bootstrap lane overlaps and the catalogue. Keep surveys and optional imagery off the boot path."""
+    manifest = json.loads((src / "data/journey.json").read_text())
+    if "connections" in manifest:
+        route = Path(manifest["connections"].removeprefix("res://"))
+        registration = Path(json.loads((src/route).read_text())["registration"].removeprefix("res://"))
+        for relative in (route, registration):
+            (dst/relative).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src/relative, dst/relative)
+    for spec in manifest["scenes"].values():
+        if "profile" not in spec:
+            continue
+        relative = Path(spec["stretches"].removeprefix("res://"))
+        local, remote = dst / relative, parts / relative
+        local.mkdir(parents=True, exist_ok=True)
+        remote.mkdir(parents=True, exist_ok=True)
+        catalogue = src / relative / "index.json"
+        index = json.loads(catalogue.read_text())
+        shutil.copy2(catalogue, local)
+        appearance = Path(spec["profile"].removeprefix("res://"))
+        shutil.copy2(src / appearance, dst / appearance)
+        for entry, field, prefix, folder in [(index, "links", "links_", local)] + [
+            (row, key, "" if key == "file" else key + "_", remote)
+            for row in index["segments"] for key in ("file", "land", "photo")
+            if key != "photo" or key in row
+        ]:
+            name = entry[field]
+            if Path(name).name != name:
+                raise ValueError(f"Bad profile filename {name}")
+            packet = src / relative / name
+            if packet.stat().st_size != entry[prefix+"bytes"] or hashlib.sha256(packet.read_bytes()).hexdigest() != entry[prefix+"sha256"]:
+                raise ValueError(f"Stale profile packet {name}")
+            shutil.copy2(packet, folder)
+
+
 def stage_game(
     src: Path,
     dst: Path,
@@ -880,6 +915,7 @@ def stage_game(
         from tools.streets.carry import carry
         print("... and what they carry themselves:", carry(sm_dir, sm_parts, dst / "data/story/sm_streets"))
 
+    stage_profiles(src, dst, parts)
     for f in ("journey.json", "services.json", "road.json", "place.json"):
         s = src / "data" / f
         if s.exists():
@@ -1026,6 +1062,8 @@ def stage_game(
             raw = [stage] if rel.startswith(("assets/stones/", "assets/plants/")) else sorted(stage.rglob("*.jpg.bin"))
             if raw and not car:
                 halved = ["--resize", "far.bin:768:1280", "--resize", "far_n.bin:768:1280"] if rel == "assets/plants/big_sur" else []
+                if rel == "assets/plants/southern_coast":
+                    halved = ["--resize", "far.bin:768:1408", "--resize", "far_n.bin:768:1408"]
                 print(run(os.environ["GODOT"], "--headless", "--script", dst / "addons/anka_world/pictures_pack.gd", "--", "--pad4", *halved, *zstd_args, *[p.resolve() for p in raw]).strip().splitlines()[-1])
             if texture_format == "bptc":
                 # Baked lightmaps (sf_golden_gate/lobby_light & upper_light) stay RAW; pack sf_bush plants & scans.

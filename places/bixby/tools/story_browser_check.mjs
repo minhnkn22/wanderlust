@@ -3,6 +3,7 @@
 //
 // Modes:
 //   --mode room    First proof: open guest room, press W to move, verify position changed.
+//   --mode coast   Drive from Santa Monica onto PCH with G. Check the pier, Point Mugu and the Presidio.
 //   --mode story   Full story: opening cards -> door -> car -> manual drive -> Bubuey's order (single charge)
 //                  -> skip ahead to Fort Point -> walk to 775 Bush St -> check in -> end card (17/17) -> free roam.
 //
@@ -10,7 +11,8 @@
 //   PLAYWRIGHT_BROWSERS_PATH=~/Wanderlust-native/tools/playwright node places/bixby/tools/story_browser_check.mjs \
 //       --page ~/Wanderlust-native/work/story/page --port 8031 --mode room
 //
-// On another Mac, in a Chrome of its own that nobody sees, on the page that this Mac serves itself:
+// Use --url to test an already served copy in isolated headless Chrome.
+// Add --on to start that browser on another Mac:
 //   node places/bixby/tools/story_browser_check.mjs --on SSH_HOST --url http://localhost:8765/story/index.html --mode story --dpr 2
 
 import { saveForReload } from './story_save.mjs'
@@ -53,9 +55,9 @@ const coldSeed = cold
   : 0
 const host = arg('--on', '')
 const atum = process.env.ATUM ?? join(process.env.HOME, 'anka-world')
-if (!['room', 'story', 'road'].includes(mode)) throw new Error('Unknown mode ' + mode)
-if (host ? !arg('--url', '') : !pageDir) {
-  console.error('--page FOLDER is required, or --on HOST and --url PAGE')
+if (!['room', 'story', 'road', 'coast'].includes(mode)) throw new Error('Unknown mode ' + mode)
+if (!arg('--url', '') && (host || !pageDir)) {
+  console.error('Pass --page FOLDER or --url PAGE. A remote browser requires --url.')
   process.exit(2)
 }
 
@@ -78,10 +80,13 @@ if (host) {
   if (!browser) { there.kill(); throw new Error('No Chrome on ' + host) }
   context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: dpr })
 } else {
-  const { handler } = await import(pathToFileURL(join(atum, 'tools/play/web/serve.mjs')))
-  server = createServer(handler(pageDir))
-  await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve))
-  url = `http://127.0.0.1:${port}/`
+  url = arg('--url', '')
+  if (!url) {
+    const { handler } = await import(pathToFileURL(join(atum, 'tools/play/web/serve.mjs')))
+    server = createServer(handler(pageDir))
+    await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve))
+    url = `http://127.0.0.1:${port}/`
+  }
   profileDir = mkdtempSync(join(tmpdir(), 'story-check-'))
   context = await chromium.launchPersistentContext(profileDir, { viewport: { width: 1280, height: 720 }, deviceScaleFactor: dpr, channel: 'chrome', headless: true, args: FLAGS })
 }
@@ -226,6 +231,11 @@ await page.addInitScript(({ rec, seed }) => {
   requestAnimationFrame(tick)
 }, { rec: Boolean(recordOut), seed: coldSeed })
 
+if (mode === 'coast') {
+  const coast = new URL(url)
+  coast.searchParams.set('drive', 'coast')
+  url = coast.href
+}
 const tStart = Date.now()
 await page.goto(url, { waitUntil: 'commit' })
 await page.waitForFunction(() => window.curtain === 'open' && window.storyState?.ready === true, null, {
@@ -311,7 +321,116 @@ const saved = async () => {
   return result.ok
 }
 
-if (mode === 'road') {
+if (mode === 'coast') {
+  // Drive the first chapter change using only the controls. Debug camera
+  // cuts for shader recording and comparative views come afterwards.
+  const snap = async (name) => {
+    if (shotDir) await page.screenshot({ path: join(shotDir, name + '.png') })
+  }
+  const cmd = (value) => page.evaluate((value) => window.__storyCmds.push(value), value)
+  // The old shadow boundary stayed on the same screen row as the car moved.
+  // Compare adjacent rows in the hood camera's lane patch, at CSS resolution.
+  const laneEdge = async () => {
+    const clip = { x: 631, y: 368, width: 138, height: 95 }
+    const png = await page.screenshot({ clip, scale: 'css' })
+    return page.evaluate(async src => {
+      const image = new Image()
+      image.src = src
+      await image.decode()
+      const { width, height } = image
+      const canvas = new OffscreenCanvas(width, height)
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(image, 0, 0)
+      const { data } = ctx.getImageData(0, 0, width, height)
+      const luma = i => .2126 * data[i] + .7152 * data[i + 1] + .0722 * data[i + 2]
+      let worst = 0
+      for (let y = 1; y < height; y++) {
+        let delta = 0
+        for (let x = 0; x < width; x++) {
+          const i = 4 * (y * width + x)
+          delta += Math.abs(luma(i) - luma(i - 4 * width))
+        }
+        worst = Math.max(worst, delta / width)
+      }
+      return Math.round(worst * 10) / 10
+    }, 'data:image/png;base64,' + png.toString('base64'))
+  }
+  const arrive = async (area, stretch = '') => {
+    await page.waitForFunction(([area, id]) => {
+      const s = window.storyState
+      return s.ready && !s.changing && s.activeScene === area && (!id || s.stretch === id)
+    }, [area, stretch], { timeout: 150000 })
+  }
+  const start = await getState()
+  assert(start.activeScene === 'sm' && start.seated && start.previewCount === 3, 'Drive starts on the California Incline')
+  assert(start.view === 'hood' && start.drivenMetres === 0, 'No miles credited before starting')
+  await snap('coast-incline')
+  await page.keyboard.press('KeyU')
+  await page.waitForFunction(() => window.storyState.wordsHidden, null, { timeout: 8000 })
+  await page.keyboard.press('KeyG')
+  await page.waitForFunction(() => window.storyState.itself, null, { timeout: 12000 })
+  await arrive('south', 'south_000')
+  const joined = await getState()
+  assert(joined.previewCount === 4 && joined.seated && joined.itself && joined.direction === 1,
+    'Down the incline and onto the right side of the northbound road with assist')
+  assert(joined.drivenMetres > 650 && joined.drivenMetres < 920, 'No cut at the coast, ' + Math.round(joined.drivenMetres) + ' m')
+  assert(joined.wordsHidden, 'The coast stays clear of panels after driving out of town')
+  await page.waitForFunction(() => window.storyState.station > 180, null, { timeout: 45000 })
+  await snap('coast-road')
+  await page.keyboard.down('Space')
+  await page.waitForFunction(() => !window.storyState.itself && window.storyState.speed < 0.2, null, { timeout: 20000 })
+  await page.keyboard.up('Space')
+  assert(!(await getState()).itself, 'Brake returns control to the driver')
+  const journey = JSON.parse(readFileSync(join(process.cwd(), 'places/bixby/game/data/journey.json'), 'utf8'))
+  const malibu = journey.drives.malibu
+  await cmd('stretch:' + [malibu.stretch, malibu.at[0], malibu.at[2]].join(':'))
+  await arrive(malibu.scene, malibu.stretch)
+  assert(!(await getState()).wordsHidden, 'A deliberate jump restores the guide')
+  await cmd('plain:1')
+  await cmd('hour:' + malibu.hour)
+  await sleep(2400)
+  const pier = await getState()
+  assert(pier.seated && Math.abs(pier.station - 16195) < 5, 'Approach to the pier in road metres')
+  await snap('coast-malibu-day')
+  await cmd('hour:18.5')
+  await sleep(2300)
+  await snap('coast-malibu-sunset')
+  await cmd('hour:20.5')
+  await sleep(3200)
+  await snap('coast-malibu-night')
+  const headland = journey.drives.mugu
+  await cmd('stretch:' + [headland.stretch, headland.at[0], headland.at[2]].join(':'))
+  await arrive(headland.scene, headland.stretch)
+  await cmd('hour:' + headland.hour)
+  await sleep(3600)
+  const atRock = await getState()
+  assert(atRock.seated && Math.abs(atRock.station - 54312) < 5, 'Sunset approach to Point Mugu')
+  await snap('coast-mugu')
+  const approachEdge = await laneEdge()
+  await page.keyboard.press('KeyG')
+  await page.waitForFunction(() => window.storyState.station >= 54425, null, { timeout: 55000 })
+  const movingEdge = await laneEdge()
+  assert(approachEdge < 35 && movingEdge < 35,
+    `No horizontal shadow cut at Point Mugu (lane deltas ${approachEdge} and ${movingEdge})`)
+  await page.waitForFunction(() => window.storyState.station >= 54800, null, { timeout: 105000 })
+  const pastRock = await getState()
+  assert(pastRock.itself && pastRock.stretch === headland.stretch && pastRock.drivenMetres - atRock.drivenMetres > 475,
+    'Drive between the two rock faces without riding ahead')
+  await page.keyboard.down('Space')
+  await page.waitForFunction(() => !window.storyState.itself && window.storyState.speed < .2, null, { timeout: 20000 })
+  await page.keyboard.up('Space')
+  await page.evaluate(() => window.storyDebug.jumpScene('city'))
+  await arrive('city')
+  await cmd('hour:18.4')
+  await sleep(2500)
+  assert((await getState()).stretch === 'city_lincoln', 'The Presidio has its own streamed road')
+  await snap('coast-city')
+  await cmd('hour:21.55')
+  await sleep(2500)
+  await snap('coast-city-night')
+  await cmd('plain:0')
+  markMtlPhase('coast')
+} else if (mode === 'road') {
   // Visit all Highway 1 stretches in the page (all 15 on the full page, or 3 on a short checkout) south->north,
   // looking at McWay Falls, bridges, and houses wherever a stretch has them so shader recording is complete (< 3 min).
   const shoot = async (name) => { if (shotDir) await page.screenshot({ path: `${shotDir}/${name}.png` }) }
@@ -441,7 +560,17 @@ if (mode === 'road') {
   if (!recordOut) {
     const folders = Object.keys(parts).filter((k) => k.startsWith('data/stretches/')).map((k) => `/${parts[k]}/`)
     const roadFiles = (url) => url.pathname.includes('/parts/data/stretches/') || folders.some((f) => url.pathname.includes(f))
-    const blockRoad = (route) => route.abort()
+    const scans = Object.keys(parts).filter(k => k.startsWith('assets/road_scans/')).map(k => `/${parts[k]}/`)
+    let textures = 0, denied = 0
+    const countScans = request => {
+      const path = new URL(request.url()).pathname
+      if (path.includes('/parts/assets/road_scans/') || scans.some(f => path.includes(f))) textures++
+    }
+    page.on('request', countScans)
+    const blockRoad = route => {
+      denied++
+      return route.abort()
+    }
     heldBack = true
     await page.route(roadFiles, blockRoad)
     const before = (await getPast()).length, began = Date.now()
@@ -455,6 +584,8 @@ if (mode === 'road') {
     const seen = Date.now(), last = arrivals.at(-1), quiet = last ? Math.min(dark, seen - last[0]) : dark
     console.error(`without a line: told after ${dark} ms, ${quiet} ms after the last of ${arrivals.length} files (${arrivals.slice(-3).map(([t, f]) => `${f} ${t - began}`).join(', ')})`)
     arrivals = null
+    page.off('request', countScans)
+    assert(denied > 0 && textures === 0, `Missing stretch refused ${denied} requests before road textures (${textures} requested)`)
     assert(!s.changing && dark !== null && quiet < 12000 && dark < 20000, `Without a line the player is told soon (${dark} ms, ${quiet} after the last file)`)
     assert(s.activeScene === 'sm' && s.drawn?.includes('sm/dewey'), `Offline road failure kept player in sm with room drawn (scene=${s.activeScene}, drawn=${s.drawn})`)
     assert(String(s.notice || '').includes('Could not load Highway 1'), `Offline road failure showed plain notice (${s.notice})`)
@@ -608,23 +739,30 @@ if (mode === 'road') {
   await sleep(1100)
   s = await getState()
   assert(s.doorOpen === true, `Room door opened, got ${s.doorOpen}`)
+  // A first-use shader can pause the walk. Reach the game's actual F
+  // interaction zone before turning the camera away from the driveway.
   await page.keyboard.down('KeyW')
-  await sleep(4000)
-  await page.keyboard.up('KeyW')
+  try {
+    await page.waitForFunction(() => window.storyState.besideCar, null, { timeout: 20000 })
+  } finally {
+    await page.keyboard.up('KeyW')
+  }
   await sleep(250)
   await shoot('dewey-forecourt')
   s = await getState()
+  assert(s.besideCar, 'On the forecourt beside the parked car')
   assert(s.view === 'shoulder' && s.who === 'pf', `Somebody is there, seen over the shoulder (view=${s.view}, who=${s.who})`)
   await page.keyboard.down('ArrowLeft')
   await sleep(1300)
   await page.keyboard.up('ArrowLeft')
   await shoot('dewey-traveller')
   await page.keyboard.press('Digit8')
-  await sleep(900)
+  // The second traveller arrives in a streamed parcel on the first switch.
+  await page.waitForFunction(() => window.storyState.who === 'pm', null, { timeout: 15000 })
   await shoot('dewey-traveller-2')
   assert((await getState()).who === 'pm', '8 lets the other one take the trip')
   await page.keyboard.press('Digit8')
-  await sleep(600)
+  await page.waitForFunction(() => window.storyState.who === 'pf', null, { timeout: 15000 })
   await page.keyboard.press('KeyC')
   await sleep(400)
   assert((await getState()).view === 'eyes', 'C looks out of their eyes')
@@ -633,25 +771,8 @@ if (mode === 'road') {
   assert((await getState()).insides, 'The eye sees the inside of a car and of a place')
   await listen('steps')
   const walked = (await getPast()).length
-  // While shaders are made for the first time seconds pass in which nobody walks: whoever is not at the car yet goes on, and asks again.
-  for (let tries = 0; tries < 8 && !(await getState()).seated; tries++) {
-    if (tries) {
-      await page.keyboard.down('KeyW')
-      await sleep(700)
-      await page.keyboard.up('KeyW')
-    }
-    await page.keyboard.press('KeyF')
-    let was = null
-    for (let i = 0; i < 150; i++) {
-      await sleep(100)
-      const now = await getState()
-      if (now.seated) break
-      if (i % 10 === 9) {
-        if (was && Math.hypot(now.x - was.x, now.z - was.z) < 0.05) break
-        was = now
-      }
-    }
-  }
+  await page.keyboard.press('KeyF')
+  await page.waitForFunction(() => window.storyState.seated, null, { timeout: 15000 })
   // Seen getting in, not set into the seat.
   // The page notes a frame after the game says so.
   await page.waitForFunction((n) => window.__past.slice(n).some((v) => v.crossing === 'in'), walked, { timeout: 2000 }).catch(() => {})
@@ -895,7 +1016,7 @@ if (mode === 'road') {
     await sleep(250)
   }
   s = await getState()
-  assert((reached.has('plaskett') || reached.has('point_sur')) && reached.has('bixby'), `The story entered Highway 1 and reached Bixby (${[...reached]})`)
+  assert((reached.has('gorda') || reached.has('plaskett') || reached.has('point_sur')) && reached.has('bixby'), `The story entered Highway 1 and reached Bixby (${[...reached]})`)
   assert(s.activeScene === 'sf', `Arrived in SF scene (${s.activeScene})`)
   assert(s.previewCount === 16, `Reached Fort Point with 16 preview stamps (${s.previewCount})`)
   // Skipping ahead is the same trip: Santa Monica to Fort Point is about 720 km, and every ten miles pay six dollars, once.
@@ -1026,7 +1147,7 @@ if (host) {
   there.kill()
 } else {
   if (!closed) spawnSync('pkill', ['-9', '-f', profileDir])
-  server.close()
+  server?.close()
   rmSync(profileDir, { recursive: true, force: true })
 }
 

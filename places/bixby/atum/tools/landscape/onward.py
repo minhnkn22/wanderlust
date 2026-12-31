@@ -8,6 +8,7 @@ asked of anybody: a place in the list is enough. `sh rebuild.sh ID` of a place t
            leaves it
   names    ids for the stretches after the first, in their order
   long     metres of ground along the road that one stretch draws, 3840
+  lengths  {"ID": 2304}: override long for a stretch, in multiples of 64 m. The next one returns to long
   over     metres that each knows beyond its ends, so that wheels, traffic and plants never see an edge, 704
   beside   [on the sea's side or the right hand of one who drives from the first, on the other]: metres of ground beside the road, [1152, 1408]
   more     {"ID": {"west": 1152}}: ground that a stretch draws beyond that on a side, in steps of 64, for a landmark that stands off the road. Not on a side through which the road goes on
@@ -156,22 +157,25 @@ def outer(own, came, leaves, over, others):
     return out
 
 
-def cut(line, first, long, beside, names, more={}, over=704):
+def cut(line, first, long, beside, names, more={}, over=704, lengths=None):
     """The stretches, and for each the line of the road in its own metres."""
     south, west, north, east = first["box"]
     plane = Plane((south + north) / 2, (west + east) / 2)
     out = [{"id": first["id"], "at": [0, 0], "own": list(first["own"]), "box": list(first["box"]), "ends": [], "on": []}]
     own, at, begin, planes, turns = first["own"], (0, 0), 0, [plane], []
+    span = long
     for name in names:
         here = np.array([plane.metres(*p) for p in line])
         inside = (here[:, 0] >= own[0]) & (here[:, 0] <= own[2]) & (here[:, 1] >= own[1]) & (here[:, 1] <= own[3])
         if len(out) == 1: begin = int(np.argmax(inside)) if inside.any() else 0
-        left = for_good(here, own, begin, long)
+        left = for_good(here, own, begin, span)
         if left is None: break
         i, t, side = left
         start = here[i] + t * (here[i + 1] - here[i])
-        found = ahead(here, i, start, side, long, beside, own)
+        requested = (lengths or {}).get(name, long)
+        found = ahead(here, i, start, side, requested, beside, own)
         if found is None: break
+        span = requested
         box, leaves = found
         for where, wide in more.get(name, {}).items():
             k = SIDES.index(where)
@@ -211,7 +215,7 @@ def cut(line, first, long, beside, names, more={}, over=704):
                 raise SystemExit(f"{out[l]['id']} and {out[k]['id']} would draw the same ground. Give them less of it with `more` or `beside`, or make `long` another length")
     if len(out) > 1:
         # The last goes on as well, one day. Until then its road ends short of there.
-        left = for_good(there, own, begin, long)
+        left = for_good(there, own, begin, span)
         out[-1]["ends"].append(leaves)
         out[-1]["on"].append(further(there, left[0], there[left[0]] + left[1] * (there[left[0] + 1] - there[left[0]]), ON) if left else out[-1]["on"][0])
     return out, planes
@@ -375,7 +379,11 @@ def hills(one, plane, plan, ask=sheets):
 def onward(plan, out, count=None, ask=sheets):
     names, more = plan["names"][:count], plan.get("more", {})
     if lost := set(more) - set(plan["names"]): raise SystemExit(f"`more` names {', '.join(sorted(lost))}, which is no stretch after the first")
-    made, planes = cut([tuple(p) for p in plan["line"]], plan["first"], plan.get("long", 3840), plan.get("beside", [1152, 1408]), names, {k: v for k, v in more.items() if k in names}, plan.get("over", 704))
+    lengths = plan.get("lengths", {})
+    for name, length in lengths.items():
+        if name not in plan["names"] or not isinstance(length, int) or length <= 0 or length % GRID:
+            raise SystemExit(f"`lengths` needs a known stretch and positive multiples of {GRID} metres, got {name} = {length}")
+    made, planes = cut([tuple(p) for p in plan["line"]], plan["first"], plan.get("long", 3840), plan.get("beside", [1152, 1408]), names, {k: v for k, v in more.items() if k in names}, plan.get("over", 704), lengths)
     far = with_hills(made) if "hills" in plan else []
     for one, plane in zip(made[1:], planes[1:]):
         folder = out / one["id"]

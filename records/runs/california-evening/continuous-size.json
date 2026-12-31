@@ -1,0 +1,21 @@
+{
+ "release": "v-430ef6a8cc52",
+ "engine": "82b820589e7e5ceb8e5970262a2348ba74c47e0c",
+ "compared_with": "v-2e0ce51ce7a7",
+ "startup_changed": [
+  "story.gdc",
+  "story/hud.gdc"
+ ],
+ "startup_resources": 1060,
+ "startup_pck_sha256": "f55005f7cb3991e64a6f42a96d2e7822e715a40eaba5258e6b80f6e0833a967d",
+ "streamed_changed": [],
+ "streamed_resources": 11113,
+ "decoded_stream_bytes": 2010251104,
+ "boot_web": 58858815,
+ "transferred_bytes_with_all_parts": 1126121467,
+ "archive": {
+  "sha256": "a8839db68664b9e025fe4ffb1bed6a81b005b41bea8139be3dc9d977e1901100",
+  "bytes": 1129422053,
+  "files": 11170
+ }
+}

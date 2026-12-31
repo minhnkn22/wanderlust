@@ -41,7 +41,7 @@ func setup(body, rows: Array, across := 320, reach := 650.0) -> void:
 		pane.mesh = charted(pane.mesh)
 		var angles := Vector3(deg_to_rad(row.tilt), PI + deg_to_rad(row.yaw), 0)
 		views.append({
-			"viewport": viewport, "camera": camera, "glass": glass, "pane": pane, "plain": pane.material_override,
+			"viewport": viewport, "camera": camera, "glass": glass, "pane": pane, "plain": pane.material_override, "layers": pane.layers,
 			"mount": Transform3D(Basis.from_euler(angles), Vector3(row.center[0], row.center[1], row.center[2])),
 			# The glass toes in, whichever way its camera looks.
 			"across": Vector3.RIGHT.rotated(Vector3.UP, row.toe) * (row.span[0] * 0.5), "up": Vector3.UP * (row.span[1] * 0.5),
@@ -75,7 +75,11 @@ func sync(car: Transform3D, camera: Camera3D, inside: bool, reversing := false, 
 	cut = cut or not _inside
 	if inside != _inside:
 		# From the street a mirror shows the street, like the rest of the car.
-		for view in views: view.pane.material_override = view.glass if inside else view.plain
+		for view in views:
+			# WebGL rejects a draw that samples the very texture it is writing.
+			# Culling the reflective pane leaves the door, seats and traffic visible.
+			view.pane.layers = Surroundings.MIRROR if inside else view.layers
+			view.pane.material_override = view.glass if inside else view.plain
 	_inside = inside
 	if not inside or views.is_empty(): return
 	var target := DIP if reversing and dips else 0.0

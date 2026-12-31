@@ -1,0 +1,51 @@
+3a925eb3 · full day check reviewed before region captions · 41 cases passed
+
+First pass
+ok   story 198 s
+ok   trip 4 s
+ok   saves 112 s
+ok   pull_in 103 s
+ok   start 90 s
+ok   fort_point 66 s
+ok   streets_solid 10 s
+ok   roadside 60 s
+ok   crossing 22 s
+ok   onward 72 s
+ok   onward far 0/6 75 s
+ok   onward far 1/6 65 s
+FAIL onward far 2/6 150 s: ran out of time
+FAIL onward far 3/6 150 s: ran out of time
+ok   onward far 4/6 148 s
+FAIL onward far 5/6 150 s: ran out of time
+ok   onward saved 102 s
+ok   road_finishes 4 s
+ok   approach 4 s
+ok   hands 25 s
+ok   servings 15 s
+ok   next_stop order 106 s
+ok   next_stop explore 18 s
+ok   next_stop save 239 s
+ok   next_stop older 17 s
+ok   next_stop skip 112 s
+ok   next_stop window 12 s
+ok   album 1 s
+ok   lessons 1 s
+ok   directions 2 s
+ok   last_room 1 s
+ok   room_print 2 s
+ok   next_bite 1 s
+ok   pacific_light 5 s
+ok   quiet_drive 1 s
+ok   malibu_landing 2 s
+ok   turnouts 6 s
+ok   pier_parking 21 s
+ok   road_lighting 8 s
+ok   stream_gap 23 s
+ok   through 120 s
+Failed: onward far 2/6, onward far 3/6, onward far 5/6
+
+Isolated original rows, same budgets
+ok   onward far 2/6 99 s
+ok   onward far 3/6 99 s
+ok   onward far 5/6 73 s
+3 checks passed

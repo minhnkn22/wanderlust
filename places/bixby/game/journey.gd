@@ -713,7 +713,7 @@ func advance_cut() -> Dictionary:
 	var prev_scene := active_scene
 	var next_scene := str(cp.get("scene", active_scene))
 	# A place that is really there has still to be visited: the cut only leaves out the road to it.
-	var visit := next_scene != prev_scene and not bool(cp.get("cut", false))
+	var visit := next_scene != prev_scene and not bool(cp.get("cut", false)) and not bool(cp.get("passage", false))
 	# Entering a scene and skipping the approach are two ways of travelling the same leg.
 	var leg_key := "cut:" + cp_id
 	var leg_m := float(cp.get("leg_metres", 0.0))
@@ -767,6 +767,15 @@ func step_trip(dt: float, speed_mps: float, walking: bool, on_highway: bool, mov
 	return res
 
 
+## Leaving an area retires its optional lessons. A skipped action never
+## awards a photograph, a completion stamp or the cost of another leg.
+func leave_behind(checkpoint: String) -> void:
+	for stop: Dictionary in line.stops:
+		var cp := str(stop.get("checkpoint", stop.id))
+		if preview_stamps.get(cp, false): line.complete_stop(str(stop.id), false)
+		if cp == checkpoint: break
+
+
 func check_proximity(pos: Vector3, stretch_id := "") -> Dictionary:
 	if card_open():
 		return {}
@@ -791,14 +800,18 @@ func check_proximity(pos: Vector3, stretch_id := "") -> Dictionary:
 			applied_legs["cut:" + cp_id] = true
 			leg_driven_m = 0.0
 			_complete_dormant_before(cp_id)
+			if cp.get("passage", false) or not line.stop_by_id(cp_id).get("playable", true):
+				line.complete_stop(cp_id, false)
+				_complete_trailing_dormant(cp_id)
 			line.look()
 			var msg := _arrival_text(cp)
 			last_notice = msg
-			return {"ok": true, "id": cp_id, "name": str(cp.get("name", cp_id)), "message": msg}
+			return {"ok": true, "id": cp_id, "name": str(cp.get("name", cp_id)), "message": msg, "drive_on": bool(cp.get("drive_on",false))}
 	return {}
 
 
 func _arrival_text(cp: Dictionary) -> String:
+	if cp.get("passage", false): return str(cp.name)
 	var tmpl := str(data.get("texts", {}).get("fort_point", "{name} · {miles} mi travelled · 7 to photograph the bay"))
 	return _fmt(tmpl, {
 		"name": str(cp.get("name", cp.id)),
@@ -932,10 +945,11 @@ func sleep_at_venue(venue_id: String, hours := -1.0) -> Dictionary:
 	return res
 
 
-## Two-hour car nap (matches src/play.js carRest).
-func rest_in_car() -> Dictionary:
-	var res := trip.sleep(float(trip.rules.rest.get("short_hours", 2.0)), false, false)
-	var msg := "Two hours later · %d%% energy" % roundi(res.energy)
+## A car break uses the ordinary sleep rules, without a hotel or breakfast.
+func rest_in_car(minutes := 0) -> Dictionary:
+	var hours := minutes / 60.0 if minutes > 0 else float(trip.rules.rest.get("short_hours", 2.0))
+	var res := trip.sleep(hours, false, false)
+	var msg := "Rested %d min · %d%% energy" % [roundi(hours * 60.0), roundi(res.energy)]
 	last_notice = msg
 	res["ok"] = true
 	res["message"] = msg

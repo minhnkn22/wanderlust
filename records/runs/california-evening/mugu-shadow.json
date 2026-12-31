@@ -1,0 +1,205 @@
+{
+ "method": "1280 x 720 hood view, two splits at 90 m. For rows 368 through 462 and columns 631 through 768, take absolute changes in display luma between consecutive rows, average each row across that lane patch and keep the highest average. Scripted solar start 18.45. JPEG samples. Pixel levels 0 to 255.",
+ "samples": [
+  {
+   "m": 54368.0,
+   "reach_m": 90,
+   "first_split": 0.1,
+   "blend": false,
+   "caster_depth_m": 20,
+   "draws": 175,
+   "greatest_change": 5.6,
+   "row": 392
+  },
+  {
+   "m": 54368.0,
+   "reach_m": 90,
+   "first_split": 0.1,
+   "blend": false,
+   "caster_depth_m": 240,
+   "draws": 89,
+   "greatest_change": 1.93,
+   "row": 374
+  },
+  {
+   "m": 54368.0,
+   "reach_m": 210,
+   "first_split": 0.22,
+   "blend": true,
+   "caster_depth_m": 320,
+   "draws": 108,
+   "greatest_change": 1.93,
+   "row": 374
+  },
+  {
+   "m": 54368.0,
+   "reach_m": 90,
+   "first_split": 0.35,
+   "blend": true,
+   "caster_depth_m": 80,
+   "draws": 106,
+   "greatest_change": 4.81,
+   "row": 385
+  },
+  {
+   "m": 54425.0,
+   "reach_m": 90,
+   "first_split": 0.1,
+   "blend": false,
+   "caster_depth_m": 20,
+   "draws": 86,
+   "greatest_change": 72.46,
+   "row": 406
+  },
+  {
+   "m": 54425.0,
+   "reach_m": 90,
+   "first_split": 0.1,
+   "blend": false,
+   "caster_depth_m": 240,
+   "draws": 86,
+   "greatest_change": 1.91,
+   "row": 391
+  },
+  {
+   "m": 54425.0,
+   "reach_m": 210,
+   "first_split": 0.22,
+   "blend": true,
+   "caster_depth_m": 320,
+   "draws": 105,
+   "greatest_change": 1.91,
+   "row": 391
+  },
+  {
+   "m": 54425.0,
+   "reach_m": 90,
+   "first_split": 0.35,
+   "blend": true,
+   "caster_depth_m": 80,
+   "draws": 103,
+   "greatest_change": 3.68,
+   "row": 422
+  },
+  {
+   "m": 54450.01,
+   "reach_m": 90,
+   "first_split": 0.1,
+   "blend": false,
+   "caster_depth_m": 20,
+   "draws": 86,
+   "greatest_change": 68.67,
+   "row": 405
+  },
+  {
+   "m": 54450.01,
+   "reach_m": 90,
+   "first_split": 0.1,
+   "blend": false,
+   "caster_depth_m": 240,
+   "draws": 86,
+   "greatest_change": 1.86,
+   "row": 407
+  },
+  {
+   "m": 54450.01,
+   "reach_m": 210,
+   "first_split": 0.22,
+   "blend": true,
+   "caster_depth_m": 320,
+   "draws": 105,
+   "greatest_change": 1.86,
+   "row": 407
+  },
+  {
+   "m": 54450.01,
+   "reach_m": 90,
+   "first_split": 0.35,
+   "blend": true,
+   "caster_depth_m": 80,
+   "draws": 103,
+   "greatest_change": 5.43,
+   "row": 377
+  },
+  {
+   "m": 54478.0,
+   "reach_m": 90,
+   "first_split": 0.1,
+   "blend": false,
+   "caster_depth_m": 20,
+   "draws": 84,
+   "greatest_change": 69.39,
+   "row": 405
+  },
+  {
+   "m": 54478.0,
+   "reach_m": 90,
+   "first_split": 0.1,
+   "blend": false,
+   "caster_depth_m": 240,
+   "draws": 84,
+   "greatest_change": 2.13,
+   "row": 377
+  },
+  {
+   "m": 54478.0,
+   "reach_m": 210,
+   "first_split": 0.22,
+   "blend": true,
+   "caster_depth_m": 320,
+   "draws": 102,
+   "greatest_change": 2.16,
+   "row": 375
+  },
+  {
+   "m": 54478.0,
+   "reach_m": 90,
+   "first_split": 0.35,
+   "blend": true,
+   "caster_depth_m": 80,
+   "draws": 100,
+   "greatest_change": 3.58,
+   "row": 410
+  },
+  {
+   "m": 54505.95,
+   "reach_m": 90,
+   "first_split": 0.1,
+   "blend": false,
+   "caster_depth_m": 20,
+   "draws": 131,
+   "greatest_change": 4.76,
+   "row": 425
+  },
+  {
+   "m": 54505.95,
+   "reach_m": 90,
+   "first_split": 0.1,
+   "blend": false,
+   "caster_depth_m": 240,
+   "draws": 131,
+   "greatest_change": 4.73,
+   "row": 420
+  },
+  {
+   "m": 54505.95,
+   "reach_m": 210,
+   "first_split": 0.22,
+   "blend": true,
+   "caster_depth_m": 320,
+   "draws": 150,
+   "greatest_change": 4.22,
+   "row": 420
+  },
+  {
+   "m": 54505.95,
+   "reach_m": 90,
+   "first_split": 0.35,
+   "blend": true,
+   "caster_depth_m": 80,
+   "draws": 148,
+   "greatest_change": 4.23,
+   "row": 426
+  }
+ ]
+}

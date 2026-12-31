@@ -1,5 +1,25 @@
 # Wanderlust World Builder · v1.1
 
+## Correct a single view on a long drive
+
+Choose a camera station and heading, then compare the road to a geolocated reference. First check whether the ground image loads and stays fixed when the map moves. A missing summit needs elevation data. A lane count needs a road survey. Keep the vertical datum for the road and ground consistent, and interpolate bridge decks between dry approaches when the elevation survey sees the stream below.
+
+For local relief, feed extra readings to the [Atum World terrain compiler](places/bixby/atum/tools/landscape/README.md#optional-ground-beside-a-road). Choose samples by geography and keep them near the closest section. The triangle that receives a tyre or a foot is the one that is drawn. Keep the original data and checksums, test a section boundary as well as the new view, then drive through it both ways. See the [California recipe](places/bixby/sources/through/README.md#local-relief-and-through-lanes).
+
+For a suspension bridge, survey the road at the far end as well as the towers. Project both carriageways into the tower frame. Measure any offset on a straight before fitting the turn. Keep the cable span straight, then use the shared compiler’s `approach_offsets` to turn the deck, railings, trusses and lamps together. Check the ends and the support feet against the terrain the player sees. [Marin](places/bixby/sources/stretches/sf_gate/README.md#marin-approach--31-december-2026) includes the source readings, inferred parts and a check of the exported model.
+
+For a lighting seam that follows the camera, drive through a short series of neighbouring stations at the same sun angle. Compare moving and stationary frames. Check the ground receiving the shadow and the height and distance of the ridge casting it. A deeper shadow map fixed one view at Point Mugu but moved the line to another. [The wider test](records/runs/california-evening/README.md#the-shadow-before-the-rock) kept the lane clear at all 17 stations. Check each display density and inspect the moving frame times separately.
+
+## Connecting a streamed road to a story
+
+A town, a full terrain survey and a narrow road profile can share one trip. The [California drive](places/bixby/sources/through/README.md) connects all three. Set out each road in its own metre frame, tie it to the source coordinates and keep its historical station separate from the distance measured on the new deck. The pier shows how to register a finer survey without applying the statewide correction twice.
+
+1. Build an Atum World profile and its local lane links. Use an overlap at each end. Keep each section's own coordinates and the offsets of its neighbours. Sample tighter bends more closely.
+2. Describe the scene in the journey data. A crossing in [the connections file](places/bixby/game/data/through/connections.json) has two approaches. Author a point, heading, target, speed allowance where needed and an optional departure from a different street. Keep triggers clear of doors and parked vehicles.
+3. Map each stop to a section and a station. Check the actual forward and return lanes. A drive-through mark can be visited without a shop interior. Give an interactive stop its own tested approach, use and exit. Preserve the checkpoint ID when replacing a placeholder.
+4. Register optional ground photos in section-local X and Z. Mask the pavement and image boundaries. Keep core lanes and terrain independent of the image request. Give the section ownership of its decorations, solids, lighting and cleanup. Remove a landmark's old footprint during conversion, before generating houses or vegetation.
+5. Verify a missed download, a return from a save, a reverse trip and a smaller installation. Record the elapsed time in the car separately from loading and simulated rest stops. [The fixed views](records/runs/california-through/README.md) show the tested release. [The source and checks](places/bixby/sources/through/README.md) include the command sequence.
+
 ## Connecting a coastal drive
 
 Follow the [West Cliff survey](lab/cliffSurvey.md) to build the road, approach and land surface in one local frame. Use metres east and south of an existing street node. Trace the shoreline east to west with the ocean to the south. Rotate another coast into that frame before baking. Keep the approach endpoint and road junction at the same position and elevation. Register the gateway, block IDs, turn indices, stop distances and seats in the [route pack](src/builder/cliffStops.json). Recheck indices after changing the survey.

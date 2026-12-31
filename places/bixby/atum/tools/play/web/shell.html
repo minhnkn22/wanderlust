@@ -29,10 +29,15 @@ $GODOT_HEAD_INCLUDE
 <script>
 const config = $GODOT_CONFIG
 const wait = document.getElementById('wait'), bar = document.getElementById('bar'), say = document.getElementById('say')
-const fail = (why) => { console.error(why); bar.hidden = true; say.textContent = why?.message ?? String(why) }
-const missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED })
-if (missing.length) fail(`This browser cannot run the game. It lacks:\n${missing.join('\n')}`)
-else {
+void (async () => {
+  if (typeof Engine !== 'function') throw new Error('The game engine did not load.')
+  const missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED })
+  if (missing.length) {
+    bar.hidden = true
+    say.textContent = `This browser cannot run the game. It lacks:\n${missing.join('\n')}`
+    return
+  }
+  if (!window.atumSteady?.once || !window.atumAhead) throw new Error('Part of the game loader did not arrive.')
   const engine = new Engine(config)
   let come = 0
   const show = () => {
@@ -42,7 +47,6 @@ else {
     else if (cur < tot) { bar.value = 0.9 + 0.1 * cur / tot; say.textContent = `Preparing the picture, ${cur} of ${tot}` }
     else { bar.value = 1; say.textContent = 'Starting' }
   }
-  const shown = setInterval(show, 100)
   // The shaders are made while the files travel. No list, or one the browser cannot use: then Godot makes them itself, later.
   const paint = atumSteady.once('programs.json').then((text) => { if (text) atumAhead.begin(document.getElementById('canvas'), text) }).catch((why) => console.warn('No shaders ahead:', why))
   const boot = Object.hasOwn(window.atumPieces ?? {}, 'boot.pck') ? engine.preloadFile('boot.pck', 'boot.pck', window.atumPieces['boot.pck'].reduce((a, [, n]) => a + n, 0)) : Promise.resolve()
@@ -54,8 +58,21 @@ else {
     await new Promise((then) => requestAnimationFrame(() => setTimeout(then, 0)))
     return start.apply(engine, how)
   })
-  engine.startGame({ onProgress: (now, all) => { if (all > 0) come = Math.min(now / all, 1) } }).then(() => wait.remove(), fail)
-}
+  const shown = setInterval(show, 100)
+  try {
+    // A separate boot pack can fail before Godot calls start.
+    const game = engine.startGame({ onProgress: (now, all) => { if (all > 0) come = Math.min(now / all, 1) } })
+    await Promise.all([boot, game])
+    wait.remove()
+  } finally {
+    clearInterval(shown)
+  }
+})().catch((why) => {
+  console.error(why)
+  bar.hidden = true
+  const reason = why?.message || (typeof why === 'string' && why) || 'The game could not start.'
+  say.textContent = `${reason}\nReload the page to try again.`
+})
 </script>
 </body>
 </html>

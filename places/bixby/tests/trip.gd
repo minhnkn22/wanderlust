@@ -41,9 +41,19 @@ func run() -> void:
 	var cash0 := j.cash_cents
 	var res := j.step_trip(900.0, 20.0, false, true, 18000.0)
 	check(j.food < f0 and j.water < w0 and j.comfort < c0 and j.energy < e0 and j.battery < b0, "All five gauges move while driving")
-	check(absf(j.hour - (h0 + 1.0)) < 1e-3, "900 s highway drive at 20 m/s advances 1 game hour (0.2x routeClock)")
+	check(absf(j.hour - (h0 + 0.25)) < 1e-3, "Fifteen minutes on the open road advances the sun by fifteen minutes")
 	check(res.road_pay == 600 and j.cash_cents == cash0 + 600 and j.road_pay_cents == 600, "18 km drive pays $6.00 road pay")
 	check(res.notices.is_empty(), "No notice while all gauges are comfortable")
+	# The nine-kilometre town approach took most of the daylight at the
+	# former rate. A quarter of an hour of driving is now an hour in town.
+	var town := Journey.new()
+	check(town.open("res://data/journey.json"), "Open the town clock fixture")
+	var morning := town.hour
+	var water_before := town.water
+	town.step_trip(900.0, 10.0, false, false, 9000.0)
+	check(absf(town.hour - morning - 1.0) < .001, "Breakfast leaves the coast in morning light")
+	check(absf((water_before - town.water) - 4.0 * (w0 - j.water)) < .001, "Same thirst per hour in town and at cruise")
+	check(absf(town.driven_metres - 9000.0) < .01, "Local time never scales measured driving distance")
 
 	# 2. Bubuey's order restores exact old-game amounts: meal (+72 food), coffee (+18 water, -13 comfort, +18 caffeine energy).
 	j.food = 25.0
@@ -79,8 +89,11 @@ func run() -> void:
 
 	# 4. Low-need notices fire only on threshold crossing.
 	j.food = 20.4
-	var low1 := j.step_trip(10.0, 0.0, false, false, 0.0)
-	var low2 := j.step_trip(10.0, 0.0, false, false, 0.0)
+	var earlier := j.step_trip(10.0, 0.0, false, false, 0.0)
+	check(j.food > 20.0 and earlier.notices.is_empty(), "No early notice after 40 in-game seconds")
+	var low1 := j.step_trip(40.0, 0.0, false, false, 0.0)
+	check(j.food < 20.0, "The same 200 in-game seconds still cross the food threshold")
+	var low2 := j.step_trip(50.0, 0.0, false, false, 0.0)
 	check(low1.notices.has("Time for a food stop"), "Low food notice fires when crossing below 20")
 	check(low2.notices.is_empty(), "Low food notice does not repeat")
 

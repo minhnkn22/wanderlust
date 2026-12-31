@@ -113,10 +113,10 @@ Copy the pinned addon as described in the [README](README.md). The stable Godot 
 | Streets | Plan, kerbs, paint, crossings, building outlines, footing and lanes from the map, shown in sections, traffic that gives way, and the player's car by hand and by itself | The box, the driving side, regional rules, measured widths and heights, finishes, house fronts, a count of who drives |
 | Lights and crossings | Masts, heads, walk signs and buttons in the sizes of a road authority, their timing, hundreds of street lamps, people who press the button and cross with recorded steps. See [streets](addons/anka_world/streets/README.md) | Where they stand and how far their arms reach, the speed of the road, the ways that people come |
 | Houses and their fronts | Walls of cells with windows, garages, balconies, roofs and rooms behind the glass, thousands at once, names over the shops, light from lit windows on the street (`fronts/glow.gd`), and bodies with roofs out of a laser survey. See [fronts](addons/anka_world/fronts/README.md) and [tools/houses](tools/houses/README.md). For a row of old town houses that a camera walks along: `tools/houses/row.py` with `shaded` and `near`, shown by `architecture/painted.gd` (brick, stucco, boards, rain marks, rooms behind glass, two draws), on a pavement of `kerbside/pavement.gdshader` with the kerb paint, covers, driveways, hydrants and meters of `tools/kerbside/things.py` | Outlines, points, an aerial photograph, a style for the place |
-| Open country | Hills, coast, sea and roads graded into surveyed ground, an arch bridge and a rock shed from their measures, trees and scrub where a laser saw them, ranges as far as one sees, waterfalls, and the air before them. See [tools/landscape](tools/landscape/README.md) | The box, addresses of the surveys, which plants grow there, measures of the bridge, the sea's level and swell |
+| Open country | Hills, coast, sea and roads graded into surveyed ground, [local readings at a cut or a crossing](tools/landscape/README.md#optional-ground-beside-a-road), an arch bridge and a rock shed from their measures, trees and scrub where a laser saw them, ranges as far as one sees, waterfalls, and the air before them. See [tools/landscape](tools/landscape/README.md) | The box, addresses of the surveys, which plants grow there, measures of the bridge, the sea's level and swell |
 | Long roads | A road cut into stretches with all their plans written by a tool, read while one drives, and a world whose zero moves along so that nothing shakes. See [onward](addons/anka_world/onward/README.md) | The numbers of the road, the first stretch made with care, the ids of the others |
 | Architecture | Frames, panes, entrance shadows and window emission | Footprints, storeys, occupancy and period details |
-| Coast and vegetation | Shore shading, scanned sand, two beach plants, plant kits and cover recipes | Tides, surveyed shore, species, density and season |
+| Coast and vegetation | Shore shading, scanned sand, resting northern elephant seals with recorded calls, two beach plants, plant kits and cover recipes | Tides, surveyed shore, species, density and season |
 | Car parks | Ground, kerbs, stalls and paint with their real slopes and stains, cars that stand in them, whole nearby and light further off | An outline over an aerial photograph, a survey if there is one, how full it is, the colours beside each other |
 | Stones | Scanned boulders at measured places and sizes, wet up to the tide | Rows from a laser survey or a photograph, the ground, the tones of the local stone |
 | Cars | A whole car from its folder: paint, glass, lamps, springs, cabin, mirrors, wipers and wet glass, contact and recovery, and traffic drawn with such cars. See [vehicles](addons/anka_world/vehicles/README.md) | Photographs and published sizes, a sheet of parts and finishes, paints that are common there, a number plate |
@@ -206,12 +206,19 @@ place beside photographs after every step, and drive through it as soon as there
 
 ### From one place to the next
 
+Before extending a road, measure the existing packs. If a dense bend or village fills a pack or lands on a join, use `lengths` in the plan of `tools/landscape/onward.py` to set the span for that stretch alone. Check the old boundaries and both directions of travel. Recheck the time between arrivals at the fastest speed.
+
 A second place on the same road is not a second game. Make the first with care, write its line and style into `onward.json`, and let [onward.py](tools/landscape/README.md) write the plans of the next ones.
 The step south from Bixby Creek, 4 km with a bridge of 1953 out of the national inventory, needed no measuring by hand. Then drive over the line both ways, by hand and by itself, on foot, and out of a saved game, and lay the two sides
 beside each other in numbers: `tests/anka_onward.gd` shows how.
 
 What people come to see stands on such a road too: an arch, a hung bridge, a shed for falling rock, a waterfall. Each has its maker already (`bridge.py`, `suspension.py`, `gallery.py`, `falls.py`), which wants only its measures: from laser points what the sky sees, from the builders' own journal what it does not, and a
 photograph to check against.
+
+If the highway turns between a suspension bridge and the bank, keep the suspended part straight. Fit the
+[approach offsets](addons/anka_world/streets/README.md#a-suspension-bridge-with-a-curved-approach)
+from both carriageways in the tower frame. Recheck the feet at their new positions against the mesh
+the player sees. A coarse distant hill can be several metres below a survey point.
 
 Between the asphalt and the country lies the road's own edge, which no map has: gravel, grass, rails over a drop, posts with reflectors, rock at the foot of a cut. `tools/streets/roadside.py` sets it by the region's rules for every stretch alike, and `Roadside.along(road)` lays it as stretches come. Without it a drive passes smooth painted ground, however good the hills are.
 
@@ -393,6 +400,22 @@ Prove the change in two contexts, including a synthetic fixture without game con
 - Two-context evidence, performance, fallback and known regressions
 - Consumer pin, package verification, rollback revision and next decision
 
+### Bring a car into a local survey
+
+Survey an aisle, a bay and the two directions of the road beside it. Keep the connection point identical, use the live ground to fit wheels and stop at the survey edge. The [shore access loader](addons/anka_world/shore/README.md#from-the-road-to-a-bay) makes a small streets network for either driving side. Check that a turn can be completed at the vehicle’s real wheelbase and that someone can get out on foot. A line on the map alone cannot establish that.
+
+### Jump to a distant point before testing the crossing
+
+Exercise both the ordinary drive across an overlap and a restart beyond all resident stretches. Check the old vehicles’ world poses and verify that references disappear when traffic leaves the old lanes. For the return drive, include the distance to the first legal turning point when choosing the test deadline.
+
+### Grade a narrow corridor through a full tile
+
+When a narrow road crosses a large survey tile, use the street compiler's
+sparse grading path before cutting a smaller survey. Its memory footprint
+comes mostly from cells along the road. Keep the full tile for views into
+the distance. Verify that pavement ownership and bridge openings agree
+with the reference at cell edges as well as in their centres.
+
 ### Check integer inputs when preparing WebGL draws
 
 Record both the landscape and animated people. Check the browser console on
@@ -400,3 +423,22 @@ a fresh load as well as the number of pipelines prepared. A successful link
 and a complete frame buffer alone cannot tell whether an integer vertex input
 got a floating point value. The play tools describe how to keep the drawing
 context intact even when the game left a vertex array disabled.
+
+### Judge low beams on the target renderer
+
+Compare a dark bend, a reflective lane and a row of buildings. Keep the aim and steering fixed. Test one lamp
+broken, both switched off and automatic daylight. Check upper floors as well as lane markings. Compatibility
+needs a different [light cone](addons/anka_world/vehicles/README.md#low-beams-in-a-browser) because it
+does not project the vehicle's pattern. A profile can add [lit panes](addons/anka_world/landscape/README.md#windows-at-dusk)
+without assigning a room or real light to each opening.
+
+### Carry a moving vehicle onto another map
+
+Use the incoming directed lane and its distance along the centreline. Keep the speed in m/s. When the traffic is shared, use the street driver's `carry_over`. When the map has its own traffic, place the car on clear ground, restore its forward speed, then ask it to `go` to a point ahead. Keep the crossing away from junctions. The [street driver](addons/anka_world/streets/README.md#pick-up-a-route-while-moving) preserves the incoming pose on a matching lane. Test the first pose the traffic returns, the speed after a few frames, and the same crossing in reverse.
+
+### A waterside stop on the small map
+
+When a walker has left all the traffic lanes behind, put the water under the
+pier on the chart too. Use the same decoded ground and tide as the scene in
+`Chart.water(land.heights, land.water, stride)`. Draw surveyed paths, the deck
+and the next activity above it with [the chart](addons/anka_world/interface/README.md#water-on-the-chart).

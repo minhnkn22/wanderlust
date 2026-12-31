@@ -43,6 +43,12 @@ var layer := 1 << 9: # of the limbs while they are physical. What shoots, looks 
 	set(to):
 		layer = to
 		if ragdoll: _set_layer()
+## Include fixed walls and floors here. This is independent of the movement
+## capsule, which can also be blocked by loose props or breakable panes.
+var support_mask := 1:
+	set(to):
+		support_mask = to
+		if ragdoll: _set_layer()
 var _own_layer := 1
 var _hidden := false
 var _step := Vector3.ZERO
@@ -68,8 +74,6 @@ func _init(of: CharacterBody3D, on: Skeleton3D, clips: AnimationLibrary, radii :
 	for bone: String in radii: profile.bones[bone].radius = radii[bone]
 	ragdoll = Ragdoll.create(skeleton, profile)
 	_set_layer()
-	ragdoll.collision_mask = 1
-	ragdoll.wall_mask = 1
 	ragdoll.lateral_steps = true
 	# A first step starts 0.25 s after a push on average and 0.16 s at the earliest, as a study of a moved floor found.
 	ragdoll.stumble_reflex = 0.2
@@ -99,10 +103,12 @@ func _ready() -> void:
 
 func _set_layer() -> void:
 	ragdoll.collision_layer = layer
+	ragdoll.collision_mask = support_mask & ~layer
+	ragdoll.wall_mask = ragdoll.collision_mask
 	for limb: PhysicalBone3D in ragdoll.bones.values():
 		if limb.collision_layer == 0: continue
 		limb.collision_layer = layer
-		limb.collision_mask = ragdoll.collision_mask | layer # each other
+		limb.collision_mask = ragdoll.collision_mask | (layer if ragdoll.self_collision else 0)
 
 
 # The same clips for a skeleton of another name. Everybody shares them.

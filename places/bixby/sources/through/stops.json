@@ -1,0 +1,240 @@
+{
+  "notice": "The towns and their road positions are mapped. Pull-offs, their names, services and availability are fictional. See README.md.",
+  "destinations": [
+    {
+      "checkpoint_id": "cross-creek",
+      "stop": "Malibu",
+      "lat": 34.0343243,
+      "lon": -118.6852108,
+      "historic_station_m": 18566,
+      "caption": "Salt air opens up as the Santa Monica Mountains drop straight to the surf."
+    },
+    {
+      "checkpoint_id": "santa-barbara",
+      "stop": "Santa Barbara",
+      "lat": 34.416602,
+      "lon": -119.707545,
+      "historic_station_m": 135611,
+      "caption": "Red-tile roofs and palms line a south-facing channel under the Santa Ynez peaks."
+    },
+    {
+      "checkpoint_id": "pismo",
+      "stop": "Pismo",
+      "lat": 35.141984,
+      "lon": -120.642318,
+      "historic_station_m": 296127,
+      "caption": "Wide dunes and flat wet sand mirror the Pacific beside the wooden pier."
+    },
+    {
+      "checkpoint_id": "piedras-blancas",
+      "stop": "Piedras Blancas",
+      "lat": 35.65366,
+      "lon": -121.241291,
+      "historic_station_m": 387706,
+      "caption": "Hundreds of elephant seals crowd the sheltered beach below the coastal bluff."
+    },
+    {
+      "checkpoint_id": "ragged-point",
+      "stop": "Ragged Point",
+      "lat": 35.781048,
+      "lon": -121.329593,
+      "historic_station_m": 406148,
+      "caption": "Wind-bent cypresses frame the high headland where the Big Sur cliffs begin."
+    },
+    {
+      "checkpoint_id": "gorda",
+      "stop": "Gorda",
+      "lat": 35.876512,
+      "lon": -121.446342,
+      "historic_station_m": 424612,
+      "caption": "A tiny cluster of roofs perches above breaking surf on the wild south coast."
+    },
+    {
+      "checkpoint_id": "point-lobos",
+      "stop": "Point Lobos",
+      "lat": 36.515597,
+      "lon": -121.93695,
+      "historic_station_m": 521458,
+      "caption": "Gnarled Monterey cypresses cling to granite coves loud with barking sea lions."
+    },
+    {
+      "checkpoint_id": "santa-cruz",
+      "stop": "Santa Cruz",
+      "lat": 36.976278,
+      "lon": -122.032461,
+      "historic_station_m": 599732,
+      "caption": "Long lines of Monterey Bay swell roll past the boardwalk toward the West Cliff bluffs."
+    },
+    {
+      "checkpoint_id": "san-francisco",
+      "stop": "San Francisco",
+      "lat": 37.801893,
+      "lon": -122.469046,
+      "historic_station_m": 721850,
+      "caption": "Coastal fog lifts over cypress groves as the red towers of the Golden Gate rise ahead."
+    }
+  ],
+  "rests": [
+    {
+      "id": "sycamore_canyon_rest",
+      "name": "Sycamore Canyon · Coastline Charge",
+      "lat": 34.071014,
+      "lon": -119.014476,
+      "station_m": 51600,
+      "services": [
+        "charge",
+        "restroom",
+        "water",
+        "food"
+      ]
+    },
+    {
+      "id": "carpinteria_south_charge",
+      "name": "Carpinteria Creek · Coastline Charge",
+      "lat": 34.396427,
+      "lon": -119.511179,
+      "station_m": 116000,
+      "services": [
+        "charge",
+        "restroom",
+        "water",
+        "food",
+        "cafe"
+      ]
+    },
+    {
+      "id": "gaviota_rest_nb",
+      "name": "Gaviota · Roadside Rest & Charge",
+      "lat": 34.479029,
+      "lon": -120.228947,
+      "station_m": 186200,
+      "services": [
+        "charge",
+        "restroom",
+        "water"
+      ]
+    },
+    {
+      "id": "lompoc_valley_charge",
+      "name": "Lompoc Valley · Highway Rest & Charge",
+      "lat": 34.644308,
+      "lon": -120.457795,
+      "station_m": 221400,
+      "services": [
+        "charge",
+        "restroom",
+        "water",
+        "food",
+        "cafe",
+        "lodging"
+      ]
+    },
+    {
+      "id": "pismo_pacific_terrace",
+      "name": "Pismo Dunes · Coastline Charge",
+      "lat": 35.115682,
+      "lon": -120.627226,
+      "station_m": 292800,
+      "rest_after_charge_min": 90,
+      "services": [
+        "charge",
+        "restroom",
+        "water",
+        "food",
+        "cafe",
+        "lodging"
+      ]
+    },
+    {
+      "id": "estero_bluffs_rest",
+      "name": "Estero Bluffs · Roadside Rest",
+      "lat": 35.45673,
+      "lon": -120.957659,
+      "station_m": 352000,
+      "services": [
+        "restroom",
+        "water"
+      ]
+    },
+    {
+      "id": "san_simeon_pre_big_sur",
+      "name": "San Simeon Terrace · Coastline Charge",
+      "lat": 35.639136,
+      "lon": -121.171722,
+      "station_m": 381000,
+      "services": [
+        "charge",
+        "restroom",
+        "water",
+        "food",
+        "cafe",
+        "lodging"
+      ]
+    },
+    {
+      "id": "carmel_river_gateway",
+      "name": "Carmel River · Coastline Charge",
+      "lat": 36.535831,
+      "lon": -121.912922,
+      "station_m": 524600,
+      "services": [
+        "charge",
+        "restroom",
+        "water",
+        "food",
+        "cafe"
+      ]
+    },
+    {
+      "id": "moss_landing_elkhorn_rest",
+      "name": "Elkhorn Terrace · Roadside Rest",
+      "lat": 36.778432,
+      "lon": -121.775448,
+      "station_m": 557800,
+      "services": [
+        "restroom",
+        "water"
+      ]
+    },
+    {
+      "id": "santa_cruz_wilder_terrace",
+      "name": "Wilder Terrace · Coastline Charge",
+      "lat": 36.962122,
+      "lon": -122.074885,
+      "station_m": 604400,
+      "services": [
+        "charge",
+        "restroom",
+        "water",
+        "food",
+        "cafe",
+        "lodging"
+      ]
+    },
+    {
+      "id": "pescadero_creek_rest",
+      "name": "Pescadero Marsh · Roadside Rest",
+      "lat": 37.262424,
+      "lon": -122.412586,
+      "station_m": 653000,
+      "services": [
+        "restroom",
+        "water"
+      ]
+    },
+    {
+      "id": "half_moon_bay_charge",
+      "name": "Half Moon Bay · Coastline Charge",
+      "lat": 37.44579,
+      "lon": -122.428562,
+      "station_m": 675000,
+      "services": [
+        "charge",
+        "restroom",
+        "water",
+        "food",
+        "cafe"
+      ]
+    }
+  ]
+}

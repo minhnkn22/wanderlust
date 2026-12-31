@@ -1,5 +1,9 @@
 # California route comparisons
 
+## Playable through-drive reference views
+
+Use the [coast run log](../../records/runs/california-through/README.md) for the current Godot browser game. The same driver's view at Malibu is captured [before](../../records/runs/california-through/malibu-before.jpg) and [after](../../records/runs/california-through/malibu-still.jpg) adding the registered ground and parking survey. Cameras are in [views.json](../../places/bixby/sources/through/malibu_landing/views.json). Keep origin changes, streaming transitions and the cost of the first view separate from ordinary driving intervals. The older Three.js benchmarks follow.
+
 [Open the gallery](../../dist/benchmarks.html) after a build. Use the divider to compare two game captures, then enlarge either the game or a photograph. The 95 paired viewpoints include 32 photographs from the [source ledger](photos.json). Photographs vary in lens, direction, date and tide. Review the [original camera notes](photoNotes.md), [highway photo locations](highwayPhotos.md) and [town photo locations](townPhotos.md) before interpreting distance, colour or scale. The **Walk the pier**, **Drive this mile** and **Visit district** links select playable starts near the camera. An elevated inspection view across a canyon need not be a reachable spot on the ground.
 
 [Six West Cliff views](../westCliff.md) compare against the previous waterfront build, with the same camera positions. These are game comparisons. Links to real reference photos are in the individual coastal studies. To check the new offline menu after building, run `WESTCLIFF=drive node lab/benchmarks/portable.mjs cliffRoad`.

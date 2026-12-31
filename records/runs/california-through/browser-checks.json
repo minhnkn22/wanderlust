@@ -1,0 +1,426 @@
+[
+ {
+  "mode": "coast",
+  "dpr": 1,
+  "readyMs": 12886,
+  "bytesBeforeMove": 146634721,
+  "totalTransferBytes": 258056810,
+  "elapsedSec": 123,
+  "ahead": {
+   "all": 239,
+   "done": 239,
+   "taken": 181,
+   "waited": 0,
+   "hurried": 0,
+   "missed": 147,
+   "pipesAll": 0,
+   "pipesDone": 0,
+   "pipesWarmed": 0,
+   "pipesSkipped": 0
+  },
+  "frames": {
+   "count": 180,
+   "medianMs": 16.7,
+   "p95Ms": 16.8,
+   "maxMs": 16.8,
+   "jsHeapMb": 261
+  },
+  "checks": [
+   {
+    "ok": true,
+    "msg": "Drive starts on the California Incline"
+   },
+   {
+    "ok": true,
+    "msg": "No miles credited before starting"
+   },
+   {
+    "ok": true,
+    "msg": "Down the incline and onto the right side of the northbound road with assist"
+   },
+   {
+    "ok": true,
+    "msg": "No cut at the coast, 783 m"
+   },
+   {
+    "ok": true,
+    "msg": "Brake returns control to the driver"
+   },
+   {
+    "ok": true,
+    "msg": "Approach to the pier in road metres"
+   },
+   {
+    "ok": true,
+    "msg": "The Presidio has its own streamed road"
+   },
+   {
+    "ok": true,
+    "msg": "Recorded a nonempty shader list"
+   }
+  ],
+  "errors": []
+ },
+ {
+  "mode": "coast",
+  "dpr": 2,
+  "readyMs": 11458,
+  "bytesBeforeMove": 147790500,
+  "totalTransferBytes": 258058318,
+  "elapsedSec": 127,
+  "ahead": {
+   "all": 257,
+   "done": 257,
+   "taken": 182,
+   "waited": 0,
+   "hurried": 0,
+   "missed": 147,
+   "pipesAll": 0,
+   "pipesDone": 0,
+   "pipesWarmed": 0,
+   "pipesSkipped": 0
+  },
+  "frames": {
+   "count": 182,
+   "medianMs": 16.7,
+   "p95Ms": 16.7,
+   "maxMs": 50,
+   "jsHeapMb": 260
+  },
+  "checks": [
+   {
+    "ok": true,
+    "msg": "Drive starts on the California Incline"
+   },
+   {
+    "ok": true,
+    "msg": "No miles credited before starting"
+   },
+   {
+    "ok": true,
+    "msg": "Down the incline and onto the right side of the northbound road with assist"
+   },
+   {
+    "ok": true,
+    "msg": "No cut at the coast, 783 m"
+   },
+   {
+    "ok": true,
+    "msg": "Brake returns control to the driver"
+   },
+   {
+    "ok": true,
+    "msg": "Approach to the pier in road metres"
+   },
+   {
+    "ok": true,
+    "msg": "The Presidio has its own streamed road"
+   },
+   {
+    "ok": true,
+    "msg": "Recorded a nonempty shader list"
+   }
+  ],
+  "errors": []
+ },
+ {
+  "mode": "road",
+  "dpr": 1,
+  "readyMs": 6157,
+  "bytesBeforeMove": 130955657,
+  "totalTransferBytes": 1190153964,
+  "elapsedSec": 228,
+  "ahead": {
+   "all": 239,
+   "done": 239,
+   "taken": 246,
+   "waited": 0,
+   "hurried": 0,
+   "missed": 77,
+   "pipesAll": 0,
+   "pipesDone": 0,
+   "pipesWarmed": 0,
+   "pipesSkipped": 0
+  },
+  "frames": {
+   "count": 102,
+   "medianMs": 33.3,
+   "p95Ms": 50,
+   "maxMs": 50.1,
+   "jsHeapMb": 294
+  },
+  "checks": [
+   {
+    "ok": true,
+    "msg": "Camera renders insides layer after warm-up (insides=true)"
+   },
+   {
+    "ok": true,
+    "msg": "Retry into Big Sur succeeded on gorda (scene=big_sur, stretch=gorda)"
+   },
+   {
+    "ok": true,
+    "msg": "ears.settle() left no stale places/rooms on Highway 1 (places=0, rooms=0)"
+   },
+   {
+    "ok": true,
+    "msg": "Seated in Model Y on Highway 1 (seated=true)"
+   },
+   {
+    "ok": true,
+    "msg": "Car is heard on Highway 1 (rms=0.00811)"
+   },
+   {
+    "ok": true,
+    "msg": "Drove on gorda (22.5 m)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch gorda (got gorda)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch willow_creek (got willow_creek)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch plaskett (got plaskett)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch pacific_valley (got pacific_valley)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch kirk_creek (got kirk_creek)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch lucia (got lucia)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch gamboa (got gamboa)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch big_creek (got big_creek)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch esalen (got esalen)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch mcway (got mcway)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch partington (got partington)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch nepenthe (got nepenthe)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch big_sur (got big_sur)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch molera (got molera)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch point_sur (got point_sur)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch little_sur (got little_sur)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch bixby (got bixby)"
+   },
+   {
+    "ok": true,
+    "msg": "Visited all 17 stretches (17)"
+   },
+   {
+    "ok": true,
+    "msg": "Looked at McWay Falls (1)"
+   },
+   {
+    "ok": true,
+    "msg": "Looked at bridges (17) and houses (16)"
+   },
+   {
+    "ok": true,
+    "msg": "bixby streamed in ahead of crossing (little_sur,bixby)"
+   },
+   {
+    "ok": true,
+    "msg": "Crossed seamlessly into bixby (stretch=bixby, x=72.5, z=1773.9)"
+   },
+   {
+    "ok": true,
+    "msg": "Only bixby remains after eviction (bixby)"
+   },
+   {
+    "ok": true,
+    "msg": "Recorded a nonempty shader list"
+   }
+  ],
+  "errors": []
+ },
+ {
+  "mode": "road",
+  "dpr": 2,
+  "readyMs": 6986,
+  "bytesBeforeMove": 130953092,
+  "totalTransferBytes": 1167437823,
+  "elapsedSec": 257,
+  "ahead": {
+   "all": 257,
+   "done": 257,
+   "taken": 260,
+   "waited": 0,
+   "hurried": 0,
+   "missed": 78,
+   "pipesAll": 0,
+   "pipesDone": 0,
+   "pipesWarmed": 0,
+   "pipesSkipped": 0
+  },
+  "frames": {
+   "count": 82,
+   "medianMs": 33.3,
+   "p95Ms": 50.1,
+   "maxMs": 50.1,
+   "jsHeapMb": 281
+  },
+  "checks": [
+   {
+    "ok": true,
+    "msg": "Camera renders insides layer after warm-up (insides=true)"
+   },
+   {
+    "ok": true,
+    "msg": "Retry into Big Sur succeeded on gorda (scene=big_sur, stretch=gorda)"
+   },
+   {
+    "ok": true,
+    "msg": "ears.settle() left no stale places/rooms on Highway 1 (places=0, rooms=0)"
+   },
+   {
+    "ok": true,
+    "msg": "Seated in Model Y on Highway 1 (seated=true)"
+   },
+   {
+    "ok": true,
+    "msg": "Car is heard on Highway 1 (rms=0.00807)"
+   },
+   {
+    "ok": true,
+    "msg": "Drove on gorda (25.0 m)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch gorda (got gorda)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch willow_creek (got willow_creek)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch plaskett (got plaskett)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch pacific_valley (got pacific_valley)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch kirk_creek (got kirk_creek)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch lucia (got lucia)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch gamboa (got gamboa)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch big_creek (got big_creek)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch esalen (got esalen)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch mcway (got mcway)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch partington (got partington)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch nepenthe (got nepenthe)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch big_sur (got big_sur)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch molera (got molera)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch point_sur (got point_sur)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch little_sur (got little_sur)"
+   },
+   {
+    "ok": true,
+    "msg": "Loaded stretch bixby (got bixby)"
+   },
+   {
+    "ok": true,
+    "msg": "Visited all 17 stretches (17)"
+   },
+   {
+    "ok": true,
+    "msg": "Looked at McWay Falls (1)"
+   },
+   {
+    "ok": true,
+    "msg": "Looked at bridges (17) and houses (16)"
+   },
+   {
+    "ok": true,
+    "msg": "bixby streamed in ahead of crossing (little_sur,bixby)"
+   },
+   {
+    "ok": true,
+    "msg": "Crossed seamlessly into bixby (stretch=bixby, x=72.9, z=1774.9)"
+   },
+   {
+    "ok": true,
+    "msg": "Only bixby remains after eviction (bixby)"
+   },
+   {
+    "ok": true,
+    "msg": "Recorded a nonempty shader list"
+   }
+  ],
+  "errors": []
+ }
+]

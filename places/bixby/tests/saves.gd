@@ -277,7 +277,7 @@ func run() -> void:
 	var list0: Array = scene.journey.stop_list()
 	check(list0.size() == 17 and scene.hud.stops_rows.get_child_count() == 17, "Stops list displays all 17 stops (%d rows)" % scene.hud.stops_rows.get_child_count())
 	check(scene.hud.stop_buttons.has("dewey") and not scene.hud.stop_buttons.has("berkeley") and not scene.hud.stop_buttons.has("bixby"), "At start, only earned loadable stop (dewey) has 'Start here'")
-	# Earn berkeley, the incline that one can drive to, unbuilt cross-creek, and bixby; refresh stops list.
+	# Earn berkeley, the incline that one can drive to, the Malibu turn, and bixby; refresh stops list.
 	scene.journey.preview_stamps["berkeley"] = true
 	scene.journey.preview_stamps["incline"] = true
 	scene.journey.preview_stamps["cross-creek"] = true
@@ -285,7 +285,8 @@ func run() -> void:
 	scene.hud.refresh_stops()
 	check(scene.hud.stop_buttons.has("berkeley") and scene.hud.stop_buttons.has("bixby"), "Earned loadable stops (berkeley, bixby) get 'Start here' buttons")
 	check(scene.hud.stop_buttons.has("incline"), "An earned stop on a built road (incline) gets one too")
-	check(not scene.hud.stop_buttons.has("cross-creek"), "Earned unbuilt cut (cross-creek) has no 'Start here' button")
+	check(scene.hud.stop_buttons.has("cross-creek"), "The registered Malibu stop has a road")
+	check(not scene.journey.can_load_checkpoint({"id":"cross-creek","scene":"sm","cut":true}), "A cut with no map still cannot load")
 	check(not scene.hud.stop_buttons.has("bush"), "Unearned stop (bush) has no 'Start here' button")
 	# Click "Start here" on berkeley -> jumps to Bubuey's without charging cash or changing stamps.
 	var cash_before_jump: int = scene.journey.cash_cents
@@ -306,6 +307,12 @@ func run() -> void:
 	var on_incline: Vector3 = scene.ride.car.position
 	check(Vector2(on_incline.x + 3975.1, on_incline.z - 229.9).length() < 10.0 and absf(on_incline.y - scene.town.footing.floor_height_at(on_incline)) < 0.3, "Start here (incline) placed the car on its road (%s)" % on_incline)
 	check(scene.journey.cash_cents == cash_before_jump and absf(scene.journey.driven_metres - miles_before_jump) < 0.01, "and cost nothing either")
+	_press(scene, "stops")
+	scene.hud.stop_buttons["cross-creek"].pressed.emit()
+	await _curtain(scene)
+	check(scene._mounted_scene == "south" and scene.road.here.id == "south_004", "A visited Malibu stop reopens on its own stretch")
+	check(scene.road.here.has_node("MalibuLanding"), "The pier is missing on return")
+	check(scene.journey.cash_cents == cash_before_jump and absf(scene.journey.driven_metres - miles_before_jump) < 0.01, "No service charge or road pay for returning to Malibu")
 	# Give just one of the two stretches an extra, in its own metres.
 	scene.journey.data.scenes.big_sur.extras = [{"id": "fixture", "stretch": "bixby", "shell": "res://story/shells/sf_golden_gate.tscn", "at": [10, 0, 12]}]
 	# Click "Start here" on bixby -> switches cleanly to Big Sur / bixby stretch!

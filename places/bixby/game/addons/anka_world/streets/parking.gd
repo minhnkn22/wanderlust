@@ -135,7 +135,18 @@ static func validate(stop: Dictionary, net: Network, ground, traffic, half: Vect
 	return out
 
 
+# The pull-in may cross one segment boundary, including at a fork.
+static func _resumes(plan: Dictionary, lane: int, joined: Dictionary) -> bool:
+	var index: int = plan.path.find(lane)
+	if index < 0: return false
+	if lane != joined.lane:
+		index += 1
+		if index >= plan.path.size() or plan.path[index] != joined.lane: return false
+	return index < plan.path.size() - 1 or joined.s < plan.stop
+
+
 ## Derives a clear off-lane turnout on the kerb shoulder nearest to `point`.
+## Optional on_route (from Driver.route_to) limits both bay and rejoin to the trip ahead.
 ## Checks ground.body_clear(), slope, water, parked cars, and traffic lanes.
 ## If no clear off-lane shoulder exists:
 ##   - allows a kerb-edge lane stop ONLY if `allow_kerb_fallback` is true AND no traffic is behind,
@@ -150,9 +161,15 @@ static func turnout(net: Network, ground, traffic, kind: Dictionary, half: Vecto
 	var search_r := float(opts.get("search_radius", SEARCH_RADIUS))
 	var allow_kerb := bool(opts.get("allow_kerb_fallback", true))
 
+	var restricted := opts.has("on_route")
+	var plan: Dictionary = opts.get("on_route", {})
+	if restricted and (not plan.has_all(["path","stop"]) or plan.path.is_empty()):
+		return {"ok": false, "reason": "no_route"}
+
 	# Gather candidate non-turn lanes near the service point.
 	var candidates := []
 	for id in net.about(point, search_r):
+		if restricted and not plan.path.has(id): continue
 		if net.is_turn(id) or not traffic.fits(id, kind):
 			continue
 		var proj := net.project(id, point)
@@ -213,6 +230,7 @@ static func turnout(net: Network, ground, traffic, kind: Dictionary, half: Vecto
 				var join_t := transition_time(off, MIN_JOIN_TIME)
 				var join_len := maxf(14.0, 0.5 * join_v * join_t)
 				var cont := _follow_lane_s(net, lane, s + join_len, half)
+				if restricted and not _resumes(plan, lane, cont): continue
 				return {
 					"ok": true,
 					"lane": lane,
@@ -253,6 +271,7 @@ static func turnout(net: Network, ground, traffic, kind: Dictionary, half: Vecto
 			var join_t := transition_time(maxf(absf(off), 0.5), MIN_JOIN_TIME)
 			var join_len := maxf(12.0, 0.5 * join_v * join_t)
 			var cont := _follow_lane_s(net, lane, s + join_len, half)
+			if restricted and not _resumes(plan, lane, cont): continue
 			return {
 				"ok": true,
 				"lane": lane,

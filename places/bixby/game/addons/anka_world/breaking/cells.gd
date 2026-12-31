@@ -56,14 +56,23 @@ static func cut(planes: Array[Plane], sites: PackedVector3Array, grain := Basis.
 		if left.is_empty() and at.size() > 1: continue
 		left.sort()
 		var solid := whole
+		var site := at[i]
+		var reach := -1.0
 		for pair in left:
-			var reach := 0.0
-			for f in solid:
-				for p in f[0]: reach = maxf(reach, p.distance_squared_to(at[i]))
+			if reach < 0.0:
+				reach = 0.0
+				for f in solid:
+					for p in f[0]: reach = maxf(reach, p.distance_squared_to(site))
 			if pair[0] > 4.0 * reach: break # nobody farther away can cut it
 			if pair[0] < near * near: continue
-			var n := (at[pair[1]] - at[i]).normalized()
-			solid = _clip(solid, n, n.dot((at[i] + at[pair[1]]) * 0.5), pair[1], near)
+			var next := at[pair[1]]
+			var n := (next - site).normalized()
+			var d := n.dot((site + next) * 0.5)
+			# Densely sampled cuts encounter many planes that miss. Keep the
+			# radius while the solid stays unchanged. Small cuts rarely benefit.
+			if at.size() >= 12 and not _crosses(solid, n, d): continue
+			solid = _clip(solid, n, d, pair[1], near)
+			reach = -1.0
 			if solid.is_empty(): break
 		var piece := _finish(solid, grain)
 		if not piece: continue
@@ -72,6 +81,16 @@ static func cut(planes: Array[Plane], sites: PackedVector3Array, grain := Basis.
 	for piece in made:
 		for f in piece.faces: f.to = place.get(f.to, -1)
 	return made
+
+
+# A convex cell lies wholly on the kept side when all its vertices do.
+# Use the exact plane here. _clip still handles every near-tolerance case
+# on the rejected side in the original face order.
+static func _crosses(solid: Array, n: Vector3, d: float) -> bool:
+	for f in solid:
+		for p in f[0]:
+			if n.dot(p) > d: return true
+	return false
 
 
 # A solid is a list of [points, what lies behind].
@@ -178,3 +197,62 @@ static func add(piece: Piece, skin: SurfaceTool, inside: SurfaceTool, from := Ve
 			for k in [0, i + 1, i]: # Godot's front is with the clock
 				tool.set_uv(Vector2(f.points[k].dot(u), -f.points[k].dot(v)))
 				tool.add_vertex(f.points[k] - from)
+
+
+# A pane with all fracture sites in its mid-plane. Each bisector is
+# perpendicular to XY, so clip just the front polygon, then extrude it
+# through the sheet. The polygon's z stores the neighbour across the
+# incoming edge. Preserve site order for deterministic remnant IDs.
+static func sheet(size: Vector3, sites: PackedVector3Array) -> Array[Piece]:
+	for p in sites:
+		if p.z != 0.: return cut(box(size), sites)
+	var h := size * .5
+	var frame := PackedVector3Array([Vector3(-h.x,-h.y,-1), Vector3(h.x,-h.y,-1),
+		Vector3(h.x,h.y,-1), Vector3(-h.x,h.y,-1)])
+	var out: Array[Piece] = []
+	var near := h.length() * 2e-6
+	for i in sites.size():
+		var own := sites[i]
+		var polygon := frame
+		for j in sites.size():
+			if i == j: continue
+			var n := sites[j] - own
+			if n.length_squared() <= near * near: return cut(box(size), sites)
+			var plane := n.dot((own + sites[j]) * .5)
+			var crosses := false
+			for p in polygon:
+				if n.dot(p) > plane:
+					crosses = true
+					break
+			if not crosses: continue
+			var remaining := PackedVector3Array()
+			var a := polygon[-1]
+			var d0 := n.dot(a) - plane
+			for b in polygon:
+				var d1 := n.dot(b) - plane
+				if (d1 > 0.) != (d0 > 0.):
+					var corner := a.lerp(b, d0 / (d0 - d1))
+					corner.z = j if d0 > 0. else b.z
+					remaining.append(corner)
+				if d1 <= 0.: remaining.append(b)
+				a = b
+				d0 = d1
+			if remaining.size() < 3: return cut(box(size), sites)
+			polygon = remaining
+		var front := PackedVector3Array()
+		var back := PackedVector3Array()
+		for p in polygon:
+			front.append(Vector3(p.x,p.y,h.z))
+			back.append(Vector3(p.x,p.y,-h.z))
+		var faces := [[front,-1]]
+		for j in polygon.size():
+			var k := (j+1) % polygon.size()
+			# At coincident vertices use the general tolerance and neighbour rules.
+			if front[j].distance_squared_to(front[k]) <= near*near: return cut(box(size), sites)
+			faces.append([PackedVector3Array([back[j],back[k],front[k],front[j]]), int(polygon[k].z)])
+		back.reverse()
+		faces.append([back,-1])
+		var piece := _finish(faces, Basis.IDENTITY)
+		if piece == null: return cut(box(size), sites)
+		out.append(piece)
+	return out

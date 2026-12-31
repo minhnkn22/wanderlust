@@ -1,0 +1,559 @@
+{
+ "earlier": "v-d748b44cc8b6, full offline game",
+ "test": "v-11d5fd9516ba, earlier 240 m shadow depth study",
+ "camera": "1280 × 720, hood, 1×, fresh browser for each location. City 30 to 290 m after the start of the take. Point Mugu 30 to 447 m. Use driven distance. Compare matching legs only.",
+ "runs": [
+  {
+   "release": "offline",
+   "place": "city",
+   "role": "old1",
+   "errors": [],
+   "noon": {
+    "stretch": "city_nob_hill",
+    "station": 6980.00004200565,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 13.0038302469135,
+    "x": 435.90673828125,
+    "z": -81.3167343139648,
+    "view": "hood",
+    "draws": 102
+   },
+   "night": {
+    "stretch": "city_nob_hill",
+    "station": 6980.00004200565,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 21.5524466666667,
+    "x": 435.90673828125,
+    "z": -81.3167343139648,
+    "view": "hood",
+    "draws": 76
+   },
+   "motion": {
+    "end": {
+     "stretch": "city_nob_hill",
+     "station": 7279.80976633614,
+     "drivenMetres": 299.887712451047,
+     "speed": 9.4639050683082,
+     "hour": 21.5658168316544,
+     "x": 731.963256835938,
+     "z": -129.099258422852,
+     "view": "hood",
+     "draws": 70
+    },
+    "count": 1567,
+    "median": 16.7,
+    "p95": 16.8,
+    "max": 100.1,
+    "over100": 1,
+    "draws": 143,
+    "peak": 397
+   },
+   "elapsed": 85.269
+  },
+  {
+   "release": "offline",
+   "place": "malibu",
+   "role": "old1",
+   "errors": [],
+   "noon": {
+    "stretch": "south_004",
+    "station": 16194.6465864176,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 13.0038107777777,
+    "x": -131.540176391602,
+    "z": -136.195327758789,
+    "view": "hood",
+    "draws": 242
+   },
+   "night": {
+    "stretch": "south_004",
+    "station": 16194.6465864176,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 21.5524547325103,
+    "x": -131.540176391602,
+    "z": -136.195327758789,
+    "view": "hood",
+    "draws": 214
+   },
+   "elapsed": 42.891
+  },
+  {
+   "release": "offline",
+   "place": "mugu",
+   "role": "old1",
+   "errors": [],
+   "noon": {
+    "stretch": "south_015",
+    "station": 54311.9941235077,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 13.0036274444444,
+    "x": 50.4667510986328,
+    "z": 487.560974121094,
+    "view": "hood",
+    "draws": 79
+   },
+   "night": {
+    "stretch": "south_015",
+    "station": 54311.9941235077,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 21.5526018518519,
+    "x": 50.4667510986328,
+    "z": 487.560974121094,
+    "view": "hood",
+    "draws": 69
+   },
+   "sunset": {
+    "stretch": "south_015",
+    "station": 54311.9941235077,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 18.442748,
+    "x": 50.4667510986328,
+    "z": 487.560974121094,
+    "view": "hood",
+    "draws": 90
+   },
+   "motion": {
+    "end": {
+     "stretch": "south_015",
+     "station": 54770.0267140903,
+     "drivenMetres": 457.387654511549,
+     "speed": 21.1843872612671,
+     "hour": 18.4548147428008,
+     "x": -390.426940917969,
+     "z": 374.651611328125,
+     "view": "hood",
+     "draws": 117
+    },
+    "count": 1018,
+    "median": 16.7,
+    "p95": 33.4,
+    "max": 116.6,
+    "over100": 1,
+    "draws": 107,
+    "peak": 244
+   },
+   "elapsed": 89.084
+  },
+  {
+   "release": "v-11d5fd9516ba/",
+   "place": "city",
+   "role": "new1",
+   "errors": [],
+   "noon": {
+    "stretch": "city_nob_hill",
+    "station": 6980.00004200565,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 13.0038610740739,
+    "x": 435.90673828125,
+    "z": -81.3167343139648,
+    "view": "hood",
+    "draws": 102
+   },
+   "night": {
+    "stretch": "city_nob_hill",
+    "station": 6980.00004200565,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 21.5520826214816,
+    "x": 435.90673828125,
+    "z": -81.3167343139648,
+    "view": "hood",
+    "draws": 77
+   },
+   "motion": {
+    "end": {
+     "stretch": "city_nob_hill",
+     "station": 7278.44526726749,
+     "drivenMetres": 298.522863168735,
+     "speed": 9.48083018734437,
+     "hour": 21.5653697816788,
+     "x": 730.615844726562,
+     "z": -128.881698608398,
+     "view": "hood",
+     "draws": 70
+    },
+    "count": 1578,
+    "median": 16.7,
+    "p95": 16.7,
+    "max": 166.6,
+    "over100": 1,
+    "draws": 155,
+    "peak": 374
+   },
+   "elapsed": 86.164
+  },
+  {
+   "release": "v-11d5fd9516ba/",
+   "place": "malibu",
+   "role": "new1",
+   "errors": [],
+   "noon": {
+    "stretch": "south_004",
+    "station": 16194.6465864176,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 13.0038377777777,
+    "x": -131.540176391602,
+    "z": -136.195327758789,
+    "view": "hood",
+    "draws": 242
+   },
+   "night": {
+    "stretch": "south_004",
+    "station": 16194.6465864176,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 21.5520868888889,
+    "x": -131.540176391602,
+    "z": -136.195327758789,
+    "view": "hood",
+    "draws": 216
+   },
+   "elapsed": 60.214
+  },
+  {
+   "release": "v-11d5fd9516ba/",
+   "place": "mugu",
+   "role": "new1",
+   "errors": [],
+   "noon": {
+    "stretch": "south_015",
+    "station": 54311.9941235077,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 13.0033470740741,
+    "x": 50.4667510986328,
+    "z": 487.560974121094,
+    "view": "hood",
+    "draws": 79
+   },
+   "night": {
+    "stretch": "south_015",
+    "station": 54311.9941235077,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 21.5525101587301,
+    "x": 50.4667510986328,
+    "z": 487.560974121094,
+    "view": "hood",
+    "draws": 68
+   },
+   "sunset": {
+    "stretch": "south_015",
+    "station": 54311.9941235077,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 18.4426986666667,
+    "x": 50.4667510986328,
+    "z": 487.560974121094,
+    "view": "hood",
+    "draws": 90
+   },
+   "motion": {
+    "end": {
+     "stretch": "south_015",
+     "station": 54772.1309372006,
+     "drivenMetres": 459.460661747347,
+     "speed": 21.1875698796877,
+     "hour": 18.4547856380199,
+     "x": -392.247253417969,
+     "z": 373.659240722656,
+     "view": "hood",
+     "draws": 125
+    },
+    "count": 664,
+    "median": 33.3,
+    "p95": 66.7,
+    "max": 216.6,
+    "over100": 2,
+    "draws": 111,
+    "peak": 244
+   },
+   "elapsed": 70.827
+  },
+  {
+   "release": "v-11d5fd9516ba/",
+   "place": "city",
+   "role": "new2",
+   "errors": [],
+   "noon": {
+    "stretch": "city_nob_hill",
+    "station": 6980.00004200565,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 13.0038422962961,
+    "x": 435.90673828125,
+    "z": -81.3167343139648,
+    "view": "hood",
+    "draws": 102
+   },
+   "night": {
+    "stretch": "city_nob_hill",
+    "station": 6980.00004200565,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 21.552518580247,
+    "x": 435.90673828125,
+    "z": -81.3167343139648,
+    "view": "hood",
+    "draws": 77
+   },
+   "motion": {
+    "end": {
+     "stretch": "city_nob_hill",
+     "station": 7278.54156529724,
+     "drivenMetres": 298.619187296834,
+     "speed": 9.47964222484154,
+     "hour": 21.5658643570224,
+     "x": 730.7109375,
+     "z": -128.897048950195,
+     "view": "hood",
+     "draws": 70
+    },
+    "count": 1580,
+    "median": 16.7,
+    "p95": 16.8,
+    "max": 99.9,
+    "over100": 0,
+    "draws": 154,
+    "peak": 378
+   },
+   "elapsed": 73.982
+  },
+  {
+   "release": "v-11d5fd9516ba/",
+   "place": "malibu",
+   "role": "new2",
+   "errors": [],
+   "noon": {
+    "stretch": "south_004",
+    "station": 16194.6465864176,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 13.0038502962963,
+    "x": -131.540176391602,
+    "z": -136.195327758789,
+    "view": "hood",
+    "draws": 242
+   },
+   "night": {
+    "stretch": "south_004",
+    "station": 16194.6465864176,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 21.5524096666667,
+    "x": -131.540176391602,
+    "z": -136.195327758789,
+    "view": "hood",
+    "draws": 216
+   },
+   "elapsed": 56.655
+  },
+  {
+   "release": "v-11d5fd9516ba/",
+   "place": "mugu",
+   "role": "new2",
+   "errors": [],
+   "noon": {
+    "stretch": "south_015",
+    "station": 54311.9941235077,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 13.0035703703704,
+    "x": 50.4667510986328,
+    "z": 487.560974121094,
+    "view": "hood",
+    "draws": 81
+   },
+   "night": {
+    "stretch": "south_015",
+    "station": 54311.9941235077,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 21.5525350246913,
+    "x": 50.4667510986328,
+    "z": 487.560974121094,
+    "view": "hood",
+    "draws": 68
+   },
+   "sunset": {
+    "stretch": "south_015",
+    "station": 54311.9941235077,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 18.4427182222222,
+    "x": 50.4667510986328,
+    "z": 487.560974121094,
+    "view": "hood",
+    "draws": 90
+   },
+   "motion": {
+    "end": {
+     "stretch": "south_015",
+     "station": 54769.223782746,
+     "drivenMetres": 456.584281403222,
+     "speed": 21.1806464265452,
+     "hour": 18.4547695949765,
+     "x": -389.721130371094,
+     "z": 375.034545898438,
+     "view": "hood",
+     "draws": 111
+    },
+    "count": 941,
+    "median": 16.7,
+    "p95": 50,
+    "max": 133.3,
+    "over100": 1,
+    "draws": 110,
+    "peak": 244
+   },
+   "elapsed": 66.174
+  },
+  {
+   "release": "offline",
+   "place": "city",
+   "role": "old2",
+   "errors": [],
+   "noon": {
+    "stretch": "city_nob_hill",
+    "station": 6980.00004200565,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 13.0038518148147,
+    "x": 435.90673828125,
+    "z": -81.3167343139648,
+    "view": "hood",
+    "draws": 102
+   },
+   "night": {
+    "stretch": "city_nob_hill",
+    "station": 6980.00004200565,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 21.5526568148149,
+    "x": 435.90673828125,
+    "z": -81.3167343139648,
+    "view": "hood",
+    "draws": 76
+   },
+   "motion": {
+    "end": {
+     "stretch": "city_nob_hill",
+     "station": 7278.21150411037,
+     "drivenMetres": 298.289029134263,
+     "speed": 9.48363470657193,
+     "hour": 21.5659255426888,
+     "x": 730.385009765625,
+     "z": -128.844421386719,
+     "view": "hood",
+     "draws": 65
+    },
+    "count": 1585,
+    "median": 16.7,
+    "p95": 16.8,
+    "max": 50,
+    "over100": 0,
+    "draws": 139,
+    "peak": 355
+   },
+   "elapsed": 66.296
+  },
+  {
+   "release": "offline",
+   "place": "malibu",
+   "role": "old2",
+   "errors": [],
+   "noon": {
+    "stretch": "south_004",
+    "station": 16194.6465864176,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 13.0038457407407,
+    "x": -131.540176391602,
+    "z": -136.195327758789,
+    "view": "hood",
+    "draws": 242
+   },
+   "night": {
+    "stretch": "south_004",
+    "station": 16194.6465864176,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 21.5526513333334,
+    "x": -131.540176391602,
+    "z": -136.195327758789,
+    "view": "hood",
+    "draws": 214
+   },
+   "elapsed": 41.416
+  },
+  {
+   "release": "offline",
+   "place": "mugu",
+   "role": "old2",
+   "errors": [],
+   "noon": {
+    "stretch": "south_015",
+    "station": 54311.9941235077,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 13.0038309007407,
+    "x": 50.4667510986328,
+    "z": 487.560974121094,
+    "view": "hood",
+    "draws": 89
+   },
+   "night": {
+    "stretch": "south_015",
+    "station": 54311.9941235077,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 21.5526616422223,
+    "x": 50.4667510986328,
+    "z": 487.560974121094,
+    "view": "hood",
+    "draws": 69
+   },
+   "sunset": {
+    "stretch": "south_015",
+    "station": 54311.9941235077,
+    "drivenMetres": 0,
+    "speed": 0,
+    "hour": 18.4427224814816,
+    "x": 50.4667510986328,
+    "z": 487.560974121094,
+    "view": "hood",
+    "draws": 90
+   },
+   "motion": {
+    "end": {
+     "stretch": "south_015",
+     "station": 54769.7059465381,
+     "drivenMetres": 457.066834681173,
+     "speed": 21.1900982460553,
+     "hour": 18.4546738447768,
+     "x": -390.144958496094,
+     "z": 374.804565429688,
+     "view": "hood",
+     "draws": 111
+    },
+    "count": 1103,
+    "median": 16.7,
+    "p95": 33.4,
+    "max": 116.7,
+    "over100": 1,
+    "draws": 107,
+    "peak": 243
+   },
+   "elapsed": 61.822
+  }
+ ]
+}

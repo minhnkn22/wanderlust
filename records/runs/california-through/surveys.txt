@@ -1,0 +1,5 @@
+206 sections across 4 profiles 618 verified packets
+Packet bytes {'file': 15691685, 'land': 9963674, 'photo': 102590828}
+Image median 498683 largest 933984 maximum projection error in metres 0.1042
+Surveyed crown candidates before grounding 14217 {'live_oak': 7270, 'cypress': 36, 'fan_palm': 451, 'laurel_sumac': 2426, 'sycamore': 1518, 'date_palm': 288, 'pine': 999, 'blue_gum': 1229}
+THROUGH INPUTS OK

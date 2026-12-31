@@ -55,13 +55,16 @@ func run() -> void:
 		await goes_on(there[-1])
 		return
 	# Southwards over every line there is, and back over the first. With `far` those from the third stretch on, or all of it takes minutes.
-	# `far 0/6` to `far 5/6` share them, every sixth one each, so that a longer road needs more parts and not more patience.
+	# `far 0/14` to `far 13/14` share them, one each, so that a longer road needs more parts and not more patience.
 	var far := OS.get_cmdline_user_args().has("far")
 	var ways := [] if far else [[0, 1], [1, -1]]
 	var part := PackedStringArray(["0", "1"])
 	for word in OS.get_cmdline_user_args(): if "/" in word: part = word.split("/")
 	for k in range(2 if far else 1, there.size() - 1 if far else mini(there.size() - 1, 2)):
-		if k % int(part[1]) == int(part[0]): ways.append([k, 1])
+		if k % int(part[1]) == int(part[0]):
+			ways.append([k, 1])
+			# A new join needs the return trip too, with the same car and traffic.
+			if far and OS.get_cmdline_user_args().has("both"): ways.append([k + 1, -1])
 	if far: check(not ways.is_empty(), "This part has no line")
 	if far: print("lines from ", ways.map(func(w): return there[w[0]]))
 	for way in ways:
@@ -77,6 +80,17 @@ func run() -> void:
 		ride.enter(scene.camera)
 		scene.road.fill(ride.car.position)
 		check(scene.go_on(), "There is a way on to the " + go[0])
+		# An ordinary driver needs the next legal turn. On a long stretch
+		# it can be kilometres past the gate. Set a bounded deadline from
+		# the actual selected lanes, without moving or turning the car.
+		var limit := 90.0
+		if go[2] < 0 and far:
+			var route: Dictionary = ride.driver.route_to(ride.driver.goal)
+			var seconds := 0.0
+			for id in route.get("path", []):
+				seconds += from.net.length(id) / maxf(1.0,from.net.lanes[id].speed)
+			limit = clampf(seconds * 1.6 + 40.0,90.0,540.0)
+			print("Return by %d lanes, allowance %.0f s" % [route.get("path", []).size(),limit])
 		var last := on_map(ride.car.position)
 		var step := 0.0
 		var rise := 0.0
@@ -86,7 +100,8 @@ func run() -> void:
 		var after := 0.0
 		var time := 0.0
 		var seated := true
-		while time < 90.0 and after < 12.0:
+		var ticks := 0
+		while time < limit and after < 12.0:
 			var before := Time.get_ticks_usec()
 			var id: String = road.here.id
 			scene._process(DT)
@@ -113,6 +128,10 @@ func run() -> void:
 			# Far enough to be driven back from, too.
 			if road.here.id == go[1]: after += DT
 			time += DT
+			# _process is manual here. Let Godot drain deferred work and
+			# queued road sections on long returns, outside the frame timer.
+			ticks += 1
+			if ticks % 60 == 0: await process_frame
 		print("%s: at most %.2f m and %.3f m up in a frame, other cars %.2f m at the line, longest frame %.0f ms" % [go[0], step, rise, jumped, longest * 0.001])
 		check(road.here.id == go[1], "It did not get into " + go[1])
 		check(step < 0.6 and rise < 0.08, "The car jumps: %.2f m, %.2f m up" % [step, rise])
@@ -198,9 +217,18 @@ func hills(rows: Array) -> void:
 func goes_on(last: String) -> void:
 	scene.ride.driver.release()
 	scene.ride.driver.drive.stop()
-	if scene.road.here.id != last: check(scene.open_at(last, Vector3.ZERO), "The last stretch is there")
-	var lane := lane_at(scene.road.here.net, Vector3.ZERO)
-	check(scene.ride.park(scene.road.here.net.point(lane.lane, lane.s)), "It stands on the road in " + last)
+	# Save well inside this stretch, where a second one cannot be in the
+	# first picture. The map origin can be closer to a join than SOON.
+	var before: Dictionary = scene.road.list[-2]
+	var here: Dictionary = scene.road.row(last)
+	var away := Vector3(here.at[0] - before.at[0], 0.0, here.at[1] - before.at[1]).normalized()
+	var middle := away * 500.0
+	if scene.road.here.id != last: check(scene.open_at(last, middle), "The last stretch is there")
+	var lane := lane_at(scene.road.here.net, middle)
+	var at: Vector3 = scene.road.here.net.point(lane.lane, lane.s)
+	check(scene.road.here.away(at) == 0.0, "The save belongs to " + last)
+	check(scene.road._row_away(before, at) > scene.SOON, "The previous stretch is outside the first view")
+	check(scene.ride.park(at), "It stands on the road in " + last)
 	scene.ride.enter(scene.camera)
 	scene._process(DT)
 	var stood: Vector3 = scene.ride.car.position

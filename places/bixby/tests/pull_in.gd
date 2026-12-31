@@ -145,6 +145,7 @@ func run() -> void:
 		"stretch": "point_sur",
 		"at": [s2_pos.x, s2_pos.z],
 		"services": ["charge"],
+		"rest_after_charge_min": 25,
 		"radius": 28.0,
 	})
 	scene.journey.set_service_stops(custom_stops)
@@ -173,6 +174,7 @@ func run() -> void:
 	# 3. Player presses G to REFUSE ps_charge_1 -> drives on, does not ask again for ps_charge_1, then stops at ps_charge_2!
 	_press(scene, "auto")
 	check(scene._refused_stops.get("ps_charge_1", false), "G refusal recorded ps_charge_1")
+	check(not scene._auto_pending, "Refusing a stop cancels its pending service")
 	check(scene.ride.driver.driving_itself(), "Autopilot continues driving on after refusing ps_charge_1")
 	check(scene.hud._notice.contains("Passing"), "One-line refusal notice shown: " + scene.hud._notice)
 
@@ -188,8 +190,15 @@ func run() -> void:
 	}
 	var saw_pull_in_2 := false
 	var saw_unplug_hint := false
+	var decline := OS.get_cmdline_user_args().has("decline")
+	var offered := false
+	var rested := 0
+	var charged_at := 0.
+	var charged_cash := 0
 	var contacts := 0
 	scene.ride.pulled_in.connect(func(_s):
+		# At this point the last moving frame has not reached Trip.step yet.
+		check(not scene.journey.trip.is_charging(), "Count the last displacement before plugging in")
 		m.stops += 1
 		var st: Dictionary = scene.ride.driver.last_lateral_stats()
 		m.max_a_lat = maxf(m.max_a_lat, float(st.max_lat_accel))
@@ -203,7 +212,16 @@ func run() -> void:
 		m.join_time = float(st.join_time))
 
 	for _step in 9000: # up to 150 s simulated time (approach + pull-off + ~35 s charge + gap wait + rejoin)
+		var actual_hour: float = scene.journey.hour
 		scene._process(DT)
+		if scene._auto_rest_min > 0 and not offered:
+			offered = true
+			charged_at = scene.journey.hour
+			charged_cash = scene.journey.cash_cents
+			check(scene.ride.driver.parking_state() == "parked" and scene.journey.battery == 100., "Offer only after a full charge")
+			check(scene.hud._notice.contains("25 min") and scene.hud._notice.contains("G"), "Explain the optional break")
+			if decline: _press(scene, "auto")
+		if scene.journey.hour - actual_hour > .25: rested += 1
 		if str(scene._auto_stop.get("id", "")) == "ps_charge_1":
 			check(false, "Must NOT ask again for refused stop ps_charge_1")
 			break
@@ -223,6 +241,11 @@ func run() -> void:
 			break
 
 	check(saw_pull_in_2, "Autopilot pulled in at next stop ps_charge_2 without re-asking ps_charge_1")
+	check(offered and scene._auto_rest_min == 0, "Finish the break decision before leaving")
+	check(rested == (0 if decline else 1), "Take exactly one break unless G declines it")
+	var waited := fposmod(float(scene.journey.hour) - charged_at, 24.)
+	check(absf(waited - (0. if decline else 25./60.)) < .05, "Only the selected rest advances the clock")
+	check(scene.journey.cash_cents == charged_cash, "A rest in the car has no lodging fee")
 	check(saw_unplug_hint, "Point E: unplugging via E stays available while charging at active automatic stop")
 	check(m.stops == 1, "Completed 1 charging stop on real Highway 1 (got %d)" % m.stops)
 	check(scene.journey.battery >= 99.0, "Charged battery to 100 pct before rejoining (got %.1f)" % scene.journey.battery)
@@ -256,7 +279,7 @@ func run() -> void:
 	scene._auto_wait = 1.0
 	scene.journey.cash_cents = 5000
 	scene.journey.food = 15.0
-	scene._on_pulled_in({})
+	scene._serve_parked_car()
 	var cash_after_auto: int = scene.journey.cash_cents
 	var food_after_auto: float = scene.journey.food
 	check(cash_after_auto < 5000 and food_after_auto > 15.0, "Point E setup: automatic food service ran once")

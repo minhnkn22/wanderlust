@@ -1,0 +1,122 @@
+{
+ "made": "atum-world tools/streets/crossings",
+ "about": "Over Willow Creek, 1961: number 44 0066 of the National Bridge Inventory, public domain, which gives beams in 7 spans up to 24.4 m, 171.2 m long, 8.5 m between kerbs and 10.4 m to its edges. Place and height from the laser survey. Reckoned: beams as deep as their span asks for, the longest span over the lowest ground, columns, a pierced railing of its time",
+ "way": "way/122142050",
+ "zero": [
+  44.25,
+  1032.47
+ ],
+ "towards": [
+  65.51,
+  863.78
+ ],
+ "ends": [
+  0,
+  170.73
+ ],
+ "half": 3.66,
+ "kerb": 4.25,
+ "deck": {
+  "edge": 5.2,
+  "slab": 0.2,
+  "beams": [
+   4.3,
+   0.4,
+   1.22
+  ],
+  "row": 5
+ },
+ "rail": {
+  "in": 4.86,
+  "out": 5.16,
+  "high": 0.95,
+  "foot": 0.25,
+  "cap": 0.2,
+  "pitch": 0.5,
+  "open": 0.26,
+  "posts": [
+   0.2,
+   3.19,
+   6.18,
+   9.16,
+   12.15,
+   15.14,
+   18.13,
+   21.12,
+   24.11,
+   27.09,
+   30.08,
+   33.07,
+   36.06,
+   39.05,
+   42.04,
+   45.02,
+   48.01,
+   51.0,
+   53.99,
+   56.98,
+   59.96,
+   62.95,
+   65.94,
+   68.93,
+   71.92,
+   74.91,
+   77.89,
+   80.88,
+   83.87,
+   86.86,
+   89.85,
+   92.84,
+   95.82,
+   98.81,
+   101.8,
+   104.79,
+   107.78,
+   110.77,
+   113.75,
+   116.74,
+   119.73,
+   122.72,
+   125.71,
+   128.69,
+   131.68,
+   134.67,
+   137.66,
+   140.65,
+   143.64,
+   146.62,
+   149.61,
+   152.6,
+   155.59,
+   158.58,
+   161.57,
+   164.55,
+   167.54,
+   170.53
+  ]
+ },
+ "bents": [
+  24.39,
+  48.78,
+  73.17,
+  97.56,
+  121.95,
+  146.34
+ ],
+ "column": {
+  "at": 2.81,
+  "along": 0.7,
+  "across": 0.9,
+  "tie": 99
+ },
+ "abutments": [
+  [
+   -3,
+   0.3
+  ],
+  [
+   170.43,
+   173.73
+  ]
+ ]
+}

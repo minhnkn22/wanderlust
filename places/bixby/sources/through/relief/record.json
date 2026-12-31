@@ -1,0 +1,514 @@
+{
+ "version": 1,
+ "credit": "Map services and data available from U.S. Geological Survey, National Geospatial Program.",
+ "terms": "https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map",
+ "provider": "USGS National Map 3DEP Bare Earth Elevation and USGSImageryOnly",
+ "retrieved": "2026-12-31",
+ "sites": [
+  {
+   "id": "mugu",
+   "label": "Point Mugu",
+   "leg": "south",
+   "centre": [
+    -119.060038604,
+    34.08657476
+   ],
+   "radius_m": [
+    360,
+    240
+   ],
+   "grid_m": 1.5,
+   "spacing_m": 2.4,
+   "water_m": 0.5,
+   "sheet": "south_015",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-119.06750%2C34.08190%2C-119.05460%2C34.09115&bboxSR=4326&imageSR=4326&size=1191%2C1026&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "083461c685154d7ef789fb29a947f5f347fdcc040cf7fa8518f0a09fbbbeabb8",
+   "shape": [
+    321,
+    481
+   ],
+   "file": "mugu.bin",
+   "sha256": "670b5802808bc82d341aef92f8ce56b1043ba5694fff4419ef703d2e8993b465"
+  },
+  {
+   "id": "west",
+   "label": "Western Malibu",
+   "leg": "south",
+   "centre": [
+    -118.930883413,
+    34.046605382
+   ],
+   "radius_m": [
+    668,
+    355
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 5.0,
+   "water_m": -0.85,
+   "sheet": "south_011",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-118.9405323856%2C34.0410610949%2C-118.9212344399%2C34.0521496683&bboxSR=4326&imageSR=4326&size=913%2C525&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "dcf9a97e920a7cea25cf347c9f731b2221e1b2f6cdfe56ea560e993c459729b1",
+   "shape": [
+    285,
+    537
+   ],
+   "file": "west.bin",
+   "sha256": "9f1cbccf12b34602d8f6de96924dd0616e7b2ac053d610c4d956fbbe0f7e3d62",
+   "bridge_way": 38336802
+  },
+  {
+   "id": "matador",
+   "label": "El Matador",
+   "leg": "south",
+   "centre": [
+    -118.874844207,
+    34.039721936
+   ],
+   "radius_m": [
+    540,
+    410
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 4.6,
+   "water_m": -0.85,
+   "sheet": "south_010",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-118.8839501899%2C34.0338292277%2C-118.8659113267%2C34.0456209789&bboxSR=4326&imageSR=4326&size=1109%2C725&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "02d1164ce713e71caca14002a533e00e8d44ba7f738bb9a158319eeaec3a3d3a",
+   "shape": [
+    329,
+    433
+   ],
+   "file": "matador.bin",
+   "sha256": "f05856eba3c54ec8e1260349b1bf1c8a1cbfa1f05abdb69b10a281356858a2be"
+  },
+  {
+   "id": "dume",
+   "label": "Point Dume approach",
+   "leg": "south",
+   "centre": [
+    -118.817824956,
+    34.016832173
+   ],
+   "radius_m": [
+    732,
+    450
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 5.0,
+   "water_m": -0.85,
+   "sheet": "south_008",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-118.8306005621%2C34.0091987177%2C-118.8054570264%2C34.0243440862&bboxSR=4326&imageSR=4326&size=1450%2C873&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "9dde89dee0b98755deff015fe89488b8d31ee0299a6d7753f492c24c135deecb",
+   "shape": [
+    361,
+    589
+   ],
+   "file": "dume.bin",
+   "sha256": "9af108b1ce7cf90f5649003a0ace4e752122d77a5a871996bcd5d19813e5f014",
+   "bridge_way": 38340880
+  },
+  {
+   "id": "pacific",
+   "label": "Santa Monica Bay",
+   "leg": "south",
+   "centre": [
+    -118.520494123,
+    34.028688917
+   ],
+   "radius_m": [
+    420,
+    410
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 4.8,
+   "water_m": -0.05,
+   "sheet": "south_000",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-118.5282983853%2C34.0236044006%2C-118.5126898613%2C34.0337734338&bboxSR=4326&imageSR=4326&size=758%2C494&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "0237f91818efeaa11dba0939d54799890911e902085d8b77b07899eb6248054e",
+   "shape": [
+    329,
+    337
+   ],
+   "file": "pacific.bin",
+   "sha256": "781a2666f4e9e15add4b610529b3a7728b5cad17b893752c3d3fa98dc00a4ba2"
+  },
+  {
+   "id": "ravine",
+   "label": "Ventura coast",
+   "leg": "south",
+   "centre": [
+    -119.014054675,
+    34.071004914
+   ],
+   "radius_m": [
+    478,
+    340
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 5.0,
+   "water_m": 0.5,
+   "sheet": "south_014",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-119.0246282228%2C34.0654696424%2C-119.0034811280%2C34.0765401855&bboxSR=4326&imageSR=4326&size=975%2C510&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "66073d4a4cd14705a838345021ffeebe7cc3256f65b4265e4e248603d96022ed",
+   "shape": [
+    273,
+    385
+   ],
+   "file": "ravine.bin",
+   "sha256": "86e951178ec62632eceb3c7edb47950b7c77ce3f79b4886f8180d253dbf81842",
+   "bridge_way": 45305402
+  },
+  {
+   "id": "carmel",
+   "label": "North of Bixby",
+   "leg": "north",
+   "centre": [
+    -121.902411001,
+    36.393410207
+   ],
+   "radius_m": [
+    327,
+    343
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 4.25,
+   "water_m": 1.15,
+   "sheet": "north_000",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-121.9102689478%2C36.3842648700%2C-121.8939760781%2C36.4001675070&bboxSR=4326&imageSR=4326&size=1106%2C1080&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "b81e6bb013f26ec0c7347461f8f6bf65b2b248f6a00d15139c74551179b08fc7",
+   "shape": [
+    277,
+    265
+   ],
+   "file": "carmel.bin",
+   "sha256": "35b7c80956ff68400ed6160e0f0006d68a9c7e27b55987ec402dc7a30a07161a"
+  },
+  {
+   "id": "rocky",
+   "label": "Rocky Creek approach",
+   "leg": "north",
+   "centre": [
+    -121.914213574,
+    36.40957247
+   ],
+   "radius_m": [
+    445,
+    474
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 4.4,
+   "water_m": 1.15,
+   "sheet": "north_000",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-121.9222742131%2C36.4006671191%2C-121.9051294978%2C36.4175253567&bboxSR=4326&imageSR=4326&size=960%2C944&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "6265eb96cda8b7c3d4c89201e5b3a521da8866752cbf4c06ec1732e0ad4d9cd3",
+   "shape": [
+    381,
+    357
+   ],
+   "file": "rocky.bin",
+   "sha256": "3d4c33228c93f8ec9a7436b677444129f28c0db535aa44f128e0714739a90199"
+  },
+  {
+   "id": "palisades",
+   "label": "Santa Monica Mountains",
+   "leg": "south",
+   "centre": [
+    -118.562552274,
+    34.04081406
+   ],
+   "radius_m": [
+    622,
+    471
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 5.0,
+   "water_m": -0.05,
+   "sheet": "south_001",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-118.5700324276%2C34.0359909815%2C-118.5550721207%2C34.0456371388&bboxSR=4326&imageSR=4326&size=545%2C351&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "ef9e2adb40202a6c6bb27364837f8c7c44a57cfe2715ab274827fa97fe987fe4",
+   "shape": [
+    381,
+    501
+   ],
+   "file": "palisades.bin",
+   "sha256": "4af616e544c967582b7a506e0c3de1e4095c5eba41e84b2f551e8586fd935a5d"
+  },
+  {
+   "id": "bluffs",
+   "label": "Eastern Malibu",
+   "leg": "south",
+   "centre": [
+    -118.603937697,
+    34.039319341
+   ],
+   "radius_m": [
+    647,
+    511
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 5.0,
+   "water_m": -0.05,
+   "sheet": "south_002",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-118.6116887343%2C34.0341356582%2C-118.5961866604%2C34.0445030236&bboxSR=4326&imageSR=4326&size=715%2C478&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "5f7955ab21143a165754d52ee949c986a98a000b709aa8883e39297b30ddf0f7",
+   "shape": [
+    413,
+    521
+   ],
+   "file": "bluffs.bin",
+   "sha256": "336273c35b5a519201162600ef96283fecf7f4d19f7bf951f7a2bcead542735f"
+  },
+  {
+   "id": "rincon",
+   "label": "Ventura County coast",
+   "leg": "south",
+   "centre": [
+    -119.426174418,
+    34.352470231
+   ],
+   "radius_m": [
+    615,
+    546
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 5.0,
+   "water_m": 0.5,
+   "sheet": "south_029",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-119.4336061041%2C34.3469710203%2C-119.4187427321%2C34.3579694426&bboxSR=4326&imageSR=4326&size=650%2C481&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "b1cb2f385e7a31a63a7a8f39ae2f7521a5693e8a486b104685490d7b846d412a",
+   "shape": [
+    441,
+    493
+   ],
+   "file": "rincon.bin",
+   "sha256": "ee57762fd831ba052534cdf9646ca9fffa2f47f70677f3d2097db42bb71a6309"
+  },
+  {
+   "id": "barbara",
+   "label": "Santa Barbara Channel",
+   "leg": "south",
+   "centre": [
+    -120.017580216,
+    34.462794487
+   ],
+   "radius_m": [
+    695,
+    520
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 5.0,
+   "water_m": 0.6,
+   "sheet": "south_046",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-120.0262419832%2C34.4575296688%2C-120.0089184480%2C34.4680593059&bboxSR=4326&imageSR=4326&size=628%2C382&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "02a75af08a2497a64a2f1f38010c5730fc894bca9280eb7ed178f72c3cf5c5fe",
+   "bridge_way": 98963565,
+   "shape": [
+    417,
+    557
+   ],
+   "file": "barbara.bin",
+   "sha256": "85477373a62896521c705c61d1f1eb08f91115990dbf8e40092330e264a1c0a0"
+  },
+  {
+   "id": "southern_bend",
+   "label": "High coast south of Gorda",
+   "leg": "south",
+   "centre": [
+    -121.39825957,
+    35.837817386
+   ],
+   "radius_m": [
+    695,
+    668
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 5.0,
+   "water_m": 0.9,
+   "sheet": "south_118",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-121.4067365291%2C35.8312183328%2C-121.3897826107%2C35.8444164396&bboxSR=4326&imageSR=4326&size=765%2C596&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "5df6039a5c3cf73254e7d81ffbe822e763b04f00033b2d30ca90dcc45e94b6dd",
+   "shape": [
+    537,
+    557
+   ],
+   "file": "southern_bend.bin",
+   "sha256": "7229a2225201902a09d8a572cd0f27b11edaab302e68ebe124fbd492c224d7cd"
+  },
+  {
+   "id": "garrapata",
+   "label": "Garrapata coast",
+   "leg": "north",
+   "centre": [
+    -121.914325047,
+    36.428683892
+   ],
+   "radius_m": [
+    597,
+    695
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 5.0,
+   "water_m": 1.15,
+   "sheet": "north_001",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-121.9217495986%2C36.4217693099%2C-121.9069004948%2C36.4355984738&bboxSR=4326&imageSR=4326&size=682%2C635&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "dd6460b73f58a32f5e6370e2aa61258ebc850fde72ed9863767fd6fd3205d47d",
+   "shape": [
+    557,
+    481
+   ],
+   "file": "garrapata.bin",
+   "sha256": "d982f9ef516bdf7bca7dde133054a42ac3cb75d9c8304c16cbfea39003b5d2fc"
+  },
+  {
+   "id": "granite",
+   "label": "Granite coast",
+   "leg": "north",
+   "centre": [
+    -121.924577431,
+    36.459772275
+   ],
+   "radius_m": [
+    601,
+    695
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 5.0,
+   "water_m": 1.15,
+   "sheet": "north_002",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-121.9320496350%2C36.4519742132%2C-121.9171052265%2C36.4675703367&bboxSR=4326&imageSR=4326&size=608%2C635&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "3d8abbc28c1b289f61f2b20b6388ca6376c541d6700d8e3ee3f886e2507d0812",
+   "shape": [
+    557,
+    485
+   ],
+   "file": "granite.bin",
+   "sha256": "65c48c3b2ad53542f068c7225110f0dda045ea9544d78a7b9e5943b92cd1b78b"
+  },
+  {
+   "id": "lobos",
+   "label": "Point Lobos approach",
+   "leg": "north",
+   "centre": [
+    -121.936629357,
+    36.49674504
+   ],
+   "radius_m": [
+    612,
+    671
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 5.0,
+   "water_m": 1.15,
+   "sheet": "north_003",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-121.9442280476%2C36.4901189409%2C-121.9290306673%2C36.5033711383&bboxSR=4326&imageSR=4326&size=716%2C624&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "ab1a44cc17ef85262683007a278bbb628e0b6d48dccb72fda61433ea043a0911",
+   "bridge_way": 207427371,
+   "shape": [
+    541,
+    493
+   ],
+   "file": "lobos.bin",
+   "sha256": "2c76bc4115bbc520d8c929a36abe368c1ad20a8ae257868c76082509cc494fbe"
+  },
+  {
+   "id": "davenport",
+   "label": "North of Davenport",
+   "leg": "north",
+   "centre": [
+    -122.244992172,
+    37.055252175
+   ],
+   "radius_m": [
+    683,
+    569
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 5.0,
+   "water_m": -0.35,
+   "sheet": "north_033",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-122.2534456231%2C37.0495456164%2C-122.2365387215%2C37.0609587334&bboxSR=4326&imageSR=4326&size=653%2C441&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "6acf3569165e4c90a575a962100f62d5f7396afaeedf61bdcc82803b9a90293f",
+   "shape": [
+    457,
+    549
+   ],
+   "file": "davenport.bin",
+   "sha256": "a5941f2e32f803c881d4fcf334a0ee687432606e2d0bee6e827eb0d406f0d3c4"
+  },
+  {
+   "id": "pescadero",
+   "label": "San Mateo County coast",
+   "leg": "north",
+   "centre": [
+    -122.408254633,
+    37.278800434
+   ],
+   "radius_m": [
+    564,
+    695
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 5.0,
+   "water_m": 0.0,
+   "sheet": "north_042",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-122.4153896634%2C37.2711195685%2C-122.4011196032%2C37.2864812994&bboxSR=4326&imageSR=4326&size=602%2C648&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "766aae89ab3be030bd149ca48abdd3e3948ceb261016b6f4047701e23bbc3cfc",
+   "shape": [
+    557,
+    453
+   ],
+   "file": "pescadero.bin",
+   "sha256": "14edadcb9a6d58a0402aa9557e46ef570aed36221a3b827ea2d7c472f9b58eae"
+  },
+  {
+   "id": "montara",
+   "label": "Montara",
+   "leg": "north",
+   "centre": [
+    -122.514616788,
+    37.558232978
+   ],
+   "radius_m": [
+    695,
+    695
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 5.0,
+   "water_m": -0.7,
+   "sheet": "north_052",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-122.5239541976%2C37.5509758226%2C-122.5052793783%2C37.5654901341&bboxSR=4326&imageSR=4326&size=824%2C640&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "b38f75e3fbee227118f45eee4cfcddd13736ccce6eacd4bb41eaa3ecf08f1ede",
+   "shape": [
+    557,
+    557
+   ],
+   "file": "montara.bin",
+   "sha256": "ca660bfdb19fef4aef760fb5a9ecc87e3f307ee814bc06a9d7aac9bb08a33a51"
+  },
+  {
+   "id": "malibu_east",
+   "label": "Malibu eastern approach",
+   "leg": "south",
+   "centre": [
+    -118.629200386,
+    34.037424459
+   ],
+   "radius_m": [
+    1050,
+    528
+   ],
+   "grid_m": 2.5,
+   "spacing_m": 5.5,
+   "water_m": -0.05,
+   "sheet": "south_003",
+   "dem_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-118.6432928654%2C34.0301763186%2C-118.6151079062%2C34.0446725999&bboxSR=4326&imageSR=4326&size=1268%2C652&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+   "dem_sha256": "ffb6e178c81148106a2190e5b31fddbec12f17fc04f2dfa55f80449c03f74204",
+   "shape": [
+    425,
+    841
+   ],
+   "file": "malibu_east.bin",
+   "sha256": "e930420cfc45f4bb5ec9b623d8d6033d990bdfa9b0187ba5f26b32080d01e098"
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+  "about": "Where Malibu Pier lies on the southern road. bake.mjs adds `contact` from the browser pier's own layout and writes game/data/story/malibu_landing/place.json. Map metres are those of the road's index: east, south. Pier metres: x across, y over the planks, z out to sea.",
+  "stretch": "south_004",
+  "photo_stop": "cross-creek",
+  "source_station_m": 17698,
+  "source_at": [-16281.63, -2922.66],
+  "station_m": 16305.427,
+  "at": [-15385.978, -1601.621],
+  "yaw": 0.504363,
+  "deck": 7.3,
+  "deck_note": "Inferred about 20 cm over the 7.08 m road crown abreast of the gate, with the planks clear of the mapped ground.",
+  "road": [0, -20],
+  "decks": [[-16, -7, 16, 22], [-5.6, 22, 5.6, 180], [-17, 180, 17, 222]],
+  "under": 0.5,
+  "clear": [[-17.5, -8, 17.5, 24], [-18, 178, 18, 224]],
+  "clear_note": "Surveyed envelopes whose middle lies here are the pier's own houses, seen from the air: five in south_004. The pier brings them itself.",
+  "bare": [[-17, -11.5, 17, 24], [-8, 22, 8, 182], [-19, 178, 19, 224]],
+  "forecourt": {"half": 16, "from": -20, "to": -7, "step": 2, "colour": [0.33, 0.315, 0.29]},
+  "bollards": {"z": -7.4, "half": 15.3, "count": 20, "height": 0.86, "thick": 0.19},
+  "lights": [[0, 4.6, -4.4, 11, 1.5], [0, 3.6, 15, 12, 1.1], [0, 3.7, 188, 13, 1.3]],
+  "near": {"landing": 260, "span": 190, "head": 130},
+  "far": 5200,
+  "palms": [
+    ["date", -18.41, -68.81, 6.32], ["date", -30.61, -54.98, 8.09], ["date", 148.46, -66.93, 6.13], ["date", -130.37, -23.24, 6.11], ["date", -133.34, 27.67, 7.42],
+    ["date", 196.28, -54.24, 9.39], ["date", 213.67, -52.64, 10.87], ["date", 227.08, -52.09, 7.11],
+    ["fan", -78.72, 5.27, 9.30], ["fan", 124.54, -40.15, 13.69], ["fan", 155.16, -33.54, 11.93], ["fan", 164.97, -32.69, 11.99], ["fan", 194.89, -31.02, 12.06],
+    ["fan", 200.23, -30.36, 12.07], ["fan", 226.95, -27.03, 11.22]
+  ],
+  "palms_note": "Kind, place and height from godot/regions/malibu_trees (laser survey and aerial picture). Their crowns are the browser coast's recipe."
+}

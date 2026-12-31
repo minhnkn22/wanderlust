@@ -1,0 +1,78 @@
+{
+  "credit": "USDA, USGS The National Map, Orthoimagery. Service refresh June 2024. The individual capture date varies.",
+  "accessed": "2026-12-29",
+  "images": [
+    {
+      "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.477417569305%2C35.887045548150%2C-121.461474433037%2C35.900023567498&bboxSR=4326&imageSR=4326&size=1769%2C1440&format=png32&f=image",
+      "bytes": 3307542,
+      "sha256": "94168f193ee0100df0602bdba869ba80c10be4eff5c397c308219dc19403edc1",
+      "tile": "aerial-0-0.png"
+    },
+    {
+      "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.461470079881%2C35.887045548150%2C-121.445526943612%2C35.900023567498&bboxSR=4326&imageSR=4326&size=1769%2C1440&format=png32&f=image",
+      "bytes": 3527683,
+      "sha256": "ebbfb43216450ec5548850595961a39f3e696cff3afb3e85c6b293a0e826be88",
+      "tile": "aerial-1440-0.png"
+    },
+    {
+      "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.445522590456%2C35.887045548150%2C-121.429579454188%2C35.900023567498&bboxSR=4326&imageSR=4326&size=1769%2C1440&format=png32&f=image",
+      "bytes": 3889290,
+      "sha256": "3c92144c778eeaaba46133bfa954e83f922026e143aad669ac851166bdefcaa2",
+      "tile": "aerial-2880-0.png"
+    },
+    {
+      "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.429579038548%2C35.887045548150%2C-121.427803573401%2C35.900023567498&bboxSR=4326&imageSR=4326&size=197%2C1440&format=png32&f=image",
+      "bytes": 457328,
+      "sha256": "b3be9de723d9e779f9e33074bb202e4c4dfd38590eefafa2f1fee29d718cea39",
+      "tile": "aerial-4320-0.png"
+    },
+    {
+      "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.477417569305%2C35.874067528802%2C-121.461474433037%2C35.887045548150&bboxSR=4326&imageSR=4326&size=1769%2C1440&format=png32&f=image",
+      "bytes": 2978922,
+      "sha256": "5ce8c0912d7511e2089232c19d516daa637a2efd12b2f39a32d3faa907eb725f",
+      "tile": "aerial-0-1440.png"
+    },
+    {
+      "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.461470079881%2C35.874067528802%2C-121.445526943612%2C35.887045548150&bboxSR=4326&imageSR=4326&size=1769%2C1440&format=png32&f=image",
+      "bytes": 3183390,
+      "sha256": "1a925c62ece8ca5967f1b45cbf8d6c6745be7ad52bac57366a963683d5ffd2be",
+      "tile": "aerial-1440-1440.png"
+    },
+    {
+      "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.445522590456%2C35.874067528802%2C-121.429579454188%2C35.887045548150&bboxSR=4326&imageSR=4326&size=1769%2C1440&format=png32&f=image",
+      "bytes": 3710551,
+      "sha256": "0d61d8adb8141318633a0842c4aa2ef5c51c6d924433d72597258532314e60bf",
+      "tile": "aerial-2880-1440.png"
+    },
+    {
+      "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.429579038548%2C35.874067528802%2C-121.427803573401%2C35.887045548150&bboxSR=4326&imageSR=4326&size=197%2C1440&format=png32&f=image",
+      "bytes": 471230,
+      "sha256": "32dde9f225352ade562596004306e1beb5554813af698c3d1a799e462226dcb9",
+      "tile": "aerial-4320-1440.png"
+    },
+    {
+      "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.477417569305%2C35.866569117623%2C-121.461474433037%2C35.874067528802&bboxSR=4326&imageSR=4326&size=1769%2C832&format=png32&f=image",
+      "bytes": 1691735,
+      "sha256": "888662746286ee909e8ea9ff5e98957320efcb215d565855e45d6864fe9b3cd9",
+      "tile": "aerial-0-2880.png"
+    },
+    {
+      "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.461470079881%2C35.866569117623%2C-121.445526943612%2C35.874067528802&bboxSR=4326&imageSR=4326&size=1769%2C832&format=png32&f=image",
+      "bytes": 1183052,
+      "sha256": "e311c7bf738892751b0d2f99e131777fb7c9da3c323fba2f6626d4fc0e3ce8f4",
+      "tile": "aerial-1440-2880.png"
+    },
+    {
+      "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.445522590456%2C35.866569117623%2C-121.429579454188%2C35.874067528802&bboxSR=4326&imageSR=4326&size=1769%2C832&format=png32&f=image",
+      "bytes": 1999978,
+      "sha256": "dd917b3e42c2b793daeb8140c9612e757c9847f296228ecd2a3fbef971c6b7f7",
+      "tile": "aerial-2880-2880.png"
+    },
+    {
+      "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-121.429579038548%2C35.866569117623%2C-121.427803573401%2C35.874067528802&bboxSR=4326&imageSR=4326&size=197%2C832&format=png32&f=image",
+      "bytes": 253880,
+      "sha256": "fcad9fd3fa140a58bd17ab3115d13b5cb6d884215e1bfadfbb3a59ab3d85172d",
+      "tile": "aerial-4320-2880.png"
+    }
+  ]
+}

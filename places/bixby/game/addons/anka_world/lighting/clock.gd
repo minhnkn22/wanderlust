@@ -5,13 +5,15 @@ extends RefCounted
 ##   clock.step(dt)
 ##   rig.sun_direction = clock.sun()
 ##
-## Hours are solar: at 12 the sun is highest. Clocks on the wall differ by the place's longitude and season.
+## Solar hours by default. Set noon from noon_at() for a local wall clock.
 
 const Atmosphere := preload("atmosphere.gd")
 
 var latitude: float
 var declination: float
 var hour := 12.0
+## Hour on the wall when the sun is highest. Use noon_at() for civil time.
+var noon := 12.0
 ## Minutes that a day would last at full pace. The slow hours come on top.
 var minutes := 72.0
 ## Share of that pace while the sun is within `edge` degrees of the horizon.
@@ -32,8 +34,20 @@ static func season(day: int) -> float:
 	return rad_to_deg(asin(0.39779 * cos(deg_to_rad(0.98565 * (day + 10) + 1.914 * sin(deg_to_rad(0.98565 * (day - 2)))))) * -1.0)
 
 
+## Local clock hour at solar noon. Degrees and hours east are positive.
+## Include any daylight saving in utc_offset. The optional equation of time
+## is apparent minus mean solar time, in minutes for the chosen date.
+static func noon_at(longitude: float, utc_offset: float, equation_minutes := 0.) -> float:
+	return fposmod(12.0 + utc_offset - longitude / 15.0 - equation_minutes / 60.0, 24.0)
+
+
+## Solar hours for a light calculation, leaving the displayed time alone.
+static func solar_hour(wall_hour: float, local_noon: float) -> float:
+	return fposmod(wall_hour + (12.0 - local_noon), 24.0)
+
+
 func sun() -> Vector3:
-	return Atmosphere.sun_direction(latitude, hour, declination)
+	return Atmosphere.sun_direction(latitude, solar_hour(hour, noon), declination)
 
 
 func pace() -> float:
@@ -46,21 +60,38 @@ func step(dt: float) -> void:
 	hour = fposmod(hour + dt * 24.0 / (minutes * 60.0) * pace(), 24.0)
 
 
-## Hours of sunrise and sunset, or nothing where the sun does neither that day.
-func edges() -> PackedFloat32Array:
+func _solar_edges() -> PackedFloat32Array:
+	if absf(latitude) >= 90.0: return PackedFloat32Array()
 	var c := -tan(deg_to_rad(latitude)) * tan(deg_to_rad(declination))
 	if absf(c) >= 1.0: return PackedFloat32Array()
 	var half := rad_to_deg(acos(c)) / 15.0
 	return PackedFloat32Array([12.0 - half, 12.0 + half])
 
 
+func _local(times: PackedFloat32Array) -> PackedFloat32Array:
+	for i in times.size():
+		times[i] = fposmod(times[i] + (noon - 12.0), 24.0)
+		# A value just before midnight can round up when packed into 32 bits.
+		if times[i] >= 24.0: times[i] = 0.0
+	return times
+
+
+## Hours of sunrise and sunset in that order, or nothing in polar day or night.
+## If sunset is past midnight it can read earlier on the clock than sunrise.
+func edges() -> PackedFloat32Array:
+	return _local(_solar_edges())
+
+
 ## Hours whose light is worth a visit: just after sunrise, morning, noon, low sun, sunset, dusk, night.
 func moments() -> PackedFloat32Array:
-	var e := edges()
-	if e.is_empty(): return PackedFloat32Array([6.0, 9.0, 12.0, 15.0, 18.0, 21.0])
-	var out := PackedFloat32Array([e[0] + 0.4, (e[0] + 12.0) * 0.5, 12.0, e[1] - 0.55, e[1] - 0.18, e[1] + 0.33, e[1] + 2.9])
+	var e := _solar_edges()
+	var out: PackedFloat32Array
+	if e.is_empty():
+		out = PackedFloat32Array([6.0, 9.0, 12.0, 15.0, 18.0, 21.0])
+	else:
+		out = PackedFloat32Array([e[0] + 0.4, (e[0] + 12.0) * 0.5, 12.0, e[1] - 0.55, e[1] - 0.18, e[1] + 0.33, e[1] + 2.9])
 	# On short days and in long nights they may fall over each other or past midnight.
-	for i in out.size(): out[i] = fposmod(out[i], 24.0)
+	out = _local(out)
 	out.sort()
 	return out
 

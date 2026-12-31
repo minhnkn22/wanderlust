@@ -18,6 +18,30 @@ void vertex() {
 	bend(VERTEX, NORMAL, 1.);
 }
 
+// Paint lifts first at a convex bend. A short split then follows the
+// overloaded part of that crest. The second value is the rolled lip
+// in metres. Some source meshes have no vertices close to the crest.
+vec2 chipped(vec3 p) {
+	vec4 by = bent_by(p);
+	vec3 e = bent_load(p, by);
+	if (max(max(e.x, e.y), e.z) < .12) return vec2(0.);
+	vec3 edge = (fract(bent_crests(p)) - .5) * vec3(.32, .27, .37);
+	float break_up = bent_hills(p * vec3(7., 5., 4.)) + .36 * bent_hills(p * 47.);
+	vec3 line = abs(edge + .005 * break_up);
+	vec3 lip = 1. - smoothstep(vec3(.002), vec3(.041), line);
+	float height = .009 * dot(lip, smoothstep(vec3(.12), vec3(.35), e));
+	vec3 width = smoothstep(vec3(.12), vec3(.36), e) * (.007 + .016 * break_up);
+	vec3 crush = vec3(abs(by.z), abs(by.x), -by.y);
+	vec3 split = smoothstep(vec3(.32), vec3(.62), crush) * max(.0, .015 * break_up);
+	// The unbroken middle of the bonnet curls up. Most openings
+	// start near an unsupported edge or where two folds meet.
+	split.x *= smoothstep(.48, 1., abs(p.x) / max(bent_lid, .01));
+	vec3 gap = split - line;
+	float opening = max(max(gap.x, gap.y), gap.z);
+	vec3 rim = max(width, split * 1.9) - line;
+	return vec2(opening > 0. ? -1. : smoothstep(.0, .003, max(max(rim.x, rim.y), rim.z)), height);
+}
+
 void fragment() {
 	if (torn(at)) discard;
 	// What share of the sky a point sees: the car's own gaps and hollows are dark.
@@ -44,6 +68,18 @@ void fragment() {
 	CLEARCOAT = smoothstep(.1, .5, open);
 	CLEARCOAT_ROUGHNESS = mix(.03, .015, wet);
 	float bare = scraped(at);
+	if (bends && sheet_metal) {
+		vec2 crest = chipped(at);
+		// Project the lip slope onto the view-space surface. This keeps
+		// the glint aligned with the crack when a mesh changes LOD.
+		vec3 u = dFdx(VERTEX), v = dFdy(VERTEX);
+		vec3 du = cross(v, n), dv = cross(n, u);
+		float area = dot(u, du);
+		vec3 slope = du * dFdx(crest.y) + dv * dFdy(crest.y);
+		if (crest.x < 0.) discard;
+		NORMAL = normalize(NORMAL - slope * sign(area) / max(max(abs(area), 1e-10), 2. * length(slope)));
+		bare = max(bare, crest.x * .86);
+	}
 	if (bare > 0.) {
 		// Grey filler first, then metal.
 		ALBEDO = mix(ALBEDO, mix(vec3(.21), vec3(.42), smoothstep(.6, 1., bare)), min(1., bare * 1.6));

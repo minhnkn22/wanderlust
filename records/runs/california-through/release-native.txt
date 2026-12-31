@@ -1,0 +1,51 @@
+991b642b · v-d748b44cc8b6 source and fixtures · 41 cases passed
+
+First pass
+ok   story 287 s
+ok   trip 9 s
+FAIL saves 150 s: ran out of time
+ok   pull_in 132 s
+ok   start 98 s
+ok   fort_point 64 s
+ok   streets_solid 12 s
+ok   roadside 73 s
+ok   crossing 36 s
+ok   onward 104 s
+ok   onward far 0/6 65 s
+ok   onward far 1/6 126 s
+FAIL onward far 2/6 150 s: ran out of time
+FAIL onward far 3/6 150 s: ran out of time
+ok   onward far 4/6 131 s
+ok   onward far 5/6 120 s
+ok   onward saved 54 s
+ok   road_finishes 1 s
+ok   approach 2 s
+ok   hands 9 s
+ok   servings 8 s
+ok   next_stop order 87 s
+ok   next_stop explore 10 s
+ok   next_stop save 140 s
+ok   next_stop older 8 s
+ok   next_stop skip 78 s
+ok   next_stop window 8 s
+ok   album 1 s
+ok   lessons 1 s
+ok   directions 2 s
+ok   last_room 0 s
+ok   room_print 1 s
+ok   next_bite 1 s
+ok   pacific_light 5 s
+ok   quiet_drive 5 s
+ok   malibu_landing 4 s
+ok   turnouts 4 s
+ok   pier_parking 7 s
+ok   road_lighting 6 s
+ok   stream_gap 16 s
+ok   through 88 s
+Failed: saves, onward far 2/6, onward far 3/6
+
+Isolated original rows, same budgets
+ok   saves 66 s
+ok   onward far 2/6 94 s
+ok   onward far 3/6 97 s
+3 checks passed

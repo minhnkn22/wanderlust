@@ -1,0 +1,58 @@
+v-430ef6a8cc52 · Atum World 82b82058 · 41 cases passed
+
+First pass
+ok   story 324 s
+ok   trip 14 s
+ok   saves 142 s
+ok   pull_in 137 s
+ok   start 77 s
+ok   fort_point 83 s
+ok   streets_solid 14 s
+ok   roadside 72 s
+ok   crossing 23 s
+ok   onward 141 s
+FAIL onward far 0/6 150 s: ran out of time
+FAIL onward far 1/6 151 s: ran out of time
+FAIL onward far 2/6 150 s: ran out of time
+FAIL onward far 3/6 150 s: ran out of time
+FAIL onward far 4/6 150 s: ran out of time
+FAIL onward far 5/6 150 s: ran out of time
+ok   onward saved 107 s
+ok   road_finishes 4 s
+ok   approach 3 s
+ok   hands 21 s
+ok   servings 14 s
+ok   next_stop order 111 s
+ok   next_stop explore 18 s
+ok   next_stop save 188 s
+ok   next_stop older 14 s
+ok   next_stop skip 102 s
+ok   next_stop window 14 s
+ok   album 1 s
+ok   lessons 1 s
+ok   directions 2 s
+ok   last_room 1 s
+ok   room_print 1 s
+ok   next_bite 1 s
+ok   pacific_light 7 s
+ok   quiet_drive 2 s
+ok   malibu_landing 3 s
+ok   turnouts 7 s
+ok   pier_parking 23 s
+ok   road_lighting 11 s
+ok   stream_gap 27 s
+ok   through 118 s
+Failed: onward far 0/6, onward far 1/6, onward far 2/6, onward far 3/6, onward far 4/6, onward far 5/6
+
+Recheck 1 without browser tests, same arguments and time limits
+ok   onward far 0/6 81 s
+ok   onward far 1/6 79 s
+FAIL onward far 2/6 150 s: ran out of time
+ok   onward far 3/6 128 s
+ok   onward far 4/6 92 s
+ok   onward far 5/6 123 s
+Failed: onward far 2/6
+
+Recheck 2 without browser tests, same arguments and time limits
+ok   onward far 2/6 121 s
+1 checks passed

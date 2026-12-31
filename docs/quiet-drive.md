@@ -1,0 +1,70 @@
+# The quiet drive
+
+31 December 2026. For driving California end to end with the coast in view instead of panels.
+Code: `places/bixby/game/story/hud.gd`. Test: `places/bixby/tests/quiet_drive.gd`.
+
+The M2 Air passed all 39 headless display checks.
+
+## What the player sees
+
+- After 8 s at 10 m/s (22 mph) or more the logo, gauges, map, guide, tips and keys fade out over 0.9 s. Below
+  6 m/s (13 mph) they are back in a quarter of a second. Between the two speeds nothing changes, so a bend
+  does not bring them back. H, T and I bring them back as well.
+- The sign for the next place, the speed and the map and photograph credits stay. So do notices, the red gauges
+  (any at 20% or less brings the bar back) and whatever can be done now, such as R at an empty battery. Food,
+  sips and "N Cut to" wait for the panels.
+- U hides the panels and U brings them back. A drive across a survey boundary keeps the same setting, including
+  the frames while the map finishes loading. The loading curtain, titles, the list of keys, the stops and notices
+  still show. A title, a deliberate jump, a failed crossing or an empty battery restores the panels. H also shows
+  the credits. The setting applies to the current session.
+- Shift + 6 stays the film camera. It was not enough for this: it draws a finder and hides notices with the rest.
+- On a connected road the sign reads `9.9 mi Malibu`, below it `Pacific Coast Highway · Turn left on Cross Creek Road`.
+  Directions too long for the sign open in the Coast guide for 8 s, and again within the last mile. The errand and
+  the tip of an earlier stop are left out for as long as that road is driven.
+
+## What the game sends
+
+`hud_dict()` gives `coast` while a connected road is driven, its approaches included:
+
+    {"name": "Malibu", "metres": 16000.0, "road": "Pacific Coast Highway", "instruction": ""}
+
+`metres` is what is left to that place. Only `name` is required. Leave `coast` out or empty when no
+connected road is driven. It counts only in the car. `through` stays what it was, the progress of the opening titles.
+
+Without `coast` the sign, the tip and the guide are as before, "N Ride ahead" included. While the errand at a stop
+should be told, such as the arm and the photograph on Pacific Coast Highway, send no `coast`.
+
+The stop that the story asks for is the line's, not the screen's. If the player drives past Pacific Coast Highway to
+Fort Point without its errand, `line.current_stop()` still names it, and the old sign returns when the road ends.
+The journey has to complete the stops that were driven past: `line.complete_stop(id, false)`, as `advance_cut()` does.
+
+## Checks
+
+Add this row to `places/bixby/tests/checks.json`:
+
+    {"name": "quiet_drive", "passed": "^QUIET DRIVE OK"}
+
+From `places/bixby`:
+
+    python3 atum/tools/play/check.py tests/checks.json --only quiet_drive
+    python3 atum/tools/play/check.py tests/checks.json --only lessons
+    python3 atum/tools/play/check.py tests/checks.json --only next_stop
+    python3 atum/tools/play/check.py tests/checks.json --only album
+    "$GODOT" --path game --script "$PWD/tests/quiet_drive.gd" -- --proof FOLDER
+
+The first is an invented road without town, packs or save. The last writes five views at 1280 × 720 and 2560 × 1440:
+slow, cruising, long directions, hidden and all keys. To see the test fail, set `SETTLE` to 1000.
+
+Look at these in the game, at 1× and 2×: leaving Santa Monica from 0 to 25 mph and on for 15 s, one stop at a light,
+long directions over a bright sky, dusk, arrival at Fort Point with the end card, and U with the list of keys.
+
+## Limits
+
+- 10 m/s, 6 m/s, 8 s and the fades are chosen, not measured with players.
+- The sign draws a straight arrow, or the flag within 160 m. `instruction` is text, and no turn is guessed from it.
+- The list of keys had room for three columns and has four groups. It has four columns now.
+
+## Given back
+
+Nothing went to Atum World yet. All panels are its own, unchanged. The rule for when to step back is a few lines
+tied to this screen. A second place that is driven would move it there, beside `interface/`.

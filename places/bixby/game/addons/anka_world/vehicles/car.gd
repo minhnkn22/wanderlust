@@ -23,6 +23,7 @@ const GlassRain := preload("glass_rain.gd")
 const Surroundings := preload("surroundings.gd")
 const Wipers := preload("wipers.gd")
 const Wreck := preload("wreck.gd")
+const AutomotiveGlass := preload("automotive_glass.gd")
 const SHADOWLESS := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 var body := Bodywork.new()
@@ -49,6 +50,9 @@ var axle := 2.8
 var driver: Seated
 ## What blows have done to it, or null: see `wear`.
 var wreck: Wreck
+## Set before wear() to retain laminated glass and scatter burst side panes.
+var layered_glass := false
+var glazing: AutomotiveGlass
 var _model: Node3D
 var _time := 0.0
 var _spin := {}
@@ -56,6 +60,15 @@ var _braking := 0.0
 var _thrust := 0.0
 var _sat := false
 var _shades := true
+# Visual estimate. The physical damage, hit hull and drive limits update now.
+const CRUMPLE_SECONDS := .115
+var _crumple := 1.
+var _last_grid: Texture3D
+var _last_rails := Vector4.ZERO
+var _last_depth := PackedFloat32Array()
+var _repairs := {}
+var _lost_mirrors := {}
+
 # Parsing a model takes a while, so a second car of the same kind copies the first. Meshes are shared, finishes are not.
 static var _read := {}
 
@@ -209,13 +222,46 @@ static func ends(of: Dictionary) -> Vector2:
 ## From now on it looks and stands as this wreck.gd says, whatever happens to that. Null for a whole car again. The same wreck may be worn by a second car after the first is gone.
 func wear(it: Wreck) -> void:
 	if it == wreck: return
+	if glazing:
+		glazing.detach()
+		glazing = null
 	if wreck and wreck.changed.is_connected(_bent): wreck.changed.disconnect(_bent)
 	wreck = it
-	if it: it.changed.connect(_bent)
-	_bent()
+	if it:
+		it.layered_glass = layered_glass
+		if layered_glass:
+			glazing = AutomotiveGlass.new()
+			glazing.attach(self)
+		it.changed.connect(_bent)
+	_repair_doors()
+	_last_grid = null
+	_last_depth.clear()
+	_last_rails = Vector4.ZERO
+	_bent(false)
 
 
-func _bent() -> void:
+# A flying door leaves a hidden duplicate under the same hinge. This keeps
+# the car repairable even after the physical panel has left the scene.
+func _repair_doors() -> void:
+	for key in _repairs:
+		var item: Dictionary = _repairs[key]
+		if is_instance_valid(item.panel): item.panel.queue_free()
+		body.parts[key] = item.pieces
+		for mesh in item.pieces: mesh.visible = true
+	_repairs.clear()
+	# A door may have left after its mirror. Restore its meshes last.
+	for key in _lost_mirrors:
+		var mirror: Dictionary = _lost_mirrors[key]
+		if is_instance_valid(mirror.panel): mirror.panel.queue_free()
+		for finish in mirror.originals:
+			var node := body.node(key, finish)
+			if not node: continue
+			node.mesh = mirror.originals[finish]
+			node.visible = true
+	_lost_mirrors.clear()
+
+
+func _bent(live := true) -> void:
 	if body.finishes.is_empty(): return
 	var it := wreck if wreck else Wreck.new()
 	if wreck == null or not wreck.whole():
@@ -224,8 +270,28 @@ func _bent() -> void:
 			if sheet.parts[key].role not in ["wheel", "hub"]: continue
 			for node: MeshInstance3D in body.parts.get(key, []):
 				if node.material_override in body.finishes.values(): node.material_override = node.material_override.duplicate()
+	var dent := live and not it._field.is_empty() and (it.depth != _last_depth or it.rails != _last_rails)
+	var clear := it._field.is_empty() or not live
+	if it.whole(): _repair_doors()
+	if it.whole() or not live:
+		# Reset private tyre materials when changing between saved wrecks.
+		for key in sheet.parts:
+			if sheet.parts[key].role != "wheel": continue
+			for finish in ["rubber", "whitewall"]:
+				var tyre := body.node(key, finish)
+				if tyre: tyre.material_override.set_shader_parameter("tyre_plane", Vector4.ZERO)
 	it.dress(body.finishes)
+	if dent or clear:
+		_crumple = 0. if dent and not it.loading_front else 1.
+		for mat in body.finishes.values():
+			mat.set_shader_parameter("bent_fraction", _crumple)
+			mat.set_shader_parameter("bent_prior", dent and _last_grid != null)
+			mat.set_shader_parameter("bent_before", _last_grid if dent else null)
+		_last_grid = it._picture if not it._field.is_empty() else null
+		_last_depth = it.depth.duplicate()
+		_last_rails = it.rails
 	lights.out = it.dark()
+	if glazing: glazing.sync()
 	_place(0.0)
 
 
@@ -319,8 +385,17 @@ func move(dt: float, to_speed: float, wheels: float, rain := 0.0, lever := 0.56)
 	_place(dt)
 
 
-func _place(dt: float) -> void:
-	_model.transform = springs.body() if wreck == null else springs.body() * wreck.lean()
+func _place(dt: float, sprung := true, links = null) -> void:
+	if glazing and dt > 0.: glazing.tick(dt)
+	if _crumple < 1. and dt > 0.:
+		_crumple = minf(1., _crumple + dt / CRUMPLE_SECONDS)
+		var progress := 1. - (1. - _crumple) * (1. - _crumple)
+		for mat in body.finishes.values():
+			mat.set_shader_parameter("bent_fraction", progress)
+			if _crumple == 1.: mat.set_shader_parameter("bent_before", null)
+	# On a free chassis the tyre and suspension already change the pose.
+	_model.transform = springs.body() if sprung else Transform3D.IDENTITY
+	if sprung and wreck: _model.transform *= wreck.lean()
 	# The body rides its springs, and the wheels stay on the ground.
 	var planted := _model.transform.affine_inverse()
 	var tangent := tan(wheel_angle)
@@ -328,24 +403,45 @@ func _place(dt: float) -> void:
 		var part: Dictionary = sheet.parts[key]
 		var at := Cabin.vector(part.pivot) if part.has("pivot") else Vector3.ZERO
 		var turned := Basis()
+		var shift := Vector3.ZERO
 		match part.role:
 			"wheel", "hub":
 				# Every wheel stands at right angles to the one point that the car turns round, on the line of the rear axle.
 				var along: float = 1.0 + at.x * tangent / axle
 				var across := tangent if at.z < 0.0 else 0.0
-				turned = Basis(Vector3.UP, atan2(across, along))
+				var angle := Vector2.ZERO
+				if wreck:
+					var wheel: String = key.replace("hub", "wheel")
+					shift = wreck.wheel(wheel)
+					if links: shift = links.offset(wheel, shift)
+					angle = Wreck.alignment(shift, at.x)
+					if wreck.flat.has(wheel): shift.y -= Wreck.SAG
+				var steer := atan2(across, along) * (1. - .75 * absf(angle.y) / .25)
+				turned = Basis(Vector3.UP, steer + angle.x) * Basis(Vector3.BACK, angle.y)
 				if part.role == "wheel":
 					_spin[key] = fmod(_spin.get(key, 0.0) - speed * dt * Vector2(along, across).length() / part.radius, TAU)
 					turned *= Basis(Vector3.RIGHT, _spin[key])
+					if wreck and wreck.flat.has(key):
+						# Move the contact plane into the rotating wheel's space.
+						# Keep the rigid hub and rim round.
+						var down := turned.transposed() * Vector3.DOWN
+						var plane := Vector4(down.x, down.y, down.z, down.dot(at) + part.radius - Wreck.SAG)
+						for finish in ["rubber", "whitewall"]:
+							var tyre := body.node(key, finish)
+							if tyre: tyre.material_override.set_shader_parameter("tyre_plane", plane)
 			"steering": turned = Basis(Cabin.vector(part.axis).normalized(), rim_angle(wheel_angle))
-			"door": turned = Basis(Vector3.UP, part.angle * doors.get(key, 0.0))
+			"door":
+				var open_angle: float = part.angle * doors.get(key, 0.0)
+				turned = Basis(Vector3.UP, open_angle)
+				if open_angle != 0. and wreck:
+					# A loose door swings about the displaced hinge.
+					var bend := wreck.at(at)
+					at += bend
+					turned *= Basis(Vector3.RIGHT, minf(bend.length(), .18) * absf(open_angle))
 			_: continue
 		var there := Transform3D(turned, at - turned * at)
 		if part.role in ["wheel", "hub"]:
-			if wreck and not wreck.whole():
-				var wheel: String = key.replace("hub", "wheel")
-				there.origin += wreck.wheel(wheel)
-				if wreck.flat.has(wheel): there.origin.y -= Wreck.SAG
+			there.origin += shift
 			there = planted * there
 		for node in body.parts.get(key, []): node.transform = there
 

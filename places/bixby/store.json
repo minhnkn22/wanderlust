@@ -112,6 +112,34 @@
    "sha256": "58bba2bd88714e892e8b4dd12a4a91ba9edba91f8e30b9ea95df52858ab2a18b",
    "size": 4591800
   },
+  "gorda": {
+   "bytes": 20235456,
+   "contents": "10bb078de12a2543a57da09465d980384e2c6fd964bde0782d3613ac1d86a3dd",
+   "file": "gorda-160a1b470785.tar.xz",
+   "files": 329,
+   "holds": [
+    "game/data/stretches/gorda"
+   ],
+   "leave": [
+    "game/data/stretches/gorda/houses",
+    "game/data/stretches/gorda/roadside.json",
+    "game/data/stretches/gorda/swell.*"
+   ],
+   "sha256": "160a1b4707850e3290e2d6d5500bb3f438d9dba1aa61da063c400d4c12e71137",
+   "size": 22610012
+  },
+  "gorda_map": {
+   "bytes": 376604,
+   "contents": "86a729a9b80cb99df5d417e0386298a7c65c38c0dd3af26026833075938bfab7",
+   "file": "gorda_map-668f4f2782d0.tar.xz",
+   "files": 1,
+   "holds": [
+    "sources/stretches/gorda/map/map.osm"
+   ],
+   "leave": [],
+   "sha256": "668f4f2782d0eebe191d162eac1e8d7c3e0d2e420af9649ed931113bcdd6fac3",
+   "size": 4632145
+  },
   "kirk_creek": {
    "bytes": 47445448,
    "contents": "28f6b72e500b1dfb232d97102743d6c2c99dbc61ed56cd120ed902c9ea0aa418",
@@ -309,20 +337,20 @@
    "size": 5646080
   },
   "plaskett": {
-   "bytes": 37487284,
-   "contents": "0a0a3c39e9160d7ae0c3e21741196403464dda9d81593c7fd5ce35bb0bc16b6d",
-   "file": "plaskett-274307a5be3f.tar.xz",
-   "files": 661,
+   "bytes": 37191252,
+   "contents": "556de50ec36acbea119efadeaf84552a48957fb0eb2df82aec499194c5af91ff",
+   "file": "plaskett-66bb03829c7b.tar.xz",
+   "files": 652,
    "holds": [
     "game/data/stretches/plaskett"
    ],
    "leave": [
-    "houses",
+    "game/data/stretches/plaskett/houses",
     "game/data/stretches/plaskett/roadside.json",
-    "swell.*"
+    "game/data/stretches/plaskett/swell.*"
    ],
-   "sha256": "274307a5be3fed9ea254ff2631797208d04fdf90b0c8258239c95381b545180b",
-   "size": 40208012
+   "sha256": "66bb03829c7b4827e90fe69773ef9361a5f44a263e9ac30dbfae117f7223e010",
+   "size": 39804540
   },
   "plaskett_map": {
    "bytes": 357216,
@@ -335,6 +363,34 @@
    "leave": [],
    "sha256": "bc1252126442702bbe5b3a74a935713323e91e3214e9c5f392018af2feb19447",
    "size": 4253544
+  },
+  "willow_creek": {
+   "bytes": 18523012,
+   "contents": "f318ece272bfd1076ee29423b3bb215566c86c0bc8e5c83d1989c6a1f5d69f87",
+   "file": "willow_creek-b1eccf052380.tar.xz",
+   "files": 330,
+   "holds": [
+    "game/data/stretches/willow_creek"
+   ],
+   "leave": [
+    "game/data/stretches/willow_creek/houses",
+    "game/data/stretches/willow_creek/roadside.json",
+    "game/data/stretches/willow_creek/swell.*"
+   ],
+   "sha256": "b1eccf052380aa3aab7958b0411e1c4745f398945c0b1748a3f1a674280eb5bf",
+   "size": 21064647
+  },
+  "willow_creek_map": {
+   "bytes": 342824,
+   "contents": "0a5c98b5a4c4d68dc7e33527578462f47f1ef1134931f39484fc579adab2364e",
+   "file": "willow_creek_map-e7f24efa01f1.tar.xz",
+   "files": 1,
+   "holds": [
+    "sources/stretches/willow_creek/map/map.osm"
+   ],
+   "leave": [],
+   "sha256": "e7f24efa01f1f343085cbd65afd1062a7eb03d4a838059f521ac49dddd669a09",
+   "size": 4057030
   }
  },
  "version": 1
