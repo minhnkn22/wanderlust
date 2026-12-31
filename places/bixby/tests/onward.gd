@@ -55,7 +55,7 @@ func run() -> void:
 		await goes_on(there[-1])
 		return
 	# Southwards over every line there is, and back over the first. With `far` those from the third stretch on, or all of it takes minutes.
-	# `far 0/6` to `far 5/6` share them, every sixth one each, so that a longer road needs more parts and not more patience.
+	# `far 0/14` to `far 13/14` share them, one each, so that a longer road needs more parts and not more patience.
 	var far := OS.get_cmdline_user_args().has("far")
 	var ways := [] if far else [[0, 1], [1, -1]]
 	var part := PackedStringArray(["0", "1"])

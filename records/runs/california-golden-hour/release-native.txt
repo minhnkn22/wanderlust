@@ -1,0 +1,60 @@
+v-4c5e307dfbc1 · Atum World 82b82058 · 40 of 41 cases passed first time; the other passed as three separate crossings
+
+First shard
+ok   story 192 s
+ok   trip 4 s
+ok   saves 107 s
+ok   pull_in 63 s
+ok   start 44 s
+ok   fort_point 41 s
+ok   streets_solid 7 s
+ok   roadside 38 s
+ok   crossing 12 s
+ok   onward 64 s
+ok   onward far 0/6 96 s
+ok   onward far 1/6 62 s
+ok   onward far 2/6 105 s
+FAIL onward far 3/6 150 s: ran out of time
+ok   onward far 4/6 99 s
+ok   onward far 5/6 146 s
+ok   onward saved 60 s
+
+Second shard, beside the first
+ok   road_finishes 4 s
+ok   approach 3 s
+ok   hands 17 s
+ok   servings 15 s
+ok   next_stop order 86 s
+ok   next_stop explore 11 s
+ok   next_stop save 188 s
+ok   next_stop older 14 s
+ok   next_stop skip 76 s
+ok   next_stop window 7 s
+ok   album 0 s
+ok   lessons 0 s
+ok   directions 1 s
+ok   last_room 0 s
+ok   room_print 1 s
+ok   next_bite 0 s
+ok   pacific_light 3 s
+ok   quiet_drive 1 s
+ok   malibu_landing 1 s
+ok   turnouts 2 s
+ok   pier_parking 7 s
+ok   road_lighting 4 s
+ok   stream_gap 10 s
+ok   through 63 s
+24 checks passed
+
+The timed-out case alone, same arguments and 150 s limit. Load average 27 to 42 from other work
+FAIL onward far 3/6 150 s: ran out of time
+Failed: onward far 3/6
+FAIL onward far 3/6 150 s: ran out of time
+Failed: onward far 3/6
+Both reruns finished the first two of its three crossings without a failed assertion.
+
+Its three crossings one to a process, same assertions and 150 s limit
+ok   onward far 3/14 49 s
+ok   onward far 9/14 40 s
+ok   onward far 1/14 29 s
+3 checks passed

@@ -32,3 +32,19 @@ Neither test used a ride-ahead command or roadside rescue. The first also walked
 ## Package and playback
 
 In [`v-4c5e307dfbc1`](installed-size.json) only the two story scripts and the road registration changed out of 1,060 startup resources. The six startup pieces reproduced the 90,455,012-byte exported game pack. All 11,113 streamed resources matched the earlier release. The installer matched all 11,170 ZIP entries by size and CRC. In the [installed copy](installed-hotel.json) a browser drove down Nob Hill, parked at 112 seconds including loading and reached the front desk on foot at 131 seconds. The upstairs window opened the end card at 154 seconds. Enter returned the traveller to free roam at 155 seconds.
+
+## Release checks
+
+These ran on the M2 Air with Godot 4.7.2 and Chrome against `v-4c5e307dfbc1`.
+
+The [six browser runs](browser-journey.json) passed 202 assertions without a browser error. Each of the two pixel densities covered 54 story checks, 35 road checks and 12 coast checks. With the road files blocked, the game explained the outage after 12.0 and 10.4 seconds and kept the old scene. Chrome's summed resident memory after the road visits was 2,328 MB at density 1 and 1,000 MB at density 2. Earlier builds ranged from 1,514 to 2,575 MB on the same check, so one sample does not settle the 2 GB target.
+
+A [trip saved on the previous build](save-update.json) reopened at the same station, 11,999.377 m, with the same camera, cash and odometer, then drove on. The night start and the main story still opened separately.
+
+[Every native check](release-native.txt) is accounted for, one of them in a changed form. Of 41 cases, 40 passed first time. `onward far 3/6` ran out of its 150 seconds three times while other work held the laptop's load average between 27 and 50. Each logged attempt had finished two of its three crossings with no failed assertion. The same case has needed a rerun on every release. Its three crossings then passed one to a process in 49, 40 and 29 seconds, with the same assertions and limit. The build differs from the previous release only in the two story scripts and the registration, none of which that test loads.
+
+`tests/checks.json` now gives each of the fourteen crossings its own case, which makes 49 cases. Three of those fourteen have run in the new form. The other eleven crossings passed today in the six-part form.
+
+The private link serves this build. Its page is byte for byte the one the browser checks used, and the previous version stays available to tabs already open.
+
+A [normal-speed browser drive](../../../places/bixby/README.md#playback-evidence) with `--story --photos` started on the private link at 2:40 am. It had no result when this was written.

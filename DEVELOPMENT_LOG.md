@@ -6,6 +6,8 @@ Two trials changed the energy threshold for looking for a bed. Both stopped near
 
 Both choices passed in the [Pismo browser test and a Point Sur fixture](records/runs/california-golden-hour/README.md#when-to-take-a-break). The [two continuous simulations](records/runs/california-golden-hour/light-on-the-road.txt) reached Bixby in the last light and finished in San Francisco. The whole-day fixture now checks the solar elevation at the approach. The installer’s last blocks and walk to the upstairs window passed in Chrome.
 
+[The release checks](records/runs/california-golden-hour/README.md#release-checks) passed 202 browser assertions, a save upgrade and every native crossing. One group of three long Big Sur crossings kept running out of time on a busy laptop, as it had on each earlier release. The runner now gives each of the fourteen crossings its own case under the same 150-second limit. The build is on the private link.
+
 ## A clear view through the crossings · 1 January 2027
 
 A series of ten photographs on the last 425 metres showed the guide coming back as the car entered Bush Street. The story had treated the loading curtain at a normal map boundary like a selected jump. It now preserves U through the final frame of that transition. A failed crossing, a jump, a title or an empty battery still restores the guide. The shared curtain has no California rules.
