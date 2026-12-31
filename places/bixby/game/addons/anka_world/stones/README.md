@@ -37,5 +37,10 @@ same place.
 costs 1.0 to 1.2 ms seen whole and 0.7 ms from the middle of it, shadows included. With cells of 40 m and the engine's own pace of thinning it was 5.6 and 3.5 ms for
 the same picture.
 
+Stones sharing a folder reuse the same five meshes, colours and reliefs. The meshes stay cached so that a later visit skips
+the work of building levels of detail. The pictures are released with their last user. For five scans at 1024 × 1024, ten
+DXT1 pictures with mipmaps use 6.67 MiB. A later `open()` reads those pictures again, so mount the pack first and finish
+opening behind a transition. For continuous streaming across gaps, keep one Stones node open until the area closes.
+
 **Limits.** Stones do not move. A bank is one layer of stones on its ground, so give it ground that has the bank's slope. Scans are open below: a stone that a wave or a player
 can look under needs more of it `buried`. Fewer than five shapes in a heap show.

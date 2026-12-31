@@ -12,6 +12,7 @@ extends Node3D
 # `parts` are boxes: {"size": Vector3, "place": Transform3D}. What touches is joined, as by mortar, nails or glue. A part may carry a
 # "collar", an AABB of mortar about it in its own space, which is drawn and solid until the part breaks, and a "face": the only side,
 # as a direction in its own space, that wears the skin, as plaster does on a house. The others wear `inside`.
+const Chips := preload("chips.gd")
 const Cells := preload("res://addons/anka_world/breaking/cells.gd")
 const Patterns := preload("res://addons/anka_world/breaking/patterns.gd")
 const Chunk := preload("res://addons/anka_world/breaking/chunk.gd")
@@ -55,13 +56,21 @@ var skin: Material
 var inside: Material
 var mortar: Material # of the collars. Without it `inside`
 var lies := false # lies about from the start, as a crate does, and is held by nothing
+## Allow an overhang to wrench its supports loose, one overloaded joint group per physics tick.
+var bending := false
+## Finer local fracture, damaged supports and impact splinters on masonry and wood.
+var fragmentation := false
 var layer := 1
+## Additional bits applied by settle() to standing or released pieces.
+var held_layer := 0
+var loose_layer := 0
 var mask := 1
 var most := 60 # pieces of one part
 var threaded := true # large parts are cut beside the game, and break a frame or two after the blow
 var bits: Array[Bit] = []
 var bonds: Array[Bond] = []
 var chunks: Array = []
+var _wear := {} # uncut part -> up to four Vector4(local fracture site xyz, stored damage J)
 var _cut := {} # part -> true once it is in pieces
 var _wholes := {} # size -> its one piece, only read
 var _links := {} # bit -> bonds
@@ -69,6 +78,8 @@ var _rng := RandomNumberGenerator.new()
 var _late: Array = [] # cuts on their way: [task, what `_shake` needs]
 var _waiting: Array = [] # blows on a lump that is being cut: [chunk, place in it, what `_harm` needs]
 var _blows := {} # chunk -> what hit it since it was last taken apart: [at, push, reach, from]
+var _chip_wait := 0.
+var _seams := {} # released masonry -> seconds until the next overstressed joint can fail
 var _weigh := {} # chunks to be looked at for what is too heavy
 
 
@@ -300,6 +311,51 @@ func _nearest(at: Vector3) -> Node:
 	return best
 
 
+# Keep four recent sites per whole part. Repeated blows into a split
+# along a board accumulate over a longer distance than crushing across
+# the grain. Brittle material spalls around the point of contact. The
+# fractions and influence radii are estimates, gated by fragmentation.
+func _worn(part: int, size: Vector3, at: Vector3, share: float, threshold: float) -> bool:
+	if share < .4 * threshold: return false
+	var timber := material == "wood"
+	if not timber and material not in ["brick", "plaster", "concrete"]: return false
+	var marks: Array = _wear.get(part, [])
+	var radius: float = is_.size * .75
+	var local := 0.
+	var close := -1
+	for i in marks.size():
+		var previous: Vector4 = marks[i]
+		var offset := at - Vector3(previous.x, previous.y, previous.z)
+		if timber: offset[size.max_axis_index()] *= .4
+		var strength := previous.w * maxf(0., 1. - offset.length_squared() / (radius * radius))
+		if strength > local:
+			local = strength
+			close = i
+	if share + local >= threshold: return true
+	if close >= 0: marks.remove_at(close)
+	if marks.size() == 4: marks.pop_front()
+	marks.append(Vector4(at.x, at.y, at.z, local + share * (.65 if timber else .4)))
+	_wear[part] = marks
+	return false
+
+
+func wear_state() -> Dictionary:
+	return _wear.duplicate(true)
+
+
+# Use the same ordered parts when restoring the intact sections.
+func restore_wear(data: Dictionary) -> void:
+	_wear.clear()
+	for key in data:
+		if key is not int or key < 0 or key >= parts.size() or _cut.has(key): continue
+		if data[key] is not Array: continue
+		var marks := []
+		for mark in data[key]:
+			if mark is Vector4 and mark.is_finite() and mark.w > 0.: marks.append(mark)
+			if marks.size() == 4: break
+		if marks: _wear[key] = marks
+
+
 func _harm(chunk: Node, at: Vector3, into: float, reach: float, push: Vector3, energy: float, from = null) -> bool:
 	var spot: Vector3 = chunk.global_transform.affine_inverse() * at
 	# What is being cut cannot take a blow. It gets this one as soon as it is in pieces.
@@ -319,7 +375,9 @@ func _harm(chunk: Node, at: Vector3, into: float, reach: float, push: Vector3, e
 		var share := into * exp(-off / maxf(reach, 1e-3) * 2.0)
 		# To go across it anywhere takes this much.
 		var across: float = size[size.min_axis_index()] * size[3 - size.min_axis_index() - size.max_axis_index()]
-		if share < is_.tough * across * 0.6: continue
+		var threshold: float = is_.tough * across * .6
+		if share < threshold:
+			if not fragmentation or not _worn(part, size, inside_, share, threshold): continue
 		hit.append([off, part, inside_])
 	hit.sort()
 	hit = hit.slice(0, AT_ONCE)
@@ -327,7 +385,13 @@ func _harm(chunk: Node, at: Vector3, into: float, reach: float, push: Vector3, e
 	var long := 0
 	for row in hit:
 		var size: Vector3 = parts[row[1]].size
-		var plan := [row[1], size, Patterns.sites(is_.pattern, size, row[2], is_.size, _rng, most), []]
+		var spacing: float = is_.size
+		var ceiling := most
+		if fragmentation and is_.pattern != "star" and energy >= 250.:
+			# Struck face and splinters. Limit the extra cut work on large objects.
+			spacing *= .55
+			ceiling = mini(most, 12)
+		var plan := [row[1], size, Patterns.sites(is_.pattern, size, row[2], spacing, _rng, ceiling), []]
 		long += plan[2].size()
 		plans.append(plan)
 	if threaded and long > 16:
@@ -346,8 +410,10 @@ func _is_busy(chunk: Node) -> bool:
 	return _late.any(func(late): return is_same(late[2], chunk))
 
 
-func _physics_process(_dt: float) -> void:
+func _physics_process(dt: float) -> void:
 	_tidy()
+	if _seams: _yield_seam(dt)
+	if _chip_wait > 0.: _chip_wait -= dt
 	for late in _late.duplicate():
 		if not WorkerThreadPool.is_task_completed(late[0]): continue
 		WorkerThreadPool.wait_for_task_completion(late[0])
@@ -373,8 +439,9 @@ func _physics_process(_dt: float) -> void:
 	for chunk in _weigh.keys():
 		if chunks.has(chunk) and _is_busy(chunk): continue
 		_weigh.erase(chunk)
-		if not chunks.has(chunk) or not chunk.held or not _too_heavy(chunk.bits): continue
-		_part(chunk, [])
+		var failure := {}
+		if not chunks.has(chunk) or not chunk.held or not _too_heavy(chunk.bits, failure): continue
+		_part(chunk, [], failure)
 		_weigh_all() # what gave way leaves its load to others
 		break
 
@@ -430,6 +497,11 @@ func _shake(plans: Array, chunk: Node, spot: Vector3, into: float, reach: float,
 			bit.fixed = false
 			broken += 1
 	if broken or fresh:
+		if fragmentation and energy >= 250. and _chip_wait <= 0. and Chips.active < Chips.LIMIT and is_.pattern != "star":
+			var cloud := Chips.new()
+			add_child(cloud)
+			cloud.burst(self, at, push.normalized(), energy)
+			_chip_wait = .1
 		broke.emit(at, material, energy, broken)
 		if not _blows.has(chunk): _blows[chunk] = []
 		_blows[chunk].append([at, push, reach, from])
@@ -439,8 +511,15 @@ func _shake(plans: Array, chunk: Node, spot: Vector3, into: float, reach: float,
 
 
 # Which pieces of a chunk still hang together, and what falls.
-func _part(chunk: Node, blows: Array) -> void:
+func _part(chunk: Node, blows: Array, failure := {}) -> void:
 	var groups := _groups(chunk.bits)
+	# A failing support can leave another path. The shape, mass and mesh
+	# are unchanged when the graph remains one held group.
+	if failure and groups.size() == 1 and chunk.held and _is_held(groups[0]): return
+	var moving: bool = fragmentation and not chunk.held
+	var centre: Vector3 = chunk.middle() if moving else Vector3.ZERO
+	var velocity: Vector3 = chunk.linear_velocity
+	var spin: Vector3 = chunk.angular_velocity
 	# The one that stays, or the largest, keeps the body.
 	groups.sort_custom(func(a, b): return a.size() > b.size())
 	var keeps := 0
@@ -463,10 +542,78 @@ func _part(chunk: Node, blows: Array) -> void:
 	chunk.bits.assign(groups[keeps])
 	var stood: bool = chunk.held
 	for one in out: one.settle(stood and _is_held(one.bits))
-	for one in out: _push(one, blows)
+	for one in out:
+		if moving:
+			# Detached pieces inherit the local velocity of the rotating parent.
+			one.linear_velocity = velocity + spin.cross(one.middle() - centre)
+		if fragmentation and not one.held and one.bits.size() >= 12 and material in ["brick", "concrete", "plaster"]:
+			_seams[one] = .045
+		_push(one, blows)
+	if failure:
+		for one in out:
+			if not one.held and failure.bit in one.bits: _tip(one, failure.at)
 	# A blast that waits is meant for all that came off, a shot for what is there now.
 	for w in _waiting.duplicate(): if w[6] != null and is_same(w[0], chunk):
 		for one in out.slice(1): _waiting.append([one] + w.slice(1))
+
+
+# A large unsupported section can unzip along existing joints. Use the
+# displaced mass and span at release to estimate the stored strain energy.
+# One seam per physics step keeps the failure moving through the wall.
+func _yield_seam(dt: float) -> void:
+	var next: Chunk
+	for chunk in _seams.keys():
+		if not is_instance_valid(chunk) or not chunk in chunks or chunk.sleeping:
+			_seams.erase(chunk)
+			continue
+		_seams[chunk] -= dt
+		if next == null and _seams[chunk] <= 0. and not (_is_busy(chunk) or _blows.has(chunk)):
+			next = chunk
+	if not next: return
+	_seams.erase(next)
+	var box := bits[next.bits[0]].box
+	for i in next.bits: box = box.merge(bits[i].box)
+	var axis := box.size.max_axis_index()
+	var span := box.size[axis]
+	if span < .85: return
+	# A sloping crack across the long axis, following actual mortar faces.
+	var normal := Vector3.ZERO
+	normal[axis] = 1.
+	normal[(axis + 1) % 3] = _rng.randf_range(-.3, .3)
+	normal[(axis + 2) % 3] = _rng.randf_range(-.3, .3)
+	var plane := normal.dot(box.get_center()) + span * _rng.randf_range(-.13, .13)
+	var cut := []
+	var work := 0.
+	for i in next.bits:
+		if normal.dot(bits[i].centre) <= plane: continue
+		for k in _links.get(i, []):
+			var bond := bonds[k]
+			if bond.harm >= INF: continue
+			var other := bond.b if bond.a == i else bond.a
+			if normal.dot(bits[other].centre) > plane: continue
+			cut.append(bond)
+			work += maxf(0., bond.tough * bond.area - bond.harm)
+	# Effective yield distance 8% of the span, capped at 20 cm. ESTIMATE.
+	if cut.is_empty() or work > next.mass * 9.81 * minf(.2, .08 * span): return
+	for bond in cut: bond.harm = INF
+	_blows[next] = []
+
+
+# Approximate the short interval while the last joint yields. The lump rotates
+# about that joint before it goes into free fall. Estimate its inertia from
+# the box enclosing the lump, then let Jolt take over. Units m, s and radians.
+func _tip(chunk: Chunk, pivot: Vector3) -> void:
+	var arm: Vector3 = chunk.middle() - chunk.global_transform * pivot
+	var axis := arm.cross(Vector3.DOWN)
+	if axis.length_squared() < 1e-6: return
+	var box := bits[chunk.bits[0]].box
+	for i in chunk.bits: box = box.merge(bits[i].box)
+	var local := chunk.global_basis.inverse() * axis.normalized()
+	var radius_sq := (box.size.length_squared() - (box.size * local).length_squared()) / 12.
+	# 0.12 s of rotation while the joint tears, capped for tiny shards. ESTIMATE
+	var omega := (axis * (9.81 * .12 / maxf(.001, radius_sq + arm.length_squared()))).limit_length(2.5)
+	chunk.angular_velocity += omega
+	chunk.linear_velocity += omega.cross(arm)
 
 
 func _push(chunk: Node, blows: Array) -> void:
@@ -513,8 +660,8 @@ func _groups(some: Array) -> Array:
 
 
 # Every piece hands its weight on to all neighbours that are nearer to what holds it, by the area they share. Breaks the bonds that
-# bear more than they can. True if there were any. Weight only: it knows no levers, so a long arm holds as well as a short one.
-func _too_heavy(some: Array) -> bool:
+# bear more than they can. With bending, transfer each load's first moment as well.
+func _too_heavy(some: Array, failure := {}) -> bool:
 	var order := some.filter(func(i): return bits[i].fixed)
 	if order.is_empty(): return false
 	var steps := {} # bit -> how many pieces it is away from what holds it
@@ -531,7 +678,15 @@ func _too_heavy(some: Array) -> bool:
 			steps[other] = steps[one] + 1
 			order.append(other)
 	var load := {}
-	for i in order: load[i] = bits[i].volume * Matter.row(material).density * 9.81
+	var density: float = Matter.row(material).density
+	for i in order: load[i] = bits[i].volume * density * 9.81
+	var moment := {}
+	var down := Vector3.DOWN
+	var worst := 1.0
+	var joints := []
+	if bending:
+		down = global_basis.orthonormalized().inverse() * Vector3.DOWN
+		for i in order: moment[i] = bits[i].centre * load[i]
 	var gave := false
 	for m in range(order.size() - 1, -1, -1):
 		var i: int = order[m]
@@ -545,11 +700,44 @@ func _too_heavy(some: Array) -> bool:
 			if steps[other] >= steps[i]: continue
 			by.append([bond, other])
 			area += bond.area
+		if area <= 0.: continue
 		for row in by: load[row[1]] += load[i] * row[0].area / area
-		if load[i] <= area * is_.bears: continue
+		# Surviving mortar can be cracked. A partially spent joint has less
+		# capacity even before it separates on the next impact.
+		var capacity := area
+		if fragmentation:
+			for row in by: capacity -= row[0].harm / maxf(row[0].tough, 1e-6)
+			capacity = maxf(capacity, area * .01)
+		if bending:
+			var pivot := Vector3.ZERO
+			for row in by:
+				var share: float = row[0].area / area
+				pivot += row[0].at * share
+				moment[row[1]] += moment[i] * share
+			# Section modulus A*d/6 for a rectangular section. Estimate contact
+			# depth d as that of a square patch plus the spread of the supports.
+			var arm: Vector3 = moment[i] / maxf(load[i], 1e-7) - pivot
+			var eccentric := arm.slide(down)
+			var direction := eccentric.normalized()
+			var depth := sqrt(area)
+			var spread := 0.
+			for row in by:
+				var offset: Vector3 = row[0].at - pivot
+				spread = maxf(spread, absf(offset.dot(direction)))
+			depth += 2. * spread
+			var stress: float = load[i] / capacity * (1. + 6. * eccentric.length() / depth)
+			var ratio: float = stress / maxf(1., is_.bears)
+			if ratio > worst:
+				worst = ratio
+				joints = by
+				failure.bit = i
+				failure.at = pivot
+			continue
+		if load[i] <= capacity * is_.bears: continue
 		for row in by: row[0].harm = INF
 		gave = true
-	return gave
+	for row in joints: row[0].harm = INF
+	return gave or not joints.is_empty()
 
 
 # --- pieces
@@ -565,6 +753,7 @@ func _split(chunk: Node, part: int, pieces: Array) -> void:
 	for i in chunk.bits: if bits[i].part == part: old = i
 	if old == -1 or _cut.has(part): return
 	_cut[part] = true
+	_wear.erase(part)
 	var beside := {}
 	for k in _links.get(old, []):
 		if bonds[k].harm < INF: beside[bonds[k].b if bonds[k].a == old else bonds[k].a] = true

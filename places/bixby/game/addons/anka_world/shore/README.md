@@ -1,9 +1,13 @@
 # Atum World shore
 
+See [a stop on the ground](../streets/README.md#a-stop-on-the-ground) to load a surveyed place for walking and driving.
+
+## Sand and wrack
+
 Loose dry sand that looks walked on and blown over, and what the last tides
 left on the beach, for any coast whose ground is a shader of the game's own.
 
-The folder depends on the environment field in `../environment`, on the cell
+The sand and wrack depend on the environment field in `../environment`, on the cell
 hashes in `../vegetation/vegetation.gdshaderinc` and on nothing else: no game
 script, data file, asset, coordinate origin or region. A region adapter says
 where the sand is, how high the last tide reached, where people come onto
@@ -11,7 +15,7 @@ the beach and what lies on it. Malibu's adapter is `godot/malibu/coast.gd`
 in the Wanderlust repository, and its ground shader shows the include in
 use.
 
-Nothing here is an asset. The wrack is drawn once on the graphics card when
+The wrack is drawn once on the graphics card when
 a place loads and kept in memory. So is the relief, unless a place brings
 measured relief such as [assets/sand/beach](../../../assets/sand/beach),
 which looks better and adds 1.4 MB.
@@ -246,3 +250,86 @@ Both need only a project that has `res://addons/anka_world`.
   the sheets can be told apart.
 - The strand reads ground height from the environment field, so it draws
   only where the field has been captured.
+
+## Resting elephant seals
+
+`rookery.gd` needs a node with local +Y up, a beach with `knows(x,z)` and
+`height_at(x,z)`, and a still water level in the same frame. Add one instance
+as a child of a venue after it opens. Pass a bank folder only when recorded
+calls are wanted. Set `loss` to the attenuation in dB through a window or
+other barrier. Removal of the parent frees the mesh instances and speaker.
+
+```gdscript
+const Rookery := preload("res://addons/anka_world/shore/rookery.gd")
+
+func settle(venue, at: Vector3, audio_folder: String) -> void:
+    var colony := Rookery.new()
+    venue.add_child(colony)
+    colony.patches = [{"sand": Rect2(-13,-4,26,8), "limit": 24}]
+    colony.setup(venue.ground, at, venue.land.water, audio_folder)
+```
+
+Each rectangle in local XZ metres names possible **centres** relative to
+`at`. A place supplies sand clear of people, rocks and railings, with room
+for the flippers outside these rectangles. The solver checks the terrain
+under the whole length in three rows, rejects slopes over 29%, tests the
+fit of a local plane and requires at least 10 cm above still water. It
+keeps separate capsules for individual animals, even where patches touch.
+Changing the final `variation` argument changes the group. Reopening with
+the same survey and seed restores the layout. The return value is the
+number that fit, possibly zero. There are no collisions for visitors.
+Use a surveyed barrier to maintain distance.
+
+Two body meshes cover up to 80 animals, under 3,000 triangles each before
+instancing. Godot's MultiMesh and a vertex shader animate the spine,
+head, fore flippers and hind fans. Each animal has its own curl, colour
+and rhythm. Within 100 m a third mesh adds diffuse shade where the bellies
+meet the sand. It samples 65 ground points per animal in one batch.
+The 64 × 32 alpha mask fades towards the moving head and flippers.
+`Simple.shade` adapts the opacity for the Compatibility renderer.
+A single positional player starts a call after the head rises.
+Timing between calls, playback level, head and flipper movement, ages and
+mix of sexes are estimates. The animals stay hauled out. They do not
+swim, breed or move across the beach. Visibility ends at 190 m. On one
+41-animal venue Godot 4.7.2 reported about 0.2 MiB more static memory
+and 0.24 s at setup with Compatibility, 1.0 MiB and 1.39 s with Forward+.
+These are two samples on a heavily shared CPU using software rendering,
+excluding the first draw. The scripts and shader are about 16 kB before
+compression. The [optional audio bank](../../../assets/sounds/elephant_seals)
+adds 87,008 bytes of QOA plus its index. Nothing is fetched from a service.
+
+### Measurements and limits
+
+- [Tsuyuki, table 1, page 236](https://www.icrwhale.org/pdf/SC012235-240.pdf#page=2)
+  describes one captive 5–6-year-old male. Body length 4.40 m, abdominal
+  circumference 2.96 m, neck 1.67 m, fore flippers 50 and 52 cm, hind
+  flippers 66 and 70 cm. Here length runs from the base of the hind flippers
+  to the nose, with another 68 cm for the flippers. That endpoint convention
+  and the intermediate body sections are estimates. The 16-sided elliptical
+  sections reproduce both measured girths within 3 cm before posing.
+- [Oregon State, Share the Coast, page 13](https://mmi.oregonstate.edu/sites/mmi7/files/default_images/mar2020sharecoast.pdf#page=13)
+  lists reference lengths of 4.1 and 3.0 m. The same sections scaled down
+  stand in for smaller adults and juveniles. Mature males have a folded nose
+  over the upper lip. The two outside digits of the hind web are longer
+  [as described in the NOAA field guide](https://repository.library.noaa.gov/view/noaa/39015/noaa_39015_DS1.pdf#page=82).
+  The smaller heads lack that folded nose. This proxy is for a distant
+  lookout. Fine hair, wounds and individual whiskers are omitted.
+- [Andrews et al. (2000)](https://pubmed.ncbi.nlm.nih.gov/10996189/)
+  measured 9.2 ± 1.3 breaths per minute during breathing bouts in juveniles
+  resting on land. Here about 30 of every 112 seconds are active for
+  approximately 2.5 breaths per minute overall. Using the same pattern
+  for adults is an estimate. [Friends of the Elephant Seal](https://elephantseal.org/visit-the-juvenile-seals-at-the-fall-haul-out-piedras-blancas-northern-elephant-seal-rookery/)
+  describes long resting periods and brief flipper movements.
+- Colour reference only, [Sanjay Acharya's rookery photograph](https://commons.wikimedia.org/wiki/File:Northern_Elephant_Seal_rookery_at_San_Simeon.jpg),
+  CC BY-SA 4.0, inspected 29 December 2026. At 880 × 587 the 7-pixel square
+  means centred at (141,314), (246,375), (275,397) and (327,395) were
+  #b2a582, #dac792, #927f5b and #624b28. The coats reduce the warm cast
+  and leave sun and shade to the renderer. No image pixels ship in the model.
+  Original SHA-256 `7fcbd26dcc3a6da90f70af7c218dad99ee60cc4f36cb7ce70d530e68f044b17f`.
+  [DigiMorph](https://www.digimorph.org/specimens/Mirounga_angustirostris/)
+  has skeletal material. No complete measured, redistributable living body
+  for this species turned up in the engine, Godot library or free animal packs.
+
+Run `godot --headless --path . --script tests/anka_rookery.gd` for two
+invented shores, different water levels, flooded and steep ground,
+capsules, measurements, winding, call playback and window loss.

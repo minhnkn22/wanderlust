@@ -6,6 +6,8 @@ render_mode diffuse_burley;
 #include "../origin.gdshaderinc"
 
 // Made by tools/landscape/colour.py. Alpha is how green the ground is.
+// A cross-section survey instead supplies linear colour and the green fraction at its vertices.
+uniform bool sampled_colours = false;
 uniform sampler2D photo : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 // x and z of its corner, and one over its breadth and depth in metres.
 uniform vec4 photo_frame = vec4(0.0, 0.0, 0.001, 0.001);
@@ -150,7 +152,7 @@ void fragment() {
 	if (gives > 0 && finer(at.xz, gives_cell)) discard;
 	vec3 up = normalize(out_);
 	float far = length(at - CAMERA_POSITION_WORLD);
-	vec4 seen = texture(photo, (at.xz - photo_frame.xy) * photo_frame.zw);
+	vec4 seen = sampled_colours ? COLOR : texture(photo, (at.xz - photo_frame.xy) * photo_frame.zw);
 	float hidden = 0.0;
 	if (below_to > 0.0 && far < below_to) {
 		vec4 under = texture(below, (at.xz - below_frame.xy) * below_frame.zw);

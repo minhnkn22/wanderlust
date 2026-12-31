@@ -116,7 +116,7 @@ Copy the pinned addon as described in the [README](README.md). The stable Godot 
 | Open country | Hills, coast, sea and roads graded into surveyed ground, an arch bridge and a rock shed from their measures, trees and scrub where a laser saw them, ranges as far as one sees, waterfalls, and the air before them. See [tools/landscape](tools/landscape/README.md) | The box, addresses of the surveys, which plants grow there, measures of the bridge, the sea's level and swell |
 | Long roads | A road cut into stretches with all their plans written by a tool, read while one drives, and a world whose zero moves along so that nothing shakes. See [onward](addons/anka_world/onward/README.md) | The numbers of the road, the first stretch made with care, the ids of the others |
 | Architecture | Frames, panes, entrance shadows and window emission | Footprints, storeys, occupancy and period details |
-| Coast and vegetation | Shore shading, scanned sand, two beach plants, plant kits and cover recipes | Tides, surveyed shore, species, density and season |
+| Coast and vegetation | Shore shading, scanned sand, resting northern elephant seals with recorded calls, two beach plants, plant kits and cover recipes | Tides, surveyed shore, species, density and season |
 | Car parks | Ground, kerbs, stalls and paint with their real slopes and stains, cars that stand in them, whole nearby and light further off | An outline over an aerial photograph, a survey if there is one, how full it is, the colours beside each other |
 | Stones | Scanned boulders at measured places and sizes, wet up to the tide | Rows from a laser survey or a photograph, the ground, the tones of the local stone |
 | Cars | A whole car from its folder: paint, glass, lamps, springs, cabin, mirrors, wipers and wet glass, contact and recovery, and traffic drawn with such cars. See [vehicles](addons/anka_world/vehicles/README.md) | Photographs and published sizes, a sheet of parts and finishes, paints that are common there, a number plate |
@@ -395,6 +395,10 @@ Prove the change in two contexts, including a synthetic fixture without game con
 - Two-context evidence, performance, fallback and known regressions
 - Consumer pin, package verification, rollback revision and next decision
 
+### Bring a car into a local survey
+
+Survey an aisle, a bay and the two directions of the road beside it. Keep the connection point identical, use the live ground to fit wheels and stop at the survey edge. The [shore access loader](addons/anka_world/shore/README.md#from-the-road-to-a-bay) makes a small streets network for either driving side. Check that a turn can be completed at the vehicle’s real wheelbase and that someone can get out on foot. A line on the map alone cannot establish that.
+
 ### Jump to a distant point before testing the crossing
 
 Exercise both the ordinary drive across an overlap and a restart beyond all resident stretches. Check the old vehicles’ world poses and verify that references disappear when traffic leaves the old lanes. For the return drive, include the distance to the first legal turning point when choosing the test deadline.
@@ -414,3 +418,14 @@ a fresh load as well as the number of pipelines prepared. A successful link
 and a complete frame buffer alone cannot tell whether an integer vertex input
 got a floating point value. The play tools describe how to keep the drawing
 context intact even when the game left a vertex array disabled.
+
+### Carry a moving vehicle onto another map
+
+Use the incoming directed lane and its distance along the centreline. Keep the speed in m/s. When the traffic is shared, use the street driver's `carry_over`. When the map has its own traffic, place the car on clear ground, restore its forward speed, then ask it to `go` to a point ahead. Keep the crossing away from junctions. The [street driver](addons/anka_world/streets/README.md#pick-up-a-route-while-moving) preserves the incoming pose on a matching lane. Test the first pose the traffic returns, the speed after a few frames, and the same crossing in reverse.
+
+### A waterside stop on the small map
+
+When a walker has left all the traffic lanes behind, put the water under the
+pier on the chart too. Use the same decoded ground and tide as the scene in
+`Chart.water(land.heights, land.water, stride)`. Draw surveyed paths, the deck
+and the next activity above it with [the chart](addons/anka_world/interface/README.md#water-on-the-chart).

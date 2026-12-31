@@ -14,8 +14,10 @@ var pad := Vector2(18, 12)
 var ink := Color("fffaf2")
 var plate := Color(0.03, 0.06, 0.075, 0.72)
 var cap := Color(1, 1, 1, 0.14)
-## Width of each column. Items then sit in a table instead of flowing.
+## Minimum width of each column, including the gap before the next one.
+## A nonempty array sets a table. A heading or key can widen its column.
 var columns := PackedFloat32Array()
+var _widths := PackedFloat32Array()
 var rows: Array = []
 ## The same words without the drawing, for checks and screen readers.
 var text := ""
@@ -75,9 +77,17 @@ func _row(row: Array) -> float:
 func measure() -> Vector2:
 	if rows.is_empty(): return Vector2.ZERO
 	var wide := 0.0
-	for width in columns: wide += width
+	_widths = columns.duplicate()
 	if columns.is_empty():
 		for row in rows: wide = maxf(wide, _row(row))
+	else:
+		for row in rows:
+			if row.size() > _widths.size(): _widths.resize(row.size())
+		for row in rows:
+			for i in row.size():
+				var space := gap if i + 1 < _widths.size() else 0.0
+				_widths[i] = maxf(_widths[i], ceilf(_item(row[i]) + space))
+		for width in _widths: wide += width
 	return Vector2(wide, rows.size() * (_line() + leading) - leading) + pad * 2.0
 
 
@@ -113,5 +123,5 @@ func _draw() -> void:
 			else:
 				draw_string(face, Vector2(x, y + drop), item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, shade)
 			x += _item(item) + gap
-			if columns and i < columns.size(): start += columns[i]
+			if i < _widths.size(): start += _widths[i]
 		y += tall + leading

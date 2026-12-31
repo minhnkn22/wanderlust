@@ -218,8 +218,18 @@ func _still_there() -> Array:
 
 ## Keep another material that includes sky.gdshaderinc in step, for as long as somebody else holds it.
 func bind(material: ShaderMaterial) -> void:
-	_followers = _followers.filter(func(one): return one.get_ref() != null)
-	_followers.append(weakref(material))
+	# Several streamed sections can share one finish. Keep a single weak
+	# reference, still refreshing the static inputs on a second bind.
+	var found := false
+	var count := 0
+	for handle in _followers:
+		var live = handle.get_ref()
+		if live == null: continue
+		if live == material: found = true
+		_followers[count] = handle
+		count += 1
+	_followers.resize(count)
+	if not found: _followers.append(weakref(material))
 	for parameter in _static:
 		material.set_shader_parameter(parameter, _static[parameter])
 

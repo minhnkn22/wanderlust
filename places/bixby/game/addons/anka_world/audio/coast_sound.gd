@@ -50,6 +50,7 @@ var _shore := PackedFloat32Array()
 # How much longer the way over the ground was to each piece when it was last looked at.
 var _more := PackedFloat32Array()
 var _ground: Object
+var _incremental := false
 var _level := 0.0
 var _bank: Bank
 var _loud := NONE
@@ -86,6 +87,7 @@ func setup(bank: Bank, shore: Dictionary, ground: Object) -> void:
 ## Another shore, or other ground.
 func along(shore: Dictionary, ground: Object) -> void:
 	_level = shore.level
+	_incremental = shore.get("incremental", false)
 	_shore.clear()
 	for row in shore.shore: _shore.append_array([row[0], row[1], row[2], maxf(row[3], LEAST) ** 0.885])
 	_ground = Underfoot.grid(ground)
@@ -98,10 +100,14 @@ func carry_over(shore: Dictionary, ground: Object, by := Vector3.ZERO) -> void:
 	var stood := _ear
 	var heard := [roar, hiss, spread, _near, _near_level]
 	_level = shore.level
+	_incremental = shore.get("incremental", false)
 	_shore.clear()
 	for row in shore.shore: _shore.append_array([row[0], row[1], row[2], maxf(row[3], LEAST) ** 0.885])
 	_ground = Underfoot.grid(ground)
 	_more.resize(_shore.size() / 4)
+	if _shore.is_empty():
+		_forget()
+		return
 	_more.fill(0.0)
 	_begin()
 	roar = heard[0]
@@ -165,6 +171,7 @@ static func edge(more: float, half_wave: float) -> float:
 ## What reaches over the line for GAP metres is seen, for a long way for a fortieth of it, and then its highest part is looked for.
 func detour(a: Vector3, b: Vector3) -> float:
 	var long := a.distance_to(b)
+	if not is_finite(long) or long <= 0.0: return 0.0
 	var gap := maxf(GAP, long * 0.025)
 	var most := -INF
 	var half := maxf(long * 0.5, 0.01)
@@ -256,7 +263,12 @@ func sync(dt: float, ear: Vector3, loss := 0.0) -> void:
 	if ear.distance_to(_ear) > 60.0:
 		# Somewhere else: what was still to be heard there stays there.
 		_forget()
-		listen(ear)
+		if _incremental:
+			# A long stretch on a triangulated surface can require thousands of
+			# probes. Start the first round on the same budget as later rounds.
+			_go(ear, budget)
+			_ear = ear
+		else: listen(ear)
 	else:
 		_go(ear, budget)
 		_ear = ear

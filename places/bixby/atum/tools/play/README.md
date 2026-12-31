@@ -59,6 +59,14 @@ laptop. It suits somebody who is to look at a build today, without a package to 
 | `onward/later.gd` | In the game: files that come while one plays, and whole folders as one parcel |
 | `parcel.gd` | Makes such a parcel |
 
+**If loading fails.** Export with `web/shell.html` and put `steady.js` and
+`ahead.js` beside the engine script. A missing script, unsupported browser
+feature or rejected startup leaves a message in place of the progress bar.
+The page observes a separate `boot.pck` alongside the main download and
+stops its 100 ms timer on failure. It adds no requests or timeout. The
+loader still retries broken transfers and can skip the optional shader list.
+Once Godot starts, the game handles its own errors.
+
 **Shaders made ahead.** Godot makes a shader when something is first drawn with it and waits until it is there. In Malibu that froze a first visit for about a minute at the start, for ten seconds at dusk and up to six on the road. Each kept WebGL program costs about 1 MB in the renderer and GPU processes, and a full list for every hour and both screen densities has over two thousand, of which a morning drive uses only about six hundred. `ahead.js` therefore tags each program by **screen density** (ordinary `dpr <= 1` vs dense `dpr > 1`) and by **occasion** (`early` before `seen()`, `drive` after `seen()`, plus named occasions such as `dark`, `rain`, `foot`, `foot_dark`, `foot_rain`).
 
 - **Recording:** set `window.atumAheadRecord = true` before the page begins, call `atumAhead.seen()` as soon as the first picture is there, and call `atumAhead.at(name)` whenever the occasion changes (both `linkProgram` and `useProgram` mark the active occasion and density). Save `atumAhead.list()` as `programs.json` beside the page. Record once on an ordinary screen and once on a dense screen, ending with an ordinary drive from the beginning on the dense screen so `early` and `drive` stay in drive order. Write the list again after shaders change.

@@ -18,7 +18,7 @@ from shapely.strtree import STRtree
 
 from tools.solids.glb import save
 from . import envelope
-from .ground import Mesh, Slope, compose, kerbs, paint, picture
+from .ground import Mesh, Slope, compose, divide, inlays, kerbs, paint, picture
 from .town import HERE, Map, buildings, cut, join, lanes, less, narrow, network, polygons, pull_back
 
 VERSION = 1
@@ -139,6 +139,11 @@ def build(folder, out, more=None, changes=None):
     source = json.loads((folder / "map.json").read_text())
     town = Map(folder / "map.osm", changes)
     town.place(source["box"], source.get("strip"))
+    strips = inlays(town.changes.get("inlays", []), town.plane)
+    kinds_of = list(rules["sheet"]) if isinstance(rules["sheet"], list) else []
+    if isinstance(rules["sheet"], list) and (not 1 <= len(kinds_of) <= 32 or
+            not all(isinstance(k, str) and k for k in kinds_of) or len(set(kinds_of)) != len(kinds_of)):
+        raise SystemExit("A sheet needs up to 32 distinct finish names")
     heights = surveyed(folder)
     made = lanes(town, rules)
     if rules["country"]:
@@ -198,7 +203,7 @@ def build(folder, out, more=None, changes=None):
     fronts(houses, streets)
 
     target, out = out, Path(tempfile.mkdtemp(prefix="town", dir=above))
-    size, sections, levels, walls, kinds_of = rules["section"], [], b"", [], []
+    size, sections, levels, walls = rules["section"], [], b"", []
     x0, z0, x1, z1 = town.box.bounds
     for house in houses:
         c = house["shape"].centroid
@@ -220,7 +225,9 @@ def build(folder, out, more=None, changes=None):
             part = cut(shape, tile)
             up = cut(part, ground["raised"]) if finish not in ("road", "concrete_road", "water", *lines) else None
             for piece, lift in ((part, 0.0),) if up is None else ((up, rules["kerb"]), (less(part, ground["raised"]), 0.0)):
-                if piece.area > 1e-3: meshes.setdefault(finish, Mesh()).level(piece, slope, lift)
+                if piece.area <= 1e-3: continue
+                for surface, part in divide(piece, finish, strips.get(finish, ())):
+                    meshes.setdefault(surface, Mesh()).level(part, slope, lift)
         for a, b in kerbs(ground, slope, tile):
             low = [float(slope(*p)) for p in (a, b)]
             meshes.setdefault("kerb", Mesh()).wall(a, b, low, [y + rules["kerb"] for y in low])
@@ -246,7 +253,9 @@ def build(folder, out, more=None, changes=None):
             flat = [k for k in sorted(kept) if k not in ("wall", "roof", "water")]
             sheet = Mesh()
             for k in flat:
-                if k not in kinds_of: kinds_of.append(k)
+                if k not in kinds_of:
+                    if len(kinds_of) == 32: raise SystemExit("Over 32 different finishes on one street sheet")
+                    kinds_of.append(k)
                 _, at, normal, uv, index = kept.pop(k).piece(k)
                 sheet.add(at, normal, np.column_stack([np.full(len(at), kinds_of.index(k)), uv[:, 1] * (k == "kerb")]), index)
             if sheet.count: kept["sheet"] = sheet

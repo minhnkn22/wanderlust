@@ -50,6 +50,67 @@ A saved game names the stretch beside the place. Read it before anything is buil
 `start()` in a running game, to load one or to look at another place, may let go of the town that a ride still stands in. Carry the ride over afterwards, as in
 `moved`, with `by` from the old `origin` to the new one. If `start()` returns false, nothing has changed: tell `keep.refuse(slot, why)`, or the next save overwrites a game that only lacks its stretch.
 
+## Surveyed road
+
+`profile_road.gd` extends this same road for a sequence of [surveyed profiles](../../../tools/landscape/README.md#connecting-adjacent-lanes). Use one driver, one walker and one place-specific appearance while the origin moves. Store a saved position as a section ID plus a local pose and the catalogue stamp, or register it by station and direction.
+
+```gdscript
+const ProfileRoad := preload("res://addons/anka_world/onward/profile_road.gd")
+
+func open_survey(parent: Node, folder: String, appearance: Dictionary, queue, station_m: float):
+    var road := ProfileRoad.new()
+    road.look = appearance
+    road.options = {"side":"right", "speed":18.0, "budget_usec":4000}
+    road.later = queue
+    parent.add_child(road)
+    if not road.open(folder.path_join("index.json"), folder):
+        road.queue_free()
+        return null
+    var id := road.locate(station_m)
+    road.bring(id)
+    while not road.ready_stretch(id) and not road.failed_stretch(id):
+        await parent.get_tree().process_frame
+    if road.failed_stretch(id) or not road.start(id,road.pose_at(station_m).origin):
+        road.queue_free()
+        return null
+    return road
+```
+
+Use `null` for a local queue. For a browser, the existing `Later` fetches two files per section. Keep the index and its one links file local. The index path and the directory of remote sections may differ. `bring` makes one bounded request, which a later choice or `cancel_bring` can supersede. Both byte counts and hashes must agree. The current section survives a rejected or timed-out load. Use `trim_to_current` when leaving. A synchronous local `start` can finish behind a curtain.
+
+- `road.row(id)` gives the catalogue entry. `locate(m)` uses the section beginning at the given station when two share it. `station(p)` returns the distance in metres for a point in the current frame. At a grade separation pass the body's actual height. When a bridge and the road beneath it belong to different loaded sections, `whose(p)` and the footing select the nearer deck vertically.
+- `pose_at(m, step, lateral_m)` gives a transform in the current frame. A positive step follows increasing station. A negative step faces the other way. Omit the offset to use the place's driving side. An explicit lateral offset always uses the survey's positive right axis. The section must already be loaded. `onward(step)` reaches into the measured overlap so the driver keeps moving through a change of frame.
+- Call `occupy` with the player's and car's positions before `cross(body)`, and `follow(dt,eye)` afterwards. Carry the player, traffic, driver and other local positions in the `moved` handler as on the ordinary road. Install `here.town.footing` for the walker and `here.net` for traffic. At most two published stretches remain. An occupied neighbour cannot be evicted. Hold movement where `whose(point)` is absent until the next section is ready.
+- `here.scene` supplies the [land, plants and deck](../landscape/README.md#building-the-surroundings). Pass through its `paint`, `green`, `plants` and `water` settings in `options`. The existing `came` and `left` signals let the caller install and remove plants or other local detail. Set `options.credit` to the map notice. `look.sea` uses the current terrain's depth mask with the shared moving sea. The first coastal section prepares the sea in its ordinary build queue. Pass `look.bind` to carry the same haze across the horizon. Changes of frame keep the swell phase and update the bed in the new coordinates.
+- For a place using the shared roadside renderer, set `options.roadside` to that script and `options.verge` to its appearance. Measured rails use one visual and collision definition. A plain beam and posts work when no renderer is supplied. Estimated fallback dimensions are 0.79 m high, 0.31 m deep and 1.905 m between posts. Set `options.rail_spacing` in metres to change the spacing with either renderer. A measurement inside the outer lane is moved just beyond the driving surface. The road builder adds no rails from scenery alone.
+- An interior rail cut shares one post. Both wall builders continue through it. In a roadside sheet, `entry_dir` or `exit_dir` is an optional unit tangent `[x,z]` at a cut, directed along the points. Real ends still taper to the ground.
+- On an odd lane count, the guiding lane leaves room for the first dash on the busier side. During a taper, a stripe fades in as space per lane reaches 2.4 to 2.6 metres. No extra width is added to the surveyed road.
+- The network supplies a through lane in each direction, with the same straight connectors and terminal traffic exits as town roads. Additional observed lanes are drawn and can be driven manually. Junction turns, a divided median and lane changes need local street design. Set the speed in metres per second. Pedestrian contacts use the drawn triangles and the shared footing, including both sides of a loaded join.
+- The network takes ownership of its lane array when loading begins. If a restart evicts the old section before `Traffic.carry_over`, the old lanes stay readable through the last vehicle's handoff.
+- `shore()` gives the [coast sound reader](../audio/README.md#a-coast-and-birds) the length and estimated exposure of each run of observed shore, once per span even at a change of origin. Runs group about 24 m of line, following the size in `tools/landscape/shore.py`. A missing crossing, a change of side or a jump beyond three station spacings and 24 m breaks the line. Exposure uses the projection of the swell onto the landward direction of the cross section. A profile alone cannot measure shelter by a distant headland. `height_at` samples the indexed bare terrain directly, including the seabed. The sound reader budgets the first round and subsequent rounds alike.
+- A spatial index uses 48 m blocks. Preparation is incremental, with a default target of 4,000 microseconds per frame. A batch completes before returning. Allow separately for decompression, mesh upload, scans and first shader use. One pending load and two published scenes are the upper bounds. `tests/anka_profile_drive.gd` exercises the same ground, traffic and autonomous driver in a winding climb and an estuary crossing, in opposite directions and on different driving sides.
+
+### Plants on a profile road
+
+Set the following before calling `open` on a profile road. Use the species names in the regional `planting.json` and supply the folder through the existing `look.plants.folder`.
+
+```gdscript
+road.options.plants = {"T":9.0, "G":5.0}
+road.options.growth = {
+    "kinds":["spire", "broom", "rush"],
+    "cover":{"T":{"kind":"spire", "height":[6.,10.], "breadth":[4.,6.], "clearance":4., "scatter":2.5},
+             "G":{"pick":["broom","rush"], "height":[.6,1.], "breadth":[.8,1.5], "rate":.7}},
+    "fixed":{"hill":[["spire",32.,-12.,0.7,9.2,5.0]]},
+    "view":{"variants":1, "near":22., "mid":90., "far":750., "tile":144., "spend":.9}
+}
+```
+
+`plants` maps cover letters to spacing in metres. `growth.cover` supplies the corresponding species and dimensions. `rate` in [0,1] thins roots deterministically. `scatter` moves estimated roots by up to the specified metres, capped at 40% of the spacing and rounded to the nearest 1/32 m on each axis. It keeps each plant on the same cover and samples its new ground height. `green:true` screens out grey samples of developed ground. `clearance` checks the road under a crown at four offsets in metres. `fixed` adds observations by section id, each row giving kind, local x and z, turn in radians, height and breadth in metres. A known crown takes precedence over estimates under it. Trees avoid buildings, travel lanes and surveyed paving. They are scenery without trunk colliders.
+
+`plants_in(Rect2)` returns the current world rows for [Thicket](../planting/thicket.gd), including the ground height and species index. It works without plant meshes. With a folder the road grows one shared Thicket according to `growth.view`. The ordinary road calls to `follow` and `light` update its tiles and illumination. A new neighbour shares the active world frame and duplicate seam positions are drawn once. Eviction and rebasing invalidate only affected tiles within sight. Each retained root uses eight floats plus sparse grid entries. Budget separately for the shared species meshes and foliage atlas, which are loaded once per open road.
+
+The road calls `look.bind` once per shared surface material across section changes and return visits. Keep the same callback and regional materials for the life of the road. Local materials remain with their own section.
+
 ## What was measured
 
 Checked by `tests/road.py` and `tests/anka_onward.gd` on two invented roads, one south along a coast, one east over dry ground at 1,200 m on the other side of the earth, driven on the left. On California's Highway 1, from

@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/impact/living.gd" id="1_street"]
+
+[node name="Junction" type="Node"]
+script = ExtResource("1_street")
+open_junction = true

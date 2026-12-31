@@ -381,14 +381,15 @@ static func _box(part: Array, foot: Vector3, along: Vector3, out: Vector3, half:
 
 
 ## The rails as walls for streets/footing.gd, `add_walls`: rows of x, z, x, z, the height of the beam's top and of the road less a hand, one for each span between two posts.
-## The first and the last span of a rail go down into the ground and stop nobody.
+## The first and last spans taper into the ground unless a rail continues into the next sheet.
+## An optional entry_dir or exit_dir gives the common tangent [x,z] in the direction of the points.
 func walls(sheet: Dictionary) -> Array:
 	if profile.is_empty(): open()
 	var out := []
 	for rail: Dictionary in sheet.get("rails", []):
 		var flat: Array = rail.points
 		if flat.size() >= 3 and not _mine(flat[0], flat[2]): continue
-		for i in range(1, flat.size() / 3 - 2):
+		for i in range(0 if rail.has("entry_dir") else 1, flat.size() / 3 - (1 if rail.has("exit_dir") else 2)):
 			var a := Vector3(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2])
 			var b := Vector3(flat[i * 3 + 3], flat[i * 3 + 4], flat[i * 3 + 5])
 			out.append([a.x, a.z, b.x, b.z, maxf(a.y, b.y) + profile.rail.top, minf(a.y, b.y) - 0.1])
@@ -416,8 +417,11 @@ func _rail(rail: Dictionary, ground: Callable, parts: Dictionary, wave: Array) -
 	if n < 3 or not _mine(flat[0], flat[2]): return
 	var at: Array[Vector3] = []
 	for i in n: at.append(Vector3(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]))
+	var start := -2 if rail.has("entry_dir") else 0
+	var finish := n + 1 if rail.has("exit_dir") else n - 1
 	for i in n:
 		var way := (at[mini(i + 1, n - 1)] - at[maxi(i - 1, 0)])
+		if i == 0 and start < 0: way = Vector3(rail.entry_dir[0],0,rail.entry_dir[1])
 		way.y = 0.0
 		way = way.normalized()
 		# The road is to the left of the way the points run.
@@ -427,18 +431,20 @@ func _rail(rail: Dictionary, ground: Callable, parts: Dictionary, wave: Array) -
 		var part: Array = parts[key]
 		# How high the beam's middle is here: down to the ground at both ends.
 		var foot := Vector3(at[i].x, minf(ground.call(at[i].x, at[i].z), at[i].y), at[i].z)
-		var end := mini(i, n - 1 - i)
+		var end := mini(i - start, finish - i)
 		var high: float = (p.top - d) * minf(end / 2.0, 1.0) + d * 0.3
-		if end > 0:
+		# At a cut only the following section owns the post.
+		if end > 0 and i < n - 1:
 			_box(part, foot, way, face, p.post * 0.5, -0.1, at[i].y - foot.y + high + d * 0.6, p.wood)
 			_box(part, foot + face * (p.post.y * 0.5 + p.block * 0.5), way, face, Vector2(p.post.x, p.block) * 0.5, at[i].y - foot.y + high - d, at[i].y - foot.y + high + d, p.wood)
 		if i == n - 1: continue
 		var next := at[i + 1]
 		var way2 := (at[mini(i + 2, n - 1)] - at[i])
+		if i == n-2 and finish >= n: way2 = Vector3(rail.exit_dir[0],0,rail.exit_dir[1])
 		way2.y = 0.0
 		way2 = way2.normalized()
 		var face2 := Vector3(way2.z, 0.0, -way2.x)
-		var end2 := mini(i + 1, n - 2 - i)
+		var end2 := mini(i + 1 - start, finish - 1 - i)
 		var high2: float = (p.top - d) * minf(end2 / 2.0, 1.0) + d * 0.3
 		var out: float = p.post.y * 0.5 + p.block
 		for k in wave.size() - 1:

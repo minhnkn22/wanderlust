@@ -13,6 +13,7 @@ extends RefCounted
 ## (Campbell 1974, CRASH3), so 56 km/h into a wall takes 41 cm off the nose of a Model Y as in its test. Behind what is pressed the car is squeezed over three times that depth, but not beyond the
 ## windscreen as long as there is room before it. See README.md for the tests.
 
+const Sections := preload("sections.gd")
 const Bodywork := preload("../dressing/bodywork.gd")
 
 signal changed
@@ -44,6 +45,7 @@ const LAMP := 0.05 # ESTIMATE
 const TAP := 5.0 # J on a pane of a side window. ESTIMATE
 const ROOM := 0.05 # metres between a tyre and what has been pushed against it. ESTIMATE
 const SAG := 0.075 # metres that a wheel without air stands lower. ESTIMATE
+const FAILURE := .18 # m displaced at the hub before suspension collapse. Estimate.
 const TYRE := 0.3 # metres of bending across a wheel that tear its tyre. ESTIMATE
 const SKIN := 190e3 # N/m of a door's skin pressed in at one place: 4 cm for 150 J. ESTIMATE
 const DOOR := 0.16 # metres that a panel can go in before it lies on what is behind it. ESTIMATE
@@ -53,9 +55,26 @@ const MOST := 2.5 # m/s2 that broken wheels hold it back at most: it can always 
 const ENDS := 0.3 # metres into the front after which it drives no more. ESTIMATE: airbags fire far below that, and an electric car then cuts its battery off
 
 var folder := ""
+## Weight the actual footprint on a loaded nose. Opt in before pressing or
+## restoring a wreck. Keep it stable for the lifetime of a saved vehicle.
+var continuous_front := false
+var fold_corners := false # vertical crease where an end and a flank both compress
+var sheet_metal := false # opt in before wearing the wreck
+var layered_glass := false # retain a torn laminated windscreen
+# Cumulative grids after each damaged face. A later blow to a side
+# reuses the unchanged work of the two ends, including their lid folds.
+var _prefix := {}
+var _start := 0
+var _mask := -1
+var _pending_bend := false
+var loading_front := false # the current update already represents one physical increment
 var form: Dictionary
 ## Metres that the nose, tail, left, right and roof are in, at most.
 var depth := PackedFloat32Array([0, 0, 0, 0, 0])
+## Residual upward bends at the four ends of the lower rails, in the order
+## front left, front right, rear left, rear right. Independent of roof crush.
+var rails := Vector4.ZERO
+var sections: Sections
 ## Numbers of the panes and lamps in `form` that are gone.
 var gone := {}
 ## Cracks in what holds together: Vector4(place, how far they run).
@@ -70,24 +89,41 @@ var _picture: ImageTexture3D
 static var _forms := {}
 
 
-func _init(of := "") -> void:
-	if of: setup(of)
+func _init(of := "", grid := {}) -> void:
+	if of: setup(of, grid)
 
 
-func setup(of: String) -> void:
+## An optional calibrated panel grid shares the current glass, wheel and
+## strength data. Never modify the shared shape used by other drivers.
+func setup(of: String, grid := {}) -> void:
 	folder = of
 	form = shape_of(of)
+	if grid:
+		form = form.duplicate()
+		form.merge(grid, true)
+	if sections: sections = Sections.new(form)
 	heal()
+
+
+## Enable before wearing the wreck, the first press or restore.
+func enable_sections() -> void:
+	if not sections: sections = Sections.new(form)
 
 
 ## Whole again.
 func heal() -> void:
+	_prefix.clear()
+	_start = 0
+	_picture = null
+	_pending_bend = false
 	_k.clear()
 	for face in 5:
 		var none := PackedFloat32Array()
 		none.resize(_columns(face).x * _columns(face).y)
 		_k.append(none)
 	depth.fill(0.0)
+	rails = Vector4.ZERO
+	if sections: sections.clear()
 	gone.clear()
 	cracks.clear()
 	flat.clear()
@@ -99,7 +135,12 @@ func whole() -> bool: return _field.is_empty() and gone.is_empty() and cracks.is
 
 
 ## For a saved game, and back.
-func state() -> Dictionary: return {} if whole() else {"pressed": _k.duplicate(true), "depth": depth.duplicate(), "gone": gone.keys(), "cracks": cracks.duplicate(), "flat": flat.keys()}
+func state() -> Dictionary:
+	if whole(): return {}
+	var out := {"pressed": _k.duplicate(true), "depth": depth.duplicate(), "gone": gone.keys(), "cracks": cracks.duplicate(), "flat": flat.keys()}
+	if rails != Vector4.ZERO: out.rails = rails
+	if sections and sections.work>0.: out.sections = sections.state()
+	return out
 
 
 func restore(from: Dictionary) -> void:
@@ -110,6 +151,8 @@ func restore(from: Dictionary) -> void:
 	if pressed.size() == 5 and range(5).all(func(i): return pressed[i].size() == _k[i].size()):
 		_k = pressed.duplicate(true)
 		depth = PackedFloat32Array(from.get("depth", depth))
+		rails = from.get("rails", Vector4.ZERO)
+		if sections: sections.restore(from.get("sections",{}), rails)
 	for i in from.get("gone", []): if i < form.panes.size(): gone[i] = true
 	cracks.assign(from.get("cracks", []))
 	for key in from.get("flat", []): flat[key] = true
@@ -165,19 +208,40 @@ func _point(at: Vector3, way: Vector3, energy: float, came: Dictionary, pierces 
 ## Something comes into the car along `way` at `at` and leaves `energy` joules in it. `patch`: `wide` metres to each side (INF: a wall), `low` and `high` above the road, `normal` of its face
 ## towards the car if it stands askew. Returns the metres that it went in further than before.
 func press(at: Vector3, way: Vector3, energy: float, patch := {}, came := {"broke": [], "flat": []}) -> float:
-	var further := _press(at, way, energy, patch, came)
-	if further > 0.0: changed.emit()
+	var batch: bool = patch.get("plastic",false) and patch.get("batch",false)
+	if _pending_bend and not batch: flush_batch()
+	var further := _press(at, way, energy, patch, came, batch)
+	if further > 0.0 and not batch:
+		loading_front = patch.get("plastic",false)
+		changed.emit()
+		loading_front = false
 	return further
 
 
-func _press(at: Vector3, way: Vector3, energy: float, patch: Dictionary, came: Dictionary) -> float:
+## Simultaneous plastic loads share the same pre-contact surface. The
+## solver advances each column's work immediately, then samples the
+## resulting surface once for all the panes, tyres and visible geometry.
+## Call after the last load on this body, before reporting any collision.
+func flush_batch(came := {"broke": [], "flat": []}) -> void:
+	if not _pending_bend: return
+	_pending_bend = false
+	_bend()
+	_judge(came)
+	loading_front = true
+	changed.emit()
+	loading_front = false
+
+
+func _press(at: Vector3, way: Vector3, energy: float, patch: Dictionary, came: Dictionary, batch := false) -> float:
 	if not energy > 0.0 or form.is_empty() or not (at.is_finite() and way.is_finite()) or way.length() < 0.1: return 0.0
 	var face := face_of(way)
 	var many := _columns(face)
 	var a := _along(face)
 	var u := 2 if a == 0 else 0
 	var h := 2 if a == 1 else 1
-	var law: Array = form.crush.get(NAMES[face], CRUSH[NAMES[face]]).map(func(x): return x * CURVED[NAMES[face]])
+	var law: Array = form.crush.get(NAMES[face], CRUSH[NAMES[face]])
+	var yield_force: float = law[0] * CURVED[NAMES[face]]
+	var hardening: float = law[1] * CURVED[NAMES[face]]
 	var wide: float = patch.get("wide", INF)
 	var low: float = patch.get("low", 0.0) if h == 1 else at.z - wide
 	var high: float = patch.get("high", INF) if h == 1 else at.z + wide
@@ -186,24 +250,38 @@ func _press(at: Vector3, way: Vector3, energy: float, patch: Dictionary, came: D
 	var into: Vector3 = patch.normal if patch.has("normal") else way
 	var tilt := 0.0
 	if wide > 0.3 and absf(into[a]) > 0.2: tilt = clampf(-into[u] / absf(into[a]), -1.5, 1.5)
-	var rows := [] # column, how far its metal is from the face, share of the strength, how much later it is met, its depth now
+	var weighted:bool = continuous_front and face == FRONT and not patch.get("skin", false)
+	# Column, distance from face, strength share, tilt offset, current depth, coverage.
+	var rows := []
+	# The vertical strength profile is common to every column on this face.
+	var profile := PackedFloat64Array()
+	for j in many.y: profile.append(_strength(j, h))
+	var surface: PackedFloat32Array = form.near[face]
+	var pressed: PackedFloat32Array = _k[face]
+	var origin: Vector3 = form.from
 	var lead := -INF
 	for i in many.x:
-		var there: float = form.from[u] + i * step[u]
+		var there: float = origin[u] + i * step[u]
 		if absf(there - at[u]) > wide + step[u] * 0.5: continue
+		# Each partially loaded column has a continuous ramp across its cell.
+		# Use the same coverage in the work integral and in the final shape.
+		var cover := 1.
+		if weighted and is_finite(wide):
+			cover = clampf((wide - absf(there-at[u])) / step[u] + .5, 0., 1.)
+			if cover <= 0.: continue
 		var strong := 0.0
 		# What lies far behind the front of its column, such as the back of a grille, bears nothing.
 		var first := INF
-		for j in many.y: if _strength(j, h) == 1.0 or h != 1: first = minf(first, form.near[face][i + j * many.x])
-		for j in many.y: strong += _strength(j, h) if form.near[face][i + j * many.x] < first + BEHIND else 0.0
+		for j in many.y: if profile[j] == 1.0 or h != 1: first = minf(first, surface[i + j * many.x])
+		for j in many.y: strong += profile[j] if surface[i + j * many.x] < first + BEHIND else 0.0
 		if strong <= 0.0: continue
 		for j in many.y:
 			var col := i + j * many.x
-			var near: float = form.near[face][col]
-			var up: float = form.from[h] + j * step[h]
+			var near: float = surface[col]
+			var up: float = origin[h] + j * step[h]
 			if not is_finite(near) or up < low - step[h] * 0.5 or up > high + step[h] * 0.5: continue
-			var k: float = _k[face][col]
-			rows.append([col, near, (_strength(j, h) / strong if near < first + BEHIND else 0.0) * step[u], tilt * there, k * _share(near, k, face)])
+			var k: float = pressed[col]
+			rows.append([col, near, (profile[j] / strong if near < first + BEHIND else 0.0) * step[u], tilt * there, k * _share(near, k, face), cover])
 			lead = maxf(lead, tilt * there - near)
 	if rows.is_empty(): return 0.0
 	var least := 0.0
@@ -213,35 +291,67 @@ func _press(at: Vector3, way: Vector3, energy: float, patch: Dictionary, came: D
 		for row in rows: if lead - row[3] + row[1] < 0.03: was = maxf(was, row[4])
 		if energy <= POPS: return 0.0
 		least = maxf(minf(sqrt(was * was + 2.0 * (energy - POPS) / SKIN), DOOR), was)
-		return _pushed(face, rows, least, lead, came)
+		return _pushed(face, rows, least, lead, came, batch)
 	# What springs back again.
 	var width := {}
-	for row in rows: if row[1] < 0.35: width[row[0] % many.x] = row[2]
-	var left: float = energy - 0.5 * law[0] * law[0] / law[1] * step[u] * width.size() * (0.2 if wide < 0.3 else 1.0)
+	for row in rows: if row[1] < 0.35: width[row[0] % many.x] = row[5]
+	var loaded := 0.
+	for share in width.values(): loaded += share
+	var elastic := smoothstep(.16,.44,wide)*.8+.2 if weighted else (.2 if wide < .3 else 1.)
+	# A compliant impact has already set aside its recoverable energy.
+	var left: float = energy if patch.get("plastic",false) else energy - .5 * yield_force * yield_force / hardening * step[u] * loaded * elastic
 	if left <= 0.0: return 0.0
+	# Share the available plastic work. A skin-only dent returns above.
+	# Vertical strokes are already paid for by the independent shell law.
+	var advance := 0.
+	if sections and face != TOP:
+		var before := sections.offset(at)
+		var paid := sections.absorb(at,way,wide,left)
+		left -= paid
+		if face<=REAR:
+			# The old end curve included both panels and rail collapse.
+			# Retain the calibration once the beam takes a separate stroke.
+			hardening *= 1.50 if face==FRONT else 1.37
+		if paid > 0.: advance = sections.offset(at).distance_to(before)
 	var most: float = form.size[a] * (0.42 if a == 2 else 0.6 if a == 0 else 0.5)
 	# What came in from the other side is in the way.
-	if a != 1: most = clampf(form.size[a] * 0.75 - depth[face ^ 1], 0.0, most)
+	if a == 1: most = minf(most, patch.get("ceiling", most))
+	else: most = clampf(form.size[a] * 0.75 - depth[face ^ 1], 0.0, most)
+	# Retain every surface for the final displacement. Only the load-bearing
+	# columns can contribute to the work integral. Keep their data at full
+	# precision and in contact order throughout all 18 bisection steps.
+	var contacts := PackedFloat64Array()
+	for row in rows:
+		if row[2] == 0.: continue
+		for j in range(1,6): contacts.append(row[j])
 	for i in 18:
 		var mid := (least + most) * 0.5
 		var work := 0.0
-		for row in rows:
-			var c: float = mid + row[3] - lead - row[1]
-			if c > row[4]: work += row[2] * (law[0] * (c - row[4]) + 0.5 * law[1] * (c * c - row[4] * row[4]))
+		for r in range(0, contacts.size(), 5):
+			var c := (mid + contacts[r+2] - lead - contacts[r]) * contacts[r+4]
+			var before := contacts[r+3]
+			if c <= before: continue
+			work += contacts[r+1] * (yield_force * (c - before) + 0.5 * hardening * (c * c - before * before))
+			if work >= left: break
 		if work < left: least = mid
 		else: most = mid
-	return _pushed(face, rows, least, lead, came)
+	return _pushed(face, rows, least, lead, came, batch, advance)
 
 
-func _pushed(face: int, rows: Array, deep: float, lead: float, came: Dictionary) -> float:
+func _pushed(face: int, rows: Array, deep: float, lead: float, came: Dictionary, batch: bool, advance := 0.) -> float:
 	var further := 0.0
 	for row in rows:
-		var c: float = deep + row[3] - lead - row[1]
+		var c: float = (deep + row[3] - lead - row[1]) * row[5]
 		if c <= row[4] + 1e-4: continue
 		further = maxf(further, c - row[4])
 		_k[face][row[0]] = maxf(_k[face][row[0]], _deep(c, row[1], face))
 		depth[face] = maxf(depth[face], c)
+	further += advance
 	if further <= 0.0: return 0.0
+	_start = mini(_start, face)
+	if batch:
+		_pending_bend = true
+		return further
 	_bend()
 	_judge(came)
 	return further
@@ -291,41 +401,85 @@ func _dragged(face: int) -> PackedFloat32Array:
 	var a := _along(face)
 	# A wall takes the whole nose along. A post goes through what lies between its strong places.
 	var struck := {}
-	for col in _k[face].size(): if _k[face][col] > 0.0: struck[col % many.x] = true
+	var out: PackedFloat32Array = _k[face].duplicate()
+	for col in _k[face].size():
+		var k:float = _k[face][col]
+		if k <= 0.: continue
+		var x:int = col % many.x
+		var weight := 1.
+		if continuous_front and face==FRONT:
+			# Use displacement at the actual skin. _deep includes the
+			# empty distance to a recessed surface, even at first touch.
+			var travel := k*_share(form.near[face][col],k,face)
+			weight = smoothstep(0., maxf(.015, depth[face]*.78), travel)
+			out[col] *= smoothstep(0.,.04,travel)
+		struck[x] = maxf(struck.get(x,0.),weight)
 	# The longest stretch without a break: two posts are not a wall.
-	var run := 0
-	var longest := 0
-	for i in many.x:
-		run = run + 1 if struck.has(i) else 0
-		longest = maxi(longest, run)
+	var longest := 0.
+	# Scan both ways. A fractional edge must have the same influence on
+	# either side, and a gap always starts a separate region.
+	for reverse in [false,true]:
+		var run := 0.
+		for i in many.x:
+			run = (run+1.)*struck.get(many.x-1-i if reverse else i,0.)
+			longest = maxf(longest,run)
 	var broad: float = longest * form.step[2 if a == 0 else 0]
 	var lose := Vector2(lerpf(maxf(NARROW, DRAGS[face]), DRAGS[face], smoothstep(0.5, 1.0, broad)) * form.step[2 if a == 0 else 0], HANGS[face] * form.step[2 if a == 1 else 1])
-	var out: PackedFloat32Array = _k[face].duplicate()
 	for pass_ in 2:
 		var from := out.duplicate()
 		var n: int = many[pass_]
 		var by := 1 if pass_ == 0 else many.x
-		for i in out.size():
+		# A source propagates only while its linear falloff is positive.
+		# Keep the input frozen for the whole pass, as for the gather.
+		var fall := lose[pass_]
+		var reach := mini(n-1,ceili(1.0/fall))
+		for i in from.size():
+			var value := from[i]
+			if value <= 0.0: continue
 			var here: int = i % many.x if pass_ == 0 else i / many.x
-			for other in n:
-				var pulled := from[i + (other - here) * by] * (1.0 - absf(other - here) * lose[pass_])
-				if pulled > out[i]: out[i] = pulled
+			for offset in range(maxi(-here,-reach),mini(n-here,reach+1)):
+				var dest := i + offset*by
+				var pulled := value * (1.0 - absf(offset)*fall)
+				if pulled > out[dest]: out[dest] = pulled
 	return out
 
 
 # The grid from what was pressed.
 func _bend() -> void:
 	var n: Vector3i = form.many
-	_field.resize(n.x * n.y * n.z * 4)
-	_field.fill(0.0)
+	var step: Vector3 = form.step
+	var origin: Vector3 = form.from
+	var half: float = form.size.x * .5
+	_picture = null
+	var mask := int(continuous_front) + 2 * int(fold_corners)
+	if mask != _mask or not sheet_metal:
+		_mask = mask
+		_prefix.clear()
+		_start = 0
 	var any := false
-	for face in 5:
+	for face in range(_start - 1, -1, -1):
+		if _prefix.has(face):
+			_field = _prefix[face].duplicate()
+			any = true
+			break
+	if not any:
+		_field.resize(n.x * n.y * n.z * 4)
+		_field.fill(0.0)
+	for face in range(_start, 5):
 		if depth[face] <= 0.0: continue
 		any = true
 		var many := _columns(face)
 		var a := _along(face)
 		var sign_ := 1.0 if face in [FRONT, LEFT] else -1.0
 		var k := _dragged(face)
+		var near: PackedFloat32Array = form.near[face]
+		var pitch := step[a]
+		# Address the packed grid with a signed stride along this face.
+		# Skip constructing a transposed Vector3i for every touched voxel.
+		var stride := 4 * (n.x*n.y if a == 2 else n.x if a == 1 else 1)
+		var edge_offset := (n[a]-1) * stride if sign_ < 0. else 0
+		if sign_ < 0.: stride = -stride
+		var corner := fold_corners and a == 0 and maxf(depth[FRONT],depth[REAR]) > .02
 		for col in k.size():
 			var deep := k[col]
 			if deep < 0.002: continue
@@ -333,23 +487,79 @@ func _bend() -> void:
 			var j := col / many.x
 			var reach := _reach(deep, face)
 			var struck: bool = _k[face][col] > 0.0
+			var up := origin.y + j * step.y
+			var side := absf(origin.x + i * step.x) / half
+			var loose_start := smoothstep(.14, .35, deep)
+			var fold := minf(deep / reach, 1.0) * smoothstep(0.0, 0.1, deep)
+			var low := 1. - smoothstep(.29, .61, up)
+			var by := lerpf(0.65, 1.0, smoothstep(0.6, 0.85, side))
+			# A wing squeezed across both axes buckles along a diagonal
+			# near the corner. Estimated length and height, in metres.
+			var edge := .0
+			var height := .0
+			if corner:
+				edge = .50 - .68 * mini(i, n.z - 1 - i) * step.z
+				if edge > -.28: height = smoothstep(.28,.78,up) * (1. - smoothstep(1.12,1.5,up))
+			var base := i + n.x*j if a == 2 else n.x*(j + i*n.y) if a == 0 else i + j*n.x*n.y
+			var start := 4*base + edge_offset
 			for q in n[a]:
-				var d: float = q * form.step[a]
+				var d: float = q * pitch
 				var share := 1.0 - d / reach
 				if share <= 0.0: break
-				var slice := q if sign_ > 0.0 else n[a] - 1 - q
-				var cell := Vector3i(i, j, slice) if a == 2 else Vector3i(slice, j, i) if a == 0 else Vector3i(i, slice, j)
-				var at_ := (cell.x + (cell.y + cell.z * n.y) * n.x) * 4
+				var at_ := start + q*stride
 				_field[at_ + a] += sign_ * deep * share
+				if height > 0. and absf(d - edge) < .28:
+					# Each end is already integrated into the field. Only
+					# fold the shorter of the two local displacements.
+					var crush := minf(deep * share, absf(_field[at_ + 2]))
+					var ridge := 1. - absf(d - edge) / .28
+					_field[at_ + 1] += minf(.105, .56 * crush) * ridge * height
 				if a == 2:
 					# The plastic of a bumper springs back, and the bonnet has its one great fold. The wings take the rest.
-					var up: float = form.from.y + j * form.step.y
-					var side: float = absf(form.from.x + i * form.step.x) / (form.size.x * 0.5)
-					var soft := lerpf(0.22, 1.0, smoothstep(0.15, 0.4, d)) if up < 0.8 else lerpf(0.65, 1.0, smoothstep(0.6, 0.85, side))
-					_field[at_ + 3] = maxf(_field[at_ + 3], minf(deep / reach, 1.0) * smoothstep(0.0, 0.1, deep) * soft)
-				elif struck and d < form.near[face][col] + form.step[a] * 1.5: _field[at_ + 3] = minf(_field[at_ + 3], -minf(deep * 6.0, 1.0))
+					# Torn lower clips leave the skirt hanging below the impact.
+					# Keep it attached at the belt line and clear of the road.
+					var loose := loose_start * (1. - smoothstep(.08, .48, d))
+					_field[at_ + 1] -= .125 * loose * low
+					var soft := lerpf(0.22, 1.0, smoothstep(0.15, 0.4, d)) if up < 0.8 else by
+					_field[at_ + 3] = maxf(_field[at_ + 3], fold * soft)
+				elif struck and d < near[col] + pitch * 1.5: _field[at_ + 3] = minf(_field[at_ + 3], -minf(deep * 6.0, 1.0))
 		if a == 2: _fold(face, k)
-	if not any: _field.clear()
+		# Freeze the partial sum before the next face writes into it.
+		# The roof is always last and needs no separate copy.
+		if sheet_metal and face < TOP: _prefix[face] = _field.duplicate()
+	_start = TOP if sheet_metal else 0
+	if sections and (rails != Vector4.ZERO or sections.work>0.):
+		sections.apply_field(_field,n)
+	elif rails != Vector4.ZERO:
+		_bend_floor(n, step)
+	elif not any: _field.clear()
+
+
+## Fold the rail field into the same grid as all five exterior faces.
+## A twisted floor lifts one sill and twists the opposite end less.
+## Keep this out of prefix caches so another blow cannot apply it twice.
+func _bend_floor(n: Vector3i, pitch: Vector3) -> void:
+	var weight := PackedFloat32Array()
+	for iy in n.y:
+		weight.append(1. - smoothstep(.15, .85, iy * pitch.y / form.size.y))
+	for iz in n.z:
+		var rear := smoothstep(.12, .88, iz * pitch.z / form.size.z)
+		var left := lerpf(rails.x, rails.z, rear)
+		var right := lerpf(rails.y, rails.w, rear)
+		for ix in n.x:
+			var lift := lerpf(left, right, smoothstep(.12, .88, ix * pitch.x / form.size.x))
+			if lift < .0001: continue
+			for iy in n.y:
+				var slot := 4 * (ix + n.x * (iy + iz * n.y))
+				_field[slot + 1] += lift * weight[iy]
+
+
+## Plastic displacement, to be committed alongside other loads with flush_batch().
+func bend_rails(stroke: Vector4) -> void:
+	if stroke == rails: return
+	rails = stroke
+	if sections: sections.floor_load(stroke)
+	_pending_bend = true
 
 
 # The lid before the windscreen, or behind the rear one, folds up: its length stays, and the room for it does not.
@@ -367,12 +577,18 @@ func _fold(face: int, k: PackedFloat32Array) -> void:
 		var short := long - deep * (_share(0.15, deep, face) - _share(room, deep, face))
 		var high := 0.5 * sqrt(maxf(long * long - short * short, 0.0)) * LIFT
 		var x: float = form.from.x + i * form.step.x
+		# A hard, local impact folds up a second diagonal ridge under
+		# the hood skin. Its position follows the compressed columns.
+		var severe := smoothstep(.36, .83, deep) if face == FRONT else 0.
+		var crest := .55 + severe * (.12 * x / half + .045 * sin(7. * x))
+		high *= 1. + .44 * severe
 		# The wings beside it stay down.
 		if absf(x) > half * LID: high *= 0.12
 		for q in n.z:
 			var t: float = (q * form.step.z - 0.15) / long
 			if t <= 0.0 or t >= 1.0: continue
-			var rise := high * minf(t / 0.55, (1.0 - t) / 0.45)
+			var rise := high * minf(t / crest, (1. - t) / (1. - crest))
+			rise += severe * high * .24 * maxf(0., 1. - absf(t - .27 + x * .09) * 7.)
 			var slice := q if face == FRONT else n.z - 1 - q
 			var top: float = form.top[i + slice * n.x]
 			for j in n.y: _field[(i + (j + slice * n.y) * n.x) * 4 + 1] += rise * smoothstep(top - 0.32, top - 0.1, form.from.y + j * form.step.y)
@@ -437,7 +653,10 @@ func _judge(came: Dictionary) -> void:
 			_: if far > LAMP: _lose(i, came)
 	for key in form.wheels:
 		var wheel: Dictionary = form.wheels[key]
-		if not flat.has(key) and at(wheel.at + Vector3(0, 0, wheel.radius)).distance_to(at(wheel.at - Vector3(0, 0, wheel.radius))) > TYRE: _let_out(key, came)
+		if flat.has(key): continue
+		var edge := Vector3(0, 0, wheel.radius)
+		if wheel(key).length() >= FAILURE or at(wheel.at + edge).distance_to(at(wheel.at - edge)) > TYRE:
+			_let_out(key, came)
 
 
 ## A crack in glass that holds together, or one that runs further. False if it was there already.
@@ -454,6 +673,9 @@ func crack(p: Vector3, runs: float) -> bool:
 
 func _lose(i: int, came: Dictionary) -> void:
 	if gone.has(i): return
+	if layered_glass and form.panes[i].what == "laminated":
+		if crack(form.panes[i].box.get_center(), .95): came.broke.append("laminated")
+		return
 	gone[i] = true
 	came.broke.append(form.panes[i].what)
 	broke.emit(form.panes[i].what, form.panes[i].box)
@@ -487,6 +709,15 @@ func wheel(key: String) -> Vector3:
 	if ahead: by.z = maxf(by.z, face + ROOM - tyre)
 	else: by.z = minf(by.z, face - ROOM - tyre)
 	return by
+
+
+## Toe and camber, radians. Estimate tie rod and arm damage from measured
+## wheel setback and intrusion. The first 8 cm are taken up by the bushes.
+static func alignment(by: Vector3, side: float) -> Vector2:
+	var strain := smoothstep(.08, .18, by.length())
+	if strain == 0.: return Vector2.ZERO
+	return Vector2(-signf(side) * clampf(by.z * 2.2, -.42, .42) - by.x * .65,
+			signf(side) * .25) * strain
 
 
 ## The body leans to where the air is out: a transform to put under it.
@@ -536,15 +767,29 @@ func dark() -> Dictionary:
 
 # --- for the drawing
 
+# A planar pane can have no bounding volume. Rank each kind by the
+# area of the largest face of its box when the glass uses separate layers.
+func _pane_first(i: int, j: int) -> bool:
+	var a: Dictionary = form.panes[i]
+	var b: Dictionary = form.panes[j]
+	if (a.what == "tempered") != (b.what == "tempered"): return a.what == "tempered"
+	return _area(a.box.size) > _area(b.box.size)
+
+
+static func _area(size: Vector3) -> float:
+	return maxf(size.x * size.y, maxf(size.y * size.z, size.x * size.z))
+
+
 ## Gives a car's materials what they need, those of bodywork.gd. `spins` are its wheels: their own copies stay round.
 func dress(finishes: Dictionary) -> void:
 	var bends := not _field.is_empty()
-	if bends: _draw()
+	if bends and (not sheet_metal or not _picture): _draw()
 	var at_ := PackedVector3Array()
 	var half := PackedVector3Array()
 	# The side windows first: there may be more pieces of lamps than fit.
 	var all := gone.keys()
-	all.sort_custom(func(a, b): return form.panes[a].box.get_volume() > form.panes[b].box.get_volume())
+	if layered_glass: all.sort_custom(_pane_first)
+	else: all.sort_custom(func(a, b): return form.panes[a].box.get_volume() > form.panes[b].box.get_volume())
 	for i in all.slice(0, 16):
 		at_.append(form.panes[i].box.get_center())
 		half.append(form.panes[i].box.size * 0.5 + Vector3.ONE * 0.012)
@@ -552,6 +797,9 @@ func dress(finishes: Dictionary) -> void:
 	for finish in finishes:
 		var mat: ShaderMaterial = finishes[finish]
 		mat.set_shader_parameter("bends", bends)
+		if mat.shader == Bodywork.Paint or mat.shader == Bodywork.Trim:
+			mat.set_shader_parameter("sheet_metal", sheet_metal)
+		if mat.shader == Bodywork.Glazing: mat.set_shader_parameter("flat_pane", layered_glass)
 		if bends:
 			mat.set_shader_parameter("bent_grid", _picture)
 			mat.set_shader_parameter("bent_from", form.from)

@@ -134,8 +134,12 @@ void fragment() {
 	float seen = smoothstep(whitens.x, whitens.y, min(real.r, real.b)) * (1.0 - smoothstep(6.0, 14.0, d));
 	float white = max(breaks, seen * mix(0.55, 1.0, beat));
 	float foam = smoothstep(1.0 - white, 1.0 - white + 0.35, lace + 0.12 * white) * smoothstep(0.0, 0.05, white);
-	// The last hand's breadth of water at the edge is always white somewhere.
-	foam = max(foam, (1.0 - smoothstep(0.05, 0.5, d)) * smoothstep(0.35, 0.6, lace + 0.2 * beat));
+	// A bright survey pixel marks where surf tends to break, not a permanent
+	// sheet of foam. The same moving ripples open gaps in the swash as it drains.
+	float swash = 1.0 - smoothstep(0.05, 0.5, d);
+	foam = max(foam, swash * smoothstep(0.35, 0.6, lace + 0.2 * beat));
+	float streaks = smoothstep(0.34, 0.68, lace + 0.13 * (beat - 0.35));
+	foam *= mix(1.0, 0.18 + 0.82 * streaks, max(seen, swash));
 	// A breeze of more than force four puts crests on the open sea.
 	float caps = smoothstep(0.80, 0.86, texture(ripples, anka_tile(at.xz, 53.0) + clock * 0.01).b * 0.6 + lace * 0.5) * smoothstep(5.0, 12.0, wind);
 	foam = max(foam, caps * 0.8);

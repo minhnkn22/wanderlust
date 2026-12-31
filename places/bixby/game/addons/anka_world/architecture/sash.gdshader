@@ -18,7 +18,8 @@ uniform float day_share = 1.0;
 uniform float lamps = 0.0;
 uniform vec3 lamp_colour : source_color = vec3(1.0, 0.8, 0.52);
 
-varying vec4 dice;
+// One seed per window. A subpixel change to the seed reshuffles the blinds.
+varying flat vec4 dice;
 varying vec3 world_normal;
 
 float hash(float n) {

@@ -1,5 +1,11 @@
 # Wanderlust development log
 
+## Joining the coast · 31 December 2026
+
+The California through-drive branch starts from the Willow Creek and Gorda survey (00b7adc1). Pin Atum World 5ab18f9d for the profile road, terrain, lane links, frontages, moving sea and clock. The long approaches can use the same Ride, Town, driver, road streaming and footing as the detailed stretches. Keep the existing Big Sur survey intact. The game owns California map registration, appearance and the connections between maps. No second driving controller or renderer is needed.
+
+The existing story with sixteen installed stretches passed 53 Chrome checks before the pin change, including save and hotel. An integration trial on the new pin loaded a measured profile each side of Big Sur, accepted steering through the road driver and reached 17 m/s on the southern approach. Its first clear morning and low-sun views expose sparse shoulders and an abrupt start to the northern road. The pin passed engine.py and landed. Integrated crossings, rerecording and final visual review are outstanding. Keep subsequent Godot and browser verification on the MacBook while the mini is in use.
+
 **29 December 2026.** The car crossed the Willow Creek and Gorda join both ways with 27 cars in the northbound run. A saved trip reopens in Gorda on its own when parked beyond the 1,200 m preload radius. The test now looks for a lane inside that stretch and confirms its distance from the join. Gorda’s survey origin is close enough to request Willow Creek, so the old fixture also loaded the neighbour.
 
 ## 29 December 2026 · Gorda and Willow Creek

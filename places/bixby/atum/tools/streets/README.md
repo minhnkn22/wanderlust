@@ -78,6 +78,25 @@ The game tells feet and wheels how high it is there: `town.footing.places.append
 `rules.json` holds what is usual in a region: the driving side, which has no default, kerb height, storey, usual widths and speeds, paint, how
 round a corner is. A place gives only what differs. Look the numbers up in the country's road standard and write down which one it was.
 
+## Strips set into the ground
+
+Use `paint` on a traced street for lane markings. A rail crossing or a border that continues across a raised footway can span several original finishes. Put `inlays` in the map corrections file. Give each line as pairs of longitude and latitude, with the width in metres.
+
+```json
+{
+  "inlays": [
+    {"line": [[1.0, 1.0], [1.0, 1.001]], "width": 0.07, "over": ["road", "concrete_road"], "finish": "rail"},
+    {"line": [[1.0, 1.0], [1.0, 1.001]], "width": 0.18, "over": ["road"], "finish": "dirt"}
+  ]
+}
+```
+
+The first matching strip owns the overlap. Each takes the host surface's slope and height, even when the same line crosses a kerb. A level crossing also needs a `flush` polygon where the tracks cut through an otherwise raised island. A strip does not lower that island, remove vertical kerbs or change vehicle routing. It affects only the horizontal surface triangles named by `over`.
+
+The builder splits triangles before writing a section. This adds vertices along each edge and costs polygon intersections at build time. With a sheet, matching materials share the same draw. Without a sheet each new finish can add one draw per section. There is no extra surface or texture layered on top. Use the town's existing finish names and leave enough width to survive the millimetre grid. For an incremental rebuild, `sheet` in the rules can be the previous town's ordered list of finishes in place of `true`. This keeps their texture-coordinate slots stable and appends new names, up to 32 in all.
+
+`tests/streets.py` checks a quarter on level ground and one rotated on a slope. It reads the final GLB triangles, the material indices of a packed sheet and the unaltered walking levels, walls and lanes.
+
 ## Streets traced over a photograph
 
 A map knows a street as a line and a number of lanes. Where a place is to look like itself, `"traced": "traced.json"` among the corrections names what somebody read off an aerial photograph of it: both kerbs, where the pavements end, islands and verges,

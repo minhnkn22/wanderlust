@@ -41,20 +41,43 @@ var solids: Array[Vector4] = []
 var materials: Array[ShaderMaterial] = []
 var _kinds := {}
 var _wet := 0.0
-# Every instance of this script shares what it has read.
+# Retain the expensive mesh builds between visits. Only live stones and
+# their materials hold the pictures, which can be read directly on return.
 static var _read := {}
 
 
 ## Read a folder made by tools/scan_model.py. The next lay() takes its scans. False if it cannot be read, and then nothing changes.
 func open(folder: String) -> bool:
+	var kinds := _reopen(folder) if _read.has(folder) else _load(folder)
+	if kinds.is_empty():
+		push_error("%s is no pack of scans" % folder)
+		return false
 	if not _read.has(folder):
-		var kinds := _load(folder)
-		if kinds.is_empty():
-			push_error("%s is no pack of scans" % folder)
-			return false
-		_read[folder] = kinds
-	_kinds = _read[folder]
+		var saved := {}
+		for name in kinds:
+			var kind: Dictionary = kinds[name].duplicate()
+			kind.colour = weakref(kind.colour)
+			kind.relief = weakref(kind.relief)
+			saved[name] = kind
+		_read[folder] = saved
+	_kinds = kinds
 	return true
+
+
+static func _reopen(folder: String) -> Dictionary:
+	var kinds := {}
+	for name in _read[folder]:
+		var saved: Dictionary = _read[folder][name]
+		var kind := saved.duplicate()
+		for key in ["colour", "relief"]:
+			var picture: Texture2D = saved[key].get_ref()
+			if picture == null:
+				picture = _picture(folder.path_join(name + (".webp.bin" if key == "colour" else "_relief.jpg.bin")))
+				if picture == null: return {}
+				saved[key] = weakref(picture)
+			kind[key] = picture
+		kinds[name] = kind
+	return kinds
 
 
 static func _load(folder: String) -> Dictionary:
