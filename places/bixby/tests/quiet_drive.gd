@@ -77,7 +77,7 @@ func fresh() -> void:
 
 
 func leg(name := "Malibu", metres := 16000.0, road := "Pacific Coast Highway", turn := "") -> void:
-	game.info.through = {"name": name, "metres": metres, "road": road, "instruction": turn}
+	game.info.coast = {"name": name, "metres": metres, "road": road, "instruction": turn}
 
 
 func drive(speed: float, seconds: float) -> void:
@@ -197,14 +197,14 @@ func run() -> void:
 	check(hud.card.position.x > hud.cue.get_rect().end.x, "Beside the sign")
 	drive(24.0, Hud.FRESH + 1.0)
 	check(gone(), "They step back too")
-	game.info.through.metres = 1500.0
+	game.info.coast.metres = 1500.0
 	drive(24.0, 1.0)
 	check(hud.card.visible, "And return for the last mile")
-	game.info.through = 0.0
+	game.info.coast = {}
 	drive(3.0, 1.0)
 	check(hud.card.text.contains("The first frame") and hud.lesson.visible, "The story goes on when the road ends")
-	var bare := {"through": {"name": "", "metres": 1.0}}
-	check(Hud.leg_of(bare).is_empty() and Hud.leg_of({}).is_empty() and Hud.leg_of({"through": 0.4}).is_empty(), "A road without a name is none")
+	var bare := {"coast": {"name": "", "metres": 1.0}}
+	check(Hud.leg_of(bare).is_empty() and Hud.leg_of({}).is_empty() and Hud.leg_of({"through": 0.4}).is_empty(), "A road without a name is none, nor is a film title")
 	var sign := Hud.Cue.new()
 	Hud.leg_cue(sign, {"name": "Gorda"})
 	check(sign.visible and sign.text == " Gorda\n", "A name is enough")

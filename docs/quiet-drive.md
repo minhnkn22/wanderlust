@@ -24,20 +24,15 @@ found a mistake in the test file, which is corrected, and nothing has run since.
 
 ## What the game sends
 
-`hud_dict()` gives `through` while a connected road is driven, its approaches included:
+`hud_dict()` gives `coast` while a connected road is driven, its approaches included:
 
     {"name": "Malibu", "metres": 16000.0, "road": "Pacific Coast Highway", "instruction": ""}
 
-`metres` is what is left to that place. Only `name` is required. The same key already carries the progress of the
-opening titles as a number, so set the dictionary after that line and only without a card:
+`metres` is what is left to that place. Only `name` is required. Leave `coast` out or empty when no
+connected road is driven. It counts only in the car. `through` stays what it was, the progress of the opening titles.
 
-    info["through"] = _shot
-    if info.card.is_empty() and state() == "car":
-        var leg := ...        # {} when no connected road is driven
-        if not leg.is_empty(): info["through"] = leg
-
-Without a dictionary the sign, the tip and the guide are as before, "N Ride ahead" included. While the errand at a stop
-should be told, such as the arm and the photograph on Pacific Coast Highway, send no dictionary.
+Without `coast` the sign, the tip and the guide are as before, "N Ride ahead" included. While the errand at a stop
+should be told, such as the arm and the photograph on Pacific Coast Highway, send no `coast`.
 
 The stop that the story asks for is the line's, not the screen's. If the player drives past Pacific Coast Highway to
 Fort Point without its errand, `line.current_stop()` still names it, and the old sign returns when the road ends.

@@ -248,10 +248,9 @@ static func far(metres: float) -> String:
 	return "%d ft" % roundi(snappedf(metres / 0.3048, 10.0)) if metres < 160.0 else "%.1f mi" % (metres / 1609.344)
 
 
-## A connected road to the next place: {name, metres, road, instruction}. The game sends it as `through` only while such a road is driven. Before that, the
-## same name carries how far a film title has come, as a number.
+## A connected road to the next place: {name, metres, road, instruction}. The game sends it as `coast` only while such a road is driven.
 static func leg_of(info: Dictionary) -> Dictionary:
-	var told = info.get("through")
+	var told = info.get("coast", {})
 	return told if told is Dictionary and str(told.get("name", "")) != "" else {}
 
 
@@ -285,8 +284,7 @@ func show_now(dt: float) -> void:
 	var ends: bool = film.get("kind", "") == "end"
 	titles.leave = "Keep exploring" if ends else "Skip intro"
 	if film.get("index", 0) == 1: film["grand"] = true
-	var shot = info.get("through", -1.0)
-	titles.show_title(film, film.get("index", 1) - 1, film.get("of", 1), -1.0 if ends or shot is Dictionary else shot)
+	titles.show_title(film, film.get("index", 1) - 1, film.get("of", 1), -1.0 if ends else info.get("through", -1.0))
 	glass.visible = film.is_empty()
 	if film or curtain.busy: hidden = false
 	if film:
