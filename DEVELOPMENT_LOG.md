@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## Connecting the far shore and the final blocks · 31 December 2026
+
+The disappearing northern approach at Fort Point was a model alignment problem. Fitting the carriageways into the tower frame placed the landing about 66 m west of the extended straight. The new bridge reaches the upper road bench and nine supporting structures reach the installed hills. See the [Marin reconstruction](places/bixby/sources/stretches/sf_gate/README.md#marin-approach--31-december-2026) for which dimensions come from observations and which were inferred. The player continues through the Presidio.
+
+The first change to bluff shadows moved the line across the road. Measuring six settings over 17 stations led to a single foreground map for the low sun on the highway. In the [final comparison](records/runs/california-evening/README.md#checking-the-final-renderer) the revised beam and city lighting still had occasional long frames. The shared bridge compiler, lighting and traffic changes landed in [Atum World](docs/atum-world.md). California owns the shadow setting, landmark, window density, weather and new night departure.
+
+The revised offline archive matched the test build. Comparing the engine scripts and shaders and the changed game inputs to the Air caught no mismatches. Both the 1× and 2× browser runs passed the Point Mugu test and the forward and return crossings passed natively. Preserve the existing saves and verify the remaining story and road cases before switching the private link.
+
 ## A playable comparison at Point Mugu · 31 December 2026
 
 The private browser playtest and the separate offline game now contain the same controller, labels and world packets from `991b642b`. The earlier browser page stays available for existing sessions. A save on the most changed deck in Malibu reopened at exactly the former survey station, drove on and stopped. The two new starts on the installed package and the private web address each crossed the cut. The observer braked, changed camera and got out.

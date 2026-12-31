@@ -215,6 +215,11 @@ beside each other in numbers: `tests/anka_onward.gd` shows how.
 What people come to see stands on such a road too: an arch, a hung bridge, a shed for falling rock, a waterfall. Each has its maker already (`bridge.py`, `suspension.py`, `gallery.py`, `falls.py`), which wants only its measures: from laser points what the sky sees, from the builders' own journal what it does not, and a
 photograph to check against.
 
+If the highway turns between a suspension bridge and the bank, keep the suspended part straight. Fit the
+[approach offsets](addons/anka_world/streets/README.md#a-suspension-bridge-with-a-curved-approach)
+from both carriageways in the tower frame. Recheck the feet at their new positions against the mesh
+the player sees. A coarse distant hill can be several metres below a survey point.
+
 Between the asphalt and the country lies the road's own edge, which no map has: gravel, grass, rails over a drop, posts with reflectors, rock at the foot of a cut. `tools/streets/roadside.py` sets it by the region's rules for every stretch alike, and `Roadside.along(road)` lays it as stretches come. Without it a drive passes smooth painted ground, however good the hills are.
 
 After every build lay a ruler down the whole road: `python3 -m tools.streets.profile` names each piece that is missing and each place steeper than a road can be. No picture from beside a bridge shows that its last metres dive.
@@ -418,6 +423,14 @@ a fresh load as well as the number of pipelines prepared. A successful link
 and a complete frame buffer alone cannot tell whether an integer vertex input
 got a floating point value. The play tools describe how to keep the drawing
 context intact even when the game left a vertex array disabled.
+
+### Judge low beams on the target renderer
+
+Compare a dark bend, a reflective lane and a row of buildings. Keep the aim and steering fixed. Test one lamp
+broken, both switched off and automatic daylight. Check upper floors as well as lane markings. Compatibility
+needs a different [light cone](addons/anka_world/vehicles/README.md#low-beams-in-a-browser) because it
+does not project the vehicle's pattern. A profile can add [lit panes](addons/anka_world/landscape/README.md#windows-at-dusk)
+without assigning a room or real light to each opening.
 
 ### Carry a moving vehicle onto another map
 

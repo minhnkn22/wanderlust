@@ -5,12 +5,16 @@
 M measured in the laser points (measure.py, views/laser_*.png), D the District's printed number, I inferred, V invented.
 """
 import json, os
+import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from marin import land  # noqa: E402
+
 m = json.load(open(os.path.join(HERE, 'measured.json')))
 SPAN = m['frame']['main_span']                                              # M 1280.44; D 1280.16
-deck = [[-640.0, 58.5]] + [[float(s), y] for s, y in m['deck'] if s <= 1900]  # M every 40 m; the first from the south end's row
+deck = [[-640.0, 58.5]] + [[float(s), y] for s, y in m['deck']]  # M every 40 m; the first from the south end's row
 tower = dict(
     top=227.0,                                                              # M; D 227.4 above the water
     stages=[[13.0, 13.8, 7.6], [121.0, 11.4, 7.6], [160.0, 9.6, 5.5], [192.0, 7.6, 3.3]],      # M along and across, from each height
@@ -23,7 +27,7 @@ sheet = dict(
     # I: the District prints C0 M69 Y100 K6 for print only. This is the paint as it reads in daylight photographs; set beside them in Chrome.
     # A little darker and redder after the lead looked at step 2; the concrete weathered grey as in the photographs, its pours in two tones.
     finishes=dict(steel='#8a3d2e', seam='#6b3024', concrete='#a39b8c', concrete_b='#9d9585', road='#3b3b3d', walk='#8b8985'),
-    deck=dict(line=deck, ends=[-640.0, 1900.0],
+    deck=dict(line=deck, ends=[-640.0, deck[-1][0]],
               edge=14.35, road=9.45, kerb=0.25, slab=0.5, rail=1.25,       # M edge; D 62 ft between kerbs; I kerb, slab, rail
               truss=dict(half=13.72, deep=7.62, low=6.9, panel=7.62, chord=1.0, web=0.55)),    # M half, low; D-like 25 ft deep (I); M panels of half a hanger's step
     cable=dict(apart=27.43, radius=0.46,                                    # D 90 ft, 36 3/8 in; M 27.43
@@ -39,13 +43,13 @@ sheet = dict(
             dict(s=[-461.0, -451.0], foot=2.0, top=72.8, half=17.4, gate=10.5, steps=[[4.0, 1.0], [1.8, 2.0]]),         # M
             dict(s=[SPAN + 341.5, SPAN + 351.0], foot=40.0, top=76.0, half=17.4, gate=10.5, steps=[[4.5, 1.0], [2.0, 2.0]])],  # I: as its southern twin
     arches=[dict(s=[-451.0, -351.0], spring=34.5, crown=49.5, deep=[5.0, 23.5], panels=13)],             # M from laser_south.png
-    bents=[dict(s=-560.0, foot=6.0), dict(s=-600.0, foot=10.0), dict(s=-628.0, foot=26.0),               # I where; M the ground under them
-           dict(s=SPAN + 420.0, foot=45.0), dict(s=SPAN + 480.0, foot=45.0), dict(s=SPAN + 540.0, foot=45.0)],  # V: the far end, 2 km off
+    bents=[dict(s=-560.0, foot=6.0), dict(s=-600.0, foot=10.0), dict(s=-628.0, foot=26.0)],    # I where; M the ground under them
     # M: concrete to 54.5 m on the east side from s -519 to -465, right under the truss, as both photographs show it; 28.5 m on the west. I: one block
     # M its box; I the steps of its top, the bands of its pours, faint, from the two photographs: plain concrete with no strips or panels
     anchorages=[dict(s=[-520.0, -461.0], foot=4.0, top=54.5, half=17.4, steps=[[7.0, 1.2], [3.0, 2.4]], lifts=3.0)],
     lamps={'step': 45.72, 'high': 8.5, 'from': -617.0},                    # M about 150 ft apart and 7.5 to 9.5 m high; D 128 posts in all
     near=[-640.0, -150.0])
+land(sheet)
 json.dump(sheet, open(os.path.join(HERE, 'bridge.json'), 'w'), indent=1)
 
 # ---- how well it keeps to its sources

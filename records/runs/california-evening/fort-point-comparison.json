@@ -1,0 +1,258 @@
+{
+ "old1-approach": {
+  "given": {
+   "x": 284.758087158203,
+   "z": 111.248008728027,
+   "view": "hood",
+   "hour": 18.9051125185187,
+   "stretch": "fort_point",
+   "draws": 419
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   33.3,
+   33.4
+  ]
+ },
+ "old1-wall": {
+  "given": {
+   "x": -103.057640075684,
+   "z": 18.096435546875,
+   "view": "hood",
+   "hour": 12.4051244074073,
+   "stretch": "fort_point",
+   "draws": 252
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   33.4,
+   33.4
+  ]
+ },
+ "old1-night": {
+  "given": {
+   "x": 284.758087158203,
+   "z": 111.248008728027,
+   "view": "hood",
+   "hour": 21.7201111111111,
+   "stretch": "fort_point",
+   "draws": 323
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   50,
+   100.1
+  ]
+ },
+ "old1-day": {
+  "given": {
+   "x": 284.758087158203,
+   "z": 111.248008728027,
+   "view": "hood",
+   "hour": 14.2751192839506,
+   "stretch": "fort_point",
+   "draws": 327
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   33.4,
+   33.5
+  ]
+ },
+ "new1-approach": {
+  "given": {
+   "x": 284.758087158203,
+   "z": 111.248008728027,
+   "view": "hood",
+   "hour": 18.9052297654323,
+   "stretch": "fort_point",
+   "draws": 419
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   16.8,
+   33.3
+  ]
+ },
+ "new1-wall": {
+  "given": {
+   "x": -103.057640075684,
+   "z": 18.096435546875,
+   "view": "hood",
+   "hour": 12.4049729577776,
+   "stretch": "fort_point",
+   "draws": 252
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   33.3,
+   33.4
+  ]
+ },
+ "new1-night": {
+  "given": {
+   "x": 284.758087158203,
+   "z": 111.248008728027,
+   "view": "hood",
+   "hour": 21.7217168266667,
+   "stretch": "fort_point",
+   "draws": 270
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   16.8,
+   66.6
+  ]
+ },
+ "new1-day": {
+  "given": {
+   "x": 284.758087158203,
+   "z": 111.248008728027,
+   "view": "hood",
+   "hour": 14.2751389106172,
+   "stretch": "fort_point",
+   "draws": 327
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   33.3,
+   33.4
+  ]
+ },
+ "new2-approach": {
+  "given": {
+   "x": 284.758087158203,
+   "z": 111.248008728027,
+   "view": "hood",
+   "hour": 18.9050755555558,
+   "stretch": "fort_point",
+   "draws": 419
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   16.8,
+   33.4
+  ]
+ },
+ "new2-wall": {
+  "given": {
+   "x": -103.057640075684,
+   "z": 18.096435546875,
+   "view": "hood",
+   "hour": 12.4051615555555,
+   "stretch": "fort_point",
+   "draws": 252
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   33.3,
+   33.4
+  ]
+ },
+ "new2-night": {
+  "given": {
+   "x": 284.758087158203,
+   "z": 111.248008728027,
+   "view": "hood",
+   "hour": 21.723549925926,
+   "stretch": "fort_point",
+   "draws": 270
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   16.7,
+   16.8
+  ]
+ },
+ "new2-day": {
+  "given": {
+   "x": 284.758087158203,
+   "z": 111.248008728027,
+   "view": "hood",
+   "hour": 14.2751253209877,
+   "stretch": "fort_point",
+   "draws": 327
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   33.3,
+   33.4
+  ]
+ },
+ "old2-approach": {
+  "given": {
+   "x": 284.758087158203,
+   "z": 111.248008728027,
+   "view": "hood",
+   "hour": 18.9051996511113,
+   "stretch": "fort_point",
+   "draws": 419
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   16.8,
+   33.4
+  ]
+ },
+ "old2-wall": {
+  "given": {
+   "x": -103.057640075684,
+   "z": 18.096435546875,
+   "view": "hood",
+   "hour": 12.4051484703702,
+   "stretch": "fort_point",
+   "draws": 252
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   33.3,
+   33.4
+  ]
+ },
+ "old2-night": {
+  "given": {
+   "x": 284.758087158203,
+   "z": 111.248008728027,
+   "view": "hood",
+   "hour": 21.723492617284,
+   "stretch": "fort_point",
+   "draws": 270
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   16.8,
+   33.4
+  ]
+ },
+ "old2-day": {
+  "given": {
+   "x": 284.758087158203,
+   "z": 111.248008728027,
+   "view": "hood",
+   "hour": 14.2751126299663,
+   "stretch": "fort_point",
+   "draws": 327
+  },
+  "errors": [],
+  "frameMs": [
+   16.7,
+   33.3,
+   33.4
+  ]
+ }
+}

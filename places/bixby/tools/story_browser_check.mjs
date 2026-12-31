@@ -328,6 +328,33 @@ if (mode === 'coast') {
     if (shotDir) await page.screenshot({ path: join(shotDir, name + '.png') })
   }
   const cmd = (value) => page.evaluate((value) => window.__storyCmds.push(value), value)
+  // The old shadow boundary stayed on the same screen row as the car moved.
+  // Compare adjacent rows in the hood camera's lane patch, at CSS resolution.
+  const laneEdge = async () => {
+    const clip = { x: 631, y: 368, width: 138, height: 95 }
+    const png = await page.screenshot({ clip, scale: 'css' })
+    return page.evaluate(async src => {
+      const image = new Image()
+      image.src = src
+      await image.decode()
+      const { width, height } = image
+      const canvas = new OffscreenCanvas(width, height)
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(image, 0, 0)
+      const { data } = ctx.getImageData(0, 0, width, height)
+      const luma = i => .2126 * data[i] + .7152 * data[i + 1] + .0722 * data[i + 2]
+      let worst = 0
+      for (let y = 1; y < height; y++) {
+        let delta = 0
+        for (let x = 0; x < width; x++) {
+          const i = 4 * (y * width + x)
+          delta += Math.abs(luma(i) - luma(i - 4 * width))
+        }
+        worst = Math.max(worst, delta / width)
+      }
+      return Math.round(worst * 10) / 10
+    }, 'data:image/png;base64,' + png.toString('base64'))
+  }
   const arrive = async (area, stretch = '') => {
     await page.waitForFunction(([area, id]) => {
       const s = window.storyState
@@ -375,7 +402,12 @@ if (mode === 'coast') {
   const atRock = await getState()
   assert(atRock.seated && Math.abs(atRock.station - 54312) < 5, 'Sunset approach to Point Mugu')
   await snap('coast-mugu')
+  const approachEdge = await laneEdge()
   await page.keyboard.press('KeyG')
+  await page.waitForFunction(() => window.storyState.station >= 54425, null, { timeout: 55000 })
+  const movingEdge = await laneEdge()
+  assert(approachEdge < 35 && movingEdge < 35,
+    `No horizontal shadow cut at Point Mugu (lane deltas ${approachEdge} and ${movingEdge})`)
   await page.waitForFunction(() => window.storyState.station >= 54800, null, { timeout: 105000 })
   const pastRock = await getState()
   assert(pastRock.itself && pastRock.stretch === headland.stretch && pastRock.drivenMetres - atRock.drivenMetres > 475,

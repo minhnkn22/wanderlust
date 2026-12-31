@@ -1,5 +1,11 @@
 # Wanderlust · Project state
 
+## Evening drive candidate · 31 December 2026
+
+The [evening build](records/runs/california-evening/README.md) uses Atum World `82b82058`. The far end of the Golden Gate Bridge follows the measured bend into Marin. Point Mugu has a continuous shadow at low sun. Lit rooms and a wider dipped beam guide the car down Nob Hill. The new `?drive=night` start covers the final 425 m to the hotel. It has its own save.
+
+The package is built and checked against its source. The two coastal browser runs passed ten assertions each, including the moving shadow test. The native crossings passed 323 checks. At this checkpoint the full release suite is running. The long browser drive will follow. Keep the earlier installation available during validation.
+
 ## Private playtest v-d748b44cc8b6 · 31 December 2026
 
 The private browser link and the new full offline package are ready for playtesting. Use `?drive=mugu` for the rock cut, `?drive=sunset` for the Bixby approach, `?drive=coast` for the whole highway or the plain address for the story. [Point Mugu, the earlier save, frame times, load sizes and the full route](records/runs/california-through/README.md#the-point-mugu-drive). The release passed all 41 native cases and 196 browser assertions after the documented retries. First loads and the slower tail of the moving frames still need attention. The long normal-speed browser test is separate from these results.

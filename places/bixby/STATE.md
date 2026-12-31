@@ -1,5 +1,11 @@
 # Where the work stands
 
+## Evening drive · 31 December 2026
+
+The [Atum World pin](atum.lock.json) includes curved bridge approaches, shared window colours, a dipped beam for the web and a fix for sharing seated drivers between cars. The [Fort Point sheet](sources/stretches/sf_gate/README.md#marin-approach--31-december-2026) regenerates the installed geometry with this pin. The highway light changes from two shadow maps to one at low sun to cover the long shadows of the bluffs. Towns retain the original two maps.
+
+Use `?drive=night` to test the hotel turn-in after dark. The [check](tools/drive_to_hotel.mjs) takes `--night` for this shorter drive. Leave it out for the highway run at normal speed. The [measurements](../../records/runs/california-evening/README.md) distinguish the early trials from the release candidate.
+
 ## Regional captions and road loading · 31 December 2026
 
 In the story, `areas_m` in the scene description maps local metres to place names, on foot and in the car. The name, next stop and odometer can all be different. Road service lookahead now respects the direction of the trip as well as that of the map.

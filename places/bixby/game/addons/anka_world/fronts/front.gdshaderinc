@@ -198,7 +198,7 @@ uniform int anka_front_eats = 0;
 
 // Plain enough for tools/finish to work out as well, which sets tables before the shop that sells coffee.
 int anka_row(float seed) { return int(fract(seed * 3.0) * anka_front_word_rows * 0.9999); }
-const vec3 LAMPS[3] = { vec3(1.0, 0.72, 0.42), vec3(1.0, 0.86, 0.68), vec3(0.86, 0.95, 1.0) };
+#include "../lighting/window_tones.gdshaderinc"
 // How warm the lamps of each trade are: 1 as in a bakery, 0 as in a pharmacy.
 uniform float anka_front_warm[16];
 
@@ -337,7 +337,7 @@ float anka_floor_in(vec2 along) {
 
 // A lamp at home. Bright ones lose their colour in a picture, and those of whoever wants more light than one bulb need a deeper one to be seen as warm.
 vec3 anka_home_tone(int k) {
-	return k == 2 ? LAMPS[2] : mix(LAMPS[k], pow(LAMPS[k], vec3(1.7)), anka_front_afar);
+	return anka_window_tone(k, anka_front_afar);
 }
 
 // The lamp of a room, by the same dice as the room itself.

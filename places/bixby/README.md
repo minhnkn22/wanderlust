@@ -91,7 +91,9 @@ For the story from bed to window, open the ordinary address. Press Enter through
 
 For the complete drive from Santa Monica, open `?drive=coast` and press G. This start puts you at the wheel on the California Incline after breakfast at 9:36 in the morning. In the accelerated test the car spent about ten simulated hours in motion and on short breaks. Longer rests can put San Francisco on the following morning. Use N for the next stop, C for the view, U for a clear screen and F to get out after stopping.
 
-For shorter drives, add `?drive=mugu`, `?drive=sunset`, `?drive=mist`, `?drive=malibu`, `?drive=carmel`, `?drive=bridge` or `?drive=city` to begin at the wheel. Each uses its own save and journal and resumes on a return. Open the plain address to resume the main journey. These links create no photos, receipts or road pay.
+For shorter drives, add `?drive=mugu`, `?drive=sunset`, `?drive=mist`, `?drive=malibu`, `?drive=carmel`, `?drive=bridge`, `?drive=city` or `?drive=night` to begin at the wheel. Each uses its own save and journal and resumes on a return. Open the plain address to resume the main journey. These links create no photos, receipts or road pay.
+
+For the last few blocks after dark, use `?drive=night` and press G. The car heads down Nob Hill and stops by the Golden Gate Hotel. Get out with F, cross to the hotel and use E at the desk. The final view is upstairs.
 
 At Point Mugu you join the highway roughly 340 m before the cut at sunset. Press G and U for a clear view over the hood. The drive continues toward Santa Barbara after the rock. Regional captions follow your position even if you turn back or leave the car. They mark the scenery around you. The next stop can be farther along the road.
 
@@ -117,7 +119,7 @@ Keep the archive out of the source tree and off public hosting. The package cont
 
 To test what a player actually sees over many hours, run `node places/bixby/tools/drive_to_hotel.mjs URL NEW_FOLDER` from the repository root on a machine with Chrome and the project’s Playwright dependency. Supply the address of the running playtest. A fresh browser starts on the California Incline and presses G once. It must park near the hotel entrance. The test only reads the published game state. It cannot jump between sections, move the clock or put the car back on the road.
 
-Add `--photos` to hide the HUD with U and keep a JPEG at the start, once per kilometre and on arrival. Allow space for about 730 pictures. The drive log records the first frame of each section, charging and parking states, charge, notices and three-second samples of frame intervals, including any delays during picture capture. The arrival report is written independently of the log. A drive that arrives with browser errors still fails the test.
+Add `--photos` to hide the HUD with U and keep a JPEG at the start, once per kilometre and on arrival. Allow space for about 730 pictures. Add `--night` to exercise only the last 425 m from Nob Hill with picture intervals of 50 m. The drive log records the first frame of each section, charging and parking states, charge, notices and three-second samples of frame intervals, including any delays during picture capture. The arrival report is written independently of the log. A drive that arrives with browser errors still fails the test.
 
 On an installed copy, `"$GODOT" --headless --fixed-fps 60 --path game --script "$PWD/tests/whole_day.gd"` is the long test from bed to window. It walks the visitor through real entrances and up the hotel stairs and uses the car's normal assisted control. It does not advance to an unearned stop, give the player a stamp, place the vehicle on a new leg or change the story clock manually. It is an accelerated simulation with sparse camera updates. Use the browser checks separately for input, streaming and rendering. See [the run](../../records/runs/california-through/door-to-door.txt).
 

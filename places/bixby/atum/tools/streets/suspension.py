@@ -8,6 +8,9 @@ Lengths in metres. `s` runs along the bridge, `t` across it, heights `y` as surv
 
   finishes  {"steel": "#a8402c", "concrete": "#b5ada0", "road": "#38383a", "walk": "#8a8884"}   one plain colour each: all solids are one surface
   deck      {"line": [[s, y], ...]   the road's surface, straight between the points
+             "approach_offsets": [[s, t], ...]   optional offsets from the straight axis, sampled from end to end.
+                   Keep the centre over that axis between the cable saddles. Include stations at the turns.
+                   Requires scipy for this conversion only. Stations remain distances along the original axis.
              "ends": [s, s], "edge": 14.35 half its breadth, "road": 9.45 half the carriageway, "kerb": 0.25, "slab": 0.5, "rail": 1.25,
              "truss": {"half": 13.72, "deep": 7.62, "low": 6.9 the lower chord below the road, "panel": 7.62, "chord": 1.0, "web": 0.55}}
   cable     {"apart": 27.43, "radius": 0.46, "saddles": [[s, y], ...] where its middle line is held, "sags": [m, ...] one for each span between
@@ -56,6 +59,46 @@ def at(s, t, y):
     return np.stack([t, y, -s], -1)
 
 
+class Approach:
+    """Rail, posts, steel and pavement share the same plan outside the saddles.
+
+    Stations are measured along the original axis, not around the bend. The
+    offset is the transverse coordinate of the deck centre at that station.
+    """
+
+    def __init__(self, deck, saddles):
+        from scipy.interpolate import PchipInterpolator
+
+        rows = np.asarray(deck["approach_offsets"], float)
+        if rows.ndim != 2 or rows.shape[1] != 2 or len(rows) < 2 or not np.isfinite(rows).all():
+            raise ValueError("Expected finite [station, offset] pairs")
+        self.s, offset = rows.T
+        if (np.diff(self.s) <= 0).any() or not np.array_equal(self.s[[0, -1]], deck["ends"]):
+            raise ValueError("Stations must increase from one deck end to the other")
+        # Check both ends of every interval touching the suspended deck.
+        inside = (self.s[1:] > saddles[0, 0]) & (self.s[:-1] < saddles[-1, 0])
+        if np.any(inside & ((offset[1:] != 0) | (offset[:-1] != 0))):
+            raise ValueError("Only the approaches outside the cable saddles may turn")
+        self.line = PchipInterpolator(self.s, offset)
+
+    def fit(self, p, n=None):
+        """Bend positions and transform surface normals by the inverse scale and rotation."""
+        t, s = p[:, 0].copy(), -p[:, 2]
+        slope = self.line(s, 1)
+        c = 1.0 / np.hypot(1.0, slope)
+        sn = c * slope
+        stretch = 1.0 / c - t * self.line(s, 2) * c**2
+        if not np.isfinite(stretch).all() or np.any(stretch <= 0):
+            raise ValueError("The inside of the approach would fold back on itself")
+        p[:, 0] = self.line(s) + t * c
+        p[:, 2] += t * sn
+        if n is not None:
+            across, along = n[:, 0].copy(), n[:, 2] / stretch
+            n[:, 0] = across * c - along * sn
+            n[:, 2] = across * sn + along * c
+            n[:] = unit(n)
+
+
 class Hung:
     def __init__(self, sheet):
         self.sheet = sheet
@@ -69,6 +112,7 @@ class Hung:
         self.bars.step = 1e9
         cable = sheet["cable"]
         self.saddles = np.asarray(cable["saddles"], float)
+        self.approach = Approach(sheet["deck"], self.saddles) if "approach_offsets" in sheet["deck"] else None
         self.sags = [float(v) for v in cable["sags"]]
         if len(self.sags) != len(self.saddles) - 1: raise SystemExit("a sag for each span between two saddles")
 
@@ -146,6 +190,8 @@ class Hung:
         d = self.sheet["deck"]
         s0, s1 = d["ends"]
         cuts = sorted({s0, s1, *[float(s) for s, _ in self.deck_line if s0 < s < s1], *[v for v in self.near_range if s0 < v < s1]})
+        if self.approach:
+            cuts = sorted(set(cuts).union(self.approach.s))
         edge, road, kerb, slab = d["edge"], d["road"], d.get("kerb", 0.2), d.get("slab", 0.5)
         for a, b in zip(cuts, cuts[1:]):
             m = self.mesh((a + b) / 2)
@@ -456,6 +502,10 @@ class Hung:
             uv[i * 4:i * 4 + 4, 2] = r
             uv[i * 4:i * 4 + 4, 3] = lit
             uv[i * 4:i * 4 + 4, 4:8] = [*rgb, 1.0]
+        if self.approach:
+            self.approach.fit(p)
+            # The billboard shader needs the chord direction, not a surface normal.
+            axis[:] = np.repeat(unit(p[2::4] - p[::4]), 4, axis=0)
         base = np.arange(n)[:, None] * 4
         faces = np.concatenate([base + [0, 1, 2], base + [1, 3, 2]])
         return p, axis, uv, faces
@@ -466,10 +516,17 @@ def build(sheet, out):
     out.mkdir(parents=True, exist_ok=True)
     colours = {**FINISHES, **sheet.get("finishes", {})}
     made = Hung(sheet).make()
+    if made.approach and made.lamps:
+        lamps = np.asarray(made.lamps, float)
+        made.approach.fit(lamps)
+        made.lamps = lamps.round(2).tolist()
     groups, total = {}, 0
     for name, mesh in (*made.solid.items(), ("bars", made.bars)):
         rows = plain(mesh.merged(), colours)
         if not rows: continue
+        if made.approach:
+            for p, n, _, _ in rows.values():
+                made.approach.fit(p, n)
         groups[name] = [(finish, p, n, uv, f, None) for finish, (p, n, uv, f) in rows.items()]
         total += sum(len(r[4]) for r in groups[name])
     if made.strands:

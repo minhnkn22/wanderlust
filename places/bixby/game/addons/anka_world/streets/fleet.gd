@@ -163,7 +163,7 @@ func _car(id, model: int) -> Car:
 	var car := Car.new()
 	add_child(car)
 	car.open(row.folder, with)
-	if car.driver and not _known.has(car.driver.who): _known[car.driver.who] = [car.driver.mesh, car.driver.material_override, car.driver._chair_mesh]
+	if car.driver and not _known.has(car.driver.who): _known[car.driver.who] = car.driver.shared_parts()
 	cars[id] = car
 	_model_of[id] = model
 	return car

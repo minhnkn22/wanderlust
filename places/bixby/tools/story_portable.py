@@ -30,6 +30,7 @@ server.listen(8047, '127.0.0.1', () => {
   console.log('Start on the incline', home + '?drive=coast')
   console.log('Evening at Point Mugu', home + '?drive=mugu')
   console.log('Sunset at Bixby', home + '?drive=sunset')
+  console.log('Nob Hill at night', home + '?drive=night')
   console.log('Keep this window open while driving. Press Control-C to stop.')
   if (process.argv.includes('--open') && process.platform === 'darwin')
     execFile('/usr/bin/open', [home + '?drive=coast'], err => { if (err) console.error(err.message) })
@@ -50,6 +51,7 @@ http://127.0.0.1:8047/?drive=mist          Early mist at Big Sur
 http://127.0.0.1:8047/?drive=carmel        Point Lobos approach
 http://127.0.0.1:8047/?drive=bridge        Fort Point
 http://127.0.0.1:8047/?drive=city          Into San Francisco
+http://127.0.0.1:8047/?drive=night         Nob Hill to the hotel after dark
 
 Drive with W A S D. G toggles driving assistance. Steering and braking give you the wheel.
 C cycles the camera. U hides the displays. Stop and press F to get out. E interacts.
@@ -123,6 +125,7 @@ def pack(page, target, notices):
             "Geography/imagery.json": ROOT / "sources/through/imagery.json",
             "Geography/lane_counts.json": ROOT / "sources/through/lane_counts.json",
             "Geography/lane_ways.bin": ROOT / "sources/through/lane_ways.bin",
+            "Geography/marin_elevation.json": ROOT / "sources/stretches/sf_gate/marin_elevation.json",
             "Engine license": ROOT / "atum/LICENSE",
             "Engine sources.md": ROOT / "atum/SOURCES.md",
             "Godot.txt": notices / "Godot.txt",

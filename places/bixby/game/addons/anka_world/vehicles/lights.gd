@@ -31,6 +31,7 @@ var _clock := 0.0
 var _own := []
 var _day := true
 var _glow_day := true
+var _beam_scale := 1.0
 static var _pattern: ImageTexture
 
 
@@ -77,13 +78,23 @@ func _throw(plan: Dictionary, kerb: int) -> void:
 	add_child(beam)
 	beam.position = from
 	beam.rotation.x = atan2(plan.low - from.y, plan.reach + from.z)
-	beam.spot_angle = rad_to_deg(0.59)
 	beam.spot_range = 84.0
-	beam.spot_attenuation = 1.24
-	beam.spot_angle_attenuation = 2.0
 	beam.light_color = Color("f4f8ff")
-	if not _pattern: _pattern = ImageTexture.create_from_image(pattern())
-	beam.light_projector = _pattern if kerb == 1 else _mirrored()
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		# No projected texture here. Use the upper rim of one low, broad
+		# cone, with the sheet's aim still setting its pitch. A level cone
+		# this wide lights the upper storeys on both sides of a street.
+		beam.rotation.x -= deg_to_rad(58.0)
+		beam.spot_angle = 68.0
+		beam.spot_attenuation = .41
+		beam.spot_angle_attenuation = 1.8
+		_beam_scale = .37
+	else:
+		beam.spot_angle = rad_to_deg(0.59)
+		beam.spot_attenuation = 1.24
+		beam.spot_angle_attenuation = 2.0
+		if not _pattern: _pattern = ImageTexture.create_from_image(pattern())
+		beam.light_projector = _pattern if kerb == 1 else _mirrored()
 	beam.shadow_enabled = true
 	beam.visible = false
 	bounce = OmniLight3D.new()
@@ -132,7 +143,7 @@ func sync(body, dt: float, awake: bool, slowing: bool, turn: int, daylight: floa
 	if not beam: return
 	var left := (0.0 if out.has("fl") else 0.5) + (0.0 if out.has("fr") else 0.5)
 	beam.visible = burns and left > 0.0
-	if burns: beam.light_energy = power * left
+	if burns: beam.light_energy = power * left * _beam_scale
 	# The cabin lights itself, by its line and screen. This is what leaves it.
 	bounce.visible = awake and not inside and night > 0.001
 	if bounce.visible:

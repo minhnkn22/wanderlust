@@ -21,6 +21,7 @@ static var _seen := {}
 var who := ""
 var _turned := 0.0
 var _chair_mesh: Mesh
+var _skin: ShaderMaterial
 
 
 func open(folder: String) -> void:
@@ -45,8 +46,16 @@ func open(folder: String) -> void:
 		_seen[folder] = [weakref(kept_mesh), weakref(kept_skin), weakref(kept_chair) if kept_chair else null]
 		from.free()
 	mesh = kept_mesh
+	# Simple.tell gives each head and chair a private copy for shading.
+	# The source in the weak cache still needs an owner until they leave.
+	_skin = kept_skin
 	material_override = kept_skin
 	_chair_mesh = kept_chair
+
+
+## Enough for a fleet to keep the model reusable after this car is gone.
+func shared_parts() -> Array:
+	return [mesh, _skin, _chair_mesh]
 
 
 ## The seat alone, for the place beside them. Null if the person came without one.

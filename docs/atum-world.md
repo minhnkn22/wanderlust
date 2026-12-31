@@ -1,5 +1,11 @@
 # Atum World integration
 
+## Bridge approaches and driving after dark · 31 December 2026
+
+The story [pins](../places/bixby/atum.lock.json) [`82b82058`](https://github.com/anka-ventures-labs/atum-world/commit/82b820589e7e5ceb8e5970262a2348ba74c47e0c). [Atum World #140](https://github.com/anka-ventures-labs/atum-world/pull/140) adds optional approach bends to the suspension bridge builder. It keeps the original straight bridge reproducible and tests the bend on both sides of a span. The California [Marin sheet](../places/bixby/sources/stretches/sf_gate/README.md#marin-approach--31-december-2026) owns the local measurements, support positions and inferred concrete shapes.
+
+[Atum World #141](https://github.com/anka-ventures-labs/atum-world/pull/141) adds a dipped beam for the Compatibility renderer, shares the lamp colours between close façades and distant windows, and keeps the original driver material available to other traffic when a seat takes its own copy. The [browser comparison](../records/runs/california-evening/README.md) uses a highway cut and a city street. The game still owns the choice of sun angle, time of day, regional weather and arrival. Its low-sun shadow setting depends on the size of California’s bluff shadows. Test a second mountainous route before making it a shared default.
+
 ## Denser surveys at a headland · 31 December 2026
 
 [Atum World #138](https://github.com/anka-ventures-labs/atum-world/pull/138) accepts additional ground measurements in a section's local coordinates. It protects pinned verges and existing survey points and checks for observations assigned to the wrong arm of a folded road. The two test settings are a river beneath a bridge and an outcrop beside a mountain bend. The game's first applications are the exposed cut at Point Mugu, the eastern Malibu shoreline and the approach north of Big Sur.

@@ -6,6 +6,10 @@ Choose a camera station and heading, then compare the road to a geolocated refer
 
 For local relief, feed extra readings to the [Atum World terrain compiler](places/bixby/atum/tools/landscape/README.md#optional-ground-beside-a-road). Choose samples by geography and keep them near the closest section. The triangle that receives a tyre or a foot is the one that is drawn. Keep the original data and checksums, test a section boundary as well as the new view, then drive through it both ways. See the [California recipe](places/bixby/sources/through/README.md#local-relief-and-through-lanes).
 
+For a suspension bridge, survey the road at the far end as well as the towers. Project both carriageways into the tower frame. Measure any offset on a straight before fitting the turn. Keep the cable span straight, then use the shared compiler’s `approach_offsets` to turn the deck, railings, trusses and lamps together. Check the ends and the support feet against the terrain the player sees. [Marin](places/bixby/sources/stretches/sf_gate/README.md#marin-approach--31-december-2026) includes the source readings, inferred parts and a check of the exported model.
+
+For a lighting seam that follows the camera, drive through a short series of neighbouring stations at the same sun angle. Compare moving and stationary frames. Check the ground receiving the shadow and the height and distance of the ridge casting it. A deeper shadow map fixed one view at Point Mugu but moved the line to another. [The wider test](records/runs/california-evening/README.md#the-shadow-before-the-rock) kept the lane clear at all 17 stations. Check each display density and inspect the moving frame times separately.
+
 ## Connecting a streamed road to a story
 
 A town, a full terrain survey and a narrow road profile can share one trip. The [California drive](places/bixby/sources/through/README.md) connects all three. Set out each road in its own metre frame, tie it to the source coordinates and keep its historical station separate from the distance measured on the new deck. The pier shows how to register a finer survey without applying the statewide correction twice.

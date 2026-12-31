@@ -4,6 +4,7 @@ render_mode cull_back;
 // the pitch of the bays and the occupied height. Foundations exposed by a slope stay solid.
 #include "../lighting/air.gdshaderinc"
 #include "../weather/wet.gdshaderinc"
+#include "profile_windows.gdshaderinc"
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform sampler2D cladding : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform vec2 repeats = vec2(0.5);
@@ -40,5 +41,6 @@ void fragment() {
 	ALBEDO = base;
 	ROUGHNESS = rough;
 	SPECULAR = shine;
+	EMISSION = anka_window_glow(floor(across), COLOR.rg, facing.xz, false, light);
 	FOG = anka_air(place, CAMERA_POSITION_WORLD);
 }

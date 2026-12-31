@@ -109,6 +109,16 @@ func _process(dt):
 | `free_chassis.gd`, `released.gd`, `fascia.gd` | Jolt body, front doors, wing mirrors and a tethered bumper cover for nearby wrecks |
 | `drive.gd`, `contact.gd`, `way_back.gd` | How it moves, what a knock does, how it gets back to a lane |
 
+## Low beams in a browser
+
+The sheet's beam origin and aim still come from the car. Forward+ and Mobile project the asymmetric cut-off on the kerb side. Godot's [light projector](https://docs.godotengine.org/en/stable/classes/class_light3d.html#class-light3d-property-light-projector) is unavailable in Compatibility. On that renderer a narrow horizontal cone left a bright triangle on the pavement. A wider horizontal cone lit upper floors on both sides.
+
+Compatibility uses the upper rim of one broad spotlight instead. The test car's original downward aim gets another 58 degrees of dip inside a 68-degree half-angle. The range remains 84 m. Angular falloff 1.8, distance falloff 0.41 and a power scale of 0.37 are visual estimates from street and cliff views. This approximates light on the road and has no asymmetric cut-off. It needs no projected picture or additional light. Switching off, daylight, rain and a broken lamp affect the same control in both paths.
+
+When a browser gives each seat and driver its own shaded material, the fleet keeps the base skin with the reusable mesh. The next vehicle can reuse the person without inheriting another driver's head turn. `tests/anka_car.gd` exercises both traffic sides and `tests/run.sh things` also runs it in Compatibility.
+
+Two night drives per version used the hood view at 1280 × 720 in Chrome on an M2 Air. The same 260 m of a city street gave 139 and 143 median draws with the earlier beam, 154 and 155 with the new beam and lit windows. The stopped car showed 76 and 77 draws respectively. A wider shadowed spotlight can affect more geometry even with the same light count. Median intervals were 16.7 ms in all four runs and the 95th percentiles were between 16.7 and 16.8 ms. This measures that view only. The headless tests exercise the two code paths and the browser captures check the actual pixels.
+
 ## What the sheet holds
 
 `parts` with role, pivot and angle, `finishes`, `size` (long, wide without mirrors, high), `ends` (how far it reaches ahead of the origin and behind; without it half of `size` each), `plates`, `lights` (`beam`: where it starts, how far ahead and how high its edge meets the road;

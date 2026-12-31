@@ -153,6 +153,34 @@ func run() -> void:
 			await move_near(gate)
 			if failures: break
 		if failures: break
+	if not failures: await evening()
 	await preload("close_drive.gd").finish(game)
 	if not failures: print("THROUGH OK ",checks," checks")
 	quit(1 if failures else 0)
+
+
+func evening() -> void:
+	check(is_equal_approx(game.rig.sun.directional_shadow_pancake_size, 20.), "Town keeps the original shadow depth")
+	var start: Dictionary = game.journey.data.drives.get("night", {})
+	check(not start.is_empty(), "There is a drive into the city after dark")
+	if start.is_empty(): return
+	var before: float = game.journey.driven_metres
+	game._begin_drive(start)
+	var until := Time.get_ticks_msec() + 90000
+	while game._restoring_road and Time.get_ticks_msec() < until: await process_frame
+	check(not game._restoring_road and game.road is Profile and game.road.here != null, "City drive opened")
+	if failures: return
+	check(game.road.here.id == start.stretch and absf(game.road.station(game.ride.car.position)-6980.)<.5,
+			"Night start follows the Nob Hill survey")
+	check(game.ride.seated and game.ride.view == start.view and game.journey.driven_metres == before,
+			"At the wheel without driving credit")
+	game.journey.hour = 18.44
+	game._sync_clock_light(true)
+	check(game.rig.sun.directional_shadow_mode == DirectionalLight3D.SHADOW_ORTHOGONAL and
+			is_equal_approx(game.rig.sun.directional_shadow_pancake_size, 360.),
+			"Low sun covers the long shadow without a split across the lane")
+	check(game.road.options.get("window_light", 0.) > 0., "City has lights in windows")
+	game.journey.hour = 12.
+	game._sync_clock_light(true)
+	check(is_equal_approx(game.rig.sun.directional_shadow_pancake_size, 20.), "High sun keeps the original depth")
+	check(game.rig.sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "High sun restores both cascades")

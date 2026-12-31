@@ -3088,6 +3088,13 @@ func _on_pull_in_aborted(reason: String) -> void:
 
 
 func _tell_air() -> void:
+	# The low sun can put the shadow of a distant bluff across the whole
+	# lane. One map keeps that shadow continuous right up to the bonnet.
+	# Use the detailed two-split map in town and under a higher sun.
+	var low := 1.0 - smoothstep(.15, .42, rig.sun_direction.y) if road != null else 0.0
+	var mode := DirectionalLight3D.SHADOW_ORTHOGONAL if low > .5 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	if rig.sun.directional_shadow_mode != mode: rig.sun.directional_shadow_mode = mode
+	rig.sun.directional_shadow_pancake_size = lerpf(20.0, 360.0, low)
 	air.tell(_where(), clock.hour, camera.global_position.y if camera.is_inside_tree() else 0.0, journey.day, clock.declination)
 
 

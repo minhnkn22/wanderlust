@@ -405,13 +405,14 @@
   },
   "drives": {
     "coast": {"scene":"sm", "from":"incline", "hour":9.6, "view":"hood", "next":"pch"},
-    "sunset": {"scene":"big_sur", "stretch":"bixby", "at":[227,96,421], "hour":18.54, "view":"hood", "next":"bixby"},
+    "sunset": {"scene":"big_sur", "stretch":"bixby", "at":[227,96,421], "hour":18.805, "view":"hood", "next":"bixby"},
     "mist": {"scene":"big_sur", "stretch":"bixby", "at":[233,152,1324], "hour":6.48, "view":"seat", "next":"bixby"},
     "malibu": {"scene":"south", "stretch":"south_004", "at":[-130.813,6.61,-134.604], "hour":17.27, "view":"hood", "next":"cross-creek"},
     "mugu": {"scene":"south", "stretch":"south_015", "at":[50.249,10.901,489.297], "hour":18.44, "view":"hood", "next":"santa-barbara"},
     "carmel": {"scene":"north", "hour":17.94, "view":"hood", "next":"point-lobos"},
     "city": {"scene":"city", "hour":18.28, "view":"chase", "next":"bush"},
-    "bridge": {"scene":"sf", "hour":18.65, "view":"seat", "next":"fort-point"}
+    "night": {"scene":"city", "stretch":"city_nob_hill", "at":[435.639,66.049,-82.975], "hour":21.55, "view":"hood", "next":"bush"},
+    "bridge": {"scene":"sf", "hour":18.86, "view":"seat", "next":"fort-point"}
   },
   "opening": [
     {

@@ -1,0 +1,20 @@
+{
+  "release": "v-2e0ce51ce7a7",
+  "engine": "82b820589e7e5ceb8e5970262a2348ba74c47e0c",
+  "previous": "v-d748b44cc8b6",
+  "changed_stream_groups": [
+    "data/story/sf_fort.pck"
+  ],
+  "startup_resources": 1060,
+  "startup_pck_sha256": "35e44e6fd8903b9f2304a3f68c977bcae18a5a5e923bb5e1297aaab62ba0f697",
+  "streamed_resources": 11113,
+  "archive": {
+    "sha256": "f30e78c47658a8e7718faacbf178c9262cd5325ace930c8c239cf91389e5a36f",
+    "bytes": 1129421990,
+    "files": 11170
+  },
+  "previous_boot_web": 58854402,
+  "previous_transferred_bytes_with_all_parts": 1126107640,
+  "boot_web": 58858847,
+  "transferred_bytes_with_all_parts": 1126121499
+}

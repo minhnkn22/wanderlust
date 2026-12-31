@@ -1,20 +1,26 @@
 // Normal-speed browser drive. Run from the repo root with Chrome installed.
-// node places/bixby/tools/drive_to_hotel.mjs URL NEW_FOLDER [--photos]
-// Allow a full day. The short story_browser_check.mjs tests use separate trips.
+// node places/bixby/tools/drive_to_hotel.mjs URL NEW_FOLDER [--photos] [--night]
+// Allow a full day from the Incline. --night takes only the last city blocks.
 import assert from 'node:assert/strict'
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 
-const [, , address, folder, photos] = process.argv
-if (!address || !folder || (photos && photos !== '--photos')) throw Error('Pass URL NEW_FOLDER [--photos]')
+const [, , address, folder, ...args] = process.argv
+if (!address || !folder || args.some(a => !['--photos', '--night'].includes(a))) {
+  throw Error('Pass URL NEW_FOLDER [--photos] [--night]')
+}
+const photos = args.includes('--photos')
+const night = args.includes('--night')
+const drive = night ? 'night' : 'coast'
+const interval = night ? 50 : 1000
 const url = new URL(address)
-url.searchParams.set('drive', 'coast')
+url.searchParams.set('drive', drive)
 const data = 'places/bixby/game/data'
 const read = f => JSON.parse(readFileSync(join(data, f), 'utf8'))
 const journey = read('journey.json')
 const hotel = read('venues/sf_golden_gate.json')
-const from = journey.drives.coast
+const from = journey.drives[drive]
 mkdirSync(folder)
 let errorCount = 0
 const browser = await chromium.launch({
@@ -60,9 +66,14 @@ try {
     return { ...window.storyState, release: document.querySelector('base')?.getAttribute('href') || 'offline' }
   }, journey.trip.power.rescue_notice)
   assert(initial.activeScene === from.scene && initial.seated && initial.view === from.view)
-  assert(initial.drivenMetres === 0 && initial.previewCount === 3)
+  assert(initial.drivenMetres === 0 && initial.previewCount === journey.checkpoints.findIndex(c => c.id === from.next))
+  if (night) assert(initial.stretch === from.stretch && initial.hour > 21 && Math.abs(initial.station - 6980) < 1)
   const ready = seconds()
-  if (photos) await page.keyboard.press('KeyU')
+  if (photos) {
+    await page.keyboard.press('KeyU')
+    // Let the guide finish fading before taking the stationary opening view.
+    await page.waitForTimeout(1100)
+  }
   await page.keyboard.press('KeyG')
   await page.waitForFunction(() => window.storyState.itself, null, { timeout: 15000 })
   let next = 0, moved = seconds(), progress = 0, sectionCount = 0
@@ -90,7 +101,7 @@ try {
         s.image = String(Math.round(s.drivenMetres)).padStart(7, '0') + '.jpg'
         await page.screenshot({ type: 'jpeg', quality: 91, path: join(folder, s.image) })
       }
-      next = (Math.floor(s.drivenMetres / 1000) + 1) * 1000
+      next = (Math.floor(s.drivenMetres / interval) + 1) * interval
     }
     record('drive', { elapsed, ...s })
     assert(!s.rescued, 'Emergency charge')
@@ -99,10 +110,10 @@ try {
       progress = s.drivenMetres
     }
     assert(elapsed - moved < 300, 'Five minutes without advancing')
-    assert(elapsed < 16 * 3600, 'Longer than sixteen hours')
+    assert(elapsed < (night ? 600 : 16 * 3600), 'Drive exceeded the time budget')
     if (arrived) {
-      assert(s.seated && s.drivenMetres > 725000 && sectionCount > 200)
-      const summary = { release: initial.release, ready, elapsed, sectionCount, end: s, errorCount }
+      assert(s.seated && s.drivenMetres > (night ? 400 : 725000) && sectionCount >= (night ? 2 : 201))
+      const summary = { release: initial.release, drive, ready, elapsed, sectionCount, end: s, errorCount }
       writeFileSync(join(folder, 'arrival.json'), JSON.stringify(summary, null, 2) + '\n')
       assert.equal(errorCount, 0, 'Inspect browser errors')
       console.log('HOTEL OK', sectionCount, 'visits', s.drivenMetres, 'm')

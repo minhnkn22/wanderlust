@@ -494,6 +494,7 @@ func _wall_finish(look: Dictionary) -> Material:
 	else:
 		mat.shader = HouseLook
 		mat.set_shader_parameter("albedo", _tint(scan, Color("c9c3b8")))
+	mat.set_shader_parameter("window_light", maxf(0.0, float(_options.get("window_light", 0.0))))
 	mat.set_shader_parameter("puddles", 0.0)
 	if scan is ShaderMaterial:
 		mat.set_shader_parameter("cladding", scan.get_shader_parameter("texture_albedo"))

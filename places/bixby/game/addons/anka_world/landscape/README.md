@@ -114,6 +114,12 @@ if wear.open(surface_survey):
 
 A section begins its own dash coordinates. The material receives the corresponding offset into the reflected pair of sheet lengths, computed before conversion to GPU floats. No road geometry or extra draw is needed. The photographed shader adds one array sampler and one filtered texture read. A plain profile keeps its old shader. A caller's `look.asphalt` still takes precedence. The same wear field can be reused in a second place as an explicitly labelled estimate.
 
+### Windows at dusk
+
+Pass `window_light` in the land options to give the built-in wall materials light behind the glass. A profile road forwards its options to each section. Zero is the default. Start around 1 and judge at night with the place's exposure. Bind the daylight rig to the wall shader as usual. The falling sun controls the transition. Without that binding the default sky stays bright.
+
+The tint, face and bay give each room a stable lamp when the world origin moves. Shopfronts have a higher estimated share of lit panes. The detailed model respects its recess, frame, mullions and blinds. The simpler model uses its pane mask. Foundations, roofs and solid doors stay dark. This costs shader arithmetic on the existing surfaces, with no extra geometry, lights, picture downloads or per-room state. An occupied room here is a visual estimate. A place with real interior lighting can keep its own facade.
+
 ### Ground colour streamed over the vertex survey
 
 A profile section can carry one optional orthophoto. The road keeps its measured ground colours and heights. It opens as soon as its two survey packets are ready. When the picture arrives the shader fades it over the original colours in 0.65 s. A missing picture or mismatched digest leaves the original ground visible. Each section should have a distinct filename. A picture waits behind the driving data, tries once and never counts against the connection health. A custom terrain material supplied by a game is left alone.

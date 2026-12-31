@@ -5,6 +5,7 @@ render_mode cull_back;
 // A zero pitch is solid trim or roof. All colours in corners and recipes are linear.
 #include "../lighting/air.gdshaderinc"
 #include "../weather/wet.gdshaderinc"
+#include "profile_windows.gdshaderinc"
 uniform sampler2D recipes : filter_nearest, repeat_disable;
 uniform sampler2D cladding : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform sampler2D plaster : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
@@ -39,6 +40,7 @@ void fragment() {
 	vec3 boards = texture(cladding, UV * repeats).rgb / max(wood_mean,vec3(.01));
 	vec3 base = COLOR.rgb * mix(vec3(1.0), clamp(grain,vec3(0.34),vec3(1.87)), 0.55);
 	float glass = 0.0;
+	vec3 glow = vec3(0.0);
 	if (abs(UV2.x) > 0.001) {
 		bool front = UV2.x > 0.0;
 		int kind = int(round(framing.a * 255.0));
@@ -164,6 +166,10 @@ void fragment() {
 				pane_tone = mix(pane_tone,trim.rgb,pull);
 			}
 			base = mix(base,pane_tone,glass);
+			float clear = (display || door) ? 1.0 : (1.0 - .65 * blind);
+			float curtain = .63 + .37 * smoothstep(.02, .45, 1.0 - abs(back.x)/max(.5*w,.01));
+			float recess = .46 + .54 * smoothstep(0.0, .23, min(-space.x, sill+h-back_y));
+			glow = anka_window_glow(vec2(column, floor_no), COLOR.rg, normal.xz, display, glass * clear * curtain * recess);
 		}
 	} else if (UV2.y < -.5) {
 		// Roofing uses the caller's measured roof tone, separate from trim.
@@ -175,5 +181,6 @@ void fragment() {
 	ALBEDO = base;
 	ROUGHNESS = rough;
 	SPECULAR = shine;
+	EMISSION = glow;
 	FOG = anka_air(place, CAMERA_POSITION_WORLD);
 }
