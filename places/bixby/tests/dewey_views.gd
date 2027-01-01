@@ -1,5 +1,5 @@
 extends SceneTree
-## Fixed pictures of the guest room and its street, for comparing one state of the work with the next:
+## Fixed pictures of the house on Dewey Street and its street, for comparing one state of the work with the next:
 ##   GODOT --path GAME [--rendering-method gl_compatibility] --script tests/dewey_views.gd -- OUT [NAME,NAME] [hour=8.1] [open] [shut] [dark]
 ## Prints for every view its draw calls, triangles, texture and buffer memory, and frame time.
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
@@ -7,23 +7,43 @@ const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const Car := preload("res://addons/anka_world/vehicles/car.gd")
 const PLACE := "res://story/places/sm_dewey.tscn"
 const BLOCK := "res://story/places/sm_dewey_block.gd"
-## Name to eye, target, vertical field of view. Metres in the room's own frame, outdoors is -x and -z.
+## Name to eye, target, vertical field of view, and whether the bedroom's door stands open. Metres in the room's own frame, the street is -z.
 const VIEWS := {
 	"waking": [Vector3(3.08, .98, 1.62), Vector3(.4, .98, .75), 62.0],
 	"rise": [Vector3(3.05, 1.42, .55), Vector3(.7, .92, 2.35), 66.0],
 	"bed": [Vector3(.45, 1.5, 2.95), Vector3(2.9, .85, 1.15), 66.0],
 	"closet": [Vector3(3.05, 1.48, 2.75), Vector3(.5, .98, 1.15), 66.0],
-	"door": [Vector3(1.0, 1.55, 3.42), Vector3(-1.0, 1.2, 3.52), 62.0],
+	"door": [Vector3(1.6, 1.55, 2.95), Vector3(-.3, 1.15, 3.5), 62.0],
+	"from_bed": [Vector3(3.0, 1.28, 2.05), Vector3(-.3, .98, 3.25), 62.0],
+	"opens": [Vector3(.32, 1.58, 3.47), Vector3(-5.5, 1.2, 2.95), 70.0, true],
+	"out": [Vector3(-.75, 1.58, 3.58), Vector3(-5.5, 1.1, 2.6), 70.0, true],
+	"left": [Vector3(-.95, 1.58, 3.6), Vector3(-5.2, 1.0, 7.9), 70.0, true],
+	"right": [Vector3(-1.5, 1.58, 3.7), Vector3(-5.1, 1.0, 1.1), 70.0, true],
+	"behind": [Vector3(-2.7, 1.56, 4.1), Vector3(-.4, 1.1, 3.8), 66.0],
+	"kitchen": [Vector3(-2.2, 1.56, 4.7), Vector3(-7.0, 1.0, 8.2), 62.0],
+	"sink": [Vector3(-3.5, 1.56, 9.1), Vector3(-7.5, .95, 7.0), 62.0],
+	"table": [Vector3(-3.7, 1.56, 5.6), Vector3(-.9, .9, 7.7), 58.0],
+	"living": [Vector3(-2.2, 1.56, 4.2), Vector3(-5.2, .9, .6), 62.0],
+	"sofa": [Vector3(-5.1, 1.56, 3.7), Vector3(-3.3, .75, .3), 62.0],
+	"host": [Vector3(-3.7, 1.6, 3.3), Vector3(-6.15, 1.28, 2.45), 50.0],
+	"host_face": [Vector3(-5.4, 1.66, 3.14), Vector3(-6.15, 1.62, 2.86), 34.0],
+	"host_hands": [Vector3(-5.76, 1.62, 3.41), Vector3(-5.83, 1.16, 2.86), 50.0],
+	"back": [Vector3(-6.9, 1.56, 4.1), Vector3(-.8, 1.05, 4.6), 62.0],
+	"front_door": [Vector3(-4.3, 1.56, 3.9), Vector3(-7.6, 1.05, 4.9), 62.0],
+	"landing": [Vector3(-8.5, 1.52, 5.0), Vector3(-8.5, .95, -1.0), 66.0],
+	"corridor": [Vector3(-8.65, 1.45, 3.3), Vector3(-8.3, 1.15, -5.0), 60.0],
+	"home": [Vector3(-8.3, 1.95, -5.0), Vector3(-8.5, 1.0, 4.0), 60.0],
+	"yard": [Vector3(-7.2, 2.0, -5.6), Vector3(-4.7, 1.3, 0.0), 60.0],
+	"kerb": [Vector3(-8.3, 2.05, -5.7), Vector3(1.0, 1.0, -6.9), 50.0],
+	"opposite": [Vector3(-5.2, 2.15, -14.5), Vector3(-.3, 1.3, -4.5), 52.0],
 	"bath": [Vector3(.55, 1.55, 1.08), Vector3(-1.5, 1.15, 1.15), 62.0],
 	"shower": [Vector3(-1.0, 1.6, .7), Vector3(-.75, 1.1, 2.4), 66.0],
 	"desk": [Vector3(1.75, 1.35, 1.35), Vector3(.35, .85, .1), 50.0],
 	"tray": [Vector3(2.45, 1.05, .95), Vector3(3.2, .66, .36), 42.0],
-	"threshold": [Vector3(-.5, 1.6, 3.52), Vector3(-9.0, .9, 1.0), 62.0],
-	"forecourt": [Vector3(-13.0, 1.5, 6.2), Vector3(-4.0, .8, 1.5), 50.0],
 	"front": [Vector3(-9.5, 1.6, -7.5), Vector3(-1.0, 1.4, 1.0), 55.0],
 	"bend": [Vector3(-14.5, 1.15, -9.5), Vector3(6.0, 1.3, -14.0), 62.0],
 	"across": [Vector3(-3.0, 1.6, -4.5), Vector3(6.0, 3.5, -30.0), 62.0],
-	"car": [Vector3(-11.6, 1.5, -2.6), Vector3(-4.6, .7, 3.0), 50.0],
+	"car": [Vector3(-4.2, 2.1, -10.6), Vector3(1.0, 1.2, -6.7), 50.0],
 	"wheel": [Vector3.ZERO, Vector3.FORWARD, 70.0],
 	"above": [Vector3(0, 95, -10), Vector3(0, 0, -10.01), 60.0],
 }
@@ -72,11 +92,10 @@ func run() -> void:
 	camera.far = 2000.0
 	root.add_child(camera)
 	camera.make_current()
-	if words.has("open"): place.get_node("Solids/Door").visible = false
 	if words.has("shut"): place.toggle_blinds()
 	if words.has("dark"): place.toggle_lamps()
 	var car: Car
-	if names.has("car") or names.has("wheel"):
+	if ["car", "wheel", "kerb", "opposite", "corridor", "landing", "front"].any(func(n): return names.has(n)):
 		car = Car.new()
 		root.add_child(car)
 		car.open("res://assets/cars/model_y", {"inside": names.has("wheel"), "probe": false})
@@ -90,9 +109,9 @@ func run() -> void:
 		camera.fov = v[2]
 		camera.look_at(v[1], Vector3.FORWARD if id == "above" else Vector3.UP)
 		if car:
-			# On the forecourt, and in the lane before the bend with the player at the wheel.
-			var at := Vector3(-11.0, 0, -13.4) if id == "wheel" else Vector3(-6.6, 0, 2.7)
-			car.transform = block.stand(at.x, at.z, -PI*.5 if id == "wheel" else 0.0)
+			# At the kerb, and in the lane before the bend with the player at the wheel.
+			var bay: Node3D = place.get_node("Anchors/bay")
+			car.transform = block.stand(-11.0, -13.4, -PI*.5) if id == "wheel" else block.stand(bay.position.x, bay.position.z, bay.rotation.y)
 			block.carry(car, rig.sun)
 			for i in 4:
 				car.put(0.0)
@@ -100,6 +119,7 @@ func run() -> void:
 				car.light(rig)
 			if id == "wheel":
 				camera.global_transform = car.global_transform*car.view()
+		place.get_node("Solids/Door").visible = not (words.has("open") or (v.size() > 3 and v[3]))
 		place.arrive()
 		for i in 6: await process_frame
 		var from := Time.get_ticks_usec()

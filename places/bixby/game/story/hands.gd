@@ -119,7 +119,7 @@ func hints(extra: Array) -> void:
 ## The left hand is on the wheel again before the right hand lets go.
 func step(dt: float, at_wheel: bool, blocked := false) -> void:
 	if _pane != "":
-		window.arm(at_wheel and not blocked and _active == "" and _game.hud.keys.held("arm", "car"))
+		window.arm(at_wheel and not blocked and _active == "" and (_game.hud.keys.held("arm", "car") or _game.pilot.arm))
 		if not at_wheel: window.take_in()
 		window.step(dt, _game.ride.driver.speed())
 		_game.ride.car.windows[_pane] = window.down

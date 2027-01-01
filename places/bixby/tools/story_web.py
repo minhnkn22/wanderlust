@@ -64,7 +64,7 @@ name="Web"
 platform="Web"
 runnable=true
 export_filter="all_resources"
-include_filter="data/through/*,data/story/*,data/story/town/*,data/journey.json,data/services.json,data/road.json,data/place.json,data/road_scans.json,data/stretches/manifest.json,data/venues/*.json,assets/story/*,assets/sounds/everyday/*,assets/people/players/*,assets/scans/polyhaven.json,assets/cars/model_y/*,assets/cars/model_y/scans/*,assets/cars/*/far.glb.bin,assets/cars/*/plain.glb.bin,assets/cars/*/sheet.json"
+include_filter="data/through/*,data/story/*,data/story/town/*,data/journey.json,data/services.json,data/road.json,data/place.json,data/words.json,data/traveller.json,data/road_scans.json,data/stretches/manifest.json,data/venues/*.json,assets/story/*,assets/sounds/everyday/*,assets/people/players/*,assets/scans/polyhaven.json,assets/cars/model_y/*,assets/cars/model_y/scans/*,assets/cars/*/far.glb.bin,assets/cars/*/plain.glb.bin,assets/cars/*/sheet.json"
 exclude_filter=""
 export_path=""
 [preset.0.options]
@@ -916,7 +916,7 @@ def stage_game(
         print("... and what they carry themselves:", carry(sm_dir, sm_parts, dst / "data/story/sm_streets"))
 
     stage_profiles(src, dst, parts)
-    for f in ("journey.json", "services.json", "road.json", "place.json"):
+    for f in ("journey.json", "services.json", "road.json", "place.json", "words.json", "traveller.json"):
         s = src / "data" / f
         if s.exists():
             shutil.copy2(s, dst / "data" / f)
@@ -1159,6 +1159,40 @@ def stage_game(
     proj.write_text(text)
 
 
+# Fetched only when the game has begun and tells its state, so that it cannot hold up the start.
+LAYER = """<script type="module">
+const begun = setInterval(() => {
+  if (!window.storyState) return
+  clearInterval(begun)
+  import('./web/layer.js').catch((error) => console.warn('No screen in the car:', error))
+}, 500)
+</script>
+"""
+
+
+# The opening film is over the loading page from the first moment.
+FILM = '<script src="web/film/film.js"></script>\n'
+
+
+def add_layer(page: Path) -> None:
+    """Lays the opening film, the car's screen and the trip guide (web/) into a page, and the words that they say."""
+    bixby = HERE.parent
+    shutil.copytree(bixby / "web", page / "web", ignore=shutil.ignore_patterns("make", "README.md", ".*"), dirs_exist_ok=True)
+    shutil.copy2(bixby / "sources/words/words.json", page / "words.json")
+    index = page / "index.html"
+    text = index.read_text()
+    if text.count("</body>") != 1:
+        raise SystemExit("index.html has no end of its body to put the layer before")
+    if LAYER not in text:
+        text = text.replace("</body>", LAYER + "</body>")
+    if FILM not in text:
+        first = '<script src="ahead.js"></script>'
+        if text.count(first) != 1:
+            raise SystemExit("index.html has no first script to put the film before")
+        text = text.replace(first, FILM + first)
+    index.write_text(text)
+
+
 def export_web(game: Path, page: Path, parts_stage: Path, template: Path, programs: Path | None = None, no_programs: bool = False, brotli: bool = True) -> None:
     if page.exists():
         shutil.rmtree(page)
@@ -1194,6 +1228,8 @@ def export_web(game: Path, page: Path, parts_stage: Path, template: Path, progra
         (page / "programs.json").write_bytes(lzma.decompress(src_programs.read_bytes()))
     else:
         shutil.copy2(src_programs, page / "programs.json")
+
+    add_layer(page)
 
     if brotli:
         print(run("node", ENGINE / "tools/play/web/pack.mjs", page).strip())

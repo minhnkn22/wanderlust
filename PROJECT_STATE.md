@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Take your time, in work · 2 January 2027
+
+Branch `feat/take-your-time`. An opening film, a screen to choose the traveller, the house with its shared area, an autopilot for the whole trip, a cruising speed, arrows on foot and a screen in the car are built ([log](DEVELOPMENT_LOG.md)). Still to come before the release: the streets round Dewey Street and the café closer to the real ones, better people, the whole in a browser, and the engine's changes (`feat/cruise-and-footpaths` in Atum World) on its main branch after its pull request 144. The private link still has the worn road.
+
 ## The worn road · 1 January 2027
 
 The [current playtest](records/runs/california-worn-road/README.md) is `v-1a1729f4c787`, on the private link and as a separate offline installation. Highway 1 has wheel tracks, oil, cracks, repairs and worn paint. The towns use sixteen building styles with their own tones, roofs and gardens. Land in the distance is coarser and drawn once. Frames in Big Sur take 19 to 28% less time. [Timings](records/runs/california-worn-road/README.md#speed), [pictures](records/runs/california-worn-road/README.md#towns) and [release checks](records/runs/california-worn-road/README.md#release-checks) are in the record. Route, road heights and saves are unchanged.

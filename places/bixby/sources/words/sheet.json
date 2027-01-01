@@ -1,0 +1,804 @@
+{
+ "film": {
+  "title": {
+   "note": "The name only",
+   "most": 12,
+   "now": "Wanderlust"
+  },
+  "lines": [
+   {
+    "id": "dark",
+    "picture": "black, only surf; then first light over an empty Big Sur road in mist",
+    "seconds": 7,
+    "note": "Opens the game. One or two short lines.",
+    "most": 90
+   },
+   {
+    "id": "what",
+    "picture": "the white car small on the empty coast road at dawn",
+    "seconds": 8,
+    "note": "Says plainly that this is a road-trip game.",
+    "most": 110
+   },
+   {
+    "id": "gently",
+    "picture": "the road from the driver's seat, morning, hands on the wheel",
+    "seconds": 8,
+    "note": "There are things to do along the way; they are there to guide you gently. No rush, nothing to win, nothing to fail.",
+    "most": 120
+   },
+   {
+    "id": "point",
+    "picture": "breakfast table in a café court, a coffee, steam",
+    "seconds": 8,
+    "note": "The point is the journey itself: the light, the air, and small things like getting a coffee.",
+    "most": 120
+   },
+   {
+    "id": "small",
+    "picture": "the window going down, an arm out in the wind over the sea",
+    "seconds": 6,
+    "note": "One more small thing of a road trip.",
+    "most": 80
+   },
+   {
+    "id": "highway",
+    "picture": "down a ramp between palms and the whole Pacific opens",
+    "seconds": 8,
+    "note": "Introduces Highway 1, the legendary coast road, by name.",
+    "most": 110
+   },
+   {
+    "id": "south",
+    "picture": "Malibu pier; the rock cut at Point Mugu",
+    "seconds": 8,
+    "note": "The southern part. Real places: Malibu, Point Mugu.",
+    "most": 90
+   },
+   {
+    "id": "sur",
+    "picture": "Big Sur: cliffs, a waterfall onto a beach (McWay Falls), fog in the redwoods",
+    "seconds": 10,
+    "note": "Big Sur.",
+    "most": 110
+   },
+   {
+    "id": "sunset",
+    "picture": "Bixby Creek Bridge at sunset, car crossing, sun on the sea",
+    "seconds": 10,
+    "note": "The peak. May be very few words, or about the light.",
+    "most": 80
+   },
+   {
+    "id": "gate",
+    "picture": "Golden Gate Bridge at dusk, lights coming on",
+    "seconds": 8,
+    "note": "It ends in San Francisco.",
+    "most": 90
+   },
+   {
+    "id": "begin",
+    "picture": "back to a quiet morning on a residential street in Santa Monica: the white car at the kerb",
+    "seconds": 8,
+    "note": "You begin here, at the house on Dewey Street. Leads straight into play.",
+    "most": 110
+   }
+  ],
+  "skip": {
+   "note": "Button. Leaves the film",
+   "most": 16
+  },
+  "start": {
+   "note": "Button to begin once loaded",
+   "most": 16
+  },
+  "loading": {
+   "note": "Small line while it loads behind the film; %d is percent",
+   "most": 30
+  },
+  "sound": {
+   "note": "Button: turn the film's sound on",
+   "most": 18
+  },
+  "again": {
+   "note": "Menu entry: watch the film again",
+   "most": 24
+  }
+ },
+ "opening": {
+  "note": "Three short titles over the live game right after the film: the street from above, along the parked car, waking in bed. {name}, {area}, {region}, {address}, {meal}, {goal}, {miles} are filled in by the game; keep any you use. Calm.",
+  "most_title": 28,
+  "most_body": 90,
+  "cards": [
+   {
+    "kicker": "{area} / {region}",
+    "title": "Wanderlust",
+    "body": "{miles} miles north to the {goal}"
+   },
+   {
+    "kicker": "HIGHWAY 1 / NORTHBOUND",
+    "title": "A picture for Ellis",
+    "body": "Find the waterfall on the screen. Ellis has a frame for your photo in San Francisco."
+   },
+   {
+    "kicker": "{address}",
+    "title": "Morning, {name}",
+    "body": "First stop is {meal} for breakfast."
+   }
+  ]
+ },
+ "host": {
+  "note": "The Airbnb host, in the shared living room, working on a laptop at a standing desk, looks up as the traveller comes out. Unnamed. Warm, ordinary, brief.",
+  "greet": {
+   "note": "As you open the bedroom door",
+   "most": 70
+  },
+  "goodbye": {
+   "note": "As you walk past to the front door. Something like: have a good trip",
+   "most": 70
+  },
+  "talk": [
+   {
+    "note": "If you stop and press E. Local advice: the coast road",
+    "most": 110
+   },
+   {
+    "note": "Pressed again",
+    "most": 110
+   }
+  ],
+  "back": {
+   "note": "If you come back in later",
+   "most": 70
+  }
+ },
+ "auto": {
+  "note": "G is autopilot for the whole game: it walks, orders, eats, takes restroom breaks, charges and drives. Notices at the bottom of the screen, a few words each. {place} is a name.",
+  "most": 70,
+  "on": "",
+  "off": "",
+  "to_door": "",
+  "past_host": "",
+  "to_car": "",
+  "to_cafe": "",
+  "order": "",
+  "sit": "",
+  "eat": "",
+  "to_go": "",
+  "restroom": "",
+  "stretch": "",
+  "photo": "",
+  "charge": "",
+  "take_in": "Waiting a moment to enjoy the view at {place}",
+  "drive": "",
+  "check_in": "",
+  "to_room": "",
+  "arrived": "",
+  "lost": "(it cannot find a way on foot: the player should walk a few steps and press G again)"
+ },
+ "hud": {
+  "note": "Labels. Title case only for names.",
+  "cruise_set": {
+   "note": "Notice when + or - changes the cruising speed; {mph}",
+   "most": 40
+  },
+  "cruise_most": {
+   "note": "At the top, 155 mph, the real top speed of this car",
+   "most": 50
+  },
+  "cruise_hint": {
+   "note": "In the key list beside + and -",
+   "most": 24
+  },
+  "cruise_label": {
+   "note": "Small label under the speed, {mph}",
+   "most": 18
+  },
+  "tabs": {
+   "trip": {
+    "note": "Tab: clock and needs",
+    "most": 10
+   },
+   "next": {
+    "note": "Tab: next stop",
+    "most": 10
+   },
+   "map": {
+    "note": "Tab: map",
+    "most": 10
+   },
+   "guide": {
+    "note": "Tab: text about the place",
+    "most": 10
+   },
+   "speed": {
+    "note": "Tab: speed",
+    "most": 10
+   },
+   "keys": {
+    "note": "Tab: key hints",
+    "most": 10
+   },
+   "screen": {
+    "note": "Tab: the car's screen",
+    "most": 10
+   }
+  },
+  "tuck": {
+   "note": "Tooltip: minimise a panel to the edge of the screen",
+   "most": 30
+  },
+  "all_away": {
+   "note": "Notice: every panel tucked away; {key} brings them back",
+   "most": 50
+  },
+  "all_back": {
+   "note": "Notice: every panel back",
+   "most": 40
+  },
+  "look": {
+   "note": "Hint: drag with the mouse to look around",
+   "most": 40
+  },
+  "zoom": {
+   "note": "Hint: scroll to move the camera nearer or farther",
+   "most": 40
+  },
+  "menu": {
+   "note": "Heading of the key list",
+   "most": 16
+  },
+  "groups": [
+   "Driving",
+   "On foot",
+   "Trip",
+   "Camera",
+   "Screen"
+  ]
+ },
+ "plate": {
+  "note": "The number plate can be changed. It says FRANK at first. Up to seven letters or digits.",
+  "label": {
+   "note": "Label",
+   "most": 20
+  },
+  "change": {
+   "note": "Button",
+   "most": 14
+  },
+  "hint": {
+   "note": "Under the field",
+   "most": 50
+  },
+  "done": {
+   "note": "Notice; {plate}",
+   "most": 40
+  }
+ },
+ "counter": {
+  "note": "Ordering at the café counter: a list by section, up to four things.",
+  "title": {
+   "note": "Heading",
+   "most": 24
+  },
+  "add": {
+   "note": "Button",
+   "most": 8
+  },
+  "remove": {
+   "note": "Button",
+   "most": 8
+  },
+  "usual": {
+   "note": "Button: the recommended breakfast, Chagaccino and Little Gordo Sandwich",
+   "most": 24
+  },
+  "total": {
+   "note": "Label",
+   "most": 10
+  },
+  "tip": {
+   "note": "Label",
+   "most": 8
+  },
+  "pay": {
+   "note": "Button; {total}",
+   "most": 18
+  },
+  "full": {
+   "note": "Notice at four items",
+   "most": 40
+  },
+  "short": {
+   "note": "Notice: not enough cash",
+   "most": 40
+  },
+  "close": {
+   "note": "Button",
+   "most": 10
+  },
+  "welcome": {
+   "note": "Sunny behind the counter says",
+   "most": 70
+  }
+ },
+ "screen": {
+  "note": "CarOS, the car's centre screen, opened with X. Apps.",
+  "apps": {
+   "trip": {
+    "note": "Map and stops",
+    "most": 10
+   },
+   "music": {
+    "note": "",
+    "most": 10
+   },
+   "video": {
+    "note": "YouTube. Keep the name YouTube",
+    "most": 10
+   },
+   "games": {
+    "note": "",
+    "most": 10
+   },
+   "car": {
+    "note": "Cruise speed, plate, lights, self-driving",
+    "most": 10
+   },
+   "web": {
+    "note": "Links",
+    "most": 10
+   }
+  },
+  "video": {
+   "field": {
+    "note": "Placeholder: paste a YouTube link",
+    "most": 40
+   },
+   "play": {
+    "note": "",
+    "most": 8
+   },
+   "float": {
+    "note": "Button: float over the drive",
+    "most": 10
+   },
+   "dock": {
+    "note": "Button: back to the car's screen",
+    "most": 10
+   },
+   "small": {
+    "note": "Button: to the edge of the screen",
+    "most": 10
+   },
+   "close": {
+    "note": "",
+    "most": 8
+   },
+   "queue": {
+    "note": "",
+    "most": 12
+   },
+   "empty": {
+    "note": "No video yet",
+    "most": 60
+   },
+   "offline": {
+    "note": "No internet",
+    "most": 60
+   },
+   "blocked": {
+    "note": "Owner does not allow embedding",
+    "most": 70
+   },
+   "bad": {
+    "note": "Not a YouTube link",
+    "most": 50
+   },
+   "privacy": {
+    "note": "Says the video comes from YouTube and its rules apply",
+    "most": 80
+   }
+  },
+  "games": {
+   "note": "Three or four little games. Names are ours, with one line on how to play each.",
+   "pairs": {
+    "name": "Coast Pairs",
+    "how": ""
+   },
+   "reflex": {
+    "name": "Launch Test",
+    "how": ""
+   },
+   "snake": {
+    "name": "(a snake-like game where a line of cars follows the coast road)",
+    "how": ""
+   },
+   "stack": {
+    "name": "(stack surfboards as they slide past)",
+    "how": ""
+   }
+  },
+  "music": {
+   "note": "Stations made for the game, all instrumental. Three names and a line each, plus off.",
+   "stations": [
+    {
+     "name": "",
+     "line": ""
+    },
+    {
+     "name": "",
+     "line": ""
+    },
+    {
+     "name": "",
+     "line": ""
+    }
+   ],
+   "off": {
+    "note": "",
+    "most": 10
+   }
+  }
+ },
+ "stops": {
+  "note": "For each stop: guide title and body (a card on the screen), and caption (handwritten under its photo in the journal, first person, past tense). Improve where it helps the relaxed tone; keep facts, names and the order. The thread: Ellis, who keeps the hotel on Bush Street, would like a new picture of a waterfall. It should feel like a favour and never a mission. Breakfast is now a Chagaccino and a Little Gordo Sandwich.",
+  "most_title": 26,
+  "most_body": 130,
+  "most_caption": 130,
+  "items": {
+   "dewey": {
+    "name": "Dewey Street",
+    "guide": [
+     "A picture for Ellis",
+     "See the cove on the screen? Ellis wants a new view of it for the hotel on Bush Street."
+    ],
+    "caption": "At eight, all I had to go on was a picture of a waterfall and the promise of a room.",
+    "steps": {
+     "look": "Look round the room for the cove",
+     "door": "Open the door and step outside",
+     "car": "Get into the car"
+    }
+   },
+   "berkeley": {
+    "name": "Bubuey's",
+    "guide": [
+     "Breakfast in the alley",
+     "Sunny knows that cove. Ask for the Small Fry and a Mushroom Mocha before you hit the road."
+    ],
+    "caption": "Sunny traced the coast on a napkin. “The water falls straight onto the sand. You’ll know it.”",
+    "steps": {
+     "arrive": "Drive to Bubuey's and park",
+     "order": "Order breakfast at the counter",
+     "sit": "Take a seat in the court",
+     "eat": "Have a bite and a sip"
+    }
+   },
+   "incline": {
+    "name": "California Incline",
+    "guide": [
+     "Down to the water",
+     "Roll down the window as the road drops. The bright line between the palms is the Pacific."
+    ],
+    "caption": "The whole sky opened up at the bottom of the hill.",
+    "steps": {
+     "reach": "Head down the California Incline",
+     "window": "Roll the window down"
+    }
+   },
+   "pch": {
+    "name": "Pacific Coast Highway",
+    "guide": [
+     "The first frame",
+     "Rest an arm on the sill and get a picture of the bay. Keep your photos in the road journal."
+    ],
+    "caption": "Salt air, one elbow in the sun, and my first photograph from the road.",
+    "steps": {
+     "reach": "Join Pacific Coast Highway by the sea",
+     "arm": "Rest your arm on the sill",
+     "photo": "Take a photograph of the sea"
+    }
+   },
+   "cross-creek": {
+    "name": "Malibu",
+    "guide": [
+     "Malibu Pier",
+     "Leave the car for a walk on the sand. There’s cold brew by the pier."
+    ],
+    "caption": "The wind off the water kept lifting the edge of Sunny’s map.",
+    "steps": {
+     "water": "Walk across the sand to the water",
+     "pier": "Walk out onto Malibu Pier",
+     "brew": "Get a cold brew and sit by the sea"
+    }
+   },
+   "santa-barbara": {
+    "name": "Santa Barbara",
+    "guide": [
+     "Stearns Wharf",
+     "Find a table on the wharf. Have a drink and give your legs a rest."
+    ],
+    "caption": "For once the car was still and the floor moved under my feet.",
+    "steps": {
+     "table": "Find a table in Santa Barbara",
+     "drink": "Have a drink and a bite",
+     "rest": "Take a short rest"
+    }
+   },
+   "pismo": {
+    "name": "Pismo Beach",
+    "guide": [
+     "Last light",
+     "Wait for sunset by the water. Listen for the long pause between the waves."
+    ],
+    "caption": "I stayed for one more wave. Then one more.",
+    "steps": {
+     "arrive": "Pull over by Pismo Beach",
+     "surf": "Listen to the surf at sunset"
+    }
+   },
+   "piedras-blancas": {
+    "name": "Piedras Blancas",
+    "guide": [
+     "Piedras Blancas",
+     "Follow the rail to the seals. Nora knows this stretch of coast in the dark."
+    ],
+    "caption": "Nora could pick out one pup’s voice in all that noise. I could barely hear her.",
+    "steps": {
+     "seals": "Walk to the elephant seal lookout",
+     "nora": "Ask Nora about the rookery"
+    }
+   },
+   "ragged-point": {
+    "name": "Ragged Point",
+    "guide": [
+     "A night on the bluff",
+     "See the bluff before turning in. Set a wake-up time at the lodge."
+    ],
+    "caption": "I put the napkin under my keys so I wouldn’t leave it behind.",
+    "steps": {
+     "bluff": "Walk the bluff trail at last light",
+     "lodge": "Check in and sleep at the lodge"
+    }
+   },
+   "gorda": {
+    "name": "Gorda",
+    "guide": [
+     "Morning on Highway 1",
+     "Pick up supplies and check the battery. The next charge is inland."
+    ],
+    "caption": "A wet windscreen. The mountains came and went in the mist.",
+    "steps": {
+     "morning": "Step out into the morning light at Gorda",
+     "supply": "Top up for the road ahead"
+    }
+   },
+   "king-city": {
+    "name": "King City Supercharger",
+    "guide": [
+     "Across the hills",
+     "The car needs a charge. Stop at the King City hub, plug in and get something to eat."
+    ],
+    "caption": "It was strange to sit down to lunch and hear no ocean at all.",
+    "steps": {
+     "hub": "Head inland to King City Supercharger",
+     "plug": "Plug the car in at a post",
+     "eat": "Have something to eat while it charges"
+    }
+   },
+   "julia-pfeiffer": {
+    "name": "Julia Pfeiffer Burns",
+    "guide": [
+     "McWay Falls",
+     "There it is. Frame the falls for Ellis. Your print will hang in the room over Bush Street."
+    ],
+    "caption": "I knew the bend of the beach at once. The picture on Dewey Street left out the sound.",
+    "steps": {
+     "arrive": "Reach Julia Pfeiffer Burns Vista Point",
+     "photo": "Photograph the falls for Ellis"
+    }
+   },
+   "bixby": {
+    "name": "Bixby Bridge",
+    "guide": [
+     "Bixby Creek",
+     "Step out and get a picture of the car against the bridge. Leave room for the arch."
+    ],
+    "caption": "Until now the car had been just outside every picture.",
+    "steps": {
+     "arrive": "Pull up at Bixby Creek Bridge",
+     "out": "Step out for a clear view of the car and bridge",
+     "photo": "Photograph your car before the bridge"
+    }
+   },
+   "point-lobos": {
+    "name": "Point Lobos",
+    "guide": [
+     "Under the cypresses",
+     "Look for Lee on the trail. Ask about the last place to stop before the city."
+    ],
+    "caption": "Lee pointed north through the cypresses. “West Cliff. That’s where I’d go.”",
+    "steps": {
+     "cypress": "Walk under the cypresses",
+     "lee": "Ask Lee where to go next"
+    }
+   },
+   "santa-cruz": {
+    "name": "Santa Cruz",
+    "guide": [
+     "West Cliff",
+     "Follow the bluff above the waves. This is your last long look at the open coast."
+    ],
+    "caption": "From West Cliff I could see the lines of swell coming in long before they broke.",
+    "steps": {
+     "cliff": "Pull over along West Cliff",
+     "sea": "Take one last long look at the sea"
+    }
+   },
+   "fort-point": {
+    "name": "Fort Point",
+    "guide": [
+     "The Golden Gate",
+     "Switch on the headlights. Frame the bridge from the edge of the bay."
+    ],
+    "caption": "After all those pictures of the horizon, I had to tilt the camera straight up.",
+    "steps": {
+     "arrive": "Reach Fort Point below the bridge",
+     "lights": "Switch on the headlights at dusk",
+     "photo": "Photograph the bridge and bay"
+    }
+   },
+   "bush": {
+    "name": "Golden Gate Hotel",
+    "guide": [
+     "775 Bush Street",
+     "Ellis is at the front desk. Pick up your key and take the stairs to the room over the street."
+    ],
+    "caption": "The cars down on Bush Street sounded a little like the waves at Pismo.",
+    "steps": {
+     "checkin": "Check in at the front desk",
+     "upstairs": "Through the arch to the end of the hall",
+     "view": "Look out over Bush Street"
+    }
+   }
+  }
+ },
+ "lessons": {
+  "note": "Short teaching lines. Words in braces are keys; keep them. Add two: cruise ({faster} and {slower} set the cruising speed) and screen ({screen} opens the car's screen). Change auto to say that {auto} looks after the whole trip: walking, food and driving.",
+  "most": 70,
+  "items": {
+   "look": "Look round with the mouse or arrow keys.",
+   "walk": "Walk with {move}. Hold {run} to hurry.",
+   "door": "Press {use} to open the door.",
+   "enter": "Press {enter} to get into the car.",
+   "drive": "Drive with {move}. Press {brake} to stop.",
+   "view": "Press {view} to change view.",
+   "auto": "Press {auto} to let the car drive.",
+   "leave": "Stop and press {leave} to step out.",
+   "order": "Press {order} to order breakfast.",
+   "sit": "Press {sit} to sit at a table.",
+   "eat_sip": "Press {eat} to eat and {sip} to sip.",
+   "window": "Press {window} to roll the window down.",
+   "arm": "Press {arm} to rest your arm on the sill.",
+   "photo": "Press {photo} to take a photograph.",
+   "lights": "Press {lights} for headlights.",
+   "stops_menu": "Press {stops} for your stops, or {advance} to ride ahead."
+  }
+ },
+ "menu": {
+  "note": "One line under each dish, from the facts in menu-facts.json, in your own words; do not add ingredients. Coffee and tea without facts: a few plain words.",
+  "most": 80,
+  "items": {
+   "plain_brekkie": "",
+   "squash_pancakes": "",
+   "breakfast_burrito": "",
+   "bubueys_breakfast": "",
+   "little_gordo": "",
+   "fried_egg": "",
+   "prince_bowl": "",
+   "muesli": "",
+   "acai": "",
+   "whirley": "",
+   "caesar": "",
+   "kale": "",
+   "grain": "",
+   "burger": "",
+   "bad_girl": "",
+   "pedros": "",
+   "skirt_steak": "",
+   "el_fishy": "",
+   "tuna": "",
+   "halloumi": "",
+   "avo_toast": "",
+   "lox": "",
+   "mango": "",
+   "verde": "",
+   "peanut": "",
+   "chagaccino": "",
+   "americano": "",
+   "drip": "",
+   "cappuccino": "",
+   "cold_brew": "",
+   "cortado": "",
+   "espresso": "",
+   "flat_white": "",
+   "horchata": "",
+   "hot_chocolate": "",
+   "latte": "",
+   "macchiato": "",
+   "mexi_latte": "",
+   "choco_latte": "",
+   "chai": "",
+   "matcha": "",
+   "matcha_horchata": "",
+   "turmeric": "",
+   "art_of_tea": ""
+  }
+ },
+ "way": {
+  "note": "On foot, arrows on the ground lead to the next thing to do, with a small label. {place} is a name, {far} a distance such as 40 ft.",
+  "label": {
+   "note": "Label at the end of the arrows",
+   "most": 36
+  },
+  "car": {
+   "note": "When the next task is a drive: back to the car",
+   "most": 30
+  },
+  "none": {
+   "note": "No way found on foot",
+   "most": 50
+  },
+  "map": {
+   "note": "On the map panel: the way to the stop you are tracking",
+   "most": 36
+  },
+  "track": {
+   "note": "Button in the list of stops: make this the tracked stop",
+   "most": 14
+  },
+  "tracked": {
+   "note": "Notice; {place}",
+   "most": 44
+  }
+ },
+ "guide": {
+  "note": "The trip guide: a card that comes up by itself when you reach a real place, with real photographs, a short true story and links. Labels only.",
+  "tab": {
+   "note": "",
+   "most": 10
+  },
+  "nearby": {
+   "note": "Small heading when it opens by itself",
+   "most": 18
+  },
+  "more": {
+   "note": "Link to the source",
+   "most": 16
+  },
+  "photo": {
+   "note": "Before the photographer's name",
+   "most": 12
+  },
+  "all": {
+   "note": "Button: every place",
+   "most": 16
+  },
+  "quiet": {
+   "note": "Setting: do not open by itself",
+   "most": 28
+  },
+  "offline": {
+   "note": "No internet: pictures cannot load",
+   "most": 50
+  },
+  "read": {
+   "note": "Button: read aloud",
+   "most": 14
+  },
+  "real": {
+   "note": "One line: the real place; the game's version is its own interpretation",
+   "most": 80
+  }
+ }
+}

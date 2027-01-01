@@ -122,6 +122,8 @@ along, water and the edge of the map stop it. `bumped(closing, normal)` is for t
 `arrived` at the end. It returns false when no lane leads there, as in a street cut off by the edge of the map. `stuck` comes after 2.6 s of pushing without getting
 anywhere, or 45 s of standing by itself. Then darken the picture, call `driver.rescue()`, which finds a free place in a lane, and lighten it.
 
+`driver.cruise` is the speed that it holds while it drives itself, in metres a second, whatever the signs say. 0, as it begins, goes by the signs. It can be changed at any time and eases down to a lower one. It still slows for bends, to 3.2 m/s² sideways instead of 2.2, and stops for lights, for whoever stands in the road and for its goal, because it looks as far ahead as it needs to stop. Cars that it comes up behind go along at its speed until it has left them, as nobody overtakes here. By hand the speed is yours: hold it with the pedal. `tests/anka_cruise.gd` drives a country road of 6 km at 12, 20 and 60 m/s and a street with lights.
+
 After two rescues on one trip the third sets it down at the goal. It stops with its nose behind the end of a lane, so up to 4.4 m short of a point at the very end. It
 does not go round corners where its body would touch a house, which can leave narrow old streets without a way.
 

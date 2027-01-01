@@ -1,0 +1,768 @@
+{
+ "schema": "wanderlust.room/1",
+ "hinge": [
+  -7.58,
+  0,
+  5.228
+ ],
+ "slats": {},
+ "pages": {
+  "FrontDoor": 0,
+  "FrontOut": 0,
+  "Hall": 0,
+  "Out": 0,
+  "RoomDoor": 0
+ },
+ "scales": [
+  [
+   1.2153984308242798,
+   1.4557414054870605,
+   1.6792436838150024
+  ]
+ ],
+ "finishes": {
+  "aluminium": {
+   "tint": [
+    0.51492,
+    0.52712,
+    0.55201
+   ],
+   "rough": 0.38,
+   "metal": 0.7,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "blackglass": {
+   "tint": [
+    0.00478,
+    0.00478,
+    0.00561
+   ],
+   "rough": 0.06,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "board": {
+   "tint": [
+    0.89627,
+    0.81485,
+    0.61721
+   ],
+   "rough": 0.16,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "ceiling": {
+   "tint": [
+    0.87962,
+    0.85499,
+    0.80695
+   ],
+   "rough": 0.9,
+   "metal": 0,
+   "map": "",
+   "relief": "plaster",
+   "scale": 1.1,
+   "relief_scale": 1.1,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "ceramic": {
+   "tint": [
+    0.89627,
+    0.89627,
+    0.87137
+   ],
+   "rough": 0.1,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "chrome": {
+   "tint": [
+    0.73046,
+    0.7454,
+    0.76052
+   ],
+   "rough": 0.06,
+   "metal": 1.0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "clay": {
+   "tint": [
+    0.47932,
+    0.12214,
+    0.05448
+   ],
+   "rough": 0.93,
+   "metal": 0,
+   "map": "cotton",
+   "relief": "creases",
+   "scale": 0.264,
+   "relief_scale": 1.6,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "door": {
+   "tint": [
+    0.78354,
+    0.75294,
+    0.69387
+   ],
+   "rough": 0.42,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "floor": {
+   "tint": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rough": 0.24,
+   "metal": 0,
+   "map": "floor",
+   "relief": "floor",
+   "scale": 2.28,
+   "relief_scale": 2.28,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "glass": {
+   "tint": [
+    0.57758,
+    0.73046,
+    0.7011
+   ],
+   "rough": 0.03,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 0.1,
+   "glow": 0,
+   "baked": false
+  },
+  "indigo": {
+   "tint": [
+    0.04817,
+    0.08022,
+    0.14413
+   ],
+   "rough": 0.93,
+   "metal": 0,
+   "map": "cotton",
+   "relief": "creases",
+   "scale": 0.264,
+   "relief_scale": 1.6,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "iron": {
+   "tint": [
+    0.01298,
+    0.01298,
+    0.0137
+   ],
+   "rough": 0.42,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "lampglass": {
+   "tint": [
+    1.0,
+    0.76052,
+    0.47932
+   ],
+   "rough": 0.4,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 1.0,
+   "baked": false
+  },
+  "laptop": {
+   "tint": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rough": 0.3,
+   "metal": 0,
+   "map": "laptop",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 1.0,
+   "baked": false
+  },
+  "leaf": {
+   "tint": [
+    0.06848,
+    0.15593,
+    0.04817
+   ],
+   "rough": 0.5,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "linen": {
+   "tint": [
+    0.73046,
+    0.65837,
+    0.52712
+   ],
+   "rough": 0.94,
+   "metal": 0,
+   "map": "cotton",
+   "relief": "creases",
+   "scale": 0.264,
+   "relief_scale": 1.6,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "mustard": {
+   "tint": [
+    0.67244,
+    0.39157,
+    0.05448
+   ],
+   "rough": 0.8,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "nickel": {
+   "tint": [
+    0.55201,
+    0.51492,
+    0.46778
+   ],
+   "rough": 0.3,
+   "metal": 1.0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "oak": {
+   "tint": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rough": 0.42,
+   "metal": 0,
+   "map": "oak",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "oatmeal": {
+   "tint": [
+    0.51492,
+    0.43415,
+    0.31399
+   ],
+   "rough": 0.95,
+   "metal": 0,
+   "map": "cotton",
+   "relief": "plaster",
+   "scale": 0.18,
+   "relief_scale": 0.16,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "olive": {
+   "tint": [
+    0.13843,
+    0.20156,
+    0.08866
+   ],
+   "rough": 0.55,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "paper": {
+   "tint": [
+    0.8388,
+    0.80695,
+    0.73046
+   ],
+   "rough": 0.85,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "plastic": {
+   "tint": [
+    0.01096,
+    0.01096,
+    0.01229
+   ],
+   "rough": 0.38,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "print": {
+   "tint": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rough": 0.6,
+   "metal": 0,
+   "map": "dunes",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "rug": {
+   "tint": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rough": 0.96,
+   "metal": 0,
+   "map": "rug",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "rush": {
+   "tint": [
+    0.18116,
+    0.08866,
+    0.04519
+   ],
+   "rough": 0.8,
+   "metal": 0,
+   "map": "woven",
+   "relief": "woven",
+   "scale": 0.09,
+   "relief_scale": 0.09,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "sage": {
+   "tint": [
+    0.28744,
+    0.34191,
+    0.25415
+   ],
+   "rough": 0.42,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "shaft": {
+   "tint": [
+    0.18116,
+    0.17789,
+    0.16827
+   ],
+   "rough": 0.9,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "soil": {
+   "tint": [
+    0.04231,
+    0.02519,
+    0.016
+   ],
+   "rough": 1.0,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "sprig": {
+   "tint": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rough": 0.7,
+   "metal": 0,
+   "map": "sprig",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "steel": {
+   "tint": [
+    0.43415,
+    0.43415,
+    0.42327
+   ],
+   "rough": 0.34,
+   "metal": 1.0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "stone": {
+   "tint": [
+    0.85499,
+    0.83077,
+    0.77582
+   ],
+   "rough": 0.15,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "teal": {
+   "tint": [
+    0.04231,
+    0.13843,
+    0.13843
+   ],
+   "rough": 0.36,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "terracotta": {
+   "tint": [
+    0.47932,
+    0.14413,
+    0.06848
+   ],
+   "rough": 0.8,
+   "metal": 0,
+   "map": "",
+   "relief": "plaster",
+   "scale": 0.5,
+   "relief_scale": 0.5,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "tile": {
+   "tint": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "rough": 0.12,
+   "metal": 0,
+   "map": "tile",
+   "relief": "tile",
+   "scale": 0.864,
+   "relief_scale": 0.864,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "trim": {
+   "tint": [
+    0.8388,
+    0.82279,
+    0.78354
+   ],
+   "rough": 0.32,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "twig": {
+   "tint": [
+    0.12214,
+    0.05127,
+    0.02732
+   ],
+   "rough": 0.8,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "wall": {
+   "tint": [
+    0.80695,
+    0.76052,
+    0.67244
+   ],
+   "rough": 0.62,
+   "metal": 0,
+   "map": "",
+   "relief": "plaster",
+   "scale": 0.8,
+   "relief_scale": 0.8,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "white": {
+   "tint": [
+    0.85499,
+    0.85499,
+    0.8388
+   ],
+   "rough": 0.34,
+   "metal": 0,
+   "map": "",
+   "relief": "",
+   "scale": 1.0,
+   "relief_scale": 1.0,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  },
+  "wicker": {
+   "tint": [
+    0.67244,
+    0.41254,
+    0.18782
+   ],
+   "rough": 0.8,
+   "metal": 0,
+   "map": "woven",
+   "relief": "woven",
+   "scale": 0.07,
+   "relief_scale": 0.07,
+   "opacity": 1,
+   "glow": 0,
+   "baked": true
+  }
+ },
+ "reach": 4.0,
+ "rooms": {
+  "kitchen": {
+   "low": [
+    -7.54,
+    0,
+    -0.03
+   ],
+   "high": [
+    -0.38,
+    2.5,
+    9.6
+   ],
+   "eye": [
+    -3.6,
+    1.4,
+    6.3
+   ]
+  },
+  "living": {
+   "low": [
+    -7.54,
+    0,
+    -0.03
+   ],
+   "high": [
+    -2.0,
+    2.5,
+    9.6
+   ],
+   "eye": [
+    -4.35,
+    1.4,
+    2.75
+   ]
+  }
+ },
+ "host": {
+  "sky": [
+   [
+    0.0302,
+    0.0192,
+    0.014
+   ],
+   [
+    0.0795,
+    0.0631,
+    0.0456
+   ],
+   [
+    0.0389,
+    0.0264,
+    0.019
+   ],
+   [
+    0.0313,
+    0.0157,
+    0.0082
+   ],
+   [
+    0.0388,
+    0.0261,
+    0.0172
+   ],
+   [
+    0.0436,
+    0.0307,
+    0.0227
+   ]
+  ],
+  "lamp": [
+   [
+    0.0471,
+    0.0282,
+    0.0158
+   ],
+   [
+    0.0664,
+    0.0483,
+    0.0283
+   ],
+   [
+    0.0637,
+    0.0471,
+    0.0285
+   ],
+   [
+    0.0277,
+    0.0136,
+    0.0066
+   ],
+   [
+    0.0268,
+    0.0152,
+    0.0083
+   ],
+   [
+    0.0565,
+    0.0351,
+    0.0191
+   ]
+  ]
+ }
+}

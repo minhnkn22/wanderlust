@@ -54,6 +54,11 @@ var me := {}
 ## Where the front wheels turn, 1 for left. Same for both kinds of driving.
 var wheel_angle := 0.0
 var goal := Vector3.INF
+## Metres a second that it holds while it drives itself, whatever the signs say: see traffic.wish(). 0 goes by the signs.
+var cruise := 0.0:
+	set(to):
+		cruise = maxf(to, 0.0)
+		_hold()
 var _half := Vector2.ONE
 var _hit := {}
 var _rubs := false
@@ -128,6 +133,12 @@ func carry_over(on, by: Vector3, to := Vector3.INF) -> void:
 	if _park_state != "": _clear_parking()
 	if to.is_finite(): goal = to
 	if driving_itself() and not _aim(): release()
+
+
+func _hold() -> void:
+	if me.is_empty(): return
+	if cruise > 0.0: me.cruise = cruise
+	else: me.erase("cruise")
 
 
 # Its place in the traffic gets the way to its goal, without stopping for it.
@@ -350,6 +361,7 @@ func go(to: Vector3) -> bool:
 	goal = to
 	me = traffic.add_loose(kind, pose, maxf(drive.speed, 0.0), ends[0].lane, ends[0].s)
 	if worn.has("power"): me.drive_limit = worn
+	_hold()
 	# Whether any lane near it leads there is known at once.
 	if not _aim(ends):
 		release()
@@ -555,6 +567,7 @@ func _step_parking(dt: float) -> void:
 					var joined := traffic.add(kind, int(sample.lane), float(sample.s))
 					if not joined.is_empty():
 						me = joined
+						_hold()
 						me.v = end_v
 						goal = next_g
 						if not _aim():

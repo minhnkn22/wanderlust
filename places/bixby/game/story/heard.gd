@@ -101,6 +101,12 @@ func _sea(dt: float, ear: Vector3, all: float) -> void:
 	coast.sync(dt, ear, all)
 
 
+## A film or a station plays on the page: the world goes on more quietly behind it.
+func step_back(on: bool) -> void:
+	var was := AudioServer.get_bus_volume_db(0)
+	create_tween().tween_method(func(db: float): AudioServer.set_bus_volume_db(0, db), was, -14.0 if on else 0.0, 0.6)
+
+
 func _inside() -> bool: return _game.ride and _game.ride.seated and not _game.ride.outside
 
 

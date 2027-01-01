@@ -97,6 +97,12 @@ def pack(page, target, notices):
         "ahead.js",
         "steady.js",
         "courier.js",
+        "web/layer.js",
+        "web/film/film.js",
+        "web/film/film.json",
+        "web/film/film.mp4",
+        "web/data/places.json",
+        "words.json",
     ]
     for key in ["index.pck", "boot.pck"]:
         required.extend(row[0] for row in book.get(key, []))
@@ -124,6 +130,7 @@ def pack(page, target, notices):
             archive.write(ROOT / "atum/tools/play/web" / module, PREFIX + module)
         for name, file in {
             "Game sources.md": ROOT / "CREDITS.md",
+            "Trip guide sources.md": ROOT / "web/guide/SOURCES.md",
             "Survey sources.md": ROOT.parents[1] / "DATA.md",
             "Geography/relief.json": ROOT / "sources/through/relief/record.json",
             "Geography/imagery.json": ROOT / "sources/through/imagery.json",

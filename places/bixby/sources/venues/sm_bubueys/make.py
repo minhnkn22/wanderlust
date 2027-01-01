@@ -6,6 +6,7 @@
   grime    joints, cracks, stains and streaks of our own making, as ground.jpg and wall.jpg
   mural    the line drawings on the hall's wall, our own, into mural.png
   place    place.json for story/places/sm_bubueys.gd, and story/places/sm_bubueys.tscn with Solids and Anchors in the town's frame
+  board    the menu on the board behind the counter, menu.json alone; place does it too
 
 Without a step it does rooms, mural and place. ATUM names a checkout of Atum World that has tools/interior/cafe.py (branch feat/court until it is
 on main and pinned here): ATUM=~/Wanderlust-native/work/fable-engine. Needs numpy and Pillow.
@@ -551,6 +552,17 @@ def grime():
 
 # ---------- what the story's code reads ----------
 
+def board():
+    """The board behind the counter: what names.json picks from the café's menu, by its own names and prices, as far as they fit on it."""
+    facts = {one["id"]: one for one in json.loads((HERE.parents[1] / "words/menu-facts.json").read_text())}
+    row = lambda id_: [facts[id_]["name"].replace("'", "\u2019"), "%g" % (facts[id_]["price"] / 100)]  # noqa: E731
+    menu = dict(
+        about="What is chalked on the board behind the counter: the caf\u00e9's own names and prices, from sources/words/menu-facts.json. Dollars.",
+        board=[R["shop"][1][0] - R["wall"] / 2 - 0.075, 2.18, (C["from"] + C["to"]) / 2 - 0.2], width=2.9,
+        columns=[dict(title=title, rows=[row(id_) for id_ in ids]) for title, ids in json.loads((HERE / "names.json").read_text())["board"].items()])
+    (DATA / "menu.json").write_text(json.dumps(menu, indent=1, ensure_ascii=False) + "\n")
+
+
 def place():
     made = {name: json.loads((DATA / f"{name}.json").read_text()) for name in ("room", "yard")}
     H = plan["hall"]
@@ -605,21 +617,7 @@ def place():
     )
     (DATA / "place.json").write_text(json.dumps(out, indent=1))
 
-    # The board behind the counter: the café's menu in the old game's regional pack, the part that fits on it.
-    pack = json.loads((PLACE.parents[1] / "src/builder/regions/california.json").read_text())["menus"]["surf-breakfast"]
-    ours = dict(json.loads((HERE / "names.json").read_text())["names"])
-    def rows(section, names):
-        got = {ours.get(i["name"], i["name"]): i for i in pack if i["section"] == section}
-        return [[n, "%g" % (got[n]["price"] / 100)] for n in names]
-    menu = dict(
-        about="What is chalked on the board behind the counter, from menus/surf-breakfast in src/builder/regions/california.json. Dollars.",
-        board=[R["shop"][1][0] - R["wall"] / 2 - 0.075, 2.18, (C["from"] + C["to"]) / 2 - 0.2], width=2.9,
-        columns=[
-            dict(title="BREAKFAST", rows=rows("Breakfast", ["Bubuey\u2019s Breakfast", "Breakfast Burrito", "Small Fry Sandwich", "Fried Egg Sandwich", "Sweet Squash Pancakes", "A\u00e7a\u00ed Bowl"])),
-            dict(title="COFFEE", rows=rows("Coffee", ["Drip", "Espresso", "Cortado", "Flat White", "Latte", "Cold Brew", "Mushroom Mocha"])),
-            dict(title="TEA & SMOOTHIES", rows=rows("Tea", ["Chai Tea Latte", "Matcha Latte", "Turmeric Latte"]) + rows("Smoothies", ["Green Room", "Peanut Butter Swell"])),
-        ])
-    (DATA / "menu.json").write_text(json.dumps(menu, indent=1, ensure_ascii=False) + "\n")
+    board()
 
     lines = ["[gd_scene load_steps=%d format=3]\n" % (len(solids) + 3), '[ext_resource type="Script" path="res://story/places/sm_bubueys.gd" id="1"]\n']
     for i, (name, at, size, door) in enumerate(solids):
@@ -704,4 +702,4 @@ def guests():
 
 if __name__ == "__main__":
     for step in sys.argv[1:] or ["rooms", "mural", "place"]:
-        {"rooms": rooms, "mural": mural, "scans": scans, "plants": plants, "grime": grime, "tiles": tiles, "guests": guests, "place": place}[step]()
+        {"rooms": rooms, "mural": mural, "scans": scans, "plants": plants, "grime": grime, "tiles": tiles, "guests": guests, "place": place, "board": board}[step]()

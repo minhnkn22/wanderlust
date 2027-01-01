@@ -52,7 +52,7 @@ laptop. It suits somebody who is to look at a build today, without a package to 
 | `web/own.mjs` | The packs are not copied once more as the page lays them into the browser's file system. `pack.mjs` does it for `index.pck` and `boot.pck` |
 | `web/horizon.js` | What stands behind the houses, for a game in streets: the browser build of Godot has no such thing |
 | `web/probe.js` | For measuring: what each kind of drawing costs, by leaving it out while the game runs |
-| `web/pack.mjs`, `web/serve.mjs` | Brotli copies, and a small server that hands them out |
+| `web/pack.mjs`, `web/serve.mjs` | Brotli copies, and a small server that hands them out, and parts of a film to whoever asks for a range |
 | `web/publish.mjs` | A page laid out by version, so that an update never mixes with a game that is being played; `--lean` keeps only the packed copy, for a place that is far away or nearly full |
 | `web/steady.js` | The game itself in pieces of 16 MB (`pack.mjs` cuts them), each asked for again until it is whole. Without it one break of the line while loading ends in no game |
 | `web/bridge.js` | Laid before Godot's audio worklet by `pack.mjs`: when a picture comes late there is no sound to play, and instead of breaking off, the last moment goes on |

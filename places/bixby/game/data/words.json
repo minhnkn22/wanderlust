@@ -1,0 +1,236 @@
+{
+  "film": {
+    "title": "Wanderlust",
+    "lines": [
+      {
+        "id": "dark",
+        "text": "First light on the Pacific. An empty road, and the whole day ahead."
+      },
+      {
+        "id": "what",
+        "text": "This is a road-trip game. A quiet drive north, with places to stop and take in."
+      },
+      {
+        "id": "gently",
+        "text": "The things to do are only a gentle guide. There is no rush, nothing to win, and nothing to fail."
+      },
+      {
+        "id": "point",
+        "text": "The drive is the point. The light, the sea air, and small pleasures like stopping for coffee."
+      },
+      {
+        "id": "small",
+        "text": "Rolling the window down, an arm out in the ocean wind."
+      },
+      {
+        "id": "highway",
+        "text": "Ahead is Highway 1, the legendary coastal drive, with towns and lookouts along the way."
+      },
+      {
+        "id": "south",
+        "text": "From the pier at Malibu past the rock cut at Point Mugu, with the surf beside you."
+      },
+      {
+        "id": "sur",
+        "text": "North into Big Sur. High cliffs, fog in the redwoods, and a waterfall pouring onto the sand."
+      },
+      {
+        "id": "sunset",
+        "text": "Late sun on the water. Bixby Creek Bridge glowing in the last light."
+      },
+      {
+        "id": "gate",
+        "text": "All the way to San Francisco, as dusk settles and the Golden Gate lights up."
+      },
+      {
+        "id": "begin",
+        "text": "Your trip begins here, at a quiet house on Dewey Street in Santa Monica. Take your time."
+      }
+    ],
+    "skip": "Skip intro",
+    "start": "Start trip",
+    "loading": "Loading the coast... %d%",
+    "sound": "Turn sound on",
+    "again": "Watch intro again"
+  },
+  "host": {
+    "greet": "Morning. Hope you slept well.",
+    "greet_named": "Morning, {name}. Hope you slept well.",
+    "goodbye": "Have a safe drive north. Just pull the door shut behind you.",
+    "goodbye_named": "Have a safe drive north, {name}. Just pull the door shut behind you.",
+    "talk": ["Take the California Incline down to the water. Once the fog lifts, the drive past Malibu is hard to beat.", "If you want breakfast first, Bubuey's is a few minutes over. The Chagaccino is worth a try."],
+    "back": "Back already. Take your time, I'll be here working all morning."
+  },
+  "auto": {
+    "on": "Autopilot on. Sit back and enjoy the ride.",
+    "off": "Autopilot off. Over to you.",
+    "to_door": "Heading for the front door.",
+    "past_host": "Passing through the living room.",
+    "to_car": "Walking out to the car.",
+    "to_cafe": "Heading into the café.",
+    "order": "Ordering at the counter.",
+    "sit": "Finding a table to sit.",
+    "eat": "Taking a moment to eat.",
+    "to_go": "Packing up for the road.",
+    "restroom": "Taking a quick restroom break.",
+    "stretch": "Stepping out to stretch your legs.",
+    "photo": "Pausing to take a photo.",
+    "charge": "Plugging in to charge the car.",
+    "take_in": "Taking a moment to enjoy the view at {place}.",
+    "drive": "Cruising along the route.",
+    "check_in": "Checking in at the front desk.",
+    "to_room": "Heading upstairs to your room.",
+    "arrived": "Arrived. Taking a moment to settle in.",
+    "lost": "Path blocked on foot. Walk a few steps and press G again."
+  },
+  "hud": {
+    "cruise_set": "Cruise set to {mph} mph",
+    "cruise_off": "Cruise off. The car follows the signs.",
+    "cruise_most": "Top cruising speed reached: 155 mph",
+    "cruise_hint": "Cruise speed",
+    "cruise_label": "Cruise {mph} mph",
+    "tabs": {
+      "trip": "Trip",
+      "next": "Next",
+      "map": "Map",
+      "guide": "Guide",
+      "speed": "Speed",
+      "keys": "Keys",
+      "screen": "Screen"
+    },
+    "tuck": "Tuck panel to the side",
+    "all_away": "Panels hidden. Press {key} to bring them back.",
+    "all_back": "Panels back on screen.",
+    "look": "Drag to look around",
+    "zoom": "Scroll to zoom in or out",
+    "menu": "Controls",
+    "groups": ["Driving", "On foot", "Trip", "Camera", "Screen"]
+  },
+  "plate": {
+    "label": "License plate",
+    "change": "Change plate",
+    "hint": "Up to 7 letters or numbers",
+    "done": "License plate updated to {plate}."
+  },
+  "counter": {
+    "title": "Order at the counter",
+    "add": "Add",
+    "remove": "Remove",
+    "usual": "House favorite",
+    "total": "Total",
+    "tip": "Tip",
+    "pay": "Pay {total}",
+    "full": "Four items is the most you can carry.",
+    "short": "Not quite enough cash for that.",
+    "close": "Close",
+    "welcome": "Morning. Take your time with the menu, I'll be right here."
+  },
+  "screen": {
+    "apps": {
+      "trip": "Trip",
+      "music": "Music",
+      "video": "YouTube",
+      "games": "Games",
+      "car": "Car",
+      "web": "Web"
+    },
+    "video": {
+      "field": "Paste a YouTube link",
+      "play": "Play",
+      "float": "Float",
+      "dock": "Dock",
+      "small": "Minimize",
+      "close": "Close",
+      "queue": "Queue",
+      "empty": "Paste a YouTube link above to watch while you ride.",
+      "offline": "No internet connection. Videos need a signal to play.",
+      "blocked": "This video can only be watched on YouTube directly.",
+      "bad": "That does not look like a YouTube link.",
+      "privacy": "Videos stream from YouTube under YouTube's terms and privacy policy."
+    },
+    "games": {
+      "pairs": {
+        "name": "Coast Pairs",
+        "how": "Flip two cards at a time and match the coastal pairs."
+      },
+      "reflex": {
+        "name": "Launch Test",
+        "how": "Wait for the green light, then tap as soon as it changes."
+      },
+      "snake": {
+        "name": "Coast Convoy",
+        "how": "Guide a growing line of cars along the coast without crossing your trail."
+      },
+      "stack": {
+        "name": "Surf Stack",
+        "how": "Tap to drop each sliding surfboard squarely on top of the stack."
+      }
+    },
+    "music": {
+      "stations": [
+        {
+          "name": "Morning Fog",
+          "line": "Warm acoustic guitar and soft keys for slow coastal miles."
+        },
+        {
+          "name": "Highway One",
+          "line": "Easy sunset chords and steady rhythm for the open road."
+        },
+        {
+          "name": "After Dusk",
+          "line": "Quiet piano and mellow synths for late light and city streets."
+        }
+      ],
+      "off": "Off"
+    }
+  },
+  "way": {
+    "label": "{place} · {far}",
+    "car": "Back to the car",
+    "none": "No walking path found from here.",
+    "map": "Route to tracked stop",
+    "track": "Track stop",
+    "tracked": "Now tracking {place}."
+  },
+  "guide": {
+    "tab": "Guide",
+    "nearby": "Nearby",
+    "more": "Read source",
+    "photo": "Photo by",
+    "all": "All places",
+    "quiet": "Don't open automatically",
+    "offline": "Offline. Photographs need a connection to load.",
+    "read": "Read aloud",
+    "real": "About the real place. The game's version is our own interpretation."
+  },
+  "traveller": {
+    "title": "Choose your traveler",
+    "lead": "Pick a look and a name for the drive north.",
+    "name": "Name",
+    "name_hint": "Your name",
+    "figure": "Figure",
+    "woman": "Woman",
+    "man": "Man",
+    "skin": "Skin tone",
+    "hair": "Hair",
+    "top": "Top",
+    "bottoms": "Bottoms",
+    "shoes": "Shoes",
+    "surprise": "Surprise me",
+    "reset": "Reset",
+    "begin": "Begin the morning",
+    "change": "Change traveler",
+    "coming": "Loading figure...",
+    "turn": "Drag to turn",
+    "swatches": {
+      "skin": ["Fair", "Light", "Medium light", "Medium", "Medium deep", "Deep"],
+      "hair": ["Black", "Dark brown", "Brown", "Light brown", "Blonde", "Red", "Gray"],
+      "top": ["White", "Sand", "Sky blue", "Navy", "Sage", "Rust", "Burgundy", "Charcoal"],
+      "bottoms": ["Denim", "Navy", "Khaki", "Olive", "Gray", "Black"],
+      "shoes": ["White", "Tan", "Brown", "Black"]
+    }
+  },
+  "hotel": {
+    "welcome_named": "Welcome to San Francisco, {name}. Here's your key."
+  }
+}

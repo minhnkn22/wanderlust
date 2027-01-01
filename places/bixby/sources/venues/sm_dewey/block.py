@@ -206,6 +206,10 @@ def lanes(m, land):
     for side, whole, green, dashed in ((1, west_s, P.GREEN_SOUTH, P.DASHED_SOUTH), (2, west_n, P.GREEN_NORTH, P.DASHED_NORTH)):
         kerb = whole
         busy = [paint.stretch(kerb, a, b) for a, b in green + dashed]
+        if side == 1:  # where the car stands there is no cycle lane
+            k, n = P.to_plan(np.array(P.BAY["kerb"])), int(P.BAY["long"])
+            i = int(np.linalg.norm(kerb - k, axis=1).argmin())
+            busy.append(kerb[i - n : i + n + 1])
         spans = np.zeros(len(kerb), bool)
         for b in busy:
             i = int(np.abs(kerb - b[0]).sum(1).argmin())
@@ -240,20 +244,32 @@ def lanes(m, land):
     paint.arrow(m, "paint.white", (-42.2, 1.3), (-1.0, 0.18), h, turn=-1)
 
 
-def cut(p, n, uv, faces, box, height):
-    """The ground without what lies under the wing with the room: the bed before its window is higher than its floor."""
+def rooms():
+    """What one can walk through of my own house: under it there is no ground."""
+    wing, main, front = (P.HOUSE["parts"][k]["box"] for k in P.WALKED)
+    return wing, [main[0], main[1] - 0.06, main[2], 9.70], [front[0], front[1], front[2] + 0.06, main[1]]
+
+
+def cut(p, n, uv, faces, box):
+    """The ground without what lies under a box of my house: the bed before its window is higher than its floor. What is left of a triangle stays in
+    its plane, so that it still meets its neighbours."""
     x0, z0, x1, z1 = box
     hole = Polygon(P.to_plan(np.array([[x0 + 0.03, z0 + 0.03], [x1 - 0.03, z0 + 0.03], [x1 - 0.03, z1], [x0 + 0.03, z1]])))
     a, b, c, d = hole.bounds
     corners = p[faces][:, :, [0, 2]]
     near = (corners[..., 0].max(1) > a) & (corners[..., 0].min(1) < c) & (corners[..., 1].max(1) > b) & (corners[..., 1].min(1) < d)
     q = []
-    for t in corners[near]:
+    high = []
+    for t, corner in zip(corners[near], p[faces][near]):
         left = Polygon(t).difference(hole)
         if left.area > 1e-6:
-            q += [np.array(k.exterior.coords)[:3] for k in constrained_delaunay_triangles(left).geoms]
+            new = [np.array(k.exterior.coords)[:3] for k in constrained_delaunay_triangles(left).geoms]
+            q += new
+            flat = np.c_[corner[:, [0, 2]] - corner[0, [0, 2]], np.ones(3)]
+            slope = np.linalg.solve(flat, corner[:, 1])
+            high += [np.c_[k - corner[0, [0, 2]], np.ones(3)] @ slope for k in new]
     q = np.array(q).reshape(-1, 2)
-    more = np.c_[q[:, 0], height(q), q[:, 1]]
+    more = np.c_[q[:, 0], np.concatenate(high), q[:, 1]]
     new = np.arange(len(q)).reshape(-1, 3) + len(p)
     cross = np.cross(more[1::3] - more[::3], more[2::3] - more[::3])[:, 1]
     new[cross < 0] = new[cross < 0][:, ::-1]
@@ -266,7 +282,8 @@ def ground(m, land):
     gx, gz = np.meshgrid(x, x)
     y = land.of(land.base)(np.c_[gx.ravel(), gz.ravel()]).reshape(gx.shape)
     m.grid("ground", np.stack([gx, y, gz], -1), np.stack([gx, gz], -1), (0, 1, 0))
-    m.parts["ground"] = [cut(*m.parts["ground"][0], P.HOUSE["parts"][0]["box"], land.of(land.base))]
+    for box in rooms():
+        m.parts["ground"] = [cut(*m.parts["ground"][0], box)]
     # Beyond the square lies the town, which has its own ground.
 
 
@@ -301,7 +318,12 @@ def houses(m, land, survey, photo):
         t = tone(ring)
         looks[f"wall.{k}"] = said.get("wall", (0.79, 0.75, 0.66))
         looks[f"roof.{k}"], looks[f"flat.{k}"] = t.tolist(), t.tolist()
-    # Sun panels on my own roof.
+    panels(m)
+    return outlines, looks, solid
+
+
+def panels(m):
+    """Sun panels on my own roof."""
     main = P.HOUSE["parts"][1]
     slope = main["rise"] / ((main["box"][3] - main["box"][1]) / 2)
     for px, pz, wide, deep in P.PANELS:
@@ -318,33 +340,42 @@ def houses(m, land, survey, photo):
                 m.quad("panel", *q, n, step=9)
                 for a, b in zip(q, q[1:] + q[:1]):
                     m.quad("metal.steel", a - [0, 0.05, 0], b - [0, 0.05, 0], b, a, np.cross(b - a, [0, 1, 0]) * np.sign(np.cross(b - a, [0, 1, 0]) @ (a - np.mean(q, 0))), step=9)
-    return outlines, looks, solid
 
 
-def dress(m, land):
+def dress(m, h):
     """What hangs on my own house and stands beside it. No survey shows such things: they are invented, of the kinds every house here has."""
-    h, turn = land.of(land.feet), P.HOUSE["yaw"]
+    turn = P.HOUSE["yaw"]
 
     def at(x, z, y=None):
         q = P.to_plan(np.array([x, z], float))
         return np.array([q[0], float(h(q)[0]) if y is None else y, q[1]])
 
-    wing, main = P.HOUSE["parts"][:2]
-    x0, z0, x1, _ = wing["box"]
+    x0, z0, x1, _ = P.HOUSE["parts"][0]["box"]
     yard.gable_vent(m, at((x0 + x1) / 2, z0, 2.80), turn + np.pi)
-    lights = [yard.lantern(m, at(x0, 2.80, 1.72), turn - np.pi / 2)]
-    foot = at(x0, 5.38)
+    west, front = P.HOUSE["parts"][4]["box"][:2]
+    yard.gable_vent(m, at((west + x0) / 2, front, 2.72), turn + np.pi)
+    lights = [yard.lantern(m, at(west, 4.05, 1.72), turn - np.pi / 2), yard.lantern(m, at(west, 0.10, 1.78), turn - np.pi / 2)]
+    foot = at(west, 5.84)  # behind the fence: its shoe would lie across the slabs
     yard.downspout(m, foot, 2.36 - foot[1], turn - np.pi / 2, reach=0.40)
-    corner = at(main["box"][0] + 0.12, main["box"][1])
-    yard.downspout(m, corner, 2.40 - corner[1], turn + np.pi, reach=0.40)
-    yard.meter(m, at(-6.95, main["box"][1], 1.35), turn + np.pi, glass="pane.blind", up=1.0)
+    yard.meter(m, at(west, 6.15, 1.35), turn - np.pi / 2, glass="pane.blind", up=1.0)
     solid = []
     for x, z, lean, body, size in P.BINS:
         q = at(x, z)
         yard.wheeled_bin(m, q, turn + np.pi + lean, body, **size)
-        ring = [P.to_plan(np.array([x + a, z + b])).tolist() for a, b in ((-0.33, -0.37), (0.33, -0.37), (0.33, 0.37), (-0.33, 0.37))]
+        ring = [P.to_plan(np.array([x + a, z + b])).tolist() for a, b in ((-0.37, -0.33), (0.37, -0.33), (0.37, 0.33), (-0.37, 0.33))]
         solid.append(dict(ring=ring, low=round(q[1], 2), high=round(q[1] + 1.08, 2), mine=False))
     return lights, solid
+
+
+def bed(m, h):
+    """The low wall that holds the bed before the window."""
+    wall = paint.even(np.array(P.BED_WALL, float), 0.5)
+    for a, b in zip(wall, wall[1:]):
+        y0, y1 = (float(max(h(q + (0.6, -0.25))[0], h(q + (0.9, -0.45))[0])) + 0.07 for q in (a, b))
+        d = unit(b - a) @ np.array([[0, 1], [-1, 0]]) * 0.075
+        for s in (-1, 1):
+            m.quad("bed.wall", *(np.array([q[0], y, q[1]]) for q, y in ((a + d * s, -0.6), (b + d * s, -0.6), (b + d * s, y1), (a + d * s, y0))), (d[0] * s, 0, d[1] * s), step=0.5)
+        m.quad("concrete.kerb", *(np.array([q[0], y, q[1]]) for q, y in ((a - d * 1.15, y0), (b - d * 1.15, y1), (b + d * 1.15, y1), (a + d * 1.15, y0))), (0, 1, 0), step=0.5)
 
 
 def tank(m):
@@ -584,6 +615,8 @@ def finishes(looks):
         "bin.wheel": dict(rgb=(0.02, 0.02, 0.02), rough=0.8), "lantern": dict(rgb=(0.02, 0.019, 0.018), rough=0.5), "lantern.glass": dict(rgb=(0.55, 0.54, 0.5), rough=0.2, glow=(5.0, 3.4, 1.9)),
         "metal.steel": dict(rgb=(0.45, 0.46, 0.46), rough=0.4), "panel": dict(rgb=(0.012, 0.02, 0.055), rough=0.12, shine=0.8),
         "tank": dict(rgb=(0.52, 0.50, 0.44), rough=0.8, map="concrete", metres=6.0), "tank.roof": dict(rgb=(0.50, 0.49, 0.45), rough=0.8, map="concrete", metres=6.0),
+        "concrete.step": dict(rgb=(0.42, 0.405, 0.37), rough=0.9, map="concrete", metres=1.4), "cedar": dict(rgb=(0.33, 0.185, 0.105), rough=0.75, map="boards", metres=1.0),
+        "pot.clay": dict(rgb=(0.42, 0.17, 0.085), rough=0.85), "pot.grey": dict(rgb=(0.30, 0.31, 0.31), rough=0.8), "iron": dict(rgb=(0.03, 0.03, 0.032), rough=0.5),
         "bed.wall": dict(rgb=(0.42, 0.39, 0.34), rough=0.92, map="stucco", relief="stucco_n", metres=1.2),
     }  # fmt: skip
     for name, rgb in looks.items():
@@ -615,18 +648,16 @@ def main():
     ground(m, land), tank(m)
     outlines, looks, solid = houses(m, land, survey, photo)
     lights = poles(m, land)
-    porch, bins = dress(m, land)
-    solid += bins
+    import passage
+
     h = land.of(land.feet)
-    wall = paint.even(np.array(P.BED_WALL, float), 0.5)
-    for a, b in zip(wall, wall[1:]):
-        y0, y1 = (float(max(h(q + (0.6, -0.25))[0], h(q + (0.9, -0.45))[0])) + 0.07 for q in (a, b))
-        d = unit(b - a) @ np.array([[0, 1], [-1, 0]]) * 0.075
-        for s in (-1, 1):
-            m.quad("bed.wall", *(np.array([q[0], y, q[1]]) for q, y in ((a + d * s, -0.6), (b + d * s, -0.6), (b + d * s, y1), (a + d * s, y0))), (d[0] * s, 0, d[1] * s), step=0.5)
-        m.quad("concrete.kerb", *(np.array([q[0], y, q[1]]) for q, y in ((a - d * 1.15, y0), (b - d * 1.15, y1), (b + d * 1.15, y1), (a + d * 1.15, y0))), (0, 1, 0), step=0.5)
-    plants = planting(land, survey, outlines)
-    parts = m.merged()
+    porch, bins = dress(m, h)
+    pots, more = passage.draw(m, h)
+    solid += bins + more
+    bed(m, h)
+    plants = planting(land, survey, outlines) + [q[:6] for q in pots]
+    stood = {(q[1], q[2]): q[6] for q in pots}  # what grows in a pot stands higher than the ground
+    parts = passage.clear(m.merged())
     print(f"drawn {time.time() - clock:.0f} s: {m.triangles():,} triangles, {len(parts)} finishes, {len(plants)} plants")
     solid_tris = np.concatenate([p[f] for name, (p, _, _, f) in parts.items() if not name.startswith(("paint", "wire", "concrete.gutter", "ground"))] + [bare(land)])
     cars = []
@@ -652,7 +683,7 @@ def main():
     rows = {}
     for kind, x, z, turn, s, _ in plants:
         q = P.to_room(np.array([x, z]))
-        rows.setdefault(kind, []).extend(round(float(v), 3) for v in (q[0], h((x, z))[0] - 0.04, q[1], turn, s))
+        rows.setdefault(kind, []).extend(round(float(v), 3) for v in (q[0], stood.get((x, z), h((x, z))[0] - 0.04), q[1], turn, s))
     room = lambda p: [round(float(v), 3) for v in P.to_room(np.array(p, float))]  # noqa: E731
     json.dump(dict(
         version=1, zero=P.ZERO.tolist(), east=P.EAST.tolist(), south=P.SOUTH.tolist(), half=HALF, hours=HOURS, finishes=finishes(looks), plants=rows,

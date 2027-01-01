@@ -1,20 +1,30 @@
 extends Node3D
-## The guest room on Dewey Street. The scene beside this script carries what story/shell.gd reads: floors, solids,
-## the door and the anchors. None of those boxes is drawn. This script puts the furnished room in their place,
-## gives it its baked light, and moves what moves: the door, the blinds, the lamps, the clock.
+## The house on Dewey Street: the guest room, and the shared area behind its door with the kitchen on the left and the living room on the right.
+## The scene beside this script carries what story/shell.gd reads: floors, solids, the door and the anchors. None of those boxes is drawn. This
+## script puts the furnished rooms in their place, gives them their baked light, and moves what moves: the doors, the blinds, the lamps, the clock
+## and the host at his desk.
 ##
-## It needs no autoload and no other node. A story may call `set_hour`, `toggle_blinds`, `toggle_lamps`
-## and `ring`; without them the room stands at 8:06 with its lamps on.
+## It needs no autoload and no other node. A story may call `set_hour`, `toggle_blinds`, `toggle_lamps`, `ring` and `host_look`; without them it is
+## 8:06 with the lamps on. The bedroom's door is the story's (the box "Door"). The front door opens by itself to whoever comes near and has no box:
+## near is `who`, or the camera if nobody was named.
 const HERE := "res://story/places/sm_dewey/"
+const HALL := HERE+"hall/"
+const Standing := preload("res://addons/anka_world/people/standing.gd")
 ## Light at hours of a clear day: sky and lamps in the units of the bake.
 const DAY := [
 	[0.0, Vector3(.012, .016, .030)], [5.6, Vector3(.012, .016, .030)], [6.6, Vector3(1.5, 1.7, 2.3)],
 	[8.1, Vector3(15.0, 14.6, 14.2)], [12.0, Vector3(18.0, 17.4, 16.4)], [16.5, Vector3(13.0, 11.8, 10.2)],
 	[17.4, Vector3(2.6, 2.0, 1.9)], [18.0, Vector3(.30, .32, .52)], [18.8, Vector3(.012, .016, .030)], [24.0, Vector3(.012, .016, .030)],
 ]
-const ROOMS := {"bedroom": "a", "bath": "b"}
+const ROOMS := {"bedroom": "a", "bath": "b", "kitchen": "a", "living": "b"}
 const LAMP := 8.5
 const OPEN_ANGLE := -1.75
+const FRONT_ANGLE := -1.62
+## The front door opens to who is this near, and shuts behind who is a little farther.
+const COMES := 1.6
+## The shared area has more windows than the bedroom, and by day its lamps are only for cosiness: shares of sky and lamps.
+const HALL_SKY := .9
+const HALL_LAMP := .5
 ## An eye that has got used to the street finds a room dim, and the porch belongs to the street: shares of the light indoors.
 const FROM_OUTSIDE := .09
 const PORCH := .065
@@ -25,14 +35,32 @@ var lamps := true
 var blinds_open := true
 var ringing := false
 
+## Who opens the front door and is looked at, if that is not the camera.
+var who: Node3D
+## The front door begins to open (true) or to shut, for a sound.
+signal front_moved(opening: bool)
+
 var _worn: Array[ShaderMaterial] = []
+var _shared: Array[ShaderMaterial] = []
 var _porch: Array[ShaderMaterial] = []
 var _used_to := 1.0
 var _slats: ShaderMaterial
 var _clock: ShaderMaterial
 var _lamp_glass: Array[ShaderMaterial] = []
+var _room: Node3D
+var _hall: Node3D
 var _leaf: Node3D
+var _leaves: Array[Node3D] = []   # the bedroom's door in the light of the bedroom, and in that of the shared area
+var _leaf_turn: Tween
+var _cracks: MeshInstance3D
+var _front: Node3D
+var _front_open := false
+var _front_turn: Tween
 var _door: MeshInstance3D
+var _host: Standing
+var _asked := Vector3.INF
+var _gaze := Vector2(0, -.42)
+var _met := 0.0
 var _pages := {}
 var _told := {}
 var _lamp_now := 1.0
@@ -45,88 +73,215 @@ func _ready() -> void:
 			box.layers = 0
 			box.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if box.get_meta(&"door", false): _door = box
-	_told = JSON.parse_string(FileAccess.get_file_as_string(HERE + "room.json"))
-	var model: Node3D = load(HERE + "room.glb").instantiate()
-	model.name = "Room"
-	add_child(model)
-	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		var page: int = _told.pages.get(String(node.name).trim_suffix("0"), 0)
-		for i in node.mesh.get_surface_count():
-			node.set_surface_override_material(i, _material(node.mesh.surface_get_material(i).resource_name, page, String(node.name).begins_with("Slats"), String(node.name).begins_with("Porch")))
-	_hang_door(model)
+	_told[HERE] = JSON.parse_string(FileAccess.get_file_as_string(HERE + "room.json"))
+	_told[HALL] = JSON.parse_string(FileAccess.get_file_as_string(HALL + "room.json"))
+	_room = _furnish(HERE, "Room")
+	_hall = _furnish(HALL, "Hall")
+	_leaf = _hang(_told[HERE].hinge)
+	for from: Array in [[_room, "Entrance*"], [_hall, "RoomDoor*"]]: _leaves.append(_onto(_leaf, from[0], from[1]))
+	_front = _hang(_told[HALL].hinge)
+	for part in ["FrontDoor*", "FrontOut*"]: _onto(_front, _hall, part)
+	_seal()
+	_seat_host()
 	_door.visibility_changed.connect(_swing)
 	_show_light()
 
 
-func _texture(file: String) -> Texture2D:
-	return load(HERE + file)
+func _furnish(folder: String, title: String) -> Node3D:
+	var told: Dictionary = _told[folder]
+	var model: Node3D = load(folder + "room.glb").instantiate()
+	model.name = title
+	add_child(model)
+	# The step that was baked with the bedroom: the shared area stands there.
+	if folder == HERE: model.find_child("Porch*", true, false).free()
+	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		var page: int = told.pages.get(String(node.name).trim_suffix("0"), 0)
+		var part := "slats" if String(node.name).begins_with("Slats") else "out" if "Out" in String(node.name) else ""
+		for i in node.mesh.get_surface_count():
+			node.set_surface_override_material(i, _material(folder, node.mesh.surface_get_material(i).resource_name, page, part))
+	return model
+
+
+## The shared area keeps only the pictures that the bedroom has not got.
+func _texture(folder: String, file: String) -> Texture2D:
+	return load(folder + file if ResourceLoader.exists(folder + file) else HERE + file)
 
 
 func _vector(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
 
 
-func _material(finish: String, page: int, slat: bool, porch: bool) -> ShaderMaterial:
-	var key := "%s/%d/%s/%s" % [finish, page, slat, porch]
+func _material(folder: String, finish: String, page: int, part: String) -> ShaderMaterial:
+	var key := "%s%s/%d/%s" % [folder, finish, page, part]
 	if _pages.has(key): return _pages[key]
-	var look: Dictionary = _told.finishes[finish]
+	var told: Dictionary = _told[folder]
+	var hall := folder == HALL
+	var look: Dictionary = told.finishes[finish]
 	var m := ShaderMaterial.new()
 	_pages[key] = m
 	m.set_shader_parameter("tint", _vector(look.tint))
 	if look.glow > 0.0:
 		m.shader = preload("sm_dewey/glow.gdshader")
-		m.set_shader_parameter("kind", {"screen": 1, "digits": 2}.get(finish, 0))
-		if finish == "screen": m.set_shader_parameter("picture", _texture("screen.jpg"))
+		m.set_shader_parameter("kind", {"screen": 1, "laptop": 1, "digits": 2}.get(finish, 0))
+		if finish in ["screen", "laptop"]: m.set_shader_parameter("picture", _texture(folder, finish + ".jpg"))
 		if finish == "digits": _clock = m
-		m.set_shader_parameter("power", {"screen": 1.0, "digits": 1.4}.get(finish, 5.0))
-		if not finish in ["screen", "digits"]: _lamp_glass.append(m)
+		m.set_shader_parameter("power", {"screen": 1.0, "laptop": .8, "digits": 1.4}.get(finish, 5.0))
+		if not finish in ["screen", "laptop", "digits"]: _lamp_glass.append(m)
 		return m
-	m.shader = preload("sm_dewey/room.gdshader")
+	m.shader = preload("sm_dewey/hall.gdshader") if hall else preload("sm_dewey/room.gdshader")
 	if look.opacity < 1.0:
-		m.shader = preload("sm_dewey/glass.gdshader")
+		m.shader = preload("sm_dewey/hall_glass.gdshader") if hall else preload("sm_dewey/glass.gdshader")
 		m.set_shader_parameter("glare", .10)
-	if slat:
+	if part == "slats":
 		m.shader = preload("sm_dewey/slats.gdshader")
 		_slats = m
-		for id in _told.slats: m.set_shader_parameter(id, _told.slats[id])
+		for id in told.slats: m.set_shader_parameter(id, told.slats[id])
 		m.set_shader_parameter("turn", TILT.open)
 	m.set_shader_parameter("roughness", look.rough)
 	m.set_shader_parameter("metal", look.metal)
 	m.set_shader_parameter("scale", look.scale)
-	if look.map: m.set_shader_parameter("picture", _texture(look.map + ".jpg"))
+	if look.map: m.set_shader_parameter("picture", _texture(folder, look.map + ".jpg"))
 	if look.relief:
-		m.set_shader_parameter("relief", _texture(look.relief + "_n.png"))
+		m.set_shader_parameter("relief", _texture(folder, look.relief + "_n.png"))
 		m.set_shader_parameter("relief_scale", look.relief_scale)
 		m.set_shader_parameter("relief_depth", 1.0)
-	m.set_shader_parameter("light_page", _texture("light%d.png" % page))
-	m.set_shader_parameter("tint_page", _texture("tint%d.png" % page))
-	m.set_shader_parameter("light_scale", _vector(_told.scales[page]))
-	m.set_shader_parameter("reach", _told.reach)
-	for room: String in ROOMS:
+	m.set_shader_parameter("light_page", _texture(folder, "light%d.png" % page))
+	m.set_shader_parameter("tint_page", _texture(folder, "tint%d.png" % page))
+	m.set_shader_parameter("light_scale", _vector(told.scales[page]))
+	m.set_shader_parameter("reach", told.reach)
+	for room: String in told.rooms:
 		var to: String = ROOMS[room]
-		m.set_shader_parameter(room + "_sky", _texture(room + "_sky.png"))
-		m.set_shader_parameter(room + "_lamp", _texture(room + "_lamp.png"))
-		for id in ["low", "high", "eye"]: m.set_shader_parameter("%s_%s" % [id, to], _vector(_told.rooms[room][id]))
-	(_porch if porch else _worn).append(m)
+		m.set_shader_parameter("sky_" + to, _texture(folder, room + "_sky.png"))
+		m.set_shader_parameter("lamp_" + to, _texture(folder, room + "_lamp.png"))
+		for id in ["low", "high", "eye"]: m.set_shader_parameter("%s_%s" % [id, to], _vector(told.rooms[room][id]))
+	(_porch if part == "out" else _shared if hall else _worn).append(m)
 	return m
 
 
-## The leaf turns about its own hinge: a pivot stands there and the leaf hangs in it.
-func _hang_door(model: Node3D) -> void:
-	_leaf = Node3D.new()
-	_leaf.position = _vector(_told.hinge)
-	model.add_child(_leaf)
-	var leaf: MeshInstance3D = model.find_child("Entrance*", true, false)
-	leaf.reparent(_leaf, false)
-	leaf.position = -_leaf.position
+## A leaf turns about its own hinge: a pivot stands there and the leaf hangs in it.
+func _hang(hinge: Array) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.position = _vector(hinge)
+	add_child(pivot)
+	return pivot
+
+
+func _onto(pivot: Node3D, model: Node3D, part: String) -> Node3D:
+	var leaf: MeshInstance3D = model.find_child(part, true, false)
+	leaf.reparent(pivot, false)
+	leaf.position = -pivot.position
+	return leaf
+
+
+## The dark of the cracks round the bedroom's shut door. What lies beyond is not drawn then, and the sky would look through.
+func _seal() -> void:
+	var b := SurfaceTool.new()
+	b.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for r: Array in [[3.145, 0.0, 3.172, 2.02], [3.868, 0.0, 3.895, 2.02], [3.145, 2.0, 3.895, 2.022], [3.145, .001, 3.895, .018]]:
+		for c: Array in [[0, 1], [2, 1], [2, 3], [0, 1], [2, 3], [0, 3]]: b.add_vertex(Vector3(-.314, r[c[1]], r[c[0]]))
+	_cracks = MeshInstance3D.new()
+	_cracks.mesh = b.commit()
+	var dark := StandardMaterial3D.new()
+	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dark.cull_mode = BaseMaterial3D.CULL_DISABLED
+	dark.disable_fog = true
+	dark.albedo_color = Color(.10, .085, .07)
+	_cracks.material_override = dark
+	_cracks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_cracks)
 
 
 func _swing() -> void:
 	if not is_inside_tree(): return
 	var to := 0.0 if _door.visible else OPEN_ANGLE
-	create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).tween_property(_leaf, "rotation:y", to, .85)
+	if _leaf_turn: _leaf_turn.kill()
+	_leaf_turn = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_leaf_turn.tween_property(_leaf, "rotation:y", to, .85)
+
+
+## Whether the front door stands open or is about to.
+func front_open() -> bool:
+	return _front_open
+
+
+func _mind_front(at: Vector3, at_once := false) -> void:
+	var middle := Vector2(-7.62, 4.8)
+	var near := Vector2(at.x, at.z).distance_to(middle) < COMES*(1.25 if _front_open else 1.0) and absf(at.y-1.0) < 2.5
+	# Nor for who walks by on the other side of the fence.
+	if at.x < -9.5: near = false
+	if near != _front_open:
+		_front_open = near
+		front_moved.emit(near)
+		if _front_turn: _front_turn.kill()
+		_front_turn = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_front_turn.tween_property(_front, "rotation:y", FRONT_ANGLE if near else 0.0, .7 if near else 1.1)
+	if at_once:
+		if _front_turn: _front_turn.kill()
+		_front.rotation.y = FRONT_ANGLE if _front_open else 0.0
+
+
+func _seat_host() -> void:
+	_host = Standing.new()
+	_host.name = "Host"
+	add_child(_host)
+	if not _host.open("res://data/story/sm_dewey/host", 7):
+		_host.queue_free()
+		_host = null
+		return
+	_host.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_host.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	_host.transform = (get_node("Anchors/host") as Node3D).transform
+	var was: ShaderMaterial = _host.material_override
+	var skin := ShaderMaterial.new()
+	skin.shader = preload("sm_dewey/host.gdshader")
+	for id in ["map", "motion", "hair"]: skin.set_shader_parameter(id, was.get_shader_parameter(id))
+	skin.set_shader_parameter("neck", _vector(_host.sheet.neck))
+	for kind in ["sky", "lamp"]: skin.set_shader_parameter(kind + "_from", PackedVector3Array(_told[HALL].host[kind].map(_vector)))
+	_host.material_override = skin
+	# The number of its frame is an ordinary one here, in either renderer.
+	_host.set_meta(&"own_look", skin.get_instance_id())
+	_shared.append(skin)
+	var under := MeshInstance3D.new()
+	var sheet := QuadMesh.new()
+	sheet.orientation = PlaneMesh.FACE_Y
+	sheet.size = Vector2(.95, .72)
+	under.mesh = sheet
+	under.position = Vector3(0, .021, -.03)   # over the mat he stands on
+	var dark := ShaderMaterial.new()
+	dark.shader = preload("sm_dewey/under.gdshader")
+	under.material_override = dark
+	under.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_host.add_child(under)
+
+
+## He looks up at `at`, a place in the world, for as long as `on`. Left alone he looks up by himself at who comes in or comes near.
+func host_look(at: Vector3, on: bool) -> void:
+	_asked = at if on else Vector3.INF
+
+
+func _mind_host(at: Vector3, delta: float) -> void:
+	if _host == null or not _hall.visible: return
+	_host.since += delta
+	while _host.since >= _host.seconds("type"): _host.since -= _host.seconds("type")
+	(_host.material_override as ShaderMaterial).set_shader_parameter("row", minf(_host.since*12.0, 95.999))
+	var eyes := _host.position+Vector3(0, 1.66, 0)
+	var inside := _in_hall(at)
+	var away := at.distance_to(eyes)
+	_met = _met+delta if inside and away < 6.5 else 0.0
+	var to := Vector3.INF
+	if _asked != Vector3.INF: to = to_local(_asked)
+	elif inside and (away < 2.4 or (_met > .15 and _met < 5.0)): to = at
+	var want := Vector2(0, -.42)   # down at the laptop
+	if to != Vector3.INF:
+		var d := _host.basis.inverse()*(to-eyes)
+		want = Vector2(atan2(-d.x, -d.z), atan2(d.y, Vector2(d.x, d.z).length()))
+		# Nobody turns his head behind him: from there on he goes on with his work.
+		if absf(want.x) > 1.45: want = Vector2(0, -.42)
+		else: want = Vector2(clampf(want.x, -1.05, 1.05), clampf(want.y, -.5, .35))
+	_gaze = _gaze.lerp(want, 1.0-exp(-delta*5.5))
+	(_host.material_override as ShaderMaterial).set_shader_parameter("gaze", _gaze)
 
 
 func _sky_light() -> Vector3:
@@ -145,11 +300,19 @@ func _show_light() -> void:
 	var lantern := Vector3(1.0, .62, .30)*.34*maxf(1.0-smoothstep(5.9, 6.6, hour), smoothstep(17.7, 18.4, hour))
 	for m in _porch:
 		m.set_shader_parameter("dewey_sky", _sky_light()*PORCH+lantern)
-		m.set_shader_parameter("dewey_lamp", Vector3.ONE*LAMP*_lamp_now*PORCH)
+		m.set_shader_parameter("dewey_lamp", Vector3.ZERO)
 	for m in _worn:
 		m.set_shader_parameter("dewey_sky", day*_used_to)
 		m.set_shader_parameter("dewey_lamp", Vector3.ONE*LAMP*_lamp_now*_used_to)
+		m.set_shader_parameter("dewey_pool", Vector3.ONE*LAMP*_lamp_now*_used_to)
 		m.set_shader_parameter("dewey_screen", Vector3(.40, .51, .56)*dark)
+	# No blinds there. By night its lamps are all there is.
+	var share := lerpf(1.0, HALL_LAMP, clampf(_sky_light().y/10.0, 0.0, 1.0))
+	var sky := _sky_light()*HALL_SKY*(1.0+9.0*dark)*_used_to
+	for m in _shared:
+		m.set_shader_parameter("dewey_sky", sky)
+		m.set_shader_parameter("dewey_lamp", Vector3.ONE*LAMP*share*_lamp_now*_used_to)
+		m.set_shader_parameter("dewey_pool", Vector3.ZERO)
 	for m in _lamp_glass: m.set_shader_parameter("power", lerpf(.01+.24*clampf(_sky_light().y/14.0, 0.0, 1.0), 5.0, _lamp_now))
 	if _slats: _slats.set_shader_parameter("turn", lerpf(TILT.open, TILT.shut, _blind_now))
 	if _clock: _clock.set_shader_parameter("minutes", floorf(hour*60.0+.01))
@@ -178,19 +341,53 @@ func ring(on := true) -> void:
 	ringing = on
 
 
-## The eye is used to where it is at once, after a cut.
+## After a cut: the eye is used to where it is at once, and the doors stand as they are meant to.
 func arrive() -> void:
-	_process(9.0)
+	if _leaf_turn: _leaf_turn.kill()
+	_leaf.rotation.y = 0.0 if _door.visible else OPEN_ANGLE
+	_process(0.0)
+	var camera := get_viewport().get_camera_3d()
+	if camera == null: return
+	var at := to_local((who if is_instance_valid(who) else camera).global_position)
+	_mind_front(at, true)
+	_used_to = _eye(to_local(camera.global_position))
+	_show_light()
+	_mind_host(at, 1.0)
+
+
+## What share of the light indoors an eye at `p` sees. By night the street is no brighter than the rooms.
+func _eye(p: Vector3) -> float:
+	var out := maxf(maxf(-7.6-p.x, p.x-5.2), maxf(-.1-p.z, p.z-9.7))
+	return lerpf(1.0, FROM_OUTSIDE, smoothstep(0.0, 1.0, out/.9)*smoothstep(1.0, 6.0, _sky_light().y))
+
+
+func _in_hall(p: Vector3) -> bool:
+	return p.x > -7.6 and p.x < -.3 and p.z > -.1 and p.z < 9.7 and (p.z > 3.05 or p.x < -1.9)
 
 
 func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera:
-		# By night the street is no brighter than the room.
 		var p := to_local(camera.global_position)
-		var outside := smoothstep(0.0, 1.0, maxf(-.2-p.x, -p.z)/.9)*smoothstep(1.0, 6.0, _sky_light().y)
-		var to := lerpf(1.0, FROM_OUTSIDE, outside)
+		var to := _eye(p)
 		if absf(to-_used_to) > .004:
 			_used_to = move_toward(_used_to, to, delta*1.6)
 			_show_light()
+		# Behind a shut door nothing need be drawn.
+		var shut := _door.visible and absf(_leaf.rotation.y) < .01
+		var in_hall := _in_hall(p)
+		var in_room := p.x > -1.9 and p.x < 3.6 and p.z > -.1 and p.z < 3.96 and not in_hall
+		_hall.visible = not (shut and in_room)
+		_front.visible = _hall.visible
+		_cracks.visible = shut and (in_room or in_hall)
+		if _host: _host.visible = _hall.visible
+		_room.visible = not (shut and (in_hall or (p.x < -1.93 and p.z > -.18)))
+		# The door is there twice, in the light of either side: the side one sees is the one to show.
+		var behind := (_leaf.transform.affine_inverse()*p).x < -.02
+		_leaves[0].visible = not behind and _room.visible
+		_leaves[1].visible = behind and _hall.visible
+		var at := to_local(who.global_position) if is_instance_valid(who) else p
+		if delta > 0.0:
+			_mind_front(at)
+			_mind_host(at, delta)
 	if ringing: _clock.set_shader_parameter("power", 1.6 if fmod(Time.get_ticks_msec()/1000.0, 1.0) < .55 else .1)

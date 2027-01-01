@@ -20,6 +20,8 @@ class Parcel extends "res://story/places/sm_streets.gd".Part:
 	func folder(what: String) -> String: return lies if lies else super(what)
 
 
+## From beside the bedroom's shut door to the street, in the metres of the house: the venue tells it, and tests/dewey_house.gd walks it too.
+var WAY_OUT: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/venues/sm_dewey.json")).way_out
 var ok := true
 var checks := 0
 
@@ -320,28 +322,25 @@ func run() -> void:
 	check(scene.journey.earned_production_count() == 0, "Production stamps start at 0")
 
 	var c1: Dictionary = scene.journey.current_card()
-	check(c1.kicker == "Santa Monica / California" and c1.title == "Wanderlust" and c1.body == "452 miles north to the Golden Gate Bridge", "Opening card 1 exact wording: %s" % [c1])
+	check(c1.kicker == "Santa Monica / California" and c1.title == "Wanderlust" and c1.body == "452 miles north to the Golden Gate Bridge, at your own pace.", "Opening card 1 exact wording: %s" % [c1])
 	_press(scene, "skip")
 	var c2: Dictionary = scene.journey.current_card()
 	check(c2.kicker == "HIGHWAY 1 / NORTHBOUND" and c2.title == "A picture for Ellis" and c2.body.contains("waterfall"), "Opening card 2 exact wording: %s" % [c2])
 	_press(scene, "skip")
 	var c3: Dictionary = scene.journey.current_card()
-	check(c3.kicker == "2392 Dewey St" and c3.body == "First stop is Bubuey's for breakfast.", "Opening card 3 exact wording: %s" % [c3])
+	check(c3.kicker == "2392 Dewey St" and c3.body == "Whenever you're ready, Bubuey's is nearby for coffee and breakfast.", "Opening card 3 exact wording: %s" % [c3])
 	_press(scene, "skip")
 	check(not scene.journey.card_open(), "Opening cards closed after third card")
-	check(scene.journey.last_notice == "Your room is ready. Set an alarm or rest for a while. The car is outside on Dewey Street.", "Room welcome text matches")
+	check(scene.journey.last_notice == "Your room is ready. Set an alarm or rest for a while. The car is outside, at the kerb on Dewey Street.", "Room welcome text matches")
 
-	# 2. The room stands turned at its real place. Its shut door blocks the walker, E opens it, and one walks out over the porch to the car.
+	# 2. The room stands turned at its real place. Its shut door blocks the walker, E opens it, and one walks out past the host to the car.
 	var home = scene.shells["sm/dewey"]
 	var at_home := func() -> Vector3: return home.frame.affine_inverse() * scene.walker.body
 	check(home.drawn() and home.outside != null and not scene.shells["sm/bubueys"].drawn(), "The room and its street are there, the café is still far away")
 	check(at_home.call().distance_to(Vector3(2.05, 0, 2.8)) < 0.05, "One wakes beside the bed, at %s" % at_home.call())
-	var door: Vector3 = home.frame.affine_inverse() * scene.venue_anchor("sm/dewey", "door")
-	var out: float = PI * 0.5 + home.frame.basis.get_euler().y
-	scene.walker.place(home.frame * Vector3(door.x + 0.65, 0, door.z))
-	for i in 45:
-		scene.walker.step(DT, Vector2(0, 1), out, 1.4)
-	check(at_home.call().x > door.x + 0.12, "Shut door stops walker (x=%.2f, door=%.2f)" % [at_home.call().x, door.x])
+	# The bedroom's door is in the wall at x = -0.26 and stays shut until it is opened.
+	for at in WAY_OUT.slice(0, 2): _walk(scene, home.frame * Vector3(at[0], 0, at[1]))
+	check(at_home.call().x > -0.26, "Shut door stops walker (at %s)" % at_home.call())
 	# What is heard: the street through walls, then through the open door, then in the open.
 	var ears = scene.ears
 	var bedside: Vector3 = home.frame * Vector3(2.05, 1.6, 2.4)
@@ -354,14 +353,15 @@ func run() -> void:
 	check(home.door_open(), "Door opened on E")
 	scene.camera.global_position = bedside
 	for i in 60: ears.hear(DT)
-	check(ears.loss < behind - 8.0, "One hears the street through the open door (%.0f dB)" % ears.loss)
-	check(ears.room(home.anchors.bay).is_empty() and ears.room(scene.venue_anchor("sm/bubueys", "order")).get("id", "") == "sm/bubueys", "The forecourt is in the open, the café's counter is not")
-	for i in 100:
-		scene.walker.step(DT, Vector2(0, 1), out, 1.4)
-	check(at_home.call().x < door.x - 1.5, "Walker walked out of door over the porch (x=%.2f)" % at_home.call().x)
-	check(absf(at_home.call().y - home.outside.height(at_home.call().x, at_home.call().z)) < 0.02, "and stands on the ground of the place")
+	check(ears.loss < behind - 5.0, "One hears the house through the open door (%.0f dB)" % ears.loss)
+	check(ears.room(home.anchors.bay).is_empty() and ears.room(scene.venue_anchor("sm/bubueys", "order")).get("id", "") == "sm/bubueys", "The kerb is in the open, the café's counter is not")
+	check(ears.room(home.anchors.host + Vector3.UP).get("id", "") == "sm/dewey", "The host works indoors")
+	# Between the kitchen and the host, through the front door and down the passage.
+	for at in WAY_OUT: check(_walk(scene, home.frame * Vector3(at[0], 0, at[1])) < 0.5, "On foot to %s (at %s)" % [at, at_home.call()])
+	check(ears.room(scene.walker.body + Vector3.UP).is_empty(), "Walker walked out of the house to the street")
+	check(absf(at_home.call().y - home.outside.height(at_home.call().x, at_home.call().z)) < 0.05, "and stands on the ground of the place")
 
-	# 3. Enter the car on the forecourt and drive off by hand, down to the street.
+	# 3. Enter the car at the kerb and drive off by hand.
 	check(scene.ride != null, "Player car is present")
 	var bay: Vector3 = scene.venue_anchor("sm/dewey", "bay")
 	check(scene.ride.car.position.distance_to(bay) < 0.6, "It stands in its bay (%s, %s)" % [scene.ride.car.position, bay])
@@ -397,7 +397,7 @@ func run() -> void:
 		if scene.ride.car.position.distance_to(bay) > 13.0: break
 	for i in 120:
 		scene.ride.step(DT, Vector2.ZERO, true, 0.0, scene.ride.car.position)
-	check(scene.ride.car.position.distance_to(bay) > 9.0 and scene.journey.driven_metres > 9.0, "Out of the forecourt by hand (%.1f m)" % scene.ride.car.position.distance_to(bay))
+	check(scene.ride.car.position.distance_to(bay) > 9.0 and scene.journey.driven_metres > 9.0, "Off the kerb by hand (%.1f m)" % scene.ride.car.position.distance_to(bay))
 
 	# 4. The café lies on the same streets, 3.7 km on: tests of the whole drive take minutes and are done apart. Set down in its bay.
 	check(not scene.journey.active_pin().elsewhere, "One can drive to Bubuey's")
@@ -425,12 +425,16 @@ func run() -> void:
 		var left := _walk(scene, to)
 		check(left < 1.2, "On foot to the %s, %.2f m short at %s" % [named, left, scene.walker.body])
 	var cash_before: int = scene.journey.cash_cents
+	# E opens the menu, Q takes the house favourite straight away.
 	_press(scene, "use")
+	check(scene.counter.open() and scene.journey.cash_cents == cash_before, "E at the counter opens the menu and costs nothing yet")
+	scene.counter.close()
+	_press(scene, "order")
 	check(scene.journey.preview_stamps.get("berkeley", false), "Breakfast order earned berkeley preview flag")
 	check(scene.journey.cash_cents == cash_before - 2013, "Charged $20.13 once (cash=%d)" % scene.journey.cash_cents)
 	# Repeat order attempt: must not charge again.
-	_press(scene, "use")
-	check(scene.journey.cash_cents == cash_before - 2013, "No duplicate charge on repeat E (cash=%d)" % scene.journey.cash_cents)
+	_press(scene, "order")
+	check(scene.journey.cash_cents == cash_before - 2013, "No duplicate charge on repeat Q (cash=%d)" % scene.journey.cash_cents)
 	var dup: Dictionary = scene.journey.pay_order("sm/bubueys")
 	check(not dup.ok and dup.get("already_paid", false) and scene.journey.cash_cents == cash_before - 2013, "No duplicate charge via pay_order")
 

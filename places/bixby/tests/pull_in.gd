@@ -279,6 +279,8 @@ func run() -> void:
 	scene._auto_wait = 1.0
 	scene.journey.cash_cents = 5000
 	scene.journey.food = 15.0
+	# With the whole trip on autopilot one gets out for it instead: tests/take_time.gd, restroom.
+	scene.pilot.stop(true)
 	scene._serve_parked_car()
 	var cash_after_auto: int = scene.journey.cash_cents
 	var food_after_auto: float = scene.journey.food

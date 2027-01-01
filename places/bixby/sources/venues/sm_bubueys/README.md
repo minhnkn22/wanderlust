@@ -13,7 +13,7 @@ real block round it. Everything here is rebuilt from `plan.json` and the map by 
 | Three people who sit, 0.9 MB | `game/assets/story/sm_bubueys/guests/`, from `guests/*.json` |
 | The room's baked light, 1.4 MB | `game/data/story/sm_bubueys/room_light/` |
 | Wear, the hall's drawings, the tiles' drawings, all drawn by `make.py` | `ground.jpg`, `wall.jpg`, `mural.png`, `tiles.png` beside place.json |
-| The dishes' names: the real café's own inventions and ours instead | `names.json` |
+| Which dishes stand on the board, by their ids in `sources/words/menu-facts.json` | `names.json`, written by `make.py board` |
 | What one hears, for the story to wire up | `sounds.json` |
 | Six scanned surfaces, made small | `game/assets/story/sm_bubueys/scans/`, pins in `scans/polyhaven.json` |
 | The scene the story mounts, and the script that draws the place | `game/story/places/sm_bubueys.tscn`, `sm_bubueys.gd` |
@@ -91,8 +91,7 @@ the numbers of the photographs are those of the list in the scratch folder, whic
 **Invented.**
 
 - The name, the sign and the drawings (palms, a swimmer, a wave on the hall; twelve small ones on the tiles) are ours.
-  The menu on the board is the old game's (`menus/surf-breakfast` in `src/builder/regions/california.json`), with the
-  dishes that are the real café's own inventions renamed in our manner: `names.json` has old and new.
+  The menu on the board is not: it has the café's real names and prices (`sources/words/menu-facts.json`), by the owner's wish.
 - The hall's other three sides, the far end of the court, the rest of the shed, the bins, where exactly each pot and
   chair stands, the bays' paint, the hedge across the street.
 - The side room's furniture, and all that the photographs do not show.

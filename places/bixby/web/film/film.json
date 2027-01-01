@@ -1,0 +1,78 @@
+{
+ "film": "film.mp4",
+ "title": "Wanderlust",
+ "title_secs": 4.4,
+ "shots": [
+  {
+   "id": "dark",
+   "at": 0.0,
+   "secs": 7.3,
+   "text": "First light on the Pacific. An empty road, and the whole day ahead."
+  },
+  {
+   "id": "what",
+   "at": 7.3,
+   "secs": 7.8,
+   "text": "This is a road-trip game. A quiet drive north, with places to stop and take in."
+  },
+  {
+   "id": "gently",
+   "at": 15.1,
+   "secs": 8.3,
+   "text": "The things to do are only a gentle guide. There is no rush, nothing to win, and nothing to fail."
+  },
+  {
+   "id": "point",
+   "at": 23.4,
+   "secs": 7.8,
+   "text": "The drive is the point. The light, the sea air, and small pleasures like stopping for coffee."
+  },
+  {
+   "id": "small",
+   "at": 31.2,
+   "secs": 5.8,
+   "text": "Rolling the window down, an arm out in the ocean wind."
+  },
+  {
+   "id": "highway",
+   "at": 37.0,
+   "secs": 7.3,
+   "text": "Ahead is Highway 1, the legendary coastal drive, with towns and lookouts along the way."
+  },
+  {
+   "id": "south",
+   "at": 44.3,
+   "secs": 7.8,
+   "text": "From the pier at Malibu past the rock cut at Point Mugu, with the surf beside you."
+  },
+  {
+   "id": "sur",
+   "at": 52.1,
+   "secs": 8.3,
+   "text": "North into Big Sur. High cliffs, fog in the redwoods, and a waterfall pouring onto the sand."
+  },
+  {
+   "id": "sunset",
+   "at": 60.4,
+   "secs": 9.3,
+   "text": "Late sun on the water. Bixby Creek Bridge glowing in the last light."
+  },
+  {
+   "id": "gate",
+   "at": 69.7,
+   "secs": 8.3,
+   "text": "All the way to San Francisco, as dusk settles and the Golden Gate lights up."
+  },
+  {
+   "id": "begin",
+   "at": 78.0,
+   "secs": 8.5,
+   "text": "Your trip begins here, at a quiet house on Dewey Street in Santa Monica. Take your time."
+  }
+ ],
+ "skip": "Skip intro",
+ "start": "Start trip",
+ "loading": "Loading the coast... %d%",
+ "sound": "Turn sound on",
+ "again": "Watch intro again"
+}

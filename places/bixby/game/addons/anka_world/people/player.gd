@@ -5,6 +5,8 @@ extends Node3D
 signal finished(how: String)
 
 const Pictures := preload("../pictures.gd")
+const Worn := preload("looks.gdshader")
+const Strands := preload("looks_strands.gdshader")
 const HALF_TURN := Basis(Vector3.UP, PI)
 const ONLY := GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 const ON := GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -130,6 +132,63 @@ func open(folder: String) -> bool:
 	return true
 
 
+## Other colours for the figure that is open now; another figure has to be dressed again. `sheet` tells of each picture (body, head, opacity) which part
+## a spot of it belongs to: {"parts": Texture2D with a part in each channel, "of": ["skin", "top", ...], "mean": [[r, g, b], ...] in light,
+## "folds": [stops from its darkest folds to its brightest seams, ...]}.
+## `colours` has a Color for each part that is to change. The rest stays as it was scanned. `feel` may say of a part how it takes a colour:
+## {"hues": 1 if the picture's own hues count, "folds": the deepest wanted, "bright": its brightest spot as a share of the colour}.
+## The shaders are the same with and without colours, so that a change never waits for one.
+func dress(sheet: Dictionary, colours := {}, feel := {}) -> bool:
+	for part in _parts:
+		if not sheet.get(_kind(part), {}).get("parts") is Texture2D: return false
+	for part in _parts:
+		var kind := _kind(part)
+		var told: Dictionary = sheet[kind]
+		var mat := part.get_surface_override_material(0) as ShaderMaterial
+		if mat == null:
+			var was := part.mesh.surface_get_material(0) as StandardMaterial3D
+			mat = ShaderMaterial.new()
+			mat.shader = Strands if kind == "opacity" else Worn
+			mat.set_shader_parameter("picture", was.albedo_texture)
+			mat.set_shader_parameter("roughness", was.roughness)
+			mat.set_shader_parameter("specular", was.metallic_specular)
+			if was.normal_enabled:
+				mat.set_shader_parameter("relief", was.normal_texture)
+				mat.set_shader_parameter("relief_depth", was.normal_scale)
+			part.set_surface_override_material(0, mat)
+		mat.set_shader_parameter("parts", told.parts)
+		var paint := PackedVector4Array()
+		var middle := PackedVector4Array()
+		var depth := PackedVector2Array()
+		for i in 4:
+			var id: String = told.of[i] if i < told.of.size() else ""
+			var way: Dictionary = feel.get(id, {})
+			var mean: Array = told.mean[i] if i < told.mean.size() else [1, 1, 1]
+			var to: Color = colours[id].srgb_to_linear() if colours.get(id) is Color else Color(0, 0, 0, 0)
+			paint.append(Vector4(to.r, to.g, to.b, to.a))
+			middle.append(Vector4(mean[0], mean[1], mean[2], way.get("hues", 0.0)))
+			# Cloth that was scanned with black folds takes a light colour badly: no deeper than wanted, in stops.
+			var folds: float = told.get("folds", [])[i] if i < told.get("folds", []).size() else 0.0
+			depth.append(Vector2(minf(1.0, way.folds / folds) if way.has("folds") and folds > 0.0 else 1.0, way.get("bright", 4.0)))
+		mat.set_shader_parameter("paint", paint)
+		mat.set_shader_parameter("middle", middle)
+		mat.set_shader_parameter("depth", depth)
+	return true
+
+
+## Light from one side for a figure that is dressed, where a lamp would cost new shaders: how much, and where it comes from in the world. Black ends it.
+func glow(light: Vector3, from := Vector3.BACK) -> void:
+	for part in _parts:
+		var mat := part.get_surface_override_material(0) as ShaderMaterial
+		if mat == null: continue
+		mat.set_shader_parameter("glow", light)
+		mat.set_shader_parameter("glow_from", from.normalized())
+
+
+func _kind(part: MeshInstance3D) -> String:
+	return part.mesh.surface_get_material(0).resource_name.get_slice("_", 1)
+
+
 # The sun casts the moving silhouette. A short diffuse shadow stays under
 # the soles indoors too, where there may be no shadow map.
 func _contact() -> MeshInstance3D:
@@ -187,6 +246,8 @@ func step(dt: float, now: Dictionary) -> void:
 			_anim.advance(dt)
 		"foot":
 			_walk(dt, at, now)
+			# Turned to be looked at, as on a plate: no steps, and the soles stay where they are to each other.
+			if now.has("spin"): _actor.global_transform = at * Transform3D(Basis(Vector3.UP, now.spin)) * at.affine_inverse() * _actor.global_transform
 		"in", "out":
 			if _how != how:
 				_crossed = 0.0

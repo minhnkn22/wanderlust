@@ -74,23 +74,27 @@ func get_out() -> bool:
 
 func set_off() -> bool:
 	var home = game.shells["sm/dewey"]
-	var door: Vector3 = home.frame.affine_inverse() * game.venue_anchor("sm/dewey", "door")
 	# Enter acknowledges a story card. It never advances the road.
 	for i in 3: game.act("skip")
 	if game.journey.card_open(): return problem("Opening cards")
 	marker("guest room")
 	game.yaw += .65
 	gesture(.6)
-	if not walk(home.frame * Vector3(door.x+.60,0.,door.z)): return false
+	# From beside the shut door to the street, as the venue tells it: tests/dewey_house.gd walks it too.
+	var way_out: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/venues/sm_dewey.json")).way_out
+	if not walk(home.frame * Vector3(way_out[0][0],0.,way_out[0][1])): return false
 	game.act("use")
 	if not home.door_open(): return problem("Guest room door")
-	if not walk(home.frame * Vector3(door.x-2.6,0.,door.z)): return false
+	for at in way_out:
+		if not walk(home.frame * Vector3(at[0],0.,at[1])): return false
 	if not board(): return false
 	marker("at the wheel on Dewey Street")
 	return true
 
 
 func drive_to_breakfast() -> bool:
+	# The way to breakfast may have been walked by itself.
+	if game.pilot.on: game.pilot.stop(true)
 	game.act("auto")
 	var target: Vector3 = game.venue_anchor(CAFE,"bay")
 	# One press of G. Leave both the approach and the final stop to the car.
@@ -205,5 +209,7 @@ func run() -> void:
 		failure("The first morning")
 		return
 	marker("return to the car")
+	# The walk to breakfast was its own. Now the road is wanted.
+	if game.pilot.on: game.pilot.stop(true)
 	game.act("auto")
 	await drive_to_hotel(PackedStringArray())

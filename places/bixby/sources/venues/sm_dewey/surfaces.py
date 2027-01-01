@@ -1,4 +1,6 @@
-"""The room's surface pictures, drawn here or cut from CC0 scans: surfaces.py SCANS OUT [street]
+"""The room's surface pictures, drawn here or cut from CC0 scans: surfaces.py SCANS OUT [street|hall]
+
+With ``hall`` it draws what the shared area has beside the bedroom's own pictures, and needs no scans.
 
 SCANS holds the Poly Haven folders named in README.md. Each finish gets NAME.jpg (colour) and, where it has any
 relief, NAME_n.png: red and green are the slope, blue is roughness against the finish's own (0.5 is no change).
@@ -306,9 +308,102 @@ def street(scans, out):
     keep(out, "shingle", None, relief(h.astype("f4"), 2.0, 0.5 + 0 * h))
 
 
+def oak(out):
+    """Light oiled oak for shelves, tables and the desk, 1 m a tile, grain along u. Own drawing."""
+    n = 768
+    y, x = np.mgrid[0:n, 0:n] / n
+    bend = 0.030 * noise(n, n, 2, 81, 3, 0.5) + 0.006 * noise(n, n, 7, 82, 2, 0.3)
+    rings = 0.5 + 0.5 * np.sin(2 * np.pi * 15 * (y + bend))
+    streak = nd.gaussian_filter1d(np.random.default_rng(83).normal(0, 1, (n, n)), 34, axis=1, mode="wrap")
+    streak = nd.gaussian_filter1d(streak / streak.std(), 0.7, axis=0, mode="wrap")
+    pore = nd.gaussian_filter1d(np.random.default_rng(84).normal(0, 1, (n, n)), 9, axis=1, mode="wrap")
+    pore = np.clip(pore / pore.std() - 1.5, 0, 2)
+    v = 1 - 0.085 * rings**2.2 + 0.035 * streak - 0.085 * pore + 0.035 * noise(n, n, 3, 85, 3, 0.4)
+    red = 1 + 0.03 * rings
+    keep(out, "oak", np.dstack([0.775 * v, 0.605 * v / red, 0.425 * v / red**2]))
+
+
+def rug(out):
+    """A flat-woven wool rug, 2.0 by 2.9 m: oat ground, a worn border and rows of small diamonds in rust and indigo. Own drawing."""
+    w, h = 704, 1024
+    y, x = np.mgrid[0:h, 0:w].astype("f4")
+    u, v = x / w * 2.0, y / h * 2.9
+    ground, rust, blue, dark = (np.array(c, "f4") for c in ((0.80, 0.745, 0.65), (0.66, 0.34, 0.22), (0.27, 0.34, 0.43), (0.34, 0.28, 0.24)))
+    c = np.tile(ground, (h, w, 1))
+    wear = noise(h, w, 9, 91, 4)
+
+    def lay(mask, tone, most=0.9):
+        a = (np.clip(mask, 0, 1) * np.clip(most + 0.16 * wear, 0.35, 1))[..., None]
+        c[:] = c * (1 - a) + tone * a
+
+    step = lambda t, e=0.006: np.clip(t / e, 0, 1)  # noqa: E731
+    edge = np.minimum(np.minimum(u, 2.0 - u), np.minimum(v, 2.9 - v))
+    for at, wide, tone in ((0.10, 0.018, dark), (0.16, 0.055, rust), (0.235, 0.012, dark)):
+        lay(step(wide / 2 - np.abs(edge - at)), tone)
+    inner = step(edge - 0.28)
+    cell_u, cell_v = (u - 1.0) / 0.36, (v - 1.45) / 0.44
+    k = np.round(cell_v)
+    du, dv = (cell_u + 0.5 * (k % 2)) - np.round(cell_u + 0.5 * (k % 2)), cell_v - k
+    # Woven shapes go up in steps.
+    d = np.abs(np.round(du * 22) / 22) + np.abs(np.round(dv * 26) / 26)
+    lay(inner * step(0.40 - d, 0.02) * step(d - 0.32, 0.02), dark, 0.8)
+    lay(inner * step(0.25 - d, 0.02), np.where((k % 2)[..., None] > 0, blue, rust), 0.85)
+    lay(inner * step(0.09 - d, 0.02), ground)
+    weave = 0.035 * np.sin(y * np.pi) + 0.03 * np.sin(y * 1.1) * np.sin(x * 1.6) + 0.045 * nd.gaussian_filter(np.random.default_rng(92).normal(0, 1, (h, w)), (0.6, 2.5)) * 3
+    abrash = 0.05 * nd.gaussian_filter1d(np.random.default_rng(93).normal(0, 1, h), 9)[:, None] * 5
+    keep(out, "rug", c * (1 + weave + abrash + 0.03 * wear)[..., None])
+
+
+def dunes(out):
+    """A print for the wall behind the desk: flat hills over a pale sea under a low sun. Own drawing."""
+    w, h = 720, 512
+    y, x = np.mgrid[0:h, 0:w].astype("f4")
+    u, v = x / w, y / h
+    c = np.array([0.93, 0.88, 0.79]) * (1 - 0.10 * v[..., None]) + np.array([0.02, -0.02, -0.06]) * v[..., None]
+
+    def lay(mask, tone):
+        a = np.clip(mask, 0, 1)[..., None]
+        c[:] = c * (1 - a) + np.array(tone) * a
+
+    lay(np.clip((0.115 - np.hypot((u - 0.66) * w / h, v - 0.30)) * 300, 0, 1), (0.89, 0.55, 0.32))
+    lay(np.clip((v - 0.50) * 400, 0, 1), (0.52, 0.66, 0.68))
+    for j in range(7):
+        t = 0.53 + 0.035 * j + 0.004 * np.sin(u * 20 + j)
+        lay(np.clip(1 - np.abs(v - t) * 420, 0, 1) * (np.sin(u * (23 + 5 * j) + 2 * j) > 0.2) * 0.7, (0.82, 0.86, 0.82))
+    for base, amp, f, ph, tone in ((0.47, 0.10, 3.1, 0.3, (0.62, 0.66, 0.60)), (0.60, 0.13, 2.3, 1.5, (0.47, 0.55, 0.46)), (0.78, 0.12, 2.0, 3.3, (0.71, 0.55, 0.38)), (0.93, 0.08, 2.9, 5.0, (0.33, 0.37, 0.32))):
+        ridge = base + amp * (np.sin(u * f * 2 + ph) * 0.6 + np.sin(u * f * 4.7 + ph * 2) * 0.16) + (0.28 * np.clip(u - 0.25, 0, 1) if base < 0.65 else 0)
+        lay(np.clip((v - ridge) * 260, 0, 1), tone)
+    c *= 1 + 0.022 * noise(h, w, 60, 95, 3)[..., None]
+    paper = (np.minimum(np.minimum(u * w / h, (1 - u) * w / h), np.minimum(v, 1 - v)) < 0.055)[..., None]
+    keep(out, "dunes", np.where(paper, [0.95, 0.94, 0.90], c))
+
+
+def laptop(out):
+    """What is on the host's screen: a page of text beside a table, unreadable on purpose. Own drawing."""
+    im = Image.new("RGB", (512, 320), (246, 247, 248))
+    d, rng = ImageDraw.Draw(im), np.random.default_rng(97)
+    d.rectangle((0, 0, 512, 16), fill=(222, 225, 229))
+    d.rectangle((0, 16, 92, 320), fill=(36, 48, 62))
+    for i in range(9):
+        d.rectangle((12, 34 + i * 22, 12 + int(rng.integers(34, 66)), 39 + i * 22), fill=(126, 142, 158))
+    d.rectangle((112, 34, 268, 44), fill=(48, 56, 66))
+    for i in range(20):
+        if i % 6 != 5:
+            d.rectangle((112, 58 + i * 12, 112 + int(rng.integers(130, 186)), 61 + i * 12), fill=(150, 156, 164))
+    for i in range(11):
+        d.rectangle((322, 36 + i * 24, 494, 54 + i * 24), fill=(232, 238, 240) if i % 2 else (212, 226, 228))
+        d.rectangle((330, 43 + i * 24, 330 + int(rng.integers(24, 76)), 47 + i * 24), fill=(104, 130, 138))
+        d.rectangle((452, 43 + i * 24, 486, 47 + i * 24), fill=(196, 128, 92) if i % 4 == 2 else (126, 150, 140))
+    keep(out, "laptop", np.asarray(im, "f4") / 255)
+
+
 def main():
     scans, out = Path(sys.argv[1]).expanduser(), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
+    if "hall" in sys.argv:
+        for draw in (oak, rug, dunes, laptop):
+            draw(out)
+        return
     if "street" in sys.argv:
         return street(scans, out)
     floor(scans, out)

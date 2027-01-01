@@ -1,5 +1,20 @@
 # Wanderlust development log
 
+## Take your time · 2 January 2027
+
+The owner played the worn road and asked for a slower beginning and a game that looks after itself. In work on `feat/take-your-time`, not released yet:
+
+- **The beginning.** A film made out of the game itself (`tools/film.gd`, `tools/film.py`) plays over the loading page: what this trip is, the highway, the places. Then one chooses who travels, their colours and a name (`game/story/traveller.gd`, `web/traveller.js`). The name is used by the host and at the hotel. Every word a player reads stands in `sources/words/words.json`, written by Gemini Neon and checked by `tools/words.py`.
+- **The house on Dewey Street.** The bedroom's door opens into a shared area with kitchen and living room, where the host works at a standing desk. A corridor leads to the street and the car is parked at the kerb. The bedroom and its door are as they were: a first version had moved the door, and the owner saw it at once. [What is measured and what is invented](places/bixby/sources/venues/sm_dewey/README.md).
+- **G plays the whole trip**: walks, orders, sits, eats, drives, parks at views, takes the pictures, stops for a restroom and checks in (`game/story/pilot.gd`). Any movement gives the controls back.
+- **Driving.** Plus and minus hold a cruising speed up to 155 mph. The small map shows the way to the tracked stop. Arrowheads on the ground show the way on foot, or back to the car (`game/story/wayside.gd`). The plate reads FRANK until somebody changes it.
+- **The screen in the car** (`web/`): trip, music, films from YouTube in a frame that floats, four games and a guide to 69 real places with pictures.
+- **Breakfast** follows the café's published menu.
+
+Lesson from the autopilot: at Bixby the view lies across the other lane. The nearest lane there leads on for miles before it can turn, so the car drove past. It parks on its own side now.
+
+Lesson from the film: pictures taken outside the page need the shaders that the page has. `display/simple_files.gd` over a copy of the game gives them.
+
 ## A road that has been driven on · 1 January 2027
 
 The owner found the road flat and asked whether the Hanoi build has relief maps. Both have them. Ours was equally dull everywhere and nobody had driven on it. [Atum World #143](https://github.com/anka-ventures-labs/atum-world/pull/143) now wears asphalt by rule, varies a town from a list of styles and draws distant land coarser. This place sets how worn, which styles where, and from what distance. [Pictures and timings](records/runs/california-worn-road/README.md).

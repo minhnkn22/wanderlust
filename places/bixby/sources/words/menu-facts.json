@@ -1,0 +1,310 @@
+[
+ {
+  "section": "Breakfast",
+  "id": "plain_brekkie",
+  "name": "Basic Bitch Brekkie",
+  "price": 1300,
+  "facts": "two eggs your way, bacon, country toast"
+ },
+ {
+  "section": "Breakfast",
+  "id": "squash_pancakes",
+  "name": "Sweet Squash Pancakes",
+  "price": 1700,
+  "facts": "squash pancakes, sweet avocado, mint, gluten-free granola, berries"
+ },
+ {
+  "section": "Breakfast",
+  "id": "breakfast_burrito",
+  "name": "Breakfast Burrito",
+  "price": 1600,
+  "facts": "chorizo, soyrizo or bacon, scrambled eggs, tater tots, Oaxacan cheese, salsa roja"
+ },
+ {
+  "section": "Breakfast",
+  "id": "bubueys_breakfast",
+  "name": "Bubuey's Breakfast",
+  "price": 1700,
+  "facts": "two eggs, bacon, heirloom tomatoes, kale, mushrooms, avocado, country toast"
+ },
+ {
+  "section": "Breakfast",
+  "id": "little_gordo",
+  "name": "Little Gordo Sandwich",
+  "price": 1000,
+  "facts": "fried egg, bacon, American cheese, sriracha aioli, toasted Martin's potato bun"
+ },
+ {
+  "section": "Breakfast",
+  "id": "fried_egg",
+  "name": "Fried Egg Sandwich",
+  "price": 1650,
+  "facts": "country toast, fried eggs, bacon, avocado, sriracha aioli, aged parmesan, tomato"
+ },
+ {
+  "section": "Breakfast",
+  "id": "prince_bowl",
+  "name": "The Bowl Formerly Known As Prince",
+  "price": 1700,
+  "facts": "fried egg, chimichurri cauliflower rice, falafel, pistachio dukkah, fermented veggies, kale, hummus"
+ },
+ {
+  "section": "Breakfast",
+  "id": "muesli",
+  "name": "Chchchia Muesli",
+  "price": 1400,
+  "facts": "overnight oats, coconut chia pudding, granola, apple, berries, coconut"
+ },
+ {
+  "section": "Breakfast",
+  "id": "acai",
+  "name": "Açaí Bowl",
+  "price": 1300,
+  "facts": "açaí, gluten-free granola, mint, berries"
+ },
+ {
+  "section": "Bowls",
+  "id": "whirley",
+  "name": "Whirley Bowl",
+  "price": 1800,
+  "facts": "chimichurri cauliflower rice, salmon, avocado, arugula, fermented cabbage, yogurt tartar, pineapple salsa"
+ },
+ {
+  "section": "Bowls",
+  "id": "caesar",
+  "name": "Chicken Caesar Salad",
+  "price": 1700,
+  "facts": "grilled chicken, romaine, parmesan, red onion, avocado"
+ },
+ {
+  "section": "Bowls",
+  "id": "kale",
+  "name": "Chopped Kale Salad",
+  "price": 1300,
+  "facts": "black kale, lemon, oil, aged parmesan, toasted breadcrumbs"
+ },
+ {
+  "section": "Bowls",
+  "id": "grain",
+  "name": "Ancient Grain Salad 2.0",
+  "price": 1300,
+  "facts": "quinoa, lentils, cucumber, cilantro, chives, tomatoes, kale"
+ },
+ {
+  "section": "Sandwiches",
+  "id": "burger",
+  "name": "Bubuey's Burger",
+  "price": 1700,
+  "facts": "grass-fed beef, American cheese, grated onion, shrettuce, secret sauce, B&B pickles, milk bun"
+ },
+ {
+  "section": "Sandwiches",
+  "id": "bad_girl",
+  "name": "Bad Girl Chicken Sandwich",
+  "price": 1600,
+  "facts": "grilled chicken, sriracha aioli, salsa roja, lemon slaw, arugula, milk bun"
+ },
+ {
+  "section": "Sandwiches",
+  "id": "pedros",
+  "name": "Pedro's Burrito",
+  "price": 1700,
+  "facts": "falafel or grilled chicken, avocado, romaine, pickled cabbage, tomato, pickled onion, garlic sauce, hummus, pistachio dukkah"
+ },
+ {
+  "section": "Sandwiches",
+  "id": "skirt_steak",
+  "name": "Skirt Steak Sandwich",
+  "price": 1700,
+  "facts": "balsamic onion jam, tomato, arugula, avocado, sriracha aioli"
+ },
+ {
+  "section": "Sandwiches",
+  "id": "el_fishy",
+  "name": "El Fishy Sandwich",
+  "price": 1700,
+  "facts": "Yemeni-spiced cod, sumac-tahini slaw, cilantro, tartar, pickled serrano, bolillo"
+ },
+ {
+  "section": "Sandwiches",
+  "id": "tuna",
+  "name": "Tuna Salad Sandwich",
+  "price": 1700,
+  "facts": "tuna salad, tomato, shrettuce, bolillo, pickle on the side"
+ },
+ {
+  "section": "Tartines",
+  "id": "halloumi",
+  "name": "Sweet Halloumi",
+  "price": 1600,
+  "facts": "smashed avocado, lemon, pistachio dukkah, grilled halloumi, raw wildflower honey"
+ },
+ {
+  "section": "Tartines",
+  "id": "avo_toast",
+  "name": "Avo Toast",
+  "price": 1600,
+  "facts": "diced avocado, radish, Maldon salt, soft-boiled egg, olive oil, chives, za'atar"
+ },
+ {
+  "section": "Tartines",
+  "id": "lox",
+  "name": "Lox Bagel",
+  "price": 1700,
+  "facts": "smoked salmon, horseradish cream cheese, cucumber, capers, red onion, dill, everything bagel"
+ },
+ {
+  "section": "Smoothies",
+  "id": "mango",
+  "name": "What a Little Mango",
+  "price": 1150,
+  "facts": "banana, mango, mint, coconut milk, ginger, shredded coconut"
+ },
+ {
+  "section": "Smoothies",
+  "id": "verde",
+  "name": "On the Verde",
+  "price": 1150,
+  "facts": "kale, spinach, avocado, coconut water, apple juice, lemon, mango, almonds"
+ },
+ {
+  "section": "Smoothies",
+  "id": "peanut",
+  "name": "Peanut Butter Bomb",
+  "price": 1150,
+  "facts": "cocoa, peanut butter, frozen banana, almond milk, peanuts"
+ },
+ {
+  "section": "Coffee",
+  "id": "chagaccino",
+  "name": "Chagaccino",
+  "price": 750,
+  "facts": "a cappuccino with chaga mushroom and cacao (chaga + cappuccino; the café gives no description, so keep it vague)"
+ },
+ {
+  "section": "Coffee",
+  "id": "americano",
+  "name": "Americano",
+  "price": 400,
+  "facts": ""
+ },
+ {
+  "section": "Coffee",
+  "id": "drip",
+  "name": "Drip",
+  "price": 400,
+  "facts": ""
+ },
+ {
+  "section": "Coffee",
+  "id": "cappuccino",
+  "name": "Cappuccino",
+  "price": 450,
+  "facts": ""
+ },
+ {
+  "section": "Coffee",
+  "id": "cold_brew",
+  "name": "Cold Brew",
+  "price": 550,
+  "facts": ""
+ },
+ {
+  "section": "Coffee",
+  "id": "cortado",
+  "name": "Cortado",
+  "price": 425,
+  "facts": ""
+ },
+ {
+  "section": "Coffee",
+  "id": "espresso",
+  "name": "Espresso",
+  "price": 300,
+  "facts": ""
+ },
+ {
+  "section": "Coffee",
+  "id": "flat_white",
+  "name": "Flat White",
+  "price": 450,
+  "facts": ""
+ },
+ {
+  "section": "Coffee",
+  "id": "horchata",
+  "name": "Horchata",
+  "price": 650,
+  "facts": ""
+ },
+ {
+  "section": "Coffee",
+  "id": "hot_chocolate",
+  "name": "Hot Chocolate",
+  "price": 400,
+  "facts": ""
+ },
+ {
+  "section": "Coffee",
+  "id": "latte",
+  "name": "Latte",
+  "price": 450,
+  "facts": ""
+ },
+ {
+  "section": "Coffee",
+  "id": "macchiato",
+  "name": "Macchiato",
+  "price": 375,
+  "facts": ""
+ },
+ {
+  "section": "Coffee",
+  "id": "mexi_latte",
+  "name": "Mexi Latte",
+  "price": 650,
+  "facts": ""
+ },
+ {
+  "section": "Coffee",
+  "id": "choco_latte",
+  "name": "Choco-Latte",
+  "price": 650,
+  "facts": "the mocha latte"
+ },
+ {
+  "section": "Tea",
+  "id": "chai",
+  "name": "Chai Tea Latte",
+  "price": 650,
+  "facts": ""
+ },
+ {
+  "section": "Tea",
+  "id": "matcha",
+  "name": "Matcha Latte",
+  "price": 750,
+  "facts": ""
+ },
+ {
+  "section": "Tea",
+  "id": "matcha_horchata",
+  "name": "Matcha Horchata Latte",
+  "price": 900,
+  "facts": ""
+ },
+ {
+  "section": "Tea",
+  "id": "turmeric",
+  "name": "Turmeric Latte",
+  "price": 550,
+  "facts": ""
+ },
+ {
+  "section": "Tea",
+  "id": "art_of_tea",
+  "name": "Art of Tea Selection",
+  "price": 375,
+  "facts": ""
+ }
+]

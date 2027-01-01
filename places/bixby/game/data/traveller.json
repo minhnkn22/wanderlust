@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "about": "What the traveller's screen offers: story/traveller.gd. The order of the colours is that of the names in sources/words/words.json, traveller.swatches. `colour` is the middle of skin or cloth as a screen shows it. How a part takes a colour: `hues` 1 keeps the picture's own, `folds` are the deepest wanted, in stops, `bright` its brightest spot as a share of the colour.",
+  "figures": ["pf", "pm"],
+  "name_most": 16,
+  "first": {
+    "pf": {"skin": "medium_light", "hair": "dark_brown", "top": "sage", "bottoms": "denim", "shoes": "black"},
+    "pm": {"skin": "medium_light", "hair": "dark_brown", "top": "navy", "bottoms": "khaki", "shoes": "brown"}
+  },
+  "parts": {
+    "skin": {"hues": 1.0, "folds": 1.7, "bright": 2.4, "colours": [
+      {"id": "fair", "name": "Fair", "colour": "dcb79d"},
+      {"id": "light", "name": "Light", "colour": "d0a688"},
+      {"id": "medium_light", "name": "Medium light", "colour": "bd9070"},
+      {"id": "medium", "name": "Medium", "colour": "a2734f"},
+      {"id": "medium_deep", "name": "Medium deep", "colour": "855840"},
+      {"id": "deep", "name": "Deep", "colour": "633f2e"}
+    ]},
+    "hair": {"hues": 0.0, "folds": 2.3, "bright": 3.0, "colours": [
+      {"id": "black", "name": "Black", "colour": "1b1817"},
+      {"id": "dark_brown", "name": "Dark brown", "colour": "30211a"},
+      {"id": "brown", "name": "Brown", "colour": "452f22"},
+      {"id": "light_brown", "name": "Light brown", "colour": "644b36"},
+      {"id": "blonde", "name": "Blonde", "colour": "96775a"},
+      {"id": "red", "name": "Red", "colour": "643624"},
+      {"id": "gray", "name": "Gray", "colour": "787672"}
+    ]},
+    "top": {"hues": 0.0, "folds": 3.2, "bright": 1.9, "colours": [
+      {"id": "white", "name": "White", "colour": "dedcd6"},
+      {"id": "sand", "name": "Sand", "colour": "c8b291"},
+      {"id": "sky_blue", "name": "Sky blue", "colour": "89aecb"},
+      {"id": "navy", "name": "Navy", "colour": "283752"},
+      {"id": "sage", "name": "Sage", "colour": "7f8f76"},
+      {"id": "rust", "name": "Rust", "colour": "82503f"},
+      {"id": "burgundy", "name": "Burgundy", "colour": "5f2735"},
+      {"id": "charcoal", "name": "Charcoal", "colour": "3d3f43"}
+    ]},
+    "bottoms": {"hues": 0.0, "folds": 3.4, "bright": 1.9, "colours": [
+      {"id": "denim", "name": "Denim", "colour": "3d5170"},
+      {"id": "navy", "name": "Navy", "colour": "29324a"},
+      {"id": "khaki", "name": "Khaki", "colour": "b09d7a"},
+      {"id": "olive", "name": "Olive", "colour": "5c5b42"},
+      {"id": "gray", "name": "Gray", "colour": "808285"},
+      {"id": "black", "name": "Black", "colour": "27282b"}
+    ]},
+    "shoes": {"hues": 0.0, "folds": 1.9, "bright": 1.7, "colours": [
+      {"id": "white", "name": "White", "colour": "d5d3cd"},
+      {"id": "tan", "name": "Tan", "colour": "ad8257"},
+      {"id": "brown", "name": "Brown", "colour": "65422e"},
+      {"id": "black", "name": "Black", "colour": "282725"}
+    ]}
+  },
+  "stages": {
+    "sm/dewey": {"stand": [0.85, 0.0, 2.75], "eye": [1.25, 1.25, 0.12], "glow": [0.62, 0.6, 0.57], "glow_from": [-0.55, 0.55, -1.0]}
+  }
+}

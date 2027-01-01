@@ -2,6 +2,8 @@ extends RefCounted
 ## Lanes, and the turns between them. Both are lines with a direction, called lanes here.
 
 const LATERAL := 2.2     # metres a second squared that people accept in a bend
+const LIVELY := 3.2      # and that somebody who set a speed of their own puts up with. ESTIMATE
+const FREE := 100.0      # metres a second on a road without a sign or a bend
 const EASE := 1.4        # and with which they slow down for one
 const STEP := 2.0        # metres between two places of a lane that have a pace of their own, or a little less
 
@@ -254,10 +256,18 @@ func pace(id: int, s: float) -> float:
 	return row.speed if not row.has("paces") else row.paces[clampi(roundi(s / length(id) * (row.paces.size() - 1)), 0, row.paces.size() - 1)]
 
 
+## The same without the sign: only as fast as its bends allow somebody in no hurry to be comfortable, `LIVELY` instead of `LATERAL`. Worked out when it is first asked for.
+func bends(id: int, s: float) -> float:
+	var row: Dictionary = lanes[id]
+	if not row.has("bends"):
+		row.bends = PackedFloat32Array([_bend(at[id]) * sqrt(LIVELY / LATERAL)]) if row.has("junction") else _paces(at[id], along[id], FREE, LIVELY)
+	return row.bends[clampi(roundi(s / length(id) * (row.bends.size() - 1)), 0, row.bends.size() - 1)]
+
+
 # The same for every two metres or so of a lane between junctions, from its first point to its last. The points lie as close as slopes and rounding put
 # them, so two neighbours point anywhere. What counts is how far the road turns over some way: 12 metres, as a wide bend is drawn with corners that
 # far apart, or 4 round a real corner.
-static func _paces(line: PackedVector3Array, s: PackedFloat32Array, limit: float) -> PackedFloat32Array:
+static func _paces(line: PackedVector3Array, s: PackedFloat32Array, limit: float, lateral := LATERAL) -> PackedFloat32Array:
 	# A short lane may bend as well.
 	var parts := maxi(ceili(s[-1] / STEP), 1 if line.size() < 3 else 4)
 	var step := s[-1] / parts
@@ -281,7 +291,7 @@ static func _paces(line: PackedVector3Array, s: PackedFloat32Array, limit: float
 		var to := mini(k + 3, parts)
 		var bend := absf(turned[to] - turned[from]) / maxf((to - from) * step, 4.0)
 		if close > 0.5: bend = maxf(bend, close / 4.0)
-		out[k] = minf(maxf(sqrt(LATERAL / maxf(bend, 1e-6)), 2.0), maxf(limit, 0.1))
+		out[k] = minf(maxf(sqrt(lateral / maxf(bend, 1e-6)), 2.0), maxf(limit, 0.1))
 	for k in range(parts - 1, -1, -1): out[k] = minf(out[k], sqrt(out[k + 1] * out[k + 1] + 2.0 * EASE * step))
 	return out
 

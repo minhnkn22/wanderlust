@@ -241,7 +241,7 @@ func height(x: float, z: float) -> float:
 func attach_to(ground) -> void:
 	for k in told.solids.size():
 		var s: Dictionary = told.solids[k]
-		if s.mine and k == 0: continue
+		if s.get("walked", false): continue
 		var r: Array = s.ring.map(func(p): return Vector2(p[0], p[1]))
 		var middle: Vector2 = (r[0]+r[2])*.5
 		var along: Vector2 = r[1]-r[0]

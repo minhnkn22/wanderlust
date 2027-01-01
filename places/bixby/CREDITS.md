@@ -88,4 +88,20 @@ One row for each source. "Use" is measured, stand-in, estimated or reference onl
 
 | Highway 1 service stops (charging, fuel, restrooms along the 15 stretches, `game/data/services.json`) | OpenStreetMap contributors via Overpass API | https://www.openstreetmap.org/copyright | 2026 | ODbL 1.0 | coordinates projected; real brands replaced with invented names |
 
+## Photographs of the trip guide
+
+| What | Maker | Address | Date | Licence | Use |
+| --- | --- | --- | --- | --- | --- |
+| 68 photographs of the real places, `web/guide/*.webp` | the photographers, each named beside the picture in the game and in [the guide's sources](web/guide/SOURCES.md) | Wikimedia Commons, file pages in the same list | read 1 January 2027 | CC BY 2.0 to 4.0, CC BY-SA 2.0 to 4.0, CC0 1.0 or public domain, as listed for each | made smaller (960 pixels at most) and packed as WebP, not cropped or retouched; those under CC BY-SA stay under it |
+| The stories of 69 real places, `web/data/places.json` | written here | the pages linked with each story | read 1 January 2027 | this project's words; facts from the linked pages | no picture of the café is kept, its own gallery is only linked |
+| The line of the coast and the road on the trip map, `web/data/route.json` | drawn by `web/make/route.py`: the land from Natural Earth 1:10m, the road from this project's own route (OpenStreetMap contributors) | naturalearthdata.com; `sources/through/stops.json` | 2027 | public domain; ODbL 1.0 | much simplified |
+| Inter and Barlow, `web/fonts` | The Inter Project Authors; The Barlow Project Authors | the same files as in `game/addons/anka_world/interface/fonts` | 2026 | SIL Open Font License 1.1, texts beside them | letters of the screen |
+
+## Opening film
+
+| What | Maker | Address | Date | Licence | Use |
+| --- | --- | --- | --- | --- | --- |
+| "Sunset Plains", the music of the opening film | Yoiyami | https://opengameart.org/content/sunset-plains | read 1 January 2027 | CC0 1.0 | its beginning, faded and made quieter, in `web/film/film.mp4` |
+| The pictures of the film | this project, filmed out of the game by `tools/film.gd` | `tools/film_shots.json` | 2027 | this project | cut and graded by `tools/film.py` |
+
 Map services and data available from U.S. Geological Survey, National Geospatial Program.

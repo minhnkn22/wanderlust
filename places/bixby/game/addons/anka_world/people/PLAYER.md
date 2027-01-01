@@ -17,6 +17,10 @@ Choose one step each drawn frame. The world frame looks down -Z, with Y up and u
 
 The GLB retains constant tracks, including the fingers, so a new clip restores what the old one turned. Walk and run keep the same phase, timed by actual metres. A two-link solve holds the toe in world space through stance and lets the heel roll. On stopping, the travelling shoe lands before the stance foot comes in. Feet alternate when turning in place. The recorded poses face +Z, so the root turns half a turn. The 43 cm seat, stride lengths and actor scale are from the bake. A change over 60 cm in one frame resets foot contact. This is for ordinary walking ground, with height correction limited to 22 cm.
 
+## Other colours
+
+`you.dress(sheet, colours, feel)` gives skin, hair and clothes other colours and keeps the folds and the shading of the scan. Masks say which part each spot of a picture belongs to, up to four parts in a picture. The comment in `player.gd` has the exact shape. Colours are parameters of two shaders (`looks.gdshader` for body and head, `looks_strands.gdshader` for loose hair), so a change costs no new shader, draw or download. Call `dress()` again after `open()` has brought another figure. `you.glow(light, from)` lights a dressed figure from one side without a lamp, for a room with baked light. Pass `"spin"` in a foot frame to turn the figure on the spot, as on a turntable. `tests/anka_looks.gd` checks all three. Wanderlust makes its masks with `sources/people/looks.py`.
+
 ## Bake and rights
 
 Use the studio's Rocketbox bake at revision 0323107c990dad7dc67b101055c0314f77f1eabf. Run `node godot/people.mjs DATA` in the source checkout with its locked dependencies. It copies the edge-extended hair colour from the checked-in godot/people/maps. The source tree keeps the masters in `src/assets/rocketbox`, motion and hashes in `godot/people`, the fitting in `src/cabinBody.js` and `src/hold.js`. Each player.json records SHA-256 of the actual inputs to the final conversion. From the engine root with Python and Pillow 13:
