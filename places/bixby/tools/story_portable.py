@@ -96,6 +96,8 @@ def pack(page, target, notices):
         "pieces.js",
         "ahead.js",
         "steady.js",
+        "horizon.js",
+        "shelf.js",
         "courier.js",
         "web/layer.js",
         "web/film/film.js",

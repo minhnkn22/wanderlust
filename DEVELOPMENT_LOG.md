@@ -21,6 +21,8 @@ Lesson from taking Atum World's newer engine: `ride.restore()` opens the car aga
 
 The same engine drew nobody else on the highway: a ride that begins without models never told its fleet about the traffic, and that fleet was dressed later. All checks were green, because Godot goes on after a script error. Look for `SCRIPT ERROR` in the log of a test that passes. It is mended in Atum World, and `take_time view bixby` waits for somebody to pass.
 
+The first page with that engine stopped after nine seconds, with every test without a picture green. Hedges asked for a picture whose pack the page had put away already ([Atum World #147](https://github.com/anka-ventures-labs/atum-world/pull/147)). The dark under cars did not compile there either, and two of the page's scripts were not copied. Play a new engine in a browser before anything else is built on it.
+
 Lessons from the people: a static list of callables in a script crashes Godot at exit on Linux, so the queue of `story/cast.gd` is a node. Shade baked for a neck has to come from below all of the skin, or the lowest of it stays dark. And a skin colour is reckoned from the skin somebody has, or a dark face turns to chalk.
 
 Lesson from the film: pictures taken outside the page need the shaders that the page has. `display/simple_files.gd` over a copy of the game gives them.

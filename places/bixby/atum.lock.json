@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "83f8617512e80bc7de7b22c570b7e0ba405fafa7",
+ "commit": "0474b6f6147af8b36c9025dbc901674b6a35764b",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -565,7 +565,7 @@
   "game/addons/anka_world/display/ladder.gd": "c5e10f0b00e489e8cc3ed7f8ba205b3bbae646a8ac698adc01b304bf469995c9",
   "game/addons/anka_world/display/panel.gd": "7a790c6919a9d215e308c58ed313a23032f4fb0a14cbe54692bc7b3dbebe9461",
   "game/addons/anka_world/display/rehearsal.gd": "4da743fa1d39b8911f9ccb1c4ab4d354fdffb2a71d060a9b7dabe79ab6360ca4",
-  "game/addons/anka_world/display/simple.gd": "739c61855dd434635b76f9d8383fc15f7cbd7ef00310904db5fd14a1a3ea27a9",
+  "game/addons/anka_world/display/simple.gd": "8cdd0a0395917b15a22e47d924b2dc1f90595c3c7d722ccd5f34c5484ca6a499",
   "game/addons/anka_world/display/simple.gdshaderinc": "3e5ba94a77ed912573807790f18c76cde0cd82bd34fe22ef4cb6562ccb8269c9",
   "game/addons/anka_world/display/simple_files.gd": "c78e4899c38d265e359a4f7704e25fb0e4408eed6feeaf9e6910a9e93695659a",
   "game/addons/anka_world/display/stack.gd": "e6eb56432b1c6fc763373c1a0fe4dac0904ce794f965267db2b91599e7866390",
@@ -812,7 +812,7 @@
   "game/addons/anka_world/people/standing.gdshader": "55c58d528301720b7e592e72db9be355f22a27d7e8244f3eadd0c07d8ee0c607",
   "game/addons/anka_world/people/visitors.gd": "23cbc3e8fa5b7fd5dbb4b2509f9e28d9ff7b8c5506f26327238e56f2a5776b39",
   "game/addons/anka_world/people/walking.gd": "3171ff60f54f98832da74da9eb5403a20134adfe4e052a2661630da047514631",
-  "game/addons/anka_world/pictures.gd": "fbce06db9b7f9e0451acf8cce1abb20c54fb48fb80c87994374bc117d4bc15e5",
+  "game/addons/anka_world/pictures.gd": "7be52975919a738bcc02e9bc92e67f8aeef48fd97c00dca2a43b97ffaaad0c82",
   "game/addons/anka_world/pictures_pack.gd": "9c4c385abffc0478c6a52c95193b477fc48cedec10475bc7dd5d21f04a78841c",
   "game/addons/anka_world/planting/README.md": "d87b8b0a7d6f1718e34a40ea92d01ffe975fe358cdb4d0f2410d8fd9133a95fa",
   "game/addons/anka_world/planting/far.gdshader": "1223db9c75a39b75583074702969551e5669dd54e94b17ad9227dc34d1902643",

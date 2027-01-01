@@ -186,6 +186,13 @@ static func turned(code: String, given := {}) -> String:
 	var at := 0
 	for pattern in ["shader_type\\s+\\w+\\s*;", "render_mode[^;]*;", "stencil_mode[^;]*;"]:
 		for found in _all(pattern, code): at = maxi(at, found.get_end())
+	# A render_mode may stand in one half of an #if, and the other half needs the functions as well.
+	var open := _all("(?m)^[ \\t]*#if", code.substr(0, at)).size() - _all("(?m)^[ \\t]*#endif", code.substr(0, at)).size()
+	for found in _all("(?m)^[ \\t]*#endif[^\\n]*", code):
+		if open <= 0: break
+		if found.get_start() < at: continue
+		at = found.get_end()
+		open -= 1
 	return code.insert(at, "\n" + HELP + "\n")
 
 

@@ -216,22 +216,28 @@ static var _lock := Mutex.new()
 
 ## `sources` are the files that it is made of, `make` returns the Image with its mipmaps. `how` tells apart two pictures out of the same files.
 static func one(sources: Array, make: Callable, how := "") -> ImageTexture:
-	var name := _name(sources, how)
-	var kept = _kept(name)
+	var by := _by(sources, how)
+	var kept = _kept(by)
 	if kept: return kept
+	var name := _name(sources, how)
+	kept = _kept(name)
+	if kept: return _hold(by, kept)
 	var packed := _read(sources, how)
 	if packed.is_empty():
 		var image: Image = make.call()
 		if image == null: return null
 		packed = _pack([image], sources, how)
-	return _hold(name, ImageTexture.create_from_image(packed[0]))
+	return _hold(by, _hold(name, ImageTexture.create_from_image(packed[0])))
 
 
 ## The same for pictures of one size in one array. `make` returns an Array of them, or null if one is missing.
 static func layers(sources: Array, make: Callable, how := "") -> Texture2DArray:
-	var name := _name(sources, how + " layers")
-	var kept = _kept(name)
+	var by := _by(sources, how + " layers")
+	var kept = _kept(by)
 	if kept: return kept
+	var name := _name(sources, how + " layers")
+	kept = _kept(name)
+	if kept: return _hold(by, kept)
 	var packed := _read(sources, how + " layers")
 	if packed.is_empty():
 		var images = make.call()
@@ -240,11 +246,11 @@ static func layers(sources: Array, make: Callable, how := "") -> Texture2DArray:
 	var out := Texture2DArray.new()
 	var typed: Array[Image] = []
 	typed.assign(packed)
-	return _hold(name, out) if out.create_from_images(typed) == OK else null
+	return _hold(by, _hold(name, out)) if out.create_from_images(typed) == OK else null
 
 
 static func _kept(name: String) -> Texture:
-	if packing: return null
+	if packing or name.is_empty(): return null
 	# Vehicles and stretches of a road are read on other threads.
 	_lock.lock()
 	var out = _held[name].get_ref() if _held.has(name) else null
@@ -253,12 +259,19 @@ static func _kept(name: String) -> Texture:
 
 
 static func _hold(name: String, what: Texture) -> Texture:
+	if name.is_empty(): return what
 	_lock.lock()
 	for other in _held.keys():
 		if _held[other].get_ref() == null: _held.erase(other)
 	_held[name] = weakref(what)
 	_lock.unlock()
 	return what
+
+
+# What lies in a pack never changes, so what somebody holds of it is found by its paths alone. Its file may be gone: a page puts a pack away once all in it is read,
+# and the hedges that grew after that stopped the game. Empty for loose files, which are read and told apart by what is in them.
+static func _by(sources: Array, how: String) -> String:
+	return "%s %s" % [how, " ".join(sources)] if sources.all(func(path): return FileAccess.get_modified_time(path) == 0) else ""
 
 
 static func _name(sources: Array, how: String) -> String:

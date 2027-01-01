@@ -1225,7 +1225,7 @@ def export_web(game: Path, page: Path, parts_stage: Path, template: Path, progra
     script.write_text(text)
     run("node", ENGINE / "tools/play/web/heap.mjs", script)
 
-    for fname in ("ahead.js", "renderer.js", "courier.js", "steady.js"):
+    for fname in ("ahead.js", "horizon.js", "renderer.js", "courier.js", "steady.js", "shelf.js"):
         shutil.copy2(ENGINE / "tools/play/web" / fname, page / fname)
     default_programs = HERE / "story_programs.json.xz"
     src_programs = programs or (default_programs if default_programs.is_file() else None)
