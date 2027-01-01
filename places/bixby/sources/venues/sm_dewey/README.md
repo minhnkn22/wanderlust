@@ -21,29 +21,34 @@ $PY sources/venues/sm_dewey/room.py $ATUM MAPS game/story/places/sm_dewey plan  
 $PY sources/venues/sm_dewey/surfaces.py - MAPS hall                             # oak, rug, print and the laptop's picture, all drawn
 $PY sources/venues/sm_dewey/hall.py $ATUM MAPS game/story/places/sm_dewey/hall  # 170 s, with "draft" 40 s: the shared area
 $PY sources/venues/sm_dewey/host.py game                                        # the host: pose, motion, picture
-$PY sources/venues/sm_dewey/block.py $ATUM SURVEY game/data/story/sm_dewey      # 31 s, with "draft" 10 s: street, houses, shade
-$PY sources/venues/sm_dewey/passage.py $ATUM OLD game/data/story/sm_dewey       # 20 s: my own house, the passage and the bay alone, set into the bend that is shipped
+$PY $ATUM/tools/measuring/lidar.py ...                                          # the laser's points into SURVEY, the whole command is at the head of survey.py
+$PY sources/venues/sm_dewey/survey.py $ATUM SURVEY                              # 60 s: outlines, heights, photographs, roofs. Needs rasterio
+$PY sources/venues/sm_dewey/block.py $ATUM SURVEY game/data/story/sm_dewey      # 69 s, with "draft" less: the whole bend with house, passage, bay and shade
 $GODOT --path game --script tests/dewey_views.gd -- OUT                         # pictures of all of it, names and words at its top
 ```
 
-`SURVEY` is a folder with what "The street" below names: `ground.npy` and `top.npy` (heights every 0.25 m over 150 x 150 m, bare and with all that stands on it),
-`points.npz` (the laser's returns), `outlines.json` (the county's) and `photo.webp` (the aerial photograph, cut to the same square). `SCANS` holds one folder for each scan of Poly Haven and ambientCG named in `surfaces.py`. Axes: metres, y up from the oak floor. Seen from the bed, -x is
+`SURVEY` is a folder that `survey.py` fills: `ground.npy` and `top.npy` (heights every 0.25 m over 150 x 150 m, bare and with all that stands on it),
+`points.npz` (the laser's returns), `outlines.json` (the county's), `photo.webp` (the aerial photograph of 2022, cut to the same square), `looks.npz` (that of 2024 with its
+infrared) and `roofs.json` (the planes of each roof). `SCANS` holds one folder for each scan of Poly Haven and ambientCG named in `surfaces.py`. Axes: metres, y up from the oak floor. Seen from the bed, -x is
 out of the door and -z out of the window. The house stands 31.9 degrees off north.
 
 | File | Has |
 | --- | --- |
 | `room.py` | Walls, openings, joinery, furniture and where each thing stands; the kit's `Scene` draws it |
 | `hall.py` | The same for the shared area: kitchen, living room, desk, roof light, front door, and its sky |
-| `host.py` | The man at the desk, out of one of the game's people |
-| `passage.py` | Fence, lattice, steps and pots from the front door to the pavement, and the kerb bay |
+| `host.py` | The man at the desk, out of one of the game's people. A build with private packs puts somebody else there, by `close_ups()`: [CAST.md](../../../CAST.md) |
+| `passage.py` | Fence, lattice, steps and pots from the front door to the pavement, and the kerb bay. `block.py` calls it |
 | `build.py` | Sky, bake of its light and the lamps' (Atum World `tools/roomlight`), four small panoramas for what shines, `sm_dewey.tscn`, import settings |
 | `surfaces.py` | Finishes, from free scans or drawn |
 | `plan.py` | The street, traced in metres; the house, read off the laser by hand |
-| `block.py` | Ground, kerbs, lanes, houses, tank, poles, planting, and the light of 8:06, 12:30 and 16:48 baked in |
-| `plants.json` | Four kinds of plants, grown by `tools/planting/grow.py` |
+| `survey.py` | Fetches and works out what `block.py` reads of the real place |
+| `block.py` | Ground, kerbs, lanes, my own house, poles, planting, and the light of 8:06, 12:30 and 16:48 baked in |
+| `bend.py` | What stands along the street: the frame over the reservoir, the bank's wall, fences, guard rails, signs, grass, bins, and the houses round it. `block.py` calls it |
+| `../streetside.py` | Shared with Bubuey's: rails, fences, walls, mesh, signs, tufts, and the one picture that all plain paints and signs of a place share |
+| `plants.json` | Ten kinds of plants, grown by `tools/planting/grow.py` |
 
-`OLD` is a folder with `block.glb.bin`, `block.json`, `ground.bin` and `shade.png` as `block.py` left them (`git show 84ced623:places/bixby/game/data/story/sm_dewey/...`). The street that is shipped comes from there:
-the survey fetched anew drops a few trees elsewhere, so `block.py`, which draws the passage too, has not been run again over the whole bend since.
+Since 2 January 2027 the whole bend is drawn by one run of `block.py`; `passage.py` no longer runs by itself. Out of it come `block.glb` (ground, kerbs, my own house, and `things`, `blades` and
+`link`: all plain paints, grass, wire mesh), `homes.glb` (the houses round the bend, near and far form), `things.png`, `blocks.jpg` and its relief (the wall's masonry).
 
 ## The house: how its parts lie
 
@@ -105,15 +110,17 @@ Plan metres count from 118.45631 W, 34.00969 N, x to the east and z to the south
 
 | Part | How it is known |
 | --- | --- |
-| Heights of the ground, the slope, kerbs' places, 14 houses' eaves and ridges, the tank, six poles and two lamps, crowns of trees | **Measured** in the laser survey. Ridges of my own house come out within 0.1 m, those of the others within 0.2 to 0.5 m |
+| Heights of the ground, the slope, kerbs' places, the houses' eaves, ridges and roof planes, the frame over the reservoir, six poles and four lamps, crowns of trees | **Measured** in the laser survey. Ridges of my own house come out within 0.1 m, those of the others within 0.2 to 0.5 m |
 | Kerbs, lanes, green paint, buffers, arrows, islands, forecourt, solar panels, parked cars' places | **Measured**: traced over the aerial photograph, whose pixels are 0.6 m wide (drawn at 0.3 m). Laid over it again they lie within half a metre, out to all five edges of the square |
 | Outlines of houses | **Measured** by the county |
 | Kinds of trees on the public ground | City's inventory of trees; their size from the laser |
-| Colours of roofs and soil | **Read off** the aerial photograph |
+| Colours of soil and of the ground; where the shrubs of the slope are green, grey or dry | **Read off** the aerial photographs of 2022 and 2024, the second with infrared |
+| That a wall in steps holds the bank, that wire mesh stands on it, guard rails round the bend, the board fence to the east, the white wall, the upright figs and the dark conifers to the west, the yellow arrows, the other signs, hydrant, the grey old road with its dark trenches and seams | **Seen from the street** in published street-level pictures, looked at on 2 January 2027 and not kept. Their places and heights are to a hand's breadth or two, their colours by eye |
 | Width of a stripe, size of cyclist and arrows, posts of 0.91 m | **Inferred** from the federal manual for markings (MUTCD) |
 | Wires between the poles, the low wall before the bed, the line to the roof | **Inferred**: a laser does not see a wire, but it saw the arms they hang on, and a step in the ground |
-| Windows, doors and garage doors of the houses, colours of walls | **Invented**, except the window and the door of the room itself |
-| Bins, lantern, electric meter, downspouts, vent, shrubs in the beds and on the islands, dry grass, cracks and oil | **Invented**, of the kind that every house and street here has |
+| Kind and colour of the nearest houses' walls, their roofs' stuff, where a garage is | **Seen from the street**, by eye |
+| Places of windows and doors in those houses, everything of the houses further off but outline and roof | **Invented**, except the window and the door of the room itself |
+| Bins, lantern, electric meter, downspouts, vent, each shrub in the beds, each tuft on the islands, each crack, patch and oil stain | **Invented**, of the kind that every house and street here has. House numbers are left out |
 | Which cars stand in the driveways | **Invented**. No car has a number plate |
 
 ## Light
@@ -126,7 +133,9 @@ browser cannot afford shadow maps here. The one car that moves throws a shadow t
 | What | Licence |
 | --- | --- |
 | Heights and points: USGS 3D Elevation Program, `CA_LosAngeles_1_B23`, 2023 | public domain |
-| Aerial photograph: USDA NAIP 2022, 0.6 m | public domain |
+| Aerial photographs: USDA NAIP 2022 and 2024, 0.6 m | public domain |
+| Letters on the signs: Aileron, which comes with Pillow | CC0 1.0 |
+| How the street looks to who stands in it: street-level pictures of the place | looked at only, nothing of them is here |
 | Outlines of houses: Los Angeles County, `LARIAC_Buildings_2020` | County of Los Angeles eGIS Hub, [Terms of Use](https://egis-lacounty.hub.arcgis.com/pages/terms-of-use), read 27 December 2026: "you are granted a license to copy, publish, distribute and/or transmit the Data, to adapt the Data and to exploit the Data for commercial and/or personal use". Nothing may suggest that the county endorses the use, there is no warranty, whoever breaks the terms loses the licence and answers for the damage. A citation is recommended, not demanded |
 | Trees of the city: Santa Monica open data, Trees Inventory | ODC-BY 1.0 |
 | Oak, cherry, plaster, cotton, concrete, stucco, asphalt, shingles: [Poly Haven](https://polyhaven.com/license) and [ambientCG](https://docs.ambientcg.com/license/), named in `surfaces.py` | CC0 1.0 |
@@ -140,7 +149,24 @@ See [STATE.md](../../../STATE.md) for the room and the bend alone. With the shar
 the desktop, in the same view before and after: 164 draws on waking (163), 203 along the bend (159), 298 from the wheel (254); 145 to 192 inside the shared area, 273 at the most on the
 street with the car in view. 186 MB of pictures (149). It has not been measured in a browser.
 
+The street as it is now, the same evening: M2 MacBook Air, Compatibility on the desktop, 8:06, `tests/town_views.gd`, before and after. Again not in a browser.
+
+| View | Draw calls | Triangles, millions |
+| --- | --- | --- |
+| out of the passage | 533, 484 | 2.83, 3.00 |
+| at the car | 462, 419 | 2.62, 2.80 |
+| from the wheel | 384, 336 | 2.44, 2.65 |
+| back at the house | 656, 612 | 3.24, 3.49 |
+| back from the east | 651, 601 | 2.56, 2.81 |
+| along the pavement | 467, 424 | 2.63, 2.82 |
+| to the tank | 405, 359 | 2.19, 2.37 |
+| the next houses | 340, 306 | 2.04, 2.22 |
+| to the west | 296, 251 | 1.57, 1.80 |
+| to the east | 215, 164 | 1.21, 1.53 |
+
+251 MB of pictures. The street and the café's lane together add about 11 MB to the packed download.
+
 ## What still does not look like a photograph
 
 Trees over 70 m off are flat pictures, and crowns near by have fewer leaves than real ones. Windows of the other houses mirror a drawn sky, not the street. Walls and roofs of the neighbours are clean and have no
-curtains, plants or things behind them. The slope has no single blades of grass.
+curtains, plants or things behind them. The stems of the eucalyptus are too plain, the green paint of the cycle lane too clean. The square ends after 75 m; beyond it stand the town's own simpler houses.

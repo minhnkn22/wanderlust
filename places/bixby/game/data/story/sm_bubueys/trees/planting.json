@@ -1,0 +1,78 @@
+{
+ "version": 1,
+ "far": {
+  "cell": 256,
+  "across": 2,
+  "down": 1
+ },
+ "plants": {
+  "crown": {
+   "variants": [
+    {
+     "mesh": "crown_0.glb.bin",
+     "far": 0,
+     "side": 7.904,
+     "height": 6.0,
+     "reach": 3.8,
+     "triangles": [
+      8140,
+      916
+     ],
+     "mean": [
+      0.021900000050663948,
+      0.0272000003606081,
+      0.009499999694526196
+     ]
+    }
+   ],
+   "cell": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "leaf": "leaves.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.33,
+    0.31,
+    0.26
+   ],
+   "form": "tree",
+   "twig": 0.75
+  },
+  "gum": {
+   "variants": [
+    {
+     "mesh": "gum_0.glb.bin",
+     "far": 1,
+     "side": 6.864,
+     "height": 5.0,
+     "reach": 3.3,
+     "triangles": [
+      8516,
+      1276
+     ],
+     "mean": [
+      0.017000000923871994,
+      0.020500000566244125,
+      0.01080000028014183
+     ]
+    }
+   ],
+   "cell": [
+    0.5,
+    0.0,
+    0.5
+   ],
+   "leaf": "leaves.bin",
+   "bark": "bark",
+   "bark_tone": [
+    0.19,
+    0.165,
+    0.135
+   ],
+   "form": "tree",
+   "twig": 0.55
+  }
+ }
+}

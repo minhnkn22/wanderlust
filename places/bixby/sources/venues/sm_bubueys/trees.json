@@ -1,0 +1,93 @@
+{
+ "about": "Trees beyond the lane, for Atum World's tools/planting/grow.py; never nearer than some steps. Places: TREES in street.py.",
+ "together": {
+  "size": 1024
+ },
+ "plants": {
+  "crown": {
+   "about": "Round crowns behind the roofs and two small trees at the hall: kinds unknown, a near leaf",
+   "form": "tree",
+   "height": 6.0,
+   "reach": 3.8,
+   "clear": 1.6,
+   "bole": 0.16,
+   "twig": 0.75,
+   "thin": 3,
+   "seeds": [
+    1
+   ],
+   "leaf": {
+    "scan": "LeafSet022",
+    "tone": [
+     0.2,
+     0.25,
+     0.1
+    ]
+   },
+   "twigs_like": {
+    "leaves": 150,
+    "leaf": 0.12,
+    "forks": 11,
+    "wood": [
+     0.3,
+     0.27,
+     0.2
+    ],
+    "width": 0.9
+   },
+   "bark_tone": [
+    0.33,
+    0.31,
+    0.26
+   ],
+   "bark": "bark",
+   "boughs": 18,
+   "lie": 0.25,
+   "steep": [
+    0.55,
+    0.9,
+    1.5
+   ]
+  },
+  "gum": {
+   "about": "Tall open trees beyond the lane, eucalyptus by their look",
+   "form": "tree",
+   "height": 5.0,
+   "reach": 3.3,
+   "clear": 0.5,
+   "bole": 0.13,
+   "twig": 0.55,
+   "thin": 2,
+   "boughs": 18,
+   "lie": 0.15,
+   "seeds": [
+    1
+   ],
+   "leaf": {
+    "scan": "LeafSet013",
+    "tone": [
+     0.215,
+     0.25,
+     0.165
+    ]
+   },
+   "twigs_like": {
+    "leaves": 170,
+    "leaf": 0.16,
+    "forks": 10,
+    "wood": [
+     0.17,
+     0.15,
+     0.11
+    ],
+    "width": 1.1
+   },
+   "bark": "bark",
+   "bark_tone": [
+    0.19,
+    0.165,
+    0.135
+   ]
+  }
+ }
+}

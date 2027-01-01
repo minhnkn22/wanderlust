@@ -65,7 +65,9 @@ DRIVE_EAST = [(53.6, -9.2), (62, -13.9), (59.4, -19.0), (56.6, -18.0)]
 # The bed before the house lies half a metre higher than the forecourt: the laser has a step there. That a low wall holds it is inferred.
 # It begins where the front of the house is now; behind that the addition stands.
 BED_WALL = [(0.07, -3.17), (-0.05, -3.36), (-4.38, -5.49)]
-CONCRETE = [FORECOURT, DRIVE_WEST, DRIVE_FAR, DRIVE_EAST]
+# The drive of the next house up to its walls, on the photograph of 2024.
+DRIVE_NEXT = [(-10.6, 2.0), (-7.6, 9.0), (-4.0, 7.0), (-3.0, 12.0), (-10.0, 13.0), (-13.6, 6.5), (-13.2, 3.3)]
+CONCRETE = [FORECOURT, DRIVE_NEXT, DRIVE_WEST, DRIVE_FAR, DRIVE_EAST]
 # The round reservoir on the slope: middle, radii of the drum on top, of the drum's foot and of the rim, heights over the datum.
 TANK = dict(at=(-37.6, -64.0), hub=6.7, hub_top=35.8, inner=31.2, rim=22.6, rim_top=29.6)
 # Poles, from the laser: foot, height, direction of the cross-arms, arms (height over the foot, length).
@@ -78,7 +80,7 @@ POLES = [
     dict(at=(60.4, -51.5), tall=14.1, arm=(-0.76, -0.65), arms=((13.7, 1.6),), lines=((7.7, 0.0),)),
 ]
 SPANS = [(0, 1), (1, 2), (2, 3), (1, 4), (4, 5)]
-LAMPS = [dict(at=(-67.5, -5.4), tall=9.3, to=(-66.6, -2.6)), dict(at=(45.2, -7.4), tall=8.7, to=(43.4, -4.6))]
+LAMPS = [dict(at=(-67.5, -5.4), tall=9.3, to=(-66.6, -2.6)), dict(at=(45.2, -7.4), tall=8.7, to=(43.4, -4.6)), dict(at=(13.1, -28.9), tall=8.9, to=(11.2, -26.6)), dict(at=(27.3, 0.0), tall=8.7, to=(25.6, -2.2))]
 
 # My own house, read off the laser by hand in the room's frame (heights over its floor): the wing with the room, the main house behind it and what lies
 # behind that. The last is NOT in the survey, where the forecourt lies there: an addition west of the wing, as far to the front as the wing and as far west
@@ -107,7 +109,8 @@ HOUSES = {
 }
 # Cars that stand there: place, way they look (degrees from east, against the clock), model, paint. That cars stand there is on the photographs, which ones is invented.
 CARS = [((-34.9, 15.0), -62, "volvo_s90", "#7d8288"), ((-57.0, 30.0), -50, "wrangler_jk", "#2c3a33"), ((-55.0, 33.5), -50, "volvo_s90", "#1e2226"), ((57.3, -14.2), 120, "wrangler_jk", "#b9b6ac"),
-        ((55.6, 27.4), 131, "volvo_s90", "#c9ccce")]
+        ((55.6, 27.4), 131, "volvo_s90", "#c9ccce"),
+        ((61.6, 37.6), 122, "model_y", "#8f2a26"), ((66.2, 45.2), 122, "defender_110", "#1f2427"), ((64.4, -11.4), 32, "volvo_s90", "#2a3b57"), ((70.8, -15.5), 32, "model_y", "#d9dbda"), ((66.6, -1.4), 212, "wrangler_jk", "#5c6166")]
 # Invented, in the room's frame: the bins of a household (x, z, turn, finish, size), and low plants in the beds (kind, size, places).
 BINS = [(-10.14, 0.20, 1.62, "bin.black", {}), (-10.12, 1.00, 1.52, "bin.blue", {}), (-10.13, 1.78, 1.60, "bin.green", dict(high=1.0, wide=0.58, deep=0.62))]
 BED = [(0.42, -3.6), (6.1, -7.3), (0, -6.9), (-3.2, -6.3), (-4.1, -5.6), (0.0, -3.55)]

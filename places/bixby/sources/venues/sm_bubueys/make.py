@@ -6,6 +6,7 @@
   grime    joints, cracks, stains and streaks of our own making, as ground.jpg and wall.jpg
   mural    the line drawings on the hall's wall, our own, into mural.png
   place    place.json for story/places/sm_bubueys.gd, and story/places/sm_bubueys.tscn with Solids and Anchors in the town's frame
+  lane     what stands and grows along the lane before the café, by street.py beside this, into lane.*, link.png and lot.jpg. LEAVES as for plants
   board    the menu on the board behind the counter, menu.json alone; place does it too
 
 Without a step it does rooms, mural and place. ATUM names a checkout of Atum World that has tools/interior/cafe.py (branch feat/court until it is
@@ -193,8 +194,18 @@ GUESTS = [
 # What is parked: a folder of game/assets/cars, the middle of the car in court metres, the way it looks (0 is court -z), its paint.
 CARS = [
     dict(car="vw_t1", at=[-9.7, 3.3], turn=-90, paint="#d8cfb4"),
-    dict(car="wrangler_jk", at=[-17.9, -9.0], turn=180, paint="#3c4a3e", plain=True),
-    dict(car="volvo_s90", at=[-17.9, 15.5], turn=180, paint="#8d9296", plain=True),
+    dict(car="wrangler_jk", at=[-17.6, -6.9], turn=180, paint="#3c4a3e"),
+    dict(car="volvo_s90", at=[-16.6, 15.5], turn=112, paint="#1f4a86"),
+    dict(car="volvo_s90", at=[-3.9, -27.5], turn=0, paint="#6e1a1c", plain=True),
+    dict(car="defender_110", at=[-16.3, -21.4], turn=-90, paint="#23262b", plain=True),
+    dict(car="defender_110", at=[-4.3, 19.3], turn=90, paint="#1e2022"),
+    dict(car="wrangler_jk", at=[-4.2, 22.3], turn=90, paint="#c9cbca"),
+    # Behind the fence, on the town's pavement.
+    dict(car="volvo_s90", at=[-22.3, 3.0], turn=180, paint="#b9bcbf", plain=True, y=0.14),
+    dict(car="defender_110", at=[-22.3, 9.4], turn=0, paint="#5a6066", plain=True, y=0.14),
+    dict(car="volvo_s90", at=[-22.3, -3.6], turn=180, paint="#2c3138", plain=True, y=0.14),
+    dict(car="wrangler_jk", at=[-22.3, -26.0], turn=180, paint="#8d9296", plain=True, y=0.14),
+    dict(car="volvo_s90", at=[-22.3, -32.5], turn=0, paint="#d4d4d0", plain=True, y=0.14),
 ]
 
 # Who is there: which of the ten of assets/people/lookout, where in court metres, which way they look (0 is court -z, a quarter turn
@@ -236,6 +247,8 @@ def planted():
     wall, near = plan["hall"]["wall"], S["near"]
     rows += [["jasmine", [9.5, 0.5, wall + 0.1], 0.3, 1.1], ["jasmine", [10.4, 0.5, wall + 0.1], 2.0, 0.9], ["jasmine", [23.6, 0.0, wall + 0.15], 1.1, 1.25], ["jasmine", [24.8, 0.0, wall + 0.15], 4.0, 1.0]]
     rows += [["jasmine", [20.6, 0.0, near - 0.1], 3.3, 1.1], ["jasmine", [21.7, 0.0, near - 0.1], 5.0, 0.9]]
+    # Tall fan palms beyond the hall, seen down the lane.
+    rows += [["palm", [-3.2, 0.0, -51.0], 1.0, 1.75], ["palm", [-4.6, 0.0, -52.2], 2.6, 1.85], ["palm", [0.8, 0.0, -56.5], 4.0, 1.7]]
     # Nothing grows through a wall of the café: seen from the room its leaves would be black scraps.
     kinds = json.loads((HERE / "plants.json").read_text())["plants"]
     x0, x1, z0, z1 = S["front"], S["cafe"], S["near"], S["far"]
@@ -247,8 +260,6 @@ def planted():
             if min(x - x0 - 0.2, x1 - 0.2 - x, z - z0 - 0.2, z1 - 0.2 - z) < reach * 0.85: raise SystemExit(f"{kind} at {x}, {z} reaches out of the room")
         elif x0 - reach * 0.85 < x < x1 + reach * 0.85 and z0 - reach * 0.85 < z < z1 + reach * 0.85:
             raise SystemExit(f"{kind} at {x}, {z} reaches into the café's wall")
-    # The hedge across the street, a metre at a time.
-    rows += [["hedge", [Y["hedge"] - 0.5, 0.0, z + 0.5], math.pi / 2, 1.0] for z in range(-44, 24)]
     return rows
 
 
@@ -582,7 +593,16 @@ def place():
     e = plan["court"]["enclosure"]
     solid("enclosure", (e[0], 0, e[2]), (e[1], e[3], S["near"]))
     solid("palm", (Y["palm"][0] - 0.25, 0, Y["palm"][1] - 0.25), (Y["palm"][0] + 0.25, 3, Y["palm"][1] + 0.25))
-    solid("hedge", (Y["hedge"] - 1.0, 0, -44), (Y["hedge"], 1.6, 24))
+    solid("fence", (Y["hedge"] - 0.2, 0, -46), (Y["hedge"] + 0.2, 1.6, 26))
+    lane = json.loads((DATA / "lane.json").read_text())
+    for one in lane["solids"]: solid(one["name"], one["low"], one["high"])
+    for i, (x, z) in enumerate(lane["poles"]): solid(f"pole_{i}", (x - 0.16, 0, z - 0.16), (x + 0.16, 4, z + 0.16))
+    # The cars of the lane. The van beside the bay has none: whoever gets out there needs the room.
+    for i, one in enumerate(CARS):
+        if "y" in one or one["car"] == "vw_t1": continue
+        (x, z), along = one["at"], abs(math.sin(math.radians(one["turn"]))) > 0.7
+        a, b = (2.2, 0.95) if along else (0.95, 2.2)
+        solid(f"parked_{i}", (x - a, 0, z - b), (x + a, 1.5, z + b))
 
     anchors = dict(plan["story"])
     anchors.pop("about")
@@ -690,6 +710,13 @@ def tiles():
     print("tiles", img.size, (DATA / "tiles.png").stat().st_size >> 10, "KB")
 
 
+def lane():
+    """What stands and grows along the lane, by street.py beside this."""
+    atum = os.path.expanduser(os.environ.get("ATUM", str(PLACE / "atum")))
+    subprocess.run([sys.executable, str(HERE / "street.py"), atum, os.path.expanduser(os.environ["LEAVES"]), str(DATA)], check=True)
+    subprocess.run([sys.executable, "-m", "tools.planting.grow", str(HERE / "trees.json"), os.path.expanduser(os.environ["LEAVES"]), str(DATA / "trees")], cwd=atum, check=True)
+
+
 def guests():
     """Who sits at the tables, by Atum World's tools/people/seat.py from Microsoft Rocketbox (MIT), each a still mesh whose head turns.
     SOURCES names the folder with their FBX and pictures, BLENDER the program. Six seconds each."""
@@ -702,4 +729,4 @@ def guests():
 
 if __name__ == "__main__":
     for step in sys.argv[1:] or ["rooms", "mural", "place"]:
-        {"rooms": rooms, "mural": mural, "scans": scans, "plants": plants, "grime": grime, "tiles": tiles, "guests": guests, "place": place, "board": board}[step]()
+        {"rooms": rooms, "mural": mural, "scans": scans, "plants": plants, "grime": grime, "tiles": tiles, "guests": guests, "lane": lane, "place": place, "board": board}[step]()

@@ -105,8 +105,8 @@ func dress(town) -> void:
 	sheet = Sheet.new()
 	# Lawns, beds, drives and paths, as far as sources/streets/sm/homes.py has drawn them.
 	sheet.gardens = HERE
-	# Between two directions the line is yellow in this country.
-	sheet.tints = {"line_centre": Sheet.TINTS.line_yellow}
+	# Between two directions the line is yellow in this country. The green of the cycle lanes is darker than new paint, years old and driven on.
+	sheet.tints = {"line_centre": Sheet.TINTS.line_yellow, "bike_green": [4, Color(.050, .195, .060)]}
 	# The scans are those of the block round the guest room, so that nobody sees where one ground ends and the other begins.
 	sheet.dress(town, {"grain": load(DEWEY + "grit.jpg"), "relief": load(DEWEY + "grit_n.png"), "slab": load(DEWEY + "walk.jpg"), "cracks": load(HERE + "cracks.png"), "rim": .015, "means": Vector3(.176, .295, .5)})
 	later = town.later

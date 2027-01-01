@@ -23,6 +23,8 @@ void fragment() {
 	float fine = seen_as_light(texture(grit, p/.9)).r/grit_mean, broad = seen_as_light(texture(grit, mat2(vec2(.8, .6), vec2(-.6, .8))*p/2.7)).r/grit_mean;
 	float grain = mix(fine, broad, .35);
 	vec3 c = seen_as_light(texture(land, above)).rgb;
+	// A packed picture has its greys pink in one square and green in the next: on the road its brightness counts, and little of its colour.
+	c = mix(c, vec3(1., 1., .97)*dot(c, vec3(.3, .6, .1)), road*.82);
 	c *= mix(1., grain, road*.85+hard*.25+soil*.95);
 	// Tufts and crumbs: soil is never one colour.
 	c *= mix(vec3(1.), mix(vec3(1.18, 1.08, .86), vec3(.72, .74, .70), smoothstep(.6, 1.5, broad)), soil*.55);

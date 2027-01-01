@@ -1,29 +1,13 @@
-"""The shared passage from the front door to the pavement, the kerb bay, and the way to put both into the street that is shipped:
-
-    passage.py ATUM IN OUT      IN and OUT are folders with block.glb.bin, block.json, ground.bin and shade.png
-
-block.py draws the whole bend from a laser survey. The survey has been fetched anew since and its trees fall a little differently, so
-making the bend again would change every place along the street for the sake of one house. This takes the shipped bend, lifts my
-own house and what stood round it out, sets the house with its new doors and windows, the passage and the bay in, and bakes the
-light of those and of the ground round them. The house gets an addition there that the survey does not have (plan.py says which). Run it on the bend as block.py left it (git show 84ced623:...), not on its own output.
-block.py calls ``draw`` too, so that a full making comes to the same.
+"""The shared passage from the front door to the pavement, and the kerb bay: fence, gate, lattice, slabs, pots, letter boxes, the bay's paint. block.py draws it into the bend (`draw`),
+takes out what would stand in the house's rooms (`clear`) and gives the addition its windows (`windows`).
 """
-import json
-import struct
-import sys
-import time
-from pathlib import Path
-
 import numpy as np
-from PIL import Image
 from scipy import ndimage as nd
-from scipy.spatial import cKDTree
 
-sys.path.insert(0, sys.argv[1])
-import plan as P  # noqa: E402
-from tools.houses import plain  # noqa: E402
-from tools.kerbside import paint  # noqa: E402
-from tools.kerbside.mesh import Mesh, unit, write  # noqa: E402
+import plan as P
+from tools.houses import plain
+from tools.kerbside import paint
+from tools.kerbside.mesh import Mesh, unit
 
 TURN = P.HOUSE["yaw"]
 
@@ -146,37 +130,6 @@ def draw(m, h):
 
 # ---------- into the shipped street ----------
 
-MINE = ("wall.22", "roof.22", "flat.22")
-ABOUT = ("trim", "window.frame", "pane.dark", "pane.blind", "metal.steel", "panel", "lantern", "lantern.glass", "garage.gap", "door", "wall.step", "bin.black", "bin.blue", "bin.green", "bin.wheel")
-
-
-def read(path):
-    """{finish: (points, normals, uv, faces, light)} of a block as tools/kerbside wrote it."""
-    b = path.read_bytes()
-    k = struct.unpack("<I", b[12:16])[0]
-    g, o = json.loads(b[20 : 20 + k]), 28 + k
-
-    def rows(i):
-        a = g["accessors"][i]
-        v = g["bufferViews"][a["bufferView"]]
-        t, c = {5126: "<f4", 5125: "<u4", 5121: "u1"}[a["componentType"]], {"VEC4": 4, "VEC3": 3, "VEC2": 2, "SCALAR": 1}[a["type"]]
-        return np.frombuffer(b, t, a["count"] * c, o + v.get("byteOffset", 0)).reshape(-1, c)
-
-    out = {}
-    for p in g["meshes"][0]["primitives"]:
-        q = p["attributes"]
-        out[g["materials"][p["material"]]["name"]] = (rows(q["POSITION"]), rows(q["NORMAL"]), rows(q["TEXCOORD_0"]) if "TEXCOORD_0" in q else None,
-                                                      rows(p["indices"]).reshape(-1, 3).astype("i8"), rows(q["COLOR_0"]) / 255 if "COLOR_0" in q else None)  # fmt: skip
-    return out
-
-
-def less(part, gone):
-    """A surface without some of its faces, and without the points that only they had."""
-    p, n, uv, f, light = part
-    f = f[~gone]
-    used, f = np.unique(f, return_inverse=True)
-    return tuple(None if a is None else a[used] for a in (p, n, uv)) + (f.reshape(-1, 3), None if light is None else light[used])
-
 
 # What the rooms take of my own house: x, y and z of the shared area's two halves, and of the bedroom's side of the wall that was the wing's outer one.
 # Ten centimetres over the ceilings, as what is left ends in teeth of that size.
@@ -232,134 +185,6 @@ def at_room(p):
     return np.c_[q[:, 0], p[:, 1], q[:, 1]]
 
 
-def main():
-    clock = time.time()
-    import block
-    from tools.kerbside import light as daylight
-
-    came, out = Path(sys.argv[2]), Path(sys.argv[3])
-    told, had = json.loads((came / "block.json").read_text()), read(came / "block.glb.bin")
-    feet = np.fromfile(came / "ground.bin", "<i2").astype("f8")
-    side = int(round(len(feet) ** 0.5))
-    feet = feet.reshape(side, side) / 1000
-    half, cell = told["half"], 2 * told["half"] / side
-    mid = (np.arange(side)) * cell - half
-    room = P.to_room(np.stack(np.meshgrid(mid, mid), -1))
-    inside = (room[..., 0] > -7.7) & (room[..., 0] < 5.3) & (room[..., 1] < 9.8) & ((room[..., 1] > 4.0) | ((room[..., 0] > -7.4) & (room[..., 0] < -1.95) & (room[..., 1] > 0.3)))
-    feet = np.where(inside, np.minimum(feet, -0.13), feet)
-
-    def h(p):
-        p = np.asarray(p, float).reshape(-1, 2)
-        return nd.map_coordinates(feet, [(p[:, 1] + half) / cell, (p[:, 0] + half) / cell], order=1, mode="nearest")
-
-    # What goes: my house with all that hangs on it, the bins, the bed's old wall, the cycle lane where the car stands.
-    kerb = paint.curve(P.KERB_SOUTH)
-    i, n = int(np.linalg.norm(kerb - P.to_plan(np.array(P.BAY["kerb"])), axis=1).argmin()), int(P.BAY["long"])
-    bay, behind = P.to_room(kerb[i - n : i + n + 1]), P.to_room(kerb[i - n - 3 : i - n + 1])
-    was = P.to_room(np.array([(1.55, -0.78), (-0.05, -3.36), (-4.38, -5.49)]))
-    dropped = {}
-    for name, part in list(had.items()):
-        p, f = part[0], part[3]
-        c = p[f].mean(1)
-        gone = np.zeros(len(f), bool)
-        if name in MINE or name == "bed.wall":
-            gone[:] = True
-        elif name in ABOUT:
-            gone = (c[:, 0] > -8.4) & (c[:, 0] < 6.0) & (c[:, 2] > -0.9) & (c[:, 2] < 20.1)
-        elif name == "concrete.kerb":
-            for a, b in zip(was, was[1:]):
-                t = np.clip(((c[:, [0, 2]] - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)[:, None]
-                gone |= np.linalg.norm(c[:, [0, 2]] - a - t * (b - a), axis=1) < 0.16
-        elif name.startswith(("paint.white", "paint.green", "post.")):
-            d = np.linalg.norm(c[:, None, [0, 2]] - bay[None], axis=2)
-            near = d.argmin(1)
-            gone = (d.min(1) < 2.5) & (near > 0) & (near < len(bay) - 1)
-            if name == "paint.white":  # the lines of the cycle lane go as far back as they were drawn
-                gone |= (np.linalg.norm(c[:, None, [0, 2]] - behind[None], axis=2).min(1) < 2.5) & (c[:, 2] < -7.2)
-        if gone.any():
-            dropped[name] = int(gone.sum())
-            had[name] = less(part, gone)
-            if not len(had[name][3]):
-                del had[name]
-    print("lifted out", dropped)
-    # No ground under the rooms. The wing's was cut already.
-    p, nrm, uv, f, _ = had["ground"]
-    there = P.to_plan(p[:, [0, 2]])
-    got = np.c_[there[:, 0], p[:, 1], there[:, 1]].astype("f8"), np.tile([0, 1.0, 0], (len(p), 1)), uv.astype("f8"), f
-    for space in block.rooms()[1:]:
-        got = block.cut(*got, space)
-    fresh = got[0][len(p) :]
-    # Back by the very way it came: P.to_room is some millimetres off at ten metres, and light falls through such a seam.
-    back = np.linalg.lstsq(np.c_[there, np.ones(len(p))], p[:, [0, 2]].astype("f8"), rcond=None)[0]
-    r = np.c_[fresh[:, [0, 2]], np.ones(len(fresh))] @ back
-    fresh = np.c_[r[:, 0], fresh[:, 1], r[:, 1]].astype("f4")
-    far, same = cKDTree(p).query(fresh)
-    fresh = np.where((far < 1e-3)[:, None], p[same], fresh)
-    had["ground"] = (np.r_[p, fresh], np.r_[nrm, np.tile([0, 1, 0], (len(fresh), 1)).astype("f4")], got[2].astype("f4"), got[3], None)
-    # What comes.
-    m = Mesh()
-    look = {a: b for a, b in P.HOUSE_LOOK.items()} | dict(wall="wall.22", roof="roof.22", flat="flat.22")
-    plain.build(m, P.HOUSE, 0.0, look)
-    windows(m)
-    block.panels(m)
-    porch, bins = block.dress(m, h)
-    block.bed(m, h)
-    pots, solid = draw(m, h)
-    new = clear(m.merged())
-    print(f"drawn {time.time() - clock:.0f} s: {m.triangles():,} triangles in {len(new)} finishes")
-    # The light, with everything that stands there now in its way.
-    def world(p):
-        q = P.to_plan(p[:, [0, 2]])
-        return np.c_[q[:, 0], p[:, 1], q[:, 1]]
-
-    thin = ("paint", "wire", "concrete.gutter")
-    tris = [world(v[0])[v[3]] for name, v in had.items() if not name.startswith(thin)] + [v[0][v[3]] for name, v in new.items() if not name.startswith(thin)]
-    keep, plants = {}, []
-    tall = dict(ficus=7.6, gum=5.0, garden=2.2, scrub=1.5)
-    for kind, rows in told["plants"].items():
-        a = np.array(rows).reshape(-1, 5)
-        a = a[~((a[:, 0] > -9.8) & (a[:, 0] < -1.9) & (a[:, 2] > -0.2) & (a[:, 2] < 5.8))]
-        keep[kind] = a
-        g = P.to_plan(a[:, [0, 2]])
-        plants += [(kind, x, z, t, s, s * tall[kind]) for (x, z), t, s in zip(g, a[:, 3], a[:, 4])]
-
-    class Land:
-        feet = None
-        of = staticmethod(lambda _: h)
-
-    rays = daylight.Rays(np.concatenate([*tris, block.crowns(plants, Land)]), block.LATITUDE, block.DECLINATION, block.HOURS)
-    for name, (p, nrm, uv, f) in new.items():
-        light = rays.light(p, nrm, 64, 6)
-        q, k = P.to_room(p[:, [0, 2]]), P.to_room(nrm[:, [0, 2]] + P.ZERO)
-        q, k = np.c_[q[:, 0], p[:, 1], q[:, 1]], np.c_[k[:, 0], nrm[:, 1], k[:, 1]]
-        if name in had:
-            a = had[name]
-            had[name] = (np.r_[a[0], q], np.r_[a[1], k], np.r_[a[2], uv[:, :2]], np.r_[a[3], f + len(a[0])], np.r_[a[4], light])
-        else:
-            had[name] = (q, k, uv[:, :2], f, light)
-    print(f"points lit {time.time() - clock:.0f} s")
-    shade(came, out, rays, h, half)
-    print(f"ground lit {time.time() - clock:.0f} s")
-    size = write(out / "block.glb.bin", {"Block": [(name, *had[name]) for name in sorted(had)]})
-    np.round(feet * 1000).astype("<i2").tofile(out / "ground.bin")
-    for kind, x, z, t, s, _, y in pots:
-        q = P.to_room(np.array([x, z]))
-        keep[kind] = np.r_[keep[kind], [[q[0], y, q[1], t, s]]]
-    told["plants"] = {k: [round(float(v), 3) for v in a.ravel()] for k, a in keep.items()}
-    ring = lambda s: dict(s, ring=[[round(float(v), 3) for v in P.to_room(np.array(p, float))] for p in s["ring"]])  # noqa: E731
-    bin_ = lambda s: not s["mine"] and -5.0 < s["ring"][0][0] < -2.5 and 4.5 < s["ring"][0][1] < 5.0  # noqa: E731
-    added = P.HOUSE["parts"][4]
-    x0, z0, x1, z1 = added["box"]
-    told["solids"] = [s for s in told["solids"] if not bin_(s)] + [dict(ring=[[x0, z0], [x1, z0], [x1, z1], [x0, z1]], low=-0.5, high=added["eave"], mine=True)] + [ring(s) for s in bins + solid]
-    for k, s in enumerate(s for s in told["solids"] if s["mine"]):
-        s["walked"] = k in P.WALKED  # sm_dewey.tscn has the walls of those
-    told["porch"] = [[*(round(float(v), 3) for v in P.to_room(np.array([x, z]))), round(float(y), 2)] for x, y, z in porch]
-    told["finishes"] |= {k: v for k, v in block.finishes({}).items() if k in had and k not in told["finishes"]}
-    told["finishes"] = {k: v for k, v in told["finishes"].items() if k in had}
-    (out / "block.json").write_text(json.dumps(told, separators=(",", ":")))
-    print(f"written {time.time() - clock:.0f} s, {size / 1e6:.1f} MB, {len(had)} finishes")
-
-
 def windows(m):
     """Boards round the openings that hall.py fills, and two windows that nobody comes near."""
     own = Mesh()
@@ -373,33 +198,3 @@ def windows(m):
         for p, n, uv, f in rows:
             g, d = P.to_plan(p[:, [0, 2]]), P.to_plan(n[:, [0, 2]]) - P.ZERO
             m.add(finish, np.c_[g[:, 0], p[:, 1], g[:, 1]], np.c_[d[:, 0], n[:, 1], d[:, 1]], uv, f)
-
-
-def shade(came, out, rays, h, half):
-    """The picture of the ground's light, made again round the house and laid softly into the old one."""
-    old = np.asarray(Image.open(came / "shade.png").convert("RGBA"), "f4") / 255
-    s = old.shape[0]
-    g = (np.arange(s) + 0.5) * 2 * half / s - half
-    q = np.stack(np.meshgrid(g, g), -1)
-    r = P.to_room(q)
-    near = np.minimum(np.minimum(r[..., 0] + 14, 8.5 - r[..., 0]), np.minimum(r[..., 1] + 11, 8 - r[..., 1]))
-    todo = near > -0.6
-    w = np.clip(near / 1.5, 0, 1)[..., None]
-    p = q[todo]
-    y = h(p)
-    e = 0.3
-    slope = np.stack([h(p - (e, 0)) - h(p + (e, 0)), np.full(len(p), 2 * e), h(p - (0, e)) - h(p + (0, e))], -1)
-    made = old.copy()
-    made[todo] = rays.light(np.c_[p[:, 0], y + 0.02, p[:, 1]], unit(slope), 48, 4)
-    weight = nd.gaussian_filter(todo.astype("f4"), 0.8)
-    for i in range(4):  # as block.pictures smooths it, but inside what was made only
-        made[..., i] = nd.gaussian_filter(np.where(todo, made[..., i], 0), 0.8) / np.maximum(weight, 1e-3)
-    both = np.where(todo[..., None], old * (1 - w) + made * w, old)
-    full = (np.clip(both, 0, 1) * 255 + 0.5).astype("u1") & 0xFC
-    kept = (np.asarray(Image.open(came / "shade.png").convert("RGBA")))
-    full = np.where(todo[..., None], full | (full >> 6), kept)
-    Image.fromarray(full, "RGBA").save(out / "shade.png", optimize=True)
-
-
-if __name__ == "__main__":
-    main()
