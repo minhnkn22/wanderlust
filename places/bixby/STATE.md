@@ -6,6 +6,10 @@ An opening film, a traveller of one's own, the house with its host, G for the wh
 
 People with faces come from private packs in the folder of `WANDERLUST_CAST`: the host, eight travellers, five people at Bubuey's and the hotel's reception. Without it everybody is a Rocketbox figure. [CAST.md](CAST.md) says how to build with them, what they cost and what is still plain. The people at the viewpoints have not been exchanged.
 
+Next, one at a time: Atum World's [#148](https://github.com/anka-ventures-labs/atum-world/pull/148) brings `vehicles/manoeuvre.gd` (`driver.turn_round()` and parking), `walking/surface.gd` (the ground under the shoes) and `weather/sea_mist.gd`. This place has its own way of parking at a view and its own mist. Compare, keep the better one and put it there.
+
+Looking for a way on foot is slow among walls: about 2.5 ms for one place looked at in the hotel, on the Linux machine. Here the traveller waits a moment at the desk before taking the stairs. `walking/footpath.gd` asks `opens()` eight times for each place, over every block of the house. That belongs mended in Atum World.
+
 ## Late light on the cliffs · 1 January 2027
 
 The full story and Incline starts now both reach Bixby in low light in the [continuous native checks](../../records/runs/california-golden-hour/README.md). Pismo is an authored break at an existing charge point. The site data controls its duration. Use G when the full-charge prompt appears to leave immediately. The [through-road recipe](sources/through/README.md#checks-and-limits) describes the timing and registration. Run `tests/pull_in.gd` normally and again with `-- decline` to exercise both responses.

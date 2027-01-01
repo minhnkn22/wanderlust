@@ -31,3 +31,13 @@ The autopilot stood in the door of the hotel room in the browser and passed with
 | Pacific Coast Highway with 155 mph set (22 to 93 reached between bends) | 3,836 | 16.7 ms | 16.8 ms | 16.8 ms | 50 ms | 41 |
 
 With the old list the longest picture in town took 1.57 s. By G alone: house, host, car, breakfast for $20.13, and at the end Bush Street, the desk, the stairs and the window with the end card. Those two parts were joined by N.
+
+## The release
+
+`v-5902b766769a`, built from `5775a422`. In Chrome: with 60 mph set the car parks at the hotel and the traveller goes in, and a film that the player gave up at second 50 went on from there. YouTube's player gives up after about 50 s in Chrome without a window, on an empty page of ours too. It has not been watched for longer in an ordinary window.
+
+A trip saved in `v-1a1729f4c787` opened in the new version at its place, with its money and its steps. The film comes once.
+
+After the last change in the game: `story` 209 checks, `pull_in` 31, `quiet_drive` 46, `take_time` `controls` 39, `follow` 9, `cafe` 7, `view bixby` 7, `view fort-point` 7 and `room` 7. The layer's checks passed in 62 s.
+
+To publish where the disk is short: copy the place to the machine that built the page, run `publish.mjs` there, copy back only what is new, and `versions.json` and `index.html` last.

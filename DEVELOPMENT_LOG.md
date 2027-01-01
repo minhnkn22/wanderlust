@@ -2,7 +2,7 @@
 
 ## Take your time · 2 January 2027
 
-The owner played the worn road and asked for a slower beginning and a game that looks after itself. In work on `feat/take-your-time`, not released yet:
+The owner played the worn road and asked for a slower beginning and a game that looks after itself. Released on the private link as `v-5902b766769a`:
 
 - **The beginning.** A film made out of the game itself (`tools/film.gd`, `tools/film.py`) plays over the loading page: what this trip is, the highway, the places. Then one chooses who travels, their colours and a name (`game/story/traveller.gd`, `web/traveller.js`). The name is used by the host and at the hotel. Every word a player reads stands in `sources/words/words.json`, written by Gemini Neon and checked by `tools/words.py`.
 - **The house on Dewey Street.** The bedroom's door opens into a shared area with kitchen and living room, where the host works at a standing desk. A corridor leads to the street and the car is parked at the kerb. The bedroom and its door are as they were: a first version had moved the door, and the owner saw it at once. [What is measured and what is invented](places/bixby/sources/venues/sm_dewey/README.md).
