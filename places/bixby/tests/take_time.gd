@@ -274,9 +274,7 @@ func restroom() -> void:
 	game.journey.set_service_stops(rows)
 	game.journey.comfort = 12.0
 	press("auto")
-	for i in 12:
-		if await until(func(): return game.state() == "foot", 10.0): break
-		print("  needs %s, %s %s, at %s on %s, goal %s" % [game.journey.trip.urgent_needs(), game.ride.driver.parking_state(), game._auto_stop.get("id", "-"), game.ride.car.position.snapped(Vector3.ONE), "%s, %.0f m" % [game.road.here.id if game.road else "-", game.wayside.metres()], game.wayside.goal()])
+	await until(func(): return game.state() == "foot", 120.0)
 	check(game.state() == "foot", "It pulls in and gets out")
 	told("out for a restroom")
 	var out: Vector3 = game.walker.body

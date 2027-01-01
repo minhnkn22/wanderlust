@@ -11,7 +11,7 @@ The owner played the worn road and asked for a slower beginning and a game that 
 - **The screen in the car** (`web/`): trip, music, films from YouTube in a frame that floats, four games and a guide to 69 real places with pictures.
 - **Breakfast** follows the café's published menu.
 
-Lesson from the autopilot: at Bixby the view lies across the other lane. The nearest lane there leads on for miles before it can turn, so the car drove past. It parks on its own side now.
+Lesson from the autopilot: at Bixby the view lies across the other lane. The nearest lane there leads on for miles before it can turn, so the car drove past. It parks on its own side now. For a restroom it walks along the shoulder where a cliff leaves no room beside the car. `take_time view bixby` and `take_time restroom` check both, coming over the bridge from the south.
 
 Lesson from the film: pictures taken outside the page need the shaders that the page has. `display/simple_files.gd` over a copy of the game gives them.
 

@@ -4,7 +4,7 @@
 
 PICTURES holds a folder for each shot of film_shots.json. Written are web/film/film.mp4, poster.webp and film.json, which tells
 film.js when each line of sources/words/words.json comes. Each shot melts into the next. `grade` of a shot, 0 to 1, is how much of the
-lift in the dark parts and the glow in the bright ones it gets. Needs ffmpeg and cwebp.
+lift in the dark parts and the glow in the bright ones it gets, `warm` how golden its sky is. Needs ffmpeg and cwebp.
 """
 import argparse
 import json
@@ -15,14 +15,16 @@ HERE = Path(__file__).resolve().parent
 BIXBY = HERE.parent
 MELT = 0.7  # Seconds of one shot over the next.
 TITLE = 4.4  # The name has the first seconds to itself.
-FULL = ((0, 0.015), (0.06, 0.10), (0.2, 0.285), (0.45, 0.575), (0.70, 0.84), (0.86, 1))
+FULL = ((0, 0.01), (0.06, 0.085), (0.2, 0.25), (0.45, 0.545), (0.70, 0.79), (0.80, 0.88), (0.86, 0.96))
 
 
-def look(much: float) -> str:
-    """Whites of the game's picture end at 0.86: they become white here. Dark parts open up, and bright ones glow a little."""
-    curve = " ".join(f"{x}/{x / 0.86 * (1 - much) + y * much:.4f}" for x, y in FULL)
-    return (f"format=gbrp,curves=all='{curve}',split[a{{n}}][b{{n}}];[b{{n}}]curves=all='0/0 0.55/0 1/1',gblur=sigma=30:steps=2[c{{n}}];"
-            f"[a{{n}}][c{{n}}]blend=all_mode=screen:all_opacity={0.5 * much:.3f},eq=saturation=0.94")
+def look(much: float, warm: float) -> str:
+    """Whites of the game's picture end at 0.86: they come near white here. Dark parts open up, the brightest glow a little, and a low sun's sky, which is
+    plain white by then, turns to gold."""
+    curve = " ".join(f"{x}/{min(1, x / 0.86 * 0.96) * (1 - much) + y * much:.4f}" for x, y in FULL)
+    gold = f"curves=blue='0/0 0.55/0.55 1/{1 - warm:.3f}':green='0/0 0.6/0.6 1/{1 - warm * 0.35:.3f}'," if warm else ""
+    return (f"format=gbrp,curves=all='{curve}',{gold}split[a{{n}}][b{{n}}];[b{{n}}]curves=all='0/0 0.7/0 1/1',gblur=sigma=30:steps=2[c{{n}}];"
+            f"[a{{n}}][c{{n}}]blend=all_mode=screen:all_opacity={0.3 * much:.3f},eq=saturation=1.04")
 
 
 def main() -> None:
@@ -46,7 +48,7 @@ def main() -> None:
             raise SystemExit(f"{shot['id']}: {count} pictures, {shot['secs'] * fps:.0f} wanted")
         secs = count / fps
         inputs += ["-framerate", str(fps), "-i", str(folder / "%04d.jpg")]
-        filters.append(f"[{n}]{look(shot.get('grade', 0.45)).replace('{n}', str(n))},format=yuv420p,settb=1/{fps},setpts=N[s{n}]")
+        filters.append(f"[{n}]{look(shot.get('grade', 0.6), shot.get('warm', 0.0)).replace('{n}', str(n))},format=yuv420p,settb=1/{fps},setpts=N[s{n}]")
         if last is not None:
             filters.append(f"[{last}][s{n}]xfade=transition=fade:duration={MELT}:offset={at:.3f}[m{n}]")
         last = f"m{n}" if last is not None else f"s{n}"

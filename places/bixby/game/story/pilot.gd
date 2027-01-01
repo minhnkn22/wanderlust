@@ -414,8 +414,10 @@ func visit(stop: Dictionary, need: String) -> bool:
 	var car: Transform3D = _game.ride.car.global_transform
 	var away := 1.0 if (car.affine_inverse() * at).x < 0.0 else -1.0
 	var goal := Vector3.INF
-	for far: float in [14.0, 10.0, 7.0, 5.0]:
-		var p: Vector3 = car * Vector3(away * far, 0, -2.0)
+	# Where a cliff leaves no room beside the road, behind the car along the shoulder.
+	for to: Vector2 in [Vector2(14, -2), Vector2(10, -2), Vector2(7, -2), Vector2(5, -2), Vector2(1.6, 13), Vector2(1.6, 9), Vector2(1.6, -10)]:
+		var far := to.length()
+		var p: Vector3 = car * Vector3(away * to.x, 0, to.y)
 		var h: float = _game.walker.ground.floor_height_at(Vector3(p.x, car.origin.y, p.z))
 		if is_nan(h) or absf(h - car.origin.y) > far * 0.25: continue
 		if not _game.walker.opens(Vector3(p.x, h, p.z), Vector3(p.x, h, p.z)): continue
