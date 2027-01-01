@@ -7,5 +7,7 @@ Taken from the Objaverse collection, https://huggingface.co/datasets/allenai/obj
 Changed for Atum World: scaled to the real car's published size, thinned, what cannot be seen from outside left out, wheels and lamps made parts of
 their own, new paint, glass and lamps, shade baked in. `recipes/cars/defender_110/recipe.json` of the engine lists every step.
 
+Atum World also aligned the wheels for road use, subdivided the coarse treads, refitted the front wheel housings, added dark backings beneath all four flares, closed gaps in the side glass and window frames and regenerated the distance meshes to match the tread height on the road. Reseated both number plates on the existing holders. Turned the two right front lamp covers right side out, keeping their original shapes.
+
 **A game that uses this car must show the first two lines.** The author does not endorse the game or this version.
 Not made, endorsed or supplied by the car's maker, whose name and shape are its own.

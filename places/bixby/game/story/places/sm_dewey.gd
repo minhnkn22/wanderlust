@@ -57,7 +57,10 @@ var _front: Node3D
 var _front_open := false
 var _front_turn: Tween
 var _door: MeshInstance3D
-var _host: Standing
+var _host: Node3D
+# The same man for whoever has his pack (CAST.md): his face may be looked at. Null for everybody else.
+var _close: Node3D
+var _saying := 0.0
 var _asked := Vector3.INF
 var _gaze := Vector2(0, -.42)
 var _met := 0.0
@@ -256,16 +259,42 @@ func _seat_host() -> void:
 	_host.add_child(under)
 
 
+## Who may come in the place of somebody here: see story/cast.gd.
+func close_ups() -> Dictionary: return {"dewey_host": _relieve_host}
+
+
+# He takes over where the other one stood, in the light that was reckoned for him.
+func _relieve_host(one: Node3D) -> void:
+	_close = one
+	add_child(one)
+	one.transform = (get_node("Anchors/host") as Node3D).transform
+	one.shadows(false)
+	one.stands_in(_told[HALL].host.sky.map(_vector), _told[HALL].host.lamp.map(_vector))
+	if _host:
+		_shared.erase(_host.material_override)
+		_host.get_child(0).reparent(one, false)
+		_host.queue_free()
+	_host = one
+	_host.visible = _hall.visible
+	_show_light()
+
+
 ## He looks up at `at`, a place in the world, for as long as `on`. Left alone he looks up by himself at who comes in or comes near.
 func host_look(at: Vector3, on: bool) -> void:
 	_asked = at if on else Vector3.INF
 
 
+## His mouth moves for so long, if he has one that can.
+func host_says(seconds: float) -> void:
+	_saying = seconds
+
+
 func _mind_host(at: Vector3, delta: float) -> void:
 	if _host == null or not _hall.visible: return
-	_host.since += delta
-	while _host.since >= _host.seconds("type"): _host.since -= _host.seconds("type")
-	(_host.material_override as ShaderMaterial).set_shader_parameter("row", minf(_host.since*12.0, 95.999))
+	if _close == null:
+		_host.since += delta
+		while _host.since >= _host.seconds("type"): _host.since -= _host.seconds("type")
+		(_host.material_override as ShaderMaterial).set_shader_parameter("row", minf(_host.since*12.0, 95.999))
 	var eyes := _host.position+Vector3(0, 1.66, 0)
 	var inside := _in_hall(at)
 	var away := at.distance_to(eyes)
@@ -280,6 +309,14 @@ func _mind_host(at: Vector3, delta: float) -> void:
 		# Nobody turns his head behind him: from there on he goes on with his work.
 		if absf(want.x) > 1.45: want = Vector2(0, -.42)
 		else: want = Vector2(clampf(want.x, -1.05, 1.05), clampf(want.y, -.5, .35))
+	if _close:
+		var meets := to != Vector3.INF and want != Vector2(0, -.42)
+		_close.look(want)
+		_close.mood = "friendly" if meets else "busy"
+		_saying = maxf(0.0, _saying-delta)
+		_close.speaking = 1.0 if _saying > 0.0 else 0.0
+		_close.step(delta)
+		return
 	_gaze = _gaze.lerp(want, 1.0-exp(-delta*5.5))
 	(_host.material_override as ShaderMaterial).set_shader_parameter("gaze", _gaze)
 
@@ -313,6 +350,7 @@ func _show_light() -> void:
 		m.set_shader_parameter("dewey_sky", sky)
 		m.set_shader_parameter("dewey_lamp", Vector3.ONE*LAMP*share*_lamp_now*_used_to)
 		m.set_shader_parameter("dewey_pool", Vector3.ZERO)
+	if _close: _close.lit(sky, Vector3.ONE*LAMP*share*_lamp_now*_used_to)
 	for m in _lamp_glass: m.set_shader_parameter("power", lerpf(.01+.24*clampf(_sky_light().y/14.0, 0.0, 1.0), 5.0, _lamp_now))
 	if _slats: _slats.set_shader_parameter("turn", lerpf(TILT.open, TILT.shut, _blind_now))
 	if _clock: _clock.set_shader_parameter("minutes", floorf(hour*60.0+.01))

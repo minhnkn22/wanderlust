@@ -75,12 +75,15 @@ async function begin() {
   let hidden = false
   let shy = false
   let choosing = false
+  const told = { reading: false, screen: false }
   function arrange() {
     tabs.screen.hidden = screen.isOpen()
     tabs.guide.hidden = guide.isOpen()
     tabs.video.hidden = tube.mode !== 'small'
     tabs.guide.classList.toggle('wl-news', !!guide.fresh())
     tabs.screen.classList.toggle('wl-sounds', radio.now() !== null)
+    // The game has panels of its own at these places.
+    for (const [name, part] of [['reading', guide], ['screen', screen]]) if (told[name] !== part.isOpen()) layer.send(`${name}:${(told[name] = part.isOpen()) ? 1 : 0}`)
     const both = guide.isOpen() && screen.isOpen()
     if (root.classList.contains('wl-both') !== both) {
       root.classList.toggle('wl-both', both)

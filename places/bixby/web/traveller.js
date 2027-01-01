@@ -85,6 +85,19 @@ export function makeTraveller(layer) {
     groups.who = choice('figure', t.choices.who.map((id) => ({ id })), (one) => h('button', { class: 'wl-trav-who', text: say(FIGURES[one.id] ?? one.id) }), (id) => send('who:' + id))
     body.append(h('div', { class: 'wl-trav-part' }, h('h3', { text: say('traveller.figure') }), groups.who.row, coming))
 
+    // Only some builds have faces to choose from, and each figure has its own.
+    const faces = h('div', { class: 'wl-trav-part' })
+    body.append(faces)
+    const face = (ids, now) => {
+      if (faces.dataset.ids !== String(ids)) {
+        faces.dataset.ids = String(ids)
+        faces.hidden = ids.length < 2
+        groups.face = choice('face', ids.map((id) => ({ id })), (one) => h('button', { class: 'wl-trav-who wl-trav-face', text: String(ids.indexOf(one.id) + 1) }), (id) => send('face:' + id))
+        faces.replaceChildren(h('h3', { text: say('traveller.face') }), groups.face.row)
+      }
+      groups.face.tell(now)
+    }
+
     for (const part of PARTS.filter((one) => t.choices[one]?.length)) {
       // The words of the page go before those that came with the colours.
       const names = list('traveller.swatches.' + part)
@@ -96,7 +109,7 @@ export function makeTraveller(layer) {
       body.append(h('div', { class: 'wl-trav-part' }, h('h3', {}, say('traveller.' + part), chosen), group.row))
     }
 
-    const forget = () => PARTS.forEach((part) => groups[part]?.forget())
+    const forget = () => ['face', ...PARTS].forEach((part) => groups[part]?.forget())
     const go = h('button', { class: 'wl-press wl-main wl-trav-go', onclick: () => finish() }, h('span'))
     const panel = h(
       'section',
@@ -120,7 +133,7 @@ export function makeTraveller(layer) {
     )
     const all = h('div', { class: 'wl-trav-all' }, turn, panel)
     layer.root.append(all)
-    return { all, panel, turn, field, groups, coming, go }
+    return { all, panel, turn, field, groups, face, coming, go }
   }
 
   function finish() {
@@ -169,6 +182,7 @@ export function makeTraveller(layer) {
       if (!on) return false
       put(made.go.firstChild, say(t.first ? 'traveller.begin' : 'traveller.done'))
       made.groups.who.tell(t.coming || t.who)
+      made.face((t.choices.face ?? []).map((one) => one.id), t.face)
       put(made.coming, t.coming ? say('traveller.coming') : '')
       mark(made.panel, 'aria-busy', !!t.coming)
       for (const part of PARTS) made.groups[part]?.tell(t.look?.[part])

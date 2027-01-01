@@ -26,6 +26,8 @@ import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import cast
 BIXBY_GAME = HERE.parent / "game"
 PINNED_ATUM = HERE.parent / "atum"
 ENGINE = Path(os.environ["ATUM"]).expanduser().resolve() if "ATUM" in os.environ else (
@@ -64,7 +66,7 @@ name="Web"
 platform="Web"
 runnable=true
 export_filter="all_resources"
-include_filter="data/through/*,data/story/*,data/story/town/*,data/journey.json,data/services.json,data/road.json,data/place.json,data/words.json,data/traveller.json,data/road_scans.json,data/stretches/manifest.json,data/venues/*.json,assets/story/*,assets/sounds/everyday/*,assets/people/players/*,assets/scans/polyhaven.json,assets/cars/model_y/*,assets/cars/model_y/scans/*,assets/cars/*/far.glb.bin,assets/cars/*/plain.glb.bin,assets/cars/*/sheet.json"
+include_filter="data/through/*,data/story/*,data/story/town/*,data/journey.json,data/services.json,data/road.json,data/place.json,data/words.json,data/traveller.json,data/cast.json,data/cast/*,data/road_scans.json,data/stretches/manifest.json,data/venues/*.json,assets/story/*,assets/sounds/everyday/*,assets/people/players/*,assets/scans/polyhaven.json,assets/cars/model_y/*,assets/cars/model_y/scans/*,assets/cars/*/far.glb.bin,assets/cars/*/plain.glb.bin,assets/cars/*/sheet.json"
 exclude_filter=""
 export_path=""
 [preset.0.options]
@@ -921,6 +923,11 @@ def stage_game(
         if s.exists():
             shutil.copy2(s, dst / "data" / f)
 
+    # Private people, for whoever has their packs (CAST.md): a page with them is the owner's own and may not be published.
+    n_cast = cast.stage(src, dst, parts, lambda folder, name, out: run(os.environ["GODOT"], "--headless", "--script", parcel_script, "--", folder.resolve(), name, out.resolve()))
+    if n_cast:
+        print(f"PRIVATE page: {n_cast} parcels of WANDERLUST_CAST in parts/data/cast")
+
     # Split everyday sound bank into per-clip QOA files in parts/assets/sounds/everyday/clips/ (Bank.open_later),
     # keeping only sounds.json in index.pck so sounds.bin (7.1 MB) never lives in MEMFS.
     n_clips = _split_everyday_sounds(src / "assets/sounds/everyday", dst / "assets/sounds/everyday", parts / "assets/sounds/everyday/clips")
@@ -1230,6 +1237,11 @@ def export_web(game: Path, page: Path, parts_stage: Path, template: Path, progra
         shutil.copy2(src_programs, page / "programs.json")
 
     add_layer(page)
+    private = cast.in_page(page)
+    if cast.folder() is None and private:
+        sys.exit("Private people are in a page that was to have none (CAST.md): " + ", ".join(private[:8]))
+    if private:
+        (page / "PRIVATE.txt").write_text("This page holds private people (places/bixby/CAST.md). It is for its owner alone: do not publish it.\n")
 
     if brotli:
         print(run("node", ENGINE / "tools/play/web/pack.mjs", page).strip())

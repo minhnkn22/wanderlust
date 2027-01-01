@@ -6,10 +6,19 @@ extends Node3D
 ##
 ## A hull is the light copy that is drawn from afar, `far.glb.bin`, one shape for each finish, so glass is glass and a tyre is rubber. Cars of one folder share their shapes. The hull is as
 ## stiff as the drawing: doors stay shut and wheels straight, but `bend` pushes it in as a wreck.gd says. Nobody is moved by a blow here: see the signal.
+##
+##   hulls.prepare(models.map(func(m): return m.folder))       # once, and as early as one likes: every kind is read and sorted on another thread, one after the other
+##
+## Otherwise the first car of a kind that comes near holds its picture for some 55 ms in a running game, most of it to ask the card for the triangles of fifty small parts.
 
+const Threads := preload("../threads.gd")
+const Sorter := preload("sorter.gd")
 const Blow := preload("../blow.gd")
 const Car := preload("../vehicles/car.gd")
 const Bodywork := preload("../dressing/bodywork.gd")
+
+## Metres from the eye within which a car has its body at once, ready or not.
+const TOUCH := 8.0
 
 signal struck(id: Variant, blow: Dictionary, surface: String)
 ## A car has a body now, a whole one: whoever knows better bends it.
@@ -34,6 +43,11 @@ func suspend(id, paused: bool) -> void:
 var _folder := {}
 var _bends := {} # id -> what a thread makes of it, or what waits for one
 static var _made := {}
+# Folders that wait to be read, the task that reads the first of them or sorts its triangles, and what came of it.
+var _due: Array[String] = []
+var _task := -1
+var _read := {}
+var _sorter: Sorter
 
 
 class Feels:
@@ -51,7 +65,10 @@ func sync(rows: Array, eye: Vector3) -> void:
 	for row in rows:
 		if _suspended.has(row.id) or row.at.origin.distance_to(eye) > reach: continue
 		there[row.id] = true
-		if _folder.get(row.id) != row.folder: _make(row.id, row.folder)
+		if _folder.get(row.id) != row.folder:
+			# In the making: a few pictures more, unless somebody can touch it already.
+			if row.at.origin.distance_to(eye) > TOUCH and _first(row.folder): continue
+			_make(row.id, row.folder)
 		if bodies.has(row.id): bodies[row.id].transform = row.at
 	for id in _folder.keys(): if not there.has(id): _drop(id)
 
@@ -94,11 +111,103 @@ func _wear(id, all: Array) -> void:
 	for i in all.size(): bodies[id].get_child(i).shape = all[i]
 
 
+## Makes the bodies of these folders ready beside the game. A car that comes near before the turn of its kind brings it forward, and has its body some tenths of a second later. One within TOUCH is read at once.
+func prepare(folders: Array) -> void:
+	for one: String in folders: if not _made.has(one) and not one in _due: _due.append(one)
+
+
+func prepared() -> bool: return _due.is_empty()
+
+
+# Whether this one is still to be made. It is the next then, behind the one that a thread has now.
+func _first(folder_: String) -> bool:
+	var at := _due.find(folder_)
+	if at < 0 or _made.has(folder_): return false
+	if at > 1:
+		_due.remove_at(at)
+		_due.insert(1, folder_)
+	return true
+
+
+func _process(_dt: float) -> void:
+	if _due.is_empty(): return
+	if _task < 0:
+		if _made.has(_due[0]): _due.pop_front()
+		else: _begin(_due[0])
+		return
+	if not WorkerThreadPool.is_task_completed(_task): return
+	Threads.finish(_task)
+	_task = -1
+	if not _read.has("shapes"):
+		if not _read.has("points"):
+			# One that only shapes() knows to read, or to complain about.
+			if not _made.has(_due[0]): shapes(_due[0])
+			_due.pop_front()
+			return
+		_read.merge(_shaped(_read.points))
+		if not _sorter: _sorter = Sorter.shared()
+		var all: Array[Shape3D] = []
+		all.assign(_read.shapes)
+		_task = _sorter.sort(all)
+		return
+	var folder_: String = _due.pop_front()
+	if not _made.has(folder_): _made[folder_] = {"shapes": _read.shapes, "surfaces": _read.surfaces, "box": _read.box}
+
+
+func _begin(folder_: String) -> void:
+	var out := {}
+	_read = out
+	var path: String = "" if Car.Folder.wrong(folder_) else Car.Folder.files(folder_, "far.glb.bin")[0]
+	var sheet := Car.sheet_of(folder_) if FileAccess.file_exists(path) else {}
+	# The thread gets words only, and no dictionary that others read.
+	var matters := {}
+	for finish: String in sheet.get("finishes", {}): matters[finish] = matter_of(finish, sheet.finishes[finish])
+	var without := PackedStringArray(sheet.get("without", []))
+	_task = WorkerThreadPool.add_task(func() -> void: _points(path, matters, without, out), true)
+
+
+# What shapes() gathers, out of the file itself: no mesh is made, so nobody has to ask the card for it.
+static func _points(path: String, matters: Dictionary, without: PackedStringArray, out: Dictionary) -> void:
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if path == "" or doc.append_from_buffer(FileAccess.get_file_as_bytes(path), "", state) != OK: return
+	var nodes: Array[GLTFNode] = state.get_nodes()
+	var meshes: Array[GLTFMesh] = state.get_meshes()
+	var points := {}
+	for node: GLTFNode in nodes:
+		if node.mesh < 0: continue
+		var name: String = node.resource_name
+		var skip := false
+		for word: String in without: if name.match(word): skip = true
+		if skip: continue
+		var place: Transform3D = node.xform
+		var up: int = node.parent
+		while up >= 0:
+			var above: GLTFNode = nodes[up]
+			var its: Transform3D = above.xform
+			place = its * place
+			up = above.parent
+		var finish := name.get_slice("_", 1)
+		var matter: String = matters.get(finish, "rubber" if finish == "rubber" else "metal")
+		var all: PackedVector3Array = points.get(matter, PackedVector3Array())
+		var mesh: ImporterMesh = meshes[node.mesh].mesh
+		for i: int in mesh.get_surface_count():
+			var arrays: Array = mesh.get_surface_arrays(i)
+			var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] else PackedInt32Array(range(at.size()))
+			var faces := PackedVector3Array()
+			faces.resize(index.size())
+			for k: int in index.size(): faces[k] = at[index[k]]
+			all.append_array(place * faces)
+		points[matter] = all
+	out.points = points
+
+
 func _physics_process(_dt: float) -> void:
 	for job in _waits.duplicate():
 		if not job.has("made"):
 			if not WorkerThreadPool.is_task_completed(job.task): continue
-			WorkerThreadPool.wait_for_task_completion(job.task)
+			Threads.finish(job.task)
 			job.made = []
 		var ids := _bends.keys().filter(func(id): return is_same(_bends[id], job) and is_same(bodies.get(id), job.body))
 		if ids and job.made.size() < job.out.size():
@@ -116,7 +225,10 @@ func _physics_process(_dt: float) -> void:
 
 
 func _exit_tree() -> void:
-	for job in _waits: if not job.has("made"): WorkerThreadPool.wait_for_task_completion(job.task)
+	if _task >= 0: Threads.finish(_task)
+	_task = -1
+	_due.clear()
+	for job in _waits: if not job.has("made"): Threads.finish(job.task)
 	_waits.clear()
 	_bends.clear()
 
@@ -155,7 +267,7 @@ func _make(id, folder: String) -> void:
 ## {shapes, surfaces} of a car's folder, made once, or {} if it has no light copy.
 static func shapes(folder: String) -> Dictionary:
 	if _made.has(folder): return _made[folder]
-	var path := folder.path_join("far.glb.bin")
+	var path := "" if Car.Folder.wrong(folder) else Car.Folder.files(folder, "far.glb.bin")[0]
 	if not FileAccess.file_exists(path):
 		push_error("No light copy of %s, so nothing stops at it" % folder)
 		_made[folder] = {}
@@ -163,6 +275,7 @@ static func shapes(folder: String) -> Dictionary:
 	var sheet := Car.sheet_of(folder)
 	var points := {}
 	var model := Bodywork.read(path)
+	Car.Folder.fit(model, sheet, null)
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		var finish := String(part.name).get_slice("_", 1)
 		var matter := matter_of(finish, sheet.finishes.get(finish, {}))
@@ -174,6 +287,11 @@ static func shapes(folder: String) -> Dictionary:
 			up = up.get_parent()
 		points[matter].append_array(place * part.mesh.get_faces())
 	model.free()
+	_made[folder] = _shaped(points)
+	return _made[folder]
+
+
+static func _shaped(points: Dictionary) -> Dictionary:
 	var out := {"shapes": [], "surfaces": [], "box": AABB()}
 	for matter in points:
 		if out.shapes.is_empty(): out.box = AABB(points[matter][0], Vector3.ZERO)
@@ -183,7 +301,6 @@ static func shapes(folder: String) -> Dictionary:
 		shape.set_faces(points[matter])
 		out.shapes.append(shape)
 		out.surfaces.append(matter)
-	_made[folder] = out
 	return out
 
 

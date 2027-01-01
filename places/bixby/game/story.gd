@@ -25,6 +25,7 @@ const Wet := preload("res://addons/anka_world/weather/wet.gd")
 const Keep := preload("res://addons/anka_world/interface/keep.gd")
 const Panel_ := preload("res://addons/anka_world/display/panel.gd")
 const Ahead := preload("res://addons/anka_world/display/ahead.gd")
+const Cast := preload("res://story/cast.gd")
 const Surroundings := preload("res://addons/anka_world/vehicles/surroundings.gd")
 const Journey := preload("res://journey.gd")
 const Older := preload("res://older.gd")
@@ -250,7 +251,7 @@ func _ready() -> void:
 	walker.facing = yaw
 
 	_setup_car()
-	you = Player.new()
+	you = Cast.figure()
 	add_child(you)
 	you.finished.connect(func(_how): _crossing = "")
 	if not you.open(FIGURE % who):
@@ -276,6 +277,8 @@ func _ready() -> void:
 	for sh: Shell in shells.values(): _light_place(sh)
 
 	Panel_.fit(get_window(), Vector2i(1280, 720))
+	get_window().size_changed.connect(_fill_window)
+	_fill_window()
 	hud = StoryHud.new()
 	add_child(hud)
 	hud.setup(self)
@@ -1705,6 +1708,12 @@ func track(stop_id: String) -> void:
 	_save_now()
 
 
+# No black bars beside the picture, unless the window is so narrow that one would see nothing of the road.
+func _fill_window() -> void:
+	var size := Vector2(get_window().size)
+	if not traveller.open: get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND if size.x >= size.y * 1.2 else Window.CONTENT_SCALE_ASPECT_KEEP
+
+
 func _host_at() -> Vector3:
 	var sh: Shell = shells.get(str(journey.data.get("origin", "")))
 	return sh.anchors.get("host", Vector3.INF) if sh and sh.drawn() else Vector3.INF
@@ -1712,7 +1721,11 @@ func _host_at() -> Vector3:
 
 func _host_says(id: String, words := "", secs := 6.0) -> void:
 	_cued["host:" + id] = true
-	hud.say("Your host: " + (words if words else traveller.line("host." + id)), secs)
+	words = words if words else traveller.line("host." + id)
+	hud.say("Your host: " + words, secs)
+	# About fifteen letters in a second.
+	var home: Shell = shells.get(str(journey.data.origin))
+	if home and home.root and home.root.has_method("host_says"): home.root.host_says(minf(secs, words.length() / 15.0))
 
 
 func _host_talks() -> void:
@@ -2481,6 +2494,7 @@ func _try_open_figure(one: String, announce := false) -> bool:
 
 
 func _tend_figure() -> void:
+	if Engine.get_process_frames() % 30 == 0: Cast.tend(later, shells.values().filter(func(sh): return sh.drawn()).map(func(sh): return sh.root), traveller.face)
 	var target := _want_who if _want_who != "" else _saved_who
 	if target == "" or target == who or you == null: return
 	if _figure_bringing or Time.get_ticks_msec() < _figure_rests: return
@@ -2724,6 +2738,8 @@ func _run_page_cmd(cmd: String) -> bool:
 		"music": ears.step_back(what == "duck:1")
 		"focus": _typing = what == "1"
 		"film": _watch(what)
+		"reading": hud.reading = what == "1"
+		"screen": hud.screen = what == "1"
 		"traveller": traveller.run(what)
 		_: return false
 	return true

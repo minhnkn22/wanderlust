@@ -2,7 +2,7 @@
 
 ## Take your time, in work · 2 January 2027
 
-Branch `feat/take-your-time`. An opening film, a screen to choose the traveller, the house with its shared area, an autopilot for the whole trip, a cruising speed, arrows on foot and a screen in the car are built ([log](DEVELOPMENT_LOG.md)). Still to come before the release: the streets round Dewey Street and the café closer to the real ones, better people, the whole in a browser, and the engine's changes (`feat/cruise-and-footpaths` in Atum World) on its main branch after its pull request 144. The private link still has the worn road.
+Branch `feat/take-your-time`. An opening film, a screen to choose the traveller, the house with its shared area, an autopilot for the whole trip, a cruising speed, arrows on foot and a screen in the car are built ([log](DEVELOPMENT_LOG.md)). The host, the traveller, five people at Bubuey's and the hotel's reception can be pictured performers in the owner's own build ([CAST.md](places/bixby/CAST.md)). The viewpoints still have the older people. The streets round Dewey Street and the café are closer to the real ones. The film has its final pictures. Still to come before the release: the whole in a browser, and the last of the engine's changes (pull request 146 of Atum World, pinned as a candidate) on its main branch. The private link still has the worn road.
 
 ## The worn road · 1 January 2027
 

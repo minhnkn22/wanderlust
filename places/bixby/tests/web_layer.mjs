@@ -95,7 +95,10 @@ setInterval(() => { t.textContent = Math.round((Date.now() - born) / 100) / 10; 
 </script>`
 
 const set = (page, more) => page.evaluate((m) => Object.assign(window.storyState, m), more)
-const sent = (page) => page.evaluate(() => window.__storyCmds.splice(0))
+const heard = (page) => page.evaluate(() => window.__storyCmds.splice(0))
+// What lies over the game's panels has a check of its own and is left out of the others.
+const COVERS = /^(reading|screen):/
+const sent = async (page) => (await heard(page)).filter((line) => !COVERS.test(line))
 const shown = (page, what) => page.locator(what).isVisible()
 const gone = (page, what) => page.locator(what).waitFor({ state: 'hidden', timeout: 3000 })
 const seenSoon = (page, what) => page.locator(what).first().waitFor({ state: 'visible', timeout: 4000 })
@@ -502,6 +505,19 @@ const checks = {
     return page
   },
 
+  async 'the game hears what lies over its panels'() {
+    const page = await open({ now: state(at('bixby')) })
+    await seenSoon(page, '.wl-guide')
+    assert.deepEqual((await heard(page)).filter((line) => COVERS.test(line)), ['reading:1'], 'a card about a place')
+    await page.evaluate(() => wanderlustScreen.open('trip'))
+    await still(page)
+    assert.ok((await heard(page)).includes('screen:1'), 'the screen')
+    await page.evaluate(() => wanderlustScreen.close())
+    await still(page)
+    assert.deepEqual((await heard(page)).filter((line) => COVERS.test(line)), ['screen:0'], 'once, when it goes')
+    await page.context().close()
+  },
+
   async 'the guide comes once to each place'() {
     const page = await open({ seen: { seen: ['garrapata'], stamps: 11 }, now: state(at('garrapata')) })
     await page.waitForTimeout(700)
@@ -576,6 +592,32 @@ const checks = {
     await gone(page, '[data-tab=screen]')
     await page.waitForTimeout(500)
     assert.equal(await shown(page, '.wl-guide'), false)
+    return page
+  },
+
+  async 'who takes the trip: faces, where a build has some'() {
+    const page = await open({ now: state({ traveller: traveller() }) })
+    await seenSoon(page, '.wl-trav')
+    await still(page)
+    assert.equal(await page.locator('.wl-trav-face').count(), 0)
+    const faces = (all, face) => ({ face, choices: { ...traveller().choices, face: all.map((id) => ({ id })) } })
+    await page.evaluate(() => (window.storyState.traveller.open = false))
+    await gone(page, '.wl-trav')
+    await set(page, { traveller: traveller(faces(['p001', 'p002', 'p003'], 'p001')) })
+    await seenSoon(page, '.wl-trav')
+    assert.ok(await shown(page, '.wl-choice-face'))
+    assert.deepEqual(await page.locator('.wl-trav-face').allTextContents(), ['1', '2', '3'])
+    assert.equal(await page.locator('.wl-trav-face[aria-checked=true]').getAttribute('data-id'), 'p001')
+    await sent(page)
+    await page.locator('.wl-trav-face').nth(2).click()
+    assert.deepEqual(await sent(page), ['traveller:face:p003'])
+    // The other figure has others, and one alone is no choice.
+    await answer(page, { who: 'pm', ...faces(['p004', 'p005'], 'p005') })
+    await still(page)
+    assert.equal(await page.locator('.wl-trav-face[aria-checked=true]').getAttribute('data-id'), 'p005')
+    await answer(page, faces(['p004'], 'p004'))
+    await still(page)
+    assert.equal(await shown(page, '.wl-choice-face'), false)
     return page
   },
 

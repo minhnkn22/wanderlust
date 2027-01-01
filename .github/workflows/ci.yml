@@ -27,6 +27,10 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Nobody private is in this repository
+        run: |
+          python3 places/bixby/tests/cast_private.py
+          python3 places/bixby/tools/cast.py check
       - name: Driving and handling
         run: npm run test:handling
       - name: Actions, shoreline and ocean

@@ -1,27 +1,33 @@
-// node publish.mjs PAGE PLACE [--days 30] [--lean]: lays a finished page (pack.mjs) where a server hands it out, beside the ones before.
+// node publish.mjs PAGE PLACE [--days 30] [--lean] [--shared]: lays a finished page (pack.mjs) where a server hands it out, beside the ones before.
 //
 //   PLACE/index.html            says which version counts now, and is written last
-//   PLACE/v-1a2b3c4d5e6f/       the game: everything of the page but its parts
+//   PLACE/v-1a2b3c4d5e6f/       the game: everything of the page but its parts (and shared pieces)
 //   PLACE/part-5e6f7a8b9c0d/    each folder (or .pck) of what comes while somebody plays
+//   PLACE/p/<20-hex>(.br)       (--shared) content-addressed pack pieces shared across versions
 //
-// A folder is named after what is in it and never changes. So who has a page open goes on with its own parts while a newer version is laid beside it, and who comes again fetches only the
-// folders that actually changed — unchanged stretches, scans and parcels keep their exact address and stay cached. serve.mjs tells a browser that it need not ask for these files a second time.
+// A folder or piece is named after what is in it and never changes. So who has a page open goes on with its own parts while a newer version is laid beside it, and who comes again fetches only
+// what actually changed. serve.mjs marks v-*, part-* and p/<hash> immutable.
 //
-// A version is taken away only so many days after a newer one took its place, because nobody can know who still has it open: they would drive to where the road is and find it gone. What two
-// versions have in common is one file with two names and takes its room once. What else lies in PLACE is left alone.
+// A version is taken away only so many days after a newer one took its place, and shared pieces in p/ are removed only when no kept version in versions.json still references them.
+// What two versions have in common is one file with two names and takes its room once. What else lies in PLACE is left alone.
 //
 // --lean leaves out every file that lies there packed too: about a third of the room, for a place that is far away or nearly full. serve.mjs hands such a page out, an ordinary file server does not.
-import { constants, cpSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { constants, copyFileSync, cpSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { brotliCompressSync } from 'node:zlib'
+import { brotliCompressSync, brotliDecompressSync } from 'node:zlib'
 
 export const VERSION = /^(?:v|parts|part)-[0-9a-f]{12}$/
+export const PIECE = /^[0-9a-f]{20}$/
+const PIECE_FILE = /^([a-z0-9_.-]+\.pck\.\d+)(\.br)?$/i
 
-function mark(folder, names) {
+const sha = (bytes) => createHash('sha256').update(bytes).digest()
+
+function mark(folder, names, extra = '') {
   const all = createHash('sha256')
-  for (const name of names) all.update(name + '\0').update(createHash('sha256').update(readFileSync(join(folder, name))).digest())
+  for (const name of names) all.update(name + '\0').update(sha(readFileSync(join(folder, name))))
+  if (extra) all.update(extra)
   return all.digest('hex').slice(0, 12)
 }
 
@@ -59,35 +65,99 @@ function partFolders(parts) {
   return [...new Set(Object.values(parts))]
 }
 
-export function publish(page, place, days = 30, today = Date.now(), lean = false) {
+// Move pack pieces into PLACE/p/<20-hex>(.br) keyed by uncompressed content hash so lean
+// and full publishes share identical IDs, and rewrite pieces.js to point at ../p/<20-hex>.
+function sharePieces(page, place, rest) {
+  const byName = new Map()
+  for (const f of rest) {
+    const m = PIECE_FILE.exec(f)
+    if (!m) continue
+    const [, name, br] = m
+    let entry = byName.get(name)
+    if (!entry) { entry = { raw: null, br: null }; byName.set(name, entry) }
+    if (br) entry.br = f
+    else entry.raw = f
+  }
+  const shelf = join(place, 'p')
+  mkdirSync(shelf, { recursive: true })
+  const names = new Map()
+  const ids = new Set()
+  const copyVerified = (src, dest, expectRawId = null) => {
+    const check = () => {
+      if (!existsSync(dest)) return false
+      if (!expectRawId) return true
+      return sha(readFileSync(dest)).toString('hex').startsWith(expectRawId)
+    }
+    if (!check()) {
+      copyFileSync(src, dest + '.new', constants.COPYFILE_FICLONE)
+      renameSync(dest + '.new', dest)
+      if (!check()) throw new Error(`The copy of ${src} is damaged`)
+    }
+  }
+  for (const [name, entry] of byName) {
+    const rawBytes = entry.raw
+      ? readFileSync(join(page, entry.raw))
+      : brotliDecompressSync(readFileSync(join(page, entry.br)))
+    const id = sha(rawBytes).toString('hex').slice(0, 20)
+    if (entry.raw) copyVerified(join(page, entry.raw), join(shelf, id), id)
+    if (entry.br) copyVerified(join(page, entry.br), join(shelf, id + '.br'))
+    names.set(name, '../p/' + id)
+    ids.add(id)
+  }
+  const rawPiecesPath = join(page, 'pieces.js')
+  const brPiecesPath = join(page, 'pieces.js.br')
+  const listText = existsSync(rawPiecesPath)
+    ? readFileSync(rawPiecesPath, 'utf8')
+    : existsSync(brPiecesPath)
+    ? brotliDecompressSync(readFileSync(brPiecesPath)).toString('utf8')
+    : null
+  const rewritten = listText === null ? null : listText.replace(/"([a-z0-9_.-]+\.pck\.\d+)"/gi, (_, name) => {
+    if (!names.has(name)) throw new Error(`Missing piece ${name}`)
+    return JSON.stringify(names.get(name))
+  })
+  return { rewritten, ids: [...ids].sort() }
+}
+
+export function publish(page, place, days = 30, today = Date.now(), lean = false, shared = false) {
   if (!(days >= 0)) throw new Error('--days: a number, please')
   page = resolve(page)
   place = resolve(place)
   const found = files(page), packed = new Set(found.filter((f) => f.endsWith('.br')))
-  const all = lean ? found.filter((f) => !packed.has(f + '.br')) : found, parts = all.filter((f) => f.startsWith('parts/')), rest = all.filter((f) => !f.startsWith('parts/') && !f.startsWith('index.html'))
+  const all = lean ? found.filter((f) => !packed.has(f + '.br')) : found
+  const parts = all.filter((f) => f.startsWith('parts/'))
+  const rest = all.filter((f) => !f.startsWith('parts/') && !f.startsWith('index.html'))
   const html = readFileSync(join(page, 'index.html'), 'utf8')
   if (html.split('<head>').length !== 2) throw new Error('index.html: no head, or two')
   mkdirSync(place, { recursive: true })
   const book = join(place, 'versions.json')
   const before = existsSync(book) ? JSON.parse(readFileSync(book, 'utf8')) : []
 
+  let sharedInfo = null
+  if (shared) sharedInfo = sharePieces(page, place, rest)
+
+  const pageName = 'v-' + mark(page, rest, shared ? 'shared' : '')
   const layPage = (name) => {
     if (existsSync(join(place, name))) return false
     const half = join(place, '.half-' + name)
     rmSync(half, { recursive: true, force: true })
+    mkdirSync(half, { recursive: true })
     const prevPage = before.length && before[0].page
-    for (const f of rest) {
+    const ownFiles = shared ? rest.filter((f) => !PIECE_FILE.test(f) && !/^pieces\.js(\.br)?$/.test(f)) : rest
+    for (const f of ownFiles) {
       const to = join(half, f), whole = join(page, f)
       const old = prevPage && join(place, prevPage, f)
       mkdirSync(dirname(to), { recursive: true })
       if (old && existsSync(old) && statSync(old).size === statSync(whole).size && readFileSync(old).equals(readFileSync(whole))) linkSync(old, to)
       else cpSync(whole, to, { mode: constants.COPYFILE_FICLONE, preserveTimestamps: true })
     }
+    if (shared && sharedInfo.rewritten !== null) {
+      if (!lean) writeFileSync(join(half, 'pieces.js'), sharedInfo.rewritten)
+      if (packed.has('pieces.js.br') || lean) writeFileSync(join(half, 'pieces.js.br'), brotliCompressSync(sharedInfo.rewritten))
+    }
     renameSync(half, join(place, name))
     return true
   }
 
-  const pageName = 'v-' + mark(page, rest)
   const freshPage = layPage(pageName)
 
   const groups = groupParts(parts)
@@ -98,7 +168,7 @@ export function publish(page, place, days = 30, today = Date.now(), lean = false
   for (const key of [...groups.keys()].sort()) {
     const items = groups.get(key).sort((a, b) => a.local.localeCompare(b.local))
     const hash = createHash('sha256')
-    for (const item of items) hash.update(item.local + '\0').update(createHash('sha256').update(readFileSync(join(page, item.src))).digest())
+    for (const item of items) hash.update(item.local + '\0').update(sha(readFileSync(join(page, item.src))))
     const folder = 'part-' + hash.digest('hex').slice(0, 12)
     const isPck = items[0].isPck
     partsFolders[key] = folder
@@ -121,7 +191,11 @@ export function publish(page, place, days = 30, today = Date.now(), lean = false
     }
   }
 
-  const now = { page: pageName, parts: parts.length ? partsFolders : null }
+  const now = {
+    page: pageName,
+    parts: parts.length ? partsFolders : null,
+    ...(shared ? { pieces: sharedInfo.ids } : {}),
+  }
   const fresh = [freshPage, freshParts]
   const rows = [now, ...before.filter((v) => v.page !== now.page || !sameParts(v.parts, now.parts)).map((v) => ({ ...v, until: v.until ?? new Date(today).toISOString() }))]
   const versions = rows.filter((v) => !v.until || today - Date.parse(v.until) < days * 86400e3)
@@ -133,12 +207,31 @@ export function publish(page, place, days = 30, today = Date.now(), lean = false
   const wanted = new Set(versions.flatMap((v) => [v.page, ...partFolders(v.parts)]))
   const gone = readdirSync(place).filter((name) => VERSION.test(name) && !wanted.has(name))
   for (const name of gone) rmSync(join(place, name), { recursive: true })
+
+  // Remove shared pieces from p/ only when no kept version in versions.json references them.
+  const pool = join(place, 'p')
+  if (existsSync(pool)) {
+    const wantedPieces = new Set(versions.flatMap((v) => v.pieces ?? []))
+    for (const name of readdirSync(pool)) {
+      const base = name.endsWith('.br') ? name.slice(0, -3) : name
+      if (!PIECE.test(base) || wantedPieces.has(base)) continue
+      rmSync(join(pool, name))
+      gone.push('p/' + name)
+    }
+  }
   return { now, fresh, gone }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const args = process.argv.slice(2), at = args.indexOf('--days')
-  const { now, fresh, gone } = publish(args[0], args[1], at < 0 ? 30 : Number(args[at + 1]), Date.now(), args.includes('--lean'))
+  const { now, fresh, gone } = publish(
+    args[0],
+    args[1],
+    at < 0 ? 30 : Number(args[at + 1]),
+    Date.now(),
+    args.includes('--lean'),
+    args.includes('--shared'),
+  )
   const nParts = now.parts ? Object.keys(now.parts).length : 0
-  console.log(`${now.page}${fresh[0] ? ' is new' : ''}, ${nParts ? `${nParts} part groups` : 'no parts'}${fresh[1] ? ' (updated)' : ''}${gone.length ? `; taken away: ${gone.join(' ')}` : ''}`)
+  console.log(`${now.page}${fresh[0] ? ' is new' : ''}, ${nParts ? `${nParts} part groups` : 'no parts'}${fresh[1] ? ' (updated)' : ''}${now.pieces ? `, ${now.pieces.length} shared pieces` : ''}${gone.length ? `; taken away: ${gone.join(' ')}` : ''}`)
 }

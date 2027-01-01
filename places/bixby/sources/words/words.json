@@ -59,6 +59,7 @@
     "name": "Name",
     "name_hint": "Your name",
     "figure": "Figure",
+    "face": "Face",
     "woman": "Woman",
     "man": "Man",
     "skin": "Skin tone",
@@ -179,6 +180,7 @@
       "next": "Next",
       "map": "Map",
       "guide": "Guide",
+      "journal": "Journal",
       "speed": "Speed",
       "keys": "Keys",
       "screen": "Screen"

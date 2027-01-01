@@ -85,7 +85,7 @@ func screen() -> void:
 	check(t.open and t.for_page().first, "After the film one chooses")
 	cmd.call("here")
 	var seen: Dictionary = t.for_page()
-	check(seen.choices.who == ["pf", "pm"] and seen.choices.keys().size() == 6 and JSON.parse_string(JSON.stringify(seen)) != null, "The page hears what there is")
+	check(seen.choices.who == ["pf", "pm"] and seen.choices.keys().size() == (7 if seen.choices.has("face") else 6) and JSON.parse_string(JSON.stringify(seen)) != null, "The page hears what there is")
 	var words: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/words.json")).traveller.swatches
 	for part: String in words:
 		check(seen.choices[part].map(func(one): return one.name) == words[part], "The colours of %s lie in the order of their words" % part)
@@ -118,7 +118,7 @@ func screen() -> void:
 	# The other figure, in clothes of its own unless one has chosen some.
 	cmd.call("who:pm")
 	_on(game, 0.2)
-	check(game.who == "pm" and _tint(game, "skin") == "deep", "What was chosen goes over to the other figure")
+	check(game.who == "pm" and _tint(game, "top") == "rust" and (_tint(game, "skin") == "deep" or t.face != ""), "What was chosen goes over to the other figure")
 	cmd.call("reset")
 	check(t.look == t.first_look("pm"), "Reset gives back its own clothes")
 	cmd.call("who:pf")

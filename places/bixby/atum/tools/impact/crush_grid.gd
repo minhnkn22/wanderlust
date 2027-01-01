@@ -6,6 +6,30 @@ const FILE := "res://tools/impact/crush_grid.bin"
 const FIELDS := ["from", "size", "many", "step", "near", "top", "lid", "room"]
 static var _grids: Dictionary
 
+# Wheel centres and radii from the same 12.0 sheets as the grid. The later
+# alignment of these axles changes the rollover before the shop or column.
+const AXLES := {
+	"defender_110": {
+		"wheel-rl": [0.3849, 1.3925], "wheel-rr": [0.3849, 1.4015],
+		"wheel-fl": [0.3895, -1.4015], "wheel-fr": [0.3895, -1.3925],
+	},
+	"volvo_s90": {"wheel-fl": [0.3626, -1.4701], "wheel-fr": [0.3595, -1.4709]},
+}
+
+static func fit_wheels(car, dents: Wreck) -> void:
+	var axles: Dictionary = AXLES.get(dents.folder.get_file(), {})
+	if axles.is_empty(): return
+	# Car.open reads a private sheet. The wreck's wheel table is shared.
+	dents.form.wheels = dents.form.wheels.duplicate()
+	for key in axles:
+		var part: Dictionary = car.sheet.parts[key]
+		part.radius = axles[key][0]
+		part.pivot[1] = part.radius
+		part.pivot[2] = axles[key][1]
+		dents.form.wheels[key] = {"at": Vector3(part.pivot[0], part.pivot[1], part.pivot[2]), "radius": part.radius}
+	car.axle = car.axles(car.sheet)
+
+
 static func for_car(folder: String) -> Dictionary:
 	if _grids.is_empty():
 		var source := FileAccess.open(FILE, FileAccess.READ)

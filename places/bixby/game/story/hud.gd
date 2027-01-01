@@ -104,6 +104,10 @@ var _directions := Directions.new()
 var quiet := false
 ## Nothing but the world, until the player asks for the words again.
 var hidden := false
+## The page shows a card about a real place, or the car's screen, where our own card is: that waits behind it.
+var reading := false
+## The car's screen is open. It tells the hour, the charge and the next stop itself.
+var screen := false
 ## Changing surveys under the same moving car should not change the player's view.
 var driving_across := false
 var _cruised := 0.0
@@ -132,8 +136,8 @@ func setup(for_game) -> void:
 	guide.visible = false
 	var tabs: Dictionary = Words.at("hud.tabs")
 	for row in [["trip", stats, SIDE_TOP, Vector2(1, 0)], ["next", cue, SIDE_TOP, Vector2(1, 0)], ["map", chart, SIDE_LEFT, Vector2(1, 0)], ["guide", card, SIDE_RIGHT, Vector2(0, 0)],
-			["speed", pace, SIDE_RIGHT, Vector2(0, 0)], ["keys", tools, SIDE_BOTTOM, Vector2(1, 0)]]:
-		tuck.add(row[0], row[1], tabs[row[0]], row[2], row[3])
+			["speed", pace, SIDE_RIGHT, Vector2(1, 0)], ["keys", tools, SIDE_BOTTOM, Vector2(1, 0)]]:
+		tuck.add(row[0], row[1], tabs["journal" if row[0] == "guide" else row[0]], row[2], row[3])
 	tuck.hides = Words.line("hud.tuck")
 	tuck.changed.connect(func(_id, _away): game._save_now.call_deferred())
 	glass.add_child(tuck)
@@ -455,10 +459,11 @@ func show_now(dt: float) -> void:
 	for part in [logo, lesson, tools]: _fade(part, not quiet, dt)
 	# The way ahead stays in sight on the open road.
 	_fade(chart, true, dt)
-	_fade(stats, not quiet or low, dt)
-	_fade(card, not quiet or (long_directions != "" and (_directions_left > 0.0 or float(leg.get("metres", INF)) < SOON)), dt)
+	_fade(stats, not screen and (not quiet or low), dt)
+	_fade(card, not reading and not screen and (not quiet or (long_directions != "" and (_directions_left > 0.0 or float(leg.get("metres", INF)) < SOON))), dt)
 	_fade(hint, not quiet or (_brief and not urgent.is_empty()), dt)
-	for part in [cue, pace]: _fade(part, true, dt)
+	_fade(cue, not screen, dt)
+	_fade(pace, true, dt)
 	# Whose map and pictures these are is told at all times, and beside the keys if the words are hidden.
 	_fade(source, true, dt, guide.visible)
 	notice.show_rows([[["", _notice, 1.0]]] if _notice_left > 0.0 else [])
@@ -522,7 +527,7 @@ func _lay_out(size: Vector2, dt := 0.0) -> void:
 	hint.position = Vector2((wide - hint.size.x) * 0.5, tall - hint.size.y - lerpf(24.0, 76.0, tools.modulate.a if tools.visible and not tuck.is_away("keys") else 0.0))
 	counter.size = counter.custom_minimum_size
 	counter.position = Vector2((wide - counter.size.x) * 0.5, (tall - counter.size.y) * 0.5)
-	notice.position = Vector2((wide - notice.size.x) * 0.5, lerpf(tall - 24.0, hint.position.y - 12.0, hint.modulate.a if hint.visible else 0.0) - notice.size.y)
+	notice.position = Vector2((wide - notice.size.x) * 0.5, lerpf(hint.position.y + hint.size.y, hint.position.y - 12.0, hint.modulate.a if hint.visible else 0.0) - notice.size.y)
 	guide.position = Vector2((wide - guide.size.x) * 0.5, (tall - guide.size.y) * 0.5)
 	stops_panel.position = Vector2((wide - stops_panel.size.x) * 0.5, (tall - stops_panel.size.y) * 0.5)
 	tuck.lay(Vector2(wide, tall), dt)

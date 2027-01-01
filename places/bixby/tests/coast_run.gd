@@ -90,7 +90,8 @@ func run() -> void:
 		return
 	trip.hour = 16.43 if leg == "big_sur" else 9.6
 	if leg == "big_sur": trip.battery = 73.5
-	game.act("auto")
+	# The car alone. What the whole autopilot does on foot is for tests/take_time.gd.
+	game._drive_on()
 	await drive_to_hotel(args)
 
 

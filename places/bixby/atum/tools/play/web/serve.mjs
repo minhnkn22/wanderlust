@@ -2,12 +2,13 @@
 // this only sends files. It listens on this computer alone unless told otherwise; `tailscale serve --bg --https=8450 http://127.0.0.1:8020` shows it to a private network.
 import { createServer } from 'node:http'
 import { closeSync, createReadStream, existsSync, fstatSync, openSync, realpathSync, statSync } from 'node:fs'
-import { extname, join, sep } from 'node:path'
+import { extname, join, resolve, sep } from 'node:path'
 import { pipeline } from 'node:stream'
 import { pathToFileURL } from 'node:url'
 import { createBrotliDecompress } from 'node:zlib'
-import { VERSION } from './publish.mjs'
+import { PIECE, VERSION } from './publish.mjs'
 
+const STREAM_HIGH_WATER_MARK = 256 * 1024
 const KINDS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.png': 'image/png', '.json': 'application/json', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp4': 'video/mp4' }
 
 // "gzip, br;q=0" names br to refuse it, and * stands for whatever is not named.
@@ -23,6 +24,12 @@ export function part(said, size) {
   const first = a ? Number(a) : Math.max(size - Number(b), 0), last = a && b ? Math.min(Number(b), size - 1) : size - 1
   if (a && b && Number(b) < Number(a)) return null
   return first <= last && first < size ? [first, last] : false
+}
+
+function isImmutable(relPath) {
+  const parts = relPath.split(sep)
+  if (parts.slice(0, -1).some((one) => VERSION.test(one))) return true
+  return parts.length >= 2 && parts.at(-2) === 'p' && PIECE.test(parts.at(-1))
 }
 
 export function handler(folder) {
@@ -57,9 +64,15 @@ export function handler(folder) {
     const unpack = from === null && (from = open(file + '.br')) !== null
     if (from === null) return answer.writeHead(404).end()
     const { size, mtimeMs } = fstatSync(from)
-    // The names stay the same from one build to the next, so a browser asks each time whether its copy still holds, and gets no bytes if it does. A folder of publish.mjs never changes.
+    // The names stay the same from one build to the next, so a browser asks each time whether its copy still holds, and gets no bytes if it does. Versioned folders and shared p/<hash> pieces never change.
     const mark = `"${unpack ? 'u' : ''}${size.toString(36)}-${Math.floor(mtimeMs).toString(36)}"`
-    const heads = { 'content-type': KINDS[extname(file)] ?? 'application/octet-stream', 'cache-control': file.slice(root.length + 1).split(sep).slice(0, -1).some((one) => VERSION.test(one)) ? 'public, max-age=31536000, immutable' : 'no-cache', etag: mark, vary: 'accept-encoding', 'x-content-type-options': 'nosniff' }
+    const heads = {
+      'content-type': KINDS[extname(file)] ?? 'application/octet-stream',
+      'cache-control': isImmutable(file.slice(root.length + 1)) ? 'public, max-age=31536000, immutable' : 'no-cache',
+      etag: mark,
+      vary: 'accept-encoding',
+      'x-content-type-options': 'nosniff',
+    }
     if (ask.headers['if-none-match'] === mark) { closeSync(from); return answer.writeHead(304, heads).end() }
     // Parts are only of files that lie there as they are.
     const plain = !unpack && !packed
@@ -73,13 +86,15 @@ export function handler(folder) {
     }
     answer.writeHead(200, { ...heads, ...(unpack ? {} : { 'content-length': size }), ...(packed ? { 'content-encoding': 'br' } : {}) })
     if (ask.method === 'HEAD') { closeSync(from); return answer.end() }
-    pipeline([createReadStream(null, { fd: from }), ...(unpack ? [createBrotliDecompress()] : []), answer], () => {})
+    pipeline([createReadStream(null, { fd: from, highWaterMark: STREAM_HIGH_WATER_MARK }), ...(unpack ? [createBrotliDecompress()] : []), answer], () => {})
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const args = process.argv.slice(2)
   const told = (name, otherwise) => (args.includes(name) ? args[args.indexOf(name) + 1] : otherwise)
   const port = Number(told('--port', 8020)), host = told('--host', '127.0.0.1')
-  createServer(handler(args[0])).listen(port, host, () => console.log(`http://${host}:${port}/`))
+  const server = createServer(handler(args[0]))
+  server.keepAliveTimeout = 30000
+  server.listen(port, host, () => console.log(`http://${host}:${port}/`))
 }

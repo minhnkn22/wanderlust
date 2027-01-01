@@ -46,6 +46,20 @@ several down.
 | `read_motion.py` | Blender's part: how each bone lies in each frame, as plain arrays |
 | `standing_view.gd` | A sheet of moments |
 
+## Somebody at arm's length
+
+`performer.py` makes what [`people/performer.gd`](../../addons/anka_world/people/PERFORMER.md) reads. Its functions take a head, its brows and hair, an outfit and a recording, in the form that the file describes at the top:
+
+```python
+from performer import Rig, person, clothes, motion
+rig = Rig({"Hips": [0, 0.98, 0], ...})                   # where the joints of a body lie at rest, one for women and one for men
+person(FOLDER, "somebody", rig, "PACKS/somebody")        # head.bin. Thins the hair, brings the shapes of the face into a picture
+clothes("outfit.cast.bin", rig, "PACKS/clothes/m_shirt") # body.bin. picture.webp.bin and relief.webp.bin lie beside it
+```
+
+Everything is stretched over the joints of the recording here, once, so that recorded turns fit without reckoning in the game. A head of somebody who has not agreed to be published stays outside a public repository, and so does
+everything made of it. `made_up.gd` writes people of balls in the same form, for tests.
+
 ## A day at a place
 
 ```sh

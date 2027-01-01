@@ -187,7 +187,8 @@ func shine(pane: Dictionary) -> Vector3:
 # anka_shop_lamp: by what is sold there, where pictures of goods stand in the shops.
 func _shop_lamp(seed_: float) -> Vector3:
 	var rows: float = _told("anka_front_word_rows", 0.0)
-	var trade: int = _told("anka_front_trade", PackedInt32Array([-1]))[mini(int(fposmod(seed_ * 3.0, 1.0) * rows * 0.9999), 47)] if rows > 0.0 else -1
+	var trades: PackedInt32Array = _told("anka_front_trade", PackedInt32Array([-1]))
+	var trade: int = trades[mini(int(fposmod(seed_ * 3.0, 1.0) * rows * 0.9999), trades.size() - 1)] if rows > 0.0 else -1
 	if trade < 0: trade = int(dice(seed_, SHOP[0], SHOP[1] + Vector2(31.0, 31.0)) * float(_told("anka_front_goods_kinds", 0.0)) * 0.9999)
 	var roll := dice(seed_, SHOP[0], Vector2(0.0, 18.0))
 	var warm := clampf((_told("anka_front_warm", PackedFloat32Array([0.5]))[mini(trade, 15)]) + (roll - 0.5) * 0.35, 0.0, 1.0)

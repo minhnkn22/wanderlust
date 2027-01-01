@@ -217,6 +217,52 @@ class Bake:
         if crown: made.append((y, crown, 1, style["crown"], None))
         return made, y
 
+    def traced(self, edges, roles, zones, traces):
+        """Fit counted bays to one storey zone of one actual wall. Read either way round the ring."""
+        given = {}
+        for trace in traces:
+            start, end = (np.asarray(trace[k], float) for k in ("from", "to"))
+            if any(p.shape != (2,) or not np.isfinite(p).all() for p in (start, end)):
+                raise ValueError("A wall needs two finite points on the map")
+            found = [(i, reverse) for i, edge in enumerate(edges)
+                     for reverse, (a, b) in enumerate((edge, edge[::-1]))
+                     if max(np.linalg.norm(a - start), np.linalg.norm(b - end)) <= 0.1]
+            if len(found) != 1:
+                raise ValueError(f"Measured wall {start} to {end} must match one edge within 10 cm")
+            i, reverse = found[0]
+            role, length = roles[i]
+            index = trace["zone"]
+            if role == "party" or i in given or type(index) is not int or not 0 <= index < len(zones):
+                raise ValueError("Expected one trace per exposed wall and an existing zone")
+            y, high, floors, _, paint = zones[index]
+
+            def openings(original):
+                cells = original[::-1] if reverse else original
+                if not cells or any(name not in self.least or not np.isfinite(w) or w <= 0 for name, w in cells):
+                    raise ValueError("Unknown bay or invalid width")
+                total = sum(w for name, w in cells)
+                if abs(total - length) > 0.02 * length:
+                    raise ValueError("Sum of traced widths must agree with the mapped length within 2%")
+                if any(w * length / total < max(0.021, self.least[name]) or high < self.tall[name] for name, w in cells):
+                    raise ValueError("A traced opening cannot fit in the wall")
+                return {"front": {"walls": [{"long": length, "cells": cells}]}}
+
+            bands = trace.get("bands", [{"floors": floors}])
+            rows = openings(trace["cells"])
+            at, made = 0, []
+            for band in bands:
+                n = band["floors"]
+                colour = band.get("palette", paint)
+                if type(n) is not int or n <= 0 or (colour is not None and colour not in self.palettes):
+                    raise ValueError("Expected a positive floor count and a known palette")
+                course = openings(band["cells"]) if "cells" in band else rows
+                made.append((y + at * high, high, n, course, colour))
+                at += n
+            if at != floors:
+                raise ValueError("Colour bands must cover the whole zone")
+            given[i] = zones[:index] + made + zones[index + 1:]
+        return given
+
     def house(self, row, r, style_name, choice, near):
         style = taken(self.styles["styles"], style_name)
         dice = random.Random(f"{row['id']} {r['ring'][0].tolist()}")
@@ -262,19 +308,21 @@ class Bake:
                 out = np.array([-(b - a)[1], (b - a)[0]]) / max(x[1], 1e-9)
                 beside = {roles[k - 1][0], roles[(k + 1) % len(roles)][0]}
                 if x[0] == "side" and x[1] > 2.5 and "front" in beside and all(near(Point((a + b) / 2 + out * s), r) is None for s in (1.5, 3.0, 4.5)): x[0] = "corner"
+        traces = self.traced(edges, roles, zones, choice.get("traces", []))
         unit = style.get("unit")
         painted = {}
         self.boxes += [(*b, *a, top, foot) for (a, b), x in zip(edges, roles) if x[1] > 0.02]
         for k, ((a, b), (role, long)) in enumerate(zip(edges, roles)):
             count = max(1, round(long / unit)) if unit and role in ("front", "back") and long > 1.5 * unit else 1
             if style.get("pair") and role in ("front", "back") and long > 7: count = 2
+            if k in traces and count != 1: raise ValueError("Use one unbroken edge for a traced wall")
             for i in range(count):
                 p, q = a + (b - a) * i / count, a + (b - a) * (i + 1) / count
                 # Both ends of a unit that goes through the block wear one colour.
                 key = i if role == "front" else count - 1 - i
                 look = painted.setdefault((key, count), dice.choice(options)) if count > 2 and style.get("motley", True) else base
                 # The two halves of a pair look at each other in a mirror.
-                self.wall(section, look, p, q, zones, role, dice, bool(style.get("pair") and count == 2 and i))
+                self.wall(section, look, p, q, traces.get(k, zones), role, dice, bool(style.get("pair") and count == 2 and i))
         self.flat(section, [ring, *r["holes"]], deck, base, style.get("deck", 12))
         self.crown(section, style, base, ring, deck, top, dice, roles, edges, r["holes"])
 
@@ -405,6 +453,7 @@ def bake(town, styles, choice, out):
         if "height" in one: r = {**r, "top": row["foot"] + 0.3 + one["height"]}
         count[name] = count.get(name, 0) + 1
         if one.get("parts"):
+            if one.get("traces"): raise ValueError("A wall trace belongs to a single footprint")
             for lower, part in stacked(row, r, one["parts"]): work.house(lower, part, part["style"] or name, one, near)
         else: work.house(row, r, name, one, near)
         for screen in one.get("screens", []): work.screen(r["section"], screen)

@@ -13,8 +13,10 @@ const Cooling := preload("cooling.gd")
 var cooling: Cooling
 var transmission := 1. # remaining torque fraction after mount failure
 var _power := 1.
+var mechanical_power: float:
+	get: return transmission * _power
 var power: float:
-	get: return transmission * _power * (cooling.factor if cooling else 1.)
+	get: return mechanical_power * (cooling.factor if cooling else 1.)
 	set(value): _power = value
 var _drive := 0.
 # 6.0, independent drive units. Values are cumulative strain, before

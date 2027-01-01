@@ -14,7 +14,7 @@ void vertex() {
 	float lit = texelFetch(anka_front_kinds, ivec2(6, kind), 0).z;
 	float share = pane ? anka_front_lit * lit * texelFetch(anka_front_paint, ivec2(15, palette), 0).r : max(anka_front_lit * lit, 0.0) + step(0.02, anka_front_lit) * 0.6;
 	bool on = anka_dice(vec2(seed * 613.0, seed * 271.0 + 1.0)) < share && (pane || anka_dice(vec2(seed * 431.0, 6.0)) < anka_front_open);
-	int said = anka_front_word_rows > 0.0 ? anka_front_trade[min(anka_row(seed), 47)] : -1;
+	int said = anka_front_word_rows > 0.0 ? anka_front_trade[min(anka_row(seed), anka_front_trade.length() - 1)] : -1;
 	wide = length(MODEL_MATRIX[0].xyz);
 	lie = vec2(VERTEX.x * wide, VERTEX.z * length(MODEL_MATRIX[2].xyz));
 	tone = anka_shop_lamp(said, seed) * anka_front_lamp * smoothstep(0.12, 0.5, anka_front_lamp);

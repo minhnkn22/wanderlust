@@ -7,8 +7,9 @@ another module. Whoever is handed a thing and asks it something, as `audio/car_s
 A new module gets its row here, `| [name](name/README.md) | What it is |`. Which layer? One that serves whatever stands there, with light, weather, sound, picture, finish, measure, keys or feet, is a basic. One that
 is about things of one kind, or of several that have nothing to do with each other, is a thing. One that joins several kinds and keeps them going is a system. What knows a name, a coordinate or a story belongs to the place.
 
-What lies loose beside this page is no module, needs none, and is there for all: `origin.gdshaderinc` for patterns in a world that moves, `smaller.gdshaderinc` for how small a picture is drawn, in every renderer, `pictures.gd` for pictures from files, `pictures_pack.gd` which packs those for the graphics card, `threads.gd` for work on other threads, `matter.gd` with
-`matter.json` for what things are made of, `underfoot.gd`, which says what may be asked of the ground, and `blow.gd`, which says what a blow is and how whatever is hit answers.
+What lies loose beside this page is no module, needs none, and is there for all: `origin.gdshaderinc` for patterns in a world that moves, `finite.gdshaderinc` for places on the horizon that have no value, `smaller.gdshaderinc` for pixel scale, `pictures_pack.gd` for GPU textures, `pictures.gd` for pictures from files, `threads.gd` for work on other threads, `matter.gd` with
+`matter.json` for what things are made of, `underfoot.gd`, which says what may be asked of the ground, `blow.gd`, which says what a blow is and how whatever is hit answers, `surroundings.gd` for what paint and glass mirror, and
+`lamplight.gdshaderinc` for the light of street lamps on whatever they reach.
 
 ## Basics
 
@@ -21,13 +22,16 @@ Light, weather, sound, picture, finish, measure, keys and feet, for whatever sta
 | [display](display/README.md) | A sharp picture on dense screens |
 | [dressing](dressing/README.md) | Finishes put on a model by the names of its parts |
 | [environment](environment/README.md) | How much sky each spot sees, bounced light and lamps in rooms and under roofs, an eye that adapts, scanned surfaces |
-| [interface](interface/README.md) | Keys and their hints, marks, saves, photographs |
+| [interface](interface/README.md) | Keys and their hints, standing spots, marks, languages, lesson cards, saves, photographs |
 | [interior](interior/README.md) | Light that comes in through glass, and furnished rooms out of a file |
 | [journey](journey/README.md) | Needs, scaled clock, wallet, range, rest, notices, and a data-driven line of stops, steps, and contextual lessons |
-| lab | Records of a camera, a picture, the time and the memory that a frame takes |
+| [lab](lab/README.md) | Records of a camera, a picture, frame time and memory, missing glyphs, and automated story play-through (`walker.gd`) |
 | [lighting](lighting/README.md) | Sun, sky, air and exposure from one model |
 | [measuring](measuring/README.md) | What a finger points at, a tape between two points, and whether furniture fits |
+| [regard](regard/README.md) | Standing, visits and gestures paced by shared history |
 | [roomlight](roomlight/README.md) | Light that was baked for a room |
+| [spatial](spatial/README.md) | Neighbours in the horizontal plane, safe arrivals and reach through open space |
+| [stealth](stealth/README.md) | Senses, guards, group hunts, disguise evaluation, zones, offences and pursuit cooling |
 | [walking](walking/README.md) | A body on foot, and its way round things |
 | [weather](weather/README.md) | Rain, and what it wets |
 
@@ -39,18 +43,22 @@ What stands, grows, moves or is met, each for itself.
 | --- | --- |
 | [architecture](architecture/README.md) | Frames, panes, walls and lit windows for buildings whose shape is known |
 | [breaking](breaking/README.md) | Panes, crates and walls that come apart where they are hit |
+| [fighting](fighting/README.md) | Unarmed forms, freeflow strikes and counters, crowd turns and aimed throws |
 | [fronts](fronts/README.md) | Fronts and roofs for every building of a town |
 | [gestures](gestures/README.md) | What hands do beside driving, walking and sitting: a window, an arm on the sill |
 | [handling](handling/README.md) | Doors, curtains, taps, seats and small things to pick up |
+| [lagoon](lagoon/README.md) | Lakes, canals and pools with sloping shores |
 | [kerbside](kerbside/README.md) | Poles, wires, lamps, signs, bins and bridges beside the streets of a town, and its pavement |
 | [landscape](landscape/README.md) | Ground from a grid of heights, as far as one sees |
 | [outlook](outlook/README.md) | The view out of a window high up |
+| [paving](paving/README.md) | The level ground of a town: asphalt, pavers, kerbs, lawn and road paint from one table |
 | [people](people/README.md) | Skin, hair and clothes, and those who stand, sit and lie about |
 | [planting](planting/README.md) | Trees, shrubs and lawn known by place and kind |
 | [props](props/README.md) | Benches, lamps, boats, cables and beach things from their dimensions |
 | [reacting](reacting/README.md) | People who feel it when they are hit |
-| [roadside](roadside/README.md) | Street lamps, bins, fences and signs that can break loose |
+| [roadside](roadside/README.md) | What stands along streets, on beaches and in parks, including breakaway fixtures |
 | [shore](shore/README.md) | Sand that was walked on, and what the tide left |
+| [staging](staging/README.md) | Cut and moving cameras, cast blocking, timed dialogue and portrait lighting |
 | [stones](stones/README.md) | Scanned stones laid where a place has them |
 | [vegetation](vegetation/README.md) | Wild plants and litter near the eye, from a map of cover |
 | [vehicles](vehicles/README.md) | Whole cars, drawn, lit, sprung and driven |
@@ -63,6 +71,7 @@ Several kinds of things, joined and kept going.
 
 | Module | Is |
 | --- | --- |
+| [finish](finish/README.md) | A mapped town that opens with aged ground, weathered fronts, stocked shops, trees and litter |
 | [onward](onward/README.md) | A road longer than one place, driven without a stop |
 | [streets](streets/README.md) | A town out of a map: its lanes, its traffic, the player's car, its car parks and bridges, and the ground under all of them |
 

@@ -26,8 +26,8 @@ It reads `window.storyState`: `cruiseMph`, `cruiseMost`, `plate`, `clock`, `hour
 `traveller` holds the screen that chooses one's figure: whether it is open, who, the look, the name and what there is to choose from (`game/story/traveller.gd`, `for_page()`).
 
 It pushes onto `window.__storyCmds`: `act:auto`, `act:lights`, `act:window`, `cruise:set:MPH`, `plate:TEXT`, `track:ID`,
-`start_at:ID`, `did:opened_screen` (for the lesson about the screen), `music:duck:0|1`, `focus:0|1`. The last two are sent only when they change, however many parts want them.
-`traveller.js` sends `traveller:` with `open`, `here` (the panel is there), `who:ID`, `look:{json}`, `name:TEXT`, `turn:RADIANS`, `frame:x0:y0:x1:y1` (the part of
+`start_at:ID`, `did:opened_screen` (for the lesson about the screen), `music:duck:0|1`, `reading:0|1` and `screen:0|1` (a card about a place or the screen is there, and the game's own panels beneath it wait), `focus:0|1`. What ends in `0|1` is sent only when it changes, however many parts want it.
+`traveller.js` sends `traveller:` with `open`, `here` (the panel is there), `who:ID`, `face:ID` (only in builds with faces, `../CAST.md`), `look:{json}`, `name:TEXT`, `turn:RADIANS`, `frame:x0:y0:x1:y1` (the part of
 the picture that it leaves free), `surprise`, `reset` or `done`. If no panel answers within 12 seconds the trip goes on without it.
 
 Others call `window.wanderlustScreen`: `open(app?)`, `close()`, `toggle()`, `isOpen()`, `guide(id?)`, `key(event)`. An id of

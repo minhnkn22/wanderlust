@@ -390,7 +390,7 @@
 #wl .wl-trav-coming { min-height: 0; }
 #wl .wl-trav-coming:empty { display: none; }
 #wl .wl-choice { display: flex; flex-wrap: wrap; margin: 0 -6px; }
-#wl .wl-choice-figure { margin: 0; padding: 0.25em; gap: 0.25em; flex-wrap: nowrap; border-radius: 0.95em; background: var(--fill); }
+#wl .wl-choice-figure, #wl .wl-choice-face { margin: 0; padding: 0.25em; gap: 0.25em; flex-wrap: nowrap; border-radius: 0.95em; background: var(--fill); }
 #wl .wl-trav-who { flex: 1; min-height: 44px; border-radius: 0.75em; font-weight: 600; text-align: center; color: var(--soft); }
 #wl .wl-trav-who[aria-checked='true'] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 4px #06121e33; }
 /* The round spot is smaller than what a finger may touch. */

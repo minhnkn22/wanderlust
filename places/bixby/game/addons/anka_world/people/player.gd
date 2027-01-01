@@ -236,6 +236,16 @@ func step(dt: float, now: Dictionary) -> void:
 	_show(now.get("seen", "all"))
 	_shade.visible = how == "foot"
 	match how:
+		"astride":
+			var pillion: bool = now.get("pillion", false)
+			var seat: Dictionary = car.sheet.get("pillion" if pillion else "rider", {}) if car else now.get("rider", {})
+			if seat:
+				var bars := Transform3D.IDENTITY
+				if car:
+					at *= car.springs.body()
+					var fork: Dictionary = car._fork()
+					if fork and not pillion: bars = car.about(_point(fork.pivot), _point(fork.axis), car.bar_angle(fork))
+				_astride(at, seat, bars)
 		"car":
 			if car: at *= car.springs.body()
 			_actor.global_transform = at * Transform3D(HALF_TURN, Vector3.ZERO)
@@ -267,6 +277,66 @@ func step(dt: float, now: Dictionary) -> void:
 	if not _transfer.is_empty() and _crossed >= CROSSING:
 		_close()
 		finished.emit(how)
+
+
+static func _point(p: Array, side := 1.0) -> Vector3:
+	return Vector3(side * p[0], p[1], p[2])
+
+
+# Sheet coordinates face -Z. Fit in skeleton space so a bank, a sloping
+# road and the player's scale move all four contacts and the seat together.
+func _astride(at: Transform3D, seat: Dictionary, bars: Transform3D) -> void:
+	rig.reset_bone_poses()
+	_actor.global_transform = at * Transform3D(HALF_TURN.scaled(Vector3.ONE * _sheet.scale), Vector3.ZERO)
+	var pelvis := rig.find_bone("Bip01_Pelvis")
+	_actor.global_position += at * _point(seat.hip) - rig.to_global(rig.get_bone_global_pose(pelvis).origin)
+	var local := rig.global_transform.affine_inverse() * at
+	var spine := rig.find_bone("Bip01_Spine")
+	var pitch := Basis(local.basis.x.normalized(), -deg_to_rad(seat.get("lean", 0.0)))
+	var neck := rig.find_bone("Bip01_Neck")
+	var upright := rig.get_bone_global_pose(neck).basis
+	_rotate(spine, pitch * rig.get_bone_global_pose(spine).basis)
+	_rotate(neck, upright)
+	for i in 2:
+		var side := -1.0 if i == 0 else 1.0
+		var prefix := "Bip01_L_" if i == 0 else "Bip01_R_"
+		var leg := _legs[i]
+		var knee := Vector3(side * seat.get("knees", 0.18), 0.8, -1)
+		_reach(leg.hip, leg.shin, leg.foot, local * _point(seat.feet, side), local.basis * knee)
+		var upper := rig.find_bone(prefix + "UpperArm")
+		var arm := rig.find_bone(prefix + "Forearm")
+		var hand := rig.find_bone(prefix + "Hand")
+		var elbow := local.basis * Vector3(side * 0.55, -1, 0.25)
+		if not seat.has("grips"):
+			_reach(upper, arm, hand, local * _point(seat.hands, side), elbow)
+			continue
+		# As in tools/people/crowd.py hold(): the bar runs toward the
+		# thumb, just under the knuckles. Use this hand's measured span.
+		var a := rig.get_bone_rest(rig.find_bone(prefix + "Finger1")).origin
+		var b := rig.get_bone_rest(rig.find_bone(prefix + "Finger4")).origin
+		var span := (a + b) * 0.5
+		var grip := local * bars
+		var along := -(grip.basis * _point(seat.get("bar", [1, 0, 0]), side)).normalized()
+		var out := (grip.basis * Vector3(0, 0.98, 0.20)).slide(along).normalized()
+		var over := along.cross(out) * side
+		var wrist: Vector3 = grip * _point(seat.grips, side) + out * ((seat.get("tube", 0.017) + 0.017) * grip.basis.y.length()) - over * span.length() * 0.82
+		_reach(upper, arm, hand, wrist, elbow)
+		var axes := Basis(span, a - b, span.cross(a - b)).orthonormalized()
+		var target := Basis(over, along, over.cross(along)) * axes.transposed()
+		# Share the twist about the forearm with the wrist without moving
+		# the grip. Project the swing-twist quaternion onto the elbow axis.
+		var elbow_pose := rig.get_bone_global_pose(arm)
+		var wrist_pose := rig.get_bone_global_pose(hand)
+		var axis := (wrist_pose.origin - elbow_pose.origin).normalized()
+		var delta := (target * wrist_pose.basis.inverse()).get_rotation_quaternion()
+		var angle := 2.0 * atan2(Vector3(delta.x, delta.y, delta.z).dot(axis), delta.w)
+		_rotate(arm, Basis(axis, wrapf(angle, -PI, PI) * 0.5) * elbow_pose.basis)
+		_rotate(hand, target)
+		var fold := over.cross(-out).normalized()
+		for finger in range(1, 5):
+			for joint in 3:
+				var bone := rig.find_bone(prefix + "Finger%d%s" % [finger, ["", "1", "2"][joint]])
+				_rotate(bone, Basis(fold, deg_to_rad([48, 62, 42][joint])) * rig.get_bone_global_pose(bone).basis)
 
 
 ## Complete the current crossing immediately, even if the caller stops stepping.
@@ -458,30 +528,32 @@ func _walk(dt: float, at: Transform3D, now: Dictionary) -> void:
 # Two-link solve in skeleton space. Keep the captured ankle orientation so
 # the heel can rise around the planted toe.
 func _plant(leg: Leg, delta: Vector3, ahead: Vector3) -> void:
-	var thigh := rig.get_bone_global_pose(leg.hip)
-	var shin := rig.get_bone_global_pose(leg.shin)
-	var shoe := rig.get_bone_global_pose(leg.foot)
+	var inverse := rig.global_basis.inverse()
+	_reach(leg.hip, leg.shin, leg.foot, rig.get_bone_global_pose(leg.foot).origin + inverse * delta, inverse * ahead, true)
+
+
+func _reach(first: int, middle: int, end: int, goal: Vector3, forward: Vector3, captured := false) -> void:
+	var thigh := rig.get_bone_global_pose(first)
+	var shin := rig.get_bone_global_pose(middle)
+	var shoe := rig.get_bone_global_pose(end)
 	var a := thigh.origin
 	var b := shin.origin
 	var c := shoe.origin
-	var inverse := rig.global_basis.inverse()
-	var goal := c + inverse * delta
 	var axis := (goal - a).normalized()
 	var upper := a.distance_to(b)
 	var lower := b.distance_to(c)
 	var dist := clampf(a.distance_to(goal), absf(upper - lower) + 0.0001, upper + lower - 0.0001)
 	var along := (upper * upper + dist * dist - lower * lower) / (2.0 * dist)
 	var pole := (b - a).slide((c - a).normalized())
-	var forward := inverse * ahead
-	if pole.dot(forward) < 0.008: pole = forward
+	if not captured or pole.dot(forward) < 0.008: pole = forward
 	var knee := a + axis * along + pole.slide(axis).normalized() * sqrt(maxf(0, upper * upper - along * along))
 	thigh.basis = Basis(Quaternion((b - a).normalized(), (knee - a).normalized())) * thigh.basis
-	_rotate(leg.hip, thigh.basis)
-	shin = rig.get_bone_global_pose(leg.shin)
-	var moved := rig.get_bone_global_pose(leg.foot).origin
+	_rotate(first, thigh.basis)
+	shin = rig.get_bone_global_pose(middle)
+	var moved := rig.get_bone_global_pose(end).origin
 	shin.basis = Basis(Quaternion((moved - shin.origin).normalized(), (goal - shin.origin).normalized())) * shin.basis
-	_rotate(leg.shin, shin.basis)
-	_rotate(leg.foot, shoe.basis)
+	_rotate(middle, shin.basis)
+	_rotate(end, shoe.basis)
 
 
 func _rotate(bone: int, target: Basis) -> void:

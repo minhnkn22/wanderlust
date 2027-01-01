@@ -29,6 +29,10 @@ var _arm_for := 0.0
 var _ate := ""
 var _turn := 0.0
 var _drove := 0.0
+var _stood := 0.0
+## The stop that it drives past on its own side without a bay there, and how near it has come.
+var _passes := ""
+var _nearest := INF
 
 
 func setup(game) -> void: _game = game
@@ -125,17 +129,26 @@ func _in_car(dt: float) -> void:
 				_face_view()
 				if _turn > 1.6: _do("photo", 2.5)
 				return
-			if moves or _park(task): return
+			if _comes_nearer(task) or moves or _park(task): return
 			_do("leave", 1.2)
 			return
 		"leave":
-			if moves or _park(task): return
+			if _comes_nearer(task) or moves or _park(task): return
 			_do("leave", 1.2)
 			return
 	if _wants_out(task):
-		if moves or _park(task): return
+		if _comes_nearer(task) or moves or _park(task): return
 		_do("leave", 1.2)
 		return
+	if driver.parking_state() == "parked":
+		# It stands and nothing can be done from here: the place counts only from nearer by.
+		_stood += 0.25
+		if _stood > 6.0:
+			_stood = 0.0
+			var pin: Dictionary = _game.journey.pin_for_stop(_game.journey.line.stop_by_id(str(task.get("stop", ""))))
+			driver.rejoin(pin.at if pin.get("at", Vector3.INF).is_finite() and not pin.get("elsewhere", false) else Vector3.INF)
+		return
+	_stood = 0.0
 	if driver.driving_itself():
 		_drove += 0.25
 		return
@@ -172,12 +185,27 @@ func _near_stop(task: Dictionary) -> void:
 		opts.on_route = _game.ride.driver.route_to(opts.continue_to)
 		if opts.on_route.is_empty(): return
 	_parked_for = id
+	# Near enough to have arrived there.
+	var counts := maxf(float(pin.get("radius", 90.0)) * 0.85, 15.0)
 	for within: float in [18.0, 45.0, 90.0]:
-		opts.search_radius = within
-		if _game.ride.pull_in(at, opts).get("ok", false): return
-	if opts.has("on_route"): return
+		if within > counts and opts.get("search_radius", 0.0) >= counts: break
+		opts.search_radius = minf(within, counts)
+		var found: Dictionary = _game.ride.pull_in(at, opts)
+		if not found.get("ok", false): continue
+		# A bay may lie farther along the lane than the lane itself is from there.
+		if _flat(found.stop.bay, at) <= counts + 4.0: return
+		_game.ride.driver.cancel_pull_in(opts.continue_to)
+	if opts.has("on_route"):
+		_passes = id
+		_nearest = INF
+		return
 	# No shoulder is free. It stops in its lane, as near as it gets.
 	_game.ride.go(at)
+
+
+static func _flat(bay, at: Vector3) -> float:
+	var is_at: Vector3 = bay.origin if bay is Transform3D else bay
+	return Vector2(is_at.x - at.x, is_at.z - at.z).length()
 
 
 # Metres to the end of a way that driver.route_to() gave.
@@ -199,6 +227,19 @@ func _park(task: Dictionary) -> bool:
 	if not _game.ride.driver.driving_itself(): return absf(_game.ride.driver.speed()) > 0.3
 	# Not on its way to stand here, as after a G in the middle of things: then it stops where it is.
 	if not parking(): _game.ride.driver.release()
+	return true
+
+
+# Without a bay it stops in its own lane, where that comes nearest to the stop. True until it has.
+func _comes_nearer(task: Dictionary) -> bool:
+	if _passes == "" or _passes != str(task.get("stop", "")) or not _game.ride.driver.driving_itself(): return false
+	var pin: Dictionary = _game.journey.pin_for_stop(_game.journey.line.stop_by_id(_passes))
+	var far := _flat(pin.at, _game.ride.car.position) if pin.at.is_finite() else 0.0
+	if far < _nearest and far > 12.0:
+		_nearest = far
+		return true
+	_passes = ""
+	_game.ride.driver.release()
 	return true
 
 

@@ -10,7 +10,7 @@ The [standing rules](AGENTS.md) hold in every place without being repeated. Read
 
 ```sh
 git -C atum-world fetch origin
-python3 atum-world/starter/new.py "Name of the place" FOLDER
+python3 atum-world/starter/new.py "Name of the place" FOLDER --finish tropical_city      # or dry_coast, temperate_brick. Without it all three come along
 ```
 
 That gives a small game that already has what every place needs: light from its latitude, a clock, rain, somebody to walk, keys with their hints and a full guide, photographs, saves, a slot
@@ -59,25 +59,43 @@ python3 -m tools.streets.build ../sources/map ../game/data/town ../sources/map/r
 
 With `python3 engine.py add ENGINE assets/cars/model_y` and `assets/sounds/everyday` there is a car at the kerb, traffic, and sound.
 
-The starter then stands in the mapped town: streets with kerbs, pavements, paint and crossings, buildings in their outlines, a ground to walk on, and
-lanes for traffic. Tried on parts of Naples, Malibu, London, Saigon and Amsterdam. The map gives the plan. Widths, heights and every house front still have to
+The starter then stands in the mapped town: streets with kerbs, pavements, paint and crossings, houses with fronts, a ground to walk on, and
+lanes for traffic, dressed as the next section says. Tried on parts of Naples, Malibu, London, Saigon and Amsterdam. The map gives the plan. Widths, heights and every house front still have to
 be measured from photographs: [tools/streets](tools/streets/README.md) says in which order and where the numbers go, and
 [streets](addons/anka_world/streets/README.md) how to show, walk and drive it.
 
+### Finished by default, and all of it a stand-in
+
+`tools.streets.build` dresses the town as it builds it, because `game/data/place.json` of a new place names a **finish pack**. For nothing you get:
+
+- asphalt with as much grain at your feet as a photograph of a street has, long cracks open or sealed with tar, patches, trenches and squares round covers that somebody filled, tyre tracks, dirt along the kerb, paint worn where wheels go. Pavers of a real size, some of them broken;
+- houses in a style by height, size and use, three tins of every paint, streaks under sills and roofs, dirty feet, mended render, bills. Shops with scanned goods of nine trades behind their shutters, which follow the hour, and boards in eight fonts that shine at night, panes that mirror a street, rooms with a light on at night;
+- in Mediterranean and northern towns some houses with a classical front: pilasters, cornices, iron balconies, awnings, mansards with dormers. Lit windows by the hour that one still sees a kilometre off, and rows of parked cars that thin out by day;
+- cloud, street trees in pits, shrubs in tubs, lamps that light the street, poles with cables, drains, covers, bins, litter where it gathers, puddles along the kerb;
+- people who sit, eat, sell and talk before the houses, with stools, tables, carts, crates, fruit and menus; downpipes, gutters, meters, steps, creepers and gates; cloths, pots, blinds and bars on balconies;
+- people on foot, scooters before the shops and traffic, as far as a cast of `assets/people`, `assets/bikes` and `assets/cars` are there. `new.py` brings what the pack asks for;
+- eleven street views chosen by rule, by day, at dusk, at night and in rain, in `game/data/views.json`.
+
+**None of it is your street.** It shows what such a city usually looks like, so that a player is not standing among boxes and you see what is left to do. Go on from there in this order, and give
+every value its source:
+
+1. **What is where.** Widths of the streets in use and heights of their houses, as `tools/streets/README.md` says. Everything else hangs on them.
+2. **Colours and sizes underfoot**, off photographs with a known size and a white thing in them: `finish.over.ground.rows`, `from` beside each. See [paving](addons/anka_world/paving/README.md).
+3. **House fronts** of the streets that a player uses: `tools/fronts/read.py`, then `finish.over.walls`: a style of its own, and `named` for single houses. Names over shops go into `signs`, each with its `trade`, and what people add to their balconies into `dress`.
+4. **Trees**: which kind, how high, how far apart, street by street (`plants.street.named`). A sheet of your own for `tools/planting`, named in `plants.folder`.
+5. **Who drives and walks**, counted in a film: `finish.over.life`.
+6. **Night and air**: the hue of the lamps, how many windows burn, haze from the nearest AERONET station.
+
+`python3 atum/tools/play/bar.py game build/views` lists what is still measurably bare against the best earlier place, and which finishes are plain colours. It cannot tell a right street from a wrong
+one: a street full of stand-ins passes. That judgement needs the photographs.
+
 ### Not here yet
 
-These work in Wanderlust (Malibu) and are on their way here. Until a row is gone, do not write a second one from nothing: read the first, and move
-the general part here with the place that needs it. Say so in a pull request first, since several projects build here.
+[docs/BACKLOG.md](docs/BACKLOG.md) lists what a game solved better than the engine, where it is and who switches first. Until a row is gone, do not write a second one from nothing: read the
+first, and move the general part here with the game that needs it. Take the row in a pull request first, since several projects build here.
 
-| Need | Where it works today | What must change on the way |
-| --- | --- | --- |
-| Parking by itself in a bay, turning round in a narrow road, battery and charging (the reversing camera is `vehicles/rear_camera.gd` here) | `godot/malibu/motor.gd`, `road.gd`, `game.gd` | Bays are written into the one road |
-| Ground under shoes baked from any drawn mesh, such as rocks or a pier | `godot/footing.gd` | Rows along one road. `streets/footing.gd` reads a grid, `walking/plant.gd` sets the shoes |
-| People: bodies, clothes, captured clips, sitting, buying, getting in and out | `godot/people.mjs`, `boarding.mjs`, `godot/malibu/people.gd` | Seats and counters are written in the code. The bake needs Node |
-| Plants and trees as shapes, café and pier props | `src/assets/trees/`, `godot/malibu/flora.gd`, `waterfront.gd` | Cut for one coast. Scanned plants are a `tools/polyhaven.py` away |
-
-Nobody has made rows of narrow houses from photographs, overhead wires, street stalls or crowds on a pavement yet. Riders of motorbikes have lanes and manners in
-`streets/traffic.gd`, but no bodies.
+Here already, though it was listed as missing for long: pulling in beside a road and out again (`streets/parking.gd`), battery and charging (`journey/trip.gd`), people with clothes and clips
+(`people`), lakes among streets (`lagoon`), lamps, wires and roadside (`roadside`, `kerbside`), props of a pier and plants of a dry hillside (`props`, `vegetation`).
 
 ## 1. Define a small playable route
 
@@ -105,11 +123,14 @@ Copy the pinned addon as described in the [README](README.md). The stable Godot 
 
 | System | Reuse | Supply per project |
 | --- | --- | --- |
+| Proximity and sight | XZ point and box queries, spawn visibility and interaction reach in `spatial` | IDs, physical rays, closed volumes and platform membership |
+| Stealth, guards, rest and relationships | `stealth/senses.gd`, `stealth/pursuit.gd`, `stealth/hunt.gd`, `stealth/guard.gd`, `journey/rest.gd` and `regard/regard.gd` | Zones, offences, outfits/passes, callbacks (`ray`, `floor`, `path`, `move`, `say`, `zones`, `noises`), barks, recovery prices, protected items, personal milestones and dialogue |
 | Lighting | Solar geometry, atmospheric scattering, sky tables, exposure and ambient response | Regional air, cloud registration, time and weather inputs |
 | Materials and environment | Surface response, canopy occlusion, foliage and ground shading | Local scans, palettes, material assignments, wear and placement |
 | Rooms and canopies | Bounced light, lamps by day and night, and an eye that adapts at the door | One record per building type: boxes of air, lamp positions and levels, surface colours |
 | People | Skin, hair, eyes and cloth shading, maps from a character's own textures, baked shade and garments cut to the body | Licensed characters, a map spec per character, clothing measurements and colours, animation and behaviour |
 | Display | The whole panel on a Retina screen, with 3D drawn at one pixel a point and rebuilt by an upscaler | The window size in points and `allow_hidpi` in the project |
+| Finish | A mapped town that looks lived in at once, from a pack of stand-ins for its kind of city: ground, fronts, sky, trees, lamps, litter, people. See [finish](addons/anka_world/finish/README.md) | Which pack, and then your own measurements over it |
 | Streets | Plan, kerbs, paint, crossings, building outlines, footing and lanes from the map, shown in sections, traffic that gives way, and the player's car by hand and by itself | The box, the driving side, regional rules, measured widths and heights, finishes, house fronts, a count of who drives |
 | Lights and crossings | Masts, heads, walk signs and buttons in the sizes of a road authority, their timing, hundreds of street lamps, people who press the button and cross with recorded steps. See [streets](addons/anka_world/streets/README.md) | Where they stand and how far their arms reach, the speed of the road, the ways that people come |
 | Houses and their fronts | Walls of cells with windows, garages, balconies, roofs and rooms behind the glass, thousands at once, names over the shops, light from lit windows on the street (`fronts/glow.gd`), and bodies with roofs out of a laser survey. See [fronts](addons/anka_world/fronts/README.md) and [tools/houses](tools/houses/README.md). For a row of old town houses that a camera walks along: `tools/houses/row.py` with `shaded` and `near`, shown by `architecture/painted.gd` (brick, stucco, boards, rain marks, rooms behind glass, two draws), on a pavement of `kerbside/pavement.gdshader` with the kerb paint, covers, driveways, hydrants and meters of `tools/kerbside/things.py` | Outlines, points, an aerial photograph, a style for the place |
@@ -122,7 +143,7 @@ Copy the pinned addon as described in the [README](README.md). The stable Godot 
 | Cars | A whole car from its folder: paint, glass, lamps, springs, cabin, mirrors, wipers and wet glass, contact and recovery, and traffic drawn with such cars. See [vehicles](addons/anka_world/vehicles/README.md) | Photographs and published sizes, a sheet of parts and finishes, paints that are common there, a number plate |
 | Rain | Falling drops, ground and walls that get wet and dry, puddles, an overcast sky, roofs that shelter. See [weather](addons/anka_world/weather/README.md) | When and how hard it rains, which surfaces drain, roof geometry |
 | Props, water and boats | Benches, lamps, sloops and packs from dimensions, hulls that ride the drawn waves, averaged ripples | Photographs and published sizes, moorings, wind and swell |
-| Cabins, cameras and keys | Light through measured glass, a follow boom for rooms, prompts and key lists | Glass corners, wall tests, words and actions |
+| Cabins, cameras and interface | Light through measured glass, a follow boom for rooms, keys/mouse/gamepad with rebinding and device caps, legends, standing spots, edge/dodging marks, data-driven languages, lesson cards, saves, photographs and panels with Vietnamese/Latin-extended type (`interface`) | Glass corners, wall tests, language tables, words and actions |
 | Gestures | What hands do while the body drives, walks or sits: a window that sinks, an arm on its sill and out in the wind. See [gestures](addons/anka_world/gestures/README.md) | A figure with its clips, the cabin they were fitted to, the keys |
 | Handling | Doors, sliding panels, curtains that hang free, are tied back or let daylight through, taps, seats and things to pick up, with the rules that keep them out of walls and walkers | The model's nodes, points and colliders, the prompts' look and the keys |
 | Walking | A body moved by keys or by a tap on the floor, its way round things and through doors, low steps, jumps, shoes on uneven ground, gait and an eye that follows | Floors, blocks, the moving leaves, the start, the keys and where the eye looks |
@@ -141,8 +162,10 @@ Copy the pinned addon as described in the [README](README.md). The stable Godot 
 | Fixtures | A charging post and a petrol pump, and one script that stands such things in a place, with parts that come and go, pictures of the place's own and lamps that follow the night. See [assets](assets/README.md) | Where they stand, prices and names, who uses them |
 | Closed solids | Cups, vases, basins, boards and handles as watertight meshes with a real inside, and a check that finds the ones without | Profiles, wall thickness and finishes |
 | Sound | Banks made from recordings with their credits, continuous beds, passing cars timed to the drawn car, footsteps from the pose, outdoors heard through glass, surf along the real shore as loud as its waves are high, and birds that live somewhere | Licensed recordings and a recipe, levels in dB(A), and which event plays what |
-| Journey and stops | Needs, scaled clock, wallet, range, rest, and a line of stops, out-of-order steps and contextual lessons in plain words (`journey/trip.gd`, `journey/line.gd`). No place names, drawing or key names | Stop/step/lesson data, `ask` / `perform` callbacks, and `{action}` key caps |
-| Quality lab | Camera measurements, capture records, image comparisons, and the exposure and white balance that photographs have ([look.py](tools/measuring/README.md)) | Route, reference frames, motion paths and acceptance criteria |
+| Journey and stops | Needs, scaled clock, wallet, range, rest, a data-driven line of stops with opening hours, delayed consequences, lost branches, declarative beats, a token-gated blocking presentation queue and contextual lessons, plus a cancellable coded step host with post-load resume (`journey/trip.gd`, `journey/line.gd`, `journey/step_host.gd`, `journey/rest.gd`). No place names, drawing or key names | Stop/step/beat/lesson data, `ask` / `perform` / step-host callbacks, and `{action}` key caps |
+| Scenes | Timed shot playback, self-filming conversations (`Cinema.talk()`), eye-height framing, reading-time beat remapping, line-by-line `hurry()`, wall clearance ray, deterministic hand-held drift, returning moving inserts, end-of-scene cast transforms and portrait lamps (`staging/cinema.gd`, `staging/talk.gd`, `staging/light.gd`) | Place frames, cast factory, eye heights, language resolver, wall ray (`clear`) and mark handlers |
+| Quality lab | Camera measurements, capture records, image comparisons, missing-glyph scan, and the exposure and white balance that photographs have ([lab](addons/anka_world/lab/README.md), [look.py](tools/measuring/README.md)) | Route, reference frames, motion paths and acceptance criteria |
+| Story checks and play-through | Static manifest-driven story linting including dangling IDs, reachability/cycles, languages/placeholders, opening hours, delayed `in` consequences, assets, spoilers and cast bilocation ([tools/story/check.py](tools/story/README.md)), plus automated end-to-end `journey/line.gd` play-through across straight, ways, hours, lose, save/restore and branch modes ([lab/walker.gd](addons/anka_world/lab/README.md)) | Game manifest (cast, scenes, places, languages, known verbs, spoiler rules, schedules) and step/presentation/save callbacks |
 
 Start each visible thing from a photograph, a scan, a survey or a published dimension, and write the source beside the number. The first playtest of Malibu found that the parts players called odd (hovering boats, a sitter inside a bench, a plastic cabin, a still sky) were the parts made by eye. Compare drawn frames with photographs of the same kind of place before calling them finished.
 
@@ -181,6 +204,12 @@ write down that you chose them. Those who talk stand about a metre apart and fac
 Every car folder beside the player's own joins the traffic, as often and in the colours that its sheet says. [assets](assets/README.md) lists what there is. For a car that is
 missing, look for an openly licensed model and write a recipe: [tools/vehicles](tools/vehicles/README.md). Then add it to the engine, not to the place, so that the next place has it
 too. `tools/vehicles/plates.py` draws the number plates of your country. Traffic is a large part of what tells one country from another: count what passes in a street video of the place before choosing.
+
+### A large town, full streets and thick air
+
+A quarter of a few thousand houses with a hundred vehicles asks for more than the starter sets. All of it is off until you ask: `town.block`, `town.together` and `town.without` for fewer draws, `fleet.near` for one draw
+for all far cars of a kind, `footing.furnish()` for posts and trunks ([streets](addons/anka_world/streets/README.md)), and `scattering` 2 with the haze of your city from AERONET ([lighting](addons/anka_world/lighting/README.md)).
+Measure draws before and after in the same street views, with each part of the scene hidden in turn. Hanoi is the example.
 
 ### Rooms that one can enter
 
@@ -344,8 +373,14 @@ follow, and each that keeps a height of its own will float.
 
 ### Cars from photographs
 
+Use the [vehicle production protocol](tools/vehicles/PIPELINE.md) from first measurements to the road
+test. It includes a layout tool, a measured car to follow, checks for the assembled wheels, body and
+distance copies, and a batch command that builds the base vehicle before a variant. Keep new traffic
+models in a separate build directory until their source, appearance and motion have been checked.
+
 A car can be built from specifications and pictures, as scenery is. The first one, a Model Y in Malibu, was measured from 43 photographs under open licences, 23 of them with solved cameras, and the maker's published sizes. `tools/vehicles/` does the measuring and the modelling, and `addons/anka_world/dressing/` paints and glazes the result, and `addons/anka_world/vehicles/` lights and moves it. The tools' [README](tools/vehicles/README.md) gives the order of work.
 
+1. **Specifications first.** `recipes/cars/<id>/specs.json` holds what the maker publishes: length, width with and without mirrors, height, wheelbase, track, clearance, tyres, mass, power, top speed, each with its source, null where nobody says. They fix the scale of the solve, drive `vehicles/drive.gd`, and the finished model is measured against them.
 1. **Collect.** Many cars, many angles: both sides, both ends, high, low, and at least two nearly head-on from far away, since only those fix sideways positions. Record URL and licence for each. Photographs are references. Keep them out of the repository and the build.
 2. **Same state.** Check in every photograph whether doors, mirrors, suspension and trim are the same. Folded mirrors mixed with open ones, or a mid-year facelift, give shapes that match nothing.
 3. **Cameras first.** Mark the same corners everywhere, add three or more published lengths, solve, and look at what misses. A photograph that is 10 mm out near the part you need is registered again on marks close to that part, or left out.

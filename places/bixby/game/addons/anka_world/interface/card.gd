@@ -44,7 +44,7 @@ static func _broken(story: String, face: Font, points: int, room: float) -> Pack
 
 func fold(on: bool) -> void:
 	folded = on
-	size = Vector2(44, 66) if on else Vector2(WIDE, TOP + (PHOTO if _card.get("photo") else 0.0) + 64.0 + 20.0 * _lines.size() + (30.0 if _card.get("credit") else 0.0) + (36.0 if _count else 6.0))
+	size = Vector2(44, 66) if on else Vector2(WIDE, TOP + (PHOTO if _card.get("photo") else 0.0) + 64.0 + 20.0 * _lines.size() + (30.0 if _card.get("credit") else 0.0) + (36.0 if _count else 14.0))
 	queue_redraw()
 
 

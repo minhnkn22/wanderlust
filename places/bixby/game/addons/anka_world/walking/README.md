@@ -39,7 +39,7 @@ path.seek(town.footing, walker.body, door)
 func _process(dt):
 	if path.step(1500): arrows.lay(path.way, walker.body, town.footing)
 	var on := Footpath.along(path.way, walker.body)      # {left, off, to}: metres to go, metres beside it, and where to walk now
-	walker.step(dt, Vector2(0, 1), atan2(walker.body.x - on.to.x, walker.body.z - on.to.z), 1.4)
+	if on: walker.step(dt, Vector2(0, 1), atan2(walker.body.x - on.to.x, walker.body.z - on.to.z), 1.4)
 ```
 
 It looks at places 45 cm apart, prefers 30 cm of room beside the body, and takes 18 if there is no such way. `whole` is false when it did not get there. Then `way` leads to the nearest place found: walk on and ask again from there. `near` is how close will do for a goal inside something, such as a chair. It knows nothing of traffic. Over 100 m ask for the places in between yourself, such as the front door and the gate. A game that has the grid keeps `wayfinder.gd`, which knows about doors that are shut.

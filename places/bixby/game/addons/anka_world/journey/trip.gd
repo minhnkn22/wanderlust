@@ -265,6 +265,16 @@ func _advance_hour(delta_hours: float) -> void:
 	hour = fposmod(total, hpd)
 
 
+## Total elapsed hours across days, suitable as a `Line.clock` callable.
+func total_hours() -> float:
+	return float(day - 1) * maxf(1.0, float(rules.clock.get("hours_per_day", 24.0))) + hour
+
+
+## Advances the clock by `delta_hours` without draining needs.
+func advance_hours(delta_hours: float) -> void:
+	_advance_hour(delta_hours)
+
+
 func _apply_road_pay(prev_m: float, next_m: float) -> int:
 	var wal: Dictionary = rules.wallet
 	var every := float(wal.get("road_pay_every_m", 0.0))
@@ -770,6 +780,11 @@ func format_money(amount: int) -> String:
 		body = "%d" % abs_v
 	else:
 		body = ("%d.%0" + str(dec) + "d") % [abs_v / unit, abs_v % unit]
+	var group := str(cur.get("group", ""))
+	if group != "":
+		for i in range(body.get_slice(".", 0).length() - 3, 0, -3):
+			body = body.insert(i, group)
+		if bool(cur.get("suffix", false)) and sym != "" and not sym.begins_with(" "): sym = " " + sym
 	return (neg + body + sym) if bool(cur.get("suffix", false)) else (neg + sym + body)
 
 

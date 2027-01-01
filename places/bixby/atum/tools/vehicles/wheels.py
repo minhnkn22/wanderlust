@@ -54,6 +54,111 @@ def orient(m, out):
     return V, N, F
 
 
+def inboard(vertices, pivot, wheelbase, lock=.54):
+    """Closest approach to the centre plane during steering, in metres.
+
+    Front tyre vertices and their pivot are in the car frame. Allow a
+    full turn of the tyre at every steering angle from -lock to +lock,
+    using the Ackermann geometry of Car._place. Applies to an upright
+    axle. Leave extra clearance for suspension travel and body roll.
+    """
+    v, p = np.asarray(vertices, dtype=float), np.asarray(pivot, dtype=float)
+    if (v.ndim != 2 or v.shape[1] != 3 or not len(v) or p.shape != (3,)
+            or not np.isfinite(v).all() or not np.isfinite(p).all()
+            or not 0 < wheelbase < np.inf or not 0 <= lock < np.pi / 2):
+        raise ValueError("Expected front tyre, pivot, positive wheelbase and steering angle in radians")
+    tangent = np.tan(lock)
+    peak = np.arctan2(tangent, 1 - abs(p[0]) * tangent / wheelbase)
+    # Put each point level with the hub at the end of its own rolling
+    # radius, then turn the wheel until that point faces directly inward
+    # or the steering hits its stop, whichever comes first.
+    lateral = (v[:, 0] - p[0]) * (-1 if p[0] < 0 else 1)
+    radius = np.linalg.norm(v[:, 1:] - p[1:], axis=1)
+    angle = np.minimum(peak, np.arctan2(radius, -lateral))
+    return float(abs(p[0]) + np.min(lateral * np.cos(angle) - radius * np.sin(angle)))
+
+
+def planted_inboard(vertices, pivot, wheelbase, lock=.54):
+    """Bound the inboard extent of a planted front tyre in body coordinates.
+
+    Like inboard(), including the suspension limits of chassis.gd. The
+    inverse body pose can move the wheel centre and tilt its axis. Bound
+    those effects separately, allowing either steering direction throughout.
+    Use the full hub height for drift, covering a body pivot anywhere from
+    road to axle, even with the bump stops off. This places an inner wall.
+    Check the outer arch separately. Wreck offsets are excluded.
+    """
+    straight = inboard(vertices, pivot, wheelbase, lock)
+    x, y, z = np.abs(pivot)
+    rise = .0028
+    roll, pitch = .095, .074 + .15 * rise
+    # Apply inverse heave, then inverse pitch, then inverse roll.
+    drift = x * (1. - np.cos(roll)) + np.sin(roll) * (y + rise + z * np.sin(pitch))
+
+    # The first component of a tilted axle is bounded below by a. A
+    # point at radius r on that wheel can reach r * sqrt(1 - a²) inward
+    # when it rolls. Reuse the whole upright sweep up to the equivalent
+    # lock, including points whose inward maximum occurs before full lock.
+    tangent = np.tan(lock)
+    peak = np.arctan2(tangent, 1. - x * tangent / wheelbase)
+    a = np.cos(roll) * np.cos(peak) - np.sin(roll) * np.sin(pitch) * np.sin(peak)
+    b = np.sqrt(max(0., 1. - a * a))
+    if peak >= np.pi / 2 or a + x * b / wheelbase <= 0.:
+        # Beyond an upright right angle the bounding sphere is conservative.
+        return float(x - np.linalg.norm(np.asarray(vertices) - pivot, axis=1).max() - drift)
+    equivalent = np.arctan2(b, a + x * b / wheelbase)
+    return float(min(straight, inboard(vertices, pivot, wheelbase, equivalent)) - drift)
+
+
+def well_wall(pivot, width, radius, wheelbase, margin=.006, lock=.60):
+    """Set the front inner wall from a tyre size, before building the rim.
+
+    A cylinder reaching the shoulder bounds every tread pattern of this
+    size, so one wall can serve several cars sharing the same platform.
+    Keep a further 6 mm (estimated) beyond the full suspension envelope.
+    Use the larger tyre for shared wheel wells. Dimensions in metres.
+    The default lock in radians is the traffic limit in streets/fleet.gd.
+    """
+    x, y, z = pivot
+    if not (0 < width < np.inf and 0 < radius < np.inf and 0 <= margin < np.inf):
+        raise ValueError("Expected positive tyre dimensions and a nonnegative margin")
+    shoulder = [x - np.copysign(width / 2, x), y, z + radius]
+    wall = planted_inboard([shoulder], pivot, wheelbase, lock) - margin
+    if wall <= 0:
+        raise ValueError("The tyre needs more than half the track")
+    return wall
+
+
+def loaded(mesh, bead, radius):
+    """Fit a tyre in wheel space to its rolling radius, in metres.
+
+    A flat spot cut at ground height would follow the wheel as it spins.
+    Leave the rim bead fixed and ease the change through the sidewall.
+    Use only where the rig gives a loaded radius. A tyre whose unloaded
+    radius extends below the axle height by design can keep that radius.
+    """
+    v, n, f = mesh
+    r = np.linalg.norm(v[:, 1:], axis=1, keepdims=True)
+    outer = r.max()
+    if not 0 < bead < min(outer, radius) or not np.isfinite(radius):
+        raise ValueError("The bead must lie inside the tread")
+    height = outer - bead
+    change = radius - outer
+    if change <= -2 * height / 3:
+        raise ValueError("This compression would fold the sidewall")
+    t = np.clip((r - bead) / height, 0, 1)
+    step = t * t * (3 - 2 * t)
+    # Stretches along a radius and along a circle. Apply the inverse
+    # transpose to normals, keeping the original tread and groove edges.
+    radial = 1 + change * 6 * t * (1 - t) / height
+    around = 1 + change * step / np.maximum(r, bead)
+    axis = v[:, 1:] / np.maximum(r, bead)
+    nr = (n[:, 1:] * axis).sum(1, keepdims=True) * axis
+    normal = np.c_[n[:, 0], nr / radial + (n[:, 1:] - nr) / around]
+    normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
+    return np.c_[v[:, 0], v[:, 1:] * around], normal, f
+
+
 def sharp(prof, r=0.0012):
     """Keep a profile's corners crisp but not knife-edged."""
     p = [prof[0]]
@@ -108,6 +213,29 @@ def relief(poly, height, cell=0.0045, step=0.004, wall=0.045, draft=0.10):
         F = F if np.einsum("ij,ij->i", gg, Nn[F[:, 0]]).sum() > 0 else F[:, ::-1]
         out.append((Vv, Nn, F))
     return join(*out)
+
+
+def tread(width, height, rim, seat, grooves=4):
+    """A plain road tyre by its size: section width, outer diameter / 2, radius of the rim's seat, the rim's width. Its outer face at x = 0. For cars of the street; `tyre` below has lettering and a pattern."""
+    hw, d = width / 2, height - rim
+    half = [(rim + 0.004, seat / 2 - 0.003), (rim + 0.012, seat / 2 + 0.005), (rim + 0.022, seat / 2 + 0.005), (rim + 0.40 * d, hw - 0.006), (rim + 0.58 * d, hw), (rim + 0.65 * d, hw - 0.0015), (rim + 0.80 * d, hw - 0.006), (height - 0.014, hw - 0.009), (height - 0.007, hw - 0.014), (height - 0.002, hw - 0.023)]
+    ribs = [q for c in np.linspace(hw * 0.52, -hw * 0.52, grooves) for q in ((height, c + 0.0045), (height - 0.006, c + 0.0036), (height - 0.006, c - 0.0036), (height, c - 0.0045))]
+    v, n, f = lathe(sharp(half + ribs + [(r, -x) for r, x in half[::-1]], 0.0012), 84)
+    return orient((v - [seat / 2 + 0.002, 0, 0], n, f), lambda q: np.c_[q[:, 0] * 0, q[:, 1:]])
+
+
+def pressed(rim, holes=8, size=(0.0085, 0.019), at=0.71, nuts=4, dish=((0, -0.030), (0.16, -0.030), (0.18, -0.038), (0.30, -0.040), (0.38, -0.036), (0.51, -0.020), (0.61, -0.017), (0.79, -0.022), (0.86, -0.034), (0.92, -0.040))):
+    """A pressed steel wheel seen from outside, face at x = 0 and the middle at 0: [(name, mesh), ...] with steel, metal and within. rim: radius of its seat. holes of half axes `size` at that share of the radius,
+    dish: (share of the radius, how far in)."""
+    r_ = lambda q: np.hypot(*np.asarray(q).T)
+    turned = lambda g, k, n, a=0: affinity.rotate(g, k * 360 / n + a, origin=(0, 0))
+    slots = shapely.union_all([turned(affinity.scale(sg.Point(at * rim, 0).buffer(1, 16), *size), k, holes, 11) for k in range(holes)])
+    out = [("steel", relief(sg.Point(0, 0).buffer(0.92 * rim, 72).difference(slots), lambda q: np.interp(r_(q) / rim, *np.transpose(dish)), cell=0.007, step=0.006, wall=0.010, draft=0.05))]
+    out.append(("steel", orient(lathe(sharp([(rim + 0.010, -0.006), (rim + 0.009, 0.002), (rim + 0.003, 0.003), (rim - 0.002, -0.003), (0.955 * rim, -0.016), (0.92 * rim, -0.040), (0.91 * rim, -0.060)], 0.0015), 72), lambda q: np.c_[q[:, 0] * 0 + 0.6, -q[:, 1:]])))
+    out.append(("metal", orient(lathe([(0.001, -0.022), (0.016, -0.022), (0.021, -0.026), (0.022, -0.034)], 28), lambda q: np.c_[q[:, 0] * 0 + 1, q[:, 1:] * 0])))
+    for k in range(nuts): out.append(("metal", relief(turned(sg.Point(0.26 * rim, 0).buffer(0.0085, 3), k, nuts, 20), lambda q: q[:, 0] * 0 - 0.028, cell=0.01, step=0.006, wall=0.012)))
+    out.append(("within", orient(lathe([(0.001, -0.085), (0.94 * rim, -0.085)], 32), lambda q: np.c_[q[:, 0] * 0 + 1, q[:, 1:] * 0])))
+    return out
 
 
 def barrel(R=0.2885, width=0.254):

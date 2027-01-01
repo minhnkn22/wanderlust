@@ -82,7 +82,12 @@ func set_off() -> bool:
 	gesture(.6)
 	# From beside the shut door to the street, as the venue tells it: tests/dewey_house.gd walks it too.
 	var way_out: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/venues/sm_dewey.json")).way_out
-	if not walk(home.frame * Vector3(way_out[0][0],0.,way_out[0][1])): return false
+	# Round the furniture, as the arrows on the floor lead.
+	var path := preload("res://addons/anka_world/walking/footpath.gd").new()
+	path.seek(game.walker.ground, game.walker.body, home.frame * Vector3(way_out[0][0],0.,way_out[0][1]))
+	while not path.step(100000): pass
+	for at in path.way:
+		if not walk(at): return false
 	game.act("use")
 	if not home.door_open(): return problem("Guest room door")
 	for at in way_out:
@@ -95,7 +100,8 @@ func set_off() -> bool:
 func drive_to_breakfast() -> bool:
 	# The way to breakfast may have been walked by itself.
 	if game.pilot.on: game.pilot.stop(true)
-	game.act("auto")
+	# The car alone. What the whole autopilot does on foot is for tests/take_time.gd.
+	game._drive_on()
 	var target: Vector3 = game.venue_anchor(CAFE,"bay")
 	# One press of G. Leave both the approach and the final stop to the car.
 	if not game.ride.driver.driving_itself(): return problem("No route to breakfast")
@@ -211,5 +217,6 @@ func run() -> void:
 	marker("return to the car")
 	# The walk to breakfast was its own. Now the road is wanted.
 	if game.pilot.on: game.pilot.stop(true)
-	game.act("auto")
+	# The car alone. What the whole autopilot does on foot is for tests/take_time.gd.
+	game._drive_on()
 	await drive_to_hotel(PackedStringArray())

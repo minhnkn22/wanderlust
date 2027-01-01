@@ -100,6 +100,7 @@ func vehicle(tint:String,p:Vector3,yaw:float,speed:float,model:=MODEL,kg:=1980.)
 	car.layered_glass=destruction
 	car.open(model,options)
 	var dents:=Chassis.Car.Wreck.new(model, CrushGrid.for_car(model) if express else {})
+	if express: CrushGrid.fit_wheels(car,dents)
 	dents.sheet_metal=destruction
 	if destruction and cars.is_empty() and car.sheet.has("cabin"):
 		intrusion=Intrusion.new(car,dents)

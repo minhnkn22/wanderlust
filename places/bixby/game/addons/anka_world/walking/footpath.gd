@@ -47,6 +47,12 @@ var _known := {}
 var _heap := PackedInt32Array()
 var _rank := PackedFloat32Array()
 var _best := 0
+# What was found, while it is pulled tight: the points, the way so far, the point that it has come to and the one that it tries to go straight to.
+var _found := PackedVector3Array()
+var _tight := PackedVector3Array()
+var _corner := 0
+var _aim := 0
+var _gets := false
 
 
 func seek(ground, from: Vector3, to: Vector3) -> void:
@@ -57,11 +63,13 @@ func seek(ground, from: Vector3, to: Vector3) -> void:
 	_try = 0
 	looked = 0
 	busy = true
+	_found.clear()
 	_begin()
 
 
 func stop() -> void:
 	busy = false
+	_ground = null
 	way = PackedVector3Array()
 	whole = false
 
@@ -71,6 +79,10 @@ func step(usec := 1500) -> bool:
 	if not busy: return false
 	var until := Time.get_ticks_usec() + usec
 	while true:
+		if _found:
+			if _pull(): return true
+			if Time.get_ticks_usec() >= until: return false
+			continue
 		var found := _look()
 		if found > 0 or _heap.is_empty() or looked > limit * (_try + 1):
 			if found <= 0 and _try + 1 < rooms.size():
@@ -78,7 +90,6 @@ func step(usec := 1500) -> bool:
 				_begin()
 			else:
 				_end(found > 0)
-				return true
 		if Time.get_ticks_usec() >= until: return false
 	return false
 
@@ -152,30 +163,36 @@ func _look() -> int:
 
 
 func _end(there: bool) -> void:
-	busy = false
 	if not there and _far(_at[_best]) < near: there = true
-	whole = there
-	var back := PackedVector3Array()
+	_gets = there
 	var i := _best
 	while i >= 0:
-		back.append(_at[i])
+		_found.append(_at[i])
 		i = _came[i]
-	back.reverse()
-	way = _pull(back)
+	_found.reverse()
+	_tight = PackedVector3Array([_found[0]])
+	_corner = 0
+	_aim = mini(_found.size() - 1, 24)
 	_known = {}
 	_heap.clear()
 
 
-# Tight like a string, wherever one can go straight.
-func _pull(points: PackedVector3Array) -> PackedVector3Array:
-	var out := PackedVector3Array([points[0]])
-	var i := 0
-	while i < points.size() - 1:
-		var far := mini(points.size() - 1, i + 24)
-		while far > i + 1 and not _straight(points[i], points[far]): far -= maxi(1, (far - i) / 4)
-		out.append(points[far])
-		i = far
-	return out
+# Tight like a string, wherever one can go straight. One try each time; true when it has come to the end.
+func _pull() -> bool:
+	if _corner < _found.size() - 1:
+		if _aim > _corner + 1 and not _straight(_found[_corner], _found[_aim]):
+			_aim -= maxi(1, (_aim - _corner) / 4)
+			return false
+		_tight.append(_found[_aim])
+		_corner = _aim
+		_aim = mini(_found.size() - 1, _corner + 24)
+		if _corner < _found.size() - 1: return false
+	way = _tight
+	whole = _gets
+	_found = PackedVector3Array()
+	busy = false
+	_ground = null
+	return true
 
 
 # Only where the floor runs evenly too: an arrow lies on the stairs and not in the air over them.

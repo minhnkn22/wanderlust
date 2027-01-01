@@ -5,7 +5,7 @@ extends SceneTree
 ## Writes OUT/<shot>/0000.jpg and so on, or with --stills three pictures of each shot. tools/film.py makes the film of them.
 ##
 ## `drive` names one of the drives in journey.json, or `scene` with `at` [stretch, x, z]. `rig`: "car" moves with the car (x right, y up, z back from it),
-## "world" the same but level and turned with the road where the shot begins, "fixed" stands in the world, "seat" looks out from the driver's seat, "house" before the first house.
+## "world" the same but level and turned with the road where the shot begins, "fixed" stands in the world, "seat" looks out from the driver's seat, "house" before the door of its `venue`, "venue" in the frame of it, x east and z south.
 
 var game
 var out := ""
@@ -59,15 +59,16 @@ func film(shot: Dictionary) -> void:
 	if not game.ride.seated: game.ride.enter()
 	game.ride.view = "chase"
 	game.journey.hour = float(shot.hour)
-	if shot.rig == "house":
-		if game._mounted_scene != "sm": await travel("sm", "", Vector3.INF, "sm/dewey")
-		else: await jump("sm/dewey", Vector3.INF)
+	var venue: String = shot.get("venue", "")
+	if venue:
+		if game._mounted_scene != "sm": await travel("sm", "", Vector3.INF, venue)
+		else: await jump(venue, Vector3.INF)
 	elif scene == game._mounted_scene and game.road == null: await jump("", at)
 	else: await travel(scene, sid, at, "")
 	game.journey.hour = float(shot.hour)
 	game._sync_clock_light(true)
 	game.journey.battery = 90.0
-	if shot.rig != "house" and shot.rig != "fixed":
+	if not shot.rig in ["house", "venue", "fixed"]:
 		game._drive_on()
 		if not game.ride.driver.driving_itself():
 			var to: Vector3 = game._road_target() if game.road else game.route.goal(scene, "", 1)
@@ -83,7 +84,7 @@ func film(shot: Dictionary) -> void:
 	var count := 9 if stills else int(float(shot.secs) * 30.0)
 	var start: Transform3D = game.ride.car.global_transform
 	start = Transform3D(Basis(Vector3.UP, start.basis.get_euler().y), start.origin)
-	var house: Vector3 = game.venue_anchor("sm/dewey", "door") if shot.rig == "house" else Vector3.ZERO
+	var house: Vector3 = game.venue_anchor(venue, shot.get("anchor", "door")) if venue else Vector3.ZERO
 	print("SHOT %s from %s, %.1f m/s, %s" % [shot.id, start.origin, game.ride.driver.speed(), game.road.here.id if game.road and game.road.here else scene])
 	for i in count:
 		var u := float(i) / maxf(count - 1, 1)
@@ -98,6 +99,10 @@ func film(shot: Dictionary) -> void:
 				see(_level * v(shot.from).lerp(v(shot.to), u), _level * v(shot.look))
 			"world": see(start * v(shot.from).lerp(v(shot.to), u), start * v(shot.look))
 			"fixed": see(v(shot.from).lerp(v(shot.to), u), v(shot.look))
+			"venue":
+				var of: Dictionary = game.journey.venues[venue]
+				var lies := Transform3D(Basis(Vector3.UP, of.get("yaw", 0.0)), v(of.at))
+				see(lies * v(shot.from).lerp(v(shot.to), u), lies * v(shot.look))
 			"house":
 				var out_way: Vector3 = (game.ride.car.position - house) * Vector3(1, 0, 1)
 				var turned := Transform3D(Basis.looking_at(-out_way.normalized()), house)

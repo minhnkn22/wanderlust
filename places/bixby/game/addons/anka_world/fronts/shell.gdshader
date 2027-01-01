@@ -2,7 +2,14 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
 // A strip of a front from afar: one quad on which each cell is worked out, with the depth of its opening.
 #include "front.gdshaderinc"
-#include "../roadside/lamplight.gdshaderinc"
+#include "../lamplight.gdshaderinc"
+
+// Strips without openings have a program of their own with `Fronts.apart`, which knows nothing of rooms. See cell.gdshader.
+#ifdef ANKA_BLIND
+#define HAS_ROOMS false
+#else
+#define HAS_ROOMS true
+#endif
 
 varying vec3 v_size;
 varying flat ivec2 v_what;    // palette, kind
@@ -10,11 +17,14 @@ varying flat float v_seed;
 varying vec2 v_face;
 varying vec2 v_along;
 varying float v_sunny;
+varying vec3 v_hung;
+varying flat ivec2 v_beside;   // the word of what stands beside this strip, and its storeys
 varying flat vec3 v_right;      // along the wall, in the world. In a fragment MODEL_MATRIX lacks the instance's turn
 
 void vertex() {
 	vec3 size = INSTANCE_CUSTOM.xyz;
 	float floors = COLOR.b;
+	v_beside = ivec2(int(COLOR.a + 0.5), int(floors + 0.5));
 	v_what = ivec2(int(COLOR.g + 0.5), int(COLOR.r + 0.5));
 	v_seed = INSTANCE_CUSTOM.w;
 	v_size = size;
@@ -49,10 +59,13 @@ void fragment() {
 	float pixel = max(length(dFdx(v_face)), length(dFdy(v_face)));
 	NORMAL = FRONT_FACING ? N : -N;
 	v_sunny = 1.0;
+	vec3 hung = vec3(0.0);
+	vec2 pixels = vec2(length(vec2(dFdx(v_face.x), dFdy(v_face.x))), length(vec2(dFdx(v_face.y), dFdy(v_face.y))));
+	vec2 reached = vec2(1.0);
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, wall_out = cross(v_right, vec3(0.0, 1.0, 0.0));
 	float l = t[0].x, r = w - t[0].y, s = t[0].z, top = h - t[0].w, arch = t[3].w;
 	if (arch > 0.0) { float a = clamp(2.0 * (p.x - l) / (r - l) - 1.0, -1.0, 1.0); top -= arch * (1.0 - sqrt(1.0 - a * a)); }
-	int back = int(t[4].x + 0.5);
+	int back = HAS_ROOMS ? int(t[4].x + 0.5) : 3;
 	bool inside = back != 3 && p.x > l && p.x < r && p.y > s && p.y < top;
 	float out_ = t[1].y, deep = t[1].x;
 	int rail = int(t[1].z + 0.5);
@@ -136,16 +149,19 @@ void fragment() {
 					vec4 tint = texelFetch(anka_front_paint, ivec2(10, palette), 0), bars = texelFetch(anka_front_paint, ivec2(3, palette), 0);
 					bool dark = t[7].x > 0.0 && b.y < s + t[7].x;
 					float share = anka_front_lit * t[6].z * texelFetch(anka_front_paint, ivec2(15, palette), 0).r * anka_floor_in(v_along - p + vec2(w, h) * 0.5);
-					vec3 room = t[4].w > 7.0 ? anka_shop(b, d, vec3(w, h, t[4].w), seed, share, t[9].w, pixel) : anka_room(b, d, vec3(w, h, t[4].w), seed, share);
+					vec3 room = t[4].w > 7.0 ? anka_shop(b, d, vec3(w, h, t[4].w), seed, share, t[9].w, pixel) : anka_room(b, d, vec3(w, h, t[4].w), seed, share, texelFetch(anka_front_paint, ivec2(15, palette), 0).a, vec2(min(t[0].x, t[0].y) + min(t[2].x, t[2].y), t[0].w + t[2].w), pixel, hung);
+					hung *= anka_through(tint) * 0.55 * (1.0 - frame) * float(!dark && anka_front_carved > 0.0);
 					glass = true;
 					float mirror;
-					vec3 street = anka_pane(d, vec2(v_along.x, world.y - (anka_field_far_frame.z > 0.0 ? anka_field(world).w : 0.0)), tint.a, seed, anka_front_afar > 0.0 ? anka_lamplight(world, CAMERA_POSITION_WORLD) : vec3(0.0), mirror);
+					vec2 pane = floor(vec2((b.x - lo.x) / each, dark ? 1.0 : 0.0)) + seed * 97.0;
+					vec2 hangs = (vec2(anka_dice(pane), anka_dice(pane + 3.0)) - 0.5) * 0.03;
+					float ground = anka_field_far_frame.z > 0.0 ? anka_field(world).w : 0.0;
+					vec3 street = anka_pane_at(d, vec2(v_along.x, world.y - ground), tint.a, seed, anka_front_afar > 0.0 ? anka_lamplight(world, CAMERA_POSITION_WORLD) : vec3(0.0), world, normalize(v_right), wall_out, ground, hangs, mirror);
 					color = mix(vec3(mirror), bars.rgb, frame);
 					metal = 1.0 - frame;
 					glow = (dark ? anka_front_outside * tint.rgb * 0.03 : room * anka_through(tint)) * (1.0 - frame) + street * (1.0 - frame);
-					vec2 pane = floor(vec2((b.x - lo.x) / each, dark ? 1.0 : 0.0)) + seed * 97.0;
 					vec2 fold = t[9].x > 0.0 ? anka_facet(v_along, t[9].x, t[9].yz) : vec2(0.0);
-					normal = normalize(N + T * (fold.x + (anka_dice(pane) - 0.5) * 0.02) + U * (fold.y + (anka_dice(pane + 3.0) - 0.5) * 0.02));
+					normal = normalize(N + T * (fold.x + hangs.x) + U * (fold.y + hangs.y));
 					rough = mix(0.06, 0.5, frame);
 				} else if (back == 2 && t[4].w > 7.0 && anka_dice(vec2(seed * 431.0, 6.0)) < anka_front_open) {
 					// Rolled up: the shop without a pane.
@@ -193,12 +209,21 @@ void fragment() {
 			vec4 board = anka_board(vec2(p.x - l, p.y - h + t[0].w) / board_size, board_size, seed);
 			board = anka_unsigned(board, seed, texelFetch(anka_front_kinds, ivec2(13, v_what.y), 0).x);
 			color = board.rgb;
-			glow = color * board.a * anka_front_lamp * smoothstep(0.03, 0.2, anka_front_lit) * 1.3;
+			glow = color * board.a * (anka_front_lamp * smoothstep(0.03, 0.2, anka_front_lit) * 1.3 + anka_front_outside * anka_front_sign_day);
 		}
 		if (slot == 0 || slot == 1 || slot == 2 || slot == 5) {
 			float age = texelFetch(anka_front_paint, ivec2(15, palette), 0).g;
 			color *= anka_grime(v_along, age);
 			if (!inside && slot == int(t[4].y + 0.5)) anka_worked(color, a.tilt, p, vec2(w, h), vec4(l, s, r, top), texelFetch(anka_front_kinds, ivec2(13, v_what.y), 0).zw, texelFetch(anka_front_kinds, ivec2(14, v_what.y), 0).xy, pixel);
+			if (!inside && anka_front_carved > 0.0) {
+				float proud = t[11].x, edge = proud > 0.0 || pil.x > 0.0 && side < pil.x * 0.5 ? side : 1.0;
+				if (slot == 2) edge = min(edge, t[8].x > 0.0 ? h - p.y : (pil.x > 0.0 ? abs(side - pil.x * 0.5) : edge));
+				anka_handmade(color, a.tilt, v_along, edge, pixel);
+				if (relief < 0.5 && (slot != 2 || t[8].x <= 0.0 || p.y < h - t[8].x)) reached = anka_carved(p, vec2(w, h), sun, v_what.y, storey + 1.5 > float(v_beside.y) ? v_beside.x : v_beside.x & 255, vec4(l, s, r, top), back != 3, true, pixels);
+#ifdef ANKA_FITTED
+				if (back == 3 && relief < 0.5 && slot == int(t[4].y + 0.5)) anka_fitted(color, a.tilt, rough, reached, p, vec2(w, h), v_along, sun, pixels);
+#endif
+			}
 			if (!inside) rough += anka_front_age(color, p, vec2(w, h), vec4(l, s, r, top), back != 3, v_along, world, wall_out, 0.5, age, pixel);
 			color *= 1.0 - 0.22 * anka_front_wet;
 			rough = mix(rough, 0.4, 0.6 * anka_front_wet);
@@ -207,6 +232,15 @@ void fragment() {
 	}
 	if (cloth && texelFetch(anka_front_kinds, ivec2(14, v_what.y), 0).z < 0.5) color = mix(color, vec3(0.62, 0.60, 0.55), anka_stripe(p.x, 0.84, 0.42, pixel) * 0.9);
 	if (under > 0.0) v_sunny *= 0.0;
+	if (inside && anka_front_carved > 0.0) {
+		// A pier next door stands before the opening too.
+		vec2 dark = vec2(0.0);
+		anka_beside(dark, p.x, float(v_beside.x & 15) * 0.06 + deep, -sun.x / max(sun.z, 0.05), pixels.x);
+		anka_beside(dark, w - p.x, float((v_beside.x >> 4) & 15) * 0.06 + deep, sun.x / max(sun.z, 0.05), pixels.x);
+		reached = vec2((v_beside.x & 255) > 0 ? 1.0 - dark.x : 1.0, glass ? 1.0 : 0.85);
+	}
+	v_sunny *= reached.x;
+	shade *= reached.y;
 	if (railed && rail == 1) {
 		vec4 tint = texelFetch(anka_front_paint, ivec2(11, palette), 0);
 		color = mix(color, tint.rgb, 0.3);
@@ -240,6 +274,7 @@ void fragment() {
 		spec = mix(spec, 0.5, far);
 		shade = mix(shade, 1.0, far);
 		v_sunny = mix(v_sunny, 1.0 - 0.4 * hole, far);
+		hung *= 1.0 - far;
 		if (anka_front_afar > 0.0 && back == 0) {
 			vec4 tint = texelFetch(anka_front_paint, ivec2(10, palette), 0);
 			float share = anka_front_lit * t[6].z * texelFetch(anka_front_paint, ivec2(15, palette), 0).r * anka_floor_in(v_along - p + vec2(w, h) * 0.5);
@@ -251,6 +286,7 @@ void fragment() {
 	if (!glass) glow += color * shade * anka_lamplight((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD);
 	if (sail > 0.0) normal = normalize(N + (T * (sail < 1.5 ? -0.46 : (sail < 2.5 ? -0.16 : 0.85)) - U * (sail > 1.5 && sail < 2.5 ? 0.09 : 0.0)) * (1.0 - smoothstep(0.6, 1.6, pixel / t[11].y)));
 	glow += anka_line(p.x, t[10].x, pixel, palette) + anka_line(h - p.y, t[10].y, pixel, palette) + anka_led(v_along, t[10].zw, t[11].w, pixel, palette);
+	v_hung = hung;
 	ALBEDO = color;
 	// A single broken pixel would fill the lens with light.
 	EMISSION = clamp(mix(vec3(0.0), glow, vec3(equal(glow, glow))), vec3(0.0), vec3(40.0));
@@ -264,12 +300,13 @@ void fragment() {
 	AO_LIGHT_AFFECT = 0.0;
 }
 
-// Lambert and GGX as the engine has them, with the sun kept out of openings.
+// Lambert and GGX as the engine has them, with the sun kept out of what relief shades, and let into what hangs behind glass.
 void light() {
-	float lit = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION * (LIGHT_IS_DIRECTIONAL ? v_sunny : 1.0);
-	DIFFUSE_LIGHT += LIGHT_COLOR * lit / PI;
+	float sunny = LIGHT_IS_DIRECTIONAL ? v_sunny : 1.0;
+	float lit = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION * sunny;
+	DIFFUSE_LIGHT += LIGHT_COLOR * (lit + BACKLIGHT * clamp(-dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION) / PI;
 	vec3 half_ = normalize(LIGHT + VIEW);
 	float a = ROUGHNESS * ROUGHNESS, nh = clamp(dot(NORMAL, half_), 0.0, 1.0), k = nh * nh * (a * a - 1.0) + 1.0;
-	float f = 0.04 + 0.96 * pow(1.0 - clamp(dot(LIGHT, half_), 0.0, 1.0), 5.0);
-	SPECULAR_LIGHT += LIGHT_COLOR * lit * min(a * a / (PI * k * k), 40.0) * f * 0.25;
+	float g = 1.0 - clamp(dot(LIGHT, half_), 0.0, 1.0), f = 0.04 + 0.96 * g * g * g * g * g;
+	SPECULAR_LIGHT += LIGHT_COLOR * lit * (min(a * a / (PI * k * k), 40.0) * f * 0.25 + (HAS_ROOMS ? v_hung / PI : vec3(0.0)));
 }

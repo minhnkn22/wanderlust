@@ -74,6 +74,14 @@ var upper: Node3D
 var _glass: StandardMaterial3D
 var _lit: StandardMaterial3D
 var _lamps: Array[OmniLight3D] = []
+# What reaches somebody behind the desk on the sides that face +x, -x, +y, -y, +z and -z, for each unit of sky and of lamps: read off the baked light of the
+# wall with the keys, the west wall, the top of the desk and what is under it. Their back has the light that the wall gives back.
+const BY_THE_DESK := [
+	[Vector3(0.017, 0.0136, 0.0085), Vector3(0.012, 0.0102, 0.0072), Vector3(0.014, 0.0119, 0.0084), Vector3(0.006, 0.0047, 0.0028), Vector3(0.007, 0.0055, 0.0032), Vector3(0.016, 0.0136, 0.0096)],
+	[Vector3(0.080, 0.0650, 0.0420), Vector3(0.045, 0.0370, 0.0250), Vector3(0.150, 0.1290, 0.0980), Vector3(0.040, 0.0310, 0.0180), Vector3(0.022, 0.0165, 0.0095), Vector3(0.052, 0.0440, 0.0310)]]
+# Who receives, in a build that has somebody for it (CAST.md). Otherwise the desk is as it was: a name and a key.
+var staff: Node3D
+var _met := 0.0
 var _held := -1
 var _on := false
 
@@ -103,6 +111,7 @@ func _ready() -> void:
 
 func _process(_dt: float) -> void:
 	var camera := get_viewport().get_camera_3d()
+	if staff and camera: _mind_staff(_dt, camera.global_position)
 	if grove and camera: grove.update(town.global_transform.affine_inverse() * camera.global_position)
 	if parked and camera: parked.sync(town.global_transform.affine_inverse() * camera.global_position)
 	if town and camera:
@@ -129,9 +138,40 @@ func _process(_dt: float) -> void:
 	# The rooms' light is baked: the day through their windows, and their lamps, which burn all day in a house this deep.
 	var day := smoothstep(-0.08, 0.3, high) * (1.0 if sun.visible else 0.0)
 	if painted: painted.light(Color(0.16, 0.3, 0.62) * (0.02 + day), Color(0.66, 0.76, 0.9) * (0.02 + day), day, 0.9 if _on else 0.0)
+	# After dark an eye opens to the lamps: they count for more.
+	var sky := Color(0.95, 0.97, 1.0) * (0.08 + 4.2 * day)
+	var lamps := Color(1.0, 0.93, 0.82) * lerpf(4.0, 1.7, day)
 	for room in [lobby, upper]:
-		# After dark an eye opens to the lamps: they count for more.
-		if room: room.light(Color(0.95, 0.97, 1.0) * (0.08 + 4.2 * day), Color(1.0, 0.93, 0.82) * lerpf(4.0, 1.7, day))
+		if room: room.light(sky, lamps)
+	if staff: staff.lit(Vector3(sky.r, sky.g, sky.b), Vector3(lamps.r, lamps.g, lamps.b))
+
+
+## Who may come here: see story/cast.gd.
+func close_ups() -> Dictionary: return {"hotel_staff": _receive}
+
+
+# Behind the desk, with the face to the door, in the baked light of the lobby. The recording that looks round belongs to a busier place.
+func _receive(one: Node3D) -> void:
+	house.add_child(one)
+	one.position = Vector3(place.anchors.staff[0], place.anchors.staff[1], place.anchors.staff[2])
+	one.shadows(false)
+	one.stands_in(BY_THE_DESK[0], BY_THE_DESK[1])
+	one.habits = {"stand": 1}
+	one.doing = "stand"   # instead of whatever had begun
+	one.since = 0.0
+	staff = one
+
+
+# They greet who comes to the desk, and look after them for as long as they stand there.
+func _mind_staff(dt: float, eye: Vector3) -> void:
+	staff.visible = lobby == null or lobby.visible
+	if not staff.visible: return
+	var away := eye.distance_to(staff.global_position + Vector3.UP * 1.5)
+	_met = _met + dt if away < 5.0 and staff.sees(eye) else 0.0
+	staff.look(eye if _met > 0.25 else null)
+	staff.mood = "friendly" if _met > 0.25 else "neutral"
+	staff.speaking = 1.0 if away < 2.8 and _met < 3.0 and _met > 0.4 else 0.0
+	staff.step(dt)
 
 
 ## Windows and lamps on or off, whatever the hour.

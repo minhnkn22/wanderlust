@@ -27,11 +27,10 @@ const Contact := preload("../vehicles/contact.gd")
 const Drive := preload("../vehicles/drive.gd")
 const Parking := preload("parking.gd")
 const Traffic := preload("traffic.gd")
-# Seconds without getting anywhere, with the pedal down and by itself.
+# Seconds without getting anywhere, with the pedal down.
 const HELD := 2.6
 # How much farther from a place than the nearest lane the other side of the street may be, in metres.
 const ACROSS := 6.0
-const QUEUED := 45.0
 
 ## footing.gd, or whatever answers to WHEELS in underfoot.gd.
 var ground:
@@ -39,6 +38,8 @@ var ground:
 		ground = on
 		Underfoot.check(on, Underfoot.WHEELS)
 var traffic: Traffic
+## The same while it drives itself. Longer than the longest queue of the place, or it will be lifted out of an honest one.
+var queued := 45.0
 var drive: Drive
 var kind := {}
 ## True: what goes into a wall or a car is gone at once, by the weights of both, and it bounces back a little. False: it is made for driving on, and loses a quarter at most.
@@ -108,6 +109,13 @@ func setup(on, among: Traffic, sheet := {}, size := {}) -> void:
 	traffic = among
 	traffic.ground = on
 	drive = Drive.new(sheet)
+	_hit.clear()
+	_met.clear()
+	_struck = 1.0
+	_rubs = false
+	_blunt = false
+	worn = {}
+	wheel_angle = 0.0
 	kind = Traffic.kind(size.merged({"length": 4.75, "width": 1.92, "axles": drive.car.axle}))
 	_half = Vector2(kind.width, kind.length) * 0.5
 	if not traffic.lost.is_connected(_lost): traffic.lost.connect(_lost)
@@ -336,7 +344,7 @@ func _dist_to_park_leave() -> float:
 		if id == _park_stop.lane:
 			return d + float(_park_stop.leave_s)
 		d += traffic.net.length(id)
-		if d > 120.0:
+		if d > 120.0 + me.v * me.v / (2.0 * Traffic.Network.EASE):
 			return INF
 	return INF
 
@@ -455,7 +463,7 @@ func _ride_along(dt: float) -> void:
 	var went := (pose.origin - was.origin).length()
 	if went > 0.001: wheel_angle = lerpf(wheel_angle, atan(clampf(turned / went, -0.25, 0.25) * drive.car.axle) * (1.0 if went * me.v >= 0.0 else -1.0), 1.0 - exp(-10.0 * dt))
 	if me.loose:
-		_watch(dt, true, QUEUED)
+		_watch(dt, true, queued)
 		return
 	# Somebody may be standing where it wanted to stop.
 	_waits = _waits + dt if me.lane == me.to and me.v < 0.05 else 0.0
@@ -464,7 +472,7 @@ func _ride_along(dt: float) -> void:
 		drive.stop()
 		arrived.emit()
 		return
-	_watch(dt, true, QUEUED)
+	_watch(dt, true, queued)
 
 
 func _step_parking(dt: float) -> void:
@@ -477,20 +485,21 @@ func _step_parking(dt: float) -> void:
 				pull_in_aborted.emit("lost_lane")
 				if next_g.is_finite(): go(next_g)
 				return
-			# Gently pre-slow when nearing leave_s so entry speed stays comfortable.
+			# Slow down for leave_s from as far as it takes to do so gently. Asked late, it brakes as hard as it can.
 			var dist := _dist_to_park_leave()
-			if dist < 45.0:
-				var want_v := sqrt(maxf(0.0, Parking.MAX_ENTRY_SPEED * Parking.MAX_ENTRY_SPEED + 2.0 * Traffic.Network.EASE * maxf(dist, 0.0)))
-				me.v = minf(me.v, maxf(want_v, 4.0))
+			if dist < INF:
+				var want_v := sqrt(Parking.MAX_ENTRY_SPEED * Parking.MAX_ENTRY_SPEED + 2.0 * Traffic.Network.EASE * dist)
+				me.v = minf(me.v, maxf(want_v, me.v - Traffic.HARD * dt))
 			_ride_along(dt)
 			if me.is_empty():
 				return
 			if not me.loose and me.lane == _park_stop.lane and me.s >= float(_park_stop.leave_s) - 0.5:
 				# Re-check clearance right before leaving the lane.
-				if not Parking.bay_clear(net, ground, traffic, _park_stop.bay, _half, int(_park_stop.lane), float(_park_stop.bay_s), bool(_park_stop.clear_of_lane), me):
+				var fast: bool = me.v > Parking.MAX_ENTRY_SPEED + 3.0
+				if fast or not Parking.bay_clear(net, ground, traffic, _park_stop.bay, _half, int(_park_stop.lane), float(_park_stop.bay_s), bool(_park_stop.clear_of_lane), me):
 					var next_g := _park_next_goal
 					_clear_parking()
-					pull_in_aborted.emit("blocked")
+					pull_in_aborted.emit("too_fast" if fast else "blocked")
 					if next_g.is_finite(): go(next_g)
 					return
 				var proj := net.project(int(_park_stop.lane), Underfoot.set_down(ground, pose.origin))
@@ -858,17 +867,21 @@ func _lost(v: Dictionary) -> void:
 		stuck.emit()
 
 
-## Onto the nearest free place in a lane that goes its way. Do it while nobody sees, for others may have to vanish.
-func rescue() -> void:
+## Onto the nearest free place in a lane that goes its way. Do it while nobody sees, for others may have to vanish. With `to` onto one that
+## leads there, and off: for when go() said that no lane near it does.
+func rescue(to := Vector3.INF) -> void:
 	var live := not me.is_empty() and not me.has("gone")
 	var was_parking := not _park_state.is_empty()
-	var to := Vector3.INF
-	if was_parking:
+	var requested := to.is_finite()
+	if not requested and was_parking:
 		to = _park_next_goal if _park_next_goal.is_finite() else (goal if live and goal.is_finite() else Vector3.INF)
-	elif live:
+	elif not requested and live:
 		to = goal
 	var asks := {"kind": kind}
-	if live and me.has("to") and me.has("to_s"):
+	if requested:
+		var ends := _ends(to)
+		if ends: asks.merge({"to": ends[0].lane, "to_s": ends[0].s})
+	elif live and me.has("to") and me.has("to_s"):
 		asks.merge({"to": me.to, "to_s": me.to_s})
 	var tries := _rescues + 1
 	if was_parking:
@@ -910,7 +923,7 @@ func stand(dt: float) -> Transform3D:
 		var high := Underfoot.elsewhere(ground, pose.origin.x, pose.origin.z)
 		_drawn = Transform3D(_drawn.basis, Vector3(pose.origin.x, _drawn.origin.y if is_nan(high) else high, pose.origin.z))
 		return _drawn
-	var now: Transform3D = Underfoot.ride(ground, pose, kind.axles, kind.width)
+	var now: Transform3D = Underfoot.stand(ground, pose, kind)
 	var share := 1.0 if _fresh else 1.0 - exp(-18.0 * dt)
 	_fresh = false
 	var up := _drawn.basis.y.lerp(now.basis.y, share).normalized()

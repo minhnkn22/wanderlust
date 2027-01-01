@@ -158,4 +158,6 @@ python3 tools/story_web.py --out ~/Wanderlust-native/work/story --template WEB_N
 node ~/anka-world/tools/play/web/serve.mjs ~/Wanderlust-native/work/story/page --port 8031
 ```
 
+The owner's own build can have pictured people in it, from packs outside this repository. Without them nothing is missing: [CAST.md](CAST.md).
+
 Story data lives in `game/data/journey.json` and `game/data/venues/`. Each venue shell is its own scene in `game/story/shells/` so visual work can replace a shell without touching `story.gd` or `journey.gd`. See `../../docs/story-slice.md` for anchors, sizes, stand-ins and measurements.

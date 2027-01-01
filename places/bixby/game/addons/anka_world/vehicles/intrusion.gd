@@ -13,7 +13,7 @@ func _init(car:Car,wreck:Car.Wreck)->void:
 	_front=Car.ends(car.sheet).x
 	# Only use the fixed cabin. The occupants already carry their own
 	# seats, steering wheel and airbags. Door cards belong to moving doors.
-	var room:=Car._part(wreck.folder.path_join("cabin.glb.bin"))
+	var room := Car._part(Car._first(Car.Folder.file(wreck.folder, "cabin.glb.bin")))
 	for piece in room.get_children():
 		if not piece.name.begins_with("cabin_"): piece.free()
 	car._model.add_child(room)

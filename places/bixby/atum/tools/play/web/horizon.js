@@ -2,20 +2,34 @@
 // The four horizontal cube faces cover every camera rotation. Each bin holds
 // slopes guaranteed blocked across its ENTIRE width by solid building boxes.
 // No previous-frame depth, readback, raster resolution or camera lag.
+//
+// Opt-in relaxation (OFF by default; set via options { step, pad } or window.atumWeb.horizonStep / horizonPad):
+//   step > 0  Rebuild the wall horizon only after moving more than `step` metres from the last rebuild (e.g. 0.35 m).
+//   pad       Outward frustum clip padding in metres (defaults to 0.05 m, or max(0.05, step + 0.1) when step > 0).
 window.atumHorizon = {
-  create(source) {
+  create(source, options) {
     const [walls, bounds] = JSON.parse(source)
-    const width = 512
+    const webOpts = window.atumWeb || {}
+    const mobile = typeof options === 'boolean' ? options : (options?.mobile ?? !!window.atumMobile)
+    const width = (typeof options === 'object' && options?.width) || (mobile ? 256 : 512)
+    const stepRaw = typeof options === 'object' && options?.step !== undefined ? options.step : webOpts.horizonStep
+    const step = Number(stepRaw) > 0 ? Number(stepRaw) : 0
+    const stepSq = step * step
+    const padRaw = typeof options === 'object' && options?.pad !== undefined ? options.pad : webOpts.horizonPad
+    const pad = (padRaw !== undefined && padRaw !== null && padRaw !== '' && Number(padRaw) >= 0)
+      ? Number(padRaw)
+      : (step > 0 ? Math.max(0.05, step + 0.1) : 0.05)
     const ranges = [5, 9, 12, 16, 20, 24, 32, 40, 48, 64, 96, 144, 192]
     const stride = 4 * width
-    const top = new Float64Array(stride * ranges.length)
-    const bottom = new Float64Array(top.length)
+    const BufferType = mobile ? Float32Array : Float64Array
+    const top = new BufferType(stride * ranges.length)
+    const bottom = new BufferType(top.length)
     const count = bounds.length / 6
     const hidden = new Uint8Array(count)
     // Per-box occlusion cache for the current (x, y, z): 0=unknown, 1=open, 2=occluded.
     // The 4-face cube horizon depends only on camera position, not rotation.
     const occState = new Uint8Array(count)
-    let hasGrid = false, lastX = NaN, lastY = NaN, lastZ = NaN
+    let hasGrid = false, lastX = NaN, lastY = NaN, lastZ = NaN, rebuilds = 0
 
     // Use the centre cross-section of an oriented box, never its enclosing
     // AABB. Each wall straddles eye height, so their vertical spans overlap.
@@ -55,14 +69,21 @@ window.atumHorizon = {
     }
 
     return {
+      width,
+      step,
+      pad,
+      get rebuilds() { return rebuilds },
       update(x, y, z, active, planes = '') {
         // Godot supplies outward planes in world space. Only reject when
         // the *closest* corner is outside a plane. Keep intersecting boxes.
         const clip = active && planes ? JSON.parse(planes) : null
         const changes = []
         if (active) {
-          if (!hasGrid || x !== lastX || y !== lastY || z !== lastZ) {
+          const dx0 = x - lastX, dy0 = y - lastY, dz0 = z - lastZ
+          const moved = !hasGrid || (stepSq > 0 ? (dx0 * dx0 + dy0 * dy0 + dz0 * dz0 > stepSq) : (dx0 !== 0 || dy0 !== 0 || dz0 !== 0))
+          if (moved) {
             hasGrid = true
+            rebuilds++
             lastX = x; lastY = y; lastZ = z
             occState.fill(0)
             top.fill(0)
@@ -81,6 +102,7 @@ window.atumHorizon = {
             }
           }
         }
+        const ox = lastX, oy = lastY, oz = lastZ
         for (let i = 0, j = 0; i < bounds.length; i += 6, j++) {
           let outside = false
           if (clip) {
@@ -88,7 +110,7 @@ window.atumHorizon = {
               const a = clip[p], b = clip[p+1], c = clip[p+2]
               if (a * bounds[i + (a < 0 ? 3 : 0)] +
                   b * bounds[i + (b < 0 ? 4 : 1)] +
-                  c * bounds[i + (c < 0 ? 5 : 2)] > clip[p+3] + .05) {
+                  c * bounds[i + (c < 0 ? 5 : 2)] > clip[p+3] + pad) {
                 outside = true
                 break
               }
@@ -98,9 +120,9 @@ window.atumHorizon = {
           if (!hide && active) {
             let occ = occState[j]
             if (occ === 0) {
-              const x0 = bounds[i] - x, x1 = bounds[i + 3] - x
-              const z0 = bounds[i + 2] - z, z1 = bounds[i + 5] - z
-              const low = bounds[i + 1] - y, high = bounds[i + 4] - y
+              const x0 = bounds[i] - ox, x1 = bounds[i + 3] - ox
+              const z0 = bounds[i + 2] - oz, z1 = bounds[i + 5] - oz
+              const low = bounds[i + 1] - oy, high = bounds[i + 4] - oy
               occ = (covered(0, x0, x1, z0, z1, low, high)
                 && covered(1, x0, x1, -z1, -z0, low, high)
                 && covered(2, z0, z1, x0, x1, low, high)

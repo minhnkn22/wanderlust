@@ -1,0 +1,22 @@
+{
+	"about": "Who plays which part, for builds that have the private packs (CAST.md, story/cast.gd). Numbers only: no name, no description, no picture of anybody belongs here or anywhere else in this repository. `own` are the swatches of data/traveller.json that come closest to how somebody is, so choosing those changes nothing.",
+	"parts": {
+		"dewey_host": {"who": "p013", "wears": "m_hoodie", "moves": "host", "dyes": {"top": "56636b", "trim": "cfcabd", "legs": "35405a", "shoes": "d9d5cb", "sole": "efece4"}, "stuffs": {"top": "fleece", "legs": "denim"}},
+		"bubueys_f08": {"who": "p042", "wears": "f_summer", "moves": "f08", "dyes": {"top": "c9b48c", "trim": "a8926a", "legs": "2f3640", "shoes": "3a3532"}, "stuffs": {"top": "canvas", "legs": "denim"}},
+		"bubueys_m09": {"who": "p036", "wears": "m_jacket", "moves": "m06", "dyes": {"top": "3b4a3f", "trim": "b9b49f", "legs": "8a7f6a", "shoes": "d8d4ca"}, "stuffs": {"top": "cord", "legs": "twill"}},
+		"bubueys_guest_f03": {"who": "p016", "wears": "f_hoodie", "moves": "sit_f", "dyes": {"top": "b8bcc0", "trim": "e8e6e0", "legs": "3d5170", "shoes": "e6e2d8"}, "stuffs": {"top": "fleece", "legs": "denim"}},
+		"bubueys_guest_m06": {"who": "p073", "wears": "m_hoodie", "moves": "sit_m", "dyes": {"top": "7a3f34", "trim": "e0d8c8", "legs": "2e3137", "shoes": "d8d4ca"}, "stuffs": {"top": "fleece", "legs": "denim"}},
+		"bubueys_guest_f13": {"who": "p062", "wears": "f_jacket", "moves": "sit_f", "dyes": {"top": "4f6475", "trim": "d8d4c8", "legs": "41454b", "shoes": "e6e2d8"}, "stuffs": {"top": "jersey", "legs": "denim"}},
+		"hotel_staff": {"who": "p101", "wears": "f_blazer", "moves": "f08", "dyes": {"top": "2f3a4a", "trim": "2f3a4a", "shirt": "e9e5da", "legs": "2b2d33", "shoes": "2a2624"}, "stuffs": {"top": "wool", "legs": "wool"}}
+	},
+	"travellers": [
+		{"who": "p008", "of": "pf", "wears": "f_jacket", "own": {"skin": "light", "hair": "blonde"}, "stuffs": {"top": "fleece", "legs": "denim"}},
+		{"who": "p005", "of": "pf", "wears": "f_summer", "own": {"skin": "medium", "hair": "black"}, "stuffs": {"top": "oxford", "legs": "denim"}},
+		{"who": "p023", "of": "pf", "wears": "f_jacket", "own": {"skin": "medium_light", "hair": "dark_brown"}, "stuffs": {"top": "fleece", "legs": "denim"}},
+		{"who": "p006", "of": "pf", "wears": "f_summer", "own": {"skin": "fair", "hair": "black"}, "stuffs": {"top": "oxford", "legs": "denim"}},
+		{"who": "p061", "of": "pm", "wears": "m_hoodie", "own": {"skin": "light", "hair": "dark_brown"}, "stuffs": {"top": "fleece", "legs": "denim"}},
+		{"who": "p104", "of": "pm", "wears": "m_jacket", "own": {"skin": "medium_deep", "hair": "black"}, "stuffs": {"top": "jersey", "legs": "twill"}},
+		{"who": "p004", "of": "pm", "wears": "m_hoodie", "own": {"skin": "medium_light", "hair": "blonde"}, "stuffs": {"top": "fleece", "legs": "denim"}},
+		{"who": "p073", "of": "pm", "wears": "m_jacket", "own": {"skin": "medium", "hair": "black"}, "stuffs": {"top": "jersey", "legs": "twill"}}
+	]
+}

@@ -27,6 +27,8 @@ const VIEWS := {
 	"sofa": [Vector3(-5.1, 1.56, 3.7), Vector3(-3.3, .75, .3), 62.0],
 	"host": [Vector3(-3.7, 1.6, 3.3), Vector3(-6.15, 1.28, 2.45), 50.0],
 	"host_face": [Vector3(-5.4, 1.66, 3.14), Vector3(-6.15, 1.62, 2.86), 34.0],
+	"host_near": [Vector3(-4.74, 1.66, 3.38), Vector3(-6.15, 1.5, 2.86), 34.0],
+	"host_far": [Vector3(-2.4, 1.62, 4.2), Vector3(-6.15, 1.25, 2.86), 34.0],
 	"host_hands": [Vector3(-5.76, 1.62, 3.41), Vector3(-5.83, 1.16, 2.86), 50.0],
 	"back": [Vector3(-6.9, 1.56, 4.1), Vector3(-.8, 1.05, 4.6), 62.0],
 	"front_door": [Vector3(-4.3, 1.56, 3.9), Vector3(-7.6, 1.05, 4.9), 62.0],
@@ -74,6 +76,10 @@ func run() -> void:
 	var place: Node3D = load(PLACE).instantiate()
 	root.add_child(place)
 	place.set_hour(hour)
+	# The host's other face, for whoever has the packs (CAST.md).
+	var later := preload("res://addons/anka_world/onward/later.gd").new()
+	root.add_child(later)
+	load("res://story/cast.gd").tend(later, [place])
 	var clock := Clock.new(34.01, -10.0, hour)
 	var sun: Vector3 = clock.sun()
 	var block: Node3D

@@ -7,6 +7,7 @@ extends RefCounted
 ##   traveller.run("who:pm")             what the page asks for: see web/README.md
 
 const Words := preload("res://story/words.gd")
+const Cast := preload("res://story/cast.gd")
 const Surroundings := preload("res://addons/anka_world/vehicles/surroundings.gd")
 const PacificLight := preload("res://story/pacific_light.gd")
 const DATA := "res://data/traveller.json"
@@ -25,6 +26,8 @@ const PATIENCE := 12.0
 var name := ""
 ## Part to colour, by their ids in the data: {"skin": "deep", ...}. Empty is the figure as it was scanned, as in trips from before there was a choice.
 var look := {}
+## Whose face it is, by the number in data/cast.json, in builds that have them. "" is the figure of the repository.
+var face := ""
 ## False until somebody has chosen, or has come with an older save.
 var chosen := false
 var open := false
@@ -35,6 +38,8 @@ var _game
 var _data := {}
 var _parts := {}
 var _sheet_of := ""
+# The colours of the look, as they were put on last.
+var _colours := {}
 var _worn := {}
 var _letters := RegEx.create_from_string("[^\\p{L}\\p{M}\\p{N} .'’-]")
 var _heard := false
@@ -80,13 +85,51 @@ func wear() -> void:
 	if _fresh == _game.who:
 		_fresh = ""
 		look = first_look(_game.who)
+	_take_face()
 	if not _can_dress() or not _parts.has(_game.who): return
 	var colours := {}
 	for part: String in look:
 		var one := _colour(part, look[part])
 		if not one.is_empty(): colours[part] = Color(one.colour)
 	_game.you.dress(_sheet(_game.who), colours, _data.get("parts", {}))
+	_put_on(colours)
 	_light()
+
+
+# A figure has the first of its faces until somebody chooses another.
+func _take_face() -> void:
+	var all := Cast.faces(_game.who)
+	if all.is_empty() or all.any(func(one): return one.who == face): return
+	_wear_face(all[0])
+
+
+# Skin and hair come with the face. The clothes stay.
+func _wear_face(one: Dictionary) -> void:
+	face = one.who
+	if not look.is_empty(): look.merge(_clean_look(one.get("own", {})), true)
+
+
+# The face comes when it has come. Until then there is the figure that is there. Once it is there, colours change at once.
+func _put_on(colours: Dictionary) -> void:
+	_colours = colours
+	var one := Cast.face(face)
+	if one.is_empty() or one.of != _game.who or not Cast.here(): return
+	if Cast.worn(_game.you) == face: return _paint(one)
+	Cast.bring(_game.later, one, func() -> void:
+		if face == one.who and _game.you != null and one.of == _game.who: _paint(one)
+		_light(), 0.0)
+
+
+# In the colours of now, whatever they were when somebody was sent for.
+func _paint(one: Dictionary) -> void:
+	var colours := _colours.duplicate()
+	# A trip from before there was a choice has no colours, and nobody goes about in grey.
+	if look.is_empty():
+		var first := first_look(_game.who)
+		for part in ["top", "bottoms", "shoes"]: colours[part] = Color(_colour(part, first[part]).colour)
+	# What is closest to how they are is how they are.
+	for part in ["hair", "skin"]: if look.get(part) == one.own[part]: colours.erase(part)
+	Cast.dress_up(_game.you, one.who, colours)
 
 
 # An engine from before looks.gdshader has no dress().
@@ -116,7 +159,11 @@ func clean_name(from) -> String:
 	return out.strip_edges().left(int(_data.get("name_most", 16))).strip_edges()
 
 
-func first_look(who: String) -> Dictionary: return _clean_look(_data.get("first", {}).get(who, {}))
+func first_look(who: String) -> Dictionary:
+	var out := _clean_look(_data.get("first", {}).get(who, {}))
+	var faces := Cast.faces(who)
+	if not faces.is_empty(): out.merge(_clean_look(faces[0].get("own", {})), true)
+	return out
 
 
 # What the journey calls somebody who gave no name.
@@ -143,7 +190,10 @@ func with_key(venue: String, message: String) -> String:
 	return (staff + " · " if staff != "" else "") + Words.line("hotel.welcome_named", {"name": name}) + (message.substr(rest + 1) if rest >= 0 else "")
 
 
-func snapshot() -> Dictionary: return {"chosen": chosen, "name": name, "look": look.duplicate()}
+func snapshot() -> Dictionary:
+	var out := {"chosen": chosen, "name": name, "look": look.duplicate()}
+	if face != "": out.face = face
+	return out
 
 
 ## `from` is null in a save from before there was a choice: it keeps its figure and its name, and nobody is asked.
@@ -154,6 +204,7 @@ func restore(from) -> void:
 	chosen = saved.get("chosen") is bool and saved.chosen
 	name = clean_name(saved.get("name"))
 	look = _clean_look(saved.get("look"))
+	face = str(saved.get("face", "")) if not Cast.face(str(saved.get("face", ""))).is_empty() else ""
 	if not from is Dictionary and _game.journey.traveller_name != _own_word(): name = clean_name(_game.journey.traveller_name)
 	_say_name()
 	wear()
@@ -174,6 +225,11 @@ func run(asked: String) -> void:
 	if not open: return
 	match id:
 		"who": _be(what)
+		"face":
+			var wanted_face := Cast.faces(_game.who).filter(func(one): return one.who == what)
+			if wanted_face.is_empty() or face == what: return
+			_wear_face(wanted_face[0])
+			wear()
 		"look":
 			if what.length() > 600: return
 			var reader := JSON.new()
@@ -199,6 +255,7 @@ func run(asked: String) -> void:
 		"surprise": _surprise()
 		"reset":
 			look = first_look(_game.who)
+			face = ""
 			wear()
 		"done": _done()
 
@@ -222,6 +279,8 @@ func _surprise() -> void:
 		look[part] = all.pick_random().id
 	# Trousers of the colour of the top look like an overall.
 	if look.get("top") == look.get("bottoms"): look.bottoms = "khaki"
+	var faces := Cast.faces(_game.who)
+	if not faces.is_empty(): _wear_face(faces.pick_random())
 	wear()
 
 
@@ -412,5 +471,8 @@ func for_page() -> Dictionary:
 			var all: Array = _data.parts[part].colours
 			_choices[part] = range(all.size()).map(func(i): return {"id": all[i].id, "colour": "#" + all[i].colour,
 				"name": names[i] if names is Array and names.size() == all.size() else all[i].name})
+	if Cast.here():
+		_choices.face = Cast.faces(_game.who).map(func(one): return {"id": one.who})
+		out.face = face
 	out.choices = _choices
 	return out

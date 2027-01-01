@@ -43,12 +43,14 @@ func reset()->void:
 	dry=0.
 	puncture=0.
 	sump=0.
-	source=Vector3.ZERO
+	source=Vector3(0.,.64,-_front+.12)
 
 func _damage()->void:
-	if _wreck.depth[0]<=0.:
-		if puncture>0. or sump>0.: reset()
+	if _wreck.whole():
+		reset()
 		return
+	if _wreck.stalled: failed="blunt"
+	if _wreck.depth[0]<=0.: return
 	var deepest:=0.
 	for x in [-.48,-.24,0.,.24,.48]:
 		var probe:=Vector3(x,.64,-_front+.12)
