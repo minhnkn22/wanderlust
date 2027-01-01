@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "0474b6f6147af8b36c9025dbc901674b6a35764b",
+ "commit": "37363c6deb3052ecc7e303022510f59cd34d6181",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",

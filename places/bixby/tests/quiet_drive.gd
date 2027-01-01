@@ -95,6 +95,10 @@ func leg(name := "Malibu", metres := 16000.0, road := "Pacific Coast Highway", t
 	game.info.coast = {"name": name, "metres": metres, "road": road, "instruction": turn}
 
 
+# Put away, a panel lies beside the screen and not on it.
+func beyond(panel: Control) -> bool: return not Rect2(Vector2.ZERO, hud.tuck.size).intersects(Rect2(panel.position, panel.size * panel.scale))
+
+
 func drive(speed: float, seconds: float) -> void:
 	game.ride.driver.v = speed
 	for i in roundi(seconds * 20.0): hud.show_now(0.05)
@@ -278,7 +282,7 @@ func run() -> void:
 	# Each panel goes to a tab at the edge and comes back, whatever else the road does.
 	press(KEY_TAB)
 	drive(3.0, 1.0)
-	check(Hud.PANELS.all(func(id): return hud.tuck.is_away(id)) and not hud.stats.visible and not hud.chart.visible and not hud.pace.visible and not hud.tools.visible, "Tab puts every panel to the edge")
+	check(Hud.PANELS.all(func(id): return hud.tuck.is_away(id)) and [hud.stats, hud.cue, hud.chart, hud.card, hud.pace, hud.tools].all(beyond), "Tab puts every panel to the edge")
 	var tabs: Array = hud.tuck.get_children().filter(func(k): return k.tab and k.visible)
 	check(tabs.size() >= 5, "And leaves a tab for each: %d" % tabs.size())
 	if folder: await view("tabs")
