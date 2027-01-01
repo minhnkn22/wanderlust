@@ -21,6 +21,7 @@ var _wait := 0.0
 var _told := ""
 var _tries := 0
 var _still := 0.0
+var _busy_with := ""
 var _last := Vector3.INF
 var _lingered := {}
 var _parked_for := ""
@@ -247,6 +248,7 @@ func _drive() -> void:
 	if _drove > 0.0 and _wants_out(_game.wayside.task): return
 	_drove = 0.0
 	if _game._drive_on():
+		_tries = 0
 		_tell("drive")
 		_wait = 1.0
 		return
@@ -280,6 +282,11 @@ func _on_foot(dt: float) -> Dictionary:
 			_say("arrived")
 			stop(true)
 		return {}
+	# What went wrong on the way to the last thing does not count for this one.
+	var now := "%s %s %s %s" % [task.get("stop", ""), task.get("step", ""), task.kind, task.get("act", "")]
+	if now != _busy_with:
+		_busy_with = now
+		_tries = 0
 	match str(task.kind):
 		"here":
 			if _wait <= 0.0: _here(task, dt)
@@ -312,6 +319,11 @@ func _tell_way(task: Dictionary) -> void:
 func _there(task: Dictionary) -> void:
 	match str(task.get("act", "")):
 		"order":
+			# The till says why it does not go on, such as too little cash. Then somebody else has to choose.
+			_tries += 1
+			if _tries > 4:
+				stop(true)
+				return
 			_tell("order")
 			_game.act("order")
 			_wait = 2.5

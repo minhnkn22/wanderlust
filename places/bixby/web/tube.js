@@ -64,6 +64,8 @@ export function makeTube(layer) {
   const stage = h('div', { class: 'wl-tube-stage' })
   const corners = ['left', 'right'].map((side) => h('button', { class: 'wl-tube-corner wl-' + side, 'aria-label': say('video.size'), title: say('video.size') }))
   const box = h('section', { class: 'wl-tube', 'aria-label': say('screen.apps.video'), hidden: true }, bar, stage, note, ...corners)
+  // A press on the film gives its player the keys. When the pointer goes back to the road, so do they.
+  box.addEventListener('pointerleave', () => { if (frame && document.activeElement === frame) layer.toGame() })
 
   const seen = () => !!slot?.parentElement?.offsetParent
   const room = () => [innerWidth, innerHeight]

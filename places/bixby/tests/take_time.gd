@@ -1,7 +1,7 @@
 extends SceneTree
 ## The traveller's own pace: the speed that the car keeps, the map's way, arrows on foot, the menu, the plate, the panels, and G for the whole trip.
 ## Everything runs through the game's own _process.
-##   godot --headless --fixed-fps 60 --path game --script ../tests/take_time.gd -- controls | morning | cafe | sea | view STOP | restroom | room
+##   godot --headless --fixed-fps 60 --path game --script ../tests/take_time.gd -- controls | morning | cafe | sea | follow | view STOP | restroom | room
 
 const MPH := 0.44704
 var ok := true
@@ -62,6 +62,7 @@ func run() -> void:
 		"morning": await morning()
 		"cafe": await cafe()
 		"sea": await sea()
+		"follow": await follow()
 		"view": await at_view(args[1])
 		"restroom": await restroom()
 		"room": await room()
@@ -153,6 +154,7 @@ func controls() -> void:
 	root.add_child(game)
 	await frames(5)
 	check(game.hud.tuck.away() == ["map"] and game.cruise == 45 and game.tracked == "pch" and game.plate.text == "PCH1", "And back again: %s" % [[game.hud.tuck.away(), game.cruise, game.tracked, game.plate.text]])
+	check(is_instance_valid(game.dash) and game.plate._nodes.all(func(node): return is_instance_valid(node) and node.is_inside_tree()), "The car still has its screen and its plates")
 	check(is_equal_approx(game.ride.driver.cruise, 45 * MPH), "The car keeps it")
 	game.track("pch")
 	check(game.tracked == "", "The same once more goes back to the next stop")
@@ -240,6 +242,37 @@ func sea() -> void:
 	check(game.pilot.on and game.ride.driver.driving_itself(), "Still by itself, and still driving")
 	press("auto")
 	check(not game.pilot.on and not game.ride.driver.driving_itself(), "G gives the wheel back")
+
+
+## Whoever follows a later stop leaves out what lies before it, and still gets all of that one.
+func follow() -> void:
+	await open("follow")
+	game.journey.skip_opening()
+	game.journey.line.complete_stop("dewey", false)
+	game.journey.preview_stamps["dewey"] = true
+	check(game.wayside._for_line(PackedStringArray(["ate"]), {"kind": "car"}).is_empty() and game.wayside._for_line(PackedStringArray(["sipped"]), {"kind": "car"}).is_empty(), "Nothing to eat or drink is nothing to do")
+	game.ride.enter()
+	game.track("pch")
+	before_goal(500.0)
+	check(str(game.journey.line.current_stop().id) == "berkeley", "Breakfast is still open")
+	told("past breakfast")
+	press("auto")
+	check(await until(func(): return game.tracked == "", 120.0), "It gets there")
+	told("there")
+	check(str(game.journey.line.current_stop().get("id", "")) == "pch", "and that is the next stop now")
+	check(await until(func(): return game.journey.line.is_step_done("pch", "photo"), 200.0), "An arm in the wind and a picture, as for anybody")
+	var next: Dictionary = game.journey.next_unearned()
+	check(str(next.id) not in ["berkeley", "pch"], "On to %s, and not back to breakfast" % next.get("id", "nothing"))
+	check(game.pilot.on and game.ride.driver.driving_itself(), "Still by itself, and still driving")
+	# Too far from the car to walk back: it says so and stops.
+	press("auto")
+	game._let_go()
+	game.ride.set_down(game.ride.car.transform)
+	press("leave")
+	await until(func(): return game.state() == "foot" and game._crossing == "", 20.0)
+	game.walker.body += Vector3(300, 0, 0)
+	press("auto")
+	check(await until(func(): return not game.pilot.on, 20.0), "It does not stand still for ever")
 
 
 ## Into the car, so many metres before its goal on the way there.

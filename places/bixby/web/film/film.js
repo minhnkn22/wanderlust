@@ -52,7 +52,8 @@
   let words = null, over = false, runs = false, skipped = seen, told_game = ''
   const tell = (what) => { if (told_game !== what) (window.__storyCmds ??= []).push('film:' + (told_game = what)) }
   const ready = () => !!window.storyState?.ready
-  const failed = () => !!document.getElementById('bar')?.hidden
+  // The page's own bar says how far it is, and its button that it cannot go on.
+  const failed = () => !!document.getElementById('bar')?.hidden || document.getElementById('retry')?.hidden === false
 
   function leave() {
     if (over) return
@@ -92,7 +93,7 @@
   function look() {
     if (over || !words) return
     // What the page itself has to say when it cannot go on is under here.
-    if (failed()) { film.remove(); return }
+    if (failed()) { over = true; clearInterval(beat); video.pause(); film.remove(); return }
     const there = ready(), at = video.currentTime, ended = video.ended
     const shot = runs ? words.shots.findLast((one) => at >= one.at) : null
     // The name has the first seconds to itself.
@@ -100,7 +101,7 @@
     const says = shot && at > Math.max(shot.at, words.title_secs) + 0.5 && (ended || at < shot.at + shot.secs - 0.6)
     if (says && line.textContent !== shot.text) line.textContent = shot.text
     line.classList.toggle('on', !!says)
-    const part = Number(document.getElementById('bar')?.value ?? (there ? 1 : 0))
+    const part = there ? 1 : Number(document.getElementById('bar')?.getAttribute('aria-valuenow') ?? 0) / 100
     load.hidden = there
     bar.value = part
     told.textContent = words.loading.replace('%d', Math.round(part * 100)).replace('%%', '%')

@@ -648,9 +648,15 @@ func chapter_count() -> int:
 
 func next_unearned() -> Dictionary:
 	for cp in checkpoints:
-		if not bool(preview_stamps.get(str(cp.id), false)):
+		if not bool(preview_stamps.get(str(cp.id), false)) and not line.left_open(_stop_of(str(cp.id))):
 			return cp
 	return {}
+
+
+func _stop_of(checkpoint: String) -> String:
+	for stop: Dictionary in line.stops:
+		if str(stop.get("checkpoint", stop.id)) == checkpoint: return str(stop.id)
+	return ""
 
 
 func active_pin() -> Dictionary:

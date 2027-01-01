@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "1bc78b8fc81a94ffee06ab3e422f910ff306885f",
+ "commit": "d3c4535b03c15e7500f3afef01dede0b9aede7ac",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -819,7 +819,7 @@
   "game/addons/anka_world/planting/far.gdshaderinc": "de5333131d3fde81432ae72a58cf695835bd8553d171c1d3a3960b76f123a034",
   "game/addons/anka_world/planting/far_air.gdshader": "1c3b5e3269d6c048183524f6c74cc2172dff9002eb039a7f3c9a8aeaa9d2bb05",
   "game/addons/anka_world/planting/far_fogged.gdshader": "e9f17236bf06ca87b538bb2427ac8e0361c7451a5cdcbc9dce02c20da2f00500",
-  "game/addons/anka_world/planting/grove.gd": "80f4e51e8e154a937729b7a4b1ba4edc3b275777ea7685563049d68a411b51ee",
+  "game/addons/anka_world/planting/grove.gd": "cf91c555516b90f549a6bd7d78694f97a8821804d0f27135eb4dcf4e62850d0a",
   "game/addons/anka_world/planting/growth.gd": "f7af85d9c8f0ae73f07fc0f77a2777196ca2f17293fd0535170f31e285c27223",
   "game/addons/anka_world/planting/hedges.gd": "bb29fcdf6b3f3e09d2c14bdf6a96b5822c0337348d26973b7e46508e711acb24",
   "game/addons/anka_world/planting/lawn.gd": "83211874dffca41cd7062aac05f847c538e52ed107387d1452f17ec611a82bad",
@@ -913,7 +913,7 @@
   "game/addons/anka_world/stones/README.md": "0d1eff0546f23fa215a5e94a553220aa816b4beb539827e7d1bf729d21a8e270",
   "game/addons/anka_world/stones/stone.gdshader": "a1f01e4bc31633447ce02fab10462032384f5bf8a7d6f40b0ce3adfd2921da8a",
   "game/addons/anka_world/stones/stones.gd": "514893387ea8c45e51093dbbc96c627912a58d0eef128d4f40e421a304e2ad7a",
-  "game/addons/anka_world/streets/README.md": "0032b427ccdbb7bbc00cd496bd33a98e25ecff746f5f48e4bb498e190d632367",
+  "game/addons/anka_world/streets/README.md": "92c1f0738d5ce77bd9128b6a4ad08ab14a94f81ad94e8757b96759cde11caac9",
   "game/addons/anka_world/streets/access.gd": "deb8787f3c6e09ad4381b950d083d75cc8b7bd89cd97f89648da272f99ef67ff",
   "game/addons/anka_world/streets/aged_road.gdshader": "393e280da69c1065e0c7562e4fd0b7f4b357876ee8a0e1f79d6d4e9c65693207",
   "game/addons/anka_world/streets/around.gd": "4f4a935c44adb42845fea878bf6ef222b0ef041b6aeedb077fd2ebf9713b151a",

@@ -105,8 +105,9 @@ func _for_line(words: PackedStringArray, car: Dictionary) -> Dictionary:
 		"lights_on": return car.merged({"act": "lights"})
 		"photo_at": return {"kind": "here", "act": "photo"} if words[1] in _game._photo_stop_ids() else car
 		"near_stop": return car
-		"ate": return {"kind": "here", "act": "eat"}
-		"sipped": return {"kind": "here", "act": "sip"}
+		# Whoever ordered no drink, or nothing to eat, has nothing left to do for that.
+		"ate": return {"kind": "here", "act": "eat"} if _game.journey.trip.serving("eat") else {}
+		"sipped": return {"kind": "here", "act": "sip"} if _game.journey.trip.serving("sip") else {}
 	if words.size() < 2: return {}
 	var venue: String = words[1]
 	match words[0]:
@@ -184,6 +185,7 @@ func step(dt: float) -> void:
 	var body: Vector3 = _game.walker.body
 	if _far(to) > WALKS * 2.0:
 		clear()
+		lost = true
 		return
 	var on := Footpath.along(way, body) if way.size() > 1 else {}
 	var stale: bool = on.is_empty() or on.off > 1.3 or to.distance_to(_to) > 0.8 or (not path.whole and on.left < 2.0)

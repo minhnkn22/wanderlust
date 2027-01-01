@@ -398,6 +398,7 @@ func _shut() -> void:
 	_stage = {}
 	_game.hud.visible = true
 	_game.get_window().content_scale_aspect = _bars
+	_game._fill_window()
 	_game.hud.set_process_unhandled_key_input(true)
 	AudioServer.set_bus_mute(0, _game._watched)
 	_game.camera.cull_mask = 0xFFFFF

@@ -15,6 +15,10 @@ The owner played the worn road and asked for a slower beginning and a game that 
 
 Lesson from the autopilot: at Bixby the view lies across the other lane. The nearest lane there leads on for miles before it can turn, so the car drove past. It parks on its own side now. For a restroom it walks along the shoulder where a cliff leaves no room beside the car. `take_time view bixby` and `take_time restroom` check both, coming over the bridge from the south. At Fort Point the only bay lay outside the stop, and then the car went round the loop and away: without a bay it stops in its own lane now, where that comes nearest (`take_time view fort-point`).
 
+An independent review found ten faults, none of them large, and each is mended. The ones a player would have met: following a later stop marked everything before it as skipped for good (earlier stops now stay open), a walk with G could set out for a car several kilometres away, and the film's loading figure stood still when the download failed. `take_time follow` covers the first two.
+
+Lesson from taking Atum World's newer engine: `ride.restore()` opens the car again when a save names its folder. The plate, the dash and the picture in the window hung on the old car and went with it. The story leaves the folder out when it restores, and `take_time controls` looks at all three afterwards.
+
 Lessons from the people: a static list of callables in a script crashes Godot at exit on Linux, so the queue of `story/cast.gd` is a node. Shade baked for a neck has to come from below all of the skin, or the lowest of it stays dark. And a skin colour is reckoned from the skin somebody has, or a dark face turns to chalk.
 
 Lesson from the film: pictures taken outside the page need the shaders that the page has. `display/simple_files.gd` over a copy of the game gives them.

@@ -23,6 +23,11 @@ func wait(seconds: float) -> void:
 
 
 func run() -> void:
+	# The film lies in a public repository: nobody of CAST.md may be in it.
+	if OS.get_environment("WANDERLUST_CAST") != "":
+		printerr("Without WANDERLUST_CAST, please")
+		quit(1)
+		return
 	var args := OS.get_cmdline_user_args()
 	out = args[0]
 	stills = "--stills" in args

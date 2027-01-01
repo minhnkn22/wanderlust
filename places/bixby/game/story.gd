@@ -3175,7 +3175,10 @@ func _apply_saved_pose(from: Dictionary) -> void:
 			if shells.has(vid):
 				shells[vid].set_doors_open(town.footing, bool(saved_doors[vid]))
 	if ride and from.get("ride") is Dictionary:
-		ride.restore(from.ride, from.get("at", walker.body), road.clear if road else Callable())
+		# There is one car here, with its plate, its screen and its window. It is moved and not opened anew, which would take them away.
+		var stood: Dictionary = from.ride.duplicate()
+		stood.erase("folder")
+		ride.restore(stood, from.get("at", walker.body), road.clear if road else Callable())
 	var at = from.get("at")
 	if at is Vector3 and at.is_finite() and not is_nan(town.footing.floor_height_at(at)):
 		walker.place(at)
@@ -3587,6 +3590,7 @@ func _step_line(dt: float) -> void:
 	_line_last_pitch = pitch
 	_line_last_pos = walker.body
 	_leave_behind()
+	_come_to_tracked()
 	journey.step_line(minf(dt, 0.1))
 
 
@@ -3598,6 +3602,25 @@ func _leave_behind() -> void:
 	if venue == "" or not journey.paid_venues.has(venue): return
 	var at := venue_anchor(venue, "door")
 	if at.is_finite() and walker.body.distance_to(at) > 400.0 and not journey.line.is_stop_done(str(stop.id)): journey.line.leave_open(str(stop.id))
+
+
+# Whoever follows a later stop and gets there has left out what lies before it. From here on it is the next one, with all that there is to do.
+func _come_to_tracked() -> void:
+	if tracked == "" or Engine.get_process_frames() % 30 != 0 or _travelling: return
+	var stop := journey.line.stop_by_id(tracked)
+	if stop.is_empty() or journey.line.is_stop_done(tracked):
+		tracked = ""
+		return
+	var pin: Dictionary = journey.pin_for_stop(stop)
+	if pin.elsewhere or not pin.at.is_finite() or str(pin.stretch) != "" and (road == null or road.here == null or str(pin.stretch) != road.here.id): return
+	if Vector2(walker.body.x - pin.at.x, walker.body.z - pin.at.z).length() > maxf(pin.radius, 45.0): return
+	for one: Dictionary in journey.line.stops:
+		if str(one.id) == tracked: break
+		if not journey.line.is_stop_done(str(one.id)): journey.line.leave_open(str(one.id))
+	tracked = ""
+	wayside.reset()
+	_trip_rows_at = -9999
+	_save_now()
 
 
 func _ask_line(words: PackedStringArray) -> bool:
