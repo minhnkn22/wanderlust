@@ -87,6 +87,12 @@ Gain and offset per channel are fitted where both pictures show ground, or again
 python3 sources/through/withheld.py build/flight-cache build/ortho-cache --fetch
 ```
 
+## Houses on a slope
+
+The building sectors give one rectangle and one height per building. Atum's renderer adds that height to the highest corner of the lot and draws windows down to the lowest ground, which is right on level streets. On the Malibu slopes it turned two-storey houses into slabs of up to ten floors. `hillside.py` now steps a footprint down its steeper side when the ground falls 3 m or more across it. Each terrace is one storey lower and at least 4.5 m deep, up to eight in a lot. The height counts from the average ground under it instead of the top corner. The uphill wall keeps at least 2.8 m.
+
+Together the terraces cover the mapped footprint exactly, so collision, planting and clearance of the road follow as before. The steps are an estimate. They do not claim the real floor plans. About 4,000 of 33,600 lots stand on such ground, most of them in sections 001 to 012. The city drive has its own recipe and keeps its level rooflines. Run `python3 tests/hillside.py` after a change. This stays in the local converter because it needs the cross sections before Atum packs them. A second survey with hillside lots would justify moving it into Atum's profile tools.
+
 ## Local relief and through lanes
 
 Twenty [coastal insets](relief/record.json) retain the bare ground and colour at selected locations. The largest visual error at Point Mugu was the shape of the rock between cross sections. The old survey also put an artificial climb in eastern Malibu and made the road dip into creeks at five mapped crossings. The new fit keeps the alignment, station values, camera starts, section origins and stop IDs. It adds a Point Mugu start and rebuilds the affected approach roads and the links used before the next section arrives.
