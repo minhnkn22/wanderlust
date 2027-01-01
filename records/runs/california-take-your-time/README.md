@@ -1,6 +1,6 @@
 # Take your time · checks
 
-2 January 2027, on Atum World's `main` with [#145](https://github.com/anka-ventures-labs/atum-world/pull/145) and [#146](https://github.com/anka-ventures-labs/atum-world/pull/146). What was built stands in the [log](../../../DEVELOPMENT_LOG.md).
+2 January 2027, on Atum World's `main` at `83f86175`, with [#145](https://github.com/anka-ventures-labs/atum-world/pull/145) and [#146](https://github.com/anka-ventures-labs/atum-world/pull/146). What was built stands in the [log](../../../DEVELOPMENT_LOG.md).
 
 ## The game without a picture
 
