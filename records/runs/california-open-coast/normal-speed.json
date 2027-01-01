@@ -1,0 +1,272 @@
+{
+ "about": "Chrome on the M2 Air in real time, one sample about every three seconds. The laptop was shared with other work.",
+ "parts": [
+  {
+   "part": "Guest room, breakfast and the coast to section 068",
+   "build": "v-4c5e307dfbc1",
+   "end": "ended on a full disk",
+   "metres": 251989.6,
+   "seconds_including_load": 13053,
+   "from": {
+    "stretch": "",
+    "x": 434.571,
+    "z": 1231.377,
+    "hour": 8.116,
+    "battery": 78
+   },
+   "to": {
+    "stretch": "south_068",
+    "x": 1162.222,
+    "z": -781.773,
+    "hour": 12.867,
+    "battery": 26.83
+   },
+   "lowest_battery": 26.8,
+   "rescued": false,
+   "waited_for_ground": 0,
+   "browser_errors": 0,
+   "samples": 4298,
+   "frames": 762344,
+   "samples_with_median_above_20_ms": 42,
+   "samples_with_median_above_34_ms": 25,
+   "longest_frame_ms": 2466.5,
+   "longest_frame_at": "south_039",
+   "by_road": {
+    "Santa Monica": {
+     "samples": 397,
+     "median_ms": 16.7,
+     "above_20_ms": 13
+    },
+    "south approach": {
+     "samples": 3901,
+     "median_ms": 16.7,
+     "above_20_ms": 29
+    }
+   }
+  },
+  {
+   "part": "Lompoc to Bixby",
+   "build": "v-2dadb104dd40",
+   "end": "reached Bixby",
+   "metres": 281673.6,
+   "seconds_including_load": 14622,
+   "from": {
+    "stretch": "south_062",
+    "x": 487.393,
+    "z": 1355.124,
+    "hour": 12.533,
+    "battery": 31.77
+   },
+   "to": {
+    "stretch": "bixby",
+    "x": 64.278,
+    "z": 1738.73,
+    "hour": 18.704,
+    "battery": 57.58
+   },
+   "lowest_battery": 17.0,
+   "rescued": false,
+   "waited_for_ground": 0,
+   "browser_errors": 0,
+   "samples": 4825,
+   "frames": 777801,
+   "samples_with_median_above_20_ms": 702,
+   "samples_with_median_above_34_ms": 165,
+   "longest_frame_ms": 4416.5,
+   "longest_frame_at": "gorda",
+   "by_road": {
+    "south approach": {
+     "samples": 3373,
+     "median_ms": 16.7,
+     "above_20_ms": 18
+    },
+    "gorda": {
+     "samples": 58,
+     "median_ms": 16.7,
+     "above_20_ms": 9
+    },
+    "willow_creek": {
+     "samples": 43,
+     "median_ms": 16.7,
+     "above_20_ms": 0
+    },
+    "plaskett": {
+     "samples": 69,
+     "median_ms": 16.7,
+     "above_20_ms": 0
+    },
+    "pacific_valley": {
+     "samples": 62,
+     "median_ms": 16.7,
+     "above_20_ms": 4
+    },
+    "kirk_creek": {
+     "samples": 95,
+     "median_ms": 16.7,
+     "above_20_ms": 8
+    },
+    "lucia": {
+     "samples": 78,
+     "median_ms": 16.7,
+     "above_20_ms": 3
+    },
+    "gamboa": {
+     "samples": 76,
+     "median_ms": 16.7,
+     "above_20_ms": 35
+    },
+    "big_creek": {
+     "samples": 92,
+     "median_ms": 16.7,
+     "above_20_ms": 33
+    },
+    "esalen": {
+     "samples": 84,
+     "median_ms": 33.4,
+     "above_20_ms": 83
+    },
+    "mcway": {
+     "samples": 93,
+     "median_ms": 33.2,
+     "above_20_ms": 50
+    },
+    "partington": {
+     "samples": 133,
+     "median_ms": 16.7,
+     "above_20_ms": 47
+    },
+    "nepenthe": {
+     "samples": 154,
+     "median_ms": 33.3,
+     "above_20_ms": 105
+    },
+    "big_sur": {
+     "samples": 117,
+     "median_ms": 33.4,
+     "above_20_ms": 117
+    },
+    "molera": {
+     "samples": 95,
+     "median_ms": 33.3,
+     "above_20_ms": 82
+    },
+    "point_sur": {
+     "samples": 94,
+     "median_ms": 33.3,
+     "above_20_ms": 67
+    },
+    "little_sur": {
+     "samples": 108,
+     "median_ms": 16.7,
+     "above_20_ms": 41
+    },
+    "bixby": {
+     "samples": 1,
+     "median_ms": 16.7,
+     "above_20_ms": 0
+    }
+   }
+  },
+  {
+   "part": "Sunset at Bixby to the hotel, key, stairs and window",
+   "build": "v-4c5e307dfbc1",
+   "end": "reached free roam",
+   "metres": 228082.8,
+   "seconds_including_load": 12045,
+   "from": {
+    "stretch": "bixby",
+    "x": 228.586,
+    "z": 420.321,
+    "hour": 18.808,
+    "battery": 78
+   },
+   "to": {
+    "stretch": "",
+    "x": -15.289,
+    "z": 29.598,
+    "hour": 22.122,
+    "battery": 31.685
+   },
+   "lowest_battery": 31.7,
+   "rescued": false,
+   "waited_for_ground": 0,
+   "browser_errors": 0,
+   "samples": 3937,
+   "frames": 648207,
+   "samples_with_median_above_20_ms": 216,
+   "samples_with_median_above_34_ms": 83,
+   "longest_frame_ms": 5749.7,
+   "longest_frame_at": "fort_point",
+   "by_road": {
+    "bixby": {
+     "samples": 61,
+     "median_ms": 16.7,
+     "above_20_ms": 16
+    },
+    "north approach": {
+     "samples": 3460,
+     "median_ms": 16.7,
+     "above_20_ms": 114
+    },
+    "Golden Gate": {
+     "samples": 153,
+     "median_ms": 150,
+     "above_20_ms": 86
+    },
+    "city approach": {
+     "samples": 250,
+     "median_ms": 16.7,
+     "above_20_ms": 0
+    },
+    "Bush Street": {
+     "samples": 13,
+     "median_ms": 16.7,
+     "above_20_ms": 0
+    }
+   }
+  },
+  {
+   "part": "The bridge again, second drive over the same 1.8 km",
+   "build": "v-2dadb104dd40",
+   "end": "stopped as planned",
+   "metres": 1810.7,
+   "seconds_including_load": 324,
+   "from": {
+    "stretch": "fort_point",
+    "x": 411.659,
+    "z": 399.441,
+    "hour": 18.86,
+    "battery": 78
+   },
+   "to": {
+    "stretch": "city_lincoln",
+    "x": -582.331,
+    "z": -366.319,
+    "hour": 18.968,
+    "battery": 77.632
+   },
+   "lowest_battery": 77.6,
+   "rescued": false,
+   "waited_for_ground": 0,
+   "browser_errors": 0,
+   "samples": 96,
+   "frames": 6562,
+   "samples_with_median_above_20_ms": 87,
+   "samples_with_median_above_34_ms": 57,
+   "longest_frame_ms": 850,
+   "longest_frame_at": "fort_point",
+   "by_road": {
+    "Golden Gate": {
+     "samples": 94,
+     "median_ms": 50.0,
+     "above_20_ms": 86
+    },
+    "city approach": {
+     "samples": 2,
+     "median_ms": 25.0,
+     "above_20_ms": 1
+    }
+   }
+  }
+ ]
+}

@@ -18,7 +18,7 @@ The choice to preserve an unobstructed view while driving between surveys belong
 
 USGS datum offsets, the planting interpretation and the selection of lane runs belong to California. A second region matching Overpass ways or the same elevation service to a profile would warrant moving the appropriate converter to the foundation. The runtime reader, its format and the game control scheme remain compatible.
 
-Two more steps stay with the California converter for now. `hillside.py` splits a footprint on a steep lot into terraces from the same cross sections that Atum packs, and `withheld.py` fills ground that a public photo service leaves blank from an earlier public flight. Neither changes the runtime or its format. A second survey with hillside lots would justify moving the first into `tools/landscape/profile.py`. A second gap in another region would do the same for the second. See [the survey notes](../places/bixby/sources/through/README.md#houses-on-a-slope).
+Three more steps stay with the California converter for now. `readings.py` replaces broken cells of one height atlas with surveyed ones. `hillside.py` splits a footprint on a steep lot into terraces from the same cross sections that Atum packs, and `withheld.py` fills ground that a public photo service leaves blank from an earlier public flight. Neither changes the runtime or its format. A second survey with hillside lots would justify moving the first into `tools/landscape/profile.py`. A second gap in another region would do the same for the second. See [the survey notes](../places/bixby/sources/through/README.md#houses-on-a-slope).
 
 ## California drive contributions · December 2026
 

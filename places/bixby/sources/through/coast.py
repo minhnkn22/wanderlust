@@ -19,6 +19,7 @@ from scipy.interpolate import CubicSpline
 from scipy.spatial import cKDTree
 
 import highway_lanes
+import readings
 from hillside import terraces
 from relief import Relief
 from withheld import Colour, positions
@@ -159,9 +160,10 @@ class Land:
         m = read(SRC / "data/coastal.json")
         n = m["n"]
         self.local = TileGrid(m["cells"], n, m["size"] / n)
-        self.labels = np.frombuffer(raw("cover"), "u1").reshape(-1, n, n)
+        self.labels = np.frombuffer(raw("cover"), "u1").reshape(-1, n, n).copy()
         local = np.frombuffer(raw("coastal"), "<i2").reshape(-1, n, n).cumsum(2)
         self.local.h = np.where(self.labels == 8, -4, np.maximum(-4, local))
+        readings.mend("local", self.local, self.labels)
         self.columns = m["columns"]
         self.samples = m["colourSamples"]
         self.picture = np.array(Image.open(SRC / "assets/coastal.webp").convert("RGB"))
@@ -170,6 +172,7 @@ class Land:
         b = np.frombuffer(raw("ranges"), "u1").reshape(2, -1).T.copy().view("<i2")
         h = b.reshape(-1, m["side"], m["side"]).cumsum(2) * m["vertical"]
         self.far.h = np.where(h > 0, h, -8)
+        readings.mend("far", self.far)
 
     def at(self, east, south, shift, geo):
         x, z = east + shift[0], south + shift[1]

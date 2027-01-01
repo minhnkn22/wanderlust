@@ -93,6 +93,14 @@ The building sectors give one rectangle and one height per building. Atum's rend
 
 Together the terraces cover the mapped footprint exactly, so collision, planting and clearance of the road follow as before. The steps are an estimate. They do not claim the real floor plans. About 4,000 of 33,600 lots stand on such ground, most of them in sections 001 to 012. The city drive has its own recipe and keeps its level rooflines. Run `python3 tests/hillside.py` after a change. This stays in the local converter because it needs the cross sections before Atum packs them. A second survey with hillside lots would justify moving it into Atum's profile tools.
 
+## Broken readings in the height grids
+
+The global terrain tiles behind the 32 m and 64 m grids have a few broken cells, mostly along the shore. One put a 205 m pyramid in the sea by San Simeon. Another raised a 27 m mound at the edge of the road near Rincon. `readings.py` replaces 50 cells of the near grid and 23 of the far one with USGS 3DEP heights before anything else uses them. The [record](readings/record.json) lists each cell with its old and new value, and the build stops if the grid no longer holds the old one.
+
+We compared 2,898 cells that stood out from their neighbours or rose beside the sea. The wrong ones sat in six places, and real rocks such as Morro Rock agreed. A wider check of 2,400 random points up to 1.7 km from the road found a median difference of 0.4 m, with 95% within 7 m. The diatomite mine by Lompoc is about 110 m lower in the newer survey. We left it, because there the whole hill differs.
+
+Run `python3 tests/readings.py` after a change. `python3 sources/through/readings.py --survey` asks USGS again for every cell in the listed places and rewrites the record. This stays local because it corrects one atlas. Atum's own regional terrain reads 3DEP directly.
+
 ## Local relief and through lanes
 
 Twenty [coastal insets](relief/record.json) retain the bare ground and colour at selected locations. The largest visual error at Point Mugu was the shape of the rock between cross sections. The old survey also put an artificial climb in eastern Malibu and made the road dip into creeks at five mapped crossings. The new fit keeps the alignment, station values, camera starts, section origins and stop IDs. It adds a Point Mugu start and rebuilds the affected approach roads and the links used before the next section arrives.
