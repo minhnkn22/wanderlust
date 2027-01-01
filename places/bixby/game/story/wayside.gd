@@ -15,6 +15,8 @@ const WALKS := 130.0
 ## How much of the road ahead is drawn on the map.
 const DRAWN := 6000.0
 const AGAIN := 0.6
+const NEAR := 0.75                  # of what stands in something, such as a chair, or is behind a counter
+const ROOMS := [0.3, 0.184]
 
 var path := Footpath.new()
 var arrows := Arrows.new()
@@ -63,7 +65,7 @@ func setup(game) -> void:
 	_game = game
 	add_child(arrows)
 	arrows.setup(Color("ffe2a0"))
-	path.near = 0.75
+	path.near = NEAR
 
 
 ## The stop that is followed: the one that the player picked, or else the next one.
@@ -116,6 +118,7 @@ func _for_line(words: PackedStringArray, car: Dictionary) -> Dictionary:
 			return _spot(venue, ["street", "porch"], "", 1.2) if _game.venue_anchor(venue, "street").is_finite() else car
 		"near":
 			var found := _spot(venue, [words[2]], "", maxf(0.6, minf(float(words[3]) * 0.5, 1.2)))
+			if words[2] == "window" and not found.is_empty(): found = _before_window(found, float(words[3]))
 			return car if words[2] == "bay" or found.is_empty() or _far(found.at) > WALKS else found
 		"paid", "ordered": return _or_car(_spot(venue, ["order", "counter"], "order", 0.9), car)
 		"checked_in": return _or_car(_spot(venue, ["checkin", "desk"], "use", 0.9), car)
@@ -137,6 +140,15 @@ func _for_line(words: PackedStringArray, car: Dictionary) -> Dictionary:
 
 func _or_car(found: Dictionary, car: Dictionary) -> Dictionary:
 	return car if found.is_empty() or _far(found.at) > WALKS else found
+
+
+# A window is marked at eye height outside the glass, where no feet get to, and looking for a way there takes in the whole house first. So it leads to a place
+# in the room from which the window is as near as the step asks. Between the bed and the wardrobe there is only room for the narrowest way.
+func _before_window(found: Dictionary, reach: float) -> Dictionary:
+	var room: Vector3 = _game.venue_anchor(found.venue, "room")
+	if not room.is_finite(): return found
+	var flat := sqrt(maxf(reach * reach - pow(found.at.y - room.y, 2.0), 0.25))
+	return found.merged({"at": Vector3(found.at.x, room.y, found.at.z).move_toward(room, flat * 0.8), "near": 0.3, "within": flat * 0.18, "rooms": [0.184]}, true)
 
 
 func _spot(venue: String, names: Array, act: String, near: float) -> Dictionary:
@@ -193,8 +205,12 @@ func step(dt: float) -> void:
 		_since = 0.0
 		_asked = to
 		_ground.take(_game.walker.ground)
+		path.near = float(task.get("within", NEAR)) if errand.is_empty() else NEAR
+		path.rooms = task.get("rooms", ROOMS) if errand.is_empty() else ROOMS
 		path.seek(_ground, body, to)
-	if path.step(1500 if OS.has_feature("web") else 2500):
+	# Among walls one place takes longer to look at than a frame has for it. Whoever stands there and waits for it gets more of the frame.
+	var waits: bool = on.is_empty() or on.left < 0.3
+	if path.step((1500 if OS.has_feature("web") else 2500) * (4 if waits else 1)):
 		way = path.way
 		_to = _asked
 		lost = not path.whole and (way.size() < 2 or way[-1].distance_to(body) < 1.0)

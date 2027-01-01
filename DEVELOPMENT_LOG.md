@@ -23,6 +23,10 @@ The same engine drew nobody else on the highway: a ride that begins without mode
 
 The first page with that engine stopped after nine seconds, with every test without a picture green. Hedges asked for a picture whose pack the page had put away already ([Atum World #147](https://github.com/anka-ventures-labs/atum-world/pull/147)). The dark under cars did not compile there either, and two of the page's scripts were not copied. Play a new engine in a browser before anything else is built on it.
 
+In the browser the autopilot then stood in the door of the hotel room for good. The window is marked outside its glass, where nobody can stand, so the search for a way took in the whole house, and among walls one place takes longer to look at than a frame allows. Fast machines without a picture got through it. The goal is now a spot in the room in front of the window, whoever waits for a way gets more of the frame, and an autopilot that cannot finish says so and hands over. `take_time room` counts the places looked at, and is in the suite now.
+
+The list of shaders that the page prepares was recorded again: 1,502 programs, from the town on foot and by car, every stop by day and at dusk, and the hotel, at both pixel densities. The old list lacked 237 of the 239 that the new town needs. `story_browser_check.mjs --mode tour` goes through the stops and `story_record.sh` starts it.
+
 Lessons from the people: a static list of callables in a script crashes Godot at exit on Linux, so the queue of `story/cast.gd` is a node. Shade baked for a neck has to come from below all of the skin, or the lowest of it stays dark. And a skin colour is reckoned from the skin somebody has, or a dark face turns to chalk.
 
 Lesson from the film: pictures taken outside the page need the shaders that the page has. `display/simple_files.gd` over a copy of the game gives them.

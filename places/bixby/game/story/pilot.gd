@@ -334,8 +334,12 @@ func _there(task: Dictionary) -> void:
 			if task.get("anchor", "") in ["checkin", "desk"]: _tell("check_in")
 			_do("use", 3.0)
 		_:
-			# A step that only asks to be there is done by itself. If not, go right up to it.
+			# A step that only asks to be there is done by itself. If it is not, say so and hand over rather than stand there for good.
+			_tries += 1
 			_wait = 1.0
+			if _tries > 8:
+				_say("lost", {}, 6.0)
+				stop(true)
 
 
 func _here(task: Dictionary, dt: float) -> void:
@@ -425,7 +429,10 @@ func _walk(dt: float, pace: float) -> Dictionary:
 		return {}
 	var on := Footpath.along(side.way, body, 0.8)
 	var left: float = on.left
-	if left < 0.12 and side.path.whole: return {}
+	if left < 0.12 and side.path.whole:
+		# At the end of the way to the last thing, perhaps, while the next one is still looked for.
+		if not side.path.busy and side._to.distance_to(side.target()) < 0.8: _give_up(dt)
+		return {}
 	# Somebody stands there, or a table was nudged into the way: try from another side.
 	_still = _still + dt if _last.is_finite() and body.distance_to(_last) < 0.25 * dt else maxf(0.0, _still - dt * 2.0)
 	_last = body

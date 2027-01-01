@@ -357,6 +357,9 @@ func room() -> void:
 	told("key")
 	check(await until(func(): return line.is_step_done("bush", "upstairs"), 200.0), "It climbs the stairs")
 	told("upstairs")
+	# The browser has less time for it than this machine: a goal that cannot be reached has the whole house searched, and nobody moves meanwhile.
+	check(await until(func(): return game.wayside.task.get("step", "") == "view" and game.wayside.path.whole and not game.wayside.path.busy, 10.0), "There is a way to the window")
+	check(game.wayside.path.looked < 400, "Found at once, %d places looked at" % game.wayside.path.looked)
 	check(await until(func(): return game.journey.end_card_open, 120.0), "And stands at the window")
 	check(await until(func(): return not game.pilot.on, 5.0), "There it ends")
 

@@ -4,6 +4,7 @@
 // Modes:
 //   --mode room    First proof: open guest room, press W to move, verify position changed.
 //   --mode coast   Drive from Santa Monica onto PCH with G. Check the pier, Point Mugu and the Presidio.
+//   --mode tour    The traveler screen and every stop with G, by day, at sunset and after dark: what story_record.sh records.
 //   --mode story   Full story: opening cards -> door -> car -> manual drive -> Bubuey's order (single charge)
 //                  -> skip ahead to Fort Point -> walk to 775 Bush St -> check in -> end card (17/17) -> free roam.
 //
@@ -55,7 +56,7 @@ const coldSeed = cold
   : 0
 const host = arg('--on', '')
 const atum = process.env.ATUM ?? join(process.env.HOME, 'anka-world')
-if (!['room', 'story', 'road', 'coast'].includes(mode)) throw new Error('Unknown mode ' + mode)
+if (!['room', 'story', 'road', 'coast', 'tour'].includes(mode)) throw new Error('Unknown mode ' + mode)
 if (!arg('--url', '') && (host || !pageDir)) {
   console.error('Pass --page FOLDER or --url PAGE. A remote browser requires --url.')
   process.exit(2)
@@ -236,6 +237,10 @@ if (mode === 'coast') {
   coast.searchParams.set('drive', 'coast')
   url = coast.href
 }
+// The opening film has a test of its own, tests/web_layer.mjs.
+const plain = new URL(url)
+plain.searchParams.set('nofilm', '')
+url = plain.href
 const tStart = Date.now()
 await page.goto(url, { waitUntil: 'commit' })
 await page.waitForFunction(() => window.curtain === 'open' && window.storyState?.ready === true, null, {
@@ -321,7 +326,72 @@ const saved = async () => {
   return result.ok
 }
 
-if (mode === 'coast') {
+// Past the title cards, and past the screen where one chooses who travels.
+const begin = async (choose = async () => {}) => {
+  for (let i = 0; i < 6 && !(await page.$('.wl-trav-go')); i++) {
+    await page.keyboard.press('Enter')
+    await sleep(600)
+  }
+  await page.waitForSelector('.wl-trav-go', { timeout: 20000 })
+  await sleep(1500)
+  await choose()
+  await page.click('.wl-trav-go')
+  await page.waitForFunction(() => window.storyState.cardIndex === -1 && !document.querySelector('.wl-trav-go'), null, { timeout: 20000 })
+  await page.focus('#canvas')
+  await sleep(1200)
+}
+
+if (mode === 'tour') {
+  const cmd = (value) => page.evaluate((value) => window.__storyCmds.push(value), value)
+  const still = () => page.waitForFunction(() => window.storyState.ready && !window.storyState.changing, null, { timeout: 120000 })
+  const auto = async (on) => { if (Boolean((await getState()).autopilot) !== on) await page.keyboard.press('KeyG') }
+  const sky = async () => {
+    for (const hour of [18.3, 20.6, 10]) {
+      await cmd('hour:' + hour)
+      await sleep(3000)
+    }
+  }
+  // Every face has its own pictures, and the clothes have their own shaders.
+  await begin(async () => {
+    for (const figure of await page.$$('.wl-trav-who:not(.wl-trav-face)')) {
+      await figure.click()
+      await sleep(3500)
+      for (const face of await page.$$('.wl-trav-face')) {
+        await face.click()
+        await sleep(3000)
+      }
+    }
+  })
+  await auto(true)
+  await page.waitForFunction(() => window.storyState.seated, null, { timeout: 90000 })
+  assert(true, 'G goes from the bed to the car')
+  await sleep(12000)
+  await sky()
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('KeyC')
+    await sleep(1500)
+  }
+  await auto(false)
+  const journey = JSON.parse(readFileSync(new URL('../game/data/journey.json', import.meta.url), 'utf8'))
+  for (const { id } of journey.stops.slice(1)) {
+    // N rides ahead, but not past breakfast.
+    if (id === 'berkeley') await cmd('anchor:sm/bubueys:bay')
+    else await page.keyboard.press('KeyN')
+    await sleep(2500)
+    await still()
+    await sleep(2500)
+    await auto(true)
+    if (id === 'berkeley') await page.waitForFunction(() => /^incline/.test(window.storyState.nextStep), null, { timeout: 120000 })
+    // The hotel is played on foot and takes longer than a look from the road.
+    await sleep(id === 'bush' ? 45000 : id === 'berkeley' ? 10000 : 24000)
+    await sky()
+    const at = await getState()
+    assert(at.ready, `${id}: ${at.activeScene} ${at.stretch}, ${at.seated ? 'in the car' : 'on foot'}`)
+    if (shotDir) await page.screenshot({ path: join(shotDir, `tour-${id}.png`) })
+    await still()
+    await auto(false)
+  }
+} else if (mode === 'coast') {
   // Drive the first chapter change using only the controls. Debug camera
   // cuts for shader recording and comparative views come afterwards.
   const snap = async (name) => {
@@ -552,7 +622,7 @@ if (mode === 'coast') {
   }
 
   // Skip intro cards, verify insides mask restored after warm-up, then test offline resilience (Bug b) before entering Big Sur.
-  await page.keyboard.press('Space')
+  await begin()
   await sleep(300)
   let s = await getState()
   assert(s.insides === true, `Camera renders insides layer after warm-up (insides=${s.insides})`)
@@ -696,7 +766,7 @@ if (mode === 'coast') {
     assert(reloaded?.activeScene === 'big_sur' && reloaded?.stretch === 'bixby', `Reload on Highway 1 restored big_sur/bixby (scene=${reloaded?.activeScene}, stretch=${reloaded?.stretch})`)
   }
 } else if (mode === 'room') {
-  await page.keyboard.press('Space')
+  await begin()
   await page.waitForFunction(() => window.storyState.cardIndex === -1)
   const before = await getState()
   await page.keyboard.down('KeyW')
@@ -713,14 +783,11 @@ if (mode === 'coast') {
   const first = (await getPast())[0]
   assert(first?.cardIndex === 0, `Starts on opening card 1 (index 0), got ${first?.cardIndex}`)
   assert(s.previewCount === 1, `Starts with 1 preview flag (dewey), got ${s.previewCount}`)
-  for (let i = 0; i < 3; i++) {
-    await page.keyboard.press('Enter')
-    await sleep(250)
-  }
+  await begin()
   s = await getState()
   assert(s.cardIndex === -1, `Opening cards closed, got ${s.cardIndex}`)
 
-  // 2. One wakes looking at the door. Walk to it, open it, go out over the porch to the car.
+  // 2. From the bed through the shared room, past the host and along the corridor to the car.
   const shoot = async (name) => { if (shotDir) await page.screenshot({ path: `${shotDir}/${name}.png` }) }
   const frames = () => page.evaluate(() => {
     const f = window.__frames.splice(0).sort((a, b) => a - b)
@@ -731,22 +798,11 @@ if (mode === 'coast') {
   const loud = {}, listen = async (where) => { loud[where] = await page.evaluate(() => { const f = window.__heard.splice(0); return f.length ? +(f.reduce((a, v) => a + v, 0) / f.length).toFixed(5) : 0 }) }
   await listen('start')
   assert(s.drawn.join() === 'sm/dewey', `Only the room is drawn (${s.drawn})`)
-  await page.keyboard.down('KeyW')
-  await sleep(1300)
-  await page.keyboard.up('KeyW')
-  await sleep(150)
-  await page.keyboard.press('KeyE')
-  await sleep(1100)
-  s = await getState()
-  assert(s.doorOpen === true, `Room door opened, got ${s.doorOpen}`)
-  // A first-use shader can pause the walk. Reach the game's actual F
-  // interaction zone before turning the camera away from the driveway.
-  await page.keyboard.down('KeyW')
-  try {
-    await page.waitForFunction(() => window.storyState.besideCar, null, { timeout: 20000 })
-  } finally {
-    await page.keyboard.up('KeyW')
-  }
+  // G knows the way through the house and along the corridor. The wheel is ours again beside the car.
+  await page.keyboard.press('KeyG')
+  await page.waitForFunction(() => window.storyState.doorOpen, null, { timeout: 20000 })
+  await page.waitForFunction(() => window.storyState.besideCar, null, { timeout: 60000 })
+  await page.keyboard.press('KeyG')
   await sleep(250)
   await shoot('dewey-forecourt')
   s = await getState()
