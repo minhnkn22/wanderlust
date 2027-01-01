@@ -1,6 +1,9 @@
 // Ground of a car park: a scan's grain over a finish's own colour, the stains of an aerial photograph in the vertex colour, and paint worn off the stones. lot.gd sets it.
 #include "res://addons/anka_world/environment/field.gdshaderinc"
 #include "res://addons/anka_world/weather/wet.gdshaderinc"
+#ifdef LOT_AGED
+#include "res://addons/anka_world/landscape/aged.gdshaderinc"
+#endif
 #ifdef LOT_WORN
 #include "res://addons/anka_world/landscape/worn.gdshaderinc"
 #endif
@@ -60,9 +63,6 @@ void fragment() {
 #endif
 	float gap = max(joint(UV.x, joints.x), joint(UV.y, joints.y));
 	base *= 1.0 - 0.55 * gap;
-#ifdef LOT_LANES
-	base = lane_surface(base, UV, UV2, light);
-#endif
 #ifdef LOT_PAINT
 	// It goes first where tyres turn, and from the tops of the stones. Far off only its share is left.
 	float patchy = mix(anka_wet_noise(place.xz * 0.9), anka_wet_noise(place.xz * 5.0), 0.45);
@@ -72,6 +72,16 @@ void fragment() {
 #endif
 	float roughness = rough;
 	float specular = 0.4;
+#ifdef LOT_LANES
+	float kept = 1.0;
+	if (anka_age > 0.0) {
+		float band = max(0.001, UV2.x);
+		vec2 run = UV + vec2(anka_age_shift, 0.0);
+		anka_aged(run, band / max(1.0, round(UV2.y)), band, light, base, roughness, specular);
+		kept = anka_aged_paint(run, light);
+	}
+	base = lane_surface(base, UV, UV2, light, kept);
+#endif
 	vec2 water = anka_wet_water(place, up, clamp(light * 0.5, 0.0, 1.0));
 	anka_wet_look(water, base, roughness, specular);
 	ALBEDO = base;
@@ -80,6 +90,14 @@ void fragment() {
 	if (up.y > 0.5) {
 		NORMAL_MAP = texture(relief, a).rgb;
 		NORMAL_MAP_DEPTH = depth * (1.0 - which) * (1.0 - 0.95 * water.y);
+#ifdef LOT_LANES
+		if (anka_age > 0.0) {
+			// The relief of both layings, each turned as its colour is. Older asphalt has lost the tar between its stones.
+			vec2 second = mat2(vec2(0.79, 0.61), vec2(-0.61, 0.79)) * (texture(relief, b).rg - 0.5);
+			NORMAL_MAP.xy = mix(NORMAL_MAP.xy, mix(NORMAL_MAP.xy, second + 0.5, which), anka_age);
+			NORMAL_MAP_DEPTH = depth * mix(1.0 - which, 1.0 + 0.6 * anka_age, step(0.001, anka_age)) * (1.0 - 0.95 * water.y);
+		}
+#endif
 		float far = length(VERTEX);
 		if (falling > 0.0 && water.y > 0.05 && far < 16.0) {
 			vec2 ring = anka_wet_rings(place.xz) * water.y * (1.0 - smoothstep(8.0, 16.0, far)) * 0.35;

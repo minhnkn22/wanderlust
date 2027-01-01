@@ -93,6 +93,12 @@ The building sectors give one rectangle and one height per building. Atum's rend
 
 Together the terraces cover the mapped footprint exactly, so collision, planting and clearance of the road follow as before. The steps are an estimate. They do not claim the real floor plans. About 4,000 of 33,600 lots stand on such ground, most of them in sections 001 to 012. The city drive has its own recipe and keeps its level rooflines. Run `python3 tests/hillside.py` after a change. This stays in the local converter because it needs the cross sections before Atum packs them. A second survey with hillside lots would justify moving it into Atum's profile tools.
 
+## How a town looks
+
+`game/data/through/appearance.json` holds sixteen styles under `fronts`. Two sets choose among them by the size of a lot: `mission` for the coast towns from Malibu to Carpinteria, Santa Barbara, Goleta and San Luis Obispo Bay, `valley` for Oxnard, Lompoc and Santa Maria. `sections` says which set each section follows. Each house takes its tones, its roof, its tenants and its garden from its own position, so a visit never changes it.
+
+What is measured: footprints, and heights where the building survey has one. About 15,400 of the 20,664 buildings on the southern route carry a height of exactly 5 m, which is the survey's stand-in. They take a height from the range in `tall` of their style. What is invented: every tone, arch, board, awning and tile, the division of long blocks into shops, and the trees and shrubs beside the walls. No board carries a name. The wide empty strips between the highway and the first houses in Santa Barbara and Goleta are still there.
+
 ## Broken readings in the height grids
 
 The global terrain tiles behind the 32 m and 64 m grids have a few broken cells, mostly along the shore. One put a 205 m pyramid in the sea by San Simeon. Another raised a 27 m mound at the edge of the road near Rincon. `readings.py` replaces 50 cells of the near grid and 23 of the far one with USGS 3DEP heights before anything else uses them. The [record](readings/record.json) lists each cell with its old and new value, and the build stops if the grid no longer holds the old one.

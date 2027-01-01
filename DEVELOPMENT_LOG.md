@@ -1,5 +1,15 @@
 # Wanderlust development log
 
+## A road that has been driven on · 1 January 2027
+
+The owner found the road flat and asked whether the Hanoi build has relief maps. Both have them. Ours was equally dull everywhere and nobody had driven on it. [Atum World #143](https://github.com/anka-ventures-labs/atum-world/pull/143) now wears asphalt by rule, varies a town from a list of styles and draws distant land coarser. This place sets how worn, which styles where, and from what distance. [Pictures and timings](records/runs/california-worn-road/README.md).
+
+`depth_prepass` is off in the browser. Godot leaves that pass out for chips that draw by tiles, going by the maker's name, and a browser gives "WebKit" for every maker. The page's own fix for holding the pack twice gave way to the engine's shared one, `own.mjs`.
+
+An independent review of the engine change found a land piece that could go missing for good after a jump, several centre lines on a road of four lanes, and wear that began anew in each section. All were reproduced by a test before they were mended.
+
+Lesson: patched test pages skipped `display/simple_files.gd`, which converts shaders for the browser. Colours came out dark, and we first corrected the palette and not the page. When a colour looks wrong in only one build, compare that build's files with a released one before touching the data.
+
 ## Looking at every kilometre · 1 January 2027
 
 The first normal-speed drive in the browser took a picture every kilometre. Two faults that had passed every automatic check were plain to see. The road around Vandenberg crossed white desert, because both colour sources have a hole there, one white and one black. Steep lots in Malibu carried slabs of up to ten floors, because each box was drawn from its roof to its lowest corner.

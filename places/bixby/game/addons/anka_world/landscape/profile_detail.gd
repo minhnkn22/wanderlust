@@ -7,6 +7,8 @@ const PATTERNS := ["home", "flats", "shop", "office", "hall"]
 const LIMIT := 250
 const EDGE := .16
 const PASS := 2.2
+# Metres of a shop's board above its window.
+const BOARD := Vector2(2.98,3.5)
 const HOP := 16
 
 var _source: Survey
@@ -18,6 +20,7 @@ var _styles: Array
 var _tones: Array[Color] = []
 var _axis := PackedVector2Array()
 var _detail_m := 0.
+var _rules: Array = []
 
 
 func _init(source: Survey, field: Surface, wall: Surface, roof: Surface, plan: Dictionary) -> void:
@@ -27,6 +30,8 @@ func _init(source: Survey, field: Surface, wall: Surface, roof: Surface, plan: D
 	_roofs = roof
 	_plan = plan
 	_styles = plan.styles.slice(0,LIMIT)
+	# A town has its own manner of building: `sections` names a set of `sets` for it. Elsewhere `rules` holds.
+	_rules = plan.get("sets",{}).get(plan.get("sections",{}).get(source.id,""),plan.get("rules",[]))
 	for row: Dictionary in _styles:
 		_tones.append(_colour(row,"wall","c9c3b8"))
 	for p: Vector3 in source.points: _axis.append(Vector2(p.x,p.z))
@@ -44,7 +49,7 @@ func _choose(name: String, i: int) -> int:
 	var key := int(_plan.get("known",{}).get(name,-1))
 	if key >= 0 and key < _styles.size(): return key
 	var lots := _source.buildings
-	for rule: Dictionary in _plan.get("rules",[]):
+	for rule: Dictionary in _rules:
 		if lots[i+5] > rule.get("height",INF) or lots[i+3] > rule.get("width",INF): continue
 		if lots[i+2] * lots[i+3] > rule.get("area",INF): continue
 		var picks: Array = rule.get("pick",[])
@@ -82,15 +87,38 @@ func _towards(centre: Vector3) -> Vector3:
 ## placed on a steep bank. Keep its lower eave above all four corners.
 func ridge(name: String, i: int, ground_high: float) -> float:
 	var value = _plan.get("tops",{}).get(name)
-	var height := _source.buildings[i+5]
+	var height := tall(name,i)
 	if (value is int or value is float) and is_finite(value):
 		var recipe: Dictionary = _styles[_choose(name,i)]
-		return maxf(ground_high + _rise(recipe,i) + EDGE + .10,value)
+		return maxf(ground_high + _rise(recipe,i,height) + EDGE + .10,value)
 	return ground_high + height
 
 
-func _rise(recipe: Dictionary, i: int) -> float:
-	return clampf(recipe.get("rise",0.),0.,minf(.28*_source.buildings[i+5],.38*_source.buildings[i+3]))
+## Height of a building. Where the survey has only its stand-in, `unknown` metres for all, the style says how low and how high such a building is: `tall`.
+func tall(name: String, i: int) -> float:
+	var height := _source.buildings[i+5]
+	if absf(height-float(_plan.get("unknown",-1.))) > .01: return height
+	var range_: Array = _styles[_choose(name,i)].get("tall",[])
+	return lerpf(range_[0],range_[1],_roll(i,500)) if range_.size() == 2 else height
+
+
+func _rise(recipe: Dictionary, i: int, height: float) -> float:
+	return clampf(recipe.get("rise",0.),0.,minf((.34 if recipe.has("form") else .28)*height,.38*_source.buildings[i+3]))
+
+
+# A number of its own from 0 to 1 for each building and question. It goes by the place, so a lot that moves in the list keeps its look.
+func _roll(i: int, what: int) -> float:
+	var lots := _source.buildings
+	return float(hash(Vector3i(roundi(lots[i]*10),roundi(lots[i+1]*10),what)) & 65535)/65536.
+
+
+# One of the tones that a style names for its walls or roofs, a little lighter or darker by its `spread`.
+func _tone(recipe: Dictionary, many: String, one: Color, i: int, what: int) -> Color:
+	var tones: Array = recipe.get(many,[])
+	var tone := one
+	if not tones.is_empty(): tone = Color.from_string(tones[int(_roll(i,what)*tones.size())],Color.GRAY).srgb_to_linear()
+	var by := 1. + clampf(recipe.get("spread",0.),0.,.5)*(_roll(i,what+50)*2.-1.)
+	return Color(minf(tone.r*by,1.),minf(tone.g*by,1.),minf(tone.b*by,1.))
 
 
 func house(name: String, i: int, foot: Array, grades: PackedFloat32Array,
@@ -105,8 +133,8 @@ func house(name: String, i: int, foot: Array, grades: PackedFloat32Array,
 	for j in range(1,4):
 		if direction.dot(normals[j]) > direction.dot(normals[front]): front = j
 	var near := direction.length() < _detail_m
-	var height := _source.buildings[i+5]
-	var rise := _rise(recipe,i)
+	var height := tall(name,i)
+	var rise := _rise(recipe,i,height)
 	var top := high - rise
 	var trim := _colour(recipe,"trim","e8e4da")
 	var eave := clampf(recipe.get("eave",.24),.04,.48) if near else 0.
@@ -126,26 +154,53 @@ func house(name: String, i: int, foot: Array, grades: PackedFloat32Array,
 		var width := a.distance_to(b)
 		var desired := maxf(1.6,float(recipe.get("bay",3.2)))
 		var count := maxi(1,roundi((width/desired-1.)*.5)*2+1)
-		var bay := width/count
-		var paint := _tones[key]
-		paint.a = key/255.
-		var layout := Vector2(bay if j==front else -bay,occupied)
-		var first := _walls.points.size()
-		_walls.panel(a+Vector3.UP*low,b+Vector3.UP*low,b+Vector3.UP*top,a+Vector3.UP*top,normal)
 		outline.append(a+Vector3.UP*top+(normal+normals[(j+3)%4])*eave)
-		if _walls.points.size() == first: continue
-		for k in 4:
-			_walls.uv[-4+k] -= Vector2(width*.5,0.)
-			_walls.colors.append(paint)
-			_walls.uv2.append(layout)
-		if j == front and near and occupied > PASS + .6:
-			_shelter(mid,normal,(b-a)/width,width,top,occupied,recipe,trim)
-	_cap(foot,outline,centre,top,rise,eave,trim,_colour(recipe,"roof","928a7f"))
+		# A long block is let to several: each has its own paint, its own door in the middle and its own awning.
+		var unit := float(recipe.get("unit",0.))
+		var units := clampi(roundi(width/unit),1,12) if unit >= 4. and (j-front)%2 == 0 else 1
+		if units > 1:
+			width /= units
+			count = maxi(1,roundi((width/desired-1.)*.5)*2+1)
+		var bay := width/count
+		var layout := Vector2(bay if j==front else -bay,occupied)
+		for part in units:
+			var from := a.lerp(b,float(part)/units)
+			var to := a.lerp(b,(part+1.)/units)
+			var paint := _tone(recipe,"walls",_tones[key],i,part*7 if units > 1 else 0)
+			paint.a = key/255.
+			var first := _walls.points.size()
+			_walls.panel(from+Vector3.UP*low,to+Vector3.UP*low,to+Vector3.UP*top,from+Vector3.UP*top,normal)
+			if _walls.points.size() == first: continue
+			for k in 4:
+				_walls.uv[-4+k] -= Vector2(width*.5,0.)
+				_walls.colors.append(paint)
+				_walls.uv2.append(layout)
+			if j == front and near and occupied > PASS + .6:
+				var accent := _tone(recipe,"accents",_colour(recipe,"accent","566f70"),i,200+part*7)
+				_shelter((from+to)*.5,normal,(b-a).normalized(),width,top,occupied,recipe,trim,accent)
+				if recipe.get("board",false): _board((from+to)*.5,normal,(b-a).normalized(),width,top,occupied,accent,_roll(i,300+part))
+	_cap(foot,outline,centre,top,rise,eave,trim,_tone(recipe,"roofs",_colour(recipe,"roof","928a7f"),i,400),recipe.get("form","") == "hip",-2. if recipe.get("tiles",false) else -1.)
+
+
+# A painted board over a shop window, flat on the wall. It carries no name: nobody has said what is sold there.
+func _board(mid: Vector3, face: Vector3, side: Vector3, width: float, top: float, occupied: float, tone: Color, dice: float) -> void:
+	if width < 4. or occupied < BOARD.y+.25: return
+	var half := minf(width*lerpf(.24,.40,dice),4.2)
+	var out := mid + face*.05 + Vector3.UP*(top-occupied)
+	var a := out - side*half
+	var b := out + side*half
+	_quad(a+Vector3.UP*BOARD.x,b+Vector3.UP*BOARD.x,b+Vector3.UP*BOARD.y,a+Vector3.UP*BOARD.y,face,tone)
+	# A line of another tone on it, as lettering reads from a passing car.
+	var ink := Color(.78,.76,.70) if tone.get_luminance() < .3 else Color(.06,.07,.08)
+	var inner := half*lerpf(.45,.78,fposmod(dice*5.,1.))
+	a = out + face*.012 - side*inner
+	b = out + face*.012 + side*inner
+	_quad(a+Vector3.UP*(BOARD.x+.17),b+Vector3.UP*(BOARD.x+.17),b+Vector3.UP*(BOARD.y-.17),a+Vector3.UP*(BOARD.y-.17),face,tone.lerp(ink,.62))
 
 
 # Projecting pieces stay above walking height even at the uphill end.
 func _shelter(mid: Vector3, face: Vector3, side: Vector3, width: float, top: float,
-		occupied: float, recipe: Dictionary, trim: Color) -> void:
+		occupied: float, recipe: Dictionary, trim: Color, accent: Color) -> void:
 	var pattern: String = recipe.get("pattern","home")
 	var floors := maxf(1.,floorf(occupied/3.15+.35))
 	var balcony := pattern == "flats" and floors >= 2.
@@ -164,10 +219,10 @@ func _shelter(mid: Vector3, face: Vector3, side: Vector3, width: float, top: flo
 	for p: Vector3 in [a,b,a+out,b+out,at+out]:
 		var grade := _field.sample(p.x,p.z).x
 		if not is_finite(grade) or p.y-.14 < grade+PASS: return
-	var border := trim if balcony else _colour(recipe,"accent","566f70")
+	var border := trim if balcony else accent
 	if not balcony:
 		border = border.lerp(_colour(recipe,"door","6b4a35"),.52)
-	_quad(a,b,b+out,a+out,Vector3.UP,trim)
+	_quad(a,b,b+out,a+out,Vector3.UP,trim if balcony or not recipe.has("accents") else accent)
 	_quad(a+depth,b+depth,b+out+depth,a+out+depth,Vector3.DOWN,border)
 	_quad(a+out,b+out,b+out+depth,a+out+depth,face,border)
 	_quad(a,a+out,a+out+depth,a+depth,-side,border)
@@ -191,16 +246,22 @@ func _shelter(mid: Vector3, face: Vector3, side: Vector3, width: float, top: flo
 
 
 func _cap(foot: Array, rim: Array, centre: Vector3, top: float, rise: float,
-		eave: float, trim: Color, roof: Color) -> void:
+		eave: float, trim: Color, roof: Color, hip := false, kind := -1.) -> void:
 	if rise < .01:
-		_quad(rim[0],rim[1],rim[2],rim[3],Vector3.UP,roof,true)
+		_quad(rim[0],rim[1],rim[2],rim[3],Vector3.UP,roof,-1.)
 	else:
 		var end: Vector3 = (rim[0]+rim[1])*.5+Vector3.UP*rise
 		var back: Vector3 = (rim[2]+rim[3])*.5+Vector3.UP*rise
-		_quad(rim[1],rim[2],back,end,Vector3.UP,roof,true)
-		_quad(rim[3],rim[0],end,back,Vector3.UP,roof,true)
-		_gable(rim[0],rim[1],end,trim)
-		_gable(rim[2],rim[3],back,trim)
+		# Hipped, all four sides fall to the eave, and the ridge ends where they meet.
+		if hip:
+			var inset := minf(rim[0].distance_to(rim[1])*.5,end.distance_to(back)*.5-.05)
+			var along: Vector3 = (back-end).normalized()
+			end += along*inset
+			back -= along*inset
+		_quad(rim[1],rim[2],back,end,Vector3.UP,roof,kind)
+		_quad(rim[3],rim[0],end,back,Vector3.UP,roof,kind)
+		_gable(rim[0],rim[1],end,roof if hip else trim,kind if hip else 0.)
+		_gable(rim[2],rim[3],back,roof if hip else trim,kind if hip else 0.)
 	if eave <= 0.: return
 	var down := Vector3.DOWN*EDGE
 	for j in 4:
@@ -212,21 +273,21 @@ func _cap(foot: Array, rim: Array, centre: Vector3, top: float, rise: float,
 		_quad(a+down,b+down,foot[k]+Vector3.UP*(top-EDGE),foot[j]+Vector3.UP*(top-EDGE),Vector3.DOWN,trim)
 
 
-func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, face: Vector3, colour: Color, roof := false) -> void:
+func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, face: Vector3, colour: Color, roof := 0.) -> void:
 	var start := _roofs.points.size()
 	_roofs.panel(a,b,c,d,face)
 	for k in _roofs.points.size()-start:
 		_roofs.colors.append(colour)
-		_roofs.uv2.append(Vector2(0.,-1. if roof else 0.))
+		_roofs.uv2.append(Vector2(0.,roof))
 
 
-func _gable(a: Vector3, b: Vector3, top: Vector3, tint: Color) -> void:
+func _gable(a: Vector3, b: Vector3, top: Vector3, tint: Color, roof := 0.) -> void:
 	var normal := (top-a).cross(b-a).normalized()
 	for p: Vector3 in [a,b,top]:
 		_roofs.points.append(p)
 		_roofs.normals.append(normal)
 		_roofs.uv.append(Vector2(p.distance_to(a) if p!=top else a.distance_to(b)*.5,top.y-p.y))
-		_roofs.uv2.append(Vector2.ZERO)
+		_roofs.uv2.append(Vector2(0.,roof))
 		_roofs.colors.append(tint)
 		_roofs.triangles.append(_roofs.points.size()-1)
 
@@ -234,7 +295,7 @@ func _gable(a: Vector3, b: Vector3, top: Vector3, tint: Color) -> void:
 # A few bytes per regional recipe, indexed by the same key as the wall.
 # These are linear values, so ambient and direct light use one colour space.
 func finish(mat: ShaderMaterial, plaster: Material) -> void:
-	var image := Image.create(4,_styles.size(),false,Image.FORMAT_RGBA8)
+	var image := Image.create(5,_styles.size(),false,Image.FORMAT_RGBA8)
 	for k in _styles.size():
 		var style: Dictionary = _styles[k]
 		var trim := _colour(style,"trim","e8e4da")
@@ -249,6 +310,8 @@ func finish(mat: ShaderMaterial, plaster: Material) -> void:
 		image.set_pixel(1,k,frame)
 		image.set_pixel(2,k,door)
 		image.set_pixel(3,k,opening)
+		# Whether its windows end in an arch.
+		image.set_pixel(4,k,Color(0.,0.,0.,1. if style.get("arch",false) else 0.))
 	mat.set_shader_parameter("recipes",ImageTexture.create_from_image(image))
 	if plaster is ShaderMaterial:
 		mat.set_shader_parameter("plaster",plaster.get_shader_parameter("texture_albedo"))

@@ -21,6 +21,7 @@ func _process(dt):
 
 - `wet.over(material)` makes a wettable copy of a standard material. Dry, it looks the same: on scanned asphalt, plaster and pavement the mean difference is 0.05 of 255 steps. Wet, it darkens as far as it
   is `porous`, mirrors at low angles, and puddles stand in the low places of level ground, with rings while it rains.
+- `wettable.gdshaderinc` is that surface for a shader of your own: define `WETTABLE_PLACE` and `WETTABLE_MORE` before including it, as `streets/aged_road.gdshader` does. `wet.leave(material)` lets go of one that is thrown away.
 - It soaks in half a minute and dries in some minutes (`soaks`, `dries`). A real street takes an hour or more.
 - A shader of your own includes `wet.gdshaderinc` and joins with `wet.adopt(material)`.
 - Drops stand in the world, not on the camera: whoever drives sees them come, whoever stands sees them fall. A cut of the camera is no gust.

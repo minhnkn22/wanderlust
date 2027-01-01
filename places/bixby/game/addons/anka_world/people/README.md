@@ -92,6 +92,25 @@ bakes. If `shaded` returns its input mesh, keep the original materials for the
 whole actor and skip its garment. Where only some actors with the same
 bake wear the garment, set the others’ body material `tuck` to zero.
 
+## Fewer passes
+
+In the simple renderer (Compatibility, WebGL 2) each surface of a figure costs one pass for every blend shape that is not zero and one for its bones, in every frame, also for somebody who lies still. In a fight in a browser the shapes alone took 4.3 ms of a frame of 18.3, and shapes and bones 5.1, up to 12.6 late in a round, when the ground lay full of the beaten (M2, 1280 by 720). `passes.gd` takes out what never changes and leaves the picture as it is. It is off until a game calls it.
+
+| | |
+| --- | --- |
+| `Passes.bake(mesh, weights)` | Shapes that stay as they are for a figure's life, such as build or the cut of a coat, go into the mesh. Same mesh and weights, same result, and it is freed with its last wearer. 7 to 10 ms for the first of a mesh, 2 ms for another build, 0.02 ms after that, 0.5 to 1.5 MB each |
+| `Passes.merge(mesh, keep_first)` | Surfaces whose materials are the same in everything but name become one, and their blend shapes stay alive. A face of 11 surfaces became 4, a body of 16 became 6. `keep_first` leaves surface 0 where it is for code that reads it |
+| `Passes.new(skeleton, parts)`, `step()`, `wake()` | Somebody who has come to lie still keeps the pose without bones: one part a frame, 1 to 4 ms each |
+
+- Ask `Simple.needed()` first. In the full renderer reading a posed mesh back stops the game for about 60 ms, and bones cost little there.
+- Keep what moves out of it: a face that speaks or blinks stays as it is until the figure rests.
+- Call `wake()` before anything that carries, strikes, dresses or redraws the figure, and before changing its level of detail. It may be called halfway.
+- A mesh that went into `bake` or `merge` is finished. After changing one, and when a place is left, call `Passes.clear()`.
+- Hold on to a merged mesh while baking from it. If nobody does, it is made again for the next figure, and so is what was baked.
+- A mesh with shapes whose corners were compressed on import comes back as it was, because Godot 4.7 does not hand those shapes out. Turn the compression off for it. Without shapes such a mesh merges, and its corners then take more room.
+- The lighter copies inside a mesh (its levels of detail) are lost in `bake` and `merge`, since Godot does not hand them out. Use it on figures whose lighter copies are meshes of their own.
+- Code that compares `part.mesh` with the file it came from has to remember the original itself.
+
 ## Limits
 
 - Supply one indexed triangle surface per part with normals, UVs, four or
@@ -112,6 +131,7 @@ bake wear the garment, set the others’ body material `tuck` to zero.
 shapes and cuts one garment to two bodies in different frames and units.
 `tests/person_maps.py` checks the maps on a drawn atlas. `tests/stand_person.py` and `tests/anka_visitors.gd` check who stands about, and `tests/anka_visitors_views.gd`, which needs a GPU, that nobody leaves their way
 between two recorded frames.
+`tests/anka_passes.gd` holds baked and merged meshes against their sources. Run it once more with a window and `--rendering-method gl_compatibility` for the pose at rest, which needs a graphics card.
 `tests/anka_people_views.gd` needs a GPU: skin returns what paint does, the
 edge of the light is red, hair shines across its strands, and a card looks
 the same from behind.

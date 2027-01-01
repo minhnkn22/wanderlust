@@ -1,5 +1,11 @@
 # Atum World integration
 
+## Distance, wear and towns · 1 January 2027
+
+The story [pins](../places/bixby/atum.lock.json) [Atum World #143](https://github.com/anka-ventures-labs/atum-world/pull/143). It adds land drawn coarser in the distance, wear on asphalt by rule for profile roads and network roads, and styles of houses with several tones, tenants and gardens. The engine tests run on an invented shore, invented winding roads and a hillside town. Here they serve two kinds of road, the 206 converted sections and the 18 detailed stretches.
+
+What stays here: the distances at which land gets coarser, chosen for a lens at 1280 by 720, how worn Highway 1 is, and which styles stand in which town. The wear was written after the rules of our Hanoi district, which has wheel tracks, oil, cracks and worn paint. That district still has its own copy for its own road meshes. If it is ever rebuilt, it can take the shared one.
+
 ## A break after charging · 1 January 2027
 
 The [Pismo stop](../records/runs/california-golden-hour/README.md) uses the existing Atum World parking, charge-completed event, in-car sleep and rejoin behaviour. The overnight rules, charge curve and movement clock stay in the shared simulation. The choice of a break at one location and the eight-second opportunity to pass belong to the California itinerary. The same optional field on a Point Sur fixture uses a different duration. If a second game needs an optional activity after a service, extract the decision and cancellation handling alongside the shared parking controller.

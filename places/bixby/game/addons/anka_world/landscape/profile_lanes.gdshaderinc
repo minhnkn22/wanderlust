@@ -20,7 +20,8 @@ float line_weight(float dist_m, float line_m, float footprint_m) {
 			/ (2.0 * half_pixel), 0.0, 1.0);
 }
 
-vec3 lane_surface(vec3 asphalt, vec2 mark, vec2 space, float grain_light) {
+// `kept` is the share of the paint that the years have left.
+vec3 lane_surface(vec3 asphalt, vec2 mark, vec2 space, float grain_light, float kept) {
 	#ifdef PROFILE_WEAR
 	asphalt *= anka_worn(vec2(mark.x + wear_shift, -mark.y));
 #endif
@@ -42,8 +43,9 @@ vec3 lane_surface(vec3 asphalt, vec2 mark, vec2 space, float grain_light) {
 	float broken = lanes > 1.0 ? width * seen * smoothstep(2.4, 2.6, gap) : 0.0;
 	// Leave some of the measured aggregate visible through the paint.
 	float chalk = clamp(0.81 + 0.12 * grain_light, 0.72, 1.0);
-	vec3 painted = mix(asphalt, centre_tint * chalk, double_line);
-	return mix(painted, edge_tint * chalk, max(outer_line, broken));
+	vec3 painted = mix(asphalt, centre_tint * chalk, double_line * kept);
+	return mix(painted, edge_tint * chalk, max(outer_line, broken) * kept);
 }
 #define LOT_LANES
+#define LOT_AGED
 #include "res://addons/anka_world/landscape/lot.gdshaderinc"

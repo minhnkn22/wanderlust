@@ -477,9 +477,14 @@ func _road_look(place: Dictionary, with_surfaces := true) -> Dictionary:
 		"sea": place.sea,
 		"bind": rig.bind,
 		"compress_land": not (OS.has_feature("web") and bool(JavaScriptBridge.eval("!!window.atumLandRaw"))),
+		# The browser draws no mesh LODs: from so many metres on, land may be so many metres off, about a pixel.
+		"far_land": [[420.0, 0.6], [1300.0, 2.0]] if OS.has_feature("web") and not bool(JavaScriptBridge.eval("!!window.atumLandFull")) else [],
 		"reach": 1600.0 if OS.has_feature("web") else 4000.0,
 	}
 	if with_surfaces: out.merge(_road_surfaces(place))
+	# Salt air, sun and eighty years of repairs. The scan is of new asphalt: what it lacks comes by rule (anka_world/landscape/aged.gdshaderinc).
+	if not (OS.has_feature("web") and bool(JavaScriptBridge.eval("!!window.atumRoadNew"))):
+		out.road_age = {"age": 1.0, "half_width": 4.3, "lines": {"line_centre": Color(0.34, 0.34, 0.33), "line_edge": Color(0.34, 0.34, 0.33)}}
 	# What a place says of its own plants and of the cars that stand there, as onward/road.gd takes them.
 	for more: String in ["plants", "cars"]:
 		if look.has(more) and not (more == "plants" and _bare_road("plants")): out[more] = look[more]

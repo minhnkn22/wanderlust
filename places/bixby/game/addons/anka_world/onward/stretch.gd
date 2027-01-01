@@ -21,6 +21,7 @@ const Parked := preload("../streets/lot_cars.gd")
 const Visitors := preload("../people/visitors.gd")
 const Fall := preload("../water/fall.gd")
 const Network := preload("../streets/network.gd")
+const Middle := preload("../streets/middle.gd")
 const Fronts := preload("../fronts/fronts.gd")
 const Footing := preload("../streets/footing.gd")
 const Later := preload("later.gd")
@@ -719,6 +720,7 @@ func take(got: Dictionary, look: Dictionary) -> bool:
 	land.own = own
 	if look.has("incremental"): land.incremental = bool(look.incremental)
 	if look.has("compress_land"): land.compress_vertices = bool(look.compress_land)
+	if look.has("far_land"): land.farther = look.far_land
 	land.material = Surface.surface(look.scans, got.photo, frame, look.ground)
 	land.material.set_shader_parameter("scrub", Vector2(look.get("scrub", 0.0) if growth else 0.0, 2.4))
 	if got.get("below"): Surface.below(land.material, got.below, growth.ground(), look.get("shade", 100.0))
@@ -737,6 +739,7 @@ func take(got: Dictionary, look: Dictionary) -> bool:
 	town.materials = look.get("finishes", {}).duplicate()
 	# The town draws the strip beside its roads. It is the same ground.
 	for finish in GROUND: town.materials[finish] = land.material
+	_age_road(look.get("road_age", {}))
 	if got.get("houses") is Dictionary:
 		_styles = got.houses
 		_build(look, got.get("houses_bytes", {}))
@@ -876,6 +879,26 @@ func away(from: Vector3) -> float:
 	var p := Vector2(from.x, from.z)
 	var b := box()
 	return p.distance_to(p.clamp(b.position, b.end))
+
+
+# The years on a through road: {age, half_width, marks, bleach, dust, wet, lines: {finish: colour of the asphalt below}}, by streets/middle.gd. `wet` is the
+# weather/wet.gd that has made the finishes, so that these get wet with them.
+func _age_road(how: Dictionary) -> void:
+	if how.is_empty() or not town.materials.get("road") is ShaderMaterial: return
+	var middle := Middle.of(net)
+	if middle == null: return
+	var lines: Dictionary = how.get("lines", {})
+	for finish: String in ["road"] + lines.keys():
+		if not town.materials.get(finish) is ShaderMaterial: continue
+		var own_ := how.duplicate()
+		if lines.has(finish): own_.under = lines[finish]
+		var mat := Middle.aged(town.materials[finish], own_)
+		middle.bind(mat)
+		town.materials[finish] = mat
+		materials.append(mat)
+		if how.get("wet"):
+			how.wet.adopt(mat)
+			tree_exited.connect(how.wet.leave.bind(mat), CONNECT_ONE_SHOT)
 
 
 ## Light on level ground outside, the way to the sun, and the share of rooms with a lamp on: fronts/fronts.gd, light().

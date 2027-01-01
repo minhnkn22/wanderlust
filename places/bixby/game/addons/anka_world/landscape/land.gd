@@ -15,6 +15,7 @@ extends Node3D
 
 const Heights := preload("heights.gd")
 const Threads := preload("../threads.gd")
+const FarPiece := preload("far_piece.gd")
 # Cells along the side of a piece (larger on web to cut WebGL buffer / Metal allocation overhead 4x with identical geometry).
 var piece_size := 128 if OS.has_feature("web") else 64
 
@@ -37,6 +38,10 @@ var batch_size := 1 if OS.has_feature("web") else 8
 var step_budget_ms := 4.5 if OS.has_feature("web") else 0.0
 ## When true, build pieces incrementally on the main thread without WorkerThreadPool.
 var incremental := OS.has_feature("web")
+## Coarser land for the distance, where the engine draws no mesh LODs (gl_compatibility): [[metres from the eye, metres it may differ], ...], nearest first.
+## Such a piece comes from `far_piece.gd`, which shares every point along its rim, so nothing gapes. What the distance asks for is made first, and finer
+## ones as the eye comes closer: call follow() for as long as the eye moves. Needs `incremental`. Empty draws every piece in full.
+var farther := []
 ## Compress compatibility terrain vertices/normals with ARRAY_FLAG_COMPRESS_ATTRIBUTES on a shared seam-free grid (opt-in).
 var compress_vertices := false
 const _QUANT_SPAN_Y := 510.0 # 2 * 255 m -> 510 / 65535 = 2 / 257 m (~7.78 mm step, <= 3.9 mm error)
@@ -50,7 +55,13 @@ var _left: Array[Vector2i] = []
 var _task := -1
 var _batch: Array[Vector2i] = []
 var _made: Array = []
-var _builder: _PieceBuilder = null
+# The piece in the making, a _PieceBuilder or a _FarBuilder, and how coarse it is: 0 in full, n by the nth of `farther`.
+var _builder: RefCounted = null
+var _builder_level := 0
+# With `farther`, for every piece: how coarse the mesh is that it shows, and the meshes that it has had.
+var _levels := {}
+var _meshes := {}
+var _looked := Vector2.INF
 var _blind := DisplayServer.get_name() == "headless"
 var _compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 
@@ -217,7 +228,7 @@ class _PieceBuilder:
 	# - X/Z anchor [0, 257 * cell]: since 65535 = 255 * 257, every grid point vi * cell maps to exact uint16 vi * 255 (0.0 m X/Z error).
 	# - Y anchor [y0, y0 + 510] with y0 a multiple of 2.0 m (257 steps): pre-snapping to bin centers gives identical uint16 across all pieces and stretch joins (<= 3.9 mm height error, <= 0.03 mm ULP seam).
 	# Two unreferenced anchor vertices fix the surface quantization AABB while custom_aabb keeps frustum culling tight.
-	static func make_compat_mesh(at_: PackedVector3Array, up_: PackedVector3Array, index_: PackedInt32Array, cell_: float, ps_: int, i0_: int, i1_: int, j0_: int, j1_: int, compress_: bool) -> ArrayMesh:
+	static func make_compat_mesh(at_: PackedVector3Array, up_: PackedVector3Array, index_: PackedInt32Array, cell_: float, ps_: int, i0_: int, i1_: int, j0_: int, j1_: int, compress_: bool, kind := Mesh.PRIMITIVE_TRIANGLE_STRIP) -> ArrayMesh:
 		var min_y := INF
 		var max_y := -INF
 		for k in at_.size():
@@ -245,13 +256,43 @@ class _PieceBuilder:
 			qup.append(Vector3.UP)
 			arrays[Mesh.ARRAY_VERTEX] = qat
 			arrays[Mesh.ARRAY_NORMAL] = qup
-			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arrays, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+			am.add_surface_from_arrays(kind, arrays, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
 			am.custom_aabb = tight
 		else:
 			arrays[Mesh.ARRAY_VERTEX] = at_
 			arrays[Mesh.ARRAY_NORMAL] = up_
-			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arrays)
+			am.add_surface_from_arrays(kind, arrays)
 		return am
+
+
+# A coarser piece by far_piece.gd, step by step like the full one and on the same heights to the last bit.
+class _FarBuilder:
+	extends RefCounted
+	var first := Vector2i.ZERO
+	var mesh: Resource = null
+	var _far: FarPiece
+	var _cell := 1.0
+	var _size := 64
+	var _compress := true
+	var _within := Rect2i()
+
+	static func begin(first_: Vector2i, from: Heights, taken_: PackedByteArray, only: Rect2i, deep: float, size: int, compress: bool, off: float) -> _FarBuilder:
+		var b := _FarBuilder.new()
+		b.first = first_
+		b._far = FarPiece.begin(first_, from, taken_, only, deep, size, off)
+		b._cell = from.cell
+		b._size = size
+		b._compress = compress
+		b._within = Rect2i(first_, Vector2i(mini(size, from.columns - 1 - first_.x), mini(size, from.rows - 1 - first_.y))).intersection(only)
+		return b
+
+	func step(budget_usec: int) -> bool:
+		if not _far.step(budget_usec): return false
+		if _far.index:
+			var a := _within.position - first
+			var b := _within.end - first
+			mesh = _PieceBuilder.make_compat_mesh(_far.at, _far.up, _far.index, _cell, _size, a.x, b.x, a.y, b.y, _compress, Mesh.PRIMITIVE_TRIANGLES)
+		return true
 
 
 func open(what: Dictionary, folder: String) -> bool: return take(Heights.read(what, folder))
@@ -278,6 +319,9 @@ func take(read: Dictionary) -> bool:
 func close() -> void:
 	_wait()
 	_builder = null
+	_levels.clear()
+	_meshes.clear()
+	_looked = Vector2.INF
 	for one in pieces.values(): one.queue_free()
 	pieces.clear()
 	_left.clear()
@@ -327,16 +371,16 @@ func frame() -> Rect2:
 
 
 func complete() -> bool:
-	return _left.is_empty() and _task < 0 and _builder == null
+	return _left.is_empty() and _task < 0 and (_builder == null or pieces.has(_builder.first))
 
 
-## True when every unbuilt piece lies farther than `radius` metres from `at`.
+## True when every piece without a mesh, however coarse, lies farther than `radius` metres from `at`.
 func near_complete(at: Vector3, radius: float) -> bool:
 	if _task >= 0: return false
 	var local_at := at - global_position if is_inside_tree() else at
 	var p := Vector2(local_at.x, local_at.z)
 	var span := piece_size * cell
-	if _builder != null:
+	if _builder != null and not pieces.has(_builder.first):
 		var b := Rect2(x + _builder.first.x * cell, z + _builder.first.y * cell, span, span)
 		if p.distance_to(p.clamp(b.position, b.end)) <= radius: return false
 	for first in _left:
@@ -355,16 +399,7 @@ func fill_near(at: Vector3, radius: float) -> void:
 		var b := Rect2(x + _builder.first.x * cell, z + _builder.first.y * cell, span, span)
 		if p.distance_to(p.clamp(b.position, b.end)) <= radius:
 			_builder.step(0)
-			var res := _builder.mesh
-			var first := _builder.first
-			_builder = null
-			if res != null:
-				var node := MeshInstance3D.new()
-				node.mesh = res
-				node.position = Vector3(x + first.x * cell, 0, z + first.y * cell)
-				node.material_override = material
-				add_child(node)
-				pieces[first] = node
+			_finish()
 	var near_batch: Array[Vector2i] = []
 	var keep_left: Array[Vector2i] = []
 	for first in _left:
@@ -372,7 +407,8 @@ func fill_near(at: Vector3, radius: float) -> void:
 		if p.distance_to(p.clamp(b.position, b.end)) <= radius: near_batch.append(first)
 		else: keep_left.append(first)
 	_left = keep_left
-	if not near_batch.is_empty(): _make_inline(near_batch)
+	if not near_batch.is_empty(): _make_inline(near_batch, p)
+	_refine(p, radius)
 
 
 ## Makes the nearest missing pieces on other threads and shows them when they are done.
@@ -380,7 +416,7 @@ func follow(at: Vector3) -> void:
 	if _task >= 0:
 		if not WorkerThreadPool.is_group_task_completed(_task): return
 		_show()
-	if incremental and _compat and not _blind:
+	if incremental and (_compat and not _blind or farther):
 		_follow_budgeted(at)
 		return
 	if _left.is_empty(): return
@@ -389,7 +425,7 @@ func follow(at: Vector3) -> void:
 	_left.sort_custom(func(a, b): return here.distance_squared_to(a) < here.distance_squared_to(b))
 	var take_n := maxi(1, batch_size)
 	if incremental:
-		_make_inline(_left.slice(0, take_n))
+		_make_inline(_left.slice(0, take_n), Vector2(at.x, at.z))
 		_left = _left.slice(take_n)
 		return
 	_make(_left.slice(0, take_n))
@@ -399,34 +435,126 @@ func follow(at: Vector3) -> void:
 func _follow_budgeted(at: Vector3) -> void:
 	var budget := int(step_budget_ms * 1000.0)
 	var began := Time.get_ticks_usec()
+	var local_at := at - global_position if is_inside_tree() else at
+	var p := Vector2(local_at.x, local_at.z)
 	while true:
-		if _builder == null:
-			if _left.is_empty(): return
-			var local_at := at - global_position if is_inside_tree() else at
-			var here := Vector2((local_at.x - x) / cell, (local_at.z - z) / cell) - Vector2.ONE * piece_size * 0.5
-			var best_i := 0
-			var best_d := here.distance_squared_to(_left[0])
-			for k in range(1, _left.size()):
-				var d := here.distance_squared_to(_left[k])
-				if d < best_d:
-					best_d = d
-					best_i = k
-			var first := _left[best_i]
-			_left.remove_at(best_i)
-			_builder = _PieceBuilder.begin(first, heights, _taken, _only_rect(), water - 3.0, piece_size, compress_vertices)
+		if _builder == null and not _next(p): return
 		var left_usec := maxi(200, budget - (Time.get_ticks_usec() - began)) if budget > 0 else 0
 		if not _builder.step(left_usec): return
-		var res := _builder.mesh
-		var first := _builder.first
-		_builder = null
-		if res != null:
-			var node := MeshInstance3D.new()
-			node.mesh = res
-			node.position = Vector3(x + first.x * cell, 0, z + first.y * cell)
-			node.material_override = material
-			add_child(node)
-			pieces[first] = node
+		_finish()
 		if budget <= 0 or Time.get_ticks_usec() - began >= budget: return
+
+
+# Begins the piece that is most wanted: the nearest that is missing or too coarse, and when there is none, one that may be coarser. False if all is well.
+func _next(p: Vector2) -> bool:
+	var half := Vector2.ONE * piece_size * 0.5
+	var here := (p - Vector2(x, z)) / cell - half
+	var best_i := -1
+	var best_d := INF
+	for k in _left.size():
+		var d := here.distance_squared_to(_left[k])
+		if d < best_d:
+			best_d = d
+			best_i = k
+	if farther and (_looked == Vector2.INF or p.distance_squared_to(_looked) > 64.0):
+		var first := Vector2i.ZERO
+		var level := -1
+		var coarser := Vector2i.ZERO
+		var coarser_level := -1
+		for one: Vector2i in _levels:
+			var want := _level_at(one, p)
+			if want == _levels[one] or _show_level(one, want): continue
+			var d := here.distance_squared_to(one)
+			if want > _levels[one]:
+				coarser = one
+				coarser_level = want
+			elif d < best_d:
+				best_d = d
+				first = one
+				level = want
+		if level < 0 and best_i < 0:
+			first = coarser
+			level = coarser_level
+		if level >= 0:
+			_builder = _begin(first, level)
+			_builder_level = level
+			return true
+		# Coarser ones wait for what is missing, so they are asked for again after that.
+		if coarser_level < 0: _looked = p
+	if best_i < 0: return false
+	var missing := _left[best_i]
+	_left.remove_at(best_i)
+	_builder_level = _level_at(missing, p)
+	_builder = _begin(missing, _builder_level)
+	return true
+
+
+# How coarse a piece may be as seen from there, in the land's own metres. One that is finer already stays so for another tenth of the way.
+func _level_at(first: Vector2i, p: Vector2) -> int:
+	if farther.is_empty(): return 0
+	var near := Vector2(x + first.x * cell, z + first.y * cell)
+	var d := p.distance_to(p.clamp(near, near + Vector2.ONE * piece_size * cell))
+	var now: int = _levels.get(first, farther.size())
+	var level := 0
+	for k in farther.size():
+		if d >= farther[k][0] * (1.1 if now <= k else 1.0): level = k + 1
+	return level
+
+
+func _begin(first: Vector2i, level: int) -> RefCounted:
+	if level == 0: return _PieceBuilder.begin(first, heights, _taken, _only_rect(), water - 3.0, piece_size, compress_vertices)
+	return _FarBuilder.begin(first, heights, _taken, _only_rect(), water - 3.0, piece_size, compress_vertices, farther[level - 1][1])
+
+
+# The piece in the making is done.
+func _finish() -> void:
+	var done := _builder
+	_builder = null
+	_built(done, _builder_level)
+
+
+# One piece at once. The one in the making stays as it is: nobody else would build it.
+func _build_now(first: Vector2i, level: int) -> void:
+	var one := _begin(first, level)
+	one.step(0)
+	_built(one, level)
+
+
+func _built(done: RefCounted, level: int) -> void:
+	var first: Vector2i = done.first
+	var mesh: Resource = done.mesh
+	if mesh == null: return
+	if not pieces.has(first): _put(first, mesh)
+	if farther.is_empty(): return
+	if not _meshes.has(first): _meshes[first] = {}
+	_meshes[first][level] = mesh
+	_show_level(first, level)
+
+
+func _show_level(first: Vector2i, level: int) -> bool:
+	if not _meshes[first].has(level): return false
+	pieces[first].mesh = _meshes[first][level]
+	_levels[first] = level
+	return true
+
+
+# Gives every piece within `radius` metres the mesh that it should have from there.
+func _refine(p: Vector2, radius := INF) -> void:
+	for first: Vector2i in _levels:
+		var near := Vector2(x + first.x * cell, z + first.y * cell)
+		if p.distance_to(p.clamp(near, near + Vector2.ONE * piece_size * cell)) > radius: continue
+		var want := _level_at(first, p)
+		if want == _levels[first] or _show_level(first, want): continue
+		_build_now(first, want)
+
+
+func _put(first: Vector2i, mesh: Resource) -> void:
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.position = Vector3(x + first.x * cell, 0, z + first.y * cell)
+	node.material_override = material
+	add_child(node)
+	pieces[first] = node
 
 
 func _only_rect() -> Rect2i:
@@ -435,24 +563,13 @@ func _only_rect() -> Rect2i:
 	return only
 
 
-func _make_inline(batch: Array) -> void:
-	var only := _only_rect()
-	var deep := water - 3.0
+func _make_inline(batch: Array, p: Vector2) -> void:
 	for first: Vector2i in batch:
-		var res: Resource = null
-		if _compat and not _blind:
-			var b := _PieceBuilder.begin(first, heights, _taken, only, deep, piece_size, compress_vertices)
-			b.step(0)
-			res = b.mesh
-		else:
-			res = _piece(first, heights, _taken, _blind, only, deep, piece_size, _compat, compress_vertices)
-		if res == null: continue
-		var node := MeshInstance3D.new()
-		node.mesh = res.get_mesh() if _blind else res
-		node.position = Vector3(x + first.x * cell, 0, z + first.y * cell)
-		node.material_override = material
-		add_child(node)
-		pieces[first] = node
+		if _compat and not _blind or farther:
+			_build_now(first, _level_at(first, p))
+			continue
+		var res := _piece(first, heights, _taken, _blind, _only_rect(), water - 3.0, piece_size, _compat, compress_vertices)
+		if res != null: _put(first, res.get_mesh() if _blind else res)
 
 
 # The threads get the heights and nothing of this node: Godot refuses to free whoever has a method running elsewhere.
@@ -478,21 +595,15 @@ func fill(at: Vector3) -> void:
 	_wait()
 	if _builder != null:
 		_builder.step(0)
-		var res := _builder.mesh
-		var first := _builder.first
-		_builder = null
-		if res != null:
-			var node := MeshInstance3D.new()
-			node.mesh = res
-			node.position = Vector3(x + first.x * cell, 0, z + first.y * cell)
-			node.material_override = material
-			add_child(node)
-			pieces[first] = node
-	if _left.is_empty(): return
+		_finish()
 	if incremental:
-		_make_inline(_left)
+		var local_at := at - global_position if is_inside_tree() else at
+		var p := Vector2(local_at.x, local_at.z)
+		_make_inline(_left, p)
 		_left = []
+		_refine(p)
 		return
+	if _left.is_empty(): return
 	_make(_left)
 	_left = []
 	_wait()
@@ -506,13 +617,7 @@ func _show() -> void:
 	WorkerThreadPool.wait_for_group_task_completion(_task)
 	_task = -1
 	for k in _batch.size():
-		if _made[k] == null: continue
-		var node := MeshInstance3D.new()
-		node.mesh = _made[k].get_mesh() if _blind else _made[k]
-		node.position = Vector3(x + _batch[k].x * cell, 0, z + _batch[k].y * cell)
-		node.material_override = material
-		add_child(node)
-		pieces[_batch[k]] = node
+		if _made[k] != null: _put(_batch[k], _made[k].get_mesh() if _blind else _made[k])
 
 
 static func _piece(first: Vector2i, from: Heights, taken_: PackedByteArray, blind: bool, only: Rect2i, deep: float, ps := 64, compat := false, compress := true) -> Resource:

@@ -49,6 +49,9 @@ laptop. It suits somebody who is to look at a build today, without a package to 
 | `web/ahead.js` | Shaders made while the files travel, from a list that a run of the game wrote |
 | `web/renderer.js` | Five faults of the simple renderer, mended |
 | `web/heap.mjs` | Narrows Emscripten's `_emscripten_resize_heap` growth step in `index.js` (~4%, 8–16 MiB) instead of +20% / +96 MiB |
+| `web/own.mjs` | The packs are not copied once more as the page lays them into the browser's file system. `pack.mjs` does it for `index.pck` and `boot.pck` |
+| `web/horizon.js` | What stands behind the houses, for a game in streets: the browser build of Godot has no such thing |
+| `web/probe.js` | For measuring: what each kind of drawing costs, by leaving it out while the game runs |
 | `web/pack.mjs`, `web/serve.mjs` | Brotli copies, and a small server that hands them out |
 | `web/publish.mjs` | A page laid out by version, so that an update never mixes with a game that is being played; `--lean` keeps only the packed copy, for a place that is far away or nearly full |
 | `web/steady.js` | The game itself in pieces of 16 MB (`pack.mjs` cuts them), each asked for again until it is whole. Without it one break of the line while loading ends in no game |
@@ -74,6 +77,19 @@ Once Godot starts, the game handles its own errors.
 - **`atumAhead.missed`** counts what the list lacks, **`hurried`** what was wanted before anyone had begun it. **Safari keeps no shader store and needs both at 0:** by-occasion `soon()` works identically there without `KHR_parallel_shader_compile`, compiling one program per tick ahead of time.
 
 **When preparation stops.** Ending an occasion also releases anyone awaiting its cancelled work. A link refused by this graphics card is left for Godot to report. If a parallel link has still not completed after 60 seconds, the page releases its unclaimed programs and lets Godot continue. The game's curtain and sky holds each use `hold_limit_ms` (20 seconds by default).
+
+**Memory of the packs.** Godot 4.7 copies each pack as it lays it into the browser's file system, and the first copy stays until the browser next tidies up. On an invented game with one file of 150 MiB the page held 301 MiB at its first line and six seconds later, and 151 MiB with `own.mjs` (Chrome 159 on an M2 mini, three runs each in turns, the same number every time). A phone ends a page that goes over its limit, so the worst moment counts. Saves, parts of buffers and the engine's own memory are copied as before, and another Godot version whose line differs stops `pack.mjs` with a message.
+
+A game may go further and let a pack go once all that was in it has been made: `own(js, names, temporary)` takes a pattern for such paths, and `engine.copyToFS(path, null)`, once the game runs, then removes the file and its memory together. In the game this comes from the page held 723 MiB after a fight and then 282, with this and with packs that carry less (one run each). Turn `index.js` before `pack.mjs` runs: it leaves a page alone that is turned already, and squeezes what it finds. It is off in `pack.mjs`, because whatever Godot still reads from that pack later fails. Put in it only what the game holds on to, and travel through every place and mode before believing it.
+
+**Behind the houses.** `atumHorizon.create(JSON.stringify([walls, boxes]))` takes walls as `[x, low, z, half width, top, half depth]`, one after another, and what may be hidden as `[x, y, z, x, y, z]`. `update(x, y, z, true, planes)` returns what changed as text: `-3` hides the third box, `3` shows it. `planes` is the camera's frustum as a flat JSON list of normal and distance, and may be left out. Call it only when the camera has moved.
+
+- It errs towards drawing. Give walls that lie inside the real ones (8 cm was enough), and boxes that lie outside what they stand for, tops of hills included.
+- Turning on the spot costs a fifth of a step to the side (0.29 against 1.54 ms for 400 walls and 1,200 boxes in Node on an M2), because the horizon depends on the place alone.
+- What is hidden must still throw its shadow into the picture: keep a second node that only throws shadows, and turn its `visible` on and off, never its shadow setting. A node set from "shadows only" to "off" is drawn.
+- It is no help on open ground, and the camera's near plane must not be beyond 10 cm.
+
+**What a kind of drawing costs.** Load `probe.js` before everything else, turn the browser's pacing off, hold the scene still and ask `await atumProbe.compare(['skin', 'sun', 'lamp', 'main'])`. See [the order of work](../../PLAYBOOK.md#making-the-browser-build-faster).
 
 **A page for one computer** needs no more than `node web/serve.mjs FOLDER`. No special headers are needed, because the export has no threads.
 
