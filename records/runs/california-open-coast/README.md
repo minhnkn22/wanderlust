@@ -26,13 +26,15 @@ A broken cell in the old height atlas stood 205 m out of the water. We checked e
 
 ## Release checks
 
-These ran on the M2 Air with Godot 4.7.2 and Chrome. For most of them a browser drive at normal speed shared the machine.
+These ran on `v-a87880014391` with Godot 4.7.2 and Chrome on the M2 Air, which was busy with other work at the same time.
 
-- [Native](release-native.txt): 48 of 49 cases passed on the first run. `saves` ran out of its 150 seconds twice, the second time at a load average of 22.7, without a failed assertion. With a longer limit it passed in 212 seconds. It took between 66 and 142 seconds in earlier releases and hit the limit once before. Its limit is now 300 seconds.
-- The car was placed at each metre of the southern and northern approaches in both directions: 1,276,206 poses, all clear. The central and city profiles did not change.
-- [Browser](browser-journey.json): 202 assertions in six runs at two pixel densities, no browser errors.
-- [Save](save-update.json): a trip saved on the previous build reopened at the same station, 11,999.377 m, and drove on.
-- The offline package has 11,171 files with matching checksums. Its 11,113 streamed files match the tested build. It has not been played from the installed folder.
+- [Native](release-native.txt): 47 of 49 cases passed in the full run. `start` and `onward` ran out of their 150 seconds at a load average near 20, without a failed assertion. Alone they passed in 120 and 102 seconds. `saves` needed 158 seconds. All three now have a limit of 300 seconds.
+- The car was placed at each metre of the southern and northern approaches in both directions: 1,276,206 poses, all clear. The city profile did not change. The central one changed only on a ridge 4.5 km from the road.
+- [Browser](browser-journey.json): 202 assertions in six runs at two pixel densities, no browser errors. The first run of `road` at double density failed because we had deleted the folder holding its list of sections. With the list back, all 35 of its checks passed.
+- [Save](save-update.json): a trip saved on the build that was live before, `v-2dadb104dd40`, reopened at the same station, 11,999.377 m, and drove on.
+- The offline package has 11,172 files with matching checksums. Its 11,113 streamed files match the tested build. Served from its installed folder, it passed the coast and story runs in Chrome: 66 assertions, no errors.
+
+An earlier build of the same day, `v-2dadb104dd40`, had the first two corrections without the third. It was live for a few hours and passed the same checks.
 
 ## The whole road at normal speed
 

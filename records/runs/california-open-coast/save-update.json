@@ -1,7 +1,7 @@
 {
   "errors": [],
   "before": {
-    "release": "v-4c5e307dfbc1/",
+    "release": "v-2dadb104dd40/",
     "activeScene": "south",
     "stretch": "south_003",
     "seated": true,
@@ -19,7 +19,7 @@
     "cardIndex": -1
   },
   "restored": {
-    "release": "v-2dadb104dd40/",
+    "release": "v-a87880014391/",
     "activeScene": "south",
     "stretch": "south_003",
     "seated": true,
@@ -37,25 +37,25 @@
     "cardIndex": -1
   },
   "continued": {
-    "release": "v-2dadb104dd40/",
+    "release": "v-a87880014391/",
     "activeScene": "south",
     "stretch": "south_003",
     "seated": true,
     "view": "hood",
-    "station": 12134.8932556564,
-    "x": 198.57014465332,
-    "z": 106.478675842285,
-    "drivenMetres": 135.757473057776,
+    "station": 12135.1562375438,
+    "x": 198.310455322266,
+    "z": 106.52010345459,
+    "drivenMetres": 136.020386171294,
     "direction": 1,
     "previewCount": 4,
     "cashCents": 5000,
-    "battery": 77.97243275069,
+    "battery": 77.9723793629008,
     "speed": 0,
     "itself": false,
     "cardIndex": -1
   },
   "night": {
-    "release": "v-2dadb104dd40/",
+    "release": "v-a87880014391/",
     "activeScene": "city",
     "stretch": "city_nob_hill",
     "seated": true,
@@ -73,7 +73,7 @@
     "cardIndex": -1
   },
   "story": {
-    "release": "v-2dadb104dd40/",
+    "release": "v-a87880014391/",
     "activeScene": "sm",
     "stretch": "",
     "seated": false,
