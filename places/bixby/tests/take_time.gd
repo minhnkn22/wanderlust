@@ -324,6 +324,7 @@ func at_view(stop: String) -> void:
 	var line = game.journey.line
 	press("auto")
 	check(game.pilot.on and game.ride.driver.driving_itself(), "G drives on")
+	game.set_cruise(60)
 	# The road of Fort Point has nobody else on it.
 	if int(game.journey.scene_spec(game._mounted_scene).get("passing", 0)) > 0:
 		check(await until(func(): return game.ride.fleet.cars.size() > 0, 60.0), "Others pass by, %d of them about" % game.ride.traffic.vehicles.size())
@@ -352,6 +353,8 @@ func room() -> void:
 	await until(func(): return not game.hud.curtain.busy and not game._travelling, 60.0)
 	told("Bush Street")
 	press("auto")
+	# A speed that was set on the highway must not carry the car past the door.
+	game.set_cruise(60)
 	check(await until(func(): return game.state() == "foot", 60.0), "It gets out")
 	check(await until(func(): return game.journey.checked_in_venues.has("sf/golden-gate"), 120.0), "It checks in")
 	told("key")

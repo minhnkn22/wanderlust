@@ -86,7 +86,7 @@ async function open({ size = [1280, 720], now = state(), touch = false, calm = f
 }
 // A player that speaks as YouTube's does and counts from the moment that it was made: if it starts again, one sees it.
 const PLAYER = `<body style="background:#264;color:#fff;font:30px sans-serif"><p id="t"></p><script>
-const born = Date.now(); let state = 1, n = 0
+const born = Date.now() - 1000 * (new URLSearchParams(location.search).get('start') ?? 0); let state = 1, n = 0
 const say = (m) => parent.postMessage(JSON.stringify(m), '*')
 addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.event === 'listening') say({ event: 'initialDelivery', info: { playerState: state, videoData: { title: 'A film of the coast' } } })
   if (m.func === 'pauseVideo') { state = 2; say({ event: 'onStateChange', info: 2 }) } if (m.func === 'playVideo') { state = 1; say({ event: 'onStateChange', info: 1 }) }
@@ -454,6 +454,14 @@ const checks = {
     await tell('onStateChange', 0)
     await page.waitForFunction(() => document.querySelector('iframe').src.includes('WhWc3b3KhnY'))
     await page.waitForTimeout(500)
+    // The player gives up in the middle of a film: on from there. A second time at the same place it says so.
+    await tell('infoDelivery', { currentTime: 61.7 })
+    await tell('onError', 5)
+    await page.waitForFunction(() => new URL(document.querySelector('iframe').src).searchParams.get('start') === '61')
+    await page.waitForTimeout(900)
+    assert.ok(await page.locator('.wl-tube-note').isHidden())
+    await tell('onError', 5)
+    await seenSoon(page, '.wl-tube-note')
     await tell('onError', 150)
     await seenSoon(page, '.wl-tube-note')
     assert.ok((await page.locator('.wl-tube-note').textContent()).includes(words.screen.video.blocked))

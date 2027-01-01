@@ -190,6 +190,7 @@ var _auto_ahead_id := ""
 var _refused_stops := {}
 var _aside_save := {}
 const MISSING_STRETCH_NOTICE := "That save is from a part of the road this version does not have. It is kept safe; N takes you on."
+var _was_by_itself := false
 var _debug_cruise := 0.0
 var _debug_route := PackedInt32Array()
 var _debug_route_stretch := ""
@@ -2169,7 +2170,11 @@ func _process(dt: float) -> void:
 			_step_debug_cruise(minf(dt, 0.05))
 		else:
 			var pedals := wish if seated else Vector2.ZERO
-			if seated and _holds_speed and not ride.driver.driving_itself():
+			# Where the car has driven itself to, it stays: the speed is held for a hand on the wheel, not for nobody.
+			var by_itself: bool = ride.driver.driving_itself()
+			if pilot.on or _was_by_itself and not by_itself and wish == Vector2.ZERO: _holds_speed = false
+			_was_by_itself = by_itself
+			if seated and _holds_speed and not by_itself:
 				if brake or wish.y < 0.0: _holds_speed = false
 				elif wish.y == 0.0 and not blocked: pedals.y = _pedal_for(cruise * MPH)
 			ride.step(dt, pedals, brake, 0.0, walker.body)

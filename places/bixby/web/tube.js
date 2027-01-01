@@ -139,7 +139,11 @@ export function makeTube(layer) {
       ask('addEventListener', 'onError')
     }
     const info = told.info
-    if (told.event === 'onError') trouble(say('screen.video.blocked'))
+    if (told.event === 'onError') {
+      // 5 is the player's own: it gave up in the middle of a film. It goes on from there, unless it came no further than the last time.
+      if (info === 5 && film.id && film.at > (film.from ?? 0) + 5) play({ ...film, from: film.at })
+      else trouble(say('screen.video.blocked'))
+    }
     else if (told.event === 'onStateChange') onState(info)
     else if (info && typeof info === 'object') {
       if (typeof info.videoData?.title === 'string' && info.videoData.title) {
@@ -198,6 +202,7 @@ export function makeTube(layer) {
     frame?.remove()
     const ask = new URLSearchParams({ autoplay: 1, playsinline: 1, rel: 0, enablejsapi: 1, origin: location.origin })
     if (film.list) ask.set('list', film.list)
+    if (film.from) ask.set('start', Math.floor(film.from))
     frame = h('iframe', {
       src: `${HOST}/embed/${film.id || 'videoseries'}?${ask}`,
       title: film.title || 'YouTube',

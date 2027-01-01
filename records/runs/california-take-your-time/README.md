@@ -19,3 +19,15 @@ Headless Godot 4.7.2 on Linux, 30 steps a second. `tests/checks.json` lists them
 The autopilot stood in the door of the hotel room in the browser and passed without a picture. `take_time room` now counts the places that the search looks at (under 400; it was 700 to some thousands) and runs with the suite. The step asks for 3.0 m from the window and no longer 2.6.
 
 `tools/story_programs.json.xz` holds 1,502 programs, recorded in Chrome in the town, at every stop by day and at dusk and in the hotel, at pixel densities 1 and 2. 177 KB.
+
+## Played in Chrome
+
+2 January 2027, M2, 1440 by 667, built at `88d8d771`. Other programs used the same graphics chip during the first two rows.
+
+| Part | Frames | Half under | 95% under | 99% under | Longest | Shaders missed |
+| --- | --- | --- | --- | --- | --- | --- |
+| Room, house, car, Dewey Street | 3,933 | 33.3 ms | 50 ms | 66.7 ms | 150 ms | 0 |
+| Streets toward the café | 5,207 | 16.7 ms | 33.4 ms | 50 ms | 100 ms | 0 |
+| Pacific Coast Highway with 155 mph set (22 to 93 reached between bends) | 3,836 | 16.7 ms | 16.8 ms | 16.8 ms | 50 ms | 41 |
+
+With the old list the longest picture in town took 1.57 s. By G alone: house, host, car, breakfast for $20.13, and at the end Bush Street, the desk, the stairs and the window with the end card. Those two parts were joined by N.

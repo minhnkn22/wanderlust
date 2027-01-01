@@ -25,6 +25,8 @@ The first page with that engine stopped after nine seconds, with every test with
 
 In the browser the autopilot then stood in the door of the hotel room for good. The window is marked outside its glass, where nobody can stand, so the search for a way took in the whole house, and among walls one place takes longer to look at than a frame allows. Fast machines without a picture got through it. The goal is now a spot in the room in front of the window, whoever waits for a way gets more of the frame, and an autopilot that cannot finish says so and hands over. `take_time room` counts the places looked at, and is in the suite now.
 
+The last run in the browser had 60 mph set by hand. At the hotel the autopilot let go of the wheel, as it does on arrival, and the speed that was set drove the car on past the door and onto the sidewalk. A set speed is now held only for a hand on the wheel. `take_time room` and both `take_time view` arrive with 60 mph set. And when YouTube's player gives up in the middle of a film (its error 5), the film goes on from that second.
+
 The list of shaders that the page prepares was recorded again: 1,502 programs, from the town on foot and by car, every stop by day and at dusk, and the hotel, at both pixel densities. The old list lacked 237 of the 239 that the new town needs. `story_browser_check.mjs --mode tour` goes through the stops and `story_record.sh` starts it.
 
 Lessons from the people: a static list of callables in a script crashes Godot at exit on Linux, so the queue of `story/cast.gd` is a node. Shade baked for a neck has to come from below all of the skin, or the lowest of it stays dark. And a skin colour is reckoned from the skin somebody has, or a dark face turns to chalk.
