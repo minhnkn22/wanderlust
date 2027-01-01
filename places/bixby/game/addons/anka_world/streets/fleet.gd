@@ -246,7 +246,7 @@ func setup(traffic: Traffic, models: Array) -> void:
 	dress(models)
 	_traffic = traffic
 	_clock = traffic.clock
-	if not traffic.vehicles.is_empty() and not traffic.vehicles.any(func(v): return v.kind.has("model")):
+	if models and not traffic.vehicles.is_empty() and not traffic.vehicles.any(func(v): return v.kind.has("model")):
 		push_warning("No vehicle has a model, so none is drawn. Fill the traffic with Fleet.kinds(models)")
 	# All at once behind the first picture, and one a frame later on.
 	for v in traffic.vehicles:

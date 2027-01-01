@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "d3c4535b03c15e7500f3afef01dede0b9aede7ac",
+ "commit": "6e245d1324bdf57ceff149b588c07d413ccdae13",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -925,7 +925,7 @@
   "game/addons/anka_world/streets/dash.gd": "fb7d03ac037ba6db5ab0616fa37c05f9e87a03de2845b537315c8fef8e678939",
   "game/addons/anka_world/streets/directions.gd": "6b10bb7a410c81dd64ca2313e1474b3c5cb924106f5bb8894bb7d7e10cf444dc",
   "game/addons/anka_world/streets/driver.gd": "9576d91d8131cf15a5f1c16dc3dfe96d96fe69d4b51a1a6f9f1f698b07f4e33e",
-  "game/addons/anka_world/streets/fleet.gd": "67d1c3846b007f4b868f39975d77b4de811611367fc7f338984d09a151d01f9a",
+  "game/addons/anka_world/streets/fleet.gd": "43f6e5dc3f723ac954e1952a7379b4a2df550c21ae9167e38d3429cadb2eb44f",
   "game/addons/anka_world/streets/footing.gd": "03724df1b01ae1928891c32c6073c6aac82412b7b75c5bcadc6da286ddc1f9ac",
   "game/addons/anka_world/streets/hulls.gd": "0a279695366fdeb596ae26607ef1789be95abaf51711531c0c06c4addc570374",
   "game/addons/anka_world/streets/kerb.gd": "c02b3da0f2f540ab6103c7db4cb2f50e103a925be7d4e596161300ae6e1f9b6d",
@@ -943,7 +943,7 @@
   "game/addons/anka_world/streets/network.gd": "03faf25d5bc16211fbbdc259e49ace8db217809b8fb092de599c611734cc28ea",
   "game/addons/anka_world/streets/parked.gd": "ba5dee59ebe12d584b595920a75bf752aa3e5ac455b417173c33f41fc8b03e1b",
   "game/addons/anka_world/streets/parking.gd": "38bc991ca077584f0165a7f3ef0630f830104a8fea377bc062195ac4ca287c8e",
-  "game/addons/anka_world/streets/ride.gd": "c67f7f2323813598a9260a728ef304c93ac372407c250f8b463405358d04e046",
+  "game/addons/anka_world/streets/ride.gd": "ebd7ad9cc6792074c6a6f157c78bb773ad425ee0d77e27735b229d24d16112ef",
   "game/addons/anka_world/streets/roadside.gd": "13e8bb13dfb6a717a99c511d961851a90529bc4444e0ebdf0d92e7befd51840f",
   "game/addons/anka_world/streets/roadside.gdshader": "eabb84b1cbd7d3b1ebcf62b3b8abb8decb33b6c6a8f64b612cd96eeb60259826",
   "game/addons/anka_world/streets/ruins.gd": "3ff42f04613f9dc05ec2dc91b8e3547faa3cbd84be8c551a46c523e7b201f989",

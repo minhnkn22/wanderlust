@@ -163,7 +163,8 @@ func setup(on: Town, what: Dictionary) -> bool:
 		fleet.drivers = what.get("drivers", Fleet.people("res://assets/people"))
 		add_child(fleet)
 		if what.get("cars", 0) > 0: traffic.fill(what.cars, Fleet.kinds(models) + what.get("kinds", []))
-		if models: fleet.setup(traffic, models)
+		# With no models too: a game may dress the fleet once its road has traffic.
+		fleet.setup(traffic, models)
 	driver.arrived.connect(func(): _rests = true)
 	return true
 

@@ -64,7 +64,7 @@ are licensed to nobody here. The recordings are Microsoft Rocketbox's (MIT, [not
 
 A page with packs, made by `story_web.py`, ran in Chrome on the same M2 on 2 January 2027: the traveller's screen with both figures, the host, the counter and the court. 3.2 MB of packs come at the start, 1.8 MB with
 the house and 9.9 MB with the café, each when the place is drawn, and clothes that two people share come once. The hotel's reception was seen in the browser's renderer, but not in a page. Chrome on the studio's Linux machine lost its
-WebGL context in one run, 0.2 s after the first performer had come, and had none to begin with in the next. On the M2 it held in all runs.
+WebGL context in one run, 0.2 s after the first performer had come, and had none to begin with in the next. It is lost there with the packs kept from the page too, so the performers are not the cause. On the M2 it held in all runs.
 
 Before a release the warm-up list of the web page has to be recorded again (`tools/story_record.sh`): the shaders of the performers are new, and without them in the list their first picture waits for the compiler.
 

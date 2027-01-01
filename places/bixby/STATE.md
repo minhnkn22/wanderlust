@@ -1,5 +1,11 @@
 # Where the work stands
 
+## Take your time · 2 January 2027
+
+An opening film, a traveller of one's own, the house with its host, G for the whole trip, a cruising speed, arrows on foot and a screen in the car. [The log](../../DEVELOPMENT_LOG.md) says what each is and what went wrong on the way. `tests/take_time.gd` has a part for each of them.
+
+People with faces come from private packs in the folder of `WANDERLUST_CAST`: the host, eight travellers, five people at Bubuey's and the hotel's reception. Without it everybody is a Rocketbox figure. [CAST.md](CAST.md) says how to build with them, what they cost and what is still plain. The people at the viewpoints have not been exchanged.
+
 ## Late light on the cliffs · 1 January 2027
 
 The full story and Incline starts now both reach Bixby in low light in the [continuous native checks](../../records/runs/california-golden-hour/README.md). Pismo is an authored break at an existing charge point. The site data controls its duration. Use G when the full-charge prompt appears to leave immediately. The [through-road recipe](sources/through/README.md#checks-and-limits) describes the timing and registration. Run `tests/pull_in.gd` normally and again with `-- decline` to exercise both responses.

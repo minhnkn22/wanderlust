@@ -324,6 +324,9 @@ func at_view(stop: String) -> void:
 	var line = game.journey.line
 	press("auto")
 	check(game.pilot.on and game.ride.driver.driving_itself(), "G drives on")
+	# The road of Fort Point has nobody else on it.
+	if int(game.journey.scene_spec(game._mounted_scene).get("passing", 0)) > 0:
+		check(await until(func(): return game.ride.fleet.cars.size() > 0, 60.0), "Others pass by, %d of them about" % game.ride.traffic.vehicles.size())
 	check(await until(func(): return line.is_step_done(stop, "arrive"), 120.0), "It arrives")
 	told("arrives")
 	check(await until(func(): return game.state() == "foot", 90.0), "It parks and gets out")
