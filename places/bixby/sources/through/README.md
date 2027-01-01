@@ -69,6 +69,38 @@ Lights use Atum's StreetLamp mesh, distant lamp heads and up to five nearby spot
 
 Apply the local offsets **before** rounding the route and selecting denser samples. Reverse that shift only for inputs measured in Malibu's original frame. A previously shipped geographic crop can outlive a small road correction. The colour tool reuses the recorded service box when its edges remain within 10 m, projects the original bounds into the current plane and recomputes its clearance mask. Use the per-metre drive test in addition to observing the actual car. The first complete trip missed a kink that the station projection check caught.
 
+## Ground that the current maps leave blank
+
+The National Map draws two kinds of gap in its photographs: pure white around Vandenberg and beyond the coastal flight lines, and one black tile south of Guadalupe. Our statewide 16 m colour atlas has the same hole in black. On the drive, sections `south_064` to `south_069` (about 240 to 251 km from Santa Monica) crossed chalk white land with black strips beside the road.
+
+`withheld.py` completes both layers from an earlier flight:
+
+- USDA flew the area for NAIP on 18 and 19 May 2012 at one metre. The [2012 sheets](https://planetarycomputer.microsoft.com/dataset/naip) are public domain and cover the whole gap. The 2014 sheets and all later ones we checked are blank or absent there. [record.json](withheld/record.json) lists the sheets, the exact requests, their checksums and the two colour fits.
+- `aerial.py` finds large plain white or black areas in each sheet. Inside the recorded box it lays the 2012 picture into the gap with a 45 m soft edge. Elsewhere the gap becomes transparent, so the ground keeps its own colour. All of those other gaps are open sea. `imagery.json` lists the added sources under `withheld`.
+- `coast.py` takes the same flight at 16 m from [vandenberg.webp](withheld/vandenberg.webp) wherever the atlas is missing, before the edge colour is carried outwards. Vegetation follows, because the cover of unmapped land comes from its colour.
+
+Gain and offset per channel are fitted where both pictures show ground, or against road sections that this step never changes. The 2012 picture shows late spring and the current one summer, so a change of season can still be seen at some edges. Buildings and roads in the picture are as they stood in 2012. Heights, road, lanes, links and shoreline are unchanged.
+
+`verify.py` now fails if more than 1% of a section is land without colour, or if a picture shows a plain white or black block. It rejects all of the earlier packets listed above. To rebuild the inset, with the aerial cache in place:
+
+```sh
+python3 sources/through/withheld.py build/flight-cache build/ortho-cache --fetch
+```
+
+## Houses on a slope
+
+The building sectors give one rectangle and one height per building. Atum's renderer adds that height to the highest corner of the lot and draws windows down to the lowest ground, which is right on level streets. On the Malibu slopes it turned two-storey houses into slabs of up to ten floors. `hillside.py` now steps a footprint down its steeper side when the ground falls 3 m or more across it. Each terrace is one storey lower and at least 4.5 m deep, up to eight in a lot. The height counts from the average ground under it instead of the top corner. The uphill wall keeps at least 2.8 m.
+
+Together the terraces cover the mapped footprint exactly, so collision, planting and clearance of the road follow as before. The steps are an estimate. They do not claim the real floor plans. About 4,000 of 33,600 lots stand on such ground, most of them in sections 001 to 012. The city drive has its own recipe and keeps its level rooflines. Run `python3 tests/hillside.py` after a change. This stays in the local converter because it needs the cross sections before Atum packs them. A second survey with hillside lots would justify moving it into Atum's profile tools.
+
+## Broken readings in the height grids
+
+The global terrain tiles behind the 32 m and 64 m grids have a few broken cells, mostly along the shore. One put a 205 m pyramid in the sea by San Simeon. Another raised a 27 m mound at the edge of the road near Rincon. `readings.py` replaces 50 cells of the near grid and 23 of the far one with USGS 3DEP heights before anything else uses them. The [record](readings/record.json) lists each cell with its old and new value, and the build stops if the grid no longer holds the old one.
+
+We compared 2,898 cells that stood out from their neighbours or rose beside the sea. The wrong ones sat in six places, and real rocks such as Morro Rock agreed. A wider check of 2,400 random points up to 1.7 km from the road found a median difference of 0.4 m, with 95% within 7 m. The diatomite mine by Lompoc is about 110 m lower in the newer survey. We left it, because there the whole hill differs.
+
+Run `python3 tests/readings.py` after a change. `python3 sources/through/readings.py --survey` asks USGS again for every cell in the listed places and rewrites the record. This stays local because it corrects one atlas. Atum's own regional terrain reads 3DEP directly.
+
 ## Local relief and through lanes
 
 Twenty [coastal insets](relief/record.json) retain the bare ground and colour at selected locations. The largest visual error at Point Mugu was the shape of the rock between cross sections. The old survey also put an artificial climb in eastern Malibu and made the road dip into creeks at five mapped crossings. The new fit keeps the alignment, station values, camera starts, section origins and stop IDs. It adds a Point Mugu start and rebuilds the affected approach roads and the links used before the next section arrives.

@@ -1,5 +1,17 @@
 # Wanderlust development log
 
+## Looking at every kilometre · 1 January 2027
+
+The first normal-speed drive in the browser took a picture every kilometre. Two faults that had passed every automatic check were plain to see. The road around Vandenberg crossed white desert, because both colour sources have a hole there, one white and one black. Steep lots in Malibu carried slabs of up to ten floors, because each box was drawn from its roof to its lowest corner.
+
+The [converter](places/bixby/sources/through/README.md#ground-that-the-current-maps-leave-blank) now completes both colour layers from USDA's flight of May 2012, clears plain white over the sea and [steps houses down a slope](places/bixby/sources/through/README.md#houses-on-a-slope). `verify.py` rejects land without colour, and `tests/hillside.py` checks that terraces cover their lot exactly. The 2014 flight and later ones were tried first and are blank over the base. Rebuilding with the old code reproduced every installed packet, so the difference could be limited to ground colour, cover and buildings. Both steps stay in the local converter for the reasons in [the Atum notes](docs/atum-world.md).
+
+The observer can start and stop part way and outlasts a full disk. [Checks, pictures and the three-part drive](records/runs/california-open-coast/README.md). Lesson: a picture per kilometre belongs in every release of the road, before the long list of assertions.
+
+## A pyramid in the sea · 1 January 2027
+
+The second normal-speed drive showed a grey pyramid in the water by San Simeon. It was a broken cell in the old height atlas, and so was a mound beside the road at Rincon. Checking every suspicious cell against USGS found six such places. [`readings.py`](places/bixby/sources/through/README.md#broken-readings-in-the-height-grids) replaces 73 cells from a written record and keeps the build offline. One more mismatch turned out to be a mine and was left alone. Lesson: look up the real height before smoothing a spike, because Morro Rock looks the same to a filter.
+
 ## Rest at the charger · 1 January 2027
 
 Two trials changed the energy threshold for looking for a bed. Both stopped near Santa Cruz during sunset. The new itinerary keeps the original fatigue rules and offers a break at the existing Pismo charging turnout. A completed automatic charge is the only event that can start the eight-second choice. G cancels the break and retains the full charge. If the player stays, the existing Atum World car-rest rules advance the clock and adjust needs once. No extra real-time wait of 90 minutes and no change to the sun, road speed, starting time or save format.

@@ -19,7 +19,10 @@ from scipy.interpolate import CubicSpline
 from scipy.spatial import cKDTree
 
 import highway_lanes
+import readings
+from hillside import terraces
 from relief import Relief
+from withheld import Colour, positions
 
 HERE = Path(__file__).resolve().parent
 PLACE = HERE.parents[1]
@@ -153,12 +156,14 @@ class Inset:
 class Land:
     def __init__(self):
         self.inset = Inset()
+        self.withheld = Colour()
         m = read(SRC / "data/coastal.json")
         n = m["n"]
         self.local = TileGrid(m["cells"], n, m["size"] / n)
-        self.labels = np.frombuffer(raw("cover"), "u1").reshape(-1, n, n)
+        self.labels = np.frombuffer(raw("cover"), "u1").reshape(-1, n, n).copy()
         local = np.frombuffer(raw("coastal"), "<i2").reshape(-1, n, n).cumsum(2)
         self.local.h = np.where(self.labels == 8, -4, np.maximum(-4, local))
+        readings.mend("local", self.local, self.labels)
         self.columns = m["columns"]
         self.samples = m["colourSamples"]
         self.picture = np.array(Image.open(SRC / "assets/coastal.webp").convert("RGB"))
@@ -167,8 +172,9 @@ class Land:
         b = np.frombuffer(raw("ranges"), "u1").reshape(2, -1).T.copy().view("<i2")
         h = b.reshape(-1, m["side"], m["side"]).cumsum(2) * m["vertical"]
         self.far.h = np.where(h > 0, h, -8)
+        readings.mend("far", self.far)
 
-    def at(self, east, south, shift):
+    def at(self, east, south, shift, geo):
         x, z = east + shift[0], south + shift[1]
         grid = self.local
         valid, y = grid.sample(x, z)
@@ -187,6 +193,8 @@ class Land:
         px = (tile % self.columns) * side + np.rint(tx % 1 * self.samples).astype(int)
         pz = (tile // self.columns) * side + np.rint(tz % 1 * self.samples).astype(int)
         rgb = self.picture[pz, px].astype(int)
+        # Complete the picture before its edge colour is carried outwards.
+        self.withheld.apply(*geo, rgb, tile >= 0)
         # The colour atlas is narrower than the elevation grid. Carry each side's
         # own hill colour outwards beyond its edge, with separate water and land.
         mid = x.shape[1] // 2
@@ -320,7 +328,7 @@ def points(leg, line, frame, limit, relief=None):
     return old, x, z, lon, lat, station, heading, deck
 
 
-def buildings(frame, old, x, z, cuts, width):
+def buildings(old, x, z, cuts, width):
     tree = cKDTree(np.column_stack((x, z)))
     lots = [[] for _ in cuts[:-1]]
     landing = read(HERE / "malibu_landing/site.json")
@@ -352,10 +360,28 @@ def buildings(frame, old, x, z, cuts, width):
             u, v = cs * (a - px) - sn * (b - pz), sn * (a - px) + cs * (b - pz)
             if any(x0 < u < x1 and z0 < v < z1 for x0, z0, x1, z1 in landing["clear"]):
                 continue
-            lon, lat = frame.gps(a, b, old[i])
             part = min(len(lots) - 1, int(np.searchsorted(cuts, i, side="right") - 1))
-            lots[part].append([lon, lat, w, h, (90 - math.degrees(rot)) % 360, tall])
+            lots[part].append([a, b, w, h, rot, tall, i])
     return lots
+
+
+def settle(lots, frame, old, x, z, bearing, heights):
+    """Fit one section's lots to its own cross sections, in degrees."""
+    tree = cKDTree(np.column_stack((x, z)))
+    r = np.radians(bearing)
+    right = np.column_stack((np.cos(r), np.sin(r)))
+
+    def ground(points):
+        _, j = tree.query(points)
+        out = ((points - np.column_stack((x[j], z[j]))) * right[j]).sum(1)
+        return np.array([np.interp(o, OFFSETS, heights[k]) for o, k in zip(out, j)])
+
+    rows = []
+    for a, b, w, h, rot, tall, i in lots:
+        for u, v, p, q, high in terraces(a, b, w, h, rot, tall, ground):
+            lon, lat = frame.gps(u, v, old[int(i)])
+            rows.append([lon, lat, p, q, (90 - math.degrees(rot)) % 360, high])
+    return rows
 
 
 def bake(leg, out, frame, land, line, limit=0):
@@ -378,7 +404,7 @@ def bake(leg, out, frame, land, line, limit=0):
     for start, end in highway_lanes.crossings(leg, s):
         flags[start:end] |= 1
     cuts = np.r_[np.searchsorted(old, np.arange(old[0], old[-1], 3520)), len(s) - 1]
-    lots = buildings(frame, old, x, z, cuts, width)
+    lots = buildings(old, x, z, cuts, width)
     landing = read(HERE / "malibu_landing/site.json") if leg == "south" else None
     meta = dict(
         version=1,
@@ -396,8 +422,13 @@ def bake(leg, out, frame, land, line, limit=0):
             r = np.radians(bearing[at, None])
             east = x[at, None] + offsets * np.cos(r)
             south = z[at, None] + offsets * np.sin(r)
-            h, rgb, code = land.at(east, south, frame.shift(old[at, None]))
+            geo = positions(
+                dict(lon=lon[at], lat=lat[at], bearing=bearing[at], offsets=OFFSETS),
+                profile._axes,
+            )
+            h, rgb, code = land.at(east, south, frame.shift(old[at, None]), geo)
             relief.ground(lon[at], lat[at], bearing[at], offsets[0], h, code)
+            lots[k] = settle(lots[k], frame, old, x[at], z[at], bearing[at], h)
             # Reserve the measured landing before Atum shares this section
             # with its vegetation workers. Water and physics stay unchanged.
             if (

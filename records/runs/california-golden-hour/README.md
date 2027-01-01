@@ -47,4 +47,4 @@ A [trip saved on the previous build](save-update.json) reopened at the same stat
 
 The private link serves this build. Its page is byte for byte the one the browser checks used, and the previous version stays available to tabs already open.
 
-A [normal-speed browser drive](../../../places/bixby/README.md#playback-evidence) with `--story --photos` started on the private link at 2:40 am. It had no result when this was written.
+A [normal-speed browser drive](../../../places/bixby/README.md#playback-evidence) with `--story --photos` started on the private link at 2:40 am. It ended after 252 km when the laptop's disk filled up. Its pictures led to the [next release](../california-open-coast/README.md), which also records the rest of the road.

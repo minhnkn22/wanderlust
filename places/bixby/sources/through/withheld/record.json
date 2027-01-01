@@ -1,0 +1,311 @@
+{
+ "id": "vandenberg",
+ "file": "vandenberg.webp",
+ "about": "USDA NAIP, 18 and 19 May 2012, one metre. Vandenberg is blank in The National Map since 2014.",
+ "license": "Public domain (US Department of Agriculture)",
+ "terms": "https://planetarycomputer.microsoft.com/dataset/naip",
+ "box": [
+  -120.6,
+  34.668,
+  -120.405,
+  34.915
+ ],
+ "spacing_m": 16,
+ "items": {
+  "ca_m_3412003_se_10_1_20120519_20120730": [
+   -120.692825,
+   34.870927,
+   -120.619655,
+   34.941588
+  ],
+  "ca_m_3412004_se_10_1_20120519_20120730": [
+   -120.567908,
+   34.87085,
+   -120.494527,
+   34.94167
+  ],
+  "ca_m_3412004_sw_10_1_20120519_20120730": [
+   -120.630367,
+   34.870861,
+   -120.557145,
+   34.941645
+  ],
+  "ca_m_3412005_se_10_1_20120518_20120730": [
+   -120.442996,
+   34.870737,
+   -120.369514,
+   34.941713
+  ],
+  "ca_m_3412005_sw_10_1_20120518_20120730": [
+   -120.505451,
+   34.870809,
+   -120.432018,
+   34.941753
+  ],
+  "ca_m_3412006_sw_10_1_20120518_20120730": [
+   -120.38054,
+   34.870719,
+   -120.306897,
+   34.941822
+  ],
+  "ca_m_3412011_ne_10_1_20120519_20120730": [
+   -120.692822,
+   34.808364,
+   -120.619708,
+   34.879114
+  ],
+  "ca_m_3412011_se_10_1_20120519_20120730": [
+   -120.692814,
+   34.745889,
+   -120.619649,
+   34.816639
+  ],
+  "ca_m_3412012_ne_10_1_20120519_20120730": [
+   -120.56789,
+   34.808289,
+   -120.494566,
+   34.879197
+  ],
+  "ca_m_3412012_nw_10_1_20120519_20120730": [
+   -120.630299,
+   34.808388,
+   -120.557136,
+   34.879171
+  ],
+  "ca_m_3412012_se_10_1_20120519_20120730": [
+   -120.567867,
+   34.745817,
+   -120.494604,
+   34.816634
+  ],
+  "ca_m_3412012_sw_10_1_20120519_20120730": [
+   -120.630341,
+   34.745824,
+   -120.557127,
+   34.816608
+  ],
+  "ca_m_3412013_ne_10_1_20120518_20120730": [
+   -120.442961,
+   34.808265,
+   -120.369429,
+   34.879242
+  ],
+  "ca_m_3412013_nw_10_1_20120518_20120730": [
+   -120.505371,
+   34.808248,
+   -120.431998,
+   34.87919
+  ],
+  "ca_m_3412013_se_10_1_20120518_20120730": [
+   -120.442923,
+   34.745795,
+   -120.36945,
+   34.816771
+  ],
+  "ca_m_3412013_sw_10_1_20120518_20120730": [
+   -120.505395,
+   34.745779,
+   -120.432081,
+   34.816719
+  ],
+  "ca_m_3412014_nw_10_1_20120518_20120730": [
+   -120.380552,
+   34.808252,
+   -120.306971,
+   34.879263
+  ],
+  "ca_m_3412014_sw_10_1_20120518_20120730": [
+   -120.380455,
+   34.745692,
+   -120.306931,
+   34.816791
+  ],
+  "ca_m_3412019_ne_10_1_20120519_20120730": [
+   -120.692803,
+   34.683415,
+   -120.619699,
+   34.754073
+  ],
+  "ca_m_3412019_se_10_1_20120519_20120730": [
+   -120.692792,
+   34.62085,
+   -120.619743,
+   34.691598
+  ],
+  "ca_m_3412020_ne_10_1_20120519_20120730": [
+   -120.567841,
+   34.683345,
+   -120.494637,
+   34.754161
+  ],
+  "ca_m_3412020_nw_10_1_20120519_20120730": [
+   -120.630268,
+   34.68335,
+   -120.557112,
+   34.754132
+  ],
+  "ca_m_3412020_se_10_1_20120519_20120730": [
+   -120.567813,
+   34.62087,
+   -120.494557,
+   34.691686
+  ],
+  "ca_m_3412020_sw_10_1_20120519_20120730": [
+   -120.630302,
+   34.620877,
+   -120.557204,
+   34.691658
+  ],
+  "ca_m_3412021_ne_10_1_20120518_20120730": [
+   -120.442994,
+   34.683235,
+   -120.369471,
+   34.754211
+  ],
+  "ca_m_3412021_nw_10_1_20120518_20120730": [
+   -120.505417,
+   34.683306,
+   -120.432051,
+   34.754247
+  ],
+  "ca_m_3412021_se_10_1_20120518_20120730": [
+   -120.44295,
+   34.620764,
+   -120.369485,
+   34.691739
+  ],
+  "ca_m_3412021_sw_10_1_20120518_20120730": [
+   -120.505435,
+   34.620833,
+   -120.432022,
+   34.691685
+  ],
+  "ca_m_3412022_nw_10_1_20120518_20120730": [
+   -120.380461,
+   34.683224,
+   -120.306998,
+   34.754231
+  ]
+ },
+ "photo_tone": {
+  "sheets": [
+   "south_064",
+   "south_069"
+  ],
+  "gain": [
+   0.9603,
+   0.958,
+   1.1341
+  ],
+  "offset": [
+   -10.13,
+   -14.58,
+   -48.57
+  ]
+ },
+ "atlas_tone": {
+  "sections": [
+   "south_063",
+   "south_070",
+   "south_071",
+   "south_072"
+  ],
+  "gain": [
+   0.8499,
+   0.8897,
+   1.0468
+  ],
+  "offset": [
+   14.51,
+   3.76,
+   -28.62
+  ]
+ },
+ "sha256": "49d2141d0265e9bdcd070538f7b8be99058d4d632c584f48608462800619a444",
+ "pixels": [
+  1115,
+  1713
+ ],
+ "sources": [
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412004_se_10_1_20120519_20120730",
+   "sha256": "314532c86aa668b0b8be95222ec8464d52552800855663d74ed9fff011d2ee12"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412004_sw_10_1_20120519_20120730",
+   "sha256": "dcbe64b4e24c1d9c11a27b5e77fd11a812d514d527ee41e53db444dfbf28e2cb"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412005_se_10_1_20120518_20120730",
+   "sha256": "2fa5f5ce09c97e447bae0b76723ec385679955f74570ec861d4360909380171a"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412005_sw_10_1_20120518_20120730",
+   "sha256": "ed952d7e941657accc8adf2c04cdad4920e5d31fc542ee1f54135f30c3b64181"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412012_ne_10_1_20120519_20120730",
+   "sha256": "221379f096767df4a17f66c45693d9ffe87051f5c0dc790a3f53d4b3e783246e"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412012_nw_10_1_20120519_20120730",
+   "sha256": "0d4b74c135966ad02891bccd766a4cf1020bd859d11f80d4d1efd87de0704fe0"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412012_se_10_1_20120519_20120730",
+   "sha256": "6adfa932ec6098e1f0eae7fba3f3e403c5954f47f3bd08327ebe1eeb4c8e3b06"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412012_sw_10_1_20120519_20120730",
+   "sha256": "fa6a32ef28b29e0581b47d8af9758ceea067dc34b75a0550fed86fec67494382"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_ne_10_1_20120518_20120730",
+   "sha256": "ae304f446f10bd033acebbca3afba24e7f2641829cf8fd13388ac314e1f0dd4d"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_nw_10_1_20120518_20120730",
+   "sha256": "a44a3e81b62ec3e238444f12fbbcae73fd8ef9aea0e9e88499295d8e89da2445"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_se_10_1_20120518_20120730",
+   "sha256": "8e89764ab1ebfebd73156ceb14162b197a082c78b425ff8b1dba8825f4f7b636"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412013_sw_10_1_20120518_20120730",
+   "sha256": "6834f993bf6f602bfd23016a64ba37c31fd78bcc736369f6a244c3814ea19706"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412020_ne_10_1_20120519_20120730",
+   "sha256": "e73027c1f666e175ac930d5068647da76f106bcbd3774eaf4282349e333eb3cf"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412020_nw_10_1_20120519_20120730",
+   "sha256": "ce2172ceb67ad5ac51382c321bd3c82c96e4c71faaedb6966d31ca3fdbc9b35a"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412020_se_10_1_20120519_20120730",
+   "sha256": "d73cdce41bbbd8d18c74837b84e4aef0bbd7b75e1bd759a3a165d5fc3ce0901c"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412020_sw_10_1_20120519_20120730",
+   "sha256": "ac6d6f48b76834787144d1f34145ef136acd5171ef5eed50392174651af90df8"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412021_ne_10_1_20120518_20120730",
+   "sha256": "9b59879e7c7ebbf2fd4775808651f4b9c5b984a419c02e36feb47f27de000bd8"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412021_nw_10_1_20120518_20120730",
+   "sha256": "fa22644f6560b24eb5bc7b067c783e32276ec7110e17f5f1d28e09f9c8dfe81a"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412021_se_10_1_20120518_20120730",
+   "sha256": "ebfd7fee030a8da4d22d389a7cb45434edcd4d1929b6656f79ac43c5dc3b311d"
+  },
+  {
+   "url": "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/-120.600000000000,34.668000000000,-120.405000000000,34.915000000000/1115x1713.png?collection=naip&assets=image&asset_bidx=image%7C1%2C2%2C3&item=ca_m_3412021_sw_10_1_20120518_20120730",
+   "sha256": "152486b76a666e39257e77a0a677a0d9077ddaa1611e59b2ded1e632e9d98a54"
+  }
+ ]
+}

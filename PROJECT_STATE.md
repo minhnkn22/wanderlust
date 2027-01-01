@@ -1,8 +1,12 @@
 # Wanderlust · Project state
 
+## Open Coast · 1 January 2027
+
+The [current playtest](records/runs/california-open-coast/README.md) is `v-a87880014391`, on the private link and as a separate offline installation. It replaces the white ground around Vandenberg with a public 2012 flight and steps the hillside houses of Malibu down their slopes. It also replaces 73 broken height readings along the coast, one of which stood as a pyramid in the sea by San Simeon. Scripts, road surface, lanes and saves are unchanged. All [release checks](records/runs/california-open-coast/README.md#release-checks) are accounted for, and the [whole road](records/runs/california-open-coast/README.md#the-whole-road-at-normal-speed) has now been driven at normal speed in the browser in three parts. The next visible gaps are the plain look of the towns between Ventura and Pismo, the same building styles everywhere and the frame rate, which is near 30 on the M2 Air from Esalen to Point Sur and lower on the Golden Gate Bridge.
+
 ## Golden Hour · 1 January 2027
 
-The [Golden Hour playtest](records/runs/california-golden-hour/README.md) is on the private link and available as a separate offline installation, `v-4c5e307dfbc1`. Its [release checks](records/runs/california-golden-hour/README.md#release-checks) are recorded, and a normal-speed browser drive of the whole route is still running. With driving assistance, the car now offers a 90-minute in-game rest at Pismo after it has charged. Press G within eight seconds to leave early. The traveller still wakes at 8:06 am. In the accelerated whole-day check the sun was 3.89° above the horizon when the car passed the Bixby viewpoint. The Incline start reached it with 1.34° of daylight left above the horizon. The [playback instructions](places/bixby/README.md#the-through-drive) cover both routes and the direct starts.
+The preceding [Golden Hour playtest](records/runs/california-golden-hour/README.md), `v-4c5e307dfbc1`, remains available as a separate offline installation. Its [release checks](records/runs/california-golden-hour/README.md#release-checks) are recorded. With driving assistance, the car now offers a 90-minute in-game rest at Pismo after it has charged. Press G within eight seconds to leave early. The traveller still wakes at 8:06 am. In the accelerated whole-day check the sun was 3.89° above the horizon when the car passed the Bixby viewpoint. The Incline start reached it with 1.34° of daylight left above the horizon. The [playback instructions](places/bixby/README.md#the-through-drive) cover both routes and the direct starts.
 
 ## California Journey · 1 January 2027
 

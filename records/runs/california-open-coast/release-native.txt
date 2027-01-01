@@ -1,0 +1,61 @@
+49 native cases on the M2 Air, two shards one after the other, beside the browser runs. v-a87880014391
+ok   story 375 s
+ok   saves 158 s
+FAIL start 150 s: ran out of time
+ok   streets_solid 35 s
+ok   crossing 35 s
+ok   road_finishes 2 s
+ok   hands 17 s
+ok   next_stop order 114 s
+ok   next_stop explore 14 s
+ok   next_stop save 268 s
+ok   next_stop older 14 s
+ok   next_stop skip 132 s
+ok   next_stop window 20 s
+ok   lessons 2 s
+ok   last_room 1 s
+ok   next_bite 1 s
+ok   quiet_drive 2 s
+ok   turnouts 8 s
+ok   road_lighting 16 s
+ok   through 154 s
+ok   trip 13 s
+ok   pull_in 95 s
+ok   fort_point 90 s
+ok   roadside 94 s
+FAIL onward 150 s: ran out of time
+ok   onward far 0/14 87 s
+ok   onward far 1/14 71 s
+ok   onward far 2/14 94 s
+ok   onward far 3/14 105 s
+ok   onward far 4/14 101 s
+ok   onward far 5/14 108 s
+ok   onward far 6/14 91 s
+ok   onward far 7/14 91 s
+ok   onward far 8/14 84 s
+ok   onward far 9/14 58 s
+ok   onward far 10/14 51 s
+ok   onward far 11/14 50 s
+ok   onward far 12/14 52 s
+ok   onward far 13/14 47 s
+ok   onward saved 62 s
+ok   approach 2 s
+ok   servings 10 s
+ok   album 0 s
+ok   directions 1 s
+ok   room_print 1 s
+ok   pacific_light 7 s
+ok   malibu_landing 2 s
+ok   pier_parking 8 s
+ok   stream_gap 15 s
+
+start and onward again, alone
+ok   start 120 s
+ok   onward 102 s
+
+drive_sections south, both directions
+Car poses checked 843654, passed true
+DRIVE SECTIONS OK
+drive_sections north, both directions
+Car poses checked 432552, passed true
+DRIVE SECTIONS OK

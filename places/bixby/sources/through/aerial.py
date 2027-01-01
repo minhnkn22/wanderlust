@@ -24,6 +24,7 @@ PLACE = HERE.parents[1]
 sys.path.insert(0, str(PLACE / "atum"))
 from tools.landscape import profile  # noqa: E402
 from tools.measuring.network import patiently  # noqa: E402
+import withheld  # noqa: E402
 
 SERVICE = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export"
 DRIVE = PLACE / "game/data/through"
@@ -144,7 +145,7 @@ def source(cache, url, size, fetch):
     return check(data), digest(data)
 
 
-def layer(image, road, rect):
+def layer(image, road, rect, real=None):
     w, h = image.size
     # Belt with fading edges along the two shoulders. Keep the actual road,
     # moving cars and cast shadows free of their counterparts in the photograph.
@@ -169,6 +170,9 @@ def layer(image, road, rect):
     )
     water = (blue > green * 1.035) & (blue > red * 1.27)
     alpha[water] = 0
+    # A gap in the photograph shows the ground's own colour, never white paper.
+    if real is not None and not real.all():
+        alpha *= np.clip(distance_transform_edt(real, sampling=metres[::-1]) / 45, 0, 1)
     image.putalpha(Image.fromarray(np.rint(255 * alpha).astype("uint8")))
     out = io.BytesIO()
     image.save(out, "WEBP", quality=78, method=4)
@@ -179,12 +183,19 @@ def prepare(folder, entry, cache, out, fetch):
     road = profile.unpack((folder / entry["file"]).read_bytes())
     url, size, rect, error = region(road)
     photo, master = source(cache, url, size, fetch)
-    packet = layer(photo, road, rect)
+    query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+    box = [float(n) for n in query["bbox"][0].split(",")]
+    metres = [rect[3] / size[1], rect[2] / size[0]]
+    photo, real, extra = withheld.mend(photo, box, metres, cache, fetch)
+    packet = layer(photo, road, rect, real)
     sha = digest(packet)
     name = entry["id"] + "-" + sha[:16] + ".rgb"
     (out / name).write_bytes(packet)
     row = dict(photo=name, photo_bytes=len(packet), photo_sha256=sha, photo_frame=rect)
-    return row, dict(url=url, sha256=master, pixels=size, residual_m=round(error, 3))
+    record = dict(url=url, sha256=master, pixels=size, residual_m=round(error, 3))
+    if extra:
+        record["withheld"] = extra
+    return row, record
 
 
 def main():

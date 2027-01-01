@@ -127,6 +127,8 @@ def pack(page, target, notices):
             "Survey sources.md": ROOT.parents[1] / "DATA.md",
             "Geography/relief.json": ROOT / "sources/through/relief/record.json",
             "Geography/imagery.json": ROOT / "sources/through/imagery.json",
+            "Geography/readings.json": ROOT / "sources/through/readings/record.json",
+            "Geography/withheld.json": ROOT / "sources/through/withheld/record.json",
             "Geography/lane_counts.json": ROOT / "sources/through/lane_counts.json",
             "Geography/lane_ways.bin": ROOT / "sources/through/lane_ways.bin",
             "Geography/marin_elevation.json": ROOT / "sources/stretches/sf_gate/marin_elevation.json",
