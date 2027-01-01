@@ -9,11 +9,13 @@ real block round it. Everything here is rebuilt from `plan.json` and the map by 
 | The block as town data, 22 streets and 25 buildings, 272 KB | `game/data/story/sm_berkeley/`, from `map/` |
 | The café's rooms and the furniture of court and yard | `game/data/story/sm_bubueys/room.*`, `yard.*` |
 | Where things are for the story, the views, the menu on the board, the drawings on the hall | `game/data/story/sm_bubueys/place.json`, `menu.json`, `mural.png` |
+| The lane before the café: ivy, fence, studio, bins, wheel stops, worn ground, 1.4 MB packed without its pictures | `game/data/story/sm_bubueys/lane.*`, `link.png`, `lot.jpg`, from `street.py` and the shared `../streetside.py`; drawn by `game/story/places/sm_bubueys_lane.gd` |
+| Two kinds of tree beyond the lane, 1 MB | `game/data/story/sm_bubueys/trees/`, from `trees.json` |
 | Twelve kinds of plant, 2.5 MB | `game/assets/story/sm_bubueys/plants/`, from `plants.json` |
 | Three people who sit, 0.9 MB | `game/assets/story/sm_bubueys/guests/`, from `guests/*.json` |
 | The room's baked light, 1.4 MB | `game/data/story/sm_bubueys/room_light/` |
 | Wear, the hall's drawings, the tiles' drawings, all drawn by `make.py` | `ground.jpg`, `wall.jpg`, `mural.png`, `tiles.png` beside place.json |
-| The dishes' names: the real café's own inventions and ours instead | `names.json` |
+| Which dishes stand on the board, by their ids in `sources/words/menu-facts.json` | `names.json`, written by `make.py board` |
 | What one hears, for the story to wire up | `sounds.json` |
 | Six scanned surfaces, made small | `game/assets/story/sm_bubueys/scans/`, pins in `scans/polyhaven.json` |
 | The scene the story mounts, and the script that draws the place | `game/story/places/sm_bubueys.tscn`, `sm_bubueys.gd` |
@@ -28,8 +30,8 @@ mounts it, and are the same. Its own viewer opens the town `res://data/story/sm_
 `story/shell.gd` reads.
 
 - `Floors/ground`: the place is level, so one floor of 150 m lies over all of it at 0.02 m.
-- `Solids`: 135 boxes, turned as the court is (44 degrees off the map's grid): walls, counter, tables, benches, chairs,
-  pots, fences, the hall, the rest of the shed, the lean-to, the palm, the hedge. The doorway stands open, as it does
+- `Solids`: 148 boxes, turned as the court is (44 degrees off the map's grid): walls, counter, tables, benches, chairs,
+  pots, fences, the hall, the rest of the shed, the lean-to, the palm, the fence across the lane, bins, poles and parked cars. The doorway stands open, as it does
   there: no solid has `door`.
 - `Anchors`, all Marker3D, turned as the court is (their X runs into the court):
 
@@ -50,7 +52,7 @@ mounts it, and are the same. Its own viewer opens the town `res://data/story/sm_
 The string lights and the lamps come on when the sun is low. `lit(true)`, `lit(false)` and `lit_by_sun()` hold or free
 them. From the street through the gap of the fence to the door and on to the counter 1.5 m are clear, centred on `yard`
 and `door`. `daylight(rig.sky_light() + rig.sun_light() * 0.3)` gives the leaves the day's light exactly, otherwise the place reads it
-off the sun. Six people of `res://assets/people/lookout` stand about, if that folder is there, and three sit (`guests`). Three cars
+off the sun. Six people of `res://assets/people/lookout` stand about, if that folder is there, and three sit (`guests`). Twelve cars
 of `res://assets/cars` are parked (`cars` in place.json), if that folder is there: in Compatibility only once the pinned
 engine has `Distant.LOOKS` (Atum World feat/court 4e8e709a), because older ones draw them black there.
 
@@ -85,24 +87,27 @@ the numbers of the photographs are those of the list in the scratch folder, whic
 - The front: white boards laid flat with high windows under a false front, an open doorway, two hatches under a flap of
   corrugated sheet, the name over the door, two canvas canopies on steel posts with string lights, a picket fence (22, 23,
   28, 40).
+- The lane (since 2 January 2027, from published street-level pictures, looked at and not kept; places to some decimetres, colours by eye): the hall's front of
+  grey render with ivy falling from its roof, a fence of wire mesh under ivy and grass across the lane where a hedge stood before, slatted boards further on,
+  the long low studio with its band of dark windows at the north-west end, blue bins, cones, wheel stops, poles in pairs with many wires, tall fan palms, pale cracked asphalt.
 - Inside: a counter with a teal tiled front and a dark top, a timber pastry case, a green board with the menu, shelves on
   brackets, urns, a red longboard, a concrete floor, lamps on cords (29, 13).
 
 **Invented.**
 
 - The name, the sign and the drawings (palms, a swimmer, a wave on the hall; twelve small ones on the tiles) are ours.
-  The menu on the board is the old game's (`menus/surf-breakfast` in `src/builder/regions/california.json`), with the
-  dishes that are the real café's own inventions renamed in our manner: `names.json` has old and new.
+  The menu on the board is not: it has the café's real names and prices (`sources/words/menu-facts.json`), by the owner's wish.
 - The hall's other three sides, the far end of the court, the rest of the shed, the bins, where exactly each pot and
-  chair stands, the bays' paint, the hedge across the street.
+  chair stands, the bays' paint, and along the lane each leaf, crack, board and word, and which cars stand there.
 - The side room's furniture, and all that the photographs do not show.
 - Who is there: six of the game's ten standing people and three who sit, posed by the engine's `tools/people/seat.py`
+  ([CAST.md](../../../CAST.md) for the five whom a private build replaces)
   (Microsoft Rocketbox, MIT), where `make.py` puts them. Nobody of a photograph.
 - Which plant stands in which pot. The kinds are near ones, grown from scanned leaves of other plants in the tones of
   these: fan palm (9 m in the survey), olive, a bush, jasmine up the walls, yucca, agave, aeonium, lavender, dry grass,
-  the hedge across the street, and monstera and a rubber plant inside.
+  and monstera and a rubber plant inside. The ivy of the lane is made of LeafSet024. `hedge` in `plants.json` is no longer planted.
 - The neighbours' faces (cream plaster, windows and doors on the school; plaster foot, sheet and roller doors on the
-  sheds), the three poles and their wires, the parked cars, the plate by the side door, the cables.
+  sheds), the details of the poles and their wires, the parked cars, the plate by the side door, the cables.
 - Inside: what stands on the shelves, the fan, the pipe, the basket lamps, the second glass case, the till. The skylight
   is where a photograph shows light from above, its size is a guess, and it is no hole: its light is baked, and a pale
   patch on the floor goes where the sun says.
@@ -121,6 +126,7 @@ python3 atum/tools/polyhaven.py restore sources/venues/sm_bubueys/scans
 export ATUM=~/Wanderlust-native/work/fable-engine      # feat/court 4e8e709a
 python3 sources/venues/sm_bubueys/make.py rooms scans mural grime tiles place   # rooms bakes the room's light, 80 s; LIGHT=draft, 11 s
 LEAVES=~/Wanderlust-native/work/trees/leaves python3 sources/venues/sm_bubueys/make.py plants      # 20 s a kind, twelve kinds
+LEAVES=~/Wanderlust-native/work/trees/leaves python3 sources/venues/sm_bubueys/make.py lane place  # the lane and its trees, then places and solids
 BLENDER=... SOURCES=~/Wanderlust-native/work/people python3 sources/venues/sm_bubueys/make.py guests   # Rocketbox files by hash, see guests/*.json
 
 # Pictures of every view, with draw calls, memory and the time to the first picture in numbers.json.
@@ -182,7 +188,11 @@ Compatibility. The first picture in Compatibility is the renderer compiling its 
 leaf pictures at 512, every scanned surface one kind of material with one wear layer, the room one baked shader, the two
 far cars plain. In Chrome it was not measured here.
 
-`views/forward.jpg` and `views/compat.jpg` show five views (Berkeley Street, the bay, the mouth, a seat, the counter) at 9,
+With the lane, 2 January 2027, M2 MacBook Air, Compatibility on the desktop, 8:06, in the whole town (`tests/town_views.gd`), before and after:
+the lane 569 and 594 draws, 0.89 and 1.12 million triangles; the front 732 and 757, 1.06 and 1.27; arriving 563 and 585, 0.93 and 1.15; from the car 570 and 592,
+0.94 and 1.17; 246 and 260 MB of pictures. Not measured in a browser.
+
+`views/forward.jpg` and `views/compat.jpg` (from before the lane was made) show five views (Berkeley Street, the bay, the mouth, a seat, the counter) at 9,
 12.9, 16.6 and 20.6 o'clock in each renderer, and the `.json` beside them has the numbers of every picture. The older game's
 pictures of the same place are `lab/court/alley-after.png` and `terrace-after.png` at the root of the repository.
 
@@ -200,7 +210,9 @@ pictures of the same place are `lab/court/alley-after.png` and `terrace-after.pn
 - Plants are twelve kinds, grown from leaves of other plants: no jasmine in flower, no bird of paradise, nothing that
   hangs from a basket.
 - Who sits holds the arms stiffly, and the two women's hands end 3 to 5 cm short of the table. Nobody eats or talks.
-- The neighbours' faces are invented, and may stand decimetres off the story town's boxes. The cars are three.
+- The neighbours' faces along the court are invented, and may stand decimetres off the story town's boxes.
+- The lane: the studio is a storey too high, since the town's plain box behind it is; one of the town's own trees cuts into it. The date palm and the tiled house at the
+  south-east end are missing. Cars far off are plain.
 - No sound: `sounds.json` says what belongs where. Cutlery, voices, steam wand, grinder and fan are still to find.
 
 ## Sources
@@ -214,6 +226,8 @@ pictures of the same place are `lab/court/alley-after.png` and `terrace-after.pn
 | What the place looks like | The café's own pages and gallery | blueyskitchen.com | looked at on 27 December 2026 | not part of the game | reference only |
 | Surfaces: Asphalt 04, Concrete Floor Worn 001, Corrugated Iron 03, Painted Plaster Wall, Weathered Brown Planks, White Planks Clean | Poly Haven, makers in `scans/polyhaven.json` | polyhaven.com | 2026 | CC0 1.0 | stand-in for the real surfaces, in tones of our own |
 | Leaves and bark of the plants: Foliage001, Foliage006, LeafSet003, LeafSet010, LeafSet013, LeafSet019, LeafSet022, LeafSet024; Palm Tree Bark | ambientCG; Poly Haven | ambientcg.com, polyhaven.com | 2026 | CC0 1.0 | stand-in: leaves of other plants in the tones of these |
+| What the lane looks like | street-level pictures of Berkeley Street | | looked at on 2 January 2027 | not part of the game | reference only |
+| Letters on the lane's signs | Aileron, comes with Pillow | | 2026 | CC0 1.0 | as it is |
 | The people, standing and seated | Microsoft Rocketbox | `game/assets/people/lookout/CREDITS.md`; files and hashes of the seated in `guests/*.json` | 2020 | MIT, its notice comes with the game | other people than those who sit there |
 | Parked cars | the game's own `game/assets/cars`, credits there | | | as there | which cars stand there is invented |
 | Furniture | Atum World, `tools/interior` | branch feat/court | 2026 | the engine's | drawn from measures |

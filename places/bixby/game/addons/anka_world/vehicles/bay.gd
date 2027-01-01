@@ -7,9 +7,9 @@ const CACHE := &"_anka_bay"
 # Paint triangle counts as in panel_ranges.gd. Radiator Z and top Y,
 # firewall Z, underside Y. In the original mesh's metres.
 const FIT := {
-	109201: Vector4(-2.08,.705,-1.07,.175),
-	36621: Vector4(-1.70,1.035,-.82,.295),
-	53400: Vector4(-2.075,.745,-.86,.15),
+	79103: Vector4(-2.08,.705,-1.07,.175),
+	36559: Vector4(-1.70,1.035,-.82,.295),
+	53386: Vector4(-2.075,.745,-.86,.15),
 }
 # Alpha carries the metallic fraction.
 const BLACK := Color("15181b06")

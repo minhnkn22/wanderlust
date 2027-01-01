@@ -4,6 +4,7 @@ extends Control
 ##   chart.show_ground({"route": line, "water": [polygon, ...], "sand": [line, ...], "blocks": [polygon, ...], "roads": [[6.0, line], ...]})
 ##   chart.pins = [{"at": Vector2(x, z), "letter": "C", "colour": Color("5b3a29")}]
 ##   chart.show_place(Vector2(x, z), yaw, along, "Malibu", "78 %", "Pacific Coast Hwy")
+##   chart.show_route(line)          # another way over the same ground
 ##
 ## Points are metres east and south, as x and z in the world, and `yaw` is about the vertical as in Godot, 0 to the north. `along` is where on the route the
 ## traveller is, as an index into it with a fraction. The ground becomes one mesh for each colour, drawn once and then only turned, so a town of ten thousand houses costs as much as ten.
@@ -34,6 +35,7 @@ var _split := Vector2.INF
 var _reach := 0.0
 var _marks: Array[Control] = []
 var _strokes := []
+var _route_strokes := []
 var _words := []
 
 
@@ -59,9 +61,21 @@ func show_ground(data: Dictionary) -> void:
 	_anew()
 
 
+## Another way over the same ground, as to a place that was just chosen. The streets and houses are not made anew.
+func show_route(line: PackedVector2Array) -> void:
+	if line == _line: return
+	_line = line
+	_along = 0.0
+	_route_strokes = []
+	_split = Vector2.INF
+	_ground.queue_redraw()
+	_way.queue_redraw()
+
+
 # What depends on the scale or on the hour of the day.
 func _anew() -> void:
 	_strokes = []
+	_route_strokes = []
 	for part in [_ground, _way, _over] + _marks: part.queue_redraw()
 
 
@@ -293,9 +307,12 @@ func _draw_ground() -> void:
 	var c := colours()
 	for made in _meshes: if made[1]: _ground.draw_mesh(made[1], null, Transform2D.IDENTITY, c[made[0]])
 	if not _strokes:
-		_strokes = [["sand", _data.get("sand", []).map(func(line): return [6.0 / zoom, line])], ["roads", _data.get("roads", []).map(func(road): return [maxf(road[0], 1.6 / zoom), road[1]])],
-			["rim", [[15.0 / zoom, _line]]], ["way", [[12.5 / zoom, _line]]]].map(func(row): return [row[0], _stroked(row[1], 0.7 / zoom)])
-	for made in _strokes: if made[1]: _ground.draw_mesh(made[1], null, Transform2D.IDENTITY, c[made[0]])
+		_strokes = [["sand", _data.get("sand", []).map(func(line): return [6.0 / zoom, line])], ["roads", _data.get("roads", []).map(func(road): return [maxf(road[0], 1.6 / zoom), road[1]])]].map(_as_strokes)
+	if not _route_strokes: _route_strokes = [["rim", [[15.0 / zoom, _line]]], ["way", [[12.5 / zoom, _line]]]].map(_as_strokes)
+	for made in _strokes + _route_strokes: if made[1]: _ground.draw_mesh(made[1], null, Transform2D.IDENTITY, c[made[0]])
+
+
+func _as_strokes(row: Array) -> Array: return [row[0], _stroked(row[1], 0.7 / zoom)]
 
 
 func _draw_way() -> void:

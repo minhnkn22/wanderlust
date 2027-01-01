@@ -16,7 +16,7 @@ export function own(js, names, temporary = null) {
   if (js.split(CALL).length !== 2) throw new Error("Expected Godot's line that writes a file exactly once in index.js")
   const ours = `${JSON.stringify(names)}.includes(path)`, goes = temporary ? `${temporary}.test(path)` : 'false'
   const drop = '(()=>{const n=FS.analyzePath(path).object,b=n&&n.contents&&n.contents.buffer;if(!n)return;FS.unlink(path);n.contents=null;n.usedBytes=0;if(b&&b!==HEAPU8.buffer&&b.transfer)b.transfer(0)})()'
-  return js.replace(CALL, () => `${MARK}(buffer===null&&${goes}?${drop}:` +
+  return js.replace(CALL, () => `${MARK}(buffer&&buffer.atumMount?buffer.atumMount(FS,path):buffer===null&&${goes}?${drop}:` +
     `(${ours}||${goes})&&buffer instanceof ArrayBuffer&&buffer!==HEAPU8.buffer?FS.writeFile(path,new Uint8Array(buffer),{canOwn:true}):` +
     `(${ours}||${goes})&&buffer instanceof Uint8Array&&buffer.byteLength===buffer.buffer.byteLength&&buffer.buffer!==HEAPU8.buffer?FS.writeFile(path,buffer,{canOwn:true}):${CALL})${END}`)
 }

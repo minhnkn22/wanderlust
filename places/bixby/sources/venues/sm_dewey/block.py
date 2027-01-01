@@ -19,16 +19,18 @@ from scipy.spatial import cKDTree
 from shapely import constrained_delaunay_triangles
 from shapely.geometry import Point, Polygon
 
-sys.path.insert(0, sys.argv[1])
+sys.path[:0] = [sys.argv[1], str(Path(__file__).resolve().parents[1])]
+import bend  # noqa: E402
 import plan as P  # noqa: E402
-from tools.houses import massing, plain, yard  # noqa: E402
+from tools.houses import homes as builder, massing, plain, yard  # noqa: E402
 from tools.kerbside import light as daylight, paint, things  # noqa: E402
 from tools.kerbside.mesh import Mesh, unit, write  # noqa: E402
 
 HALF, CELL = 75.0, 0.25
 LIP = 0.14
 HOURS, LATITUDE, DECLINATION = (8.1, 12.5, 16.8), 34.01, 20.0
-LANDPIX, SHADEPIX = 2048, 1536
+LANDPIX, SHADEPIX = 3072, 1536
+MINE = 18  # my own house among the county's outlines
 
 
 def raster(rings, n=600, soft=False):
@@ -70,11 +72,21 @@ class Land:
         out, near = nd.distance_transform_edt(land & ~walk, return_indices=True)
         out *= CELL
         edge = (self.level + LIP + 0.02)[tuple(near)]
+        # Behind the northern pavement the bank stands on a wall (bend.RETAIN).
+        n = land.shape[0]
+        north = raster([self.lands[1]]) & land
+        x = (near[1] + 0.5) * CELL - HALF
+        for a, b, tall in bend.RETAIN: edge = np.where(north & (x >= a) & (x < b), edge + tall - 0.04, edge)
         self.yard = edge * np.exp(-out / 1.6) + ground * (1 - np.exp(-out / 1.6))
         deep = nd.distance_transform_edt(land) * CELL
         under = self.level + np.clip((deep - 1.2) / 1.0, 0, 1) * (LIP - 0.03)
         self.base = np.where(land & ~walk, self.yard, np.where(land, under, self.level))
         self.feet = np.where(walk | raster(self.islands), self.level + LIP, self.base)
+        self.pave = self.level + LIP
+        # The ground is drawn in squares of a metre, which would climb through the pavement before the wall: it stays low for that long, and `bank` lies over it.
+        y, x = (np.mgrid[:n, :n] + 0.5) * CELL - HALF
+        fine = (np.abs(x) < 13.5) & (np.abs(z := y) < 13.5)     # there it is drawn in squares of 25 cm
+        self.base = np.where(land & ~walk & ~fine & (out < 1.35) & (out > 0), self.level + LIP - 0.3, self.base)
         self.land, self.walk, self.ground = land, walk, ground
 
     @staticmethod
@@ -145,7 +157,26 @@ def meet(land, town, at=(436.5965, 13.73, 1229.8561), wide=7.0):
     k = np.clip((HALF - np.maximum(np.abs(gx), np.abs(gz)) - 0.6) / wide, 0, 1)
     k = k * k * (3 - 2 * k)
     block = land.land.astype(float) * plan["kerb"]
-    for f, there in ((land.level, s), (land.base, s + np.where(land.walk, 0.0, block)), (land.feet, s + block)): f[:] = f * k + there * (1 - k)
+    for f, there in ((land.level, s), (land.base, s + np.where(land.walk, 0.0, block)), (land.feet, s + block), (land.pave, s + block)): f[:] = f * k + there * (1 - k)
+
+
+def bank(m, land):
+    """The first metres of soil behind the pavements, as fine as they need to be there. It is the ground's own finish and lies on it."""
+    feet = land.of(land.feet)
+    for side, back in ((-1, P.BACK_SOUTH), (-1, P.BACK_NORTH), (-1, P.BACK_EAST), (-1, P.BACK_CROSS_N), (-1, P.BACK_CROSS_S)):
+        line = paint.curve(back)
+        line = line[np.abs(line).max(1) < HALF - 0.2]
+        inside = np.abs(line).max(1) < 13.0
+        for part in np.split(line, np.nonzero(np.diff(inside.astype(int)))[0] + 1):
+            if len(part) < 3 or np.abs(part).max(1).max() < 13.0: continue
+            rows = []
+            for o in (-0.02, 0.12, 0.4, 0.8, 1.2, 1.7, 2.3, 2.9):
+                q = paint.beside(part, side * o)
+                high = feet(paint.beside(part, side * max(o, 0.30)))
+                rows.append(np.c_[q[:, 0], high + (0.012 if o < 2.5 else -0.25) - (0.03 if o < 0.1 else 0), q[:, 1]])
+            p = np.stack(rows)
+            keep = np.abs(p[..., [0, 2]]).max((0, 2)) < HALF
+            if keep.sum() > 2: m.grid("ground", p[:, keep], p[:, keep][..., [0, 2]], (0, 1, 0))
 
 
 def kerbs(m, land):
@@ -195,7 +226,7 @@ def kerbs(m, land):
         w = len(p)
         m.add("concrete.kerb", g.reshape(-1, 3), np.r_[side, side], np.r_[np.c_[s, 0 * s], np.c_[s, 0 * s + 0.15]], np.r_[np.c_[i, i + 1, i + w + 1], np.c_[i, i + w + 1, i + w]])
         m.grid("concrete.kerb", np.stack([np.c_[t[:, 0], y + LIP, t[:, 1]] for t in tops]), np.stack([np.c_[s, 0 * s + v] for v in (0, 0.02, 0.18)]), (0, 1, 0))
-        m.area("soil", tops[-1][:-1], lambda q: level(q) + LIP - 0.02)
+        m.area("concrete.walk", tops[-1][:-1], lambda q: level(q) + LIP - 0.005)
 
 
 def lanes(m, land):
@@ -206,6 +237,10 @@ def lanes(m, land):
     for side, whole, green, dashed in ((1, west_s, P.GREEN_SOUTH, P.DASHED_SOUTH), (2, west_n, P.GREEN_NORTH, P.DASHED_NORTH)):
         kerb = whole
         busy = [paint.stretch(kerb, a, b) for a, b in green + dashed]
+        if side == 1:  # where the car stands there is no cycle lane
+            k, n = P.to_plan(np.array(P.BAY["kerb"])), int(P.BAY["long"])
+            i = int(np.linalg.norm(kerb - k, axis=1).argmin())
+            busy.append(kerb[i - n : i + n + 1])
         spans = np.zeros(len(kerb), bool)
         for b in busy:
             i = int(np.abs(kerb - b[0]).sum(1).argmin())
@@ -240,20 +275,32 @@ def lanes(m, land):
     paint.arrow(m, "paint.white", (-42.2, 1.3), (-1.0, 0.18), h, turn=-1)
 
 
-def cut(p, n, uv, faces, box, height):
-    """The ground without what lies under the wing with the room: the bed before its window is higher than its floor."""
+def rooms():
+    """What one can walk through of my own house: under it there is no ground."""
+    wing, main, front = (P.HOUSE["parts"][k]["box"] for k in P.WALKED)
+    return wing, [main[0], main[1] - 0.06, main[2], 9.70], [front[0], front[1], front[2] + 0.06, main[1]]
+
+
+def cut(p, n, uv, faces, box):
+    """The ground without what lies under a box of my house: the bed before its window is higher than its floor. What is left of a triangle stays in
+    its plane, so that it still meets its neighbours."""
     x0, z0, x1, z1 = box
     hole = Polygon(P.to_plan(np.array([[x0 + 0.03, z0 + 0.03], [x1 - 0.03, z0 + 0.03], [x1 - 0.03, z1], [x0 + 0.03, z1]])))
     a, b, c, d = hole.bounds
     corners = p[faces][:, :, [0, 2]]
     near = (corners[..., 0].max(1) > a) & (corners[..., 0].min(1) < c) & (corners[..., 1].max(1) > b) & (corners[..., 1].min(1) < d)
     q = []
-    for t in corners[near]:
+    high = []
+    for t, corner in zip(corners[near], p[faces][near]):
         left = Polygon(t).difference(hole)
         if left.area > 1e-6:
-            q += [np.array(k.exterior.coords)[:3] for k in constrained_delaunay_triangles(left).geoms]
+            new = [np.array(k.exterior.coords)[:3] for k in constrained_delaunay_triangles(left).geoms]
+            q += new
+            flat = np.c_[corner[:, [0, 2]] - corner[0, [0, 2]], np.ones(3)]
+            slope = np.linalg.solve(flat, corner[:, 1])
+            high += [np.c_[k - corner[0, [0, 2]], np.ones(3)] @ slope for k in new]
     q = np.array(q).reshape(-1, 2)
-    more = np.c_[q[:, 0], height(q), q[:, 1]]
+    more = np.c_[q[:, 0], np.concatenate(high), q[:, 1]]
     new = np.arange(len(q)).reshape(-1, 3) + len(p)
     cross = np.cross(more[1::3] - more[::3], more[2::3] - more[::3])[:, 1]
     new[cross < 0] = new[cross < 0][:, ::-1]
@@ -266,11 +313,13 @@ def ground(m, land):
     gx, gz = np.meshgrid(x, x)
     y = land.of(land.base)(np.c_[gx.ravel(), gz.ravel()]).reshape(gx.shape)
     m.grid("ground", np.stack([gx, y, gz], -1), np.stack([gx, gz], -1), (0, 1, 0))
-    m.parts["ground"] = [cut(*m.parts["ground"][0], P.HOUSE["parts"][0]["box"], land.of(land.base))]
+    for box in rooms():
+        m.parts["ground"] = [cut(*m.parts["ground"][0], box)]
     # Beyond the square lies the town, which has its own ground.
 
 
 def houses(m, land, survey, photo):
+    """My own house as plan.py has it. Those round it are bend.houses; here only what stops feet at their walls."""
     rows = json.load(open(survey / "outlines.json"))["features"]
     d = np.load(survey / "points.npz")
     x, z = (d["lon"] - P.ORIGIN[0]) * 92260, (P.ORIGIN[1] - d["lat"]) * 110920
@@ -278,30 +327,26 @@ def houses(m, land, survey, photo):
     p = np.c_[x, z][good]
     high = d["z"][good] - P.FLOOR - land.of(land.ground)(p)
     tree = cKDTree(p)
-    boxes, outlines, looks, solid = [], [], {}, []
-
-    def tone(ring):
-        k = raster([np.array(Polygon(ring).buffer(-0.8).exterior.coords)], photo.shape[0])
-        c = np.median(photo[k], 0) if k.any() else np.array([120, 118, 114])
-        lin = (c / 255) ** 2.2
-        return lin * 0.8
-
-    for k, said in [(22, P.HOUSE_LOOK), *P.HOUSES.items()]:
-        ring = np.array(rows[k]["geometry"]["coordinates"][0])[:-1]
-        ring = np.c_[(ring[:, 0] - P.ORIGIN[0]) * 92260, (P.ORIGIN[1] - ring[:, 1]) * 110920]
+    outlines, solid = [], []
+    ring_of = lambda k: (np.array(rows[k]["geometry"]["coordinates"][0])[:-1] - P.ORIGIN) * (92260, -110920)  # noqa: E731
+    ring = ring_of(MINE)
+    c = np.median(photo[raster([np.array(Polygon(ring).buffer(-0.8).exterior.coords)], photo.shape[0])], 0)
+    tone = ((c / 255) ** 2.2 * 0.5).tolist()
+    look = {a: b for a, b in P.HOUSE_LOOK.items()} | dict(wall="wall.22", roof="roof.22", flat="flat.22")
+    look.setdefault("step", 0.7)
+    solid += [dict(ring=r.tolist(), low=round(a, 2), high=round(b, 2), mine=True) for r, a, b in plain.build(m, P.HOUSE, 0.0, look)]
+    outlines.append(ring)
+    for k in bend.AROUND:
+        ring = ring_of(k)
         outlines.append(ring)
-        one = P.HOUSE if k == 22 else massing.house(ring, tree, high, roofs=dict(steep=0.7, lean=0.25, eave=2.0))
-        base = 0.0 if k == 22 else float(np.median(land.of(land.ground)(ring)))
-        look = {a: b for a, b in said.items() if a != "wall"} | dict(wall=f"wall.{k}", roof=f"roof.{k}", flat=f"flat.{k}")
-        near = np.linalg.norm(ring.mean(0)) < 30
-        look.setdefault("step", 0.7 if near else 1.4)
-        made = plain.build(m, one, base, look)
-        boxes += made
-        solid += [dict(ring=r.tolist(), low=round(a, 2), high=round(b, 2), mine=k == 22) for r, a, b in made]
-        t = tone(ring)
-        looks[f"wall.{k}"] = said.get("wall", (0.79, 0.75, 0.66))
-        looks[f"roof.{k}"], looks[f"flat.{k}"] = t.tolist(), t.tolist()
-    # Sun panels on my own roof.
+        base = float(np.median(land.of(land.ground)(ring)))
+        solid += [dict(ring=r.tolist(), low=round(a, 2), high=round(b, 2), mine=False) for r, a, b in plain.build(Mesh(), massing.house(ring, tree, high, roofs=dict(steep=0.7, lean=0.25, eave=2.0)), base, {})]
+    panels(m)
+    return outlines, {"wall.22": (0.79, 0.75, 0.66), "roof.22": tone, "flat.22": tone}, solid
+
+
+def panels(m):
+    """Sun panels on my own roof."""
     main = P.HOUSE["parts"][1]
     slope = main["rise"] / ((main["box"][3] - main["box"][1]) / 2)
     for px, pz, wide, deep in P.PANELS:
@@ -318,48 +363,42 @@ def houses(m, land, survey, photo):
                 m.quad("panel", *q, n, step=9)
                 for a, b in zip(q, q[1:] + q[:1]):
                     m.quad("metal.steel", a - [0, 0.05, 0], b - [0, 0.05, 0], b, a, np.cross(b - a, [0, 1, 0]) * np.sign(np.cross(b - a, [0, 1, 0]) @ (a - np.mean(q, 0))), step=9)
-    return outlines, looks, solid
 
 
-def dress(m, land):
+def dress(m, h):
     """What hangs on my own house and stands beside it. No survey shows such things: they are invented, of the kinds every house here has."""
-    h, turn = land.of(land.feet), P.HOUSE["yaw"]
+    turn = P.HOUSE["yaw"]
 
     def at(x, z, y=None):
         q = P.to_plan(np.array([x, z], float))
         return np.array([q[0], float(h(q)[0]) if y is None else y, q[1]])
 
-    wing, main = P.HOUSE["parts"][:2]
-    x0, z0, x1, _ = wing["box"]
+    x0, z0, x1, _ = P.HOUSE["parts"][0]["box"]
     yard.gable_vent(m, at((x0 + x1) / 2, z0, 2.80), turn + np.pi)
-    lights = [yard.lantern(m, at(x0, 2.80, 1.72), turn - np.pi / 2)]
-    foot = at(x0, 5.38)
+    west, front = P.HOUSE["parts"][4]["box"][:2]
+    yard.gable_vent(m, at((west + x0) / 2, front, 2.72), turn + np.pi)
+    lights = [yard.lantern(m, at(west, 4.05, 1.72), turn - np.pi / 2), yard.lantern(m, at(west, 0.10, 1.78), turn - np.pi / 2)]
+    foot = at(west, 5.84)  # behind the fence: its shoe would lie across the slabs
     yard.downspout(m, foot, 2.36 - foot[1], turn - np.pi / 2, reach=0.40)
-    corner = at(main["box"][0] + 0.12, main["box"][1])
-    yard.downspout(m, corner, 2.40 - corner[1], turn + np.pi, reach=0.40)
-    yard.meter(m, at(-6.95, main["box"][1], 1.35), turn + np.pi, glass="pane.blind", up=1.0)
+    yard.meter(m, at(west, 6.15, 1.35), turn - np.pi / 2, glass="pane.blind", up=1.0)
     solid = []
     for x, z, lean, body, size in P.BINS:
         q = at(x, z)
         yard.wheeled_bin(m, q, turn + np.pi + lean, body, **size)
-        ring = [P.to_plan(np.array([x + a, z + b])).tolist() for a, b in ((-0.33, -0.37), (0.33, -0.37), (0.33, 0.37), (-0.33, 0.37))]
+        ring = [P.to_plan(np.array([x + a, z + b])).tolist() for a, b in ((-0.37, -0.33), (0.37, -0.33), (0.37, 0.33), (-0.37, 0.33))]
         solid.append(dict(ring=ring, low=round(q[1], 2), high=round(q[1] + 1.08, 2), mine=False))
     return lights, solid
 
 
-def tank(m):
-    t = P.TANK
-    x, z = t["at"]
-    y = lambda v: v - P.FLOOR  # noqa: E731
-    m.lathe("tank", x, z, [(t["rim"], y(24.0)), (t["rim"], y(t["rim_top"]))], 96)
-    m.lathe("tank.roof", x, z, [(t["rim"] + 0.25, y(t["rim_top"])), (t["rim"] + 0.25, y(t["rim_top"]) + 0.25), (t["hub"], y(t["inner"]))], 96)
-    m.lathe("tank", x, z, [(t["hub"], y(t["inner"])), (t["hub"], y(t["hub_top"]) - 0.3), (t["hub"] + 0.2, y(t["hub_top"]) - 0.3), (t["hub"] + 0.2, y(t["hub_top"])), (0, y(t["hub_top"]) + 0.5)], 48)
-    for a in np.linspace(0, 2 * np.pi, 48, endpoint=False):
-        p = np.array([x + (t["rim"] + 0.15) * np.cos(a), y(t["rim_top"]) + 0.7, z + (t["rim"] + 0.15) * np.sin(a)])
-        m.box("metal.steel", p, (0.05, 1.0, 0.05), a, step=9)
-    ring = np.array([[x + (t["rim"] + 0.15) * np.cos(a), 0, z + (t["rim"] + 0.15) * np.sin(a)] for a in np.linspace(0, 2 * np.pi, 49)])
-    for h in (0.7, 1.2):
-        m.tube("metal.steel", ring + [0, y(t["rim_top"]) + h, 0], 0.025, 4)
+def bed(m, h):
+    """The low wall that holds the bed before the window."""
+    wall = paint.even(np.array(P.BED_WALL, float), 0.5)
+    for a, b in zip(wall, wall[1:]):
+        y0, y1 = (float(max(h(q + (0.6, -0.25))[0], h(q + (0.9, -0.45))[0])) + 0.07 for q in (a, b))
+        d = unit(b - a) @ np.array([[0, 1], [-1, 0]]) * 0.075
+        for s in (-1, 1):
+            m.quad("bed.wall", *(np.array([q[0], y, q[1]]) for q, y in ((a + d * s, -0.6), (b + d * s, -0.6), (b + d * s, y1), (a + d * s, y0))), (d[0] * s, 0, d[1] * s), step=0.5)
+        m.quad("concrete.kerb", *(np.array([q[0], y, q[1]]) for q, y in ((a - d * 1.15, y0), (b - d * 1.15, y1), (b + d * 1.15, y1), (a + d * 1.15, y0))), (0, 1, 0), step=0.5)
 
 
 def poles(m, land):
@@ -387,7 +426,7 @@ def poles(m, land):
 
 
 def planting(land, survey, outlines):
-    """Crowns and bushes where the laser saw something high that is no house: [(kind, x, z, turn, size, height)]."""
+    """Crowns and bushes where the laser saw something high that is no house, each of the kind that bend.kind_of finds for it, and the rows that one sees along the street: [(kind, x, z, turn, size, height)]."""
     top, g = np.load(survey / "top.npy").astype("f8") - P.FLOOR, land.ground
     c = np.nan_to_num(top - g)
     c = nd.median_filter(c, 5)
@@ -396,51 +435,66 @@ def planting(land, survey, outlines):
     gx, gz = np.meshgrid((np.arange(n) + 0.5) * CELL - HALF, (np.arange(n) + 0.5) * CELL - HALF)
     for p in P.POLES + P.LAMPS:
         taken |= (np.hypot(gx - p["at"][0], gz - p["at"][1]) < 1.0) & (c > 7)
-    taken |= np.hypot(gx - P.TANK["at"][0], gz - P.TANK["at"][1]) < P.TANK["rim"] + 1.2
+    taken |= np.hypot(gx - P.TANK["at"][0], gz - P.TANK["at"][1]) < P.TANK["rim"] + 1.6
     taken |= raster(P.CONCRETE)
+    rng = np.random.default_rng(9)
+    out, kept = bend.rows(land, rng)
+    taken |= raster([np.array(q.exterior.coords) for q in getattr(kept, "geoms", [kept])])
+    taken |= (gx > -3) & (gx < 24) & (gz > -46) & (gz < -24)  # under the figs nothing grows high
     c = np.where(taken, 0, c)
     walk = land.walk
-    rng, out = np.random.default_rng(9), []
-    # The big ficus on the corner is one tree, measured by itself.
-    k = np.hypot(gx - 7.0, gz + 31.0) < 7.4
-    out.append(("ficus", 7.0, -31.0, 0.6, float(np.percentile(c[k & (c > 1)], 97)) / 7.6, float(np.percentile(c[k & (c > 1)], 97))))
-    c[k] = 0
+    # How green and how dry it is: the photograph of 2024, 0.3 m a point, with its infrared.
+    seen = nd.gaussian_filter(np.load(survey / "looks.npz")["y2024"].astype("f4"), (2, 2, 0))
+    green = (seen[..., 3] - seen[..., 0]) / np.maximum(seen[..., 3] + seen[..., 0], 1)
+    red = seen[..., 0] / np.maximum(seen[..., 1], 1)
+    some = cv2.resize((c > 1).astype("f4"), seen.shape[1::-1]) > 0.5
+    lush, dry = np.quantile(green[some], 0.62), np.quantile(red[some], 0.90)
+    # How far a place lies from the pavements and the road, and where that grows: nothing leans through the fences and walls at their backs.
+    open_ = nd.distance_transform_edt(~(walk | land.road)) * CELL
+    gone_z, gone_x = np.gradient(nd.gaussian_filter(open_ - nd.distance_transform_edt(walk | land.road) * CELL, 2))
     s = nd.gaussian_filter(c, 1.2)
     while True:
         i = np.unravel_index(s.argmax(), s.shape)
         h = float(s[i])
-        if h < 0.6 or len(out) > 700:
+        if h < 0.6 or len(out) > 900:
             break
         h = min(h, 13.0)
         x, z = gx[i], gz[i]
+        # Round the frame stands nothing higher than a man and a half: what the laser has above that there is the frame.
+        if np.hypot(x - P.TANK["at"][0], z - P.TANK["at"][1]) < P.TANK["rim"] + 4: h = min(h, 2.6)
         if walk[i] and h < 2.0:
             s[i] = 0
             continue
-        slope = z < -20 and x < 14
-        if h > 3.2: kind, own, r = "gum", 5.0, 0.42 * h
-        elif slope and h < 1.9: kind, own, r = "scrub", 1.5, max(0.75, 0.62 * h)
-        else: kind, own, r = "garden", 2.2, max(0.62, 0.42 * h)
-        out.append((kind, float(x), float(z), float(rng.uniform(0, 6.28)), h / own * rng.uniform(0.95, 1.08), h))
-        s[np.hypot(gx - x, gz - z) < r * 0.92] = 0
-    # The beds before my own windows and along its wall, and what grows on the islands: low, for the laser saw nothing there. Kinds and places are invented.
+        k = tuple(np.clip((np.array([z, x]) + HALF) / (2 * HALF) * seen.shape[0], 0, seen.shape[0] - 1).astype(int))
+        kind = bend.kind_of(x, z, h, red[k] > dry, green[k] > lush, rng)
+        own, reach = bend.OWN[kind]
+        size = h / own * rng.uniform(0.95, 1.08)
+        px, pz = float(x), float(z)
+        clear = (0.9 if kind in ("gum", "lime", "ficus") else 0.92 * reach * size) + 0.25
+        for _ in range(24):
+            j = tuple(np.clip((np.array([pz, px]) + HALF) / CELL, 0, n - 1).astype(int))
+            if open_[j] >= clear: break
+            g_ = np.array([gone_x[j], gone_z[j]])
+            px, pz = np.array([px, pz]) + 0.25 * g_ / max(np.hypot(*g_), 1e-6)
+        out.append((kind, float(px), float(pz), float(rng.uniform(0, 6.28)), size, h))
+        s[np.hypot(gx - x, gz - z) < max(0.62, 0.74 * reach * size)] = 0
+    # The beds before my own windows and along its wall, and what grows there is low: the laser saw nothing. Kinds and places are invented.
     for kind, size, spots in P.BEDS:
         for x, z in spots:
             q = P.to_plan(np.array([x, z]))
             out.append((kind, float(q[0]), float(q[1]), float(rng.uniform(0, 6.28)), size * float(rng.uniform(0.85, 1.15)), 0.5))
-    for ring, many, inside, apart in ((P.ISLAND_LONG, 46, 0.7, 0.75), (P.ISLAND_CORNER, 16, 0.7, 0.75), (P.BED, 34, 0.32, 0.42)):
-        inner = Polygon(ring).buffer(-inside)
-        a, b, c_, d = inner.bounds
-        put = []
-        for q in rng.uniform((a, b), (c_, d), (900, 2)):
-            if len(put) < many and inner.contains(Point(q)) and all(np.hypot(*(q - o)) > apart for o in put):
-                put.append(q)
-                kind, size = ("garden", rng.uniform(0.16, 0.27)) if ring is P.BED and rng.random() < 0.55 else ("scrub", rng.uniform(0.24, 0.5) * (0.75 if ring is P.BED else 1))
-                out.append((kind, float(q[0]), float(q[1]), float(rng.uniform(0, 6.28)), float(size), 0.5))
-    # The dry slope opposite: low sage where the photograph has it between the bushes the laser saw. How many is a guess.
-    for x, z in rng.uniform((-74, -60), (6, -12), (2600, 2)):
+    inner, put = Polygon(P.BED).buffer(-0.32), []
+    a, b, c_, d = inner.bounds
+    for q in rng.uniform((a, b), (c_, d), (900, 2)):
+        if len(put) < 34 and inner.contains(Point(q)) and all(np.hypot(*(q - o)) > 0.42 for o in put):
+            put.append(q)
+            kind, size = ("garden", rng.uniform(0.16, 0.27)) if rng.random() < 0.55 else ("scrub", rng.uniform(0.18, 0.37))
+            out.append((kind, float(q[0]), float(q[1]), float(rng.uniform(0, 6.28)), float(size), 0.5))
+    # The dry slope opposite: low growth where the photograph has it between the bushes the laser saw. How many is a guess.
+    for x, z in rng.uniform((-74, -60), (20, -12), (1800, 2)):
         i = int((z + HALF) / CELL), int((x + HALF) / CELL)
-        if land.land[i] and not walk[i] and not taken[i] and c[i] < 0.5 and rng.random() < 0.7:
-            out.append(("scrub", float(x), float(z), float(rng.uniform(0, 6.28)), float(rng.triangular(0.16, 0.26, 0.8)), 0.7))
+        if land.land[i] and not walk[i] and (not taken[i] or x > -3) and c[i] < 0.5 and rng.random() < 0.55:
+            out.append(("scrub" if rng.random() < 0.93 else "rust", float(x), float(z), float(rng.uniform(0, 6.28)), float(rng.triangular(0.16, 0.24, 0.62)), 0.7))
     return out
 
 
@@ -460,11 +514,11 @@ def crowns(plants, land):
     for kind, x, z, _, size, high in plants:
         if high < 1.0:
             continue
-        reach = {"ficus": 6.0, "gum": 3.3, "garden": 1.35, "scrub": 1.1}[kind] * size
+        reach = bend.OWN[kind][1] * 0.95 * size
         n = int(np.clip(90 * reach**2, 60, 2600))
         d = unit(rng.normal(size=(n, 3)))
         r = rng.uniform(0.45, 1, n) ** 0.5
-        low = 0.22 * high if high > 3 else 0.05 * high
+        low = {"ficus": 0.30, "lime": 0.40, "gum": 0.16}.get(kind, 0.03) * high
         mid = (high + low) / 2
         c = np.array([x, float(h((x, z))[0]) + mid, z]) + d * r[:, None] * [reach * 0.92, (high - low) / 2, reach * 0.92]
         a = unit(np.cross(d, rng.normal(size=(n, 3))))
@@ -474,7 +528,7 @@ def crowns(plants, land):
     return np.concatenate(out)
 
 
-def pictures(out, land, survey, photo, outlines, plants, rays, draft):
+def pictures(out, land, survey, photo, outlines, known, plants, rays, draft):
     """Colours, kinds and shade of the ground from above."""
     n = LANDPIX
     lin = (photo.astype("f4") / 255) ** 2.2
@@ -507,35 +561,34 @@ def pictures(out, land, survey, photo, outlines, plants, rays, draft):
     # Dry grass between the bushes: the photograph has it in patches too small for its pixels.
     grass = np.clip((noise(1.3, 21) + 0.8 * noise(5, 22) - 0.1) / 1.6, 0, 1)[..., None] * 0.6
     soil = soil * (1 - grass) + np.array([0.155, 0.132, 0.062]) * grass
+    # From the street it is a brown soil under dead leaves, half as bright as the aerial photograph has it from straight above at noon.
+    grey = soil.mean(-1, keepdims=True)
+    soil = (0.35 * soil + 0.65 * grey * np.array([1.26, 0.95, 0.70])) * 0.50
+    soil *= (1 - 0.30 * np.clip(noise(0.8, 23), 0, 2) * np.clip(noise(7, 24) + 0.6, 0, 1))[..., None]
     pix = 2 * HALF / n
     gx, gz = np.meshgrid((np.arange(n) + 0.5) * pix - HALF, (np.arange(n) + 0.5) * pix - HALF)
-    # Asphalt: laid anew west of the junction, older and paler in it. Lanes are polished by tyres and darker in their middle.
-    old = 1 / (1 + np.exp(-(gx - 8.0 + 0.12 * noise(3, 5)) * 14)) * (gz > -34 + 0 * gx)
-    # Its grey is that of the streets around (sources/streets/sm/README.md): 0.12 of all light, a little cool, by the white paint beside it on the aerial photograph.
-    tar = np.array([0.104, 0.112, 0.115])[None, None] * (1 - old[..., None]) + np.array([0.136, 0.147, 0.150])[None, None] * old[..., None]
+    # The road: bend.py says what was laid where. Stains, gutters and what the wind leaves in them are everybody's.
+    edge = paint.curve(P.KERB_NORTH)
+    north = cv2.resize(nd.distance_transform_edt(~raster([np.r_[edge, [(90, -90), (-90, -90)]]])).astype("f4") * CELL, (n, n))
+    tar, crack = bend.road(gx, gz, noise, north, rng)
     far_s = cv2.resize(nd.distance_transform_edt(land.road).astype("f4") * CELL, (n, n))
-    tracks = 0.05 * np.cos((far_s - 3.9) / 1.75 * 2 * np.pi) * np.clip((far_s - 2.4) / 0.6, 0, 1)
-    tar = tar * (1 + tracks + 0.05 * noise(9, 3) + 0.035 * noise(1.2, 4))[..., None]
+    tracks = 0.045 * np.cos((far_s - 3.9) / 1.75 * 2 * np.pi) * np.clip((far_s - 2.4) / 0.6, 0, 1)
+    dirt = np.exp(-np.maximum(far_s - 0.25, 0) / 0.35)
+    tar = tar * (1 + tracks)[..., None]
+    tar = tar * (1 - 0.45 * dirt[..., None]) + np.array([0.15, 0.125, 0.095]) * (0.45 * dirt * (0.7 + 0.3 * noise(1.5, 12)))[..., None]
     drip = np.zeros((n, n), "f4")
-    for _ in range(260):
+    for _ in range(420):
         i = rng.integers(0, n, 2)
-        cv2.circle(drip, (int(i[0]), int(i[1])), int(rng.integers(1, 4)), float(rng.uniform(0.1, 0.4)), -1, cv2.LINE_AA)
-    crack = np.zeros((n, n), "f4")
-    for _ in range(26):
-        p, a = np.array([rng.uniform(9, 50), rng.uniform(-24, 16)]), rng.uniform(0, 6.28)
-        line = [p.copy()]
-        for _ in range(int(rng.integers(10, 40))):
-            a += rng.normal(0, 0.35)
-            p = p + 0.35 * np.array([np.cos(a), np.sin(a)])
-            line.append(p.copy())
-        cv2.polylines(crack, [np.round((np.array(line) + HALF) / pix * 16).astype("i4")], False, 1.0, 1, cv2.LINE_AA, 4)
-    # Seams where the road was opened and closed again.
-    for a, b in (((-36, -1.2), (6, -14.0)), ((-20, -14.6), (-20.6, -12.6)), ((9.0, -26), (8.2, -10.0))):
-        cv2.line(crack, *(tuple(int(v) for v in np.round((np.array(q) + HALF) / pix * 16)) for q in (a, b)), 0.8, 1, cv2.LINE_AA, 4)
-    tar *= (1 - 0.35 * drip - 0.42 * crack)[..., None]
+        cv2.circle(drip, (int(i[0]), int(i[1])), int(rng.integers(1, 5)), float(rng.uniform(0.1, 0.4)), -1, cv2.LINE_AA)
+    litter = np.zeros((n, n), "f4")
+    for x, z in rng.uniform(-HALF, HALF, (60000, 2)):
+        i, k = int((z + HALF) / pix), int((x + HALF) / pix)
+        if rng.random() < 0.02 + 0.85 * dirt[i, k]: litter[i, k] = rng.uniform(0.3, 1)
+    tar *= (1 - 0.35 * drip - 0.62 * crack)[..., None]
+    tar = tar * (1 - 0.6 * litter[..., None]) + np.array([0.20, 0.145, 0.075]) * (0.6 * litter)[..., None]
     room = P.to_room(np.stack([gx, gz], -1))
     joint = np.exp(-(np.minimum(np.abs((room[..., 0] + 1.8) % 3.05 - 0), 3.05 - (room[..., 0] + 1.8) % 3.05) / 0.035) ** 2) + np.exp(-(np.minimum((room[..., 1] - 3.0) % 3.2, 3.2 - (room[..., 1] - 3.0) % 3.2) / 0.035) ** 2)
-    slab = np.array([0.365, 0.342, 0.30])[None, None] * (1 + 0.07 * noise(14, 7) + 0.05 * noise(2, 8) - 0.24 * np.clip(joint, 0, 1))[..., None]
+    slab = np.array([0.205, 0.194, 0.176])[None, None] * (1 + 0.07 * noise(14, 7) + 0.05 * noise(2, 8) - 0.24 * np.clip(joint, 0, 1))[..., None]
     oil = np.zeros((n, n), "f4")
     for px, pz, r in ((-6.4, 2.0, 0.34), (-6.9, 3.1, 0.2), (-6.2, 3.6, 0.13), (-4.2, 2.2, 0.24), (-4.6, 3.4, 0.16)):
         q = P.to_plan(np.array([px, pz]))
@@ -557,6 +610,10 @@ def pictures(out, land, survey, photo, outlines, plants, rays, draft):
     n_ = unit(np.stack([-land.of(gxx)(q), np.ones(len(q)), -land.of(gy)(q)], -1))
     p = np.c_[q[:, 0], y + 0.02, q[:, 1]]
     light = np.concatenate([rays.light(p[i : i + 400000], n_[i : i + 400000], 6 if draft else 20, 2, i) for i in range(0, len(p), 400000)]).reshape(s, s, 4)
+    # It is black under a house, and softened it would creep out from there: there the light of the nearest open spot goes on.
+    under = raster([np.array(r)[:, [0, -1]] for k in known for r in k["outline"]], s)
+    i = nd.distance_transform_edt(nd.binary_dilation(under, iterations=1), return_distances=False, return_indices=True)
+    light = light[tuple(i)]
     light[..., 3] = cv2.bilateralFilter(nd.gaussian_filter(light[..., 3], 1.6).astype("f4"), 5, 0.15, 3)
     for i in range(3):
         light[..., i] = nd.gaussian_filter(light[..., i], 0.75)
@@ -565,14 +622,14 @@ def pictures(out, land, survey, photo, outlines, plants, rays, draft):
     return tar, slab
 
 
-def finishes(looks):
+def finishes(looks, out=Path()):
     """Finish to {colour (linear), rough, map, relief, metres, glow}."""
     f = {
-        "concrete.kerb": dict(rgb=(0.36, 0.345, 0.31), rough=0.9, map="concrete", metres=2.0),
-        "concrete.walk": dict(rgb=(0.365, 0.347, 0.31), rough=0.9, map="walk", relief="concrete_n", metres=1.52),
-        "concrete.gutter": dict(rgb=(0.30, 0.29, 0.265), rough=0.88, map="concrete", metres=2.0),
+        "concrete.kerb": dict(rgb=(0.235, 0.228, 0.21), rough=0.9, map="concrete", metres=2.0),
+        "concrete.walk": dict(rgb=(0.235, 0.229, 0.213), rough=0.9, map="walk", relief="concrete_n", metres=1.52),
+        "concrete.gutter": dict(rgb=(0.205, 0.198, 0.182), rough=0.88, map="concrete", metres=2.0),
         "soil": dict(rgb=(0.23, 0.17, 0.115), rough=0.97, map="grit", metres=1.6),
-        "paint.white": dict(rgb=(0.66, 0.66, 0.63), rough=0.6, worn=0.55), "paint.yellow": dict(rgb=(0.62, 0.36, 0.045), rough=0.6, worn=0.5), "paint.green": dict(rgb=(0.175, 0.335, 0.145), rough=0.85, worn=0.53),
+        "paint.white": dict(rgb=(0.66, 0.66, 0.63), rough=0.6, worn=0.55), "paint.yellow": dict(rgb=(0.43, 0.215, 0.018), rough=0.6, worn=0.5), "paint.green": dict(rgb=(0.072, 0.172, 0.070), rough=0.85, worn=0.86),
         "post.white": dict(rgb=(0.72, 0.72, 0.69), rough=0.45), "post.band": dict(rgb=(0.86, 0.87, 0.88), rough=0.25), "post.foot": dict(rgb=(0.03, 0.03, 0.03), rough=0.7),
         "pole.wood": dict(rgb=(0.17, 0.125, 0.085), rough=0.95, map="grit", metres=0.7), "pole.iron": dict(rgb=(0.2, 0.2, 0.2), rough=0.6), "pole.glass": dict(rgb=(0.35, 0.33, 0.3), rough=0.2),
         "pole.drum": dict(rgb=(0.42, 0.43, 0.42), rough=0.5), "wire": dict(rgb=(0.02, 0.02, 0.02), rough=0.8),
@@ -583,9 +640,11 @@ def finishes(looks):
         "bin.black": dict(rgb=(0.035, 0.036, 0.038), rough=0.55), "bin.blue": dict(rgb=(0.025, 0.07, 0.19), rough=0.55), "bin.green": dict(rgb=(0.045, 0.10, 0.05), rough=0.55),
         "bin.wheel": dict(rgb=(0.02, 0.02, 0.02), rough=0.8), "lantern": dict(rgb=(0.02, 0.019, 0.018), rough=0.5), "lantern.glass": dict(rgb=(0.55, 0.54, 0.5), rough=0.2, glow=(5.0, 3.4, 1.9)),
         "metal.steel": dict(rgb=(0.45, 0.46, 0.46), rough=0.4), "panel": dict(rgb=(0.012, 0.02, 0.055), rough=0.12, shine=0.8),
-        "tank": dict(rgb=(0.52, 0.50, 0.44), rough=0.8, map="concrete", metres=6.0), "tank.roof": dict(rgb=(0.50, 0.49, 0.45), rough=0.8, map="concrete", metres=6.0),
+        "concrete.step": dict(rgb=(0.42, 0.405, 0.37), rough=0.9, map="concrete", metres=1.4), "cedar": dict(rgb=(0.33, 0.185, 0.105), rough=0.75, map="boards", metres=1.0),
+        "pot.clay": dict(rgb=(0.42, 0.17, 0.085), rough=0.85), "pot.grey": dict(rgb=(0.30, 0.31, 0.31), rough=0.8), "iron": dict(rgb=(0.03, 0.03, 0.032), rough=0.5),
         "bed.wall": dict(rgb=(0.42, 0.39, 0.34), rough=0.92, map="stucco", relief="stucco_n", metres=1.2),
     }  # fmt: skip
+    f.update(bend.looks())
     for name, rgb in looks.items():
         if name.startswith("wall"): f[name] = dict(rgb=rgb, rough=0.92, map="stucco", relief="stucco_n", metres=1.2)
         elif name.startswith("roof"): f[name] = dict(rgb=rgb, rough=0.95, map="shingle", relief="shingle_n", metres=2.0)
@@ -593,12 +652,33 @@ def finishes(looks):
     for v in f.values():
         for word in ("map", "relief"):
             if word in v:
-                folder = "game/data/story/sm_dewey" if v[word] in ("grit", "walk", "shingle", "shingle_n") else "game/story/places/sm_dewey"
+                folder = "game/data/story/sm_dewey" if v[word] in ("grit", "walk", "shingle", "shingle_n", "blocks", "blocks_n") else "game/story/places/sm_dewey"
                 v[word] = f"res://{folder[5:]}/{v[word]}.{'jpg' if word == 'map' else 'png'}"
         if "map" in v:
-            a = np.asarray(Image.open(v["map"].replace("res://", "game/")).convert("RGB"), "f4") / 255
+            file = Path(v["map"].replace("res://", "game/"))
+            a = np.asarray(Image.open(out / file.name if (out / file.name).is_file() else file).convert("RGB"), "f4") / 255
             v["mean"] = [round(float(c), 4) for c in (a**2.2).mean((0, 1))]
     return {k: dict(rgb=[round(float(c), 4) for c in v.pop("rgb")], **v) for k, v in f.items()}
+
+
+def around_(out, d):
+    """The houses round the bend in the room's frame, for addons/anka_world/architecture/homes.gd."""
+    palette, picture = builder.paints([d])
+    groups = {}
+    for name, mesh in (("bend/base", d.base), ("bend/fine", d.fine)):
+        rows = []
+        for finish, (p, n, uv, f) in d.surfaces(mesh, palette, picture.shape[0]).items():
+            q, k = P.to_room(p[:, [0, 2]]), P.to_room(n[:, [0, 2]] + P.ZERO)
+            rows.append((finish, np.c_[q[:, 0], p[:, 1], q[:, 1]], np.c_[k[:, 0], n[:, 1], k[:, 1]], uv, f, None))
+        groups[name] = rows
+    (out / "homes.json").write_text(json.dumps(dict(version=1, palette=picture.ravel().tolist(), walls=[]), separators=(",", ":")))
+    return write(out / "homes.glb.bin", groups)
+
+
+def in_court(plant):
+    """Whether it would grow in the addition or in the passage, which stand where the survey has an open forecourt."""
+    x, z = P.to_room(np.array(plant[1:3]))
+    return -9.8 < x < -1.9 and -0.2 < z < 5.8
 
 
 def main():
@@ -612,23 +692,39 @@ def main():
     m = Mesh()
     kerbs(m, land), lanes(m, land)
     within(m, HALF, list(m.parts))
-    ground(m, land), tank(m)
+    ground(m, land), bank(m, land)
     outlines, looks, solid = houses(m, land, survey, photo)
     lights = poles(m, land)
-    porch, bins = dress(m, land)
-    solid += bins
+    import passage
+
+    # Nobody is to stand on the hill's ground inside the rooms.
+    v = (np.arange(land.feet.shape[0]) + 0.5) * CELL - HALF
+    r = P.to_room(np.stack(np.meshgrid(v, v), -1))
+    inside = (r[..., 0] > -7.7) & (r[..., 0] < 5.3) & (r[..., 1] < 9.8) & ((r[..., 1] > 4.0) | ((r[..., 0] > -7.4) & (r[..., 0] < -1.95) & (r[..., 1] > 0.3)))
+    land.feet[:] = np.where(inside, np.minimum(land.feet, -0.13), land.feet)
+    passage.windows(m)
+
     h = land.of(land.feet)
-    wall = paint.even(np.array(P.BED_WALL, float), 0.5)
-    for a, b in zip(wall, wall[1:]):
-        y0, y1 = (float(max(h(q + (0.6, -0.25))[0], h(q + (0.9, -0.45))[0])) + 0.07 for q in (a, b))
-        d = unit(b - a) @ np.array([[0, 1], [-1, 0]]) * 0.075
-        for s in (-1, 1):
-            m.quad("bed.wall", *(np.array([q[0], y, q[1]]) for q, y in ((a + d * s, -0.6), (b + d * s, -0.6), (b + d * s, y1), (a + d * s, y0))), (d[0] * s, 0, d[1] * s), step=0.5)
-        m.quad("concrete.kerb", *(np.array([q[0], y, q[1]]) for q, y in ((a - d * 1.15, y0), (b - d * 1.15, y1), (b + d * 1.15, y1), (a + d * 1.15, y0))), (0, 1, 0), step=0.5)
-    plants = planting(land, survey, outlines)
-    parts = m.merged()
+    porch, bins = dress(m, h)
+    pots, more = passage.draw(m, h)
+    solid += bins + more
+    bed(m, h)
+    solid += bend.draw(m, land, LIP)
+    def soil(x, z):
+        """The ground at a wall's foot: the lowest within a step of it, so that no wall ends in the air where the land falls away."""
+        q = np.stack([np.asarray(x, float).ravel(), np.asarray(z, float).ravel()], -1)
+        return np.min([land.of(land.feet)(q + o) for o in ((0, 0), (0.8, 0), (-0.8, 0), (0, 0.8), (0, -0.8))], 0) - 0.06
+
+    around, known = bend.houses(survey, soil)
+    plants = [q for q in planting(land, survey, outlines) if not in_court(q)] + [q[:6] for q in pots]
+    stood = {(q[1], q[2]): q[6] for q in pots}  # what grows in a pot stands higher than the ground
+    parts = passage.clear(m.merged())
+    bend.blocks(out)
+    finish = finishes(looks, out)
+    parts, sheet, folded = bend.fold(parts, finish, bend.signs())
+    Image.fromarray(sheet, "RGBA").save(out / "things.png", optimize=True)
     print(f"drawn {time.time() - clock:.0f} s: {m.triangles():,} triangles, {len(parts)} finishes, {len(plants)} plants")
-    solid_tris = np.concatenate([p[f] for name, (p, _, _, f) in parts.items() if not name.startswith(("paint", "wire", "concrete.gutter", "ground"))] + [bare(land)])
+    solid_tris = np.concatenate([p[f] for name, (p, _, _, f) in parts.items() if not name.startswith(("paint", "wire", "concrete.gutter", "ground", "link", "blades"))] + [p[f] for p, _, _, f in around.base.merged().values()] + [bare(land)])
     cars = []
     for (x, z), yaw, model, tone in P.CARS:
         c = Mesh()
@@ -640,30 +736,32 @@ def main():
     for name, (p, n, uv, f) in parts.items():
         if name == "ground": light = None
         elif name == "wire": light = np.ones((len(p), 4), "f4")
+        elif name == "link": light = rays.light(p, np.tile([0, 1.0, 0], (len(p), 1)), 12 if draft else 48, 1 if draft else 4)
         else: light = rays.light(p, n, 12 if draft else 64, 1 if draft else 6)
         q = P.to_room(p[:, [0, 2]])
         k = P.to_room(n[:, [0, 2]] + P.ZERO)
         baked[name] = (np.c_[q[:, 0], p[:, 1], q[:, 1]], np.c_[k[:, 0], n[:, 1], k[:, 1]], uv, f, light)
     print(f"points lit {time.time() - clock:.0f} s")
-    pictures(out, land, survey, photo, outlines, plants, rays, draft)
+    pictures(out, land, survey, photo, outlines, known, plants, rays, draft)
     print(f"ground lit {time.time() - clock:.0f} s")
     size = write(out / "block.glb.bin", {"Block": [(name, *baked[name]) for name in sorted(baked)]})
+    size += around_(out, around)
     np.round(land.feet[::2, ::2] * 1000).astype("<i2").tofile(out / "ground.bin")
     rows = {}
     for kind, x, z, turn, s, _ in plants:
         q = P.to_room(np.array([x, z]))
-        rows.setdefault(kind, []).extend(round(float(v), 3) for v in (q[0], h((x, z))[0] - 0.04, q[1], turn, s))
+        rows.setdefault(kind, []).extend(round(float(v), 3) for v in (q[0], stood.get((x, z), h((x, z))[0] - 0.04), q[1], turn, s))
     room = lambda p: [round(float(v), 3) for v in P.to_room(np.array(p, float))]  # noqa: E731
     json.dump(dict(
-        version=1, zero=P.ZERO.tolist(), east=P.EAST.tolist(), south=P.SOUTH.tolist(), half=HALF, hours=HOURS, finishes=finishes(looks), plants=rows,
-        porch=[[*room((x, z)), round(float(y), 2)] for x, y, z in porch], lights=[[*room((x, z)), round(y, 2)] for x, y, z in lights], solids=[dict(s, ring=[room(p) for p in s["ring"]]) for s in solid],
+        version=1, zero=P.ZERO.tolist(), east=P.EAST.tolist(), south=P.SOUTH.tolist(), half=HALF, hours=HOURS, finishes={k: v for k, v in finish.items() if k in parts}, plants=rows,
+        porch=[[*room((x, z)), round(float(y), 2)] for x, y, z in porch], lights=[[*room((x, z)), round(y, 2)] for x, y, z in lights], solids=[dict(s, ring=[room(p) for p in s["ring"]], **({"walked": k in P.WALKED} if s["mine"] else {})) for k, s in enumerate(solid)],
         cars=[dict(at=room(at), y=round(float(h(at)[0]), 3), yaw=round(float(np.radians(yaw) + 0.55633 * -1), 4), car=model, paint=tone) for at, yaw, model, tone in P.CARS],
     ), open(out / "block.json", "w"), separators=(",", ":"))  # fmt: skip
     for path in [*out.glob("*.jpg"), *out.glob("*.png")]:
         # Shade stays plain numbers, reliefs and kinds stay whole, colours go compressed to the card.
         mode, mips = (2 if path.suffix == ".jpg" else 0), str(path.stem != "shade").lower()
         text = f'[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode={mode}\ncompress/high_quality=false\ncompress/normal_map=2\nmipmaps/generate={mips}\ndetect_3d/compress_to=0\n'
-        (out / f"{path.name}.import").write_text(text)
+        if not (out / f"{path.name}.import").exists(): (out / f"{path.name}.import").write_text(text)     # the editor's own say more
     print(f"written {time.time() - clock:.0f} s, {size / 1e6:.1f} MB")
 
 

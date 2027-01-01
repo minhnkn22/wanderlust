@@ -32,8 +32,16 @@ far from where it was drives on from there without a jolt. After loading a save 
 
 `fleet.drivers = Fleet.people("res://assets/people")` seats somebody in every car, the same one each time, on the side that the town drives from. Set it before `setup` or `dress`. A model with a `driver` of its own keeps that one. `ride.gd` does all this
 if `assets/people/rocketbox` is there. Without anybody the glass is dark.
+A parked row with `awake` false hides its driver. For the player's own car, put `driver` and `driver_wheel` in
+`ride.setup`'s `with` options as in [vehicles](../vehicles#who-is-at-the-wheel). The ride supplies occupancy
+independently of the lamps, including after the player gets out and leaves the hazard lights on.
 
 `Fleet.plates(folder)` reads the number plates that `tools/vehicles/plates.py` drew for your country. `ride.gd` takes the folder as `plates`.
+
+A street with more than some thirty of them: `fleet.near = 34.0` before `setup`. Then the `most` that are largest in the picture, eight if you do not say, are whole cars (none behind the eye, see `eyes` for mirrors, and `waits` for whoever takes a picture), and all others of a
+folder that has a `far.glb.bin` are **one draw**, with paint, lamps, blinkers and number. Richer light copies (`mid.glb.bin`) are read first on another thread and come all together, then the bodies one after the other, those nearest to the eye first. `fleet.waits` is above 0 until the last one is there and nobody waits for a turn. `fleet.prepare()` waits for them, for a picture. `fleet.standing` are
+rows for cars at the kerb. A model may borrow another's shape at its own `size`, and one whose sheet has a `rider` leans into bends and is ridden:
+`crowd.show_people(eye, strollers.people + fleet.riders)`. A folder may even have a far copy and no body.
 
 `fleet.gd` does the last three lines with whole cars: `traffic.fill(30, Fleet.kinds(models))`, `fleet.setup(traffic, models)`, `fleet.show_at(dt, camera, {"daylight": rig.day})`.
 
@@ -61,12 +69,17 @@ if `assets/people/rocketbox` is there. Without anybody the glass is dark.
 | `signal_standards.json` | The sizes: `caltrans` for California, and a plain post where a place has no drawing of its own yet. Add your road authority's as another entry |
 | `driver.gd` | The player's car: by hand, by itself, and out of trouble |
 | `ride.gd` | All of it as one thing, with the cars drawn: parked at a kerb, walked up to, entered, driven, left again, saved. Start with this one |
-| `solid.gd` | Bodies for the town out of what is drawn, each finish of its matter, so that bullets, grenades and rubble meet it. `solid.of.wall = "brick"` for what your place is built of |
-| `hulls.gd` | The same for cars that drive or stand: glass is glass, a tyre is rubber. `struck` tells which car was hit, where and how hard |
+| `solid.gd` | Bodies for the town out of what is drawn, each finish of its matter, so that bullets, grenades and rubble meet it. `solid.of.wall = "brick"` for what your place is built of. Joined blocks get one live body per frame. Completed jobs for departed blocks do not count against that limit. Check `whole()` or wait with `finish()`. |
+| `hulls.gd` | The same for cars that drive or stand: glass is glass, a tyre is rubber. `struck` tells which car was hit, where and how hard. `prepare(folders)` reads every kind beside the game, or the first of each holds a picture for 50 ms |
+| `sorter.gd` | Has Jolt sort the triangles of large shapes on another thread, for whoever makes such bodies while a game runs |
 | `bumps.gd` | What a car runs into that can feel it: people, crates, walls that break. `ride.bumps = bumps`, or `run()` for a car of your own |
 | `wrecks.gd` | Cars that are wrecked: the player's own and the traffic, by walls, each other, shots and blasts. `wrecks.join(ride)` |
 | `ruins.gd` | Houses that break: walls that a car or an explosion opens, bare rooms behind them, storeys and whole houses that come down. `ruins.take(town, solid)` |
 | `dash.gd` | The car's screen: speed, gear, indicators, the streets around, the time, the music |
+| `around.gd` | Keeps the traffic near whoever looks, in a town far larger than anybody sees |
+| `parked.gd` | Cars along the kerb, the same ones at every visit |
+| `buses.gd` | Buses that go round from stop to stop |
+| `strollers.gd` | People on the footways of the map, who wait at crossings and go round each other |
 
 The start of a walk comes from `town.footing.standing(near)`: the nearest place from which one can walk to a public street, so not in a house, a pond or a
 closed yard, however large. In open country, where cliffs cut hillsides off from every road, a hectare of ground to walk on is enough.
@@ -89,6 +102,9 @@ The axis must run forward throughout, with enough radius for the inside edge. A 
 
 ## A car to get into
 
+Where Life already owns the street, pass both `"traffic": life.traffic` and `"fleet": life.fleet` to Ride.setup. This shares the model indices used by Hulls and Wrecks. Life retains and draws the fleet. Call `life.think(dt, eye, others, false)` and let Ride alone step traffic, passing `life.on_the_road()` as the last argument. When using wrecks do this in the physics tick. With a separate renderer and no wrecks, the original `traffic` and empty `models` array still work. Ride saves the named view and the legacy bonnet flag, and accepts older saves with only outside and bonnet.
+
+
 ```gdscript
 ride.setup(town, {"own": "res://assets/cars/model_y", "cars": 24})      # after add_child. `models` for other cars, `kinds` for riders
 ride.park(walker.body)
@@ -102,6 +118,50 @@ func _process(dt):
 
 `ride.wander()` drives to some far place, `ride.go(point)` to one of yours. `ride.leave()` gives the place beside the car where whoever gets out stands, or INF while it moves. Nobody
 walks through cars: those near by are in `town.footing.bodies`. The starter's `main.gd` does all this in some twenty lines.
+
+More that a game may want: `ride.indicate(-1)` for its stalk, which goes back by itself after the bend, and 2 for the hazard lights. `ride.hands = 2.6` for keys, so that the wheel takes a moment.
+`ride.bonnet` looks from over the bonnet, `ride.walk_out(dt, from, to)` brings the eye out of the car as softly as it went in, `ride.rescue(point)` sets it down where a
+way leads there, for when `go` found none. A game with traffic of its own gives it as `traffic`, with `models` [] if something else draws the others. In reverse the screen shows what is behind.
+
+## Changing vehicles on foot
+
+Call `ride.take(v, opts)` with the actual Traffic vehicle or Fleet standing row. Use the same Fleet instance as Life. For a separate parking system pass a stable `id`, `folder`, axle transform `axles`, optional `paint`, `plate` and a no-argument `remove` callback. It must leave the owner unchanged on false, or detach its controller and reservations and return true. Use that id for the block in Footing. A Fleet row's `at` is the body centre. Options can supply the callback, a drive dictionary and the maximum boarding speed `max_speed` in m/s (default 0.6). The place decides reach, permission, occupant behaviour and input.
+
+A successful take leaves the player on foot beside the new vehicle. Call `enter()` to board. The previous vehicle becomes an empty Fleet row, a Footing block and a traffic reservation. `give_up()` returns that row or an empty dictionary on refusal. With no own vehicle, `folder` is empty and traffic continues. Seated players, flight, pending launches, moving donors, blocked footprints and missing detailed bodies refuse before removal. Taking a vehicle loads its body synchronously and changing reservations can recompute lane access. Prewarm nearby models and hulls. The drive uses the sheet wheelbase and its optional `drive` block. Unspecified values use Drive's family car defaults, or estimates for a 115 kg electric scooter.
+
+Join Wrecks once. Save both `ride.state()` and `wrecks.state()`. Call `ride.restore(saved, walker)` first, then `wrecks.restore(damage, ride.folder)` when the saved model is available and owned. The Ride save includes claimed slots, remaining parked vehicles, their damage and plate pixels. Use stable slot ids across streaming. A third-party adapter must also honour `fleet.claimed` on repopulation. `restore()` opens the saved car anew, so the dash and whatever else a game has hung on it goes: set them up again afterwards. A game with one car leaves out `folder` and keeps it.
+
+Exterior-only vehicles have chase and wide views. For `ride.bike`, use [Player astride](../people/PLAYER.md) after stepping. `ride.anchor(true)` gives the pillion hip frame or an infinite origin if absent. Steering and banking use the Fleet lean filter and Scooter tyre settlement. With Wrecks joined, a collision closing at 5 m/s or a blast delta-v of 5 m/s (estimates) ejects once at the end of the step. Connect `fell(at, kick)` to your on-foot fall controller. The position is the hip and the kick is world delta-v, so convert by rider mass for an impulse API. The bike keeps road damage and bypasses the four-wheel chassis. The host owns the fall, recovery and passenger behaviour. See `tests/anka_take_ride.gd` for both traffic sides.
+
+## Shadows of vehicles
+
+Every vehicle that is drawn throws exactly one shadow, by a copy that is not seen itself (`vehicles/distant.gd`): a light one up to `plain_shade` (45 m), past that a hull of 140 triangles at most in twelve slices, out to `far_shade` (400 m).
+
+| Shadows of everything in view, million triangles | lagoon | Sapphire | Hải Âu |
+| --- | --- | --- | --- |
+| Without vehicles | 1.33 | 3.92 | 0.46 |
+| Each light copy throws its own, whole ones theirs | 8.04 | 8.68 | 5.01 |
+| Copies near by, hulls past 45 m | 1.74 | 4.53 | 0.69 |
+| The same, each node with the box of what stands in it | 1.53 | 4.21 | 0.58 |
+
+230 to 330 vehicles were in reach. Compared at 15 to 200 m by a sun at 13°, through a long lens that makes them equally large, less than 1 % of the picture differs by more than a tenth of full brightness: the edges of the shadows. The light copy is drawn in by 25 mm, and by 12 mm on two wheels,
+or it would fall on the whole body that borrows it at 3 to 10 m. A bus lets no light through its windows onto the ground. `fleet.light_shadows = false` gives whole ones their own, and `crowd.light_shadows` does the same for people, who throw none past 26 m. A car that somebody drives (`ride.gd`) throws its own.
+
+Godot draws a node into each of the sun's four maps that its box reaches into. It does not ask for each copy in a MultiMesh, so a vehicle 200 m off is still drawn into the near maps if one of its kind stands near.
+
+## Fewer draws
+
+A town of 64 m sections is some 900 draws of level ground in a street view, and 600 more for shadows that level ground throws on itself. In Ocean Park this took them to 21 and 13:
+
+```gdscript
+town.block = 256.0                                       # sixteen sections are one mesh for each finish, read on another thread
+town.together = paving.together({"road": ["road"], "ground": [""], "line_lane": ["road", Color.WHITE, 0.7]})      # and all of these are one
+town.without = ["wall", "roof", "water"]                 # drawn by fronts/ and lagoon/
+```
+
+Set them before `open`. Only kerbs throw shadows then, near the eye (`throws`, `throws_to`). `came` and `left` tell of squares instead of sections.
+
+`footing.furnish(boxes, rounds)` stands posts, benches and trunks in the way of feet and wheels, by the ten thousand: only those within a few metres are looked at.
 
 ## The player's car
 
@@ -120,7 +180,9 @@ along, water and the edge of the map stop it. `bumped(closing, normal)` is for t
 
 `driver.go(point)` drives by itself until a key is pressed: out of a corner in a few moves, into the nearest lane that leads there, then as one of the traffic, and
 `arrived` at the end. It returns false when no lane leads there, as in a street cut off by the edge of the map. `stuck` comes after 2.6 s of pushing without getting
-anywhere, or 45 s of standing by itself. Then darken the picture, call `driver.rescue()`, which finds a free place in a lane, and lighten it.
+anywhere, or 45 s of standing by itself (`queued`: give a busy town more). Then darken the picture, call `driver.rescue()`, which finds a free place in a lane, and lighten it.
+
+`driver.cruise` is the speed that it holds while it drives itself, in metres a second, whatever the signs say. 0, as it begins, goes by the signs. It can be changed at any time and eases down to a lower one. It still slows for bends, to 3.2 m/s² sideways instead of 2.2, and stops for lights, for whoever stands in the road and for its goal, because it looks as far ahead as it needs to stop. Cars that it comes up behind go along at its speed until it has left them, as nobody overtakes here, and are back to the signs some seconds later. Told to pull in when it is too fast for that, it goes on and says `pull_in_aborted("too_fast")`. By hand the speed is yours: hold it with the pedal. `tests/anka_cruise.gd` drives a country road of 6 km at 12, 20 and 60 m/s and a street with lights.
 
 After two rescues on one trip the third sets it down at the goal. It stops with its nose behind the end of a lane, so up to 4.4 m short of a point at the very end. It
 does not go round corners where its body would touch a house, which can leave narrow old streets without a way.
@@ -164,12 +226,12 @@ wrecks.breakable_mask = 4         # optional, match the layers used by props
 # Once per physics tick
 ride.step(dt, wish)
 wrecks.sync(ride)
-hulls.sync(Hulls.driving(ride.traffic, ride.models) + [{"id": "own", "folder": ride.folder, "at": ride.car.transform}], eye)
+hulls.sync(Hulls.driving(ride.traffic, ride.models) + ride.hull_rows(), eye)
 ```
 
 A blast that changes speed by at least 5 m/s or a hard collision at a closing speed of 17 m/s or more with that much kick transfers the affected cars to Jolt. These are estimates. The transfer needs a visible model and a static road directly below it. Other vehicles keep their lane simulation. `wrecks.flying` maps the active IDs to their rigid bodies. Ride and Fleet pause their movement of those models. Hulls withdraws the duplicate bullet bodies. Four wheel rays, the road and the remaining velocity determine how the car lands. Doors can separate under a lateral load. The estimated suspension and tyre forces live in `vehicles/free_chassis.gd`.
 
-A car resting upright on the street for 0.35 s returns to the road simulation with its dents. Steering, entry and assisted parking pause during the tumble. A seated driver’s `ride.pull_in()` returns the reason `in_flight` until handoff. A shunt during a pull-in cancels the manoeuvre and preserves the car’s current velocity before applying the impulse. A stranded player car emits `ride.stuck` after 2.5 s at rest. Connect that signal to a transition calling `ride.rescue()`, which works even for an empty overturned car. A stranded traffic car waits for removal. A save restores a road pose and the damage. It does not replay a tumble or recover loose parts. Static lot displays and riders lack a driveable body. During a tumble a lane car's bullet hull acts as a static obstacle until that car itself changes to Jolt.
+A car resting upright on the street for 0.35 s returns to the road simulation with its dents. Steering, entry and assisted parking pause during the tumble. A seated driver’s `ride.pull_in()` returns the reason `in_flight` until handoff. A shunt during a pull-in cancels the manoeuvre and preserves the car’s current velocity before applying the impulse. A stranded player car emits `ride.stuck` after 2.5 s at rest. Connect that signal to a transition calling `ride.rescue()`, which works even for an empty overturned car. A stranded traffic car waits for removal. A save restores a road pose and the damage. It does not replay a tumble or recover loose parts. Static lot displays and two-wheelers do not enter four-wheel flight. During a tumble a lane car's bullet hull acts as a static obstacle until that car itself changes to Jolt.
 
 `tests/anka_street_flight.gd` exercises a small blast, a missing road, automatic landing, a rollover, a rescue and a two-car handoff on an invented street. Pass `-- /path/to/town_right` to exercise a generated street instead. With a warm wreck on Linux, the launch and damage call took typically 5–20 ms with one 51 ms outlier in shared headless runs across right-driving, left-driving and elevated streets. This can hitch. GPU and target-device costs remain unmeasured. See also the [impact lab](../../../tools/impact/README.md).
 
@@ -178,6 +240,22 @@ A car resting upright on the street for 0.35 s returns to the road simulation wi
 The lane solver resumes when the car rests upright on at least three wheels. It uses the surviving drive fraction for acceleration, with steering pull, drag and a speed cap for wheel damage. A car missing one wheel can limp at up to 6 m/s. A car missing two or with no drive stays disabled. Hinges and a tethered front cover rest on the road and resume swinging on the next launch. Detached wheels keep rolling. Detached doors, mirrors and the supported front cover stay missing, though their loose parts leave with the free body.
 
 `wrecks.state()` includes the player's running gear. Restore with `wrecks.restore(saved, ride.folder)` after joining the ride with the same model. A loaded car and loose wheels start at rest. The wheel bodies reappear when restoring with the car in the scene tree. Older saves still load. Ordinary traffic keeps damage only until it leaves. `ride.rescue()` repairs the player car.
+
+Living damage includes [cooling and steam](../vehicles/README.md#steam-and-blunt-stalls).
+Before joining, optionally set `wrecks.electric = func(folder): return ...`
+to select the electric circuit per model. Without a callback the sheet's
+`electric` flag defaults to true. Rider sheets skip cooling. For a repeated
+heavy-strike stall set `wrecks.blunt_stall_joules` before the first wreck.
+Zero leaves this rule disabled. Keep these settings the same across reloads.
+
+Call `ride.step(dt, wish)` once per physics tick and then `wrecks.sync(ride)`.
+Ride steps each circuit once, including in flight. The free chassis borrows
+the circuit and returns it before retiring. Lane drive gets the thermal factor
+once on top of remaining mechanical power. Traffic demand is estimated from
+requested acceleration, free-body demand from drive force at 8 m/s² full pull.
+Only visible close models get a plume. `wrecks.snapshot(id)` stores the live
+circuit separately from the landed gear so it continues cooling after landing.
+Restore Ride before Wrecks and use `wrecks.heal(id)` for a full repair.
 
 This option also enables `ride.traffic.watch_wrecks`. Approaching drivers allow another half second of braking distance for a loose traffic car moving below 0.5 m/s. If stopping is impossible they exchange momentum at first contact. They still follow their lanes. In `tests/anka_street6.gd` a driver approaching at 17 m/s brakes clear at 34 m and strikes the obstruction at 11 m. The same generated towns as above also work with this test. Three shared Linux headless runs took 18–45 ms for a warm launch and damage call. That timing includes scheduling delays and can exceed a frame.
 
@@ -241,9 +319,50 @@ stood was 35 s in Naples, between two and four minutes in London, Amsterdam and 
 In Saigon they pass through each other's sides on two avenues whose halves the map draws too close together, which the builder reports as `overlap`. In London one turning car
 came 0.2 m into the corner of one that waited.
 
+## A street with life in it
+
+```gdscript
+around.busy = {"secondary": 3.0, "residential": 0.7, "service": 0.2}      # by the map's kind of road
+around.count = 80
+around.setup(traffic, [{"length": 4.4, "width": 1.8, "model": "van", "share": 2.0}, {"length": 9.0, "width": 2.5, "as": "bus", "roads": ["secondary", "tertiary"]}], 7)
+parked.setup(net, town.footing, 7, {"residential": 0.3}, [{"length": 4.4, "width": 1.8, "model": "van"}])
+strollers.setup(paths, town.footing, 7)                                   # paths: {"lines": [{"kind": "sidewalk", "points": [x, z, ...]}]}
+
+func _process(dt):
+	around.step(dt, eye)
+	strollers.step(dt, eye, traffic)
+	traffic.step(dt, strollers.on_the_road() + driver.seen())
+	if parked.follow(eye): stand_them_up(parked.cars)
+```
+
+`life.gd` is all of this in one node, with rows of scooters that stand before shops, for a place that has not counted anything yet: `life.setup(town, finish.life(camera))`.
+
+Every car that stands has one owner there, whoever put it: the rows at the kerb by the hour, those before shops (`cars_at`), and those that a photograph shows (`stood`, as `lot_cars.gd` takes them for `beside`). `fleet.gd` draws them out of one
+budget of whole cars, the footing stops people and wheels, and the traffic learns what room they leave: `traffic.stand(parked.news(), true)` adds those of a street that somebody has just come into. Their places stay taken while they are out for the day.
+`lot_cars.gd` is for car parks, and for roads without such a life.
+
+- A vehicle keeps its `kind` with every key you gave it, so `v.kind.model` says what to draw. `vehicles/fleet.gd` draws them and `people/crowd.gd` the people.
+- `traffic.unseen` and `strollers.unseen` decide where one may appear. A kind with `roads` keeps to those kinds of road.
+- **A bus comes past whoever is parked.** Wherever one `passes` metres wide (2.5) could drive before, it still can: a car in its way stands up to 0.6 m further back, or is not there. It is reckoned as the traffic reckons it, round bends and from the lane next door as well.
+  Cars that a rule or a list of your own sets beside a road go through `Parked.make_way(net, footing, at, half)`. In Ocean Park 23 of 39 stops were out of reach without it, and none is with it. In `life.gd` it is off where cars park with all wheels on the road
+  (`"park": "road"`), since many streets would lose their cars for a bus that never comes: `"passes": 2.5` turns it on. Cars that a photograph shows (`stood`) are never moved.
+- **Along the kerb on the road**, as in most towns: `parked.ways` gives the shares by kind of street, and `parking.json` beside `network.json` names the lanes along which a strip of the road is theirs, `{"strip": 2.1, "lanes": [12, 40]}`. Traffic of both ways moves over there. A road of 7 m takes cars on one side. See `Network.give_way()`.
+- A parked car stands half on the pavement, `room` metres clear of a car that drives in the middle of the lane, and wholly nearer to its own lane than to any
+  other. `clear` is for trees and lamps. Tell the walker's ground about the near ones as `blocks`.
+- Footways come from the map, split where they meet. Those that lead through a house or a pond are not walked. Where a map has no footways this
+  does nothing.
+- Set `strollers.avoid_furniture = true` with a town's `Footing` after `furnish(boxes, rounds)`. Both companions need a clear start. They look 2.8 m ahead, prefer raised ground, fall into single file and turn back at an impassable row. A narrow edge can take them briefly below the kerb, where `on_the_road()` tells traffic. Keep `blocked` for moving obstacles.
+- Shares, numbers and densities are yours to count from a film.
+
+Each walker keeps the fixed shapes within 5 m until they have moved 1.5 m. Finish placing those shapes before filling the crowd. Steering is local and does not plan a route through a maze. Estimated shoulder room is 49 cm from the centre of the body, with 30 cm required at each step. Distant figures interpolate between checked steps, up to a pace update behind. On an M2, 95 walkers at four views took 0.53–0.80 ms per frame including this work, down from 0.98–1.09 ms after rejecting distant pairs earlier. `tests/anka_pavement.gd` checks a kerb, an aisle and a blocked exit.
+
+`tests/anka_street_life.gd` runs all three in the two invented quarters: nobody turns up in view, no two cars in one place, the same cars after a walk
+round the block, nobody in a wall or in water, and soles that do not slide. In Vinhomes Ocean Park (2,842 lanes) with 75 vehicles and 45 people a
+step of all of them took about 5 ms on one core of a busy server. Not measured on a Mac yet.
+
 ## Not here
 
-Overtaking on the other side, changing lanes between junctions, roundabout manners beyond giving way, parking, trams, people who cross, riders who fall. No lights or wheels
+Overtaking on the other side, changing lanes between junctions, roundabout manners beyond giving way, parking manoeuvres, trams, physical falls for traffic riders. No lights or wheels
 are drawn: see `vehicles/`. A tap on the ground (`walker.go`) needs the grid of `tools/walking`, which is made for rooms, not for towns.
 
 ## A car park
@@ -260,6 +379,8 @@ standing.sync(eye)                                              # every drawn fr
 model. Up close such a copy looks crumpled. `blocked` keeps walkers and other cars out of them, and `hits` does the same for any box that stands in the way. `Lot.place(thing)` puts a lamp, a bin or a
 bench of the plan where it belongs: `props/street_lamp.gd` and `props/bench.gd` build two of them.
 
+Hundreds of cars along a road are the same: `place(rows, models)` makes them solid without a picture, `draw(plates)` shows them. With `reach` those further off are not drawn, and beyond `plain` (90 m) a car has no number.
+Shadows past 45 m are those of a hull. Beside a wide road in Malibu 341 cars cost 1.5 to 3.5 ms a frame on an M2 at 1280 x 720, half of it for the three or four whole ones: with `near` at 14 m on foot and 9 m at the wheel nobody saw a difference to 30. `blocked` looks only at the cars in its own square of the ground, so it costs the same for ten and for a thousand.
 One file may hold the yards of a whole street (`tools/streets/yards.py`). What is longer than 250 m is drawn in squares, so `reach` counts from each, and `walks` and `drives` only ask the outlines that are near.
 On an upright face, a kerb or a low wall, the scan lies in the face.
 

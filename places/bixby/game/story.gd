@@ -25,17 +25,28 @@ const Wet := preload("res://addons/anka_world/weather/wet.gd")
 const Keep := preload("res://addons/anka_world/interface/keep.gd")
 const Panel_ := preload("res://addons/anka_world/display/panel.gd")
 const Ahead := preload("res://addons/anka_world/display/ahead.gd")
+const Cast := preload("res://story/cast.gd")
 const Surroundings := preload("res://addons/anka_world/vehicles/surroundings.gd")
 const Journey := preload("res://journey.gd")
 const Older := preload("res://older.gd")
 const Shell := preload("res://story/shell.gd")
 const Album := preload("res://story/album.gd")
 const StoryHud := preload("res://story/hud.gd")
+const Words := preload("res://story/words.gd")
+const Plate := preload("res://story/plate.gd")
+const Wayside := preload("res://story/wayside.gd")
+const Pilot := preload("res://story/pilot.gd")
+const Traveller := preload("res://story/traveller.gd")
 
 const WALK := 1.4
 const RUN := 3.2
-# As long as each shot of the older game's opening.
-const SHOT := 3.8
+# Seconds for each card of the opening, long enough to read it twice.
+const SHOT := 7.5
+const MPH := 0.44704
+## The steps of + and -, and the most that this car does, both in miles an hour.
+const CRUISE_STEP := 5
+const CRUISE_MOST := 155
+const ARM := 3.28
 const TOWN_PATH := "res://data/story/town"
 const ANCHORS := ["door", "counter", "seat", "desk", "bay"]
 const CAR := "res://assets/cars/model_y"
@@ -86,6 +97,25 @@ var later := Later.new()
 var camera := Camera3D.new()
 var album := Album.new()
 var hud: StoryHud
+var wayside := Wayside.new()
+var pilot := Pilot.new()
+var plate := Plate.new()
+## Their name, their colours and the screen for both.
+var traveller := Traveller.new()
+## The menu at a counter.
+var counter: Control:
+	get: return hud.counter
+## The stop that the player follows, or "" for the next one.
+var tracked := ""
+## Miles an hour that the car keeps, whoever steers. 0: as the signs say, or as the foot does.
+var cruise := 0
+# The car keeps it while somebody else steers. The brake ends that, and + or - begins it again.
+var _holds_speed := false
+## How near the eye is, from the wheel of the mouse: smaller is nearer.
+var zoom := 1.0
+var _rode := false
+var _trip_rows := []
+var _trip_rows_at := -9999
 var keep: Keep
 var journey := Journey.new()
 var ahead := Ahead.new()
@@ -116,6 +146,10 @@ var _crossing := ""
 # The eye goes over to somebody who has got out.
 var _ease_from := Transform3D()
 var _ease := 1.0
+## A camera of its own films the trip, and the traveller is to be seen: tools/film.gd.
+var filming := false
+# The page has the keyboard: somebody writes or plays there.
+var _typing := false
 # Seconds since somebody last looked round by themselves.
 var _looked := 0.0
 var kept := {}
@@ -124,6 +158,8 @@ var _mounted_scene := ""
 # How far the opening's present shot has come, from 0 to 1.
 var _shot := 0.0
 var _filmed := -1
+# The page shows its opening film over the game: see _watch().
+var _watched := false
 # Warmup frames behind the initial curtain in a browser: wheel, room, out the door, then reveal.
 var _warm := -1
 var _restoring_road := false
@@ -154,6 +190,7 @@ var _auto_ahead_id := ""
 var _refused_stops := {}
 var _aside_save := {}
 const MISSING_STRETCH_NOTICE := "That save is from a part of the road this version does not have. It is kept safe; N takes you on."
+var _was_by_itself := false
 var _debug_cruise := 0.0
 var _debug_route := PackedInt32Array()
 var _debug_route_stretch := ""
@@ -215,7 +252,7 @@ func _ready() -> void:
 	walker.facing = yaw
 
 	_setup_car()
-	you = Player.new()
+	you = Cast.figure()
 	add_child(you)
 	you.finished.connect(func(_how): _crossing = "")
 	if not you.open(FIGURE % who):
@@ -224,6 +261,8 @@ func _ready() -> void:
 		you = null
 	hands.setup(self)
 	if you: hands.of(FIGURE % who)
+	traveller.setup(self)
+	traveller.wear()
 	var t_car := Time.get_ticks_msec()
 
 	camera.fov = FOV
@@ -239,19 +278,28 @@ func _ready() -> void:
 	for sh: Shell in shells.values(): _light_place(sh)
 
 	Panel_.fit(get_window(), Vector2i(1280, 720))
+	get_window().size_changed.connect(_fill_window)
+	_fill_window()
 	hud = StoryHud.new()
 	add_child(hud)
 	hud.setup(self)
 	_setup_line()
 	add_child(album)
 	album.setup(self)
+	add_child(wayside)
+	wayside.setup(self)
+	pilot.setup(self)
+	plate.setup(self)
 
 	add_child(ears)
 	ears.setup(self)
 
 	keep = Keep.new(saves, Older.VERSION, Older.upgrade)
 	keep.every = 5.0 if OS.has_feature("web") else 12.0
-	var saved_data := Older.read_story(keep, snapshot())
+	var like := snapshot()
+	# A trip from before one could choose is to be known by that.
+	like.erase("traveller")
+	var saved_data := Older.read_story(keep, like)
 	if keep.trouble != "":
 		hud.say(keep.trouble, 7.0)
 	# Keep can return a usable reserve alongside a warning about the newest file.
@@ -260,6 +308,7 @@ func _ready() -> void:
 		if not _restoring_road and journey.scene_spec(saved_data.journey.active_scene).has("road") and road == null:
 			_set_aside_missing_save()
 	elif not drive.is_empty() and not keep.has("auto"):
+		traveller.skip()
 		_begin_drive(journey.data.drives[drive])
 	elif not keep.has("auto"):
 		var m_prefix := legacy_malibu_saves
@@ -274,7 +323,7 @@ func _ready() -> void:
 
 	_sync_camera(0.0)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.__storyCmds = []; window.storyDebug = { _q: (c) => window.__storyCmds.push(c), view: (v, a) => window.__storyCmds.push('view:' + (v ? v + ':' + a : '')), look: (x, y, z, lx, ly, lz) => window.__storyCmds.push(x === undefined ? 'look:' : 'look:' + [x, y, z, lx, ly, lz].join(':')), lookAt: (tx, tz, d, h) => window.__storyCmds.push('look_at:' + [tx, tz, d ?? 45, h ?? 18].join(':')), setHour: (h) => window.__storyCmds.push('hour:' + h), setBattery: (p) => window.__storyCmds.push('battery:' + p), setFood: (p) => window.__storyCmds.push('food:' + p), walkToAnchor: (v, a) => window.__storyCmds.push('anchor:' + v + ':' + a), jumpScene: (s) => window.__storyCmds.push('scene:' + s), goPoint: (x, z, yaw) => window.__storyCmds.push('point:' + x + ':' + z + ':' + (yaw ?? 0)), goBeforeJoin: (d) => window.__storyCmds.push('before_join:' + (d ?? 900)), cruise: (mps) => window.__storyCmds.push('cruise:' + (mps ?? 0)), goStretch: (id, x, z) => window.__storyCmds.push('stretch:' + id + ':' + x + ':' + z), saveNow: () => window.__storyCmds.push('save'), setRoadTimeout: (ms) => window.__storyCmds.push('road_timeout:' + ms) };")
+		JavaScriptBridge.eval("window.__storyCmds ??= []; window.storyDebug = { _q: (c) => window.__storyCmds.push(c), view: (v, a) => window.__storyCmds.push('view:' + (v ? v + ':' + a : '')), look: (x, y, z, lx, ly, lz) => window.__storyCmds.push(x === undefined ? 'look:' : 'look:' + [x, y, z, lx, ly, lz].join(':')), lookAt: (tx, tz, d, h) => window.__storyCmds.push('look_at:' + [tx, tz, d ?? 45, h ?? 18].join(':')), setHour: (h) => window.__storyCmds.push('hour:' + h), setBattery: (p) => window.__storyCmds.push('battery:' + p), setFood: (p) => window.__storyCmds.push('food:' + p), walkToAnchor: (v, a) => window.__storyCmds.push('anchor:' + v + ':' + a), jumpScene: (s) => window.__storyCmds.push('scene:' + s), goPoint: (x, z, yaw) => window.__storyCmds.push('point:' + x + ':' + z + ':' + (yaw ?? 0)), goBeforeJoin: (d) => window.__storyCmds.push('before_join:' + (d ?? 900)), cruise: (mps) => window.__storyCmds.push('cruise:' + (mps ?? 0)), goStretch: (id, x, z) => window.__storyCmds.push('stretch:' + id + ':' + x + ':' + z), saveNow: () => window.__storyCmds.push('save'), setRoadTimeout: (ms) => window.__storyCmds.push('road_timeout:' + ms) };")
 		ahead.curtain(false)
 		hud.curtain.visible = true
 		hud.curtain.color.a = 1.0
@@ -843,6 +892,7 @@ func _commit_road_candidate(scene_id: String, spec: Dictionary, staged: Dictiona
 	var began := Time.get_ticks_msec()
 	if _mounted_scene == "sm" and scene_id != "sm":
 		_drop_bubueys_packs()
+	wayside.reset()
 	for s in shells.values():
 		s.detach_from(town.footing)
 		s.unmount()
@@ -1021,8 +1071,15 @@ func _road_target() -> Vector3:
 	if road == null or road.here == null:
 		return Vector3.INF
 	var pin: Dictionary = journey.active_pin()
+	if tracked != "": pin = journey.pin_for_stop(wayside.tracked())
 	if not road is Through.Profile and _direction > 0 and not pin.is_empty() and str(pin.get("stretch", "")) == road.here.id and pin.at.is_finite():
 		return pin.at
+	return _road_gate()
+
+
+## Where the road goes on from the stretch one is on, whatever there is to see on the way.
+func _road_gate() -> Vector3:
+	if road == null or road.here == null: return Vector3.INF
 	if not road is Through.Profile:
 		var gate := route.goal(_mounted_scene, road.here.id, _direction)
 		if gate.is_finite(): return gate
@@ -1035,13 +1092,12 @@ func _road_target() -> Vector3:
 # Town waypoints such as the top and foot of an incline can be through
 # points. Keep steering to the next one only while the player asks for it.
 func _keep_driving(arrived: Dictionary) -> void:
-	if not ride or not ride.driver.driving_itself() or ride.driver.parking_state() != "": return
+	if not ride or not ride.driver.driving_itself() or ride.driver.parking_state() != "" or pilot.parking(): return
 	var to := Vector3.INF
 	if road and _road_on:
 		to = _road_target()
 	elif not road and arrived.get("drive_on", false):
-		to = journey.town_goal(journey.active_pin())
-		if not to.is_finite(): to = route.goal(_mounted_scene, "", _direction)
+		to = wayside.goal()
 	if to.is_finite() and not to.is_equal_approx(ride.driver.goal):
 		if not ride.go(to):
 			_road_on = false
@@ -1057,6 +1113,7 @@ func _on_road_moved(by: Vector3) -> void:
 		_mount_road_extras(journey.scene_spec(_mounted_scene), walker.body + by)
 	walker.ground = road.here.town.footing
 	walker.carry_over(by)
+	wayside.reset()
 	camera.position += by
 	if ride:
 		var to := Vector3.INF
@@ -1087,6 +1144,7 @@ func _mount_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF
 				return
 	if _mounted_scene == "sm" and scene_id != "sm":
 		_drop_bubueys_packs()
+	wayside.reset()
 	for s in shells.values():
 		s.detach_from(previous_ground)
 		s.unmount()
@@ -1299,6 +1357,10 @@ func _nearest_interaction() -> Dictionary:
 		return {}
 	var best := {}
 	var best_d := 2.8
+	var host := _host_at()
+	if host.is_finite() and walker.body.distance_to(host) < 2.4:
+		best_d = walker.body.distance_to(host)
+		best = {"kind": "talk", "label": "Talk to your host"}
 	for v in journey.scene_venues():
 		var vid := str(v.id)
 		var sh: Shell = shells.get(vid)
@@ -1324,7 +1386,7 @@ func _nearest_interaction() -> Dictionary:
 					if not paid:
 						var bill := journey.bill(vid)
 						if bill.is_empty(): continue
-						label = "%s · %s" % [v.get("action_label", "Order"), journey.money_text(bill.total)]
+						label = "%s · %s" % [Words.line("counter.usual"), journey.money_text(bill.total)]
 					best = {"kind": "order", "venue": vid, "label": label}
 			if walker.body.distance_squared_to(sh.frame.origin) < 1800.0:
 				var seats := _seats(vid)
@@ -1376,6 +1438,8 @@ func hud_dict() -> Dictionary:
 	else:
 		var inter := _nearest_interaction()
 		if not inter.is_empty():
+			if inter.kind == "order" and not journey.paid_venues.has(inter.venue):
+				extra.append(["E", "See the menu"])
 			extra.append(["Q" if inter.kind == "order" else "E", str(inter.label)])
 		hands.hints(extra)
 		if state() == "foot" and ride and ride.near(walker.body):
@@ -1392,11 +1456,15 @@ func hud_dict() -> Dictionary:
 
 
 func act(id: String) -> void:
+	if traveller.open: return
 	if album.reviewing:
 		if id == "album": album.toggle()
 		return
 	if hud.curtain.busy or _restoring_road:
 		return
+	if counter.open():
+		counter.close()
+		if id in ["use", "order"]: return
 	if _retry_restore.is_valid():
 		if id == "advance":
 			_restoring_road = true
@@ -1444,15 +1512,12 @@ func act(id: String) -> void:
 					var opened := sh.toggle_door(town.footing)
 					hud.say("Door opened" if opened else "Door closed", 2.0)
 				"order":
-					var res := journey.pay_order(str(inter.venue))
-					if res.get("ok", false):
-						hands.pack()
-						ears.say("till", 58.0, venue_anchor(str(inter.venue), "order"))
-					hud.say(str(res.get("message", "")), 5.0)
-					_save_now()
+					if id == "use" and not journey.paid_venues.has(str(inter.venue)): counter.show_menu(str(inter.venue))
+					else: order(str(inter.venue))
+				"talk": _host_talks()
 				"checkin":
 					var res := journey.check_in(str(inter.venue))
-					hud.say(str(res.get("message", "")), 6.0)
+					hud.say(traveller.with_key(str(inter.venue), str(res.get("message", ""))), 6.0)
 					_save_now()
 				"sleep":
 					var res := journey.sleep_at_venue(str(inter.venue))
@@ -1509,8 +1574,10 @@ func act(id: String) -> void:
 			hud.say(str(res.message), 5.5)
 			_save_now()
 		"auto":
-			if not ride or not ride.seated: return
-			if ride.driver.parking_state() != "":
+			if state() == "foot":
+				pilot.toggle()
+				return
+			if ride.driver.parking_state() != "" and not _auto_stop.is_empty():
 				var refused_name := str(_auto_stop.get("name", "stop"))
 				if not _auto_stop.is_empty():
 					_refused_stops[str(_auto_stop.get("id", ""))] = true
@@ -1519,29 +1586,17 @@ func act(id: String) -> void:
 				ride.cancel_pull_in(_road_target())
 				hud.say("Passing %s · Driving on" % refused_name, 4.0)
 				return
-			if ride.driver.driving_itself() or _resume_at.is_finite():
+			if pilot.on or ride.driver.driving_itself() or _resume_at.is_finite():
 				_resume_at = Vector3.INF
 				_road_on = false
 				_clear_auto_service()
 				ride.driver.release()
-				hud.say("The wheel is yours", 2.5)
+				pilot.stop(true)
+				hud.say(Words.line("auto.off"), 2.5)
 				return
-			if road != null and road.here != null:
-				var to := _road_target()
-				if to.is_finite() and ride.go(to):
-					_road_on = true
-					journey.line.did("autopilot")
-					hud.say("Autopilot on. Steer or brake to take over", 4.0)
-				else:
-					hud.say("No road leads there yet", 3.0)
-				return
-			var pin: Dictionary = journey.active_pin()
-			var to := journey.town_goal(pin)
-			if not to.is_finite(): to = route.goal(_mounted_scene, "", 1)
-			if to.is_finite() and ride.go(to):
-				journey.line.did("autopilot")
-				hud.say("Autopilot to %s. Steer or brake to take over" % pin.name, 4.0)
-			else: hud.say("No road leads there yet", 3.0)
+			pilot.start()
+			# What is to be done here comes before the road.
+			if not pilot._wants_out(wayside.find()): _drive_on()
 		"view":
 			if ride and ride.seated: hud.say(VIEW_NAMES[ride.next_view()], 1.8)
 			elif you:
@@ -1568,6 +1623,15 @@ func act(id: String) -> void:
 					hud.curtain.across(ride.rescue)
 		"lights":
 			_toggle_lights()
+		"faster": nudge_cruise(1)
+		"slower": nudge_cruise(-1)
+		"screen":
+			journey.line.did("opened_screen")
+			if OS.has_feature("web"): JavaScriptBridge.eval("window.wanderlustScreen && window.wanderlustScreen.toggle()")
+			else: hud.say("The car's screen opens in the browser version", 2.5)
+		"guidebook":
+			if OS.has_feature("web"): JavaScriptBridge.eval("window.wanderlustScreen && window.wanderlustScreen.guide()")
+			else: hud.say("The trip guide opens in the browser version", 2.5)
 		"tips":
 			journey.set_lessons_enabled(not journey.line.lessons_enabled)
 			hud.say("Tips on" if journey.line.lessons_enabled else "Tips off   ·   I to show them again", 2.5)
@@ -1582,6 +1646,114 @@ func act(id: String) -> void:
 			if album.take(here):
 				journey.take_photo(here)
 				_save_now()
+
+
+func order(venue: String, items := [], tip := -1) -> void:
+	var res := journey.pay_order(venue, items, tip)
+	if res.get("ok", false):
+		hands.pack()
+		ears.say("till", 58.0, venue_anchor(venue, "order"))
+	hud.say(str(res.get("message", "")), 5.0)
+	_save_now()
+
+
+## The car on its way to the stop that is followed, by itself. False if no road leads there.
+func _drive_on() -> bool:
+	if not ride or not ride.seated: return false
+	var to := wayside.goal()
+	if not to.is_finite() or not ride.go(to): return false
+	_road_on = road != null and road.here != null
+	_resume_at = Vector3.INF
+	return true
+
+
+## + and -: from the speed that it has now, in steps of five. Below the last step the signs count again.
+func nudge_cruise(way: int) -> void:
+	if state() != "car": return
+	var now := cruise
+	if cruise == 0 or not _holds_speed and not ride.driver.driving_itself():
+		now = snappedi(roundi(absf(ride.driver.speed()) / MPH), CRUISE_STEP)
+		# After the brake, + goes back to what was set.
+		if cruise > now and way > 0: now = cruise - CRUISE_STEP
+	set_cruise(now + way * CRUISE_STEP)
+
+
+func set_cruise(mph: int) -> void:
+	var before := cruise
+	cruise = clampi(snappedi(mph, CRUISE_STEP), 0, CRUISE_MOST)
+	if cruise < 10: cruise = 0
+	_holds_speed = cruise > 0
+	if ride: ride.driver.cruise = cruise * MPH
+	if cruise > 0: journey.line.did("cruised")
+	hud.say(Words.line("hud.cruise_off") if cruise == 0 else Words.line("hud.cruise_most") if cruise == CRUISE_MOST and before == cruise else Words.line("hud.cruise_set", {"mph": cruise}), 2.0)
+
+
+# The pedal that keeps the speed while somebody steers by hand.
+func _pedal_for(want: float) -> float:
+	var v := ride.driver.speed()
+	if v > want + 0.3: return 0.0
+	var car: Dictionary = ride.driver.drive.car
+	var pull := minf(car.pull, car.power / car.mass / maxf(v, 1.0))
+	return clampf((car.roll + car.drag * v * v + (want - v) * 0.9) / pull, 0.0, 0.75)
+
+
+## Follows a stop that is still to come. The same again, or "", goes back to the next one.
+func track(stop_id: String) -> void:
+	var stop := journey.line.stop_by_id(stop_id)
+	tracked = "" if stop.is_empty() or tracked == stop_id or journey.line.is_stop_done(stop_id) else stop_id
+	wayside.reset()
+	var now := wayside.tracked()
+	if not now.is_empty(): hud.say(Words.line("way.tracked", {"place": now.name}), 2.5)
+	if ride and ride.seated and ride.driver.driving_itself() and ride.driver.parking_state() == "": _drive_on()
+	_trip_rows_at = -9999
+	_save_now()
+
+
+# No black bars beside the picture, unless the window is so narrow that one would see nothing of the road.
+func _fill_window() -> void:
+	var size := Vector2(get_window().size)
+	if not traveller.open: get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND if size.x >= size.y * 1.2 else Window.CONTENT_SCALE_ASPECT_KEEP
+
+
+func _host_at() -> Vector3:
+	var sh: Shell = shells.get(str(journey.data.get("origin", "")))
+	return sh.anchors.get("host", Vector3.INF) if sh and sh.drawn() else Vector3.INF
+
+
+func _host_says(id: String, words := "", secs := 6.0) -> void:
+	_cued["host:" + id] = true
+	words = words if words else traveller.line("host." + id)
+	hud.say("Your host: " + words, secs)
+	# About fifteen letters in a second.
+	var home: Shell = shells.get(str(journey.data.origin))
+	if home and home.root and home.root.has_method("host_says"): home.root.host_says(minf(secs, words.length() / 15.0))
+
+
+func _host_talks() -> void:
+	var lines: Array = Words.at("host.talk")
+	var n := int(_cued.get("host:talked", 0))
+	_cued["host:talked"] = n + 1
+	_host_says("talk", lines[n % lines.size()], 7.0)
+
+
+# Somebody lives here: a word when the door opens, one on the way out, and another for whoever comes back.
+func _step_host() -> void:
+	var at := _host_at()
+	if not at.is_finite(): return
+	var home := str(journey.data.origin)
+	var sh: Shell = shells[home]
+	var d := walker.body.distance_to(at)
+	var here := state() == "foot" and d < 9.0
+	if sh.root.has_method("host_look"): sh.root.host_look(walker.body + Vector3.UP * 1.5, here and d < 6.0 and sh.door_open())
+	if state() == "car": _rode = true
+	if not here or not sh.door_open(): return
+	if _rode and _cued.has("host:goodbye"):
+		if d < 5.0 and not _cued.has("host:back"): _host_says("back")
+		return
+	var front: Vector3 = sh.anchors.get("front_door", Vector3.INF)
+	if not _cued.has("host:greet"):
+		if d < 6.5: _host_says("greet", "", 4.5)
+	elif not _cued.has("host:goodbye") and front.is_finite() and walker.body.distance_to(front) < 2.6: _host_says("goodbye")
 
 
 # Commit the cut only once the destination exists. Later and the curtain keep processing while play is paused.
@@ -1906,16 +2078,26 @@ func _check_venue_cues() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if traveller.open:
+		traveller.drag(event)
+		return
+	# Held down and dragged, so that the pointer stays free for the panels.
+	if event is InputEventMouseMotion and event.button_mask & (MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT):
 		_looked = 0.0
-		yaw -= event.relative.x * 0.0025
-		pitch = clampf(pitch - event.relative.y * 0.0025, -1.4, 1.4)
+		var turn := 0.0042 * 720.0 / maxf(get_viewport().get_visible_rect().size.y, 360.0) * zoom
+		yaw += event.relative.x * turn
+		pitch = clampf(pitch + event.relative.y * turn, -1.4, 1.4)
 		if state() == "car" and not ride.outside:
 			yaw = clampf(yaw, -2.6, 2.6)
-	elif event is InputEventMouseButton and event.pressed and not OS.has_feature("web"):
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_zoom(0.94 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 0.94)
+	elif event is InputEventPanGesture: _zoom(pow(1.03, event.delta.y))
+	elif event is InputEventMagnifyGesture: _zoom(1.0 / maxf(event.factor, 0.1))
+
+
+func _zoom(by: float) -> void:
+	zoom = clampf(zoom * by, 0.5, 1.35 if state() == "car" else 1.8)
+	shoulder.arm = ARM * clampf(zoom, 0.5, 1.8)
 
 
 # Neighbouring stretches overlap for physics, but only the owner draws the road.
@@ -1950,7 +2132,10 @@ func _process(dt: float) -> void:
 		return
 	if OS.has_feature("web") and not hud.curtain.busy:
 		_poll_web_cmd()
-	if _travelling:
+	if _travelling or _watched:
+		if OS.has_feature("web"): _publish_web_state()
+		return
+	if traveller.step(dt):
 		if OS.has_feature("web"): _publish_web_state()
 		return
 	var blocked := journey.card_open()
@@ -1961,8 +2146,11 @@ func _process(dt: float) -> void:
 		var turn := (1.0 if Input.is_key_pressed(KEY_LEFT) else 0.0) - (1.0 if Input.is_key_pressed(KEY_RIGHT) else 0.0)
 		yaw += turn * dt * 1.8
 		if turn != 0.0: _looked = 0.0
-	var wish := Vector2.ZERO if blocked else hud.keys.way("move", state())
+	var wish := Vector2.ZERO if blocked or _typing else hud.keys.way("move", state())
 	var seated := state() == "car"
+	if wish != Vector2.ZERO and counter.open(): counter.close()
+	var led := pilot.step(dt, wish != Vector2.ZERO or (seated and not blocked and hud.keys.held("brake", "car")))
+	seated = state() == "car"
 	var moved := 0.0
 	var foot_speed := 0.0
 	if ride:
@@ -1981,7 +2169,15 @@ func _process(dt: float) -> void:
 		if _debug_cruise > 0.0 and seated and road != null and road.here != null:
 			_step_debug_cruise(minf(dt, 0.05))
 		else:
-			ride.step(dt, wish if seated else Vector2.ZERO, brake, 0.0, walker.body)
+			var pedals := wish if seated else Vector2.ZERO
+			# Where the car has driven itself to, it stays: the speed is held for a hand on the wheel, not for nobody.
+			var by_itself: bool = ride.driver.driving_itself()
+			if pilot.on or _was_by_itself and not by_itself and wish == Vector2.ZERO: _holds_speed = false
+			_was_by_itself = by_itself
+			if seated and _holds_speed and not by_itself:
+				if brake or wish.y < 0.0: _holds_speed = false
+				elif wish.y == 0.0 and not blocked: pedals.y = _pedal_for(cruise * MPH)
+			ride.step(dt, pedals, brake, 0.0, walker.body)
 		if seated:
 			var missing := _missing_deck()
 			if missing.is_finite():
@@ -1999,7 +2195,9 @@ func _process(dt: float) -> void:
 	if not seated and not blocked:
 		var before := walker.body
 		if wish != Vector2.ZERO: hands.stand()
-		if hands.chair.is_empty() and not (_to_door and _walk_to_door(dt, wish)) and _crossing == "": walker.step(dt, wish, yaw, RUN if hud.keys.held("run", "foot") else WALK)
+		if hands.chair.is_empty() and not (_to_door and _walk_to_door(dt, wish)) and _crossing == "":
+			if led.is_empty(): walker.step(dt, wish, yaw, RUN if hud.keys.held("run", "foot") else WALK)
+			else: walker.step(dt, Vector2(0, 1), atan2(-led.way.x, -led.way.z), led.pace)
 		if _waiting_for_ground(walker.body): walker.place(before)
 		elif dt > 0.0:
 			foot_speed = Vector2(walker.body.x - before.x, walker.body.z - before.z).length() / dt
@@ -2065,7 +2263,9 @@ func _process(dt: float) -> void:
 		_keep_driving(arrived)
 	if not blocked and _cross_scene(): return
 	_check_venue_cues()
+	_step_host()
 	_step_line(dt)
+	wayside.step(dt)
 	_tend_figure()
 	_ahead_step()
 	hud.show_now(dt)
@@ -2230,11 +2430,14 @@ func _sync_camera(dt: float) -> void:
 	if _viewer != Transform3D():
 		camera.global_transform = _viewer
 		return
+	if traveller.open:
+		traveller.film(camera)
+		return
 	if journey.opening_active() and _film(journey.card_index, _shot): return
 	if _filmed != -1: _cut_to(-1)
 	if state() == "car" and ride:
 		camera.global_transform = ride.eye(dt, yaw, pitch)
-		camera.fov = FOV + ride.widens()
+		camera.fov = clampf((FOV + ride.widens()) * minf(zoom, 1.35), 28.0, 92.0)
 		return
 	camera.fov = FOV
 	if not hands.chair.is_empty():
@@ -2265,6 +2468,7 @@ func _be(one: String) -> bool:
 	if you.open(_figure_folder(one)):
 		who = one
 		hands.of(_figure_folder(one))
+		traveller.wear()
 		return true
 	return false
 
@@ -2295,6 +2499,7 @@ func _try_open_figure(one: String, announce := false) -> bool:
 
 
 func _tend_figure() -> void:
+	if Engine.get_process_frames() % 30 == 0: Cast.tend(later, shells.values().filter(func(sh): return sh.drawn()).map(func(sh): return sh.root), traveller.face)
 	var target := _want_who if _want_who != "" else _saved_who
 	if target == "" or target == who or you == null: return
 	if _figure_bringing or Time.get_ticks_msec() < _figure_rests: return
@@ -2390,6 +2595,7 @@ func _way_to_door() -> Array:
 func _let_go() -> void:
 	_resume_at = Vector3.INF
 	hands.clear()
+	wayside.reset()
 	_to_door = false
 	_to_leave = false
 	_door_way = []
@@ -2431,7 +2637,7 @@ func _walk_to_door(dt: float, wish: Vector2) -> bool:
 
 func _show_you(dt: float) -> void:
 	if you == null: return
-	you.visible = not journey.opening_active() and _viewer == Transform3D()
+	you.visible = not journey.opening_active() and (_viewer == Transform3D() or filming)
 	if not you.visible:
 		hands.hide()
 		return
@@ -2518,7 +2724,41 @@ func _poll_web_cmd() -> void:
 		_run_web_cmd(cmd)
 
 
+# What the car's screen on the page asks for: see web/README.md.
+func _run_page_cmd(cmd: String) -> bool:
+	var asked := cmd.get_slice(":", 0)
+	var what := cmd.substr(asked.length() + 1)
+	match asked:
+		"act": act(what)
+		"did": journey.line.did(what)
+		"cruise":
+			if not what.begins_with("set:"): return false
+			set_cruise(int(what.substr(4)))
+		"plate":
+			plate.show_text(what)
+			hud.say(Words.line("plate.done", {"plate": plate.text}), 2.5)
+			_save_now()
+		"track": track(what)
+		"start_at": start_at_stop(what)
+		"music": ears.step_back(what == "duck:1")
+		"focus": _typing = what == "1"
+		"film": _watch(what)
+		"reading": hud.reading = what == "1"
+		"screen": hud.screen = what == "1"
+		"traveller": traveller.run(what)
+		_: return false
+	return true
+
+
+# The page's own opening film. Under it the game stands still and is silent. After a first time it begins in the room, without its own title cards.
+func _watch(what: String) -> void:
+	_watched = what == "on"
+	AudioServer.set_bus_mute(0, _watched)
+	if what == "seen" and journey.opening_active(): act("skip_all")
+
+
 func _run_web_cmd(cmd: String) -> void:
+	if _run_page_cmd(cmd): return
 	if cmd.begins_with("view:"): _view(cmd.split(":"))
 	elif cmd.begins_with("look:"):
 		var parts := cmd.split(":")
@@ -2722,6 +2962,7 @@ func _publish_web_state() -> void:
 		"besideCar": ride != null and not ride.seated and ride.near(walker.body),
 		"view": (ride.view if state() == "car" else "shoulder" if you and over_shoulder else "eyes") if ride else "",
 		"who": who if you else "",
+		"traveller": traveller.for_page(),
 		"hands": hands.words(),
 		"crossing": _crossing,
 		"itself": ride != null and (ride.driver.driving_itself() or _resume_at.is_finite()),
@@ -2760,8 +3001,44 @@ func _publish_web_state() -> void:
 		"albumSize": album.count(), "film": album.film, "showTips": journey.line.lessons_enabled,
 		"nextStop": str(journey.line.current_stop().get("id", "")),
 		"nextStep": journey.line.current_step_key(),
+		"cruiseMph": cruise,
+		"cruiseMost": CRUISE_MOST,
+		"plate": plate.text,
+		"hudTabs": hud.tuck.away().size() == hud.PANELS.size(),
+		"tucked": hud.tuck.away(),
+		"clock": journey.clock_text(),
+		"area": hud.area,
+		"street": hud.street,
+		"autopilot": pilot.on,
+		"cardOpen": card_open(),
+		"lights": _lamps == 1,
+		"windowOpen": hands.answers("window_open"),
+		"gauges": journey.trip.gauges(),
+		"trip": _trip_for_page(),
+		"place": _place_for_page(),
+		"task": {"kind": wayside.task.get("kind", ""), "act": wayside.task.get("act", ""), "step": wayside.task.get("step", "")},
+		"wayLeft": wayside.way.size(),
+		"routeOnMap": wayside._drive.size(),
 	}
+	var spot := _where()
+	if spot.is_finite(): payload.merge({"lat": spot.x, "lon": spot.y})
 	JavaScriptBridge.eval("window.storyState = " + JSON.stringify(payload) + ";")
+
+
+func _trip_for_page() -> Array:
+	if Time.get_ticks_msec() - _trip_rows_at < 1000: return _trip_rows
+	_trip_rows_at = Time.get_ticks_msec()
+	var now := str(wayside.tracked().get("id", ""))
+	var start := {}
+	for row in journey.stop_list(): start[str(row.id)] = bool(row.can_load)
+	_trip_rows = journey.line.stops.map(func(stop): return {"id": stop.id, "name": stop.name, "stamped": journey.line.is_stop_done(str(stop.id)),
+		"canStart": start.get(str(stop.get("checkpoint", stop.id)), false), "tracked": str(stop.id) == now})
+	return _trip_rows
+
+
+func _place_for_page() -> Dictionary:
+	var stop := wayside.tracked()
+	return {} if stop.is_empty() else {"id": stop.id, "name": stop.name, "metres": roundi(wayside.metres())}
 
 
 func _can_save() -> bool:
@@ -2793,6 +3070,11 @@ func snapshot() -> Dictionary:
 		"who": _saved_who if _saved_who in FIGURES else who,
 		"journey": journey.snapshot(),
 		"hands": hands.state(),
+		"tracked": tracked,
+		"plate": plate.text,
+		"traveller": traveller.snapshot(),
+		"cruise": cruise,
+		"tucked": hud.tuck.away() if hud else [],
 	}, true)
 	if road != null and road.here != null:
 		out["stretch"] = road.here.id
@@ -2806,6 +3088,11 @@ func _restore(from: Dictionary) -> void:
 	if from.is_empty():
 		return
 	kept = from
+	tracked = str(from.get("tracked", ""))
+	plate.show_text(str(from.get("plate", Plate.FIRST)))
+	if from.get("tucked") is Array: hud.tuck.put(from.tucked)
+	cruise = clampi(int(from.get("cruise", 0)), 0, CRUISE_MOST)
+	if ride: ride.driver.cruise = cruise * MPH
 	# From before there were four views.
 	if from.get("ride") is Dictionary and not from.ride.has("view"): from.ride.view = "chase"
 	over_shoulder = bool(from.get("over_shoulder", true))
@@ -2819,6 +3106,7 @@ func _restore(from: Dictionary) -> void:
 		_saved_who = ""
 	if from.get("journey") is Dictionary:
 		journey.restore(from.journey)
+	traveller.restore(from.get("traveller"))
 	_direction = -1 if int(from.get("direction", 1)) < 0 else 1
 	hands.restore(from.get("hands"))
 	var saved_stretch := str(from.get("stretch", ""))
@@ -2892,7 +3180,10 @@ func _apply_saved_pose(from: Dictionary) -> void:
 			if shells.has(vid):
 				shells[vid].set_doors_open(town.footing, bool(saved_doors[vid]))
 	if ride and from.get("ride") is Dictionary:
-		ride.restore(from.ride, from.get("at", walker.body), road.clear if road else Callable())
+		# There is one car here, with its plate, its screen and its window. It is moved and not opened anew, which would take them away.
+		var stood: Dictionary = from.ride.duplicate()
+		stood.erase("folder")
+		ride.restore(stood, from.get("at", walker.body), road.clear if road else Callable())
 	var at = from.get("at")
 	if at is Vector3 and at.is_finite() and not is_nan(town.footing.floor_height_at(at)):
 		walker.place(at)
@@ -3079,6 +3370,7 @@ func _serve_parked_car() -> void:
 		_refused_stops[str(_auto_stop.id)] = true
 		hud.say("No space near %s · Driving on" % str(_auto_stop.name), 4.5)
 		return
+	if pilot.visit(_auto_stop, _auto_need): return
 	var res := journey.use_service(_auto_stop, _auto_need)
 	_auto_succeeded = bool(res.get("ok", false)) and (journey.trip.is_charging() or bool(res.get("gained", false)))
 	_sync_clock_light(true)
@@ -3302,7 +3594,38 @@ func _step_line(dt: float) -> void:
 	_line_last_yaw = yaw
 	_line_last_pitch = pitch
 	_line_last_pos = walker.body
+	_leave_behind()
+	_come_to_tracked()
 	journey.step_line(minf(dt, 0.1))
+
+
+# Breakfast that was taken along is eaten on the road. Whoever has paid and drives off is not sent back to the table.
+func _leave_behind() -> void:
+	if state() != "car" or Engine.get_process_frames() % 30 != 0: return
+	var stop := journey.line.current_stop()
+	var venue := str(stop.get("venue", ""))
+	if venue == "" or not journey.paid_venues.has(venue): return
+	var at := venue_anchor(venue, "door")
+	if at.is_finite() and walker.body.distance_to(at) > 400.0 and not journey.line.is_stop_done(str(stop.id)): journey.line.leave_open(str(stop.id))
+
+
+# Whoever follows a later stop and gets there has left out what lies before it. From here on it is the next one, with all that there is to do.
+func _come_to_tracked() -> void:
+	if tracked == "" or Engine.get_process_frames() % 30 != 0 or _travelling: return
+	var stop := journey.line.stop_by_id(tracked)
+	if stop.is_empty() or journey.line.is_stop_done(tracked):
+		tracked = ""
+		return
+	var pin: Dictionary = journey.pin_for_stop(stop)
+	if pin.elsewhere or not pin.at.is_finite() or str(pin.stretch) != "" and (road == null or road.here == null or str(pin.stretch) != road.here.id): return
+	if Vector2(walker.body.x - pin.at.x, walker.body.z - pin.at.z).length() > maxf(pin.radius, 45.0): return
+	for one: Dictionary in journey.line.stops:
+		if str(one.id) == tracked: break
+		if not journey.line.is_stop_done(str(one.id)): journey.line.leave_open(str(one.id))
+	tracked = ""
+	wayside.reset()
+	_trip_rows_at = -9999
+	_save_now()
 
 
 func _ask_line(words: PackedStringArray) -> bool:

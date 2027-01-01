@@ -5,6 +5,8 @@ extends Node3D
 signal finished(how: String)
 
 const Pictures := preload("../pictures.gd")
+const Worn := preload("looks.gdshader")
+const Strands := preload("looks_strands.gdshader")
 const HALF_TURN := Basis(Vector3.UP, PI)
 const ONLY := GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 const ON := GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -130,6 +132,63 @@ func open(folder: String) -> bool:
 	return true
 
 
+## Other colours for the figure that is open now; another figure has to be dressed again. `sheet` tells of each picture (body, head, opacity) which part
+## a spot of it belongs to: {"parts": Texture2D with a part in each channel, "of": ["skin", "top", ...], "mean": [[r, g, b], ...] in light,
+## "folds": [stops from its darkest folds to its brightest seams, ...]}.
+## `colours` has a Color for each part that is to change. The rest stays as it was scanned. `feel` may say of a part how it takes a colour:
+## {"hues": 1 if the picture's own hues count, "folds": the deepest wanted, "bright": its brightest spot as a share of the colour}.
+## The shaders are the same with and without colours, so that a change never waits for one.
+func dress(sheet: Dictionary, colours := {}, feel := {}) -> bool:
+	for part in _parts:
+		if not sheet.get(_kind(part), {}).get("parts") is Texture2D: return false
+	for part in _parts:
+		var kind := _kind(part)
+		var told: Dictionary = sheet[kind]
+		var mat := part.get_surface_override_material(0) as ShaderMaterial
+		if mat == null:
+			var was := part.mesh.surface_get_material(0) as StandardMaterial3D
+			mat = ShaderMaterial.new()
+			mat.shader = Strands if kind == "opacity" else Worn
+			mat.set_shader_parameter("picture", was.albedo_texture)
+			mat.set_shader_parameter("roughness", was.roughness)
+			mat.set_shader_parameter("specular", was.metallic_specular)
+			if was.normal_enabled:
+				mat.set_shader_parameter("relief", was.normal_texture)
+				mat.set_shader_parameter("relief_depth", was.normal_scale)
+			part.set_surface_override_material(0, mat)
+		mat.set_shader_parameter("parts", told.parts)
+		var paint := PackedVector4Array()
+		var middle := PackedVector4Array()
+		var depth := PackedVector2Array()
+		for i in 4:
+			var id: String = told.of[i] if i < told.of.size() else ""
+			var way: Dictionary = feel.get(id, {})
+			var mean: Array = told.mean[i] if i < told.mean.size() else [1, 1, 1]
+			var to: Color = colours[id].srgb_to_linear() if colours.get(id) is Color else Color(0, 0, 0, 0)
+			paint.append(Vector4(to.r, to.g, to.b, to.a))
+			middle.append(Vector4(mean[0], mean[1], mean[2], way.get("hues", 0.0)))
+			# Cloth that was scanned with black folds takes a light colour badly: no deeper than wanted, in stops.
+			var folds: float = told.get("folds", [])[i] if i < told.get("folds", []).size() else 0.0
+			depth.append(Vector2(minf(1.0, way.folds / folds) if way.has("folds") and folds > 0.0 else 1.0, way.get("bright", 4.0)))
+		mat.set_shader_parameter("paint", paint)
+		mat.set_shader_parameter("middle", middle)
+		mat.set_shader_parameter("depth", depth)
+	return true
+
+
+## Light from one side for a figure that is dressed, where a lamp would cost new shaders: how much, and where it comes from in the world. Black ends it.
+func glow(light: Vector3, from := Vector3.BACK) -> void:
+	for part in _parts:
+		var mat := part.get_surface_override_material(0) as ShaderMaterial
+		if mat == null: continue
+		mat.set_shader_parameter("glow", light)
+		mat.set_shader_parameter("glow_from", from.normalized())
+
+
+func _kind(part: MeshInstance3D) -> String:
+	return part.mesh.surface_get_material(0).resource_name.get_slice("_", 1)
+
+
 # The sun casts the moving silhouette. A short diffuse shadow stays under
 # the soles indoors too, where there may be no shadow map.
 func _contact() -> MeshInstance3D:
@@ -177,6 +236,16 @@ func step(dt: float, now: Dictionary) -> void:
 	_show(now.get("seen", "all"))
 	_shade.visible = how == "foot"
 	match how:
+		"astride":
+			var pillion: bool = now.get("pillion", false)
+			var seat: Dictionary = car.sheet.get("pillion" if pillion else "rider", {}) if car else now.get("rider", {})
+			if seat:
+				var bars := Transform3D.IDENTITY
+				if car:
+					at *= car.springs.body()
+					var fork: Dictionary = car._fork()
+					if fork and not pillion: bars = car.about(_point(fork.pivot), _point(fork.axis), car.bar_angle(fork))
+				_astride(at, seat, bars)
 		"car":
 			if car: at *= car.springs.body()
 			_actor.global_transform = at * Transform3D(HALF_TURN, Vector3.ZERO)
@@ -187,6 +256,8 @@ func step(dt: float, now: Dictionary) -> void:
 			_anim.advance(dt)
 		"foot":
 			_walk(dt, at, now)
+			# Turned to be looked at, as on a plate: no steps, and the soles stay where they are to each other.
+			if now.has("spin"): _actor.global_transform = at * Transform3D(Basis(Vector3.UP, now.spin)) * at.affine_inverse() * _actor.global_transform
 		"in", "out":
 			if _how != how:
 				_crossed = 0.0
@@ -206,6 +277,66 @@ func step(dt: float, now: Dictionary) -> void:
 	if not _transfer.is_empty() and _crossed >= CROSSING:
 		_close()
 		finished.emit(how)
+
+
+static func _point(p: Array, side := 1.0) -> Vector3:
+	return Vector3(side * p[0], p[1], p[2])
+
+
+# Sheet coordinates face -Z. Fit in skeleton space so a bank, a sloping
+# road and the player's scale move all four contacts and the seat together.
+func _astride(at: Transform3D, seat: Dictionary, bars: Transform3D) -> void:
+	rig.reset_bone_poses()
+	_actor.global_transform = at * Transform3D(HALF_TURN.scaled(Vector3.ONE * _sheet.scale), Vector3.ZERO)
+	var pelvis := rig.find_bone("Bip01_Pelvis")
+	_actor.global_position += at * _point(seat.hip) - rig.to_global(rig.get_bone_global_pose(pelvis).origin)
+	var local := rig.global_transform.affine_inverse() * at
+	var spine := rig.find_bone("Bip01_Spine")
+	var pitch := Basis(local.basis.x.normalized(), -deg_to_rad(seat.get("lean", 0.0)))
+	var neck := rig.find_bone("Bip01_Neck")
+	var upright := rig.get_bone_global_pose(neck).basis
+	_rotate(spine, pitch * rig.get_bone_global_pose(spine).basis)
+	_rotate(neck, upright)
+	for i in 2:
+		var side := -1.0 if i == 0 else 1.0
+		var prefix := "Bip01_L_" if i == 0 else "Bip01_R_"
+		var leg := _legs[i]
+		var knee := Vector3(side * seat.get("knees", 0.18), 0.8, -1)
+		_reach(leg.hip, leg.shin, leg.foot, local * _point(seat.feet, side), local.basis * knee)
+		var upper := rig.find_bone(prefix + "UpperArm")
+		var arm := rig.find_bone(prefix + "Forearm")
+		var hand := rig.find_bone(prefix + "Hand")
+		var elbow := local.basis * Vector3(side * 0.55, -1, 0.25)
+		if not seat.has("grips"):
+			_reach(upper, arm, hand, local * _point(seat.hands, side), elbow)
+			continue
+		# As in tools/people/crowd.py hold(): the bar runs toward the
+		# thumb, just under the knuckles. Use this hand's measured span.
+		var a := rig.get_bone_rest(rig.find_bone(prefix + "Finger1")).origin
+		var b := rig.get_bone_rest(rig.find_bone(prefix + "Finger4")).origin
+		var span := (a + b) * 0.5
+		var grip := local * bars
+		var along := -(grip.basis * _point(seat.get("bar", [1, 0, 0]), side)).normalized()
+		var out := (grip.basis * Vector3(0, 0.98, 0.20)).slide(along).normalized()
+		var over := along.cross(out) * side
+		var wrist: Vector3 = grip * _point(seat.grips, side) + out * ((seat.get("tube", 0.017) + 0.017) * grip.basis.y.length()) - over * span.length() * 0.82
+		_reach(upper, arm, hand, wrist, elbow)
+		var axes := Basis(span, a - b, span.cross(a - b)).orthonormalized()
+		var target := Basis(over, along, over.cross(along)) * axes.transposed()
+		# Share the twist about the forearm with the wrist without moving
+		# the grip. Project the swing-twist quaternion onto the elbow axis.
+		var elbow_pose := rig.get_bone_global_pose(arm)
+		var wrist_pose := rig.get_bone_global_pose(hand)
+		var axis := (wrist_pose.origin - elbow_pose.origin).normalized()
+		var delta := (target * wrist_pose.basis.inverse()).get_rotation_quaternion()
+		var angle := 2.0 * atan2(Vector3(delta.x, delta.y, delta.z).dot(axis), delta.w)
+		_rotate(arm, Basis(axis, wrapf(angle, -PI, PI) * 0.5) * elbow_pose.basis)
+		_rotate(hand, target)
+		var fold := over.cross(-out).normalized()
+		for finger in range(1, 5):
+			for joint in 3:
+				var bone := rig.find_bone(prefix + "Finger%d%s" % [finger, ["", "1", "2"][joint]])
+				_rotate(bone, Basis(fold, deg_to_rad([48, 62, 42][joint])) * rig.get_bone_global_pose(bone).basis)
 
 
 ## Complete the current crossing immediately, even if the caller stops stepping.
@@ -397,30 +528,32 @@ func _walk(dt: float, at: Transform3D, now: Dictionary) -> void:
 # Two-link solve in skeleton space. Keep the captured ankle orientation so
 # the heel can rise around the planted toe.
 func _plant(leg: Leg, delta: Vector3, ahead: Vector3) -> void:
-	var thigh := rig.get_bone_global_pose(leg.hip)
-	var shin := rig.get_bone_global_pose(leg.shin)
-	var shoe := rig.get_bone_global_pose(leg.foot)
+	var inverse := rig.global_basis.inverse()
+	_reach(leg.hip, leg.shin, leg.foot, rig.get_bone_global_pose(leg.foot).origin + inverse * delta, inverse * ahead, true)
+
+
+func _reach(first: int, middle: int, end: int, goal: Vector3, forward: Vector3, captured := false) -> void:
+	var thigh := rig.get_bone_global_pose(first)
+	var shin := rig.get_bone_global_pose(middle)
+	var shoe := rig.get_bone_global_pose(end)
 	var a := thigh.origin
 	var b := shin.origin
 	var c := shoe.origin
-	var inverse := rig.global_basis.inverse()
-	var goal := c + inverse * delta
 	var axis := (goal - a).normalized()
 	var upper := a.distance_to(b)
 	var lower := b.distance_to(c)
 	var dist := clampf(a.distance_to(goal), absf(upper - lower) + 0.0001, upper + lower - 0.0001)
 	var along := (upper * upper + dist * dist - lower * lower) / (2.0 * dist)
 	var pole := (b - a).slide((c - a).normalized())
-	var forward := inverse * ahead
-	if pole.dot(forward) < 0.008: pole = forward
+	if not captured or pole.dot(forward) < 0.008: pole = forward
 	var knee := a + axis * along + pole.slide(axis).normalized() * sqrt(maxf(0, upper * upper - along * along))
 	thigh.basis = Basis(Quaternion((b - a).normalized(), (knee - a).normalized())) * thigh.basis
-	_rotate(leg.hip, thigh.basis)
-	shin = rig.get_bone_global_pose(leg.shin)
-	var moved := rig.get_bone_global_pose(leg.foot).origin
+	_rotate(first, thigh.basis)
+	shin = rig.get_bone_global_pose(middle)
+	var moved := rig.get_bone_global_pose(end).origin
 	shin.basis = Basis(Quaternion((moved - shin.origin).normalized(), (goal - shin.origin).normalized())) * shin.basis
-	_rotate(leg.shin, shin.basis)
-	_rotate(leg.foot, shoe.basis)
+	_rotate(middle, shin.basis)
+	_rotate(end, shoe.basis)
 
 
 func _rotate(bone: int, target: Basis) -> void:

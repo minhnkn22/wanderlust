@@ -5,6 +5,7 @@ const Line := preload("res://addons/anka_world/journey/line.gd")
 var ok := true
 var count := 0
 var ride = null
+var road = null
 
 
 func check(value: bool, what: String) -> void:

@@ -57,13 +57,17 @@ One row for each source. "Use" is measured, stand-in, estimated or reference onl
 | Needles and leaves on the ground | Poly Haven: Forest Leaves 04, by Rob Tuytel | polyhaven.com, `game/assets/scans/polyhaven.json` | 2021 | CC0 1.0 | stand-in |
 | Their colour | Wikimedia Commons: "Pfeiffer Big Sur State Park - tree round 01" (below redwoods, red to green to blue as 2.4 to 1 to 0.46) and "California State Route 1 crosses Big Sur River 01" (below alders, 1.1 to 1 to 0.9) | commons.wikimedia.org | looked at on 25 December 2026 | not part of the game | hue read from one spot each, in the light of that hour, and evened out by eye |
 | The visitors and how they move | Microsoft Rocketbox | github.com/microsoft/Microsoft-Rocketbox, `game/assets/people/lookout/CREDITS.md` | 2020 | MIT, its notice must come with the game | real bodies and recorded motions, other people than those who stood there |
+| Private people in the owner's own build | the owner's studio | not in this repository: [CAST.md](CAST.md) | 2026 to 2027 | not licensed to anybody | synthetic faces. Bodies and recorded motions from Microsoft Rocketbox (MIT) |
 | The birds | People who recorded them for iNaturalist, near San Jose and Santa Cruz | `game/assets/sounds/central_california/CREDITS.md`, with a page for each | 2012 to 2026 | CC0 | a bird of the right kind and region, not one from here |
 | How loud the sea is | Tollefsen and Byrne, Dependence of Airborne Surf Noise on Wave Height, Canadian Acoustics 39 (3) | https://jcaa.caa-aca.ca/index.php/jcaa/article/view/2485 | 2011 | figures read off, nothing copied | spectra of waves of 0.4 to 1.5 m, 20 m from the high-water mark. Their weighting with A, the line through them and the 30 m to the break are ours |
 | The cars, sounds | Atum World, and the makers named in `CREDITS.md` of each car | `game/assets/cars`, `game/assets/sounds/everyday` | 2026 | the credits beside them | as said there |
 | The room on Dewey Street: wood, plaster, cotton, concrete, stucco, asphalt and shingles | Poly Haven, ambientCG, named in `sources/venues/sm_dewey/surfaces.py` | polyhaven.com, ambientcg.com | 2026 | CC0 1.0 | stand-in |
 | The room on Dewey Street: its sizes and what stands in it | pictures its host has published, looked at on 27 December 2026, not kept | [how](sources/venues/sm_dewey/README.md) | 2026 | reference only, not part of the game | measured by known objects |
 | The bend of Dewey Street: ground, roofs, crowns, poles | USGS 3DEP laser points, `CA_LosAngeles_1_B23` | https://s3-us-west-2.amazonaws.com/usgs-lidar-public | 2023 | public domain | measured |
-| The bend of Dewey Street: kerbs, paint, medians | USDA NAIP, aerial photograph at 0.6 m | see there | 2022 | public domain | traced |
+| The bend of Dewey Street: kerbs, paint, medians, colours of the ground, state of the shrubs | USDA NAIP, aerial photographs at 0.6 m, `m_3411861_sw_11_060_20220511` and `m_3411861_sw_11_060_20240506` | served by Microsoft Planetary Computer, [how](sources/venues/sm_dewey/survey.py) | 11 May 2022, 6 May 2024 | public domain | traced, and colours read off |
+| The bend of Dewey Street: leaves | ambientCG, LeafSet013, 022, 024 | ambientcg.com | 2026 | CC0 1.0 | stand-in: scans of other plants, in the tones of these |
+| The lane before Bubuey's: ivy and trees | ambientCG, LeafSet013, 022, 024 | ambientcg.com | 2026 | CC0 1.0 | stand-in: scans of other plants, in the tones of these |
+| Letters on the signs of Dewey Street and of the lane before Bubuey's | Aileron, by Sora Sagano, as it comes with Pillow | | 2026 | CC0 1.0 | as it is |
 | The bend of Dewey Street: outlines of houses | Los Angeles County, `LARIAC_Buildings_2020` | https://public.gis.lacounty.gov/public/rest/services/LACounty_Dynamic/LARIAC_Buildings_2020/MapServer/0 | 2020 | licence to copy, adapt and use commercially, without the county's endorsement or warranty ([its terms](https://egis-lacounty.hub.arcgis.com/pages/terms-of-use), read 27 December 2026) | measured |
 | The streets from Dewey Street to Berkeley Street: kerbs, islands, paint; colours of the ground | USDA NAIP, aerial photograph at 0.6 m, tile m_3411861_sw_11_060_20220511 | [sources/streets/sm](sources/streets/sm/README.md) | 11 May 2022 | public domain | traced, and colours without cars, crowns and shade |
 | The streets from Dewey Street to Berkeley Street: ground, roofs and heights of 1,028 houses | USGS 3DEP laser points, `CA_LosAngeles_1_B23` | https://s3-us-west-2.amazonaws.com/usgs-lidar-public | 2023 | public domain | measured; walls, windows and paint are invented |
@@ -87,5 +91,21 @@ One row for each source. "Use" is measured, stand-in, estimated or reference onl
 | Fort Point: the fort's brick, its windows and gun ports, boulders, posts and chain | made here from numbers | sources/stretches/sf_gate/fort.py, shore.py | 2026 | this project's | counted and judged in the two photographs; each stone's place invented |
 
 | Highway 1 service stops (charging, fuel, restrooms along the 15 stretches, `game/data/services.json`) | OpenStreetMap contributors via Overpass API | https://www.openstreetmap.org/copyright | 2026 | ODbL 1.0 | coordinates projected; real brands replaced with invented names |
+
+## Photographs of the trip guide
+
+| What | Maker | Address | Date | Licence | Use |
+| --- | --- | --- | --- | --- | --- |
+| 68 photographs of the real places, `web/guide/*.webp` | the photographers, each named beside the picture in the game and in [the guide's sources](web/guide/SOURCES.md) | Wikimedia Commons, file pages in the same list | read 1 January 2027 | CC BY 2.0 to 4.0, CC BY-SA 2.0 to 4.0, CC0 1.0 or public domain, as listed for each | made smaller (960 pixels at most) and packed as WebP, not cropped or retouched; those under CC BY-SA stay under it |
+| The stories of 69 real places, `web/data/places.json` | written here | the pages linked with each story | read 1 January 2027 | this project's words; facts from the linked pages | no picture of the café is kept, its own gallery is only linked |
+| The line of the coast and the road on the trip map, `web/data/route.json` | drawn by `web/make/route.py`: the land from Natural Earth 1:10m, the road from this project's own route (OpenStreetMap contributors) | naturalearthdata.com; `sources/through/stops.json` | 2027 | public domain; ODbL 1.0 | much simplified |
+| Inter and Barlow, `web/fonts` | The Inter Project Authors; The Barlow Project Authors | the same files as in `game/addons/anka_world/interface/fonts` | 2026 | SIL Open Font License 1.1, texts beside them | letters of the screen |
+
+## Opening film
+
+| What | Maker | Address | Date | Licence | Use |
+| --- | --- | --- | --- | --- | --- |
+| "Sunset Plains", the music of the opening film | Yoiyami | https://opengameart.org/content/sunset-plains | read 1 January 2027 | CC0 1.0 | its beginning, faded and made quieter, in `web/film/film.mp4` |
+| The pictures of the film | this project, filmed out of the game by `tools/film.gd` | `tools/film_shots.json` | 2027 | this project | cut and graded by `tools/film.py` |
 
 Map services and data available from U.S. Geological Survey, National Geospatial Program.

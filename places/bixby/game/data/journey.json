@@ -7,11 +7,7 @@
   "destination": "sf/golden-gate",
   "finish_view": "Golden Gate Bridge · Fort Point",
   "route_miles_reference": 452,
-  "venues": [
-    "res://data/venues/sm_dewey.json",
-    "res://data/venues/sm_bubueys.json",
-    "res://data/venues/sf_golden_gate.json"
-  ],
+  "venues": ["res://data/venues/sm_dewey.json", "res://data/venues/sm_bubueys.json", "res://data/venues/sf_golden_gate.json"],
   "start": {
     "name": "traveller",
     "hour": 8.1,
@@ -26,7 +22,13 @@
   },
   "trip": {
     "cut_speed_mps": 24.0,
-    "skip_leaves": {"battery": 60, "food": 55, "water": 55, "comfort": 60, "energy": 50},
+    "skip_leaves": {
+      "battery": 60,
+      "food": 55,
+      "water": 55,
+      "comfort": 60,
+      "energy": 50
+    },
     "currency": {
       "symbol": "$",
       "minor_unit": 100,
@@ -158,29 +160,73 @@
         "name": "Sea salt chips",
         "price": 225,
         "portions": 1,
-        "per_portion": {"food": 32.0, "water": -3.0}
+        "per_portion": {
+          "food": 32.0,
+          "water": -3.0
+        }
       },
       "water": {
         "action": "sip",
         "name": "Spring water",
         "price": 175,
         "portions": 4,
-        "per_portion": {"water": 11.0, "comfort": -1.75}
+        "per_portion": {
+          "water": 11.0,
+          "comfort": -1.75
+        }
       },
       "meal": {
         "action": "eat",
         "name": "Fresh meal",
         "price": 875,
         "portions": 3,
-        "per_portion": {"food": 24.0}
+        "per_portion": {
+          "food": 24.0
+        }
       },
       "coffee": {
         "action": "sip",
         "name": "Cold brew",
         "price": 350,
         "portions": 3,
-        "per_portion": {"water": 6.0, "comfort": -4.333333333333333},
+        "per_portion": {
+          "water": 6.0,
+          "comfort": -4.333333333333333
+        },
         "caffeine": true
+      },
+      "tea": {
+        "action": "sip",
+        "name": "Tea",
+        "price": 375,
+        "portions": 3,
+        "per_portion": {
+          "water": 8.0,
+          "comfort": -3.0
+        },
+        "caffeine": true
+      },
+      "smoothie": {
+        "action": "sip",
+        "name": "Smoothie",
+        "price": 1150,
+        "portions": 3,
+        "per_portion": {
+          "water": 7.0,
+          "food": 9.0,
+          "comfort": -3.0
+        }
+      },
+      "drink": {
+        "action": "sip",
+        "name": "Warm drink",
+        "price": 400,
+        "portions": 3,
+        "per_portion": {
+          "water": 7.0,
+          "food": 4.0,
+          "comfort": -3.0
+        }
       }
     }
   },
@@ -190,21 +236,25 @@
     "sf": "San Francisco"
   },
   "traffic": [
-    {"folder":"res://assets/cars/wrangler_jk","paints":["#3d4d45","#e8e2d7","#28343f","#9b3727","#504f4a"]},
-    {"folder":"res://assets/cars/defender_110","paints":["#9d9b87","#30423d","#433f3b","#7d8587","#e6e4d7"]},
-    {"folder":"res://assets/cars/model_y","paints":["#393e43","#e8e8e3","#852322","#2a3750"]}
+    {
+      "folder": "res://assets/cars/wrangler_jk",
+      "paints": ["#3d4d45", "#e8e2d7", "#28343f", "#9b3727", "#504f4a"]
+    },
+    {
+      "folder": "res://assets/cars/defender_110",
+      "paints": ["#9d9b87", "#30423d", "#433f3b", "#7d8587", "#e6e4d7"]
+    },
+    {
+      "folder": "res://assets/cars/model_y",
+      "paints": ["#393e43", "#e8e8e3", "#852322", "#2a3750"]
+    }
   ],
   "connections": "res://data/through/connections.json",
   "scenes": {
     "central": {
       "label": "Highway 1 · Big Sur",
       "area": "Big Sur",
-      "areas_m": [
-        [0, "Big Sur"],
-        [300, "Gorda"],
-        [37600, "Julia Pfeiffer Burns"],
-        [51200, "Big Sur River"]
-      ],
+      "areas_m": [[0, "Big Sur"], [300, "Gorda"], [37600, "Julia Pfeiffer Burns"], [51200, "Big Sur River"]],
       "road": "res://data/through/central/index.json",
       "stretches": "res://data/through/central",
       "profile": "res://data/through/appearance.json",
@@ -214,11 +264,7 @@
       "way": 1,
       "shadows": true,
       "passing": 10,
-      "parcels": [
-        "res://assets/cars/wrangler_jk",
-        "res://assets/cars/defender_110",
-        "res://assets/plants/big_sur"
-      ],
+      "parcels": ["res://assets/cars/wrangler_jk", "res://assets/cars/defender_110", "res://assets/plants/big_sur"],
       "venues": [],
       "extras": []
     },
@@ -234,16 +280,21 @@
       "way": 1,
       "shadows": true,
       "passing": 10,
-      "parcels": [
-        "res://assets/cars/wrangler_jk",
-        "res://assets/cars/defender_110",
-        "res://assets/plants/big_sur"
-      ],
+      "parcels": ["res://assets/cars/wrangler_jk", "res://assets/cars/defender_110", "res://assets/plants/big_sur"],
       "venues": [],
       "extras": [],
       "options": {
         "speed": 10.0,
-        "lighting": {"city":true,"cover":"U","spacing":39,"out":1.45,"height":8.6,"arm":2.15,"tone":"ffd8a8","energy":23}
+        "lighting": {
+          "city": true,
+          "cover": "U",
+          "spacing": 39,
+          "out": 1.45,
+          "height": 8.6,
+          "arm": 2.15,
+          "tone": "ffd8a8",
+          "energy": 23
+        }
       },
       "ocean": false,
       "verge": false
@@ -251,36 +302,12 @@
     "south": {
       "label": "Pacific Coast Highway",
       "area": "Malibu",
-      "areas_m": [
-        [0, "Santa Monica"],
-        [2600, "Pacific Palisades"],
-        [12100, "Malibu"],
-        [37400, "Western Malibu"],
-        [44700, "Ventura Coast"],
-        [49300, "Point Mugu"],
-        [56000, "Oxnard Plain"],
-        [79100, "Ventura"],
-        [91800, "Rincon"],
-        [117300, "Santa Barbara"],
-        [150300, "Gaviota Coast"],
-        [182300, "Gaviota Pass"],
-        [189800, "Santa Ynez Mountains"],
-        [209800, "Lompoc Valley"],
-        [227300, "Purisima Hills"],
-        [245200, "Santa Maria Valley"],
-        [283200, "Pismo Beach"],
-        [301200, "San Luis Obispo"],
-        [328200, "Morro Bay"],
-        [346200, "Estero Bluffs"],
-        [372200, "San Simeon"],
-        [394300, "Ragged Point"],
-        [402300, "Big Sur"]
-      ],
+      "areas_m": [[0, "Santa Monica"], [2600, "Pacific Palisades"], [12100, "Malibu"], [37400, "Western Malibu"], [44700, "Ventura Coast"], [49300, "Point Mugu"], [56000, "Oxnard Plain"], [79100, "Ventura"], [91800, "Rincon"], [117300, "Santa Barbara"], [150300, "Gaviota Coast"], [182300, "Gaviota Pass"], [189800, "Santa Ynez Mountains"], [209800, "Lompoc Valley"], [227300, "Purisima Hills"], [245200, "Santa Maria Valley"], [283200, "Pismo Beach"], [301200, "San Luis Obispo"], [328200, "Morro Bay"], [346200, "Estero Bluffs"], [372200, "San Simeon"], [394300, "Ragged Point"], [402300, "Big Sur"]],
       "road": "res://data/through/south/index.json",
       "stretches": "res://data/through/south",
       "profile": "res://data/through/appearance.json",
       "place": "res://data/place.json",
-      "landmarks": ["res://story/places/malibu_landing.gd","res://story/places/pier_parking.gd"],
+      "landmarks": ["res://story/places/malibu_landing.gd", "res://story/places/pier_parking.gd"],
       "canopy": "res://assets/plants/southern_coast",
       "latitude": 34.023,
       "wear_start": 13660.52,
@@ -290,35 +317,14 @@
       "shadows": true,
       "passing": 10,
       "charging_post": "res://assets/forecourt/charging_post",
-      "parcels": [
-        "res://assets/forecourt/charging_post",
-        "res://assets/cars/wrangler_jk",
-        "res://assets/cars/defender_110",
-        "res://assets/plants/southern_coast",
-        "res://data/story/malibu_landing",
-        "res://data/story/malibu_parking"
-      ],
+      "parcels": ["res://assets/forecourt/charging_post", "res://assets/cars/wrangler_jk", "res://assets/cars/defender_110", "res://assets/plants/southern_coast", "res://data/story/malibu_landing", "res://data/story/malibu_parking"],
       "venues": [],
       "extras": []
     },
     "north": {
       "label": "Cabrillo Highway",
       "area": "Monterey Bay",
-      "areas_m": [
-        [0, "Garrapata"],
-        [8700, "Point Lobos"],
-        [13000, "Monterey Peninsula"],
-        [38000, "Monterey Bay"],
-        [77000, "Santa Cruz"],
-        [99000, "Davenport Coast"],
-        [130000, "San Mateo Coast"],
-        [164000, "Half Moon Bay"],
-        [180600, "Montara"],
-        [185000, "Devil’s Slide"],
-        [188600, "Pacifica"],
-        [195800, "Daly City"],
-        [208000, "San Francisco"]
-      ],
+      "areas_m": [[0, "Garrapata"], [8700, "Point Lobos"], [13000, "Monterey Peninsula"], [38000, "Monterey Bay"], [77000, "Santa Cruz"], [99000, "Davenport Coast"], [130000, "San Mateo Coast"], [164000, "Half Moon Bay"], [180600, "Montara"], [185000, "Devil’s Slide"], [188600, "Pacifica"], [195800, "Daly City"], [208000, "San Francisco"]],
       "road": "res://data/through/north/index.json",
       "stretches": "res://data/through/north",
       "profile": "res://data/through/appearance.json",
@@ -330,12 +336,7 @@
       "shadows": true,
       "passing": 10,
       "charging_post": "res://assets/forecourt/charging_post",
-      "parcels": [
-        "res://assets/forecourt/charging_post",
-        "res://assets/cars/wrangler_jk",
-        "res://assets/cars/defender_110",
-        "res://assets/plants/big_sur"
-      ],
+      "parcels": ["res://assets/forecourt/charging_post", "res://assets/cars/wrangler_jk", "res://assets/cars/defender_110", "res://assets/plants/big_sur"],
       "venues": [],
       "extras": []
     },
@@ -345,7 +346,13 @@
       "town": "res://data/story/sm",
       "shadows": true,
       "venues": ["sm/dewey", "sm/bubueys"],
-      "extras": [{"id": "sm/streets", "shell": "res://story/places/sm_streets.tscn", "at": [0, 0, 0]}],
+      "extras": [
+        {
+          "id": "sm/streets",
+          "shell": "res://story/places/sm_streets.tscn",
+          "at": [0, 0, 0]
+        }
+      ],
       "on_the_way": ["res://data/story/sm_homes_2", "res://data/story/sm_homes_3", "res://data/story/sm_homes_4", "res://data/story/sm_homes_5", "res://data/story/sm_homes_6", "res://data/story/sm_homes_7", "res://data/story/sm_houses_olympic", "res://data/story/sm_street_olympic", "res://data/story/sm_houses_shore", "res://data/story/sm_street_shore", "res://data/story/sm_bluff", "res://data/story/sm_sea"]
     },
     "big_sur": {
@@ -361,11 +368,7 @@
       "way": -1,
       "shadows": true,
       "passing": 10,
-      "parcels": [
-        "res://assets/cars/wrangler_jk",
-        "res://assets/cars/defender_110",
-        "res://assets/plants/big_sur"
-      ],
+      "parcels": ["res://assets/cars/wrangler_jk", "res://assets/cars/defender_110", "res://assets/plants/big_sur"],
       "venues": [],
       "extras": []
     },
@@ -404,116 +407,101 @@
     }
   },
   "drives": {
-    "coast": {"scene":"sm", "from":"incline", "hour":9.6, "view":"hood", "next":"pch"},
-    "sunset": {"scene":"big_sur", "stretch":"bixby", "at":[227,96,421], "hour":18.805, "view":"hood", "next":"bixby"},
-    "mist": {"scene":"big_sur", "stretch":"bixby", "at":[233,152,1324], "hour":6.48, "view":"seat", "next":"bixby"},
-    "malibu": {"scene":"south", "stretch":"south_004", "at":[-130.813,6.61,-134.604], "hour":17.27, "view":"hood", "next":"cross-creek"},
-    "mugu": {"scene":"south", "stretch":"south_015", "at":[50.249,10.901,489.297], "hour":18.44, "view":"hood", "next":"santa-barbara"},
-    "carmel": {"scene":"north", "hour":17.94, "view":"hood", "next":"point-lobos"},
-    "city": {"scene":"city", "hour":18.28, "view":"chase", "next":"bush"},
-    "night": {"scene":"city", "stretch":"city_nob_hill", "at":[435.639,66.049,-82.975], "hour":21.55, "view":"hood", "next":"bush"},
-    "bridge": {"scene":"sf", "hour":18.86, "view":"seat", "next":"fort-point"}
+    "coast": {
+      "scene": "sm",
+      "from": "incline",
+      "hour": 9.6,
+      "view": "hood",
+      "next": "pch"
+    },
+    "sunset": {
+      "scene": "big_sur",
+      "stretch": "bixby",
+      "at": [227, 96, 421],
+      "hour": 18.805,
+      "view": "hood",
+      "next": "bixby"
+    },
+    "mist": {
+      "scene": "big_sur",
+      "stretch": "bixby",
+      "at": [233, 152, 1324],
+      "hour": 6.48,
+      "view": "seat",
+      "next": "bixby"
+    },
+    "malibu": {
+      "scene": "south",
+      "stretch": "south_004",
+      "at": [-130.813, 6.61, -134.604],
+      "hour": 17.27,
+      "view": "hood",
+      "next": "cross-creek"
+    },
+    "mugu": {
+      "scene": "south",
+      "stretch": "south_015",
+      "at": [50.249, 10.901, 489.297],
+      "hour": 18.44,
+      "view": "hood",
+      "next": "santa-barbara"
+    },
+    "carmel": {
+      "scene": "north",
+      "hour": 17.94,
+      "view": "hood",
+      "next": "point-lobos"
+    },
+    "city": {
+      "scene": "city",
+      "hour": 18.28,
+      "view": "chase",
+      "next": "bush"
+    },
+    "night": {
+      "scene": "city",
+      "stretch": "city_nob_hill",
+      "at": [435.639, 66.049, -82.975],
+      "hour": 21.55,
+      "view": "hood",
+      "next": "bush"
+    },
+    "bridge": {
+      "scene": "sf",
+      "hour": 18.86,
+      "view": "seat",
+      "next": "fort-point"
+    }
   },
   "opening": [
     {
       "kicker": "{area} / {region}",
       "title": "Wanderlust",
-      "body": "{miles} miles north to the {goal}"
+      "body": "{miles} miles north to the {goal}, at your own pace."
     },
     {
       "kicker": "HIGHWAY 1 / NORTHBOUND",
       "title": "A picture for Ellis",
-      "body": "Find the waterfall on the screen. Ellis has a frame for your photo in San Francisco."
+      "body": "There is a waterfall on the screen. Ellis has an empty frame for it in San Francisco."
     },
     {
       "kicker": "{address}",
       "title": "Morning, {name}",
-      "body": "First stop is {meal} for breakfast."
+      "body": "Whenever you're ready, {meal} is nearby for coffee and breakfast."
     }
   ],
   "first_stop": {
     "venue": "sm/bubueys",
     "seating": "patio",
-    "order": ["mushroom_mocha", "small_fry"],
+    "order": ["chagaccino", "little_gordo"],
     "tip": 15
   },
   "texts": {
-    "fort_point": "{name} · {miles} mi travelled · 7 to photograph the bay",
+    "fort_point": "{name} · {miles} mi traveled · 7 to photograph the bay",
     "hotel_approach": "Golden Gate Hotel · Walk through the open door",
     "after": "The keys are yours. P opens your journal. T takes you back to a stop."
   },
-  "stages": [
-    [
-      "Bubuey's",
-      "Breakfast on Berkeley Street",
-      "Start with a Mushroom Mocha and a Small Fry Sandwich before heading out to Ocean Avenue."
-    ],
-    [
-      "Malibu · Cross Creek",
-      "Breakfast by the creek",
-      "Take a seat on the terrace. Pack a drink for the drive."
-    ],
-    [
-      "Santa Barbara",
-      "The American Riviera",
-      "Follow the change from the broad Santa Monica coast to the narrower channel."
-    ],
-    [
-      "Pismo Beach",
-      "Central Coast",
-      "Pull over and listen to the surf before the long stretch towards San Simeon."
-    ],
-    [
-      "Piedras Blancas · Elephant Seals",
-      "Piedras Blancas",
-      "Ask Nora about the rookery at the lookout."
-    ],
-    [
-      "Ragged Point",
-      "The bluff walk",
-      "Follow the boardwalk around the lodges and watch the last light from the rail."
-    ],
-    [
-      "Gorda",
-      "The south coast",
-      "A short stop for the morning light and a view of the road winding north."
-    ],
-    [
-      "Julia Pfeiffer Burns · Vista Point",
-      "Big Sur",
-      "Take a break under the coastal trees."
-    ],
-    [
-      "Bixby Creek Bridge · Viewpoint",
-      "Bixby Creek",
-      "Look back at the bends in the highway."
-    ],
-    [
-      "Point Lobos · Highway 1",
-      "Carmel coast",
-      "Ask Lee where to go next."
-    ],
-    [
-      "Santa Cruz",
-      "Monterey Bay",
-      "Take the last long stretch along the Pacific before the city."
-    ],
-    [
-      "San Francisco",
-      "Through the park",
-      "Follow Park Presidio under the trees. The bridge is at the end of it."
-    ],
-    [
-      "Golden Gate Bridge · Fort Point",
-      "The Golden Gate",
-      "Find the bridge beside Marine Drive. Nothing ends here. Stay, explore or turn south."
-    ],
-    [
-      "Golden Gate Hotel",
-      "775 Bush Street",
-      "Walk through the open door and check in at the desk."
-    ]
-  ],
+  "stages": [["Bubuey's", "Breakfast on Berkeley Street", "Start with a Chagaccino and a Little Gordo Sandwich before heading out to Ocean Avenue."], ["Malibu · Cross Creek", "Breakfast by the creek", "Take a seat on the terrace. Pack a drink for the drive."], ["Santa Barbara", "The American Riviera", "Follow the change from the broad Santa Monica coast to the narrower channel."], ["Pismo Beach", "Central Coast", "Pull over and listen to the surf before the long stretch towards San Simeon."], ["Piedras Blancas · Elephant Seals", "Piedras Blancas", "Ask Nora about the rookery at the lookout."], ["Ragged Point", "The bluff walk", "Follow the boardwalk around the lodges and watch the last light from the rail."], ["Gorda", "The south coast", "A short stop for the morning light and a view of the road winding north."], ["Julia Pfeiffer Burns · Vista Point", "Big Sur", "Take a break under the coastal trees."], ["Bixby Creek Bridge · Viewpoint", "Bixby Creek", "Look back at the bends in the highway."], ["Point Lobos · Highway 1", "Carmel coast", "Ask Lee where to go next."], ["Santa Cruz", "Monterey Bay", "Take the last long stretch along the Pacific before the city."], ["San Francisco", "Through the park", "Follow Park Presidio under the trees. The bridge is at the end of it."], ["Golden Gate Bridge · Fort Point", "The Golden Gate", "Find the bridge beside Marine Drive. Nothing ends here. Stay, explore or turn south."], ["Golden Gate Hotel", "775 Bush Street", "Walk through the open door and check in at the desk."]],
   "checkpoints": [
     {
       "id": "dewey",
@@ -675,7 +663,7 @@
       "radius": 180.0,
       "scene": "sf",
       "stretch": "fort_point",
-      "at": [410.5,26.8,398.0],
+      "at": [410.5, 26.8, 398.0],
       "cut": true,
       "leg_metres": 120292.0,
       "stage": 11
@@ -709,7 +697,7 @@
   "stops": [
     {
       "id": "dewey",
-      "guide": ["A picture for Ellis", "See the cove on the screen? Ellis wants a new view of it for the hotel on Bush Street."],
+      "guide": ["A picture for Ellis", "There is a cove on the screen. Ellis would love a fresh photo of it for the hotel on Bush Street."],
       "caption": "At eight, all I had to go on was a picture of a waterfall and the promise of a room.",
       "name": "Dewey Street",
       "checkpoint": "dewey",
@@ -720,7 +708,7 @@
       "steps": [
         {
           "id": "look",
-          "text": "Look round the room for the cove",
+          "text": "Look around the room for the cove",
           "done": ["looked"]
         },
         {
@@ -739,8 +727,8 @@
     },
     {
       "id": "berkeley",
-      "guide": ["Breakfast in the alley", "Sunny knows that cove. Ask for the Small Fry and a Mushroom Mocha before you hit the road."],
-      "caption": "Sunny traced the coast on a napkin. “The water falls straight onto the sand. You’ll know it.”",
+      "guide": ["Breakfast in the alley", "Sunny knows that cove. Try the Little Gordo Sandwich and a Chagaccino before you head out."],
+      "caption": "Sunny traced the coast on a napkin. \"The water falls straight onto the sand. You'll know it.\"",
       "name": "Bubuey's",
       "checkpoint": "berkeley",
       "scene": "sm",
@@ -761,7 +749,7 @@
         },
         {
           "id": "sit",
-          "text": "Take a seat in the court",
+          "text": "Take a seat on the patio",
           "action": "sit",
           "requires": ["can sit"],
           "done": ["sat sm/bubueys"]
@@ -804,7 +792,7 @@
     },
     {
       "id": "pch",
-      "guide": ["The first frame", "Rest an arm on the sill and get a picture of the bay. Keep your photos in the road journal."],
+      "guide": ["The first frame", "Rest an arm on the sill and take a photo of the bay. Your pictures stay in the road journal."],
       "caption": "Salt air, one elbow in the sun, and my first photograph from the road.",
       "name": "Pacific Coast Highway",
       "checkpoint": "pch",
@@ -835,8 +823,8 @@
     },
     {
       "id": "cross-creek",
-      "guide": ["Malibu Pier", "Leave the car for a walk on the sand. There’s cold brew by the pier."],
-      "caption": "The wind off the water kept lifting the edge of Sunny’s map.",
+      "guide": ["Malibu Pier", "Leave the car for a walk on the sand. There is cold brew down by the pier."],
+      "caption": "The wind off the water kept lifting the edge of Sunny's map.",
       "name": "Malibu",
       "checkpoint": "cross-creek",
       "playable": false,
@@ -888,7 +876,7 @@
     },
     {
       "id": "pismo",
-      "guide": ["Last light", "Wait for sunset by the water. Listen for the long pause between the waves."],
+      "guide": ["Last light", "Stay for sunset by the water. Listen for the long pause between the waves."],
       "caption": "I stayed for one more wave. Then one more.",
       "name": "Pismo Beach",
       "checkpoint": "pismo",
@@ -908,8 +896,8 @@
     },
     {
       "id": "piedras-blancas",
-      "guide": ["Piedras Blancas", "Follow the rail to the seals. Nora knows this stretch of coast in the dark."],
-      "caption": "Nora could pick out one pup’s voice in all that noise. I could barely hear her.",
+      "guide": ["Piedras Blancas", "Follow the rail to the seals. Nora knows this stretch of coast even in the dark."],
+      "caption": "Nora could pick out one pup's voice in all that noise. I could barely hear her.",
       "name": "Piedras Blancas",
       "checkpoint": "piedras-blancas",
       "playable": false,
@@ -929,8 +917,8 @@
     },
     {
       "id": "ragged-point",
-      "guide": ["A night on the bluff", "See the bluff before turning in. Set a wake-up time at the lodge."],
-      "caption": "I put the napkin under my keys so I wouldn’t leave it behind.",
+      "guide": ["A night on the bluff", "Take a walk along the bluff before turning in. Set a wake-up time at the lodge."],
+      "caption": "I put the napkin under my keys so I would not leave it behind.",
       "name": "Ragged Point",
       "checkpoint": "ragged-point",
       "playable": false,
@@ -950,8 +938,8 @@
     },
     {
       "id": "gorda",
-      "guide": ["Morning on Highway 1", "Pick up supplies and check the battery. The next charge is inland."],
-      "caption": "A wet windscreen. The mountains came and went in the mist.",
+      "guide": ["Morning on Highway 1", "Pick up supplies and check the battery. The next charger is inland."],
+      "caption": "A wet windshield. The mountains came and went in the mist.",
       "name": "Gorda",
       "checkpoint": "gorda",
       "playable": false,
@@ -963,7 +951,7 @@
         },
         {
           "id": "supply",
-          "text": "Top up for the road ahead",
+          "text": "Pick up supplies for the road ahead",
           "action": "use",
           "done": ["serviced gorda"]
         }
@@ -971,7 +959,7 @@
     },
     {
       "id": "king-city",
-      "guide": ["Across the hills", "The car needs a charge. Stop at the King City hub, plug in and get something to eat."],
+      "guide": ["Across the hills", "Time for a charge. Stop at the King City hub, plug in, and grab something to eat."],
       "caption": "It was strange to sit down to lunch and hear no ocean at all.",
       "name": "King City Supercharger",
       "playable": false,
@@ -997,7 +985,7 @@
     },
     {
       "id": "julia-pfeiffer",
-      "guide": ["McWay Falls", "There it is. Frame the falls for Ellis. Your print will hang in the room over Bush Street."],
+      "guide": ["McWay Falls", "There it is. Frame the falls for Ellis whenever you are ready. Your print will hang over Bush Street."],
       "caption": "I knew the bend of the beach at once. The picture on Dewey Street left out the sound.",
       "name": "Julia Pfeiffer Burns",
       "checkpoint": "julia-pfeiffer",
@@ -1051,8 +1039,8 @@
     },
     {
       "id": "point-lobos",
-      "guide": ["Under the cypresses", "Look for Lee on the trail. Ask about the last place to stop before the city."],
-      "caption": "Lee pointed north through the cypresses. “West Cliff. That’s where I’d go.”",
+      "guide": ["Under the cypresses", "Look for Lee on the trail. Ask about the last good place to stop before the city."],
+      "caption": "Lee pointed north through the cypresses. \"West Cliff. That's where I'd go.\"",
       "name": "Point Lobos",
       "checkpoint": "point-lobos",
       "playable": false,
@@ -1092,7 +1080,7 @@
     },
     {
       "id": "fort-point",
-      "guide": ["The Golden Gate", "Switch on the headlights. Frame the bridge from the edge of the bay."],
+      "guide": ["The Golden Gate", "Switch on the headlights at dusk. Frame the bridge from the edge of the bay."],
       "caption": "After all those pictures of the horizon, I had to tilt the camera straight up.",
       "name": "Fort Point",
       "checkpoint": "fort-point",
@@ -1140,13 +1128,13 @@
         },
         {
           "id": "upstairs",
-          "text": "Through the arch to the end of the hall",
+          "text": "Walk through the arch to the end of the hall",
           "done": ["near sf/golden-gate room 2.5"]
         },
         {
           "id": "view",
           "text": "Look out over Bush Street",
-          "done": ["near sf/golden-gate window 2.6"]
+          "done": ["near sf/golden-gate window 3.0"]
         }
       ]
     }
@@ -1155,7 +1143,7 @@
     {
       "id": "look",
       "at": ["dewey/look"],
-      "text": "Look round with the mouse or arrow keys.",
+      "text": "Look around with the mouse or arrow keys.",
       "done": ["looked"]
     },
     {
@@ -1163,7 +1151,7 @@
       "after": "look",
       "at": ["dewey/door"],
       "action": "move",
-      "text": "Walk with {move}. Hold {run} to hurry.",
+      "text": "Walk with {move}. Hold {run} to move faster.",
       "done": ["walked"]
     },
     {
@@ -1208,8 +1196,26 @@
       "after": "view",
       "now": ["in_car"],
       "action": "auto",
-      "text": "Press {auto} to let the car drive.",
+      "text": "Press {auto} to let autopilot handle walking, food, and driving.",
       "done": ["autopilot"],
+      "secs": 10.0
+    },
+    {
+      "id": "cruise",
+      "after": "auto",
+      "now": ["in_car"],
+      "action": "faster",
+      "text": "Press {faster} or {slower} to set your cruising speed.",
+      "done": ["cruised"],
+      "secs": 10.0
+    },
+    {
+      "id": "screen",
+      "after": "cruise",
+      "now": ["in_car"],
+      "action": "screen",
+      "text": "Press {screen} to open the car's screen.",
+      "done": ["opened_screen"],
       "secs": 10.0
     },
     {

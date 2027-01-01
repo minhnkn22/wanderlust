@@ -1,5 +1,38 @@
 # Wanderlust development log
 
+## Take your time · 2 January 2027
+
+The owner played the worn road and asked for a slower beginning and a game that looks after itself. Released on the private link as `v-5902b766769a`:
+
+- **The beginning.** A film made out of the game itself (`tools/film.gd`, `tools/film.py`) plays over the loading page: what this trip is, the highway, the places. Then one chooses who travels, their colours and a name (`game/story/traveller.gd`, `web/traveller.js`). The name is used by the host and at the hotel. Every word a player reads stands in `sources/words/words.json`, written by Gemini Neon and checked by `tools/words.py`.
+- **The house on Dewey Street.** The bedroom's door opens into a shared area with kitchen and living room, where the host works at a standing desk. A corridor leads to the street and the car is parked at the kerb. The bedroom and its door are as they were: a first version had moved the door, and the owner saw it at once. [What is measured and what is invented](places/bixby/sources/venues/sm_dewey/README.md).
+- **G plays the whole trip**: walks, orders, sits, eats, drives, parks at views, takes the pictures, stops for a restroom and checks in (`game/story/pilot.gd`). Any movement gives the controls back.
+- **Driving.** Plus and minus hold a cruising speed up to 155 mph. The small map shows the way to the tracked stop. Arrowheads on the ground show the way on foot, or back to the car (`game/story/wayside.gd`). The plate reads FRANK until somebody changes it.
+- **The screen in the car** (`web/`): trip, music, films from YouTube in a frame that floats, four games and a guide to 69 real places with pictures.
+- **Breakfast** follows the café's published menu.
+- **The first streets.** Dewey Street and the café's block were drawn again after the real ones: a brown, planted hillside with its wall and fence, the tank in its open frame, an old patched road, rails, signs and parked cars, the nearest houses, ivy, the long studio and cracked asphalt. About 11 MB more to download. `tests/town_views.gd` takes the same pictures before and after.
+- **Better people, for the owner's own build.** Pictured, synthetic performers can take the host's place, the traveller's (four women, four men) and that of five people at Bubuey's, and one receives at the hotel. They blink, look up and speak. Their packs are private and lie outside this repository, in the folder of `WANDERLUST_CAST`. Without it everybody is as before. A check in GitHub Actions keeps them out ([CAST.md](places/bixby/CAST.md)). The drawing is Atum World's new `people/performer.gd`. Whoever travels with the face of a guest does not meet themselves: that guest stays as before.
+
+Lesson from the autopilot: at Bixby the view lies across the other lane. The nearest lane there leads on for miles before it can turn, so the car drove past. It parks on its own side now. For a restroom it walks along the shoulder where a cliff leaves no room beside the car. `take_time view bixby` and `take_time restroom` check both, coming over the bridge from the south. At Fort Point the only bay lay outside the stop, and then the car went round the loop and away: without a bay it stops in its own lane now, where that comes nearest (`take_time view fort-point`).
+
+An independent review found ten faults, none of them large, and each is mended. The ones a player would have met: following a later stop marked everything before it as skipped for good (earlier stops now stay open), a walk with G could set out for a car several kilometres away, and the film's loading figure stood still when the download failed. `take_time follow` covers the first two.
+
+Lesson from taking Atum World's newer engine: `ride.restore()` opens the car again when a save names its folder. The plate, the dash and the picture in the window hung on the old car and went with it. The story leaves the folder out when it restores, and `take_time controls` looks at all three afterwards.
+
+The same engine drew nobody else on the highway: a ride that begins without models never told its fleet about the traffic, and that fleet was dressed later. All checks were green, because Godot goes on after a script error. Look for `SCRIPT ERROR` in the log of a test that passes. It is mended in Atum World, and `take_time view bixby` waits for somebody to pass.
+
+The first page with that engine stopped after nine seconds, with every test without a picture green. Hedges asked for a picture whose pack the page had put away already ([Atum World #147](https://github.com/anka-ventures-labs/atum-world/pull/147)). The dark under cars did not compile there either, and two of the page's scripts were not copied. Play a new engine in a browser before anything else is built on it.
+
+In the browser the autopilot then stood in the door of the hotel room for good. The window is marked outside its glass, where nobody can stand, so the search for a way took in the whole house, and among walls one place takes longer to look at than a frame allows. Fast machines without a picture got through it. The goal is now a spot in the room in front of the window, whoever waits for a way gets more of the frame, and an autopilot that cannot finish says so and hands over. `take_time room` counts the places looked at, and is in the suite now.
+
+The last run in the browser had 60 mph set by hand. At the hotel the autopilot let go of the wheel, as it does on arrival, and the speed that was set drove the car on past the door and onto the sidewalk. A set speed is now held only for a hand on the wheel. `take_time room` and both `take_time view` arrive with 60 mph set. And when YouTube's player gives up in the middle of a film (its error 5), the film goes on from that second.
+
+The list of shaders that the page prepares was recorded again: 1,502 programs, from the town on foot and by car, every stop by day and at dusk, and the hotel, at both pixel densities. The old list lacked 237 of the 239 that the new town needs. `story_browser_check.mjs --mode tour` goes through the stops and `story_record.sh` starts it.
+
+Lessons from the people: a static list of callables in a script crashes Godot at exit on Linux, so the queue of `story/cast.gd` is a node. Shade baked for a neck has to come from below all of the skin, or the lowest of it stays dark. And a skin colour is reckoned from the skin somebody has, or a dark face turns to chalk.
+
+Lesson from the film: pictures taken outside the page need the shaders that the page has. `display/simple_files.gd` over a copy of the game gives them.
+
 ## A road that has been driven on · 1 January 2027
 
 The owner found the road flat and asked whether the Hanoi build has relief maps. Both have them. Ours was equally dull everywhere and nobody had driven on it. [Atum World #143](https://github.com/anka-ventures-labs/atum-world/pull/143) now wears asphalt by rule, varies a town from a list of styles and draws distant land coarser. This place sets how worn, which styles where, and from what distance. [Pictures and timings](records/runs/california-worn-road/README.md).

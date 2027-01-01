@@ -1,5 +1,5 @@
 {
- "about": "What is chalked on the board behind the counter, from menus/surf-breakfast in src/builder/regions/california.json. Dollars.",
+ "about": "What is chalked on the board behind the counter: the café's own names and prices, from sources/words/menu-facts.json. Dollars.",
  "board": [
   7.325,
   2.18,
@@ -19,7 +19,7 @@
      "16"
     ],
     [
-     "Small Fry Sandwich",
+     "Little Gordo Sandwich",
      "10"
     ],
     [
@@ -64,7 +64,7 @@
      "5.5"
     ],
     [
-     "Mushroom Mocha",
+     "Chagaccino",
      "7.5"
     ]
    ]
@@ -85,11 +85,11 @@
      "5.5"
     ],
     [
-     "Green Room",
+     "On the Verde",
      "11.5"
     ],
     [
-     "Peanut Butter Swell",
+     "Peanut Butter Bomb",
      "11.5"
     ]
    ]

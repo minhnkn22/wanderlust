@@ -11,11 +11,16 @@ static var fresh := Color("98f0ce")
 static var route := Color("1069ff")
 static var driven := Color("ffb256")
 
-const TITLE := preload("fonts/barlow/barlow-latin-700-normal.res")
-const STORY := preload("fonts/barlow/barlow-latin-600-normal.res")
-const LOGO := preload("fonts/barlow/barlow-latin-900-italic.res")
-const NUMBER := preload("fonts/barlow/barlow-condensed-latin-700-italic.res")
-const PLAIN := preload("fonts/inter/inter-latin-wght-normal.res")
+static var TITLE: FontFile = preload("fonts/barlow/barlow-latin-700-normal.res")
+static var STORY: FontFile = preload("fonts/barlow/barlow-latin-600-normal.res")
+static var LOGO: FontFile = preload("fonts/barlow/barlow-latin-900-italic.res")
+static var NUMBER: FontFile = preload("fonts/barlow/barlow-condensed-latin-700-italic.res")
+static var PLAIN: FontFile = preload("fonts/inter/inter-latin-wght-normal.res")
+
+const _PLAIN_FALLBACKS := [
+	preload("fonts/inter/inter-vietnamese-wght-normal.res"),
+	preload("fonts/inter/inter-latin-ext-wght-normal.res"),
+]
 
 ## Drawn with one line 1.9 wide in a field of 24, as paths of an SVG. A game adds its own.
 static var icons := {
@@ -44,15 +49,60 @@ static var icons := {
 	"more": "M12 5v14 M5 12h14",
 	"less": "M5 12h14",
 }
+static var _bases: Array[FontFile] = []
 static var _made := {}
 static var _faces := {}
+static var _extra_fallbacks: Array[Font] = []
+
+
+static func _static_init() -> void:
+	var pairs := [
+		[TITLE, preload("fonts/barlow/barlow-vietnamese-700-normal.res"), preload("fonts/barlow/barlow-latin-ext-700-normal.res")],
+		[STORY, preload("fonts/barlow/barlow-vietnamese-600-normal.res"), preload("fonts/barlow/barlow-latin-ext-600-normal.res")],
+		[LOGO, preload("fonts/barlow/barlow-vietnamese-900-italic.res"), preload("fonts/barlow/barlow-latin-ext-900-italic.res")],
+		[NUMBER, preload("fonts/barlow/barlow-condensed-vietnamese-700-italic.res"), preload("fonts/barlow/barlow-condensed-latin-ext-700-italic.res")],
+		[PLAIN, _PLAIN_FALLBACKS[0], _PLAIN_FALLBACKS[1]],
+	]
+	_bases = [TITLE, STORY, LOGO, NUMBER, PLAIN]
+	for row in pairs:
+		var base: FontFile = row[0]
+		var list := base.fallbacks.duplicate()
+		for extra: Font in [row[1], row[2]]:
+			if not list.has(extra): list.append(extra)
+		base.fallbacks = list
+
+
+## Appends a fallback font for another script (such as Japanese or Arabic) to every Look face.
+static func add_fallback(font: Font) -> void:
+	if font == null or _extra_fallbacks.has(font): return
+	_extra_fallbacks.append(font)
+	for base in _bases:
+		var list := base.fallbacks.duplicate()
+		if not list.has(font):
+			list.append(font)
+			base.fallbacks = list
+	for weight in _faces:
+		var face: FontVariation = _faces[weight]
+		var list := face.fallbacks.duplicate()
+		if not list.has(font):
+			list.append(font)
+			face.fallbacks = list
 
 
 static func inter(weight: int) -> Font:
 	if not _faces.has(weight):
+		var tag := TextServerManager.get_primary_interface().name_to_tag("wght")
 		var face := FontVariation.new()
 		face.base_font = PLAIN
-		face.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
+		face.variation_opentype = {tag: weight}
+		var fallbacks: Array[Font] = []
+		for extra: Font in _PLAIN_FALLBACKS:
+			var cut := FontVariation.new()
+			cut.base_font = extra
+			cut.variation_opentype = {tag: weight}
+			fallbacks.append(cut)
+		fallbacks.append_array(_extra_fallbacks)
+		face.fallbacks = fallbacks
 		_faces[weight] = face
 	return _faces[weight]
 

@@ -13,6 +13,7 @@ const Grove := preload("res://addons/anka_world/planting/grove.gd")
 const Standing := preload("res://addons/anka_world/people/standing.gd")
 const Seated := preload("res://addons/anka_world/people/seated.gd")
 const Distant := preload("res://addons/anka_world/vehicles/distant.gd")
+const Lane := preload("res://story/places/sm_bubueys_lane.gd")
 const GUESTS := "res://assets/story/sm_bubueys/guests"
 const CARS := "res://assets/cars"
 const DATA := "res://data/story/sm_bubueys"
@@ -36,8 +37,13 @@ var room: Node3D
 var yard: Node3D
 var seats := {}
 var grove: Node3D
+## The lane before the court, with what grows, stands and is parked there.
+var lane := Lane.new()
 var people: Array[MeshInstance3D] = []
 var guests: Array[MeshInstance3D] = []
+## Those of both whose faces may be looked at, if there are any (story/cast.gd).
+var close: Array[Node3D] = []
+const SERVES := "BubueysF08"
 var _patch: MeshInstance3D
 var _clock := 0.0
 ## What the builder below has gathered: material -> SurfaceTool.
@@ -84,7 +90,9 @@ func _ready() -> void:
 	_court_things()
 	_on_tables()
 	_commit("Things")
-	_street()
+	lane.name = "Lane"
+	court.add_child(lane)
+	lane.lay(scans.surface("asphalt_04", Color(0.95, 1.0, 1.03), true))
 	_neighbours()
 	_commit("Street")
 	_inside()
@@ -115,6 +123,7 @@ func _process(dt: float) -> void:
 	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
 	if grove and camera: grove.update(camera.global_position - global_position)
 	for one in people: one.step(dt)
+	_mind(dt, camera)
 	_since += dt
 	_clock += dt
 	if _since < 0.1: return
@@ -136,7 +145,9 @@ func _process(dt: float) -> void:
 	if grove and not _day_held:
 		var high := maxf(sun.global_basis.z.y, 0.0)
 		var beam := Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * sun.light_energy * high * (1.0 if sun.visible else 0.0)
-		grove.light(Vector3(0.22, 0.27, 0.36) * smoothstep(-0.1, 0.25, sun.global_basis.z.y) + beam * 0.3)
+		var day := Vector3(0.22, 0.27, 0.36) * smoothstep(-0.1, 0.25, sun.global_basis.z.y) + beam * 0.3
+		grove.light(day)
+		lane.light(day)
 	if _held >= 0: return
 	# The way the light travels is -Z of the sun: it is low when that hardly points down.
 	var low := sun.global_basis.z.y < 0.12 or not sun.visible or sun.light_energy < 0.05
@@ -663,7 +674,7 @@ func _cloth(colour: Color) -> StandardMaterial3D:
 # ---------- the ground ----------
 
 func _ground() -> void:
-	var concrete: Material = _wear_on(scans.surface("concrete_floor_worn_001", Color(2.25, 2.18, 2.02), true, 2.0), "ground.jpg")
+	var concrete: Material = _wear_on(scans.surface("concrete_floor_worn_001", Color(1.65, 1.61, 1.52), true, 2.0), "ground.jpg")
 	var asphalt: Material = _wear_on(scans.surface("asphalt_04", Color(0.86, 0.86, 0.88), true), "ground.jpg")
 	var c: Dictionary = plan.court
 	var s: Dictionary = plan.shed
@@ -671,10 +682,8 @@ func _ground() -> void:
 	# The court and what lies before the café are one slab, two centimetres over the street.
 	_box(concrete, Vector3(edge, -0.2, plan.hall.wall), Vector3(c.to, 0.02, s.near), ["y+", "x-"])
 	_box(concrete, Vector3(edge, -0.2, s.near), Vector3(s.front, 0.02, s.far + 1.5), ["y+", "x-", "z+"])
-	# The street's own asphalt runs up to it, and past the hall's front.
-	_box(asphalt, Vector3(plan.yard.hedge - 1.0, -0.2, -46.0), Vector3(edge, 0.008, 30.0), ["y+"])
-	_box(asphalt, Vector3(edge, -0.2, -46.0), Vector3(0.0, 0.008, plan.hall.wall), ["y+"])
-	_box(asphalt, Vector3(edge, -0.2, s.far + 1.5), Vector3(s.to, 0.008, 30.0), ["y+"])
+	# Beyond it lies the lane's own asphalt (sm_bubueys_lane.gd), and behind the front toward the studio this.
+	_box(asphalt, Vector3(0.0, -0.2, s.far + 1.5), Vector3(s.to, 0.008, 30.0), ["y+"])
 	# Three bays in paint that cars have worn.
 	var line := _paint(Color(0.8, 0.8, 0.76), 0.9)
 	var bay: Array = plan.story.bay
@@ -710,7 +719,12 @@ func _hall() -> void:
 	_wall(iron, Vector3(h.from, h.foot, z), Vector3.RIGHT, h.to - h.from, sheet_top - h.foot, Vector3.BACK)
 	_box(band, Vector3(h.from, sheet_top, z - 0.3), Vector3(h.to, h.top, z + 0.03), ["z+", "y-", "y+", "x-"])
 	# Its other sides, which nobody has photographed for us: plain plaster.
-	_wall(plaster, Vector3(h.from, 0.0, z - h.deep), Vector3.BACK, h.deep, h.top, Vector3.LEFT)
+	# Toward the lane a grey render at the corner, and further on white over a grey foot. What grows and hangs there is street.py's.
+	var render: Material = _wear_on(scans.surface("painted_plaster_wall", Color(0.47, 0.49, 0.51), true), "wall.jpg")
+	var corner := 9.9
+	_wall(render, Vector3(h.from, 0.0, z - corner), Vector3.BACK, corner, h.top, Vector3.LEFT)
+	_wall(render, Vector3(h.from, 0.0, z - h.deep), Vector3.BACK, h.deep - corner, 1.45, Vector3.LEFT)
+	_wall(plaster, Vector3(h.from, 1.45, z - h.deep), Vector3.BACK, h.deep - corner, h.top - 1.45, Vector3.LEFT)
 	_wall(plaster, Vector3(h.to, 0.0, z - h.deep), Vector3.BACK, h.deep, h.top, Vector3.RIGHT)
 	_wall(plaster, Vector3(h.from, 0.0, z - h.deep), Vector3.RIGHT, h.to - h.from, h.top, Vector3.FORWARD)
 	_quad(_paint(Color(0.5, 0.5, 0.48), 0.9), Vector3(h.from, h.top, z - h.deep), Vector3(h.to, h.top, z - h.deep), Vector3(h.to, h.top, z), Vector3(h.from, h.top, z), Vector3.UP)
@@ -1030,6 +1044,7 @@ func _plants() -> void:
 func daylight(day: Vector3) -> void:
 	_day_held = true
 	if grove: grove.light(day)
+	lane.light(day)
 
 
 # ---------- who is there ----------
@@ -1049,6 +1064,53 @@ func _people() -> void:
 		one.name = "Person_" + str(row.who)
 		if row.at[0] > plan.shed.front and row.at[1] > plan.shed.near: one.layers = 2
 		people.append(one)
+
+
+## Who may come in the place of somebody here: see story/cast.gd. Those who sit are told from those who stand by their part.
+func close_ups() -> Dictionary:
+	var out := {}
+	for one in people: out["bubueys_" + one.name.trim_prefix("Person_")] = _relieve.bind(one, false)
+	for one in guests: out["bubueys_guest_" + one.name.trim_prefix("Guest_")] = _relieve.bind(one, true)
+	return out
+
+
+# They take over where the other one was.
+func _relieve(one: Node3D, plain: MeshInstance3D, sits: bool) -> void:
+	if not is_instance_valid(plain):
+		one.free()
+		return
+	court.add_child(one)
+	one.habits = plain.get("habits") if not sits else {}
+	one.rotation = plain.rotation
+	# Who sits is measured from between the eyes, on a real chair.
+	one.position = plain.position - one.basis * (one.eye_point() * Vector3(1, 1, 1)) if sits else plain.position
+	for part: GeometryInstance3D in one.find_children("*", "GeometryInstance3D", true, false): part.layers = plain.layers
+	# Who is in the shed stands in its shade: no sun has to draw them.
+	one.shadows(plain.layers != 2, false)
+	people.erase(plain)
+	guests.erase(plain)
+	plain.queue_free()
+	close.append(one)
+
+
+# They look at who comes near, for a while, and then at each other or their work again. Who takes the order looks longer and has a smile for it.
+func _mind(dt: float, camera: Camera3D) -> void:
+	for one: Node3D in close:
+		# Whom nobody sees lives on in steps of a tenth of a second.
+		var waits: float = one.get_meta(&"waits", 0.0) + dt
+		one.set_meta(&"waits", waits)
+		if waits < 0.1 and camera and not camera.is_position_in_frustum(one.global_position + Vector3.UP) and not camera.is_position_in_frustum(one.global_position + Vector3.UP * 1.6): continue
+		one.set_meta(&"waits", 0.0)
+		if camera:
+			var away := camera.global_position.distance_to(one.global_position)
+			var serves: bool = one.name == SERVES
+			var since: float = one.get_meta(&"met", 0.0) + waits if away < (4.5 if serves else 2.6) else 0.0
+			one.set_meta(&"met", since)
+			var looks: bool = since > 0.25 and (serves or fmod(since, 11.0) < 3.0) and one.sees(camera.global_position)
+			one.look(camera.global_position if looks else null)
+			one.mood = "friendly" if looks else "neutral"
+			one.speaking = 1.0 if serves and looks and since < 2.2 or one.doing == "talk" else 0.0
+		one.step(waits)
 
 
 # ---------- words ----------
@@ -1116,7 +1178,7 @@ func _on_tables() -> void:
 		_box(cap, n + Vector3(-0.06, 0.09, -0.018), n + Vector3(0.06, 0.12, 0.018))
 
 
-# ---------- over the street ----------
+# ---------- cords ----------
 
 ## A cord or a wire from a to b that hangs `sag` at its middle.
 func _wire(m: Material, a: Vector3, b: Vector3, sag: float, r: float) -> void:
@@ -1127,33 +1189,6 @@ func _wire(m: Material, a: Vector3, b: Vector3, sag: float, r: float) -> void:
 		var p := a.lerp(b, t) - Vector3.UP * sag * 4.0 * t * (1.0 - t)
 		_bar(m, last, p, r, 3)
 		last = p
-
-
-## Poles of tarred wood along the far side of Berkeley Street, the lines between them, and the two that come across to the buildings.
-## I: every such street in Santa Monica has them. V: where they stand.
-func _street() -> void:
-	var wood := _paint(Color(0.2, 0.15, 0.11), 0.9)
-	var wire := _paint(Color(0.05, 0.05, 0.05), 0.5)
-	var grey := _paint(Color(0.5, 0.52, 0.52), 0.5, 0.4)
-	var x: float = plan.yard.hedge + 0.9
-	var stands := [-38.0, -8.0, 21.0]
-	for z: float in stands:
-		_bar(wood, Vector3(x, 0.0, z), Vector3(x, 9.2, z), 0.14, 8)
-		_box(wood, Vector3(x - 1.1, 8.5, z - 0.05), Vector3(x + 1.1, 8.62, z + 0.05), ["x-", "x+", "y+", "y-", "z-", "z+"])
-		_box(wood, Vector3(x - 0.7, 7.5, z - 0.05), Vector3(x + 0.7, 7.6, z + 0.05), ["x-", "x+", "y+", "y-", "z-", "z+"])
-		_bar(grey, Vector3(x + 0.22, 6.3, z), Vector3(x + 0.22, 7.0, z), 0.16, 8)
-	var ends := [-70.0] + stands + [52.0]
-	for i in ends.size() - 1:
-		for off: float in [-1.0, -0.35, 0.35, 1.0]:
-			_wire(wire, Vector3(x + off, 8.66, ends[i]), Vector3(x + off, 8.66, ends[i + 1]), 0.5, 0.009)
-		for off: float in [-0.6, 0.6]:
-			_wire(wire, Vector3(x + off, 7.63, ends[i]), Vector3(x + off, 7.63, ends[i + 1]), 0.6, 0.009)
-		_wire(wire, Vector3(x + 0.05, 6.1, ends[i]), Vector3(x + 0.05, 6.1, ends[i + 1]), 0.7, 0.022)
-	# What comes across: to the hall's corner, and to the false front of the shed.
-	var s: Dictionary = plan.shed
-	_wire(wire, Vector3(x, 7.5, -8.0), Vector3(0.1, 6.3, plan.hall.wall - 0.2), 0.7, 0.012)
-	_wire(wire, Vector3(x, 7.5, 21.0), Vector3(s.front + 0.05, s.false_front - 0.15, s.far - 0.3), 0.8, 0.012)
-	_bar(grey, Vector3(s.front - 0.03, s.false_front - 0.15, s.far - 0.3), Vector3(s.front - 0.03, 1.4, s.far - 0.3), 0.02, 5)
 
 
 # ---------- inside, what the room's model has not ----------
@@ -1269,7 +1304,7 @@ func _cars() -> void:
 		if folder.is_empty() or not parked.add(folder):
 			_cars_missing = true
 			continue
-		parked.put(folder, Transform3D(Basis(Vector3.UP, deg_to_rad(row.turn)), Vector3(row.at[0], 0.008, row.at[1])), Color(row.paint), 0, parked.PLAIN if row.get("plain", false) else parked.FINE)
+		parked.put(folder, Transform3D(Basis(Vector3.UP, deg_to_rad(row.turn)), Vector3(row.at[0], row.get("y", 0.008), row.at[1])), Color(row.paint), 0, parked.PLAIN if row.get("plain", false) else parked.FINE)
 	parked.finish()
 
 

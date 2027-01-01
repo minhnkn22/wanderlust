@@ -1,9 +1,10 @@
 """The guest room on Dewey Street, from its measurements to a model with baked light.
 
-    room.py ATUM MAPS OUT [draft]      ATUM is a checkout of Atum World with tools/interior/guest.py
+    room.py ATUM MAPS OUT [draft|plan]      ATUM is a checkout of Atum World with tools/interior/guest.py
 
 Room frame: metres, x from the bath and entrance wall to the head of the bed, y up from the oak floor, z from the
-window wall to the closet. Outdoors is -x (the forecourt) and -z (the street). README.md says where each number is from.
+window wall to the closet. The street is -z. Behind the door, at -x, lies the shared area, which hall.py draws. The room is what
+pictures of the real one show, so nothing in it moves for the sake of the house round it. README.md says where each number is from.
 """
 import json
 import sys
@@ -24,7 +25,7 @@ CLOSET = dict(x0=1.41, x1=3.19, top=2.04, face=3.23, back=3.95)
 ENTRY = dict(x=-0.26, z0=3.14, z1=3.90, top=2.03)
 BATH = dict(x0=-1.60, x1=-0.12, z1=2.75, door=(0.785, 1.37), top=2.04)
 WINDOW = dict(x0=0.055, x1=2.035, y0=0.86, y1=2.03, post=1.045)
-OUTSIDE = -1.80  # face of the front wall towards the forecourt
+OUTSIDE = -1.80  # face of the wall on the far side of the bath
 
 
 def linear(r, g, b):
@@ -35,6 +36,7 @@ def linear(r, g, b):
 # Finish: colour (display values), roughness, metal, picture, metres a tile, opacity, glow. ``relief`` names a
 # picture of slopes if it is not the colour's own, ``shine`` the reflection straight on (0.04 is paint and varnish).
 F = {
+    "hidden": dict(rgb=(12, 11, 10), rough=1.0),
     "wall": dict(rgb=(222, 212, 198), rough=0.62, relief="plaster", scale=0.8),
     "bathwall": dict(rgb=(206, 200, 187), rough=0.5, relief="plaster", scale=0.8),
     "ceiling": dict(rgb=(241, 238, 232), rough=0.9, relief="plaster", scale=1.1),
@@ -87,20 +89,27 @@ STRUCTURE = ("wall", "bathwall", "ceiling", "floor", "tile", "band_tile", "bathf
 
 
 class Room(Scene):
+    BACK = "Back"  # stands where another part of the house does, so that no sky shines in through a crack. Of the finish "hidden", and not written.
+
+    def __init__(self, finishes):
+        super().__init__()
+        self.F = finishes
+
     def passes(self, m):
         return m == "glass"
 
     def shaded(self, m):
-        return m not in ("glass", "mirror") and not F[m].get("glow")
+        return m not in ("glass", "mirror", "hidden") and not self.F[m].get("glow")
 
     def lit(self, group):
         return True
 
 
-def scene():
-    s = Room()
+def scene(finishes=None):
+    finishes = finishes or F
+    s = Room(finishes)
     looks, classes = {}, {}
-    for name, f in F.items():
+    for name, f in finishes.items():
         looks[name] = (linear(*f["rgb"]), f["rough"], f.get("metal", 0), f.get("map", ""), 1.0, f.get("opacity", 1), f.get("glow", 0))
         classes[name] = dict(uv=f.get("uv"), name="emulsion" if name in STRUCTURE else name)
     s.paint(looks, classes)
@@ -113,6 +122,7 @@ def put(s, kind, x, z, yaw=0.0, y=0.0, finish=None, id=None, style=None, **param
     p = item.fill(style, params)
     given = dict(finish or {})
     roles = {role: given[slot] for slot, role in item.slots.items() if slot in given}
+    roles |= {role: m for role, m in given.items() if role not in item.slots}  # what the kit gives no slot is called by its role
     lacking = [slot for slot in item.slots if slot not in given]
     if lacking:
         raise ValueError(f"{kind} needs a finish for {lacking}")
@@ -465,7 +475,8 @@ def bath(s):
 
 
 def porch(s):
-    """The covered step outside the room's door, with the front wall round it."""
+    """The covered step outside the room's door, with the wall round it. The room's light was baked with it, so it stays in the model; the shared
+    area stands there now and the game leaves this node out."""
     s.group = "Porch"
     e = ENTRY
     x0, x1, z0, z1 = OUTSIDE, e["x"] - 0.12, 3.08, 4.05
@@ -482,19 +493,26 @@ def porch(s):
 
 def entrance(s):
     """The door that the story opens. A node of its own, drawn shut, turned by the game about its hinge at high z."""
-    e = ENTRY
     s.group = "Entrance"
+    leaf(s)
+
+
+def leaf(s):
+    e = ENTRY
     put(s, "flush_door", e["x"] - 0.012, (e["z0"] + e["z1"]) / 2, 90, 0.004, id="entrance", hinge="left", hook=True, lock=True,
         width=e["z1"] - e["z0"] - 0.04, height=e["top"] - 0.022, finish=dict(leaf="door", metal="nickel", dark="plastic"))  # fmt: skip
 
 
 def plan(s):
-    """What the story needs of the room: where one stands, what stops one, and named places."""
+    """What the story needs of the house: where one stands, what stops one, and named places. hall.py and plan.py tell their own."""
+    import hall
+    import plan as street
+
     c, e, b = CLOSET, ENTRY, BATH
+    shared = hall.plan(s)
     floors = {
         "Main": (0, WIDE, -0.1, 0, 0, DEEP + 0.05), "Entry": (e["x"] - 0.1, 1.05, -0.1, 0, 3.08, c["back"]), "Closet": (1.15, WIDE, -0.1, 0, DEEP, c["back"]),
-        "Bath": (b["x0"], 0.02, -0.1, 0.012, 0, b["z1"]), "Porch": (OUTSIDE - 0.12, e["x"] - 0.08, -0.2, -0.02, 3.08, 4.05),
-        "Forecourt": (OUTSIDE - 4.2, OUTSIDE - 0.1, -0.23, -0.13, 1.6, 5.6),
+        "Bath": (b["x0"], 0.02, -0.1, 0.012, 0, b["z1"]),
     }  # fmt: skip
     t = TALL
     solids = {
@@ -503,16 +521,19 @@ def plan(s):
         "ClosetDoors": (2.27, WIDE, 0, t, DEEP, DEEP + 0.1), "Organiser": (1.45, 1.78, 0, 1.6, 3.5, c["back"]), "ShoeRack": (1.78, 2.44, 0, 0.37, 3.58, c["back"]),
         "BathWallNear": (-0.12, 0, 0, t, 0, b["door"][0]), "BathWallFar": (-0.12, 0, 0, t, b["door"][1], 3.08), "BathEnd": (-1.8, 0, 0, t, b["z1"], 3.08),
         "BathOuter": (-1.8, b["x0"], 0, t, 0, b["z1"]), "EntryNear": (e["x"] - 0.12, e["x"], 0, t, 3.0, e["z0"]), "EntryFar": (e["x"] - 0.12, e["x"], 0, t, e["z1"], 4.05),
-        "Door": (e["x"] - 0.06, e["x"] - 0.01, 0, e["top"], e["z0"], e["z1"]), "PorchFar": (OUTSIDE, e["x"], -0.13, t, 4.05, 4.15),
+        "Door": (e["x"] - 0.06, e["x"] - 0.01, 0, e["top"], e["z0"], e["z1"]),
         "Bed": (1.33, WIDE, 0, 0.56, 0.72, 2.40), "Chest": (0, 0.52, 0, 1.04, 1.77, 2.59), "Desk": (0, 1.0, 0, 0.73, 0, 0.62), "Chair": (0.22, 0.70, 0, 0.9, 0.62, 1.08),
         "Tray": (2.97, WIDE, 0, 0.6, 0, 0.6), "Vanity": (b["x0"], -1.07, 0, 0.84, 0.62, 1.80), "Toilet": (-1.13, -0.71, 0, 0.8, 0, 0.74), "Shower": (b["x0"], b["x1"], 0, t, 1.81, b["z1"]),
     }  # fmt: skip
+    x, z, turn = street.bay()
+    ground = street.feet
     door = (e["z0"] + e["z1"]) / 2
     anchors = dict(
-        spawn=(2.05, 0, 2.80), bed=(3.12, 0.56, 1.55), desk=(0.5, 0.73, 0.32), door=(e["x"], 1.0, door), bay=(-6.6, -0.13, 2.70), alarm=(3.03, 0.60, 0.35), shower=(-0.86, 1.1, 1.86),
-        window=(WINDOW["post"], 1.45, 0), blinds=(1.95, 1.3, 0.08), lamp=(0, 1.23, 2.90), closet=(1.84, 1.0, DEEP), mirror=(-1.6, 1.5, 1.21), television=(0.15, 1.49, 2.21), porch=(-1.2, -0.02, door),
+        spawn=(2.05, 0, 2.80), bed=(3.12, 0.56, 1.55), desk=(0.5, 0.73, 0.32), door=(e["x"], 1.0, door), bay=(x, ground(x, z), z, turn), alarm=(3.03, 0.60, 0.35), shower=(-0.86, 1.1, 1.86),
+        window=(WINDOW["post"], 1.45, 0), blinds=(1.95, 1.3, 0.08), lamp=(0, 1.23, 2.90), closet=(1.84, 1.0, DEEP), mirror=(-1.6, 1.5, 1.21), television=(0.15, 1.49, 2.21), corridor=(street.CORRIDOR[0], ground(*street.CORRIDOR), street.CORRIDOR[1]),
+        street=(street.STREET[0], ground(*street.STREET), street.STREET[1]),
     )  # fmt: skip
-    s.spec["shell"] = dict(Floors=floors, Solids=solids, Anchors=anchors)
+    s.spec["shell"] = dict(Floors=floors | shared["Floors"], Solids=solids | shared["Solids"], Anchors=anchors | shared["Anchors"])
     s.spec["hinge"] = (e["x"] - 0.006, 0, e["z1"] - 0.02)
     full = get("slat_blind").fill(None, dict(height=WINDOW["y1"] + 0.07 - WINDOW["y0"] - 0.004, bottom=WINDOW["y0"] + 0.002))
     at = slats_at(full)
@@ -528,6 +549,11 @@ def draw():
 
 
 if __name__ == "__main__":
-    from build import finish
+    from build import finish, shell_scene
 
-    finish(draw(), F, MAPS, OUT, "draft" in sys.argv)
+    if "plan" in sys.argv:  # only the boxes and the named places
+        s = scene()
+        plan(s)
+        shell_scene(s.spec["shell"], OUT.parent / f"{OUT.name}.tscn")
+    else:
+        finish(draw(), F, MAPS, OUT, "draft" in sys.argv)

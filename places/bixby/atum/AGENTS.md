@@ -17,6 +17,7 @@ driving speed. An older renderer or an earlier place is never the bar.
 - Never copy a system into a place to change it. Give it a setting, or change it here.
 - A place is data, assets and rules of its own. Its names, coordinates, traffic side, language, currency, plants, cars and story
   never appear in a shared module.
+- Mechanics belong here, also when one game alone has them today. A game keeps its storyline, dialogue, missions, places and the numbers that tune them.
 - One definition for each thing. What is drawn, what stops a body, where a hand goes and what is heard come from it.
 - Nothing shared fits? Look for a maintained open project, a Godot feature and a free dataset before writing one, and
   note what was considered and why it was not used.
@@ -70,7 +71,7 @@ driving speed. An older renderer or an earlier place is never the bar.
 - Branch from main, one pull request for each finished outcome, never a push to main. Merge when the checks of the current
   commit are green.
 - Several projects build here at once. Fetch first, read the open pull requests, and say in yours which module you own.
-- `GODOT=/path/to/godot tests/run.sh` runs its five parts beside each other, or one that you name. It must end without a failure, and without a `SKIP` for anything you touched.
+- `GODOT=/path/to/godot tests/run.sh` runs its six parts beside each other, or one that you name. It must end without a failure, and without a `SKIP` for anything you touched.
 - `addons/anka_world` runs in any Godot 4.7 project without the rest of this repository. Metres, seconds, radians, Y up,
   forward is -Z. No editor plugin, no autoload, no game content.
 - Write for somebody who takes over tomorrow: what it does, how to use it, what it costs, what it cannot do.

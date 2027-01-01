@@ -7,7 +7,7 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 ## Looks
 
 - **Check the silhouette from the road.** A coastal survey used broad rows of heights and a finer aerial image. The colour loaded properly, but the cut in a headland was missing. Match a fixed approach view to a road photograph before changing exposure. Fit the grade and the land to the same height survey, then put extra readings where the profile would miss the rock. Run a bridge and two neighbouring triangulation windows as well as the single view. An observation belonging to another arm of a winding road can reach a tile that has never seen that arm.
-
+- **Read the accents on a sign, not only its letters.** Boards said CÔNG TRƯƠNG for CỔNG TRƯỜNG for days. A web font comes in parts, and the plain part has loose marks. Asked first, it sets a letter with two marks together from pieces that lie on each other, and nothing warns. Ask the part with the whole letters first, and check that each letter is one glyph. Marks also reach out of the height that a face says of itself: measure the ink.
 - **Judge rows from the driver's seat.** A planting passed cover and clearance checks yet the bushes followed the survey lines in parallel. Move estimates within each cell, then sample the floor and check cover, paving and buildings again. Preserve surveyed crowns and the same positions when returning.
 - **Measure the street wall at its door.** A six-metre building on a hillside looked four storeys high. Starting its ridge above the highest corner put a whole bank under the shop. Register the real outline and its elevation survey, keep the eaves clear of coarse terrain, and sample the ground under the entrance for the layout. Compare at driver height. Looking down at the roof hid the error.
 - **Check the plant parcel and the view together.** A road could know thousands of plausible roots and draw no leaves. Ask for roots in the active world frame, share one renderer and check the actual near and far batches at a join. Use the packed plant atlas when measuring memory. With loose source pictures the same view charged the card many times as much for the leaves.
@@ -55,8 +55,23 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **A scan has ruts too.** The first try drew tyre tracks on top of a scan that already had them.
 - **Seen from behind.** Signs read backwards and lettering showed through. Walk round every flat thing once.
 
+- **The next place starts where the starter starts.** Malibu's finish took 65 commits and stayed in Malibu. Hanoi began with three flat colours and an empty sky, and most of its first days went into what Malibu had
+  already solved. What makes any street believable belongs in what `new.py` makes, as stand-ins that say so, not in a list of modules to find.
+- **A new module beside an old one forgets what the old one knew.** `fronts/` had no streaks under its sills though `architecture/` had drawn them for weeks, and nobody noticed until both were laid side by side. Before a second
+  one of anything, read the first and share the rule: one include for wall ageing, one for worn paint.
+- **Divide by the mean of the same thing.** Scans of walls were read as the screen shows them and divided by their mean in linear light. Paint that was measured to the percent came out 1.4 times too bright, burnt
+  out, and looked like plain white plaster for two weeks. Draw a grey card with every new surface.
+- **A number that a bare street passes is no bar.** Detail at 15 m looked like a good measure. A street of plain colours got as much there as Malibu, from its kerbs and shadows alone. Try a check on the worst picture you have
+  before you trust it on a good one.
+- **Paint a map of kinds only where it is asked.** The border between two kinds of ground wanders by half a metre, so that it is no staircase. Where the map said "road" beside a yard, puddles of asphalt lay in the yard.
+
+- **A colour ramp eats a scan.** Mixing between a dark and a light tone by the scan's own light looks right at arm's length and kept a third of its contrast. Compute what a scan shows through your camera before you look for a finer one:
+  2048 pixels in place of 1024 added a twentieth, taking the scan's light as it is doubled it.
+- **The first thing that reads as writing or goods is judged first.** Once walls and ground held up, plain blocks behind a pane were what one saw. Nine pictures of real shelves cost 600 kB and an evening of a slow machine.
 - **Far things need the air before them.** Hills without it stood like cut card, however good their colour. With the sky's own scattering they were ten kilometres away.
 - **A thousand balls are not a hillside.** Bushes drawn as single lit balls looked like pebbles from afar. Scrub closes: light it nearly as level ground, and darken the ground under it.
+- **A window at night is a lamp, and a pixel holds many.** Averaging a far wall gave a tower of lit flats the brown of its walls. Work out what light leaves the windows and add that, however small they are. And a room that is lit alike all over is a sheet of paper: hang one lamp in it.
+- **What is decided for a cell must not be asked of a pixel.** Dark storeys were worked out from the height of each spot on the wall, and ended in black rectangles half way up a pane.
 - **The end of the survey is a hole.** Past the box lay a brown void, and from a high road one sees it at once. Coarse heights and a satellite's picture fill it in an hour.
 - **Godot turns the normal of a back face round by itself** where a shader has `cull_disabled`. Doing it again (`if (!FRONT_FACING) NORMAL = -NORMAL`) draws hair, leaves and cloth black from behind. Only a closed
   part that a mirror turned inside out wants it. Four squares facing four ways, drawn once, settle which case it is.
@@ -70,6 +85,10 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **One glaring spot can take the range of a whole picture.** Light in eight bits shares one scale. A few texels beside a lit strip were 51 where a wall is 0.03, and the ceiling kept six codes of 255: grey patches with hard edges, in four homes before
   anybody saw it. Ask how much one code changes an ordinary wall, not only the brightest place. `tools/roomlight` has `knee` and `check` for it.
 - **Baked shade is too deep under cards.** Rays that start under a layer of hair hit it at once, and the head turns black in spots. Give shade a floor there.
+- **Hold an explanation against a picture before telling it.** The shoulder of a car mirrored too little sky. The numbers said that the whole picture was too dark, and it was; made twice as bright, the shoulder was as dull against the wall as before.
+  Next the lean of the panel was blamed, 30 degrees where about 50 would give that light. Measured over eight photographs the real panel cannot lean so far, and with its true creases the shoulder was as dull as before.
+  What is left is what stands opposite. Three explanations, each with numbers, and two were wrong: change the suspected cause alone and look whether the thing goes away.
+- **Know what you divide by.** The brightest part of a picture's upper third was taken for a white wall. In one picture it was the sky.
 - **What is drawn nearer than it is bends between its corners.** A far road squeezed toward the eye rose above its own cars, and only from far enough up. Give long pieces corners close together, and paint what lies on one plane in order instead of stacking it in steps.
 - **Move the eye before you call a backdrop done.** From where it was made everything fitted. From 8 m aside the painted skyline stood in front of the fields. Put a loud colour in place of the sky, and holes show themselves.
 - **How far away something is counts from its middle.** Tar for the yards of a whole street was one mesh, 1.8 km long, and with a drawing distance of 700 m the first and the last of them lay bare while one stood in them. The paint on it, another mesh with another middle, was there. Cut what follows a road into pieces.
@@ -80,6 +99,15 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Two things oddly close together: ask the photograph again.** A lamp on a sign's mast stood two metres from a lamp post. The picture had one lamp there, on the post. A list that was read once has mistakes that show only when it is built.
 - **A photograph from above tells how worn, not how bright.** In one that was developed for the eye asphalt was nearly as light as concrete. Keep its differences, and give each kind of ground the light that it is known to throw back: about 0.12 for worn asphalt, 0.33 for old concrete.
 - **What is usual has to change slowly.** Each section cleaned its photograph by its own middle value, and a crossing was cut in two by a straight edge. Blend the middles of neighbouring sections.
+
+- A painted roof covered the entire panoramic glass even though the glass node existed and the silhouette
+  matched the photographs. A roof channel stopped short of the hatch seam, so two probes selected the
+  same region. Require distinct regions, form the full inset before splitting at the centre, then cast rays
+  through the finished opening. Check just below the glass too. A black backing strip can hide there.
+
+- A smoother body fit moved a narrow bonnet return and left a black wedge in side view. The silhouette
+  barely changed. Inspect transverse sections over the shared edge as well as the outline. Check both
+  sides again after mesh reduction, where a long triangle can span several stations.
 
 ## Motion and feel
 
@@ -136,6 +164,8 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 
 ## Speed
 
+- **A thread that asks the card stops the game too.** Light copies of cars were read on another thread, and the street was slow for five to eight seconds all the same. `generate_scene()` puts every part on the card, and `surface_get_arrays()` asks it back, for which the card first finishes all its work: 0.4 to 1.2 ms, thirty times for each car. The clock of the main thread showed it under whatever call to the card came first in the frame, there the light. Read parts with `GLTFState.get_meshes()` and `ImporterMesh.get_surface_arrays()`, and give the card only what will be drawn.
+- **What has been drawn makes the next upload wait.** With one finer car after the other, each new mesh waited 26 ms for the picture that still used the one before. The same meshes given in one frame cost next to nothing. Measure the frame in which something arrives, not only the thread that reads it.
 - **Count each frame once.** A timer that counted two frames as one blamed 8 ms on mirrors that cost nothing. Use `lab/pace.gd`.
 - **Swap one thing at a time.** 3.6 ms in the driver's seat was one shader working out each window twice. Fewer triangles saved 0.3 ms.
 - **Look at draw calls after adding a second face.** Backs meant for road signs also went on 981 contact shadows and doubled the café's count.
@@ -144,6 +174,10 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Release the importer's data.** Freeing the glTF state as soon as the scene exists cut the peak by 134 MB for one model.
 - **Reading a picture back is a wait, not a copy.** `get_image()` on a 1280 by 720 view cost 26 ms a frame on an M2, nearly all of it waiting for the card and turning formats. Asking for
   the bytes and taking them two frames later costs nothing that shows.
+- **A saving is only a saving if the picture at the far end was looked at.** Shadows in Ocean Park fell from 8.0 to 2.1 million triangles, and three pictures at three, six and ten metres were the same as before. At 120 m every car floated: a limit of 90 m had left the shadows out, and trees lost theirs
+  in a ring of twenty metres. The part that had been praised for it had saved nothing. Look at the distance where a rule begins and past it, and count again with one rule at a time turned off.
+- **Count what throws a shadow, and into how many maps.** Godot asks for each of its four sun maps whether a node's box reaches into it, not where each copy in a MultiMesh stands. Three hundred cars in one node with a box round the whole world were drawn four times over. A plain hull made that cheap,
+  and a true box spared another 7 to 16 per cent. `tools/play/cost.gd` tells shadows apart from what is seen.
 - **Compare like with like before blaming the new part.** The streamed game ran at half the speed of the window beside it, because it was driving and the window stood still.
 - **Leave it out and see.** Nobody guessed that shapes which never change cost a quarter of a fight's frame in the browser, or that the shadows of lamps cost nothing. Leaving one kind of drawing out while the game runs told both. See `tools/play/web/probe.js`.
 - **The fastest build lacked people.** A speed batch left bystanders out of a practice yard that the player can look into, and every number was better for it. Only the pictures side by side showed it.
@@ -151,14 +185,24 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Nothing on the screen for ten minutes was no hang.** On a Mac with a disk 97 % full the system's folder of shaders compiled for Godot was gone, probably cleared for space, and a large game spent 33 minutes of processor time making them again before its first picture. The next start took seconds. Look for `MTLCompilerService` before ending such a run, and start once to warm up before measuring.
 - **What is loaded only while somebody holds it is loaded again and again.** Parked cars came near one by one, and each first of its kind was read anew because the last one had just gone. Keep one of each.
 
+- **Another thread that asks the renderer waits for the next frame.** `Mesh.surface_get_arrays` in a worker cost a frame each time, and at the end of the game for ever. Keep the arrays beside the mesh. A test that never draws shows it.
+- **Find the spikes, not the average.** Traffic took 17 ms a frame on average, and most of that was one search of half a second every now and then. Count how often a search over a whole town runs, and hold that number in a test.
+- **A default may reserve for a crowd.** The first of 64 possible reflection probes took half a gigabyte on the card. Measure what the first one of anything costs.
+- **What others may borrow needs a name.** The map that streets are paved by went from three channels to two, for half the memory. A place had read in the third where its water is, got nought everywhere, and a sheet lay over all its lakes without one error.
+  Offer what a place may ask for by a name of its own, which fails aloud, and say of everything else that it is not to be lent.
+- **A trial can fail for its own reason.** Four balls said that a reflection probe never reaches a clear coat. The probe could not see as far as the walls round it. Before believing a no, show that the trial can say yes: one ball of chrome was
+  there, and it had mirrored nothing either.
+
 ## Tests and builds
 
+- **A merge without conflicts can still join two things under one name.** Two branches each gave `streets/fleet.gd` a `_known`. Git put one declaration in and both uses, and every redraw forgot the drivers. After merging long branches list the names that each side added to the files both changed, and run the tests of those files before anything else.
 - **Compare the triangles on both sides of a terrain join.** Two overlapping windows had exactly the same surveyed vertices. A square can be split on either diagonal, and far from the origin roundoff gave different answers. The gaps were beside the road and wheel tests missed them. Triangulate in a local frame with the same minute, nonlinear offset for each common grid point. Preserve the original coordinates in the mesh. Test the common faces and the unpaired outer edges in map space.
 - **An interchange can cross itself.** At one place a wheel test read the road six metres below the bridge. Use the occupied height to choose among triangles at the same horizontal point. Cut the terrain for the lower road even when the nearest centreline belongs to the bridge.
 
 - **Jolt counts every triangle in `intersect_shape`.** A car asked for 64 shapes around it, got 64 triangles of its own hull and drove past people as if nobody stood there. A street does the same to a blast. `Blow.around()` puts aside what fills the list and asks again.
 - **A test that says OK may have looked at nothing.** The range's `--break` with a grenade had ended in a script error for days and passed. Print what was seen, and count it.
 - **Godot leaves with 0 after a script error.** Look for `ERROR:` in the output and for a line that says it passed. `tools/play/check.py` does.
+- **A game that hangs while it closes** may wait for work that nobody drew yet: see `addons/anka_world/threads.gd`. `gdb -p PID -batch -ex "thread apply all bt"` said so in a second.
 - **An awaited test that breaks hangs.** Always bound the time.
 - **Test in a copy with its own user folder.** Or a test writes over a real trip.
 - **A trimmed copy hides needs.** A test passed by hand on the full game and failed in the runner, which left out the scenery.
@@ -194,6 +238,7 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
   metres, on a model where that happened to be true. Read unit, scale, offset and mask, and refuse a unit that you do not know.
 - **A failed comparison can take the computer down.** A test compared two maps of 763,000 bytes with a function that writes out the difference. They matched for weeks. When one
   changed it took 11 GB, in each of four parts running side by side, and the machine restarted. Ask large data only whether it is equal, and stop side by side runs when memory is low.
+- **A test that cannot fail.** `good = false` inside a lambda changes the lambda's own copy, so two tests of a place printed OK over their own FAIL lines for days. Hold the result in an array, and break each new test once on purpose.
 - **Showing one line of a log hides the rest.** Two tests printed errors into a file of which only the line with PASS was shown. Look for errors in all of it.
 - **What cannot be read must not be written over.** A save lost one entry, the game stopped halfway through reading it, and twelve seconds later saved over the rest. Fill in what
   is missing, keep what is not understood, and put away what is damaged.
@@ -217,6 +262,22 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Look at the whole screen, not only at the place.** A line down the middle of the picture was the credits, one letter wide, beside a key sheet that thought it was open. Every test read
   words and sizes and passed. The first picture with the interface on showed it.
 
+- **A guess that fits clear air is wrong in haze.** The sky of Hanoi was deep blue with an aerosol depth of 0.45, and the number was in use all along. One term stood for all light that is scattered twice, tinted
+  blue. An afternoon of counting photons in 60 lines of Python showed what was missing. Hold a model against a slow and simple one that cannot be wrong in the same way.
+- **Two parts, one air.** The sky knew the haze, the distance had a fog of its own from another file, and both looked right alone.
+- **Hide it and count.** Level ground cost two thirds of all draws, because it came in 64 m pieces of five finishes each and threw shadows on itself. Nobody had asked which part of the picture costs what.
+- **Thinning ends in shards.** With one error for all, chrome strips and grilles grew into triangles across the doors. Leave out what nobody sees, hold paint tighter than the rest, and look at the far copy
+  from as near as it is ever drawn, beside the whole one.
+- **Never pack a scene on another thread while the main one waits for it.** Godot asks the main thread for something, and both wait for ever. Read there, pack here.
+
+- **Solve the camera, and a photograph becomes a survey.** Nine corners of towers in one drone picture gave the storeys, bays, tree spacing and roof colours of a whole quarter in an afternoon. Until then all of it was guessed, and the villas had the wrong colour.
+- **A corner on the map may not be the corner you see.** One tower would not fit at all until it was drawn from above: what looked like its corner was the next wing's. When a fit is bad by one mark, draw the plan before you touch the solver.
+- **Try many starts, and forbid a camera under the ground.** A plan with its towers hanging down fits as well as one with them standing up, seen from the other side.
+- **Fold the storeys onto one another.** The median of twenty-four storeys has no curtains, washing or trees left, and its period is known to a centimetre.
+- **Level ground gets twice the light of a wall under a grey sky.** Pavers judged by a white wall came out nearly white.
+- **A lamp has one brightness, daylight another.** Office lights set for the night shone as white panes at noon. Whatever glows needs to know how bright it is outside.
+- **Light the ground alone, and trees stay black.** Pools under far lamps cost nothing and looked right from the air. From a car the crowns beside them were holes in the picture until one small map of lamplight reached leaves and walls too.
+- **One broken pixel lights the whole lens.** With glow switched on, a kerb seen edge-on a street away became a white ball over the lake. It was put down to a leaf, and the next picture, at another size, seemed to prove it. Hide things one by one, and measure the same pixel at the same size before calling it mended.
 - **A shader may read the wrong name and say nothing.** Godot takes a uniform for a local or parameter of the same name, also from an included file. With another type it does not compile. With the same type it draws with
   the wrong number. `tests/shader_names.py` looks for such names.
 - **Types are for threads as well.** A test crashed once in some fifty runs, in a function that only reads. Where Godot 4.7.2 does not know the types in `a - b` it notes how to do it the first time the line runs, in the script all threads share,
@@ -230,6 +291,8 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Packed arrays are shared, not copied.** In GDScript `var mine := other.y` and a write to `mine[0]` changes both. A ground lost its valleys when the town wrote its roads into "its own" copy. `duplicate()` before the first write.
 - **A mesh asked for its arrays asks the graphics card.** On another thread that waits for the first one, and if the first one waits for the thread, the game stands still for ever, and only with a screen. Keep the arrays from before
   they became a mesh, and wait with `Threads.finish()`.
+- **A safe wait beside the unsafe one is not enough.** `Threads.finish()` was there and one script of ten used it. The others were harmless until somebody moved one more line to the other thread, and the whole suite passed, for without a screen
+  nobody has to answer. Make the safe way the only one and let a test read the scripts for the other. And look into a render that was ended for doing nothing: it had happened once before and was put down to a full machine.
 - **Forward+ can wait for ever for a shader that is not in the cache.** The game stands still with an idle processor. Godot has one worker for each core, all four waited for the same new shader, and compiling it needed a free one. A changed blank line in a
   shader was enough, and with a warm cache it never happens. `worker_pool/max_threads=16` under `[threading]` in `project.godot` cured it. More cores make it rarer, not impossible.
 - **Two that touch need one answer between them.** Hills gave way to each of two neighbours, one cell short of its edge as usual, and stood up as a wall exactly on the line between them. Ask about all of them together.
@@ -239,9 +302,14 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
   driver was getting in, a stop too close to the end of the road. Write tests in terms of the kerb and the lane, and only the real ones are left.
 - **A place measured anew has old trips in it.** After a road was widened a saved player stood inside a fuel pump, and a saved car had its door against a parked one. The test of old trips had passed, for it saved them with the new
   game. Keep real files that the last release wrote, write into each save which layout it belongs to, and move everybody the way the things around them were moved.
+- A page tested with stand-ins for the browser passed every check, and the first real export showed that it never wrote down its start times: inside the start a second `boot` hid the first. Export a game with one box, open it in a real browser as a desktop and as an emulated phone, and read the state back, before calling a page done.
 
 ## Sources
 
+- **A height raster is not a height.** Google's 2.5D buildings gave every tower of a Hanoi quarter 97 m, with 25 or with 38 floors, a glass tower of 186 m only 60, and halls of 21 m 33.
+  Low houses come out right on average and wrong one by one. `tools/streets/raster.py` prints the comparison: read it before one number is used.
+- **Compare like with like.** That raster first seemed to need a factor of 1.5, fitted on storeys. The buildings with known storeys were lecture halls, whose storeys are half as high again.
+  A thousand houses with published storeys gave another factor, and heights in metres gave none. Fit on two unlike groups before believing a factor.
 - **A map of houses is years old.** Along one beach road several houses were gone and seven stood on no map. The laser knows: an outline without height is gone, a height without outline is new.
 - **What stands high lies beside itself on the map.** The outlines of a light station on a rock were 5 to 7 m off, all the same way, since whoever drew them had a picture taken at an angle. The laser saw no roof
   where the map had the house, and it was nearly written off as hidden by trees. Move the outline before giving up on the survey.
@@ -310,6 +378,10 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Search a motion library by what goes wrong in life.** Falls, limps and get-ups were in the free recordings all along, under words nobody had looked for.
 - **A width is a source too.** A highway got the width that a browser game had guessed, and kept it through two engines: 12.6 m instead of 25. Nobody asked, for each part of it looked right. Lay one photograph over the plan of
   anything that was taken over from earlier work, before more is built beside it.
+- **Put a matt patch in the open before you repaint a wall.** White fronts were too dark under cloud. Their paint, their dirt and the picture's curve were all suspected in turn. Two patches of a known tone, one upright and one level, showed in one picture that it was the light.
+- **Wait for a thread in one way only.** A second way, three lines long, stood the game still a few hours after the rule was written down, and every test without a screen was green. The rule is a test now.
+- **A line says where, not how.** Seams within millimetres of the photographs say nothing about how the panel between them leans, and gloss shows direction and nothing else. Measure that too, from what it mirrors, in more than one
+  photograph: an edge that stays in its place is metal, one that moves is a mirrored roof. It gives sharp creases. It does not make another car of it.
 - **A switch that says off may not be all of it.** A stream ran at half speed for a day with the engine's drawing loop switched off. Reading a picture back leaves work behind, and the engine draws everything to get it done. Timing
   the parts found nothing. A stack sample of the running game, `sample PID 5` on a Mac, showed the same call at two places in ten seconds.
 - **A guess that suits one place is a mistake in the next.** Two to four storeys are right for a street in a town. Along a road through a wood it put blocks of flats beside the lodges, and nobody noticed, since the number was in no
@@ -320,6 +392,8 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **What stands for a thing from afar has to be made of the same things.** A tree in one picture let the sun through its trunk as through its leaves. One in ten kinds showed it: the first with a long bare trunk.
 - **Beside each other only if all fit.** Three steps of a build at once wanted 12 GB on a computer with 8. Each needed a quarter of a minute alone, and together they had done nothing after four. Look at the memory of one
   before starting three, and let a picture stay in bytes until it is worked on.
+- **Trace the light before you tune the shade.** Whether a corner is too dark cannot be told by looking when three things darken it at once. Eighteen spots in a yard of boxes and two hundred lines that follow rays gave a number for each setting, and showed that the famous one, contact shade, did next to nothing and the other did all.
+- **Ask who never got it.** The map of the sky over the streets lay there for days, and ground and houses read it. Trees, tables and people did not, because nobody had bound them.
 - **Asking again helps only if the wrong answer is forgotten.** A photograph that broke off was read again four times, each time out of the library's own memory. Test a repair of the network with a server that really breaks off.
 - **Look at a thing while it happens, not only at how it ends.** A test asked whether a saved game had built the right place, and it had, after building two others first. Write down what is done in what order, and ask about that.
 - **Read what a tool counts, and drive over what it built.** A town reported one road on another level, among ten other numbers. It was the bridge of the main road, and both lanes turned round before it. A tool should name what it leaves out, not
@@ -332,6 +406,7 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **A fix gets the same look as what it mends.** The second look at a review's fixes found a new hole in one: a fast car went straight through a wall that it met off its middle. The shallowest side of an overlap is the side it
   came through only as long as it moves slowly. Try each new rule for contact at 8 and at 40 m/s, in the middle and at the edge.
 - **A sign means nothing where it was never tried.** To the infrared, green is what lives. In deep shadow bare rock is as green, since only the blue sky shines there. Before a rule decides over a million points, look at what it says of the ones it is for.
+- **Do not let two effects share one job.** The dark under cars was made lighter because light found on the screen gave the rest, and that was measured from the side, by day. From behind, where a player sits, it gives nothing, by night it is off, and the cars floated. Whatever must be there is whole by itself. What comes on top may be too much.
 - **Break the neighbour's wall too, in the test.** Houses fell, holes opened, and every test town had its houses standing alone. In a town with houses wall to wall the neighbour lost its side, a second hole at a corner shut the first, and on a hill no car got through at all. Whoever writes
   the test builds the town that the code was thought out for. Let somebody else build the next one.
 - **Read what the map already says before inventing.** Three circles in an outline were three tanks, and `surface=concrete` stood on the bridges from the first day. Both were thrown away, and what was drawn in their place had been guessed. For each new kind
@@ -348,6 +423,94 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **What is called a height is a difference.** A sheet of heights of plants had trees on a bare rock, because the ground it counted from was not ours. Ask of every such number from where it was measured, and hold it against the other half when that exists.
 - **Try a new rule on the old places before it is one.** A rule that took 25,000 points of rock out of seven stretches took 360,000 out of three others, where the survey was of another year. The count alone gave it away. Print how much a cure changes, for every place that has it, and look at the one that is out of line.
 - **A good library has a bad file.** Tracks shone like wet brick through eight stretches, and light, rain and colour were all looked at first. The scan's own roughness was nought in every pixel, as published. When a surface looks wrong, print the least, the mean and the greatest of each of its pictures before touching the light, and let the tool that fetches look once so that nobody else has to.
+
+## Vehicle reflections
+
+- **A silhouette cannot locate the top of a curved pane.** The VF 7 roof followed the side photograph while
+  its centre dipped almost 36 mm below the glass to either side. Fit sections as well as outlines, identify
+  estimates, then check the glass crown and the adjoining pillar seals on the reduced mesh.
+- **Compare reflections before and after export.** The VF 7 bonnet developed bright specks despite less
+  than a millimetre of height error in the central sample. A very thin triangle had been given a sideways
+  normal during repair. Test the three original directions for agreement before trusting its face normal.
+  On dark wheels check the direction of the sidewalls before adjusting the material or baking shade.
+- **Look along a crease and across its inner slope.** Preserving the VF 7 bonnet ridges alone left
+  a sharp change in the reflections where the ridges fade into the centre. Inspect both sides of
+  the packed car and sample the inner slopes separately. The bend across the crest itself is intentional.
+- **Charge for lighting only when its inputs change.** Paint packing can change while the geometry
+  used by the ray tracer stays identical. Check the input arrays, plan, tracing code, executable and
+  saved result. Include the outside shell when testing whether the cabin still gets the same light.
+- **Record which part touched each measured contour.** A search strip for the VF 7 roof picked up
+  the neighbouring aerial. Keep the full score for comparison, then test the fin and roof separately.
+  Reject tangent planes when the interior pixel falls on the traced edge. A zero normal can make an
+  arbitrarily bad surface look exact.
+- **Check how often a reflection reverses.** Several independent adjustments to the VF 7 tail
+  matched the outline yet made the panel look dented beside the lamp. Fit one continuous section
+  and measure total change of reflected elevation on short, unbroken strips of the exported paint.
+
+- **Measure both sides of a join.** The VF 7 had no hole above the windscreen yet the
+  roof rose 24 mm in the next 15 mm. Follow the actual glass edge across the car, then check
+  every sample between the glass and roof. A side outline and a single section both missed it.
+- **Check the simplified centre under moving light.** Preserving only the bonnet ridges left
+  visible facets where the surface was shallow. Inspect the packed normals under a moving
+  stripe and compare with the fitted surface before spending triangles.
+- **Use one source for glass transmission.** Changing the VF 7 window tint left two old
+  sets of values in the cabin. Read each opening and the daylight bake from the finish
+  used to draw the pane. Recheck the rain grid against the exported glass after every refit.
+
+## VF 7 reflections · 28 December 2026
+
+- **Check the light across a join.** The first rounded bonnet passed the height test.
+  A painted strip tucked under the two sheets still turned a reflected ray by up to
+  26° in a quarter millimetre. Keep its tucked positions and take shading directions
+  from the common curved section. Inspect the transition obliquely from both sides.
+- **Test the actual simplified doors.** Identical left and right source skins produced
+  very different reflections. First follow the measured line above each handle, then
+  check the broad panel below. Sparse fixed vertices still allowed long triangles
+  through a highlight. Keep the sampled patches and recheck cost after lighting.
+
+## On the road · 29 December 2026
+
+- **Move the probe past the shop.** White flares at the corners of signs turned into black cars
+  several frames later. Taking the cars out left the flares. Reading the lettering in isolation
+  found a non-finite colour on Vulkan llvmpipe where both texture gradients disappeared at the
+  clamp. One such sample spread through the street reflection. A limit on emission alone still
+  failed. Keep linear mipmaps on the lettering atlas and try `tests/atlas_colours.gd` with a display.
+  A constant coloured board has to stay that colour right into the corners.
+  The empty seat and wheel in a traffic car also use a constant texture coordinate. Check both
+  a furnished player cabin and a traffic copy with the same camera. Only the latter flared.
+- **Roll the finished tyre all the way round.** Four poses missed flat spots. Take all referenced
+  rubber vertices in the plane of rotation, about the axle from the sheet. On their convex hull,
+  the nearest supporting line and furthest corner give the two limits. Keep any intentional loaded
+  axle height separate. Then check the moving car on a bend. The two sides travel different distances.
+- **Check the assembled variant.** Replacing one named wheel or lamp must leave its siblings in
+  place. Use the game's merge rules before building the distance copies. Make and check a base
+  before its variant, including when the build starts by asking for the variant alone.
+- **Look back through the windscreen.** In a furnished cabin a traffic pose brought along a second
+  wheel and two seats. Keep just the person there. Use the pose's hand position relative to the
+  eyes and the cabin's steering pivot to align them. Check the view from the pavement, from the
+  driver's seat and after parking. Occupancy and ignition can change independently.
+- **Try every plate that can appear in play.** The alternate tall plate entered a tailgate by
+  31 mm from the centre plane where the long one reached 6 mm. A coarse probe missed peaks between
+  samples. Take extrema inside the plate rectangle. Check median depth independently so a fix cannot
+  leave the plate floating.
+- **Measure the ground twice.** A wheel with a correct rolling radius can still lose 46 mm at a
+  distance change. Compare the lowest referenced tread vertex on each simplified wheel with the same
+  tyre at rest. Keep the loaded suspension datum. A single translation of the car moves the other
+  three wheels as well.
+- **Sparse neighbourhoods need a real vote.** Two missing samples in a three-neighbour query
+  can agree on the same sentinel index. A tyre acquired a headlamp finish that way. Use real
+  neighbours only, fall back to the closest one on a tie and invalidate caches that recorded the
+  old vote.
+
+## Compare the visible edge
+
+An entrance fitted to a photograph appeared too tall in a second photograph.
+The check projected a mark below the head instead of the built soffit. Verify the
+physical underside in the scene, carry the camera roll through capture and reserve
+independent points for a second view. A good fit to the first elevation can hide
+a depth error. Keep newer mapped buildings if an older photograph shows open sky.
+
+
 - **Ask every wall for its face.** A thing made of thousands of triangles can hide one that is missing or inside out for years. Stand in it, beside it, under it and above it, look all around, and ask of the first thing on each line of sight whether it turns its face to you. It costs half a minute
   without a screen. Ask the order of its corners and not the normals that shade it, which are rounded over edges: that mistake cost an hour and a cure for nothing. And break the maker once on purpose, to see that the question is a real one.
 - **Some walls are not a surface.** Stones a metre long, each of another colour, are things, and no picture that repeats looks like them. Lay them one by one, and let the scan be only the skin of each.
@@ -440,3 +603,21 @@ car and a café). Mirasa (homes to walk through) and Veil of the Mandate also bu
 - **Let a car drive itself past everything that is hard.** 200 parked cars, 100 poles and 2,700 trunks beside 3.5 km of streets looked right in every picture. A car that drove there and back by itself, asked at each step whether it touched a wall, named the four that stood in a lane, in three seconds and without a window.
 - **Play every step of every stop by a test, in order and out of order, and from saves.** Checking markers alone misses steps whose conditions never hold or that nag after work was already done; keep steps and lessons in data without place or key names so the game answers plain words and the engine stays reusable across unrelated domains.
 - **A page patched by hand must go through every step of the build.** To save minutes, changed shaders were laid straight into an unpacked browser build. `display/simple_files.gd` turns every shader there for the simple renderer, and these went in unturned. Walls came out dark and too colourful, and the styles were made paler to hide it. Turning them the same way, checked by comparing the untouched shaders with the released ones byte for byte, also showed a picture of colours read inside a macro, in a file that does not declare it: nothing turns such a line.
+
+## A city on foot · 30 December 2026
+
+- **Play the whole route a day late.** Markers passed while 22 of 119 steps failed on the first walk, some through mistakes in the test. Let the host perform the action. Outside opening hours check the person, path and marker together. Start again from an older save with missing fields.
+- **A call proves little about its result.** A kick broke only when a drawn trail asked for a missing bone. Check the limb, the frames and the sound at the listener. Watch a fight at ten pictures per second to see blocked sightlines and prompts that flicker. Give each key one meaning in combat.
+- **Pose from contact points.** A recorded seat fitted one mount. Solve from saddle, stirrups and reins for every size. Write a scene in the local frame of its place and draw every shot in the final geometry. Test sightlines along the camera path as well as at its ends.
+- **Give each system its own dice.** Adding a random draw for scenery changed a distant encounter. Pass a separately seeded generator to each system, including losses during sleep.
+- **One decision feeds both the warning and the action.** Score visible signs at the observer's actual distance. Drive the meter and reaction from that result. Distinguish a remembered outfit from a live hunt. Change clothes, hide until the timer expires, get seen again and test capture separately.
+- **One owner ends a scene.** A periodic check brought a departed actor back between departure and the mission noticing. Commit the outcome before the next scan. Remove dismissed actors from groups and active lists together so a later change of mind cannot re-enlist them.
+- **Reconcile the merge against each side.** Four settings vanished from one data file without a conflict. Compare keys and values after merging and replay the route that consumes them.
+- **Index extent, then test distance.** A map can see a building whose centre is off the map. Register every covered cell, include negative coordinates, deduplicate and test the closest point. Keep a reusable hit buffer. A nearby point may still be upstairs or behind a door.
+- **Navigation proposes a route. Physics decides contact.** Raising decks without raising the navigation bake left pursuers on the wrong floor. Check for stairs before treating a terrace as an isolated roof. Sweep moving bodies, including following mounts, instead of moving straight to a waypoint. For reach, test an unsnapped spot within arm's length on each side of a real wall. In a batched collider accept only the hit shape that belongs to the intended prop.
+- **Wake stationary actors too.** The camera can turn while an actor stands still. A twelve-frame recheck bounded that delay in one crowd. Refresh facing on a new path, held poses on action changes and detail from the active camera. Let distant falls finish and keep exposure checks live during pursuit.
+- **Cut shadow cost separately from lamp coverage.** A smaller light pool darkened shops. Keep the visible reach and compare night frames as well as daytime counters. Reduce shadow work and distant geometry separately. Keep the collision and moving doors when swapping static shells.
+- **Measure teardown twice.** In a combined M2 Metal run at 1280×720 and half internal scale, medium video memory went from 1,910 to 1,495 MiB. After releasing the scene and waiting 20 frames, the two exits went from 1,403 and 1,430 to 543 and 561 MiB. Release cached meshes, material references, face arrays and unused shapes. Rebuilding got slower. Peak process memory barely changed, GPU timing was unavailable and both builds logged a shutdown shader leak. These are whole-scene observations on unified memory.
+- **On Metal, making is free and giving back waits.** A uniform set, a texture that was bound in one, or the last hold on a font: whatever frees a texture makes that picture wait until the card has finished, 30 to 45 ms on an M2 at 30 pictures a second, be it one or a hundred. A local variable that went out of scope did it here. Hang empty pictures early and change only numbers later, keep what was used, and give it back at a cut. To find it, print where the time of each slow picture went (own steps, the engine's frame, the drawing) and delay one suspect by some pictures: the peak moves with the guilty one.
+- **Every size of a font is a texture.** Ninety names, each in the size that fits it, took 430 MB in letters, of which nobody saw anything because they were given back after a second. Four sizes and a scale look the same.
+- **Count retained sound bytes at entry and in use.** A packed bank held 26.44 MiB before lazy loading, then zero at entry and 6.25 MiB in a busy street. Check the identity of a live loop while evicting an idle effect and compare bytes after reload. A stopped player can still own its stream. Let the mixer drain before inspecting leaks. Bank savings alone predict neither whole-scene startup nor peak memory.

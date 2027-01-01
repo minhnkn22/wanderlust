@@ -161,17 +161,41 @@ func surface() -> Array:
 	return arrays
 
 
-## The mesh of a kind: surface 0 is solid, surface 1 its clear rails, if it has any.
-static func mesh(kind: Dictionary) -> ArrayMesh:
+# The corners and triangles of those slots, or of all others.
+func only(slots: Array, others := false) -> RefCounted:
+	var out := new()
+	var goes := PackedInt32Array()
+	for i in _at.size():
+		if (int(_anchor[i * 4 + 3] + 0.5) % 32 in slots) == others:
+			goes.append(-1)
+			continue
+		goes.append(out._at.size())
+		out._at.append(_at[i])
+		out._normal.append(_normal[i])
+		out._anchor.append_array(_anchor.slice(i * 4, i * 4 + 4))
+	for i in _index: if goes[i] >= 0: out._index.append(goes[i])
+	return out
+
+
+## Slots that the program for panes draws: glass, and shutters, behind which a shop shows when they are up.
+const PANES := [8, 10]
+
+
+## The mesh of a kind: surface 0 is solid, surface 1 its clear rails, if it has any. With `apart`, its panes are a surface of their own. Each is called what it is: "solid", "panes", "clear".
+static func mesh(kind: Dictionary, apart := false) -> ArrayMesh:
 	var solid := new()
 	var clear := new()
 	var v := func(key: String) -> float: return said(kind, key)
 	if v.call("body") > 0: _body(solid, kind)
 	else: _cell(solid, clear, v)
 	var made := ArrayMesh.new()
-	for part in [solid, clear]:
+	var parts := {"solid": solid, "clear": clear}
+	if apart: parts = {"solid": solid.only(PANES, true), "panes": solid.only(PANES), "clear": clear}
+	for name in parts:
+		var part: RefCounted = parts[name]
 		if part._at.size():
 			made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part.surface(), [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+			made.surface_set_name(made.get_surface_count() - 1, name)
 	return made
 
 

@@ -16,6 +16,33 @@ var last_speed := 0.0
 var last_yaw := 0.0
 var travel := 0.0
 var fresh := true
+var _centre := 0.0
+var _arms := Vector2.ZERO
+var _limit := 0.0
+
+
+# Estimate the tilt centre from the axle heights. A rotation about the road
+# pulls the arches across the tyres. Single-track vehicles lean separately.
+func mount(sheet: Dictionary) -> void:
+	var height := INF
+	var wheels := 0
+	_centre = 0.0
+	_arms = Vector2.ZERO
+	_limit = 0.0
+	for part in sheet.parts.values():
+		if part.role != "wheel": continue
+		var at: Array = part.pivot
+		height = minf(height, at[1])
+		_arms = _arms.max(Vector2(absf(at[2]), absf(at[0])))
+		wheels += 1
+	if wheels >= 4 and height > 0.0:
+		_centre = height
+		# Estimated working travel at an axle end in metres, before road grain.
+		_limit = sheet.get("bump_travel", .025)
+	elif wheels == 2:
+		# Some scooters carry luggage or trim close to the back wheel. Retain
+		# the road-level pivot. Only a fitted sheet limits pitch.
+		_limit = sheet.get("bump_travel", 0.0)
 
 
 func reset():
@@ -70,11 +97,18 @@ func update(dt: float, speed: float, yaw: float, lever: float, parked := false):
 	surge = lerpf(surge, settle * clampf(longitudinal * 0.0049, -0.048, 0.026), 1.0 - exp(-7.6 * dt))
 
 
-# Rotate about the road plane under the centre, then lift. Wheels are
-# restored by the inverse so their contact patches stay where they were.
+# Brake dive and cornering can compress the same corner. Ease through the
+# last quarter of its travel with a continuous slope. Leave the oscillator
+# alone so the body comes off the stop smoothly. Wheels use the inverse.
 func body() -> Transform3D:
-	var tilt := Basis(Vector3.RIGHT, pitch + heave * 0.15) * Basis(Vector3.BACK, roll)
-	return Transform3D(tilt, Vector3(0, heave + bump, 0))
+	var load := absf(bump) + absf(pitch) * _arms.x + absf(roll) * _arms.y
+	var scale := 1.0
+	if _limit > 0 and load > .75 * _limit:
+		var room := .25 * _limit
+		var excess := load - .75 * _limit
+		scale = (_limit - room + room * excess / (room + excess)) / load
+	var tilt := Basis(Vector3.RIGHT, pitch * scale + heave * .15) * Basis(Vector3.BACK, roll * scale)
+	return Transform3D(tilt, Vector3.UP * (_centre + heave + bump * scale) - tilt.y * _centre)
 
 
 ## A short hit below the sprung mass. Delta-v in car axes, m/s. The normal

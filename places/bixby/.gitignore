@@ -5,6 +5,9 @@ node_modules/
 .DS_Store
 # Photographs that carry measurements but may not be passed on, and everything rebuilt from sources.
 /private/
+# Private people (CAST.md): they lie outside, in the folder of WANDERLUST_CAST, and a build of one's own takes them from there.
+/game/data/cast/
+/cast/
 /build/
 .env
 # Brought back by `sh sources/rebuild.sh shared scans`, with checksums.

@@ -15,6 +15,7 @@ const DELAY := .22 # seconds, estimate after reacting/README.md
 const Curtain:=preload("side_curtain.gd")
 const Bag:=preload("frontal_bag.gd")
 const Seated:=preload("res://addons/anka_world/people/seated.gd")
+const Simple:=preload("res://addons/anka_world/display/simple.gd")
 var advanced:=false
 var lateral:=false
 var curtain:Curtain
@@ -153,7 +154,7 @@ func attach(shell) -> void:
 		seat.position=driver.position*Vector3(-1.,1.,1.)
 		seat.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		seat.visibility_range_end=80.
-		Seated.Simple.tell(seat,"shade",.5)
+		Simple.tell(seat,"shade",.5)
 		driver.get_parent().add_child(seat)
 		passenger=get_script().new()
 		passenger.advanced=true
@@ -199,7 +200,7 @@ func _bind(shell,driver:MeshInstance3D,rider:bool) -> void:
 	# In Compatibility Simple.tell already made a private material for
 	# shade. Replacing it would separate the neck and turn updates.
 	_shirt=driver.material_override
-	if not Seated.Simple.needed():
+	if not Simple.needed():
 		_shirt=_shirt.duplicate()
 		driver.material_override=_shirt
 	var belt:=_sash(driver.position.x>0.,rider)

@@ -87,4 +87,3 @@ func rehearse(eye: Vector3) -> void: Rehearsal.of(self, eye)
 ## How much the lamps burn, 0 by day.
 func night(share: float) -> void:
 	glass.set_shader_parameter("night", share)
-

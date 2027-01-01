@@ -1,5 +1,7 @@
 # People
 
+See [Player](PLAYER.md) for the close figure, boarding and sheet-driven scooter rider and passenger poses.
+
 Skin, hair, eyes and cloth for a skinned character that arrives as a few
 painted atlases, and garments cut to its body. Forward+. No character
 assets are included.
@@ -18,6 +20,10 @@ Everything stands in the environment field and in bounced room light like
 any other surface. Bind each material, and its `next_pass`, with
 `field.bind()` and the room.
 
+## At arm's length
+
+[`performer.gd`](PERFORMER.md) draws whoever one talks to, in Forward+ and in a browser: a face that blinks, looks and speaks, strips of hair, woven clothes. It brings no head of its own.
+
 ## Seen in passing
 
 Somebody behind glass, on a scooter or across the street needs none of the above. `seated.gd` draws one still mesh with one picture, in one draw, and only the head
@@ -29,6 +35,15 @@ driver.open("res://assets/people/rocketbox/f05")
 driver.position = eyes    # the origin is between the eyes, -Z is ahead
 driver.look(0.4)          # radians to the left
 ```
+
+One texel in the bottom strip colours a traffic seat or wheel. The shader uses linear mipmaps since
+an anisotropic lookup with both gradients zero can produce invalid colours on Vulkan llvmpipe. Check
+both seated people and shop signs with `godot --audio-driver Dummy --script tests/atlas_colours.gd`.
+
+Use `driver.open(folder, true)` in an already furnished interior. On the first request the loader omits the steering
+wheel faces on the bottom 16 rows of the atlas made by `seat.py` and caches that second set of indices and vertices.
+It shares the original texture. The traffic pose keeps its wheel. Keep the atlas convention if you change the packer.
+The Rocketbox licence notice travels with the game and must be readable outside the game data pack.
 
 ## Standing about
 
@@ -45,6 +60,38 @@ Six of the ten can walk. `walking.gd` takes one along a path with recorded steps
 light, wait and cross, only where somebody is near enough to see it. It needs to know what the light shows and which cars come, from whoever has them, such as `streets/signals.gd` and `streets/traffic.gd`. Both say at the top how they are used.
 
 Six who sit are in [assets/people/chairs](../../../assets/people/chairs): `visitors.gd` takes them too. Their hips are over the origin and their seat is 0.46 m high.
+
+## Close visitors from a library
+
+Give `set_down` a fourth argument, a [People](people.gd) object, to use the same character
+library for nearby visitors and actors. Keep the ordinary `who` in every row. Supply `like`
+on selected standing people for whom the library has a corresponding look. Optional `group`
+chooses the actor's animation group. Use `talk` for a conversation or leave it at `idle`.
+A place may open an authorised local collection. The ordinary crowd works on its own. Keep
+private files out of public games, imports and saved sessions.
+
+```gdscript
+var book = People.new(root_of_library)
+var row = {"at": [3.0, -2.0], "yaw": 0.3, "who": "f17", "like": look_id, "group": "talk"}
+visitors.set_down([row], "res://assets/people/lookout", town.footing, book)
+# Each tick, with the eye in the same frame as the blocks
+visitors.step(delta, eye)
+```
+
+The folder holds `looks.json` and a version directory (`game` by default). Use the library's
+own inventory of complete bodies, clips, hair, accessories and outfits. An absent entry or a
+missing component leaves the inexpensive figure in place. The loader prepares one look at a time,
+nearest first inside 85 m. Ordinary gameplay keeps moving. A still can wait for `visitors.loading`
+to clear, stepping the visitors each frame. The detailed actor takes over inside 30 m, stays until
+36 m and is released beyond 120 m. Both poses share a single position, facing and obstacle.
+Walking, sitting and vehicle mounts need their own poses.
+
+A skinned actor costs an extra rig, materials and animation work. Only the displayed actor plays.
+Moving away drops the group's cached textures and parts once the last detailed actor has left.
+A camera that teleports to a new group can briefly see the regular people while the new ones load.
+Standing people face −Z, close actors +Z. Check both the arrival and the return trip. The test
+`tests/anka_cast.gd` exercises missing files, cancellation, slopes, hide and show, late loads and
+removing someone during a change of outfit without the private collection.
 
 ## A place that fills and empties
 
@@ -137,3 +184,19 @@ edge of the light is red, hair shines across its strands, and a card looks
 the same from behind.
 
 `refine.gd` rounds a part seen close up, such as hands on a wheel, by Phong tessellation. It splits the neighbouring triangles too, so the skin does not crack.
+
+## A crowd
+
+`crowd.gd` draws a hundred walkers and riders of a few characters in two draws for each character. Bones are rows of a small picture that the vertex shader
+reads. `tools/people/crowd.py` makes the files from skinned models and recorded clips, reduces them to about 5,600 and 1,500 triangles, works out seated
+poses for a rider and a pillion from points in metres, and fits a helmet to every head. See the heads of both files.
+
+```gdscript
+crowd.open("res://assets/people")
+crowd.show_people(eye, [{"who": 0, "clip": "walk", "phase": metres / crowd.travel("walk", 0), "at": at, "tint": Color(1, 1, 1, 0)}, {"who": 3, "clip": "ride", "helmet": true, "at": seat}])
+```
+
+- The hands of a rider close round the bar, the four fingers of each as one, where the scooter's sheet says `grips`. Otherwise fingers go as the clip has them, and faces do not move. Skin is an ordinary surface here: for somebody close by use `person.gd`.
+- A pose may move: `keys` in the sheet of `tools/people/crowd.py` give the points at some moments, and the body goes from one to the next. The walkers eat, talk and serve that way.
+- A pose that suits one scooter reaches past the handlebar of another. Shift the rider by the difference of the hip points.
+- Tried with seven characters of Microsoft Rocketbox (MIT). `tests/crowd.py` checks clips, reach and lengths on a body of sticks, and a bar in its fists.

@@ -1,8 +1,16 @@
 # Wanderlust · Project state
 
+## Take your time · 2 January 2027
+
+The current playtest is `v-5902b766769a`, on the private link. An opening film, a screen to choose the traveller, the house with its shared area and host, an autopilot for the whole trip, a cruising speed, arrows on foot, a screen in the car with films and games, and a guide to the places one passes ([log](DEVELOPMENT_LOG.md), [checks and timings](records/runs/california-take-your-time/README.md)). The streets round Dewey Street and the café are closer to the real ones. Trips saved in the version before go on where they were. There is no new offline copy of it.
+
+The host, the traveller, five people at Bubuey's and the hotel's reception can be pictured performers in the owner's own build ([CAST.md](places/bixby/CAST.md)). The viewpoints still have the older people. Before such a build goes to anybody else, it has to be settled which tool made their pictures and whether its terms allow it.
+
+Next: the second round of Atum World ([STATE.md](places/bixby/STATE.md)), then the date palm, the tiled house and the plain walls that the first streets still lack.
+
 ## The worn road · 1 January 2027
 
-The [current playtest](records/runs/california-worn-road/README.md) is `v-1a1729f4c787`, on the private link and as a separate offline installation. Highway 1 has wheel tracks, oil, cracks, repairs and worn paint. The towns use sixteen building styles with their own tones, roofs and gardens. Land in the distance is coarser and drawn once. Frames in Big Sur take 19 to 28% less time. [Timings](records/runs/california-worn-road/README.md#speed), [pictures](records/runs/california-worn-road/README.md#towns) and [release checks](records/runs/california-worn-road/README.md#release-checks) are in the record. Route, road heights and saves are unchanged.
+The [playtest before](records/runs/california-worn-road/README.md) was `v-1a1729f4c787`, and is still there as a separate offline installation. Highway 1 has wheel tracks, oil, cracks, repairs and worn paint. The towns use sixteen building styles with their own tones, roofs and gardens. Land in the distance is coarser and drawn once. Frames in Big Sur take 19 to 28% less time. [Timings](records/runs/california-worn-road/README.md#speed), [pictures](records/runs/california-worn-road/README.md#towns) and [release checks](records/runs/california-worn-road/README.md#release-checks) are in the record. Route, road heights and saves are unchanged.
 
 Next, in the order a player notices them: a hard-edged speckle where the rock meets the sand on the slope at Esalen, the wide empty strips between the highway and the first houses in Santa Barbara and Goleta, and the rest of the way to 60 frames a second in Big Sur.
 

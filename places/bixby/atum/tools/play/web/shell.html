@@ -3,75 +3,452 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="$GODOT_PROJECT_NAME">
 <title>$GODOT_PROJECT_NAME</title>
+<link rel="preload" as="fetch" href="index.wasm" crossorigin>
 <style>
 html, body { margin: 0; height: 100%; background: #05060a; color: #e9e4da; font: 16px/1.5 system-ui, sans-serif; overflow: hidden; touch-action: none; overscroll-behavior: none }
 #canvas { display: block; outline: none }
-#wait { position: fixed; inset: 0; display: grid; place-content: center; gap: 14px; text-align: center; background: #05060a }
-#wait h1 { margin: 0; font-weight: 500; font-size: 30px; letter-spacing: .02em }
-#wait progress { width: min(320px, 70vw); height: 4px; appearance: none; border: 0; border-radius: 2px; overflow: hidden; background: #23252d }
-#wait progress::-webkit-progress-bar { background: #23252d }
-#wait progress::-webkit-progress-value { background: #e0a15a }
-#wait progress::-moz-progress-bar { background: #e0a15a }
-#say { min-height: 1.5em; color: #a6a29a; font-size: 14px; max-width: 34em; white-space: pre-line }
+#edges { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+#sound { position: fixed; top: 1.5rem; right: 1.5rem; padding: .6rem 1rem; background: #05060add; color: #e0a15a; font: 15px/1.5 system-ui, sans-serif; pointer-events: none }
+#wait { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.2rem; text-align: center; background: #05060a }
+#wait h1 { margin: 0; font-weight: 500; font-size: clamp(28px, 6vw, 56px); line-height: 1.1; letter-spacing: .02em }
+#wait h1 small { display: block; margin-top: .45em; font-size: clamp(16px, .38em, 24px); letter-spacing: .03em; font-weight: 400 }
+#bar { position: relative; width: min(320px, 72vw); height: 4px; border-radius: 2px; overflow: hidden; background: #23252d }
+#bar-fill { position: absolute; inset: 0; background: #e0a15a; transform: translateX(-100%); will-change: transform }
+#bar b { position: absolute; inset: 0 auto 0 0; width: 22%; background: linear-gradient(90deg, #fff0, #fff9, #fff0); transform: translateX(-100%); will-change: transform; animation: glint 1.9s ease-in-out infinite }
+@keyframes glint { to { transform: translateX(460%) } }
+@media (prefers-reduced-motion: reduce) { #bar b { display: none } }
+#much { display: flex; height: 30px; padding: 0 1ch; margin-top: -.4rem; overflow: hidden; color: #e9e4da; font-size: 20px; line-height: 30px; font-variant-numeric: tabular-nums }
+#much span { display: block; height: max-content; white-space: pre; text-align: right; will-change: transform }
+#much span:first-child { width: 1ch; direction: rtl }
+#say { min-height: 1.5em; color: #a6a29a; font-size: 14px; max-width: min(34em, 90vw); white-space: pre-line; overflow-wrap: anywhere }
+#retry { padding: .6em 1.6em; font: inherit; border: none; border-radius: 2px; background: #e0a15a; color: #05060a; cursor: pointer }
+.turn { display: none }
+.upright .turn { display: block; width: 148px; height: 148px; margin: 0 auto; color: #e0a15a }
+.upright #wait { gap: 1rem }
+.turn g { transform-box: fill-box; transform-origin: center; animation: turn 2.6s cubic-bezier(.6, 0, .2, 1) infinite }
+.turn path { animation: hint 2.6s ease-in-out infinite }
+@keyframes turn { 0% { opacity: 0 } 8%, 18% { transform: rotate(0); opacity: 1 } 52%, 90% { transform: rotate(-90deg); opacity: 1 } 100% { transform: rotate(-90deg); opacity: 0 } }
+@keyframes hint { 0%, 12% { opacity: 0 } 24%, 48% { opacity: 1 } 62%, 100% { opacity: 0 } }
+#turn { position: fixed; inset: 0; z-index: 2; display: none; place-content: center; justify-items: center; gap: 1.1rem; text-align: center; background: #05060a; font: 17px/1.5 system-ui, sans-serif }
+.upright.playing #turn { display: grid }
+.turned { display: none }
+.upright .turned { display: block; margin: 0; font-size: 17px }
 </style>
 $GODOT_HEAD_INCLUDE
 </head>
 <body>
 <canvas id="canvas" tabindex="0">Your browser cannot show this.</canvas>
-<div id="wait"><h1>$GODOT_PROJECT_NAME</h1><div><progress id="bar" max="1" value="0"></progress></div><div id="say"></div></div>
+<div id="edges"></div>
+<div id="sound" role="status" hidden>Click or press a key for sound</div>
+<div id="turn" role="status">
+  <svg class="turn" viewBox="0 0 140 140" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M70 9A61 61 0 0 0 10 78M10 78l-6-13M10 78l12-9"/><g><rect x="50" y="34" width="40" height="72" rx="7"/><line x1="65" y1="96" x2="75" y2="96"/></g></svg>
+  <p class="turned">Turn your phone sideways</p>
+</div>
+<main id="wait">
+  <svg class="turn" viewBox="0 0 140 140" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M70 9A61 61 0 0 0 10 78M10 78l-6-13M10 78l12-9"/><g><rect x="50" y="34" width="40" height="72" rx="7"/><line x1="65" y1="96" x2="75" y2="96"/></g></svg>
+  <p class="turned">Turn your phone sideways</p>
+  <h1 id="title">$GODOT_PROJECT_NAME</h1>
+  <div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i id="bar-fill"></i><b></b></div>
+  <div id="much" aria-hidden="true"><span></span><span></span>%</div>
+  <div id="say" role="status">Loading</div>
+  <button id="retry" hidden onclick="location.reload()">Retry</button>
+</main>
+<script id="env">
+(() => {
+  const opts = window.atumWeb || {}
+  const copy = {
+    loading: 'Loading',
+    retrying: 'Connection interrupted. Retrying…',
+    preparing: 'Preparing the picture',
+    starting: 'Starting',
+    retry: 'Retry',
+    reload: 'Reload the page to try again.',
+    slow: 'This is taking longer than it should. You can wait or try again.',
+    loadFailed: 'Loading failed. Check your connection.',
+    soundDesktop: 'Click or press a key for sound',
+    soundTouch: 'Tap for sound',
+    turnPhone: 'Turn your phone sideways',
+    missingEngine: 'The game engine did not load.',
+    missingLoader: 'Part of the game loader did not arrive.',
+    unsupported: 'This browser cannot run the game. It lacks:',
+    startFailed: 'The game could not start.',
+    ...(opts.text || {}),
+  }
+  window.atumWebText = copy
+  const byId = (id) => document.getElementById?.(id) ?? null
+  if (opts.title || opts.subtitle) {
+    const heading = byId('title')
+    if (heading) {
+      if (opts.title) heading.textContent = opts.title
+      if (opts.subtitle) {
+        const sub = document.createElement('small')
+        sub.textContent = opts.subtitle
+        heading.append(sub)
+      }
+    }
+  }
+  if (opts.text?.turnPhone && document.querySelectorAll) {
+    for (const el of document.querySelectorAll('.turned')) el.textContent = copy.turnPhone
+  }
+  if (opts.text?.retry) { const btn = byId('retry'); if (btn) btn.textContent = copy.retry }
+  if (opts.text?.soundDesktop) { const el = byId('sound'); if (el) el.textContent = copy.soundDesktop }
+
+  // Safe-area insets and viewport size in CSS pixels for touch layouts.
+  window.atumScreen = () => {
+    const edges = byId('edges')
+    if (!edges || typeof getComputedStyle !== 'function') return `0,0,0,0,${innerWidth},${innerHeight}`
+    const s = getComputedStyle(edges)
+    return [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(parseFloat).concat(innerWidth, innerHeight).join()
+  }
+  window.atumCanShake = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'
+
+  // Phone behaviour stays off unless the game enables window.atumWeb = { phone: true }.
+  // Coarse primary pointer avoids treating touch-capable laptops as phones.
+  window.atumMobile = !!(opts.phone && typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && (navigator.maxTouchPoints ?? 0) > 0)
+  if (window.atumMobile) {
+    const soundEl = byId('sound')
+    if (soundEl) soundEl.textContent = copy.soundTouch
+    const maxDpr = opts.maxDpr ?? 2
+    const realDpr = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio')?.get
+    if (realDpr) Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => Math.min(maxDpr, realDpr.call(window)) })
+    if (opts.landscape !== false) {
+      const side = (name) => Object.getOwnPropertyDescriptor(window, name)?.get
+      const wide = side('innerWidth'), high = side('innerHeight')
+      if (wide && high) {
+        const real = () => [wide.call(window), high.call(window)]
+        Object.defineProperty(window, 'innerWidth', { configurable: true, get: () => Math.max(...real()) })
+        Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => Math.min(...real()) })
+        let tell = () => {}
+        const look = () => {
+          const [w, h] = real()
+          document.documentElement?.classList?.toggle('upright', h > w)
+          tell(h > w)
+        }
+        window.atumUpright = (told) => { tell = told; look() }
+        if (typeof addEventListener === 'function') addEventListener('resize', look)
+        look()
+      }
+    }
+    if (document.documentElement?.requestFullscreen && typeof addEventListener === 'function') {
+      let done = matchMedia('(display-mode: standalone)').matches
+      addEventListener('touchend', () => {
+        if (done || document.fullscreenElement) return
+        document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+          .then(() => { done = true; return screen.orientation?.lock?.('landscape') }).catch(() => {})
+      }, { capture: true })
+    }
+  }
+  if (opts.phone) {
+    // Without this iOS mutes WebAudio whenever the hardware ringer switch is silent.
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch (error) { console.warn('Audio session:', error) }
+  }
+  window.atumUpright ??= () => {}
+})()
+</script>
 <script src="ahead.js"></script>
+<script src="horizon.js"></script>
 <script src="renderer.js"></script>
 <script src="courier.js"></script>
 <script src="pieces.js"></script>
 <script src="steady.js"></script>
+<script src="shelf.js"></script>
 <script src="$GODOT_URL"></script>
 <script>
 const config = $GODOT_CONFIG
-const wait = document.getElementById('wait'), bar = document.getElementById('bar'), say = document.getElementById('say')
+const opts = window.atumWeb || {}
+const copy = {
+  loading: 'Loading',
+  retrying: 'Connection interrupted. Retrying…',
+  preparing: 'Preparing the picture',
+  starting: 'Starting',
+  retry: 'Retry',
+  reload: 'Reload the page to try again.',
+  slow: 'This is taking longer than it should. You can wait or try again.',
+  loadFailed: 'Loading failed. Check your connection.',
+  missingEngine: 'The game engine did not load.',
+  missingLoader: 'Part of the game loader did not arrive.',
+  unsupported: 'This browser cannot run the game. It lacks:',
+  startFailed: 'The game could not start.',
+  ...(window.atumWebText || opts.text || {}),
+}
+const byId = (id) => document.getElementById(id)
+const wait = byId('wait'), bar = byId('bar'), fill = byId('bar-fill'), say = byId('say')
+const retryBtn = byId('retry'), much = byId('much'), gameCanvas = byId('canvas')
+const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
+const boot = window.atumBoot = { start: nowMs(), loaded: null, ready: null }
+
+window.atumAudio = (context) => {
+  const hint = byId('sound')
+  if (!hint) return
+  const update = () => { hint.hidden = context.state === 'running' || context.state === 'closed' }
+  const resume = () => { if (!hint.hidden) context.resume().catch((error) => console.warn('Audio resume denied:', error)) }
+  context.addEventListener('statechange', update)
+  update()
+  for (const event of ['pointerdown', 'keydown', 'touchend', 'click']) window.addEventListener?.(event, resume, true)
+}
+
+if (gameCanvas?.requestPointerLock) {
+  const lock = gameCanvas.requestPointerLock
+  gameCanvas.requestPointerLock = (...args) =>
+    lock.apply(gameCanvas, args)?.catch((error) => console.warn('Pointer lock denied:', error))
+}
+
+const ROW = 30, GOT = 0.4, PACE_KEY = opts.paceKey || 'atum-pace'
+const wheels = typeof document.querySelectorAll === 'function' ? [...document.querySelectorAll('#much span')] : []
+const turning = []
+if (wheels.length >= 2) {
+  wheels[0].textContent = [' ', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].join('\n')
+  wheels[1].textContent = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].join('\n')
+}
+let pace = window.atumMobile ? 35000 : 20000, since = 0, before = 0
+try { pace = +localStorage.getItem(PACE_KEY) || pace } catch {}
+
+const shownPercent = () => {
+  if (!fill || !bar?.clientWidth || typeof DOMMatrix !== 'function' || typeof getComputedStyle !== 'function') return 0
+  return 100 + 100 * new DOMMatrix(getComputedStyle(fill).transform).m41 / bar.clientWidth
+}
+function countWheels(from, to, ms) {
+  wheels.forEach((wheel, i) => {
+    const turn = (n) => `translateY(${-ROW * (i ? n % 10 : Math.floor(n / 10))}px)`
+    const first = Math.floor(from + 0.01), last = Math.floor(to + 0.01), frames = [{ offset: 0, transform: turn(first) }]
+    for (let n = first + 1; n <= last; n++) {
+      const at = Math.min(1, Math.max(0, (n - from) / (to - from)))
+      frames.push({ offset: Math.max(frames.at(-1).offset, at - 0.0002), transform: turn(n - 1) }, { offset: at, transform: turn(n) })
+    }
+    frames.push({ offset: 1, transform: turn(last) })
+    turning[i]?.cancel()
+    wheel.style.transform = turn(last)
+    if (ms && last > first && typeof wheel.animate === 'function') turning[i] = wheel.animate(frames, { duration: ms })
+  })
+}
+function moveBar(to, ms = 0) {
+  const clamped = Math.min(Math.max(to, 0), 1)
+  if (bar && !fill) { bar.value = clamped; return }
+  if (!fill) return
+  if (wheels.length >= 2) countWheels(ms ? shownPercent() : clamped * 100, clamped * 100, Math.round(ms))
+  fill.style.transition = `transform ${Math.round(ms)}ms linear`
+  fill.style.transform = `translateX(${(clamped * 100 - 100).toFixed(2)}%)`
+  bar?.setAttribute?.('aria-valuenow', Math.round(clamped * 100))
+}
+
+let patience
+const watchdogMs = opts.watchdogMs ?? 180000
+const stopWatch = () => { if (patience !== undefined && typeof clearTimeout === 'function') { clearTimeout(patience); patience = undefined } }
+function watchful() {
+  if (!(watchdogMs > 0)) return
+  stopWatch()
+  patience = setTimeout(() => {
+    say.textContent = copy.slow
+    if (retryBtn) retryBtn.hidden = false
+  }, watchdogMs)
+}
+
+window.atumProgress = (done, next) => {
+  const now = nowMs()
+  const delta = done - before
+  if (delta > 0) pace += (Math.min(600000, Math.max(3000, (now - since) / delta)) - pace) * Math.min(1, delta * 5)
+  since = now
+  before = done
+  moveBar(GOT + (1 - GOT) * next, pace * (next - done))
+  watchful()
+}
+
+let stderrWarn = false
+function onStderr(line) {
+  if (/^(?:WARNING|.*ERROR):/.test(line)) stderrWarn = line.startsWith('WARNING:')
+  if (stderrWarn) console.warn(line)
+  else console.error(line)
+  if (/^\s+at:/.test(line)) stderrWarn = false
+}
+
+let shown
 void (async () => {
-  if (typeof Engine !== 'function') throw new Error('The game engine did not load.')
+  if (typeof Engine !== 'function') throw new Error(copy.missingEngine)
   const missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED })
   if (missing.length) {
     bar.hidden = true
-    say.textContent = `This browser cannot run the game. It lacks:\n${missing.join('\n')}`
+    if (much) much.style.display = 'none'
+    say.textContent = `${copy.unsupported}\n${missing.join('\n')}`
     return
   }
-  if (!window.atumSteady?.once || !window.atumAhead) throw new Error('Part of the game loader did not arrive.')
-  const engine = new Engine(config)
-  let come = 0
-  const show = () => {
-    const { all, done, pipesAll = 0, pipesDone = 0 } = atumAhead
-    const tot = all + pipesAll, cur = done + pipesDone
-    if (come < 1) { bar.value = come * 0.9; say.textContent = `Loading, ${Math.round(come * 100)} %${atumSteady.waits ? ' · The connection broke. Trying again …' : ''}` }
-    else if (cur < tot) { bar.value = 0.9 + 0.1 * cur / tot; say.textContent = `Preparing the picture, ${cur} of ${tot}` }
-    else { bar.value = 1; say.textContent = 'Starting' }
+  if (!window.atumSteady?.once || !window.atumAhead) throw new Error(copy.missingLoader)
+
+  const piecesMap = window.atumPieces ?? {}
+  const volumes = window.atumVolumes ?? {}
+  const packName = config.mainPack || (config.executable ? `${config.executable}.pck` : 'index.pck')
+  const indexPieces = Object.hasOwn(piecesMap, packName) ? piecesMap[packName] : []
+  const sumBytes = (list) => list.reduce((a, [, n]) => a + n, 0)
+  const volPrefix = opts.volumePrefix || '/tmp/atum-'
+  const warmVolumes = new Set(opts.warmVolumes || [])
+  const bootVolumeId = opts.bootVolume && Object.hasOwn(volumes, opts.bootVolume) ? opts.bootVolume : null
+  const bootVolume = bootVolumeId ? volumes[bootVolumeId] : null
+
+  const engine = new Engine({ ...config, onPrintError: onStderr })
+  const copied = new Set()
+  let fetching = ''
+
+  window.atumHasVolume = (id) => Object.hasOwn(volumes, id)
+  window.atumEvictVolume = (id) => {
+    if (!copied.has(id)) return
+    engine.copyToFS(`${volPrefix}${id}.pck`, null)
+    copied.delete(id)
   }
-  // The shaders are made while the files travel. No list, or one the browser cannot use: then Godot makes them itself, later.
+  window.atumFetchVolume = (id) => {
+    if (copied.has(id)) return true
+    if (fetching || !Object.hasOwn(volumes, id)) return false
+    fetching = id
+    const parts = volumes[id]
+    document.body?.append(wait)
+    if (retryBtn) retryBtn.hidden = true
+    moveBar(0, 0)
+    say.textContent = copy.loading
+    fill?.getBoundingClientRect?.()
+    const showVol = (fraction) => moveBar(fraction, 400)
+    const shelf = window.atumShelf
+    ;(shelf
+      ? shelf.fill(parts, showVol).then(() => shelf.book(parts, { warm: warmVolumes.has(id) }))
+      : window.atumSteady.readPack(id, sumBytes(parts), showVol, parts).then((buf) => new Uint8Array(buf))
+    ).then((mounted) => {
+      engine.copyToFS(`${volPrefix}${id}.pck`, mounted)
+      copied.add(id)
+      fetching = ''
+      wait.remove()
+    }).catch((error) => {
+      console.error(error)
+      say.textContent = copy.loadFailed
+      if (retryBtn) {
+        retryBtn.hidden = false
+        retryBtn.onclick = () => { fetching = ''; window.atumFetchVolume(id) }
+      }
+    })
+    return false
+  }
+
+  // Shaders compile while packs travel; no programs.json or unsupported browser falls back cleanly to Godot.
   const paint = atumSteady.once('programs.json').then((text) => { if (text) atumAhead.begin(document.getElementById('canvas'), text) }).catch((why) => console.warn('No shaders ahead:', why))
-  const boot = Object.hasOwn(window.atumPieces ?? {}, 'boot.pck') ? engine.preloadFile('boot.pck', 'boot.pck', window.atumPieces['boot.pck'].reduce((a, [, n]) => a + n, 0)) : Promise.resolve()
-  const start = engine.start
-  engine.start = (...how) => Promise.all([paint.then(() => atumAhead.ready), boot]).then(async () => {
-    come = 1
-    show()
+  const firstPack = Object.hasOwn(piecesMap, 'boot.pck') ? engine.preloadFile('boot.pck', 'boot.pck', sumBytes(piecesMap['boot.pck'])) : Promise.resolve()
+
+  let come = 0, transferLabel = ''
+  const useSplitStart = typeof engine.init === 'function' && (
+    (window.atumShelf && indexPieces.length > 0) ||
+    (window.atumSteady.readPack && (indexPieces.length > 0 || !!bootVolume))
+  )
+
+  const show = () => {
+    const { all = 0, done = 0, pipesAll = 0, pipesDone = 0 } = atumAhead
+    const tot = all + pipesAll, cur = done + pipesDone
+    if (useSplitStart) {
+      if (atumSteady.waits) say.textContent = copy.retrying
+      else if (come < 1) say.textContent = copy.loading + transferLabel
+      else if (cur < tot) { moveBar(GOT + 0.1 * cur / tot, 200); say.textContent = `${copy.preparing}, ${cur} of ${tot}` }
+      else say.textContent = copy.loading
+      return
+    }
+    if (come < 1) { moveBar(come * 0.9, 150); say.textContent = `${copy.loading}, ${Math.round(come * 100)} %${atumSteady.waits ? ` · ${copy.retrying}` : ''}` }
+    else if (cur < tot) { moveBar(0.9 + 0.1 * cur / tot, 150); say.textContent = `${copy.preparing}, ${cur} of ${tot}` }
+    else { moveBar(1, 150); say.textContent = copy.starting }
+  }
+
+  if (useSplitStart) {
+    const indexSize = indexPieces.length ? sumBytes(indexPieces) : config.fileSizes?.[packName]
+    const bootSize = bootVolume ? sumBytes(bootVolume) : 0
+    const fullSize = indexSize + bootSize
+    const came = (fraction) => {
+      come = Math.min(fraction, 1)
+      const mega = (n) => Math.round(n / 1e6)
+      transferLabel = come < 1 && nowMs() - boot.start > 6000 && fullSize > 0 ? ` ${mega(fullSize * come)} of ${mega(fullSize)} MB` : ''
+      moveBar((window.atumWarming || bootVolume || opts.phone ? GOT : 0.9) * come, 400)
+    }
+    shown = setInterval(show, 150)
+    const init = engine.init(config.executable)
+    const load = window.atumShelf && indexPieces.length
+      ? (async () => {
+          const all = [...indexPieces, ...(bootVolume || [])]
+          await window.atumShelf.fill(all, came, bootVolume || [])
+          await init
+          engine.copyToFS(packName, window.atumShelf.book(indexPieces))
+          if (bootVolume) {
+            engine.copyToFS(`${volPrefix}${bootVolumeId}.pck`, window.atumShelf.book(bootVolume, { warmCoreOnUnlink: true }))
+            copied.add(bootVolumeId)
+          }
+        })()
+      : (async () => {
+          const bytes = await window.atumSteady.readPack(packName, indexSize, (f) => came(f * indexSize / fullSize))
+          engine.preloadFile(bytes, packName)
+          if (bootVolume) {
+            const extra = await window.atumSteady.readPack(bootVolumeId, bootSize, (f) => came((indexSize + f * bootSize) / fullSize), bootVolume)
+            await init
+            engine.copyToFS(`${volPrefix}${bootVolumeId}.pck`, new Uint8Array(extra))
+            copied.add(bootVolumeId)
+          }
+        })()
+    await Promise.all([init, load, firstPack, paint.then(() => atumAhead.ready)])
+    boot.loaded = nowMs()
     clearInterval(shown)
+    say.textContent = copy.loading
     await new Promise((then) => requestAnimationFrame(() => setTimeout(then, 0)))
-    return start.apply(engine, how)
-  })
-  const shown = setInterval(show, 100)
-  try {
-    // A separate boot pack can fail before Godot calls start.
-    const game = engine.startGame({ onProgress: (now, all) => { if (all > 0) come = Math.min(now / all, 1) } })
-    await Promise.all([boot, game])
+    const readyPromise = new Promise((resolve) => { window.atumReady = resolve })
+    await engine.start({ args: ['--main-pack', packName, ...(config.args || [])] })
+    if (window.atumWarming) {
+      watchful()
+      await readyPromise
+      stopWatch()
+      try { localStorage.setItem(PACE_KEY, Math.round(pace)) } catch {}
+      if (bootVolumeId) window.atumEvictVolume(bootVolumeId)
+      window.atumShelf?.clear()
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    }
+    boot.ready = nowMs()
     wait.remove()
-  } finally {
-    clearInterval(shown)
+    document.documentElement?.classList?.add('playing')
+  } else {
+    const start = engine.start
+    engine.start = (...how) => Promise.all([paint.then(() => atumAhead.ready), firstPack]).then(async () => {
+      come = 1
+      show()
+      clearInterval(shown)
+      await new Promise((then) => requestAnimationFrame(() => setTimeout(then, 0)))
+      return start.apply(engine, how)
+    })
+    shown = setInterval(show, 100)
+    const game = engine.startGame({ onProgress: (now, all) => { if (all > 0) come = Math.min(now / all, 1) } })
+    await Promise.all([firstPack, game])
+    boot.loaded = boot.ready = nowMs()
+    wait.remove()
+    document.documentElement?.classList?.add('playing')
+  }
+
+  if (typeof location !== 'undefined' && typeof URLSearchParams === 'function' && new URLSearchParams(location.search).get('fps') === '1') {
+    const meter = document.createElement('output')
+    meter.style.cssText = 'position:fixed;left:25%;top:1rem;pointer-events:none;color:#fff;background:#05060add;padding:4px 8px;font:14px monospace'
+    document.body.append(meter)
+    let start = nowMs(), frames = 0
+    const sample = (now) => {
+      frames++
+      if (now - start >= 1000) {
+        meter.textContent = `${(1000 * frames / (now - start)).toFixed(1)} FPS`
+        start = now
+        frames = 0
+      }
+      requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
   }
 })().catch((why) => {
   console.error(why)
   bar.hidden = true
-  const reason = why?.message || (typeof why === 'string' && why) || 'The game could not start.'
-  say.textContent = `${reason}\nReload the page to try again.`
+  if (much) much.style.display = 'none'
+  const reason = why?.message || (typeof why === 'string' && why) || copy.startFailed
+  say.textContent = `${reason}\n${copy.reload}`
+  if (retryBtn) retryBtn.hidden = false
+}).finally(() => {
+  clearInterval(shown)
+  stopWatch()
 })
 </script>
 </body>

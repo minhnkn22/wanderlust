@@ -1,5 +1,4 @@
 shader_type spatial;
 render_mode cull_disabled, world_vertex_coords, diffuse_lambert;
-// In the air of lighting/air.gdshaderinc, which somebody has to bind and turn up.
-#define FAR_AIR
+// In a town: the haze of its surroundings lies over it.
 #include "far.gdshaderinc"

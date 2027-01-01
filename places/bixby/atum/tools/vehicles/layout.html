@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atum • Vehicle workshop</title>
+<style>
+:root{font:15px system-ui;color:#142e35;background:#f1f4f1;--ink:#00695d;--line:#d3deda}
+*{box-sizing:border-box}body{max-width:1510px;margin:auto;padding:22px 4vw 50px}
+header,nav,.row,.stat{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row,.stat{justify-content:space-between}header{border-bottom:1px solid var(--line);padding-bottom:18px}
+b,h3,.tag,small{font:600 12px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+b,.tag{color:var(--ink)}h1{font:500 clamp(24px,3vw,40px) system-ui;letter-spacing:-.045em;margin:.65em 0}
+button,.open,input,textarea{font:inherit;color:inherit;border:1px solid #c8d5d0;padding:9px;border-radius:6px;background:white;min-width:0}
+button,.open{cursor:pointer;font-weight:550;font-size:14px;padding:9px 14px}button:hover,.open:hover{background:#d5efea}
+button:disabled{cursor:default;opacity:.5}button.primary{background:var(--ink);color:white}
+main{display:grid;grid-template-columns:minmax(0,1fr) 314px;gap:18px;align-items:start}
+section,aside{background:white;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+section{margin-bottom:16px}.pad,aside{padding:17px 20px}
+canvas{width:100%;display:block;touch-action:none;cursor:crosshair;background:#f9fcfa}
+.stat{padding:15px 20px;gap:14px;border-top:1px solid var(--line)}.stat strong{display:block;font-weight:550;font-size:19px}
+label,small,p{font-size:13px;color:#51646a}small{font-size:11px}
+input,textarea{width:100%;display:block;margin-top:5px;font-variant-numeric:tabular-nums;padding:7px;color:#142e35}
+input[type=file]{display:none}textarea{resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.grid.wide{grid-template-columns:repeat(3,minmax(0,1fr))}
+h3{margin:19px 0 11px}h3:first-child,p:last-child{margin-top:0}
+p{line-height:1.55;margin-bottom:7px}#notice{color:var(--ink);font-weight:600}#notice.error{color:#a53b0b}
+@media(max-width:940px){main{grid-template-columns:1fr}aside .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){body{padding:16px 10px}.pad,aside,.stat{padding:12px}button,.open{font-size:12px;padding:8px}.stat strong{font-size:16px}small{font-size:10px}aside .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header><b>ATUM &nbsp; / &nbsp; Vehicle workshop</b><nav>
+<button id="reset">Reset</button><label class="open" tabindex="0">Open profile<input type="file" id="load" accept=".json"></label>
+<button class="primary" id="save">Save profile ↓</button></nav></header>
+<div class="row"><h1 id="heading"></h1><span class="tag">01 &nbsp; / &nbsp; Proportions</span></div>
+<main><div><section>
+<div class="row pad"><b>Side elevation &nbsp; · &nbsp; m</b>
+<nav><label class="open" tabindex="0">Add side photo<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<button id="clear" hidden>Remove</button></nav></div>
+<canvas width="2000" height="1040" aria-label="Side profile with wheel positions and draggable sections"></canvas>
+<div class="stat" id="stats"></div></section>
+<section class="pad">
+<div class="row"><b id="station"></b>
+<nav><button id="prev" aria-label="Previous station">←</button><button id="next" aria-label="Next station">→</button>
+<button id="insert">Insert</button><button id="remove">Delete</button></nav></div>
+<p id="help"></p><div class="grid wide" id="editing"></div><p id="notice" role="status"></p></section>
+<section class="pad"><b>Evidence</b>
+<p>Use a side view with the nose to the left. Align it by clicking the two hubs. Photos stay on this device and the profile saves only your measurements and notes.</p>
+<textarea id="notes" rows="4" aria-label="Sources and estimates"></textarea>
+<p>Save a profile for the layout builder. The outline is for checking proportions. Fit the production panels from calibrated views.</p></section></div>
+<aside><h3>Vehicle</h3><label>Study name<input id="title"></label>
+<label>Vehicle ID<input id="slug"></label>
+<h3>Dimensions &nbsp; / &nbsp; m</h3><div class="grid" id="dimensions"></div>
+<h3>Running gear</h3><div class="grid" id="gear"></div>
+<p>Changing length or wheelbase rescales the stations between the ends. Recheck each height against your references.</p>
+</aside></main>
+<script>
+"use strict";
+const seed = __PROFILE__;
+const el=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const dims=['Length','Width','Height','Wheelbase','Front overhang','Sill','Belt','Inside wheel (rad)'];
+const gear={track:'Track (m)',section_mm:'Section (mm)',aspect:'Aspect (%)',rim_inches:'Rim (in)',rim_width:'Rim width (m)',axle_height:'Hub height (m)',arch_radius:'Arch radius (m)'};
+const round=x=>Math.round(x*10000)/10000;
+let spec,layout,i,photo,marks=[],drag,coords;
+function fields(id,names,values,apply){
+  const group=el(id);
+  group.replaceChildren();
+  names.forEach((name,k)=>{
+    const label=document.createElement('label'),input=document.createElement('input');
+    label.textContent=name;input.type='number';input.step='any';input.value=values[k];
+    input.onchange=()=>{
+      if(!Number.isFinite(input.valueAsNumber)){input.value=values[k];return}
+      const value=input.valueAsNumber;
+      apply(k,value);values[k]=value;draw();
+    };
+    label.append(input);group.append(label);
+  });
+}
+function edit(){
+  const a=layout.sections;
+  el('station').textContent='Station '+(i+1)+' / '+a.length;
+  el('prev').disabled=i===0;el('next').disabled=i===a.length-1;
+  el('remove').disabled=!i||i===a.length-1||a.length<=3;
+  fields('editing',['Z (m)','Height (m)','Half-width (m)'],a[i],(k,v)=>a[i][k]=v);
+  el('editing').querySelector('input').disabled=!i||i===a.length-1;
+}
+function dimension(k,value){
+  const a=layout.sections,first=a[0][0],length=spec.size[0];
+  if(value<=0&&k!==7){setup();return}
+  if(k<3)spec.size[k]=value;
+  else if(k===3)spec.wheelbase=value;
+  else layout[['front_overhang','sill','belt','steer'][k-4]]=value;
+  if([0,3,4].includes(k)){
+    const nose=-spec.wheelbase/2-layout.front_overhang;
+    for(const p of a)p[0]=round(nose+(p[0]-first)*spec.size[0]/length);
+    edit();
+  }
+}
+function setup(){
+  el('title').value=spec.name;el('slug').value=spec.id;
+  el('notes').value=typeof layout.evidence==='string'?layout.evidence:Object.values(layout.evidence).join('\n');
+  fields('dimensions',dims,[...spec.size,spec.wheelbase,layout.front_overhang,layout.sill,layout.belt,layout.steer],dimension);
+  fields('gear',Object.values(gear),Object.keys(gear).map(k=>layout.gear[k]),(k,v)=>layout.gear[Object.keys(gear)[k]]=v);
+  edit();draw();
+}
+function openProfile({recipe:r,layout:l}){
+  if(!r||!l||typeof r.name!=='string'||typeof r.id!=='string'||r.size.length!==3||!l.evidence||
+    l.sections.length<3||l.sections.some(p=>!Array.isArray(p)||p.length!==3)||
+    ![...r.size,r.wheelbase,l.front_overhang,l.sill,l.belt,l.steer,...l.sections.flat(),
+    ...Object.keys(gear).map(k=>l.gear[k])].every(Number.isFinite))throw Error('Invalid profile');
+  spec=r;layout=l;i=Math.floor(l.sections.length/2);photo=null;marks=[];setup();
+}
+function problem(){
+  const g=layout.gear,[L,W,H]=spec.size,base=spec.wheelbase,a=layout.sections;
+  const rim=g.rim_inches*.0127,tyre=rim+g.section_mm*g.aspect/100000;
+  if(!/^[a-z0-9][a-z0-9_-]*$/.test(spec.id)||!spec.name.trim())return 'Enter a name and an ID using lowercase letters, numbers, underscores or hyphens.';
+  if(!el('notes').value.trim())return 'Identify the sources and label estimates.';
+  if(Math.min(L,W,H,base,layout.sill,...Object.values(g))<=0||layout.steer<0||layout.steer>Math.PI/2)return 'Check dimensions and steering angle.';
+  if(g.track+g.section_mm*.001>W||g.rim_width>g.section_mm*.001||g.section_mm*.001>=g.track)return 'Check track, rim and tyre widths.';
+  if(!(rim<g.axle_height&&g.axle_height<=tyre&&tyre<g.arch_radius))return 'Check hub height, tyre size and arch clearance.';
+  if(Math.min(layout.front_overhang,L-base-layout.front_overhang,base/2)<=g.arch_radius)return 'Check arch overlap and both overhangs.';
+  if(!(layout.sill<layout.belt&&layout.belt<=H))return 'Check sill and belt heights.';
+  if(a.some(([z,y,w],k)=>y<=layout.sill||y>H||w<=0||w>W/2||(k&&z<=a[k-1][0])))return 'Check station order, widths and heights.';
+  if(Math.abs(a[0][0]+base/2+layout.front_overhang)>.001||Math.abs(a.at(-1)[0]-a[0][0]-L)>.001)return 'Check length and end stations.';
+  return '';
+}
+function draw(){
+  const c=ctx,[L,,H]=spec.size,a=layout.sections,g=layout.gear,hub=g.axle_height,base=spec.wheelbase;
+  const rim=g.rim_inches*.0127,tyre=rim+g.section_mm*g.aspect/100000;
+  const scale=Math.min(870/Math.max(.1,L),382/Math.max(.1,H)),mid=a[0][0]+L/2;
+  const X=z=>500+(z-mid)*scale,Y=h=>438-scale*h,R=g.arch_radius*scale;
+  const hubs=[X(-base/2),X(base/2)],y=Y(hub);
+  coords={scale,mid,X,Y};
+  const line=(x,y,u,v,color='#d0deda')=>{
+    c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=color;c.stroke();
+  };
+  const dot=(x,y,r,col)=>{
+    c.beginPath();c.arc(x,y,Math.max(0,r),0,Math.PI*2);c.fillStyle=col;c.fill();
+  };
+  c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,1000,520);
+  for(let x=0;x<=1000;x+=25)line(x,0,x,520,x%100?'#ebf1ef':'#dce8e3');
+  for(let h=13;h<520;h+=25)line(0,h,1000,h,(h-38)%100?'#ebf1ef':'#dce8e3');
+  const aligning=photo&&marks.length<2;
+  el('heading').textContent=spec.name;
+  el('clear').hidden=!photo;
+  el('help').textContent=aligning?'Click the centre of the '+(marks.length?'rear':'front')+' wheel.':'Drag the dots to trace the profile. Z runs from the nose to the tail, with zero halfway between axles.';
+  const error=problem();
+  el('notice').textContent=error||'Ready to export. Run the 3D layout check to verify the arches and steering.';
+  el('notice').className=error?'error':'';
+  el('save').disabled=!!error;
+  el('stats').replaceChildren();
+  for(const [label,v] of [['Wheelbase',base],['Rear overhang',L-base-layout.front_overhang],['Tyre diameter',2*tyre],['Arch gap',g.arch_radius-tyre]]){
+    const cell=document.createElement('div'),key=document.createElement('small'),number=document.createElement('strong');
+    key.textContent=label;number.textContent=Math.round(v*1000)+' mm';cell.append(key,number);el('stats').append(cell);
+  }
+  if(photo){
+    const w=photo.width,h=photo.height;
+    if(aligning){
+      const fit=Math.min(1000/w,520/h);
+      c.drawImage(photo,(1000-w*fit)/2,(520-h*fit)/2,w*fit,h*fit);
+      for(const [x,y] of marks)dot(x,y,6,'#ff6a2d');
+      return;
+    }
+    const [[x1,y1],[x2,y2]]=marks,zoom=base*scale/Math.hypot(x2-x1,y2-y1);
+    c.save();c.translate(hubs[0],y);c.rotate(-Math.atan2(y2-y1,x2-x1));c.scale(zoom,zoom);
+    const fit=Math.min(1000/w,520/h);
+    c.drawImage(photo,(1000-w*fit)/2-x1,(520-h*fit)/2-y1,w*fit,h*fit);c.restore();
+  }
+  if(R<=0||!Number.isFinite(scale))return;
+  line(0,438,1000,438,'#6b918a');
+  c.save();c.globalAlpha=photo ? .32 : 1;
+  c.beginPath();c.moveTo(X(a[0][0]),Y(layout.sill));
+  for(const [z,h] of a)c.lineTo(X(z),Y(h));
+  c.lineTo(X(a.at(-1)[0]),Y(layout.sill));
+  for(const x of hubs.slice().reverse()){
+    c.lineTo(x+R,Y(layout.sill));c.arc(x,y,R,0,-Math.PI,true);c.lineTo(x-R,Y(layout.sill));
+  }
+  c.closePath();
+  const paint=c.createLinearGradient(0,Y(H),0,400);
+  paint.addColorStop(0,'#b9e5dc');paint.addColorStop(.65,'#69b6aa');paint.addColorStop(1,'#1b716b');
+  c.fillStyle=paint;c.fill();c.strokeStyle='#0b5e59';c.lineWidth=2;c.stroke();
+  c.save();c.clip();
+  line(0,Y(layout.belt),1000,Y(layout.belt),'#e3f5ef');
+  for(const [z,h] of a)line(X(z),Y(h),X(z),438,'#ffffff47');
+  c.restore();
+  for(const x of hubs){
+    dot(x,y,tyre*scale,'#1d373d');dot(x,y,rim*scale,'#c7d8d6');dot(x,y,rim*scale*.88,'#42646a');
+    dot(x,y,rim*scale*.34,'#e2eeed');dot(x,y,5,'#2c494a');
+  }
+  c.restore();
+  c.setLineDash([5,6]);
+  for(const x of hubs)line(x,24,x,483,'#488c83');
+  c.setLineDash([]);line(hubs[0],474,hubs[1],474,'#437672');
+  c.fillStyle='#325451';c.font='600 16px monospace';c.textAlign='center';
+  c.fillText(Math.round(base*1000)+' mm',(hubs[0]+hubs[1])/2,498);
+  a.forEach(([z,h],k)=>{dot(X(z),Y(h),k===i?11:8,'white');dot(X(z),Y(h),k===i?8:5,k===i?'#ed682a':'#075950')});
+}
+function point(ev){
+  const r=canvas.getBoundingClientRect();
+  return [(ev.clientX-r.left)*1000/r.width,(ev.clientY-r.top)*520/r.height];
+}
+canvas.onpointerdown=ev=>{
+  const [x,y]=point(ev);
+  if(photo&&marks.length<2){
+    if(!marks.length||x>marks[0][0]+12)marks.push([x,y]);
+  }else{
+    const {X,Y}=coords;
+    let hit=-1,best=19;
+    layout.sections.forEach(([z,h],k)=>{
+      const distance=Math.hypot(x-X(z),y-Y(h));
+      if(distance<best){hit=k;best=distance}
+    });
+    if(hit<0)return;
+    i=hit;drag=ev.pointerId;canvas.setPointerCapture(drag);edit();
+  }
+  draw();
+};
+canvas.onpointermove=ev=>{
+  if(drag!==ev.pointerId)return;
+  const [x,y]=point(ev),{scale,mid}=coords,a=layout.sections;
+  if(i&&i<a.length-1)a[i][0]=round(Math.max(a[i-1][0]+.001,Math.min(a[i+1][0]-.001,mid+(x-500)/scale)));
+  a[i][1]=round(Math.max(layout.sill+.001,Math.min((438-y)/scale,spec.size[2])));edit();draw();
+};
+canvas.onlostpointercapture=()=>drag=null;
+el('next').onclick=()=>{i++;edit();draw()};
+el('prev').onclick=()=>{i--;edit();draw()};
+el('insert').onclick=()=>{
+  const a=layout.sections,k=Math.min(i,a.length-2);
+  i=k+1;a.splice(i,0,a[k].map((x,j)=>round((x+a[i][j])/2)));edit();draw();
+};
+el('remove').onclick=()=>{layout.sections.splice(i,1);i--;edit();draw()};
+el('clear').onclick=()=>{photo=null;marks=[];draw()};
+el('title').oninput=e=>{spec.name=e.target.value;draw()};
+el('slug').oninput=e=>{spec.id=e.target.value;draw()};
+el('notes').oninput=e=>{layout.evidence=e.target.value;draw()};
+el('reset').onclick=()=>openProfile(structuredClone(seed));
+el('save').onclick=()=>{
+  if(problem())return;
+  const blob=new Blob([JSON.stringify({recipe:spec,layout},null,2)+'\n'],{type:'application/json'});
+  const link=document.createElement('a');link.href=URL.createObjectURL(blob);
+  link.download=spec.id+'-profile.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+};
+el('photo').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  e.target.value='';
+  try{photo=await createImageBitmap(file);marks=[];draw()}catch{alert('Choose a local side photograph.')}
+};
+el('load').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  e.target.value='';
+  try{openProfile(JSON.parse(await file.text()))}catch{alert('Choose a saved vehicle profile.')}
+};
+document.querySelectorAll('.open').forEach(label=>label.onkeydown=e=>{
+  if(['Enter',' '].includes(e.key)){e.preventDefault();label.querySelector('input').click()}
+});
+el('reset').click();
+</script></html>

@@ -1,16 +1,52 @@
 """What a change did to the fixed views: how far each picture moved, and the ones that did side by side.
 
-    python3 compare_views.py BEFORE AFTER [--sheet changed.png] [--least 0.2] [--still 0.2 --expect carbon pier]
+    python3 compare_views.py BEFORE AFTER [--match-camera] [--sheet changed.png] [--least 0.2] [--still 0.2 --expect carbon pier]
 
 BEFORE and AFTER are folders of captures with the same names. The first number is the mean difference of 255, the second the share of points that
 moved by more than 24. Look at every row that you did not mean to change. Rain, leaves and people differ between two runs of one build: capture one
 build twice to learn by how much. With --expect it fails if a view that is not named moved by more than --still.
 """
 import argparse
+import json
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
+
+def match_camera(before, after, names):
+    """Reject changes of pose, lens, hour or viewport in a fixed view study.
+
+    Use actual Camera3D records for each image. A shared shot list alone
+    cannot detect a target that was moved, cropped or aimed differently.
+    """
+    frames = [json.loads((folder / "metrics.json").read_text()) for folder in (before, after)]
+
+    def read(frame, folder, name):
+        view = frame.get(name, {})
+        lab = view.get("lab", {})
+        with Image.open(folder / (name + ".png")) as im:
+            if lab.get("pixels") != list(im.size):
+                raise ValueError(f"{name} missing or wrong pixel dimensions in {folder}")
+        values = {"hour": view.get("hour"), **{k: lab.get(k) for k in ("eye_m", "forward", "up", "fov_degrees")}}
+        for key, v in values.items():
+            shape = () if key in ("hour", "fov_degrees") else (3,)
+            a = np.asarray(v)
+            if a.shape != shape or a.dtype.kind not in "ifu" or not np.isfinite(a).all():
+                raise ValueError(f"{name} invalid {key} in {folder}")
+        if not 0 < values["fov_degrees"] < 180:
+            raise ValueError(f"{name} invalid field of view in {folder}")
+        axes = np.array([values["forward"], values["up"]], float)
+        if not np.allclose(axes @ axes.T, np.eye(2), rtol=0., atol=.0001):
+            raise ValueError(f"{name} invalid camera axes in {folder}")
+        return dict(values, pixels=lab["pixels"])
+
+    for name in sorted(names):
+        first, second = [read(f, d, name) for f, d in zip(frames, (before, after))]
+        for k, v in first.items():
+            tolerance = .0002 if k == "eye_m" else .00001
+            if not np.allclose(v, second[k], rtol=0., atol=tolerance):
+                raise ValueError(f"{name} camera mismatch in {k}: {v} and {second[k]}")
 
 
 def moved(before, after):
@@ -39,6 +75,7 @@ def main():
     ask.add_argument("before", type=Path)
     ask.add_argument("after", type=Path)
     ask.add_argument("--sheet", type=Path)
+    ask.add_argument("--match-camera", action="store_true", help="compare poses, viewports and hours in metrics.json")
     ask.add_argument("--least", type=float, default=0.2, help="views that moved less stay off the sheet")
     ask.add_argument("--still", type=float, default=0.2)
     ask.add_argument("--expect", nargs="*", help="the views that were meant to change")
@@ -47,6 +84,12 @@ def main():
     if not names or names != others:
         raise SystemExit(f"Not the same views in both: {sorted(names ^ others) or 'none at all'}")
     known = {Path(n).stem for n in names}
+    if a.match_camera:
+        try:
+            match_camera(a.before, a.after, known)
+        except (ValueError, OSError) as exc:
+            raise SystemExit(str(exc)) from exc
+        print(f"Matched {len(known)} capture cameras")
     if a.expect and set(a.expect) - known:
         raise SystemExit(f"No view called {sorted(set(a.expect) - known)}")
     much = {n: moved(a.before / n, a.after / n) for n in sorted(names)}

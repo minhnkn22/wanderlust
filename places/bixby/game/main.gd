@@ -334,7 +334,11 @@ func restore(from: Dictionary) -> void:
 			kept = {}
 			keep.refuse("auto", "Your last game was in a stretch that is not here now (%s). It is kept, and this one is not saved" % id)
 			return
-	if ride: ride.restore(from.ride, from.at, road.clear)
+	if ride:
+		# There is one car. With its folder named it would be opened anew, and its screen hangs on the old one.
+		var stood: Dictionary = from.ride.duplicate()
+		stood.erase("folder")
+		ride.restore(stood, from.at, road.clear)
 	# Streets may have changed since.
 	var at: Vector3 = road.here.town.footing.standing(from.at)
 	if at.is_finite() and not is_nan(walker.ground.floor_height_at(at)): walker.place(at)

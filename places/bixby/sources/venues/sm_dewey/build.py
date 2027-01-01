@@ -31,7 +31,7 @@ def sky(d):
 class Seen:
     """Rays into a drawn scene and its baked pages."""
 
-    def __init__(self, s, made, finishes, maps, tier):
+    def __init__(self, s, made, finishes, maps, tier, sky=sky, sun=(0, 0, 0)):
         from embreex.mesh_construction import TriangleMesh
         from embreex.rtcore_scene import EmbreeScene
 
@@ -48,7 +48,8 @@ class Seen:
             o += len(p[0])
         self.V, self.N, self.U, self.L = (np.concatenate(a).astype("f4") for a in (V, N, U, L))
         self.T, self.K, self.P = np.concatenate(T).astype("i4"), np.concatenate(K), np.concatenate(P)
-        self.scene, self.made, self.tier = EmbreeScene(), made, tier
+        self.scene, self.made, self.tier, self.sky = EmbreeScene(), made, tier, sky
+        self.sun = np.array(sun, "f4")
         TriangleMesh(self.scene, self.V, self.T)
         for name, f in finishes.items():
             tint = np.array(s.materials[name][0])
@@ -66,7 +67,7 @@ class Seen:
         for _ in range(9):
             q = self.scene.run(at[todo], d[todo], output=1)
             miss = q["primID"] < 0
-            a[todo[miss]] = sky(d[todo[miss]]) * through[todo[miss]]
+            a[todo[miss]] = self.sky(d[todo[miss]]) * through[todo[miss]]
             tri, u, v, i = q["primID"][~miss], q["u"][~miss][:, None], q["v"][~miss][:, None], todo[~miss]
             far = q["tfar"][~miss][:, None]
             again = []
@@ -104,7 +105,7 @@ class Seen:
                 if page < 0:
                     continue
                 r = self.made.read(page, mix(self.L), self.tier)
-                a[j] = c * r[:, :3] * r[:, 3:4] * through[j]
+                a[j] = c * (r[:, :3] * r[:, 3:4] + r[:, 5:6] * self.sun) * through[j]
                 b[j] = c * (r[:, :3] * r[:, 4:5]) * through[j]
             todo = np.concatenate(again) if again else np.array([], int)
             if not len(todo):
@@ -139,7 +140,10 @@ def panorama(seen, eye, w=512):
 REACH = 4.0
 
 
-def finish(s, finishes, maps, out, draft=False):
+def finish(s, finishes, maps, out, draft=False, rooms=ROOMS, sky=sky, own=None, sun=(0, 0, 0), whole=False):
+    """``rooms`` are the boxes for reflections, ``own`` names the pictures to copy to ``out`` if it does not get all of them, ``sun`` is
+    what the channel of the pools shows for each unit of the sky's light. ``whole`` measures every texel of the page itself
+    instead of a finer grid first, which lets a room with many things keep one page."""
     from tools.roomlight import atlas, bake, lightmap
 
     if not draft:
@@ -152,11 +156,16 @@ def finish(s, finishes, maps, out, draft=False):
     spots = s.spec["spots"]
     # One set of pages is wanted. The baker measures at its finest tier, so both names get the same size.
     more = {} if draft else dict(tiers={"web": atlas.TIERS["web"], "native": atlas.TIERS["web"]})
+    if whole and not draft:
+        bake.SKETCH, plan = 512, atlas.arrange
+        atlas.arrange = lambda charts, tiers, *_: plan(charts, tiers, atlas.AIM, atlas.FLOOR, False)
+        draft, more = True, dict(tiers={"web": atlas.TIERS["web"]})
     made, _ = lightmap(patches, lit, structure, s.tones(maps), spots, strips, draft, sky=sky, knee=atlas.KNEE, **more)
     made.save(out, "web")
+    s.parts.pop(getattr(s, "BACK", None), None)
     s.write(out / "room.glb", made, "web")
-    seen = Seen(s, made, finishes, maps, "web")
-    for name, room in ROOMS.items():
+    seen = Seen(s, made, finishes, maps, "web", sky, sun)
+    for name, room in rooms.items():
         for kind, picture in zip(("sky", "lamp"), panorama(seen, room["eye"])):
             Image.fromarray(picture).save(out / f"{name}_{kind}.png")
     told = made.public()
@@ -168,13 +177,14 @@ def finish(s, finishes, maps, out, draft=False):
             tint=s.materials[m][0], rough=f["rough"], metal=f.get("metal", 0), map=f.get("map", ""), relief=relief(f, maps),
             scale=f.get("scale", 1.0), relief_scale=f.get("relief_scale", f.get("scale", 1.0)), opacity=f.get("opacity", 1), glow=f.get("glow", 0), baked=bool(s.shaded(m))).items()}  # fmt: skip
         for kind in (looks[m]["map"] and looks[m]["map"] + ".jpg", looks[m]["relief"] and looks[m]["relief"] + "_n.png"):
-            if kind:
+            if kind and (own is None or kind.split(".")[0] in own):
                 shutil.copy2(maps / kind, out / kind)
     data = dict(schema="wanderlust.room/1", hinge=s.spec["hinge"], slats=s.spec["slats"], pages=told["pages"], scales=told["tiers"]["web"]["scales"], finishes=looks, reach=REACH,
-                rooms={k: dict(low=v["low"], high=v["high"], eye=v["eye"]) for k, v in ROOMS.items()})  # fmt: skip
+                rooms={k: dict(low=v["low"], high=v["high"], eye=v["eye"]) for k, v in rooms.items()})  # fmt: skip
     (out / "room.json").write_text(json.dumps(data, indent=1) + "\n")
     import_settings(out)
-    shell_scene(s.spec["shell"], out.parent / f"{out.name}.tscn")
+    if "shell" in s.spec:
+        shell_scene(s.spec["shell"], out.parent / f"{out.name}.tscn")
     print("finished", round(time.time() - clock, 1), "s", {k: v for k, v in told["tiers"]["web"].items()})
     return made, seen
 
@@ -192,7 +202,9 @@ def shell_scene(plan, path):
             nodes.append(f'[node name="{name}" type="MeshInstance3D" parent="{group}"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {at})\nlayers = 0\nmesh = SubResource("{name}")\n{door}')
     nodes.append('[node name="Anchors" type="Node3D" parent="."]\n')
     for name, at in plan["Anchors"].items():
-        nodes.append(f'[node name="{name}" type="Marker3D" parent="Anchors"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {", ".join(f"{v:.4g}" for v in at)})\n')
+        c, s = (np.cos(at[3]), np.sin(at[3])) if len(at) > 3 else (1, 0)  # the fourth is a turn about y
+        turn = ", ".join(f"{v:.6g}" for v in (c, 0, s, 0, 1, 0, -s, 0, c))
+        nodes.append(f'[node name="{name}" type="Marker3D" parent="Anchors"]\ntransform = Transform3D({turn}, {", ".join(f"{v:.4g}" for v in at[:3])})\n')
     head = '[gd_scene format=3]\n\n[ext_resource type="Script" path="res://story/places/sm_dewey.gd" id="script"]\n'
     root = '[node name="SmDewey" type="Node3D"]\nscript = ExtResource("script")\n'
     path.write_text("\n".join([head, *subs, root, *nodes]))
@@ -211,7 +223,7 @@ def import_settings(out):
         if name == "room.glb":  # glTF, no materials of its own
             text = '[remap]\n\nimporter="scene"\nimporter_version=1\ntype="PackedScene"\n\n[params]\n\nnodes/root_type=""\nmeshes/ensure_tangents=false\nmeshes/generate_lods=false\nmeshes/create_shadow_meshes=false\nmeshes/light_baking=0\nanimation/import=false\n'
         else:
-            how = plain if name.startswith(("light", "tint")) else dict(mode=0, mips="true")
+            how = plain if name.startswith(("light", "tint")) and name.endswith(".png") else dict(mode=0, mips="true")
             if name.endswith(".jpg") and name not in ("screen.jpg", "elephant.jpg", "sprig.jpg"):
                 how = dict(mode=2, mips="true")
             text = f'[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode={how["mode"]}\ncompress/high_quality=false\ncompress/normal_map=2\nmipmaps/generate={how["mips"]}\ndetect_3d/compress_to=0\n'

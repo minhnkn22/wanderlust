@@ -1,5 +1,7 @@
 """The bend of Dewey Street, traced over the public aerial photograph (NAIP 2022, 0.6 m, drawn at 0.3 m) in metres:
 x to the east and z to the south of 118.45631 W, 34.00969 N. README.md says what is measured and what is not."""
+from pathlib import Path
+
 import numpy as np
 
 ORIGIN = (-118.45631, 34.00969)
@@ -48,7 +50,7 @@ YELLOWS = [YELLOW_A, YELLOW_B, YELLOW_SE, YELLOW_NE, YELLOW_SW]
 TURN_LANE = [(-7, -14.7), (-3, -15.6), (1, -16.0), (8, -16.1)]
 TURN_WEST = [(-58, 2.5), (-52, 2.2), (-46, 1.1)]
 # Where the bike lane is painted green because cars cross it: along the kerb, from and to (nearest points on the kerb).
-GREEN_SOUTH = [((-57, 12.8), (-52.5, 12.4)), ((-41, 9.9), (-31.5, 5.2)), ((-13.2, -4.5), (-4.4, -8.4))]
+GREEN_SOUTH = [((-57, 12.8), (-52.5, 12.4)), ((-41, 9.9), (-31.5, 5.2)), ((-13.2, -4.5), (-4.4, -8.4))]  # the last ends where the bay begins
 GREEN_NORTH = [((-37.8, -9.6), (-45, -6.4))]
 DASHED_SOUTH = [((1.5, -9.6), (24, -3.9))]
 DASHED_NORTH = [((17, -33), (6.5, -25.9))]
@@ -61,8 +63,11 @@ PAVING_WEST = [(-34.6, 9.4), (-32.2, 8.0), (-23.6, 14.6), (-24.6, 19.6), (-29.4,
 DRIVE_FAR = [(-62, 16), (-55.5, 26.6), (-50.8, 28.4), (-49, 34.6), (-53, 41), (-66, 28)]
 DRIVE_EAST = [(53.6, -9.2), (62, -13.9), (59.4, -19.0), (56.6, -18.0)]
 # The bed before the house lies half a metre higher than the forecourt: the laser has a step there. That a low wall holds it is inferred.
-BED_WALL = [(1.55, -0.78), (-0.05, -3.36), (-4.38, -5.49)]
-CONCRETE = [FORECOURT, DRIVE_WEST, DRIVE_FAR, DRIVE_EAST]
+# It begins where the front of the house is now; behind that the addition stands.
+BED_WALL = [(0.07, -3.17), (-0.05, -3.36), (-4.38, -5.49)]
+# The drive of the next house up to its walls, on the photograph of 2024.
+DRIVE_NEXT = [(-10.6, 2.0), (-7.6, 9.0), (-4.0, 7.0), (-3.0, 12.0), (-10.0, 13.0), (-13.6, 6.5), (-13.2, 3.3)]
+CONCRETE = [FORECOURT, DRIVE_NEXT, DRIVE_WEST, DRIVE_FAR, DRIVE_EAST]
 # The round reservoir on the slope: middle, radii of the drum on top, of the drum's foot and of the rim, heights over the datum.
 TANK = dict(at=(-37.6, -64.0), hub=6.7, hub_top=35.8, inner=31.2, rim=22.6, rim_top=29.6)
 # Poles, from the laser: foot, height, direction of the cross-arms, arms (height over the foot, length).
@@ -75,16 +80,23 @@ POLES = [
     dict(at=(60.4, -51.5), tall=14.1, arm=(-0.76, -0.65), arms=((13.7, 1.6),), lines=((7.7, 0.0),)),
 ]
 SPANS = [(0, 1), (1, 2), (2, 3), (1, 4), (4, 5)]
-LAMPS = [dict(at=(-67.5, -5.4), tall=9.3, to=(-66.6, -2.6)), dict(at=(45.2, -7.4), tall=8.7, to=(43.4, -4.6))]
+LAMPS = [dict(at=(-67.5, -5.4), tall=9.3, to=(-66.6, -2.6)), dict(at=(45.2, -7.4), tall=8.7, to=(43.4, -4.6)), dict(at=(13.1, -28.9), tall=8.9, to=(11.2, -26.6)), dict(at=(27.3, 0.0), tall=8.7, to=(25.6, -2.2))]
 
-# My own house, read off the laser by hand in the room's frame (heights over its floor): the wing with the room, the main house behind it and what lies behind that.
+# My own house, read off the laser by hand in the room's frame (heights over its floor): the wing with the room, the main house behind it and what lies
+# behind that. The last is NOT in the survey, where the forecourt lies there: an addition west of the wing, as far to the front as the wing and as far west
+# as the main house, so that the shared area lies behind the bedroom's door, which the pictures of the room have in its west wall.
 HOUSE = dict(at=ZERO.tolist(), yaw=0.55633, parts=[
     dict(box=[-1.93, -0.18, 5.10, 5.70], roof="gable", way=1, eave=2.45, rise=0.90),
     dict(box=[-7.69, 5.65, 5.30, 16.5], roof="gable", way=0, eave=2.50, rise=1.62),
     dict(box=[-7.20, 16.5, -1.60, 19.2], roof="gable", way=1, eave=2.70, rise=0.80),
     dict(box=[-0.50, 16.5, 5.30, 18.5], roof="gable", way=1, eave=2.45, rise=0.75),
+    dict(box=[-7.69, -0.18, -1.93, 7.35], roof="gable", way=1, eave=2.45, rise=0.70),
 ])  # fmt: skip
-HOUSE_LOOK = dict(holes=[[0, 2, 0.0, 2.09, 0.80, 2.10], [0, 3, 3.08, 4.05, -0.13, 2.36]], no=[[0, 2], [0, 3]], doors=[[1, 2, 0.70]], overhang=0.5, step=0.5, seed=5)
+WALKED = (0, 1, 4)  # the parts one can walk about in
+# Openings of the shared area (hall.py): living room, the window beside the host, front door, sink. PANES are only windows, far back.
+OPENINGS = dict(living=(4, 2, -4.95, -2.55, 0.95, 2.05), side=(4, 2, -6.95, -5.85, 0.95, 2.05), door=(4, 3, 4.35, 5.25, -0.02, 2.08), sink=(1, 3, 6.75, 8.15, 1.08, 2.05))
+PANES = [(1, 3, 11.9, 13.2, 0.95, 2.05), (1, 1, 6.9, 8.1, 0.95, 2.05), (1, 1, 11.6, 12.9, 0.95, 2.05)]
+HOUSE_LOOK = dict(holes=[[0, 2, 0.0, 2.09, 0.80, 2.10], *(list(v) for v in OPENINGS.values()), *(list(v) for v in PANES)], no=[[0, 2], [0, 3], [1, 1], [1, 2], [1, 3], [4, 0], [4, 1], [4, 2], [4, 3]], overhang=0.5, step=0.5, seed=5)
 # Sun panels on its roof, as the photograph shows them: middle x, z in the room's frame, breadth, depth along the slope.
 PANELS = [(-3.9, 8.9, 2.6, 2.4), (-0.6, 8.6, 3.0, 1.6), (3.4, 8.9, 2.6, 2.6)]
 # What the survey shows of the other houses round the bend: row in the county's outlines, colours of walls and doors (invented), where cars go in.
@@ -97,12 +109,43 @@ HOUSES = {
 }
 # Cars that stand there: place, way they look (degrees from east, against the clock), model, paint. That cars stand there is on the photographs, which ones is invented.
 CARS = [((-34.9, 15.0), -62, "volvo_s90", "#7d8288"), ((-57.0, 30.0), -50, "wrangler_jk", "#2c3a33"), ((-55.0, 33.5), -50, "volvo_s90", "#1e2226"), ((57.3, -14.2), 120, "wrangler_jk", "#b9b6ac"),
-        ((55.6, 27.4), 131, "volvo_s90", "#c9ccce")]
+        ((55.6, 27.4), 131, "volvo_s90", "#c9ccce"),
+        ((61.6, 37.6), 122, "model_y", "#8f2a26"), ((66.2, 45.2), 122, "defender_110", "#1f2427"), ((64.4, -11.4), 32, "volvo_s90", "#2a3b57"), ((70.8, -15.5), 32, "model_y", "#d9dbda"), ((66.6, -1.4), 212, "wrangler_jk", "#5c6166")]
 # Invented, in the room's frame: the bins of a household (x, z, turn, finish, size), and low plants in the beds (kind, size, places).
-BINS = [(-3.15, 5.22, 0.05, "bin.black", {}), (-3.90, 5.20, -0.07, "bin.blue", {}), (-4.64, 5.23, 0.03, "bin.green", dict(high=1.0, wide=0.58, deep=0.62))]
+BINS = [(-10.14, 0.20, 1.62, "bin.black", {}), (-10.12, 1.00, 1.52, "bin.blue", {}), (-10.13, 1.78, 1.60, "bin.green", dict(high=1.0, wide=0.58, deep=0.62))]
 BED = [(0.42, -3.6), (6.1, -7.3), (0, -6.9), (-3.2, -6.3), (-4.1, -5.6), (0.0, -3.55)]
 BEDS = [
     ("garden", 0.30, [(-0.35, -0.72), (2.85, -0.70), (3.6, -0.78), (4.4, -0.75), (5.55, -0.55)]),
     ("garden", 0.22, [(0.35, -0.75), (1.0, -0.82), (1.65, -0.74), (2.25, -0.85), (-1.1, -0.72)]),
     ("garden", 0.42, [(-8.35, 6.9), (-8.4, 8.0), (-8.3, 9.2), (-8.4, 10.4)]),
 ]
+# The bay at the kerb where the car stands, invented: the photographs show a cycle lane there and nobody parked. Its middle on the kerb in the room's frame,
+# metres from the kerb to the middle of the car, and how long it is. Cars on this side go with the points of KERB_SOUTH.
+BAY = dict(kerb=(0.75, -5.66), out=1.19, long=6.4)
+# The passage from the front door to the pavement, along the addition: in the room's frame, invented. ``landing`` and ``step`` lie before the door.
+PASSAGE = dict(fence=-9.61, wall=-7.69, landing=(-9.55, -7.69, 3.95, 5.55, -0.04), step=-0.16, back=5.62, gate=(1.55, 2.50), roof=(2.75, 5.00), ends=-5.20)
+CORRIDOR = (-8.60, 1.0)
+STREET = (-1.3, -5.0)  # where one stands on the pavement, beside the car
+
+
+def bay():
+    """Where the car stands in the room's frame: (x, z, turn). Its front looks along -z turned by that."""
+    line, k = np.array(KERB_SOUTH, float), to_plan(np.array(BAY["kerb"], float))
+    a, b = line[:-1], line[1:]
+    t = np.clip(((k - a) * (b - a)).sum(1) / ((b - a) ** 2).sum(1), 0, 1)[:, None]
+    i = int(np.linalg.norm(a + (b - a) * t - k, axis=1).argmin())
+    way = (b[i] - a[i]) / np.linalg.norm(b[i] - a[i])
+    at = a[i] + (b[i] - a[i]) * t[i] + np.array([way[1], -way[0]]) * BAY["out"]
+    q, ahead = to_room(at), np.array([way @ EAST, way @ SOUTH])
+    return float(q[0]), float(q[1]), float(np.arctan2(-ahead[0], -ahead[1]))
+
+
+def feet(x, z, folder=Path(__file__).resolve().parents[3] / "game/data/story/sm_dewey"):
+    """The height of the shipped ground there, over the room's floor."""
+    f = np.fromfile(f"{folder}/ground.bin", "<i2")
+    n = int(round(len(f) ** 0.5))
+    f = f.reshape(n, n) / 1000
+    p = (to_plan(np.array([x, z], float)) + 75.0) / 150.0 * n
+    i, j = int(p[0]), int(p[1])
+    u, v = p - (i, j)
+    return float((f[j, i] * (1 - u) + f[j, i + 1] * u) * (1 - v) + (f[j + 1, i] * (1 - u) + f[j + 1, i + 1] * u) * v)

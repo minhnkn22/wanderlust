@@ -51,4 +51,3 @@ static func give(mesh: ImporterMesh, kept: Variant) -> bool:
 
 # Tells a model that was made again.
 static func _mark(bytes: PackedByteArray) -> Array: return [bytes.size(), hash(bytes)]
-

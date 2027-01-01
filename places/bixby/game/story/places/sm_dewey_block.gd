@@ -12,12 +12,14 @@ extends Node3D
 const HERE := "res://data/story/sm_dewey/"
 const Grove := preload("res://addons/anka_world/planting/grove.gd")
 const Distant := preload("res://addons/anka_world/vehicles/distant.gd")
+const Homes := preload("res://addons/anka_world/architecture/homes.gd")
 const SHADED := 1 << 9
 const SHELF := "res://assets/cars"
 
 var told := {}
 var grove := Grove.new()
 var parked := Distant.new()
+var homes := Homes.new()   # the houses round it. My own is in the block, whose openings are those of its rooms
 var hour := 8.1
 var _worn: Array[ShaderMaterial] = []
 var _lamps: Array[Light3D] = []
@@ -60,9 +62,14 @@ func _ready() -> void:
 		for i in node.mesh.get_surface_count(): node.set_surface_override_material(i, _material(node.mesh.surface_get_material(i).resource_name))
 	_mend_leaves()
 	add_child(grove)
-	if grove.open(HERE + "plants", {"near": 16.0, "mid": 72.0, "breeze": .07, "scene_fog": true, "mid_shadows": false}):
+	if grove.open(HERE + "plants", {"near": 16.0, "mid": 66.0, "breeze": .07, "scene_fog": true, "mid_shadows": false}):
 		for kind: String in told.plants: grove.plant(kind, PackedFloat32Array(told.plants[kind]))
 		grove.finish()
+	homes.reach = 400.0
+	homes.fine = 40.0
+	homes.stucco(load("res://story/places/sm_dewey/stucco.jpg"), load("res://story/places/sm_dewey/stucco_n.png"), 1.7, Color(.934, .934, .934))
+	add_child(homes)
+	homes.open(HERE.trim_suffix("/"))
 	_park()
 	for l: Array in told.lights:
 		var lamp := SpotLight3D.new()
@@ -140,7 +147,15 @@ func _material(finish: String) -> ShaderMaterial:
 		m.set_shader_parameter("grit_relief", load(HERE + "grit_n.png"))
 		m.set_shader_parameter("grit_mean", told.finishes.soil.mean[0])
 		return m
+	if finish == "things" or finish == "blades":
+		m.shader = preload("sm_dewey_block/things.gdshader") if finish == "things" else preload("sm_dewey_block/blades.gdshader")
+		m.set_shader_parameter("sheet", load(HERE + "things.png"))
+		return m
 	var look: Dictionary = told.finishes[finish]
+	if finish == "link":
+		m.shader = preload("sm_dewey_block/link.gdshader")
+		m.set_shader_parameter("tint", _vector(look.rgb))
+		return m
 	m.shader = preload("sm_dewey/block.gdshader")
 	m.set_shader_parameter("tint", _vector(look.rgb))
 	m.set_shader_parameter("roughness", look.rough)
@@ -187,6 +202,12 @@ func lit_by(rig: Node) -> void:
 	for m in _worn: m.set_shader_parameter("sky_tone", rig.sky_light())
 	var way: Vector3 = (global_basis.inverse()*rig.sun_direction).normalized()
 	for m in _worn: m.set_shader_parameter("sun_way", way)
+	# As sm_streets.gd lights the houses of the town.
+	var high: float = rig.sun_direction.y
+	var day := smoothstep(-.06, .12, high)
+	var above: Vector3 = rig.sky_light()
+	var level: Vector3 = above.lerp(rig.sun_light(), .3)
+	homes.light(Color(above.x, above.y, above.z)*1.15, Color(level.x, level.y, level.z), day, 1.0-day)
 	grove.light(rig.sun_light()*maxf(rig.sun_direction.y, 0.0)+rig.sky_light())
 
 
@@ -241,7 +262,7 @@ func height(x: float, z: float) -> float:
 func attach_to(ground) -> void:
 	for k in told.solids.size():
 		var s: Dictionary = told.solids[k]
-		if s.mine and k == 0: continue
+		if s.get("walked", false): continue
 		var r: Array = s.ring.map(func(p): return Vector2(p[0], p[1]))
 		var middle: Vector2 = (r[0]+r[2])*.5
 		var along: Vector2 = r[1]-r[0]

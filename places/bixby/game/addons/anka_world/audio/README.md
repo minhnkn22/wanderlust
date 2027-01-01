@@ -73,3 +73,31 @@ Each row in `shore.shore` is `[x, z, metres, exposure]` in the current frame. Le
 
 Limits: no echo from walls, no occlusion by buildings, and one listener. Breakers fall as often as the waves do, but not when a drawn one does.
 `passes.gd` handles cars that go by, not one keeping pace with the listener.
+
+## Load loops when audible
+
+```gdscript
+var bed := Bed.new(bank, "wind", player, true)
+bed.set_level(level_at_ear, delta, 7.0, 1.0, muted)
+bank.sweep(delta)
+```
+
+The optional fourth constructor argument gives packed and deferred banks the
+same lazy bed. Existing local beds still load on construction. A lazy bed reads
+only at audible gain, releases its dedicated player's stream after fading to
+silence and stops immediately when muted. On unmute supply the level again.
+The game can skip computing sources while muted. Use `voices.silence(muted)`
+for one-shots. No global bus state changes here.
+
+Call `bank.sweep(delta, interval, minimum_bytes)` once per bank per frame.
+Defaults are 30 seconds and 65,536 packed bytes. It returns the number dropped.
+Any reference outside the cache pins a take, including a live playback.
+Call `voices.release_idle()` occasionally to detach finished pooled players.
+After freeing players and draining the mixer use `bank.sweep(0, 0, 0)` to
+drop even small unused takes. Pending deferred requests still complete.
+
+A sweep visits cached takes and snapshots their keys. Between sweeps it only
+advances a clock. Local reads are synchronous for one whole clip. A cold
+large clip can hitch. This is a cache policy for short packed recordings,
+not continuous disk streaming. `tests/anka_audio.gd` uses synthetic loops and
+passing sounds, including mute, live retention, eviction and exact reload.

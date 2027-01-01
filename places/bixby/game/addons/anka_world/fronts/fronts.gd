@@ -18,7 +18,12 @@ const Cells := preload("cells.gd")
 const Boards := preload("boards.gd")
 const Bits := preload("../display/bits.gd")
 ## How warm the lamps over each trade are, 1 as candles and 0 as daylight.
-const WARMTH := {"cafe": 0.95, "bakery": 1.0, "clothes": 0.6, "books": 0.8, "kitchen": 0.55, "grocer": 0.35, "hardware": 0.2, "electronics": 0.1, "pharmacy": 0.0}
+const WARMTH := {"cafe": 0.95, "bakery": 1.0, "clothes": 0.6, "books": 0.8, "kitchen": 0.55, "grocer": 0.35, "hardware": 0.2, "electronics": 0.1, "pharmacy": 0.0, "restaurant": 0.7, "salon": 0.6, "clinic": 0.05}
+## Over 2.4 m, and what hangs from the ceiling: 0 lamps, 1 a duct with spots, 2 tubes, 3 a fan and globes. See recipes/goods/rooms.py.
+const UPPER := {"cafe": ["menu", 0], "bakery": ["menu", 3], "restaurant": ["frames", 3], "salon": ["plain", 1], "clinic": ["plain", 2], "grocer": ["stock", 2], "hardware": ["stock", 2], "kitchen": ["stock", 0],
+	"pharmacy": ["stock", 2], "books": ["frames", 0], "electronics": ["plain", 1], "clothes": ["frames", 1]}
+## Who stands in where a picture of a trade is missing.
+const ALIKE := {"restaurant": "cafe", "salon": "pharmacy", "clinic": "pharmacy"}
 const FIELDS := 20
 const SKINS := 12
 const HERE := "res://addons/anka_world/fronts/"
@@ -41,8 +46,13 @@ var together := false
 var breaks := false
 ## Only sections in here are there, in its own metres: where another town goes on, it has the same houses. Before setup().
 var own := Rect2(-1e9, -1e9, 2e9, 2e9)
-## Without cloths, pots, blinds and bars, for weak hardware. Before setup().
+## Without cloths, pots, blinds and bars, and without what `carved` and `homely` ask for, for weak hardware. Before setup().
 var plain := false
+## Walls and panes of near cells, and far strips with and without openings, each have a program of their own: one draw more for each shape with a window and for each tile, and much less work in
+## each pixel of plain wall. Say so before setup().
+var apart := false
+## Rain pipes and the caps of kitchen fans on walls without windows, drawn and not built. They come with `carved`. Say so before setup().
+var fitted := false
 var index := {}
 var shown := {}
 var counted := {"tiles": 0, "far_triangles": 0, "near_triangles": 0, "near_nodes": 0}
@@ -52,11 +62,18 @@ var _kinds: Array[ArrayMesh] = []
 var _worn := PackedInt32Array()
 var _bodies := {}                 # kinds that are bodies, by number
 var _solid := ShaderMaterial.new()
+var _panes := ShaderMaterial.new()
+var _blind := ShaderMaterial.new()
+var _closed := {}                 # kinds without an opening, by number
 var _clear := ShaderMaterial.new()
 var _shell := ShaderMaterial.new()
 var _deck := ShaderMaterial.new()
 var _task := -1
+## What tools/fronts/beside.py wrote for these records, before setup(): how far the neighbours of each strip stand out before it. A wall past `shade` gets their shadow then.
+var beside := PackedByteArray()
 var _trades := PackedStringArray()
+# Those of them that have whole rooms, in the order of the pictures.
+var _roomy := PackedStringArray()
 var _more: Array[ShaderMaterial] = []
 var _loading: Dictionary
 var _shaded := Vector3.INF
@@ -126,25 +143,43 @@ func _begin(styles: Dictionary, idx_text: String, rec_bytes: PackedByteArray, ro
 		_records = PackedFloat32Array()
 		_walls = PackedFloat32Array()
 		return false
+	_beside()
 	index.sections = index.sections.filter(func(row): return own.has_point(_middle(row)))
 	_styles = styles
 	for i in index.kinds.size():
 		var kind: Dictionary = styles.kinds[index.kinds[i]]
 		if kind.has("body"): _bodies[i] = true
+		elif Cells.said(kind, "back") == Cells.WORDS.back.blind: _closed[i] = true
 	_kinds.clear()
 	bits.add(func():
 		for pair in [[_solid, "cell"], [_clear, "clear"], [_shell, "shell"], [_deck, "deck"]]:
-			pair[0].shader = load(HERE + pair[1] + ".gdshader") if not breaks or pair[1] == "deck" else _holed(pair[1])
+			pair[0].shader = _worded(pair[1]) if pair[1] != "deck" and (breaks or plain or fitted) else load(HERE + pair[1] + ".gdshader")
+		if apart:
+			_solid.shader = _worded("cell", "ANKA_WALLS")
+			_panes.shader = _worded("cell", "ANKA_PANES")
+			_blind.shader = _worded("shell", "ANKA_BLIND")
 		_tables(styles, scans)
 		near = near)
 	bits.add(func():
 		var bare := {"washing": 0.0, "plants": 0.0, "shut": 0.0, "screen": 0.0} if plain else {}
 		var alike := Cells.alike(index.kinds.map(func(k): return styles.kinds[k].merged(bare, true)))
 		_worn = alike[0]
-		bits.each(alike[1], 4, func(some): for whole in some: _kinds.append(Cells.mesh(whole)))
+		bits.each(alike[1], 4, func(some): for whole in some: _kinds.append(Cells.mesh(whole, apart)))
 		if defer_far: _pending_roofs = roofs
 		else: bits.add(func(): _far(roofs, bits)))
 	return true
+
+
+# The fourth number of a record's colour is free. It holds 11 bits, which is what the card keeps of it.
+func _beside() -> void:
+	if beside.is_empty(): return
+	if beside.size() < 12 or beside.slice(0, 4).get_string_from_ascii() != "ATBS" or beside.decode_u32(4) != _records.size() / FIELDS or beside.size() != 12 + beside.decode_u32(8) * 6:
+		push_warning("What stands beside the fronts was worked out for other records. Run tools/fronts/beside.py again")
+		return
+	var many := beside.decode_u32(8)
+	var at := beside.slice(12, 12 + many * 4).to_int32_array()
+	for i in many: _records[at[i] * FIELDS + 15] = beside.decode_u16(12 + many * 4 + i * 2)
+	beside = PackedByteArray()
 
 
 var _pending_roofs := PackedFloat32Array()
@@ -177,10 +212,11 @@ var _styles := {}
 var _holes := []
 
 
-# The same shader, which leaves out what `open` was told.
-static func _holed(name: String) -> Shader:
+# The same shader, which leaves out what `open` was told, or for a plain front all that `carved` and `homely` ask for: a test that is never true still makes a large program slower.
+func _worded(name: String, part := "") -> Shader:
+	var words := "shader_type spatial;" + ("\n#define ANKA_HOLES" if breaks else "") + ("\n#define ANKA_PLAIN" if plain else "") + ("\n#define ANKA_FITTED" if fitted else "") + ("\n#define " + part if part else "")
 	var out := Shader.new()
-	out.code = FileAccess.get_file_as_string(HERE + name + ".gdshader").replace("shader_type spatial;", "shader_type spatial;\n#define ANKA_HOLES").replace("#include \"", "#include \"" + HERE).replace(HERE + "res://", "res://")
+	out.code = FileAccess.get_file_as_string(HERE + name + ".gdshader").replace("shader_type spatial;", words).replace("#include \"", "#include \"" + HERE).replace(HERE + "res://", "res://")
 	return out
 
 
@@ -298,12 +334,21 @@ static func _middle(row: Dictionary) -> Vector2:
 
 
 func _exit_tree() -> void:
+	Boards.forget()
 	if _task >= 0: Threads.finish(_task)
 	_task = -1
 
 
 ## The materials of all walls, for whoever lights them: roadside/lamps.gd.
-func materials() -> Array[ShaderMaterial]: return [_solid, _shell]
+func materials() -> Array[ShaderMaterial]:
+	var all: Array[ShaderMaterial] = [_solid, _shell]
+	if apart: all.append_array([_panes, _blind])
+	return all
+
+
+# Each surface of a cell gets what it is made of.
+func _wear(mesh: ArrayMesh) -> void:
+	for i in mesh.get_surface_count(): mesh.surface_set_material(i, {"panes": _panes, "clear": _clear}.get(mesh.surface_get_name(i), _solid))
 
 
 ## A material of your own whose shader includes front.gdshaderinc, such as spill.gdshader, knows from now on what the walls know.
@@ -315,7 +360,7 @@ func adopt(mat: ShaderMaterial) -> void:
 
 
 func tell(key: String, value: Variant) -> void:
-	for mat in [_solid, _clear, _shell, _deck] + _more: mat.set_shader_parameter(key, value)
+	for mat in [_solid, _clear, _shell, _deck] + ([_panes, _blind] if apart else []) + _more: mat.set_shader_parameter(key, value)
 
 
 ## What stands across the street, for panes to mirror: metres to it, how high it is and its colour. And with it goods behind shop windows.
@@ -342,34 +387,50 @@ func open_shops(share: float, bills := 0.0) -> void:
 	tell("anka_front_bills", bills)
 
 
-## Boards over the shops, in whatever language the place speaks: texts, or entries as boards.gd wants them, 48 at the most. `trade` in an entry names what is sold
-## there, one of the pictures given to goods(). `faces`: Boards.fonts(folder). `tones`: pairs of ground and ink that a place's signs wear. Drawn once, when the engine has drawn two frames.
+var _boards: SubViewport
+
+
+## Boards over the shops, in whatever language the place speaks: texts, or entries as boards.gd wants them, 96 at the most (Boards.MOST). `trade` in an entry names what is sold
+## there, one of the pictures given to goods(), and goes with its sign. Without it the room behind that sign is bare. `faces`: Boards.fonts(folder). `tones`: pairs of ground and ink that a place's signs wear. Drawn once, two in a frame, and they hang when all are done.
 func signs(words: Array, faces := {}, tones := []) -> void:
 	if words.is_empty(): return
-	words = words.slice(0, 48)
+	if words.size() > Boards.MOST: push_warning("%d names for shops, and only the first %d are drawn" % [words.size(), Boards.MOST])
+	words = words.slice(0, Boards.MOST)
 	var trades := PackedInt32Array()
-	trades.resize(48)
+	trades.resize(Boards.MOST)
 	trades.fill(-1)
 	for i in words.size():
 		if words[i] is Dictionary and words[i].has("trade"):
 			trades[i] = _trades.find(words[i].trade)
+			if trades[i] < 0: trades[i] = _trades.find(ALIKE.get(words[i].trade, ""))
 			if trades[i] < 0 and _trades: push_warning("Nobody has drawn what a %s sells" % words[i].trade)
 	tell("anka_front_trade", trades)
 	if DisplayServer.get_name() == "headless": return
 	var boards := Boards.new()
 	add_child(boards)
+	if _boards: _boards.queue_free()
+	_boards = boards
 	if tones: boards.tones = tones
-	var picture: ImageTexture = await boards.draw(words, faces)
+	# Shaders look at it as soon as there are rows.
+	var early := boards.open(words.size())
+	if early: tell("anka_front_words", early)
+	var picture: Texture2D = await boards.draw(words, faces)
 	if not is_inside_tree(): return
-	tell("anka_front_words", picture)
+	if picture != early: tell("anka_front_words", picture)
 	tell("anka_front_word_rows", float(words.size()))
-	boards.queue_free()
+
+
+## The letters that the names were drawn with are still on the card, 70 MB for ninety names, because giving them back makes one picture wait. Call this where the view cuts to another.
+func signs_done() -> void: if _boards: _boards.let_go()
 
 
 ## Boards that were drawn beforehand (tools/fronts/boards.py), so many rows of them: for a place that comes while somebody drives, and has no frame to give for drawing its own.
 func written(picture: Texture2D, rows: int) -> void:
 	tell("anka_front_words", picture)
 	tell("anka_front_word_rows", float(rows))
+
+## Lit lettering burns by day too in many streets. In photographs of one under a closed sky it had once to twice the light of the white wall that it hung on: 0.5. Without this it is paint until lamps come on.
+func signs_by_day(share: float) -> void: tell("anka_front_sign_day", share)
 
 
 ## What shops sell: pictures of shelves and of what stands at the front, by trade, from recipes/goods. Before signs().
@@ -395,7 +456,9 @@ func goods(folder: String) -> void:
 			return image))
 		if layers: tell(pair[0], layers)
 	tell("anka_front_goods_kinds", float(walls.size()))
-	var eats := 0
+	_rooms(folder.path_join("rooms"))
+	# Whoever does not say what is sold has painted walls, too.
+	var eats := 1 << 15
 	var warm := PackedFloat32Array()
 	warm.resize(maxi(16, _trades.size()))
 	for i in _trades.size():
@@ -405,12 +468,79 @@ func goods(folder: String) -> void:
 	tell("anka_front_warm", warm)
 
 
+# Whole rooms for trades that have no shelves, and what is over the heads of all. A plain look does without, and so do the simple renderer and whoever has not brought the pictures: then somebody of the same sort stands in.
+func _rooms(folder: String) -> void:
+	var book = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("rooms.json"))) if FileAccess.file_exists(folder.path_join("rooms.json")) else null
+	if plain or RenderingServer.get_current_rendering_method() == "gl_compatibility" or book == null: return
+	var paths: Array = book.layers.map(func(name): return folder.path_join(name + ".bin"))
+	var layers := Pictures.layers(paths, func(): return paths.map(func(path):
+		var image := Image.new()
+		if image.load_webp_from_buffer(FileAccess.get_file_as_bytes(path)) != OK: return null
+		image.convert(Image.FORMAT_RGBA8)
+		image.generate_mipmaps()
+		return image))
+	if layers == null: return
+	for kind in book.kinds:
+		if not _trades.has(kind) and _trades.size() < 15: _trades.append(kind)
+	var scenes := PackedInt32Array()
+	var uppers := PackedInt32Array()
+	scenes.resize(16)
+	uppers.resize(16)
+	scenes.fill(-1)
+	var over: Array = book.layers.filter(func(name): return name.begins_with("over.")).map(func(name): return name.trim_prefix("over."))
+	for i in _trades.size():
+		scenes[i] = book.kinds.find(_trades[i])
+		var up: Array = UPPER.get(_trades[i], ["plain", 2])
+		uppers[i] = maxi(over.find(up[0]), 0) + 4 * int(up[1])
+	_roomy = PackedStringArray(book.kinds)
+	tell("anka_front_rooms", layers)
+	tell("anka_front_scene", scenes)
+	tell("anka_front_upper", uppers)
+	tell("anka_front_rooms_at", Vector3i(book.kinds.size(), book.kinds.size() * 3, book.kinds.size() * 3 + over.size()))
+
+
+## People with faces in the rooms of goods(), after it. Those are drawn with a coarse crowd at 160 pixels a metre, which is enough across a road and not from the footway. `folder` holds for
+## every kind of room KIND.near.bin and KIND.mid.bin, WebP with nothing round what stands there, 4.8 by 2.4 m like those of recipes/goods/rooms.py but of any size, all alike: the rows 1.5 and
+## 3.2 m behind the pane. They are looked up in place of the others, so they cost their memory and no time. Says whether it took them: not if one is missing, nor on a plain look.
+func guests(folder: String) -> bool:
+	if plain or _roomy.is_empty(): return false
+	var paths := []
+	for kind in _roomy: paths.append_array([folder.path_join(kind + ".near.bin"), folder.path_join(kind + ".mid.bin")])
+	if not paths.all(FileAccess.file_exists): return false
+	var layers := Pictures.layers(paths, func(): return paths.map(func(path):
+		var image := Image.new()
+		if image.load_webp_from_buffer(FileAccess.get_file_as_bytes(path)) != OK: return null
+		image.convert(Image.FORMAT_RGBA8)
+		image.generate_mipmaps()
+		return image))
+	if layers == null: return false
+	tell("anka_front_guests", layers)
+	tell("anka_front_guests_kinds", _roomy.size())
+	return true
+
+
 ## How far years and rain show on the walls (0 to 1, a wet city up to 2), by a picture of streaks from an edge above. Dirty feet and streaks under roofs need the
 ## materials to be bound to a field: environment/field.gd, or field_still.gd for a whole town at once.
 func weather(much: float, streaks: Texture2D, mended := -1.0) -> void:
 	tell("anka_front_weather", much)
 	tell("anka_front_mended", much if mended < 0.0 else mended)
 	tell("anka_front_streaks", streaks)
+
+
+## Relief finer than any shadow in the picture, and all relief past `shade`, where cells throw none: thin shadows under ledges and sills and beside pillars, worn edges, plaster that is not quite
+## flat. `much` 1 is a wall of good work. `uneven`: the skin in the styles whose scan lends its waves to all others.
+func carved(much: float, uneven := "") -> void:
+	tell("anka_front_carved", much)
+	var at: int = _styles.get("skins", {}).keys().find(uneven)
+	var means = _solid.get_shader_parameter("anka_front_means")
+	tell("anka_front_uneven", Vector2(means[at].w, means[at].y) if at >= 0 and means != null else Vector2(-1.0, 1.0))
+
+
+## Windows at home as people have them: veils, blinds, curtains left half open, no two storeys alike. And how far panes mirror the houses that stand there and not a street that is the same
+## everywhere, which needs the materials bound to a map of heights (environment/still.gd).
+func homely(dressed: float, mirrors := 0.0) -> void:
+	tell("anka_front_dressed", dressed)
+	tell("anka_front_mirrors", mirrors)
 
 
 ## Light on level ground outside in display units, the way to the sun, the share of rooms with a lamp on, and how far the
@@ -436,8 +566,8 @@ func _tables(styles: Dictionary, scans: RefCounted) -> void:
 			color.a = float(said[1]) if slot in ["glass", "clear", "light", "led", "led b"] else float(names.find(said[1]))
 			if color.a < 0.0: push_error("Palette %s wants the skin %s, which is not there" % [key, said[1]])
 			paint.set_pixel(Cells.SLOTS[slot], row, color)
-		# Column 15 holds numbers: how much of the house is lived in, how old its paint is, and how strongly it is floodlit.
-		paint.set_pixel(15, row, Color(palette.get("lived", 1.0), palette.get("age", 0.15), palette.get("flood", 0.0), 0.0))
+		# Column 15 holds numbers: how much of the house is lived in, how old its paint is, how strongly it is floodlit, and how many of its rooms have nothing to draw before the window.
+		paint.set_pixel(15, row, Color(palette.get("lived", 1.0), palette.get("age", 0.15), palette.get("flood", 0.0), 1.0 - float(palette.get("curtains", 1.0))))
 		# Column 22 is the colour of the floodlight, which is that of the strips unless `flood_tone` says so.
 		var flood := Color(str(palette.get("flood_tone", palette.get("light", ["ffffff"])[0]))).srgb_to_linear()
 		paint.set_pixel(22, row, flood)
@@ -564,13 +694,22 @@ func _tile(rows: Array, sheet: ArrayMesh, flats: PackedFloat32Array) -> void:
 		for i in range(int(row.flats[0]) * 4, int(row.flats[0] + row.flats[1]) * 4, 4):
 			at.append(Vector3(flats[i], flats[i + 1], flats[i + 2]))
 			code.append(Vector2(flats[i + 3], 0))
-	if strips.size():
-		var wall := _instances(sheet, strips, box, _shell)
+	var closed := PackedFloat32Array()
+	if apart:
+		var open_ := PackedFloat32Array()
+		for i in range(0, strips.size(), FIELDS):
+			if _closed.has(int(strips[i + 12])): closed.append_array(strips.slice(i, i + FIELDS))
+			else: open_.append_array(strips.slice(i, i + FIELDS))
+		strips = open_
+	for pair in [[strips, _shell], [closed, _blind]]:
+		if pair[0].is_empty(): continue
+		var wall := _instances(sheet, pair[0], box, pair[1])
 		_strips.append(wall)
 		add_child(wall)
-		counted.far_triangles += strips.size() / FIELDS * 2
+		counted.far_triangles += pair[0].size() / FIELDS * 2
 	for kind in bodies:
-		add_child(_instances(_kinds[_worn[kind]], bodies[kind], box, _solid))
+		_wear(_kinds[_worn[kind]])
+		add_child(_instances(_kinds[_worn[kind]], bodies[kind], box, null))
 		counted.far_triangles += bodies[kind].size() / FIELDS * _triangles(_worn[kind])
 	if at.is_empty(): return
 	var up := PackedVector3Array()
@@ -783,9 +922,10 @@ func rehearse(at: Vector3) -> void:
 	# One of each shape of mesh and way to throw a shadow is what shaders differ by.
 	var had := {}
 	for mesh in _kinds:
-		if had.has(mesh.get_surface_count()): continue
-		had[mesh.get_surface_count()] = true
-		for i in mesh.get_surface_count(): mesh.surface_set_material(i, _clear if i else _solid)
+		var parts := range(mesh.get_surface_count()).map(func(i): return mesh.surface_get_name(i))
+		if had.has(parts): continue
+		had[parts] = true
+		_wear(mesh)
 		var node := _instances(mesh, nothing, AABB(at - Vector3.ONE * 5.0, Vector3.ONE * 10.0), null)
 		add_child(node)
 		stood.append(node)
@@ -809,9 +949,12 @@ func cells(row: Dictionary) -> Dictionary:
 			var y := one[7]
 			var high := one[17]
 			var seed_ := one[19]
+			# What stands over the strip stands over its last storey.
+			var said := one[15]
 			for storey in int(one[14]):
 				one[7] = y + storey * high
 				one[19] = fposmod(seed_ + storey * 0.61803, 1.0)
+				one[15] = said if storey == int(one[14]) - 1 else float(int(said) & 255)
 				if one[7] > upper: tops.append_array(one)
 				else: buffer.append_array(one)
 				at += FIELDS
@@ -846,7 +989,7 @@ func _show() -> void:
 	for kind in _made:
 		var part := _instances(_kinds[kind], _made[kind], _box(_loading), null)
 		var mesh := _kinds[kind]
-		for i in mesh.get_surface_count(): mesh.surface_set_material(i, _clear if i else _solid)
+		_wear(mesh)
 		node.add_child(part)
 		triangles += _made[kind].size() / FIELDS * _triangles(kind)
 	add_child(node)
@@ -874,7 +1017,7 @@ func _gather() -> void:
 			if buffer.is_empty(): continue
 			if node == null:
 				node = _instances(_kinds[mesh], buffer, box, null)
-				for i in _kinds[mesh].get_surface_count(): _kinds[mesh].surface_set_material(i, _clear if i else _solid)
+				_wear(_kinds[mesh])
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if throws else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				add_child(node)
 				_all[key] = node

@@ -85,9 +85,15 @@ credit beside the app: pass both on together.
 
 ## The through drive
 
+The ordinary address begins with a film of the trip, which can be skipped, and then asks who travels: a figure, colours and a name. `?drive=` starts have neither.
+
+G plays the whole trip and not only the car. On foot it walks to the next thing to do, opens doors, orders, sits down, eats, comes back to the car and drives on. At a view it parks, gets out and takes the picture. When the traveller needs a restroom it stops at one and walks to it, along the shoulder where a cliff leaves no room beside the car. Any step or steering gives the controls back, and G again goes on ([pilot.gd](game/story/pilot.gd)).
+
+Plus and minus set the speed that the car holds, up to 155 mph; it still slows for bends, lights and others. The small map shows the way to the next stop, and arrowheads on the ground show the way on foot ([wayside.gd](game/story/wayside.gd)). Every panel can be put away to a tab at the edge. X opens the [screen of the car](web/README.md) with trip, music, films, games and the guide to real places.
+
 Wake on Dewey Street, drive to breakfast, then take the California Incline to the Pacific Coast Highway. Keep driving north. The coast connects to Big Sur, Fort Point and Bush Street without pressing N. At the fort follow Long Avenue back up to Lincoln Boulevard for the hotel. The reverse route leaves on Pine Street. Press G to let the car drive, steer to take over, C for the next camera, U for a clear view, H for keys, T for visited stops and N to ride ahead. Slow to see the panels again. E uses a nearby charging stop. R can call for a roadside charge.
 
-For the story from bed to window, open the ordinary address. Press Enter through the cards. Walk to the door with W, open it with E, get in with F and press G to go to Bubuey's. After stopping, F steps out. At the counter Q pays for the order. Use E at a table, 3 to eat, 4 to sip and E to stand. Return to the car, press F and then G. At Bush Street step out, cross the pavement and use E at the front desk. Follow the hall to the stairs, then walk into the room and up to the window. Enter dismisses the end card and leaves the town open.
+For the story from bed to window, open the ordinary address. Press Enter through the cards. Walk to the door with W, open it with E, pass the host, leave by the front door and the corridor, get in with F and press G to go to Bubuey's. After stopping, F steps out. At the counter Q pays for the order. Use E at a table, 3 to eat, 4 to sip and E to stand. Return to the car, press F and then G. At Bush Street step out, cross the pavement and use E at the front desk. Follow the hall to the stairs, then walk into the room and up to the window. Enter dismisses the end card and leaves the town open.
 
 For the complete drive from Santa Monica, open `?drive=coast` and press G. This start puts you at the wheel on the California Incline after breakfast at 9:36 in the morning. In the accelerated test the car spent about ten simulated hours in motion and on short breaks. Longer rests can put San Francisco on the following morning. Use N for the next stop, C for the view, U for a clear screen and F to get out after stopping.
 
@@ -151,5 +157,7 @@ $GODOT --headless --path game --script ../tests/story.gd                        
 python3 tools/story_web.py --out ~/Wanderlust-native/work/story --template WEB_NOTHREADS_ZIP
 node ~/anka-world/tools/play/web/serve.mjs ~/Wanderlust-native/work/story/page --port 8031
 ```
+
+The owner's own build can have pictured people in it, from packs outside this repository. Without them nothing is missing: [CAST.md](CAST.md).
 
 Story data lives in `game/data/journey.json` and `game/data/venues/`. Each venue shell is its own scene in `game/story/shells/` so visual work can replace a shell without touching `story.gd` or `journey.gd`. See `../../docs/story-slice.md` for anchors, sizes, stand-ins and measurements.

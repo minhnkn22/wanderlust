@@ -1,6 +1,6 @@
 // Sees to OUTPUT_IS_SRGB itself: display/simple_files.gd of the engine is to leave it alone.
 // A furnished room in baked light: colour, relief, and gloss that shows the room itself.
-// No lamp of the scene shines in here. The sun never does at any hour of the story: the window looks north-north-west.
+// No lamp of the scene shines in here. The sun never does at any hour of the story: the windows look north-north-west, and the kitchen's west-south-west.
 #include "res://addons/anka_world/roomlight/roomlight.gdshaderinc"
 uniform vec3 tint = vec3(1.);
 uniform float roughness = .5;
@@ -12,16 +12,17 @@ uniform sampler2D picture : source_color, hint_default_white, filter_linear_mipm
 uniform sampler2D relief : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D light_page : hint_default_black, filter_linear, repeat_disable;
 uniform sampler2D tint_page : hint_default_white, filter_linear, repeat_disable;
-uniform sampler2D bedroom_sky : hint_default_black, filter_linear_mipmap, repeat_enable;
-uniform sampler2D bedroom_lamp : hint_default_black, filter_linear_mipmap, repeat_enable;
-uniform sampler2D bath_sky : hint_default_black, filter_linear_mipmap, repeat_enable;
-uniform sampler2D bath_lamp : hint_default_black, filter_linear_mipmap, repeat_enable;
+uniform sampler2D sky_a : hint_default_black, filter_linear_mipmap, repeat_enable;
+uniform sampler2D lamp_a : hint_default_black, filter_linear_mipmap, repeat_enable;
+uniform sampler2D sky_b : hint_default_black, filter_linear_mipmap, repeat_enable;
+uniform sampler2D lamp_b : hint_default_black, filter_linear_mipmap, repeat_enable;
 uniform vec3 light_scale = vec3(1.);
 uniform float reach = 4.;
 uniform vec3 low_a; uniform vec3 high_a; uniform vec3 eye_a;
 uniform vec3 low_b; uniform vec3 high_b; uniform vec3 eye_b;
 uniform vec3 dewey_sky = vec3(1.);
 uniform vec3 dewey_lamp = vec3(1.);
+uniform vec3 dewey_pool = vec3(1.); // the third channel: pools of the downlights
 uniform vec3 dewey_screen = vec3(0.); // what the television adds, seen only by an eye used to the dark
 varying vec3 at;
 varying vec3 facing;

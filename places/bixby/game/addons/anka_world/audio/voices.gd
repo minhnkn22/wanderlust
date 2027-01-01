@@ -76,3 +76,11 @@ func silence(value: bool) -> void:
 	muted = value
 	if muted:
 		for player in _near + _placed: player.stop()
+
+
+## Call before a cache sweep to unpin completed takes in the player pool.
+func release_idle() -> void:
+	for player in _near:
+		if not player.playing and not player.stream_paused: player.stream = null
+	for player in _placed:
+		if not player.playing and not player.stream_paused: player.stream = null

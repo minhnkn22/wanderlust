@@ -64,7 +64,7 @@ func run() -> void:
 	var order := j.pay_order("sm/bubueys")
 	check(order.ok, "Bubuey's order succeeds")
 	check(j.food == 25.0 and j.water == 40.0, "Payment leaves breakfast to eat")
-	check(j.trip.serving("sip").get("name") == "Mushroom Mocha", "A labelled takeaway cup")
+	check(j.trip.serving("sip").get("name") == "Chagaccino", "A labelled takeaway cup")
 	for action in ["eat", "sip"]:
 		for i in 3:
 			check(j.trip.take_portion(action).get("remaining", -1) == 2 - i, "%s, one portion" % action)

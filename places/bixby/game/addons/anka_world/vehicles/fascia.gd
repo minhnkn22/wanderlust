@@ -6,9 +6,9 @@ extends RefCounted
 ## with different counts falls back to the ordinary crush grid.
 const Car := preload("car.gd")
 const ISLANDS := {
-	"paint":[109201, 0,10513],
-	"black":[56849, 1753,4107, 50938,52485, 53065,53506],
-	"trim":[56678, 0,945, 10972,13337, 52294,52717]
+	"paint":[79103, 0,6654, 69615,69627, 69979,69991, 70343,70418, 73263,73338, 76183,76258],
+	"black":[42902, 1677,4036, 38242,39778, 40411,40835],
+	"trim":[42664, 0,926, 7852,10164, 37959,38385]
 }
 const CACHE := &"_anka_fascia"
 var side := 0.

@@ -29,6 +29,23 @@ A floor may carry a `rotation` too, in radians about Y round its own middle, for
 Metres, Y up, and yaw 0 looks along -Z. All of it lives in the space of one node, which may stand anywhere. Within it, keep a storey less than
 1000 m from the origin: farther out, a number is coarser than a tenth of a millimetre.
 
+## Without a grid
+
+`footpath.gd` finds a way over any ground that answers for feet ([underfoot.gd](../underfoot.gd), `FEET`): a whole town, a house whose doors move, a cliff path. It asks `opens()` as it goes and stops after the microseconds that you give it, so a long way takes some frames and never one long one.
+
+```gdscript
+var path := Footpath.new()
+path.seek(town.footing, walker.body, door)
+func _process(dt):
+	if path.step(1500): arrows.lay(path.way, walker.body, town.footing)
+	var on := Footpath.along(path.way, walker.body)      # {left, off, to}: metres to go, metres beside it, and where to walk now
+	if on: walker.step(dt, Vector2(0, 1), atan2(walker.body.x - on.to.x, walker.body.z - on.to.z), 1.4)
+```
+
+It looks at places 45 cm apart, prefers 30 cm of room beside the body, and takes 18 if there is no such way. `whole` is false when it did not get there. Then `way` leads to the nearest place found: walk on and ask again from there. `near` is how close will do for a goal inside something, such as a chair. It knows nothing of traffic. Over 100 m ask for the places in between yourself, such as the front door and the gate. A game that has the grid keeps `wayfinder.gd`, which knows about doors that are shut.
+
+`arrows.gd` lays arrowheads on that way, from 1.5 to 24 m ahead, which stay where they are while somebody walks over them, and with `mark(at)` a turning one over the goal. One draw call each. `tests/anka_footpath.gd` walks two storeys with a stair, and a stepped yard with a wall that stands askew, far from the origin.
+
 ## The grid
 
 `go()` needs a grid. Without one `go()` returns false and the rest works. `tools/walking` makes it with numpy:

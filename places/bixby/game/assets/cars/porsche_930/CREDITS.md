@@ -7,5 +7,7 @@ Taken from the Objaverse collection, https://huggingface.co/datasets/allenai/obj
 Changed for Atum World: scaled to the real car's published size, thinned, what cannot be seen from outside left out, wheels and lamps made parts of
 their own, new paint, glass and lamps, shade baked in. `recipes/cars/porsche_930/recipe.json` of the engine lists every step.
 
+Atum World also aligned the wheels for road use, deepened the front wheel housings and regenerated the distance meshes to match the tread height on the road. Lowered the front plate and added dark carriers behind both plates.
+
 **A game that uses this car must show the first two lines.** The author does not endorse the game or this version.
 Not made, endorsed or supplied by the car's maker, whose name and shape are its own.

@@ -1,4 +1,4 @@
-[gd_scene load_steps=138 format=3]
+[gd_scene load_steps=151 format=3]
 
 [ext_resource type="Script" path="res://story/places/sm_bubueys.gd" id="1"]
 
@@ -408,7 +408,46 @@ size = Vector3(2.200, 2.500, 0.900)
 size = Vector3(0.500, 3.000, 0.500)
 
 [sub_resource type="BoxMesh" id="b134"]
-size = Vector3(1.000, 1.600, 68.000)
+size = Vector3(0.400, 1.600, 72.000)
+
+[sub_resource type="BoxMesh" id="b135"]
+size = Vector3(1.200, 1.350, 2.100)
+
+[sub_resource type="BoxMesh" id="b136"]
+size = Vector3(1.200, 1.350, 2.100)
+
+[sub_resource type="BoxMesh" id="b137"]
+size = Vector3(0.320, 4.000, 0.320)
+
+[sub_resource type="BoxMesh" id="b138"]
+size = Vector3(0.320, 4.000, 0.320)
+
+[sub_resource type="BoxMesh" id="b139"]
+size = Vector3(0.320, 4.000, 0.320)
+
+[sub_resource type="BoxMesh" id="b140"]
+size = Vector3(0.320, 4.000, 0.320)
+
+[sub_resource type="BoxMesh" id="b141"]
+size = Vector3(0.320, 4.000, 0.320)
+
+[sub_resource type="BoxMesh" id="b142"]
+size = Vector3(1.900, 1.500, 4.400)
+
+[sub_resource type="BoxMesh" id="b143"]
+size = Vector3(4.400, 1.500, 1.900)
+
+[sub_resource type="BoxMesh" id="b144"]
+size = Vector3(1.900, 1.500, 4.400)
+
+[sub_resource type="BoxMesh" id="b145"]
+size = Vector3(4.400, 1.500, 1.900)
+
+[sub_resource type="BoxMesh" id="b146"]
+size = Vector3(4.400, 1.500, 1.900)
+
+[sub_resource type="BoxMesh" id="b147"]
+size = Vector3(4.400, 1.500, 1.900)
 
 [node name="SmBubueys" type="Node3D"]
 script = ExtResource("1")
@@ -959,9 +998,61 @@ mesh = SubResource("b132")
 transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 9.098, 1.500, -3.232)
 mesh = SubResource("b133")
 
-[node name="hedge" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 30.913, 0.800, -8.044)
+[node name="fence" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 30.555, 0.800, -7.695)
 mesh = SubResource("b134")
+
+[node name="bin_0" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 33.160, 0.675, -2.000)
+mesh = SubResource("b135")
+
+[node name="bin_1" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 34.623, 0.675, -0.494)
+mesh = SubResource("b136")
+
+[node name="pole_0" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 19.779, 2.000, 6.399)
+mesh = SubResource("b137")
+
+[node name="pole_1" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 20.406, 2.000, 7.044)
+mesh = SubResource("b138")
+
+[node name="pole_2" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 26.052, 2.000, 12.712)
+mesh = SubResource("b139")
+
+[node name="pole_3" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -4.789, 2.000, -18.531)
+mesh = SubResource("b140")
+
+[node name="pole_4" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 33.260, 2.000, -4.050)
+mesh = SubResource("b141")
+
+[node name="parked_1" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 27.032, 0.750, -8.595)
+mesh = SubResource("b142")
+
+[node name="parked_2" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 10.706, 0.750, -23.965)
+mesh = SubResource("b143")
+
+[node name="parked_3" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 31.560, 0.750, 15.727)
+mesh = SubResource("b144")
+
+[node name="parked_4" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, 36.203, 0.750, 2.711)
+mesh = SubResource("b145")
+
+[node name="parked_5" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -0.764, 0.750, -18.119)
+mesh = SubResource("b146")
+
+[node name="parked_6" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(-0.717248, 0, -0.696818, 0, 1, 0, 0.696818, 0, -0.717248, -2.927, 0.750, -20.201)
+mesh = SubResource("b147")
 
 [node name="Anchors" type="Node3D" parent="."]
 

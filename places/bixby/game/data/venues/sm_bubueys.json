@@ -8,64 +8,371 @@
   "letter": "C",
   "scene": "sm",
   "shell": "res://story/places/sm_bubueys.tscn",
-  "at": [
-    -163.758,
-    47.68,
-    -1182.714
-  ],
+  "at": [-163.758, 47.68, -1182.714],
   "reach": 420,
-  "skip_floors": [
-    "ground"
-  ],
-  "hours": [
-    420,
-    960
-  ],
+  "skip_floors": ["ground"],
+  "hours": [420, 960],
   "welcome": "Morning! Grab a table or take breakfast to go.",
   "action_label": "Order here",
-  "default_order": [
-    "mushroom_mocha",
-    "small_fry"
-  ],
+  "default_order": ["chagaccino", "little_gordo"],
   "default_tip": 15,
   "menu": [
     {
-      "id": "mushroom_mocha",
-      "name": "Mushroom Mocha",
-      "section": "Coffee",
-      "item": "coffee",
-      "price": 750,
-      "detail": "Mushroom, chocolate and steamed milk."
+      "id": "plain_brekkie",
+      "name": "Basic Bitch Brekkie",
+      "section": "Breakfast",
+      "item": "meal",
+      "price": 1300,
+      "detail": "Two eggs cooked your way with bacon and country toast."
     },
     {
-      "id": "small_fry",
-      "name": "Small Fry Sandwich",
+      "id": "squash_pancakes",
+      "name": "Sweet Squash Pancakes",
+      "section": "Breakfast",
+      "item": "meal",
+      "price": 1700,
+      "detail": "Squash pancakes with sweet avocado, mint, gluten-free granola, and berries."
+    },
+    {
+      "id": "breakfast_burrito",
+      "name": "Breakfast Burrito",
+      "section": "Breakfast",
+      "item": "meal",
+      "price": 1600,
+      "detail": "Scrambled eggs, tots, Oaxacan cheese, salsa roja; chorizo, soyrizo, or bacon."
+    },
+    {
+      "id": "bubueys_breakfast",
+      "name": "Bubuey's Breakfast",
+      "section": "Breakfast",
+      "item": "meal",
+      "price": 1700,
+      "detail": "Two eggs, bacon, heirloom tomatoes, kale, mushrooms, avocado, country toast."
+    },
+    {
+      "id": "little_gordo",
+      "name": "Little Gordo Sandwich",
       "section": "Breakfast",
       "item": "meal",
       "price": 1000,
-      "detail": "Fried egg, bacon, American cheese and sriracha aioli on a toasted Martin’s potato bun."
+      "detail": "Fried egg, bacon, American cheese, sriracha aioli on a Martin's potato bun."
+    },
+    {
+      "id": "fried_egg",
+      "name": "Fried Egg Sandwich",
+      "section": "Breakfast",
+      "item": "meal",
+      "price": 1650,
+      "detail": "Fried eggs, bacon, avocado, tomato, parmesan, sriracha aioli on country toast."
+    },
+    {
+      "id": "prince_bowl",
+      "name": "The Bowl Formerly Known As Prince",
+      "section": "Breakfast",
+      "item": "meal",
+      "price": 1700,
+      "detail": "Cauliflower rice, fried egg, falafel, kale, hummus, fermented veggies, dukkah."
+    },
+    {
+      "id": "muesli",
+      "name": "Chchchia Muesli",
+      "section": "Breakfast",
+      "item": "meal",
+      "price": 1400,
+      "detail": "Overnight oats, coconut chia pudding, granola, apple, berries, and coconut."
+    },
+    {
+      "id": "acai",
+      "name": "Açaí Bowl",
+      "section": "Breakfast",
+      "item": "meal",
+      "price": 1300,
+      "detail": "Açaí topped with gluten-free granola, mint, and berries."
+    },
+    {
+      "id": "whirley",
+      "name": "Whirley Bowl",
+      "section": "Bowls",
+      "item": "meal",
+      "price": 1800,
+      "detail": "Salmon, chimichurri cauliflower rice, avocado, arugula, yogurt tartar, salsa."
+    },
+    {
+      "id": "caesar",
+      "name": "Chicken Caesar Salad",
+      "section": "Bowls",
+      "item": "meal",
+      "price": 1700,
+      "detail": "Grilled chicken over romaine with parmesan, red onion, and avocado."
+    },
+    {
+      "id": "kale",
+      "name": "Chopped Kale Salad",
+      "section": "Bowls",
+      "item": "meal",
+      "price": 1300,
+      "detail": "Black kale dressed with lemon and oil, aged parmesan, and toasted breadcrumbs."
+    },
+    {
+      "id": "grain",
+      "name": "Ancient Grain Salad 2.0",
+      "section": "Bowls",
+      "item": "meal",
+      "price": 1300,
+      "detail": "Quinoa and lentils with cucumber, tomatoes, kale, cilantro, and chives."
+    },
+    {
+      "id": "burger",
+      "name": "Bubuey's Burger",
+      "section": "Sandwiches",
+      "item": "meal",
+      "price": 1700,
+      "detail": "Grass-fed beef, American cheese, shrettuce, secret sauce, B&B pickles, milk bun."
+    },
+    {
+      "id": "bad_girl",
+      "name": "Bad Girl Chicken Sandwich",
+      "section": "Sandwiches",
+      "item": "meal",
+      "price": 1600,
+      "detail": "Grilled chicken with sriracha aioli, salsa roja, lemon slaw, arugula, milk bun."
+    },
+    {
+      "id": "pedros",
+      "name": "Pedro's Burrito",
+      "section": "Sandwiches",
+      "item": "meal",
+      "price": 1700,
+      "detail": "Falafel or chicken, avocado, romaine, pickled cabbage, hummus, garlic sauce."
+    },
+    {
+      "id": "skirt_steak",
+      "name": "Skirt Steak Sandwich",
+      "section": "Sandwiches",
+      "item": "meal",
+      "price": 1700,
+      "detail": "Skirt steak with balsamic onion jam, tomato, arugula, avocado, sriracha aioli."
+    },
+    {
+      "id": "el_fishy",
+      "name": "El Fishy Sandwich",
+      "section": "Sandwiches",
+      "item": "meal",
+      "price": 1700,
+      "detail": "Yemeni-spiced cod, sumac-tahini slaw, cilantro, tartar, serrano on a bolillo."
+    },
+    {
+      "id": "tuna",
+      "name": "Tuna Salad Sandwich",
+      "section": "Sandwiches",
+      "item": "meal",
+      "price": 1700,
+      "detail": "Tuna salad with tomato and shredded lettuce on a bolillo, pickle on the side."
+    },
+    {
+      "id": "halloumi",
+      "name": "Sweet Halloumi",
+      "section": "Tartines",
+      "item": "meal",
+      "price": 1600,
+      "detail": "Grilled halloumi, smashed avocado, lemon, pistachio dukkah, wildflower honey."
+    },
+    {
+      "id": "avo_toast",
+      "name": "Avo Toast",
+      "section": "Tartines",
+      "item": "meal",
+      "price": 1600,
+      "detail": "Avocado, soft-boiled egg, radish, chives, za'atar, olive oil, and Maldon salt."
+    },
+    {
+      "id": "lox",
+      "name": "Lox Bagel",
+      "section": "Tartines",
+      "item": "meal",
+      "price": 1700,
+      "detail": "Everything bagel, smoked salmon, horseradish cream cheese, cucumber, capers."
+    },
+    {
+      "id": "mango",
+      "name": "What a Little Mango",
+      "section": "Smoothies",
+      "item": "smoothie",
+      "price": 1150,
+      "detail": "Mango, banana, mint, ginger, coconut milk, and shredded coconut."
+    },
+    {
+      "id": "verde",
+      "name": "On the Verde",
+      "section": "Smoothies",
+      "item": "smoothie",
+      "price": 1150,
+      "detail": "Kale, spinach, avocado, mango, coconut water, apple juice, lemon, and almonds."
+    },
+    {
+      "id": "peanut",
+      "name": "Peanut Butter Bomb",
+      "section": "Smoothies",
+      "item": "smoothie",
+      "price": 1150,
+      "detail": "Peanut butter, cocoa, frozen banana, almond milk, and peanuts."
+    },
+    {
+      "id": "chagaccino",
+      "name": "Chagaccino",
+      "section": "Coffee",
+      "item": "coffee",
+      "price": 750,
+      "detail": "House cappuccino made with chaga mushroom and cacao."
+    },
+    {
+      "id": "americano",
+      "name": "Americano",
+      "section": "Coffee",
+      "item": "coffee",
+      "price": 400,
+      "detail": "Espresso lengthened with hot water."
+    },
+    {
+      "id": "drip",
+      "name": "Drip",
+      "section": "Coffee",
+      "item": "coffee",
+      "price": 400,
+      "detail": "Brewed house drip coffee."
+    },
+    {
+      "id": "cappuccino",
+      "name": "Cappuccino",
+      "section": "Coffee",
+      "item": "coffee",
+      "price": 450,
+      "detail": "Espresso topped with steamed milk and foam."
+    },
+    {
+      "id": "cold_brew",
+      "name": "Cold Brew",
+      "section": "Coffee",
+      "item": "coffee",
+      "price": 550,
+      "detail": "Slow-steeped coffee, served cold."
+    },
+    {
+      "id": "cortado",
+      "name": "Cortado",
+      "section": "Coffee",
+      "item": "coffee",
+      "price": 425,
+      "detail": "Equal parts espresso and warm milk."
+    },
+    {
+      "id": "espresso",
+      "name": "Espresso",
+      "section": "Coffee",
+      "item": "coffee",
+      "price": 300,
+      "detail": "A straight pull of house espresso."
+    },
+    {
+      "id": "flat_white",
+      "name": "Flat White",
+      "section": "Coffee",
+      "item": "coffee",
+      "price": 450,
+      "detail": "Espresso with smooth, lightly steamed milk."
+    },
+    {
+      "id": "horchata",
+      "name": "Horchata",
+      "section": "Coffee",
+      "item": "drink",
+      "price": 650,
+      "detail": "Sweet, lightly spiced horchata."
+    },
+    {
+      "id": "hot_chocolate",
+      "name": "Hot Chocolate",
+      "section": "Coffee",
+      "item": "drink",
+      "price": 400,
+      "detail": "Warm chocolate drink with steamed milk."
+    },
+    {
+      "id": "latte",
+      "name": "Latte",
+      "section": "Coffee",
+      "item": "coffee",
+      "price": 450,
+      "detail": "Espresso with plenty of steamed milk."
+    },
+    {
+      "id": "macchiato",
+      "name": "Macchiato",
+      "section": "Coffee",
+      "item": "coffee",
+      "price": 375,
+      "detail": "Espresso marked with a touch of foam."
+    },
+    {
+      "id": "mexi_latte",
+      "name": "Mexi Latte",
+      "section": "Coffee",
+      "item": "coffee",
+      "price": 650,
+      "detail": "Warm spiced house latte."
+    },
+    {
+      "id": "choco_latte",
+      "name": "Choco-Latte",
+      "section": "Coffee",
+      "item": "coffee",
+      "price": 650,
+      "detail": "House mocha latte."
+    },
+    {
+      "id": "chai",
+      "name": "Chai Tea Latte",
+      "section": "Tea",
+      "item": "tea",
+      "price": 650,
+      "detail": "Spiced chai tea with steamed milk."
+    },
+    {
+      "id": "matcha",
+      "name": "Matcha Latte",
+      "section": "Tea",
+      "item": "tea",
+      "price": 750,
+      "detail": "Whisked matcha with steamed milk."
+    },
+    {
+      "id": "matcha_horchata",
+      "name": "Matcha Horchata Latte",
+      "section": "Tea",
+      "item": "tea",
+      "price": 900,
+      "detail": "Matcha poured over sweet horchata."
+    },
+    {
+      "id": "turmeric",
+      "name": "Turmeric Latte",
+      "section": "Tea",
+      "item": "tea",
+      "price": 550,
+      "detail": "Warm turmeric latte with steamed milk."
+    },
+    {
+      "id": "art_of_tea",
+      "name": "Art of Tea Selection",
+      "section": "Tea",
+      "item": "tea",
+      "price": 375,
+      "detail": "A choice of hot brewed teas."
     }
   ],
   "rooms": [
     {
-      "ring": [
-        [
-          8.22,
-          -3.42
-        ],
-        [
-          2.48,
-          2.15
-        ],
-        [
-          -6.65,
-          -7.24
-        ],
-        [
-          -0.91,
-          -12.82
-        ]
-      ],
+      "ring": [[8.22, -3.42], [2.48, 2.15], [-6.65, -7.24], [-0.91, -12.82]],
       "step": "step_stone",
       "open": 9
     }
@@ -73,47 +380,24 @@
   "heard": [
     {
       "clip": "fridge",
-      "at": [
-        -4.13,
-        1.0,
-        -5.51
-      ],
+      "at": [-4.13, 1.0, -5.51],
       "level": 42,
       "reach": 7,
       "inside": true
     },
     {
       "clip": "cup",
-      "at": [
-        "table_2",
-        "table_4",
-        "counter",
-        [
-          -1.32,
-          0.8,
-          -9.22
-        ]
-      ],
+      "at": ["table_2", "table_4", "counter", [-1.32, 0.8, -9.22]],
       "level": 54,
       "reach": 12,
-      "every": [
-        8,
-        26
-      ]
+      "every": [8, 26]
     },
     {
       "clip": "pour",
-      "at": [
-        -1.55,
-        1.4,
-        -2.86
-      ],
+      "at": [-1.55, 1.4, -2.86],
       "level": 50,
       "reach": 9,
-      "every": [
-        40,
-        100
-      ],
+      "every": [40, 100],
       "inside": true
     },
     {
@@ -121,63 +405,84 @@
       "at": "order",
       "level": 54,
       "reach": 10,
-      "every": [
-        70,
-        160
-      ],
+      "every": [70, 160],
       "inside": true
     },
     {
       "clip": "leaves",
-      "at": [
-        9.1,
-        8.0,
-        -3.23
-      ],
+      "at": [9.1, 8.0, -3.23],
       "level": 52,
       "reach": 26
     },
     {
       "clip": "pass",
-      "at": [
-        14.74,
-        1.0,
-        -14.64
-      ],
+      "at": [14.74, 1.0, -14.64],
       "level": 78,
       "reach": 60,
-      "every": [
-        25,
-        70
-      ]
+      "every": [25, 70]
     },
     {
       "clip": "gull",
-      "at": [
-        [
-          2.43,
-          12.0,
-          5.69
-        ],
-        [
-          3.24,
-          18.0,
-          -50.87
-        ]
-      ],
+      "at": [[2.43, 12.0, 5.69], [3.24, 18.0, -50.87]],
       "level": 70,
       "reach": 90,
-      "every": [
-        90,
-        240
-      ]
+      "every": [90, 240]
     },
-    {"clip": "murmur", "bank": "cafe", "at": "court", "level": 54, "reach": 18},
-    {"clip": "murmur_more", "bank": "cafe", "at": "yard", "level": 54, "reach": 14},
-    {"clip": "murmur_more", "bank": "cafe", "at": [-1.09, 1.2, -5.68], "level": 50, "reach": 10, "inside": true},
-    {"clip": "tableware", "bank": "cafe", "at": ["table_2", "table_4", [9.55, 0.8, -7.79]], "level": 60, "reach": 14, "every": [5, 18]},
-    {"clip": "plate", "bank": "cafe", "at": ["table_2", "table_4", "counter"], "level": 60, "reach": 14, "every": [25, 70]},
-    {"clip": "steam", "bank": "cafe", "at": [-3.44, 1.3, -6.67], "level": 67, "reach": 14, "every": [35, 90], "inside": true},
-    {"clip": "grinder", "bank": "cafe", "at": [-3.13, 1.2, -6.35], "level": 70, "reach": 14, "every": [60, 150], "inside": true}
+    {
+      "clip": "murmur",
+      "bank": "cafe",
+      "at": "court",
+      "level": 54,
+      "reach": 18
+    },
+    {
+      "clip": "murmur_more",
+      "bank": "cafe",
+      "at": "yard",
+      "level": 54,
+      "reach": 14
+    },
+    {
+      "clip": "murmur_more",
+      "bank": "cafe",
+      "at": [-1.09, 1.2, -5.68],
+      "level": 50,
+      "reach": 10,
+      "inside": true
+    },
+    {
+      "clip": "tableware",
+      "bank": "cafe",
+      "at": ["table_2", "table_4", [9.55, 0.8, -7.79]],
+      "level": 60,
+      "reach": 14,
+      "every": [5, 18]
+    },
+    {
+      "clip": "plate",
+      "bank": "cafe",
+      "at": ["table_2", "table_4", "counter"],
+      "level": 60,
+      "reach": 14,
+      "every": [25, 70]
+    },
+    {
+      "clip": "steam",
+      "bank": "cafe",
+      "at": [-3.44, 1.3, -6.67],
+      "level": 67,
+      "reach": 14,
+      "every": [35, 90],
+      "inside": true
+    },
+    {
+      "clip": "grinder",
+      "bank": "cafe",
+      "at": [-3.13, 1.2, -6.35],
+      "level": 70,
+      "reach": 14,
+      "every": [60, 150],
+      "inside": true
+    }
   ]
 }

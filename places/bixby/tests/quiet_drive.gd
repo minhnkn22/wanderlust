@@ -30,7 +30,22 @@ class Album:
 	func toggle_film() -> void: film = not film
 
 
+class Side:
+	var along := 0.0
+	var way := PackedVector3Array()
+	func drive() -> PackedVector2Array: return PackedVector2Array([Vector2.ZERO, Vector2(0, -900)])
+	func tracked() -> Dictionary: return {"id": "pch", "name": "Pacific Coast Highway"}
+	func metres() -> float: return 900.0
+
+
 class Game extends Node:
+	const CRUISE_MOST := 155
+	var wayside := Side.new()
+	var pilot := {"on": false}
+	var tracked := ""
+	var cruise := 0
+	var _typing := false
+	func _save_now() -> void: pass
 	var ride := Ride.new()
 	var journey := Journey.new()
 	var album := Album.new()
@@ -80,6 +95,10 @@ func leg(name := "Malibu", metres := 16000.0, road := "Pacific Coast Highway", t
 	game.info.coast = {"name": name, "metres": metres, "road": road, "instruction": turn}
 
 
+# Put away, a panel lies beside the screen and not on it.
+func beyond(panel: Control) -> bool: return not Rect2(Vector2.ZERO, hud.tuck.size).intersects(Rect2(panel.position, panel.size * panel.scale))
+
+
 func drive(speed: float, seconds: float) -> void:
 	game.ride.driver.v = speed
 	for i in roundi(seconds * 20.0): hud.show_now(0.05)
@@ -93,7 +112,7 @@ func press(key: int, shift := false) -> void:
 	hud._unhandled_key_input(e)
 
 
-func panels() -> Array: return [hud.logo, hud.stats, hud.chart, hud.card, hud.hint]
+func panels() -> Array: return [hud.logo, hud.stats, hud.card, hud.hint, hud.tools]
 
 
 func shown() -> bool: return panels().all(func(p): return p.visible and p.modulate.a == 1.0)
@@ -138,6 +157,7 @@ func run() -> void:
 	check(shown(), "Not at once")
 	drive(24.0, 3.0)
 	check(gone() and hud.cue.visible and hud.pace.visible and hud.source.visible, "Then the sign, the speed and the sources alone")
+	check(hud.chart.visible and hud.chart.modulate.a == 1.0 and hud.chart._line.size() == 2 and hud.chart.text.contains("Pacific Coast Highway · 0.6 mi"), "And the map, with the way ahead: " + hud.chart.text)
 	check(is_equal_approx(hud.cue.position.y, 32.0), "The sign moves up")
 	drive(8.0, 20.0)
 	check(gone(), "A bend does not bring them back")
@@ -161,10 +181,10 @@ func run() -> void:
 	check(hud.hint.visible and hud.hint.text == "E Unplug (60%)", "What can be done now stays, without the rest: " + hud.hint.text)
 	game.info.gauges[1].value = 12.0
 	drive(24.0, 1.0)
-	check(hud.stats.visible and not hud.chart.visible, "A low gauge comes back by itself")
+	check(hud.stats.visible and not hud.tools.visible, "A low gauge comes back by itself")
 	press(KEY_H)
 	drive(24.0, 1.0)
-	check(hud.guide.visible and hud.hint.text.contains("All keys"), "All keys, and the panels with them")
+	check(hud.guide.visible and hud.tools.visible, "All keys, and the panels with them")
 	press(KEY_H)
 	check(not hud.guide.visible, "And away")
 	game.seat = "foot"
@@ -192,7 +212,7 @@ func run() -> void:
 	leg("Point Lobos", 14000.0, "Cabrillo Highway", LONG)
 	drive(24.0, 1.0)
 	check(hud.card.visible and hud.card.text.contains(LONG) and hud.card.text.contains("CABRILLO HIGHWAY") and hud.cue.text.ends_with("\nCabrillo Highway"), "Long directions open in the guide while they are new")
-	check(not hud.chart.visible and not hud.stats.visible, "And nothing else does")
+	check(not hud.tools.visible and not hud.stats.visible, "And nothing else does")
 	if folder: await view("road-directions")
 	check(hud.card.position.x > hud.cue.get_rect().end.x, "Beside the sign")
 	drive(24.0, Hud.FRESH + 1.0)
@@ -216,7 +236,7 @@ func run() -> void:
 	drive(3.0, 1.0)
 	press(KEY_U)
 	drive(3.0, 4.0)
-	var everything := panels() + [hud.lesson, hud.cue, hud.pace, hud.source, hud.notice]
+	var everything := panels() + [hud.chart, hud.lesson, hud.cue, hud.pace, hud.source, hud.notice]
 	check(hud.hidden and everything.all(func(p): return not p.visible), "U hides every word")
 	if folder: await view("hidden")
 	hud.say("Water is low", 4.0)
@@ -224,7 +244,7 @@ func run() -> void:
 	check(hud.notice.visible and hud.notice.modulate.a == 1.0, "But no notice")
 	press(KEY_H)
 	drive(3.0, 0.5)
-	check(hud.guide.visible and hud.guide.modulate.a == 1.0 and hud.guide.text.contains("U Hide the words") and hud.source.visible, "Nor the keys, with the sources")
+	check(hud.guide.visible and hud.guide.modulate.a == 1.0 and hud.guide.text.contains("U Hide everything") and hud.source.visible, "Nor the keys, with the sources")
 	if folder: await view("keys")
 	check(hud.guide.get_rect().position.x > 0.0, "The list of keys fits the window")
 	press(KEY_H)
@@ -259,6 +279,25 @@ func run() -> void:
 	game.info.card = {}
 	hud.show_now(0.0)
 	check(hud.stats.visible and hud.hint.visible, "After it everything is there")
+	# Each panel goes to a tab at the edge and comes back, whatever else the road does.
+	press(KEY_TAB)
+	drive(3.0, 1.0)
+	check(Hud.PANELS.all(func(id): return hud.tuck.is_away(id)) and [hud.stats, hud.cue, hud.chart, hud.card, hud.pace, hud.tools].all(beyond), "Tab puts every panel to the edge")
+	var tabs: Array = hud.tuck.get_children().filter(func(k): return k.tab and k.visible)
+	check(tabs.size() >= 5, "And leaves a tab for each: %d" % tabs.size())
+	if folder: await view("tabs")
+	tabs[0].pressed.emit()
+	drive(3.0, 1.0)
+	check(hud.tuck.away().size() == Hud.PANELS.size() - 1, "A click brings one back")
+	press(KEY_TAB)
+	press(KEY_TAB)
+	drive(3.0, 1.0)
+	check(hud.tuck.away().is_empty() and hud.chart.visible and hud.stats.visible, "Tab again brings them all")
+	# The speed that the car keeps stands under the one that it has.
+	game.cruise = 65
+	hud.show_now(0.05)
+	check(hud.pace._parts[4] == "Cruise 65 mph" and is_equal_approx(hud.pace._parts[5], snappedf(65.0 / 155.0, 0.002)), "The cruising speed: %s" % [hud.pace._parts])
+	if folder: await view("cruise")
 	game.album.film = true
 	press(KEY_U)
 	check(not game.album.film and hud.hidden, "From the film camera U goes to the plain view")

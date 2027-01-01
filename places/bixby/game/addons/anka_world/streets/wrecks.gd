@@ -14,6 +14,8 @@ extends Node3D
 
 const Blow := preload("../blow.gd")
 const Car := preload("../vehicles/car.gd")
+const Cooling := preload("../vehicles/cooling.gd")
+const Steam := preload("../vehicles/steam.gd")
 const Crumbs := preload("../vehicles/crumbs.gd")
 const Fleet := preload("fleet.gd")
 const Hulls := preload("hulls.gd")
@@ -51,6 +53,11 @@ var flight_mask: int = -1:
 var breakable_mask := 0
 ## Set before join(). Keep the same drive damage through flight and landing.
 var living := false
+## Before join: resolve the powertrain by folder if the sheet omits electric.
+var electric: Callable
+var blunt_stall_joules := 0.0
+var cooling := {} # id -> Cooling, shared with the shell during flight
+var steam := {} # id -> Steam, only while a nearby model is venting
 var _landed := {} # id -> mechanical state and missing panels
 var _covers := {} # id -> missing fascia on a road model
 var _loose := {} # id -> detached wheel bodies while the car is driving on lanes
@@ -75,7 +82,14 @@ func _process(dt: float) -> void: crumbs.tick(dt)
 ## The wreck of a car, made when it is first asked for.
 func of(id, folder: String) -> Wreck:
 	if all.has(id) and all[id].folder == folder: return all[id]
+	_clear_cooling(id)
 	var it := Wreck.new(folder)
+	if living:
+		var sheet := Car.sheet_of(folder)
+		if not sheet.has("rider"):
+			var ev: bool = electric.call(folder) if electric.is_valid() else sheet.get("electric", true)
+			cooling[id] = Cooling.new(it, Car.ends(sheet).x, ev)
+			it.blunt_stall_joules = blunt_stall_joules
 	all[id] = it
 	it.broke.connect(_broke.bind(id))
 	return it
@@ -91,7 +105,37 @@ func heal(id) -> void:
 				if v.id == id: v.erase("drive_limit")
 	if not all.has(id): return
 	all[id].heal()
+	_clear_steam(id)
+	if id is String and id == "own" and _ride and _ride.get_ref(): _ride.get_ref().driver.worn = {}
 	if _hulls: _hulls.bend(id, null)
+
+
+func busy(id) -> bool: return flying.has(id) or _pending.has(id)
+
+
+# Transfer snapshots, never instances with callbacks bound to the old id.
+func release_vehicle(id, ride) -> Dictionary:
+	var saved := snapshot(id)
+	_forget(id, ride)
+	_places.erase(id)
+	if _hulls:
+		_hulls.suspend(id, true)
+		_hulls.suspend(id, false)
+	return saved
+
+
+func receive_vehicle(id, folder: String, at: Transform3D, saved: Dictionary) -> void:
+	place(id, at)
+	if id is String and id == "own":
+		restore(saved, folder)
+		if all.has(id):
+			var ride = _ride.get_ref()
+			ride.car.wear(all[id])
+			ride.driver.worn = _limits(id)
+	elif saved:
+		of(id, folder).restore(saved)
+		if cooling.has(id): cooling[id].restore(saved.get("cooling", {}))
+		if saved.has("running_gear"): _landed[id] = saved.running_gear.duplicate(true)
 
 
 ## The player's car and the traffic of a ride.gd.
@@ -157,6 +201,7 @@ func _shove(id, blow: Dictionary, ride) -> void:
 	var mass: float = ride.driver.drive.car.mass
 	if id is String and id == "own":
 		if impulse.length() >= mass * LAUNCH and _launch(ride, id, {}, mass, impulse, blow.at): return
+		if ride.bike and impulse.length() >= mass * LAUNCH: ride.unseat(impulse / mass)
 		ride.driver.shunt(impulse/mass, turn/(mass*1.69))
 		_shock(ride.car, ride.car.global_basis.inverse() * impulse/mass)
 	elif id is int:
@@ -186,7 +231,7 @@ func press(id, folder: String, at: Vector3, way: Vector3, energy: float, patch :
 
 func _done(id, it: Wreck, came: Dictionary, closing: float) -> Dictionary:
 	if came.crush > 0.03 and _hulls: _hulls.bend(id, it)
-	if came.crush > 0.0 or came.broke or came.flat: struck.emit(id, came, closing)
+	if came.crush > 0.0 or came.broke or came.flat or came.get("stalled", false): struck.emit(id, came, closing)
 	return came
 
 
@@ -214,7 +259,7 @@ func _crashed(what: Dictionary, ride) -> void:
 	var at: Vector3 = to * what.at
 	var kick: Vector3 = what.get("kick", what.normal * what.closing)
 	_shock(car, to.basis * kick)
-	_consider("own", {}, what.closing, kick)
+	if not ride.bike: _consider("own", {}, what.closing, kick)
 	if what.has("kick"):
 		# A car can be struck from behind while travelling forward.
 		press("own", own, car.transform * at, hill * what.normal, what.energy,
@@ -224,6 +269,7 @@ func _crashed(what: Dictionary, ride) -> void:
 		# All along it, from the corner on: it comes to lie flat against it.
 		at.z = move_toward(at.z, 0.0, GRAZES)
 		press("own", own, car.transform * at, car.transform.basis.x * signf((to.basis * what.normal).x), what.energy, low.merged({"wide": GRAZES}), what.closing)
+	if ride.bike and what.closing >= LAUNCH: ride.unseat(kick)
 	if not what.has("id"): return
 	var v: Dictionary = what.vehicle
 	if not v.kind.has("model"): return
@@ -308,6 +354,61 @@ func run_into(id, folder: String, blow: Dictionary, came: Dictionary) -> void:
 		return
 
 
+# Once per Ride step, outside its steering substeps. A free body shares the
+# circuit but never steps it. Parked vehicles have no drive demand.
+func thermal(ride, dt: float, pedal: float) -> void:
+	if cooling.is_empty(): return
+	if cooling.has("own"):
+		var speed: float = ride.driver.speed()
+		var load := absf(pedal) if speed * pedal >= 0 else 0.0
+		if ride.driver.me: load = _demand(ride.driver.me)
+		_heat("own", dt, absf(speed), load)
+		ride.driver.worn = _limits("own")
+	for v in ride.traffic.vehicles:
+		if v.away or not cooling.has(v.id): continue
+		_heat(v.id, dt, v.loose.velocity.length() if v.loose else v.v, _demand(v))
+		if not flying.has(v.id): v.drive_limit = _limits(v.id)
+	for id in cooling:
+		if id is Array or (id is String and id != "own"): _heat(id, dt, 0, 0)
+
+
+func _demand(v: Dictionary) -> float:
+	return 0.0 if v.loose else clampf(v.push / maxf(v.kind.pull, 0.01), 0, 1)
+
+
+func _heat(id, dt: float, speed: float, load: float) -> void:
+	var loop: Cooling = cooling[id]
+	if flying.has(id):
+		var body: Flight = flying[id]
+		speed = body.linear_velocity.length()
+		load = absf(body.drive_force) / (body.mass * 8.0) # estimated full pull, m/s²
+	loop.step(dt, speed, load)
+
+
+func _vent(id) -> void:
+	var loop: Cooling = cooling[id]
+	var view := _view(id)
+	if not is_instance_valid(view) or not view.is_visible_in_tree() or Steam.strength(loop) <= 0:
+		_clear_steam(id)
+		return
+	if not steam.has(id):
+		steam[id] = Steam.new()
+		add_child(steam[id])
+	steam[id].vent(loop, view.global_transform)
+
+
+func _clear_steam(id) -> void:
+	if not steam.has(id): return
+	steam[id].queue_free()
+	remove_child(steam[id])
+	steam.erase(id)
+
+
+func _clear_cooling(id) -> void:
+	_clear_steam(id)
+	cooling.erase(id)
+
+
 ## Every physics frame after ride.step(): whoever was struck wears it, and those that left the town leave it behind.
 func sync(ride) -> void:
 	for id in _pending:
@@ -336,9 +437,16 @@ func sync(ride) -> void:
 		if car and car.wreck != all[v.id] and all[v.id].folder == ride.models[v.kind.model].folder:
 			car.wear(all[v.id])
 			if _landed.has(v.id): _dress(v.id, car)
+	for row in ride._returned.values():
+		if not all.has(row.id): continue
+		var parked: Car = ride.fleet.cars.get(row.id)
+		if parked and parked.wreck != all[row.id]:
+			parked.wear(all[row.id])
+			if _landed.has(row.id): _dress(row.id, parked)
 	for id in all.keys():
 		if id is String or id is Array or there.has(id): continue
 		_forget(id, ride)
+	for id in cooling: _vent(id)
 
 
 # It left, and whoever comes under its number is another one.
@@ -346,6 +454,7 @@ func _forget(id, ride) -> void:
 	ground_car(id)
 	_reset_running_gear(id)
 	if not all.has(id): return
+	_clear_cooling(id)
 	all.erase(id)
 	_places.erase(id)
 	if _hulls: _hulls.bend(id, null)
@@ -358,14 +467,17 @@ func _forget(id, ride) -> void:
 # the tyre remaining flat, using the worse of the two estimates for drag.
 func _limits(id) -> Dictionary:
 	var limits: Dictionary = all[id].limits()
+	if cooling.has(id):
+		limits.power = cooling[id].factor
+		limits.dead = limits.dead or limits.power == 0
 	if not _landed.has(id): return limits
 	var kept: Dictionary = _landed[id]
 	var drive: Dictionary = kept.mechanical
 	var missing: int = drive.loose.size() + drive.pending.size()
-	limits.power = kept.power
+	limits.power = kept.power * limits.get("power", 1.0)
 	# A later hit processed only by the lane solver can still trip
 	# the original cut-off. Never revive a newly dead vehicle on sync.
-	limits.dead = (limits.dead and all[id].depth[0] > kept.front + .005) or kept.power <= .01 or missing >= 2
+	limits.dead = all[id].stalled or (limits.dead and all[id].depth[0] > kept.front + .005) or limits.power <= .01 or missing >= 2
 	if missing:
 		limits.top = minf(limits.top, 6.)
 		limits.drag = maxf(limits.drag, 1.5)
@@ -386,7 +498,11 @@ func _view(id) -> Car:
 
 
 func _snapshot(body: Flight) -> Dictionary:
-	return {"mechanical": body.mechanical_state(), "panels": body.panels(), "power": body.mechanics.power,
+	# Keep the live circuit in one place. A landed snapshot would go stale
+	# as the car heats up, and its saved power must not count derating twice.
+	var gear := body.mechanical_state()
+	gear.erase("cooling")
+	return {"mechanical": gear, "panels": body.panels(), "power": body.mechanics.mechanical_power,
 		"front": body.car.wreck.depth[0], "folder": body.car.wreck.folder}
 
 
@@ -455,13 +571,16 @@ func _park(id, body: Flight) -> void:
 			wheel.remove_collision_exception_with(body)
 			wheel.reparent(self)
 		body.mechanics.loose.clear()
+	body.mechanics.cooling = null
 	body.retire_mechanics()
 	body._reset_panels()
 	_hide_lost_parts(id, body.car)
 
 
 func _resume(id, body: Flight) -> void:
-	if not _landed.has(id): return
+	if not _landed.has(id):
+		body.mechanics.cooling = cooling.get(id)
+		return
 	var saved: Dictionary = _landed[id]
 	for key in _loose.get(id, {}):
 		var wheel: RigidBody3D = _loose[id][key]
@@ -471,22 +590,27 @@ func _resume(id, body: Flight) -> void:
 	_landed.erase(id)
 	body.restore_panels(saved.panels)
 	body.restore_mechanical(saved.mechanical)
+	body.mechanics.cooling = cooling.get(id)
 
 
 ## The traffic is made anew by a place, so only the player's own is kept.
-func state() -> Dictionary:
-	var result: Dictionary = all.own.state() if all.has("own") else {}
-	if living and (flying.has("own") or _landed.has("own")):
-		var saved: Dictionary = _snapshot(flying.own) if flying.has("own") else _landed.own.duplicate(true)
+func state() -> Dictionary: return snapshot("own")
+
+
+func snapshot(id) -> Dictionary:
+	var result: Dictionary = all[id].state() if all.has(id) else {}
+	if living and (flying.has(id) or _landed.has(id)):
+		var saved: Dictionary = _snapshot(flying[id]) if flying.has(id) else _landed[id].duplicate(true)
 		# The controller and loose objects return at rest after a load.
 		for key in saved.mechanical.loose:
 			var row: Array = saved.mechanical.loose[key]
-			if _loose.has("own") and is_instance_valid(_loose.own.get(key)):
-				row[0] = _loose.own[key].global_transform
+			if _loose.has(id) and is_instance_valid(_loose[id].get(key)):
+				row[0] = _loose[id][key].global_transform
 			row[1] = Vector3.ZERO
 			row[2] = Vector3.ZERO
 		for key in saved.mechanical.pending: saved.mechanical.pending[key] = Vector3.ZERO
 		result.running_gear = saved
+	if result and cooling.has(id): result.cooling = cooling[id].state()
 	return result
 
 
@@ -494,6 +618,7 @@ func restore(from: Dictionary, folder: String) -> void:
 	heal("own")
 	if from:
 		of("own", folder).restore(from)
+		if cooling.has("own"): cooling.own.restore(from.get("cooling", {}))
 		if living and from.has("running_gear") and from.running_gear.folder == folder:
 			_landed.own = from.running_gear.duplicate(true)
 			var car := _view("own")
@@ -508,6 +633,7 @@ func restore(from: Dictionary, folder: String) -> void:
 					fitter.free()
 				else: _dress("own", car)
 		if _hulls: _hulls.bend("own", all.own)
+		if _ride and _ride.get_ref(): _ride.get_ref().driver.worn = _limits("own")
 
 
 func carry_over(by: Vector3) -> void:
@@ -551,7 +677,7 @@ func _chassis(car: Car, v: Dictionary, speed: Vector3, mass: float) -> Flight:
 func _launch(ride, id, v: Dictionary, mass: float, impulse: Vector3, at: Vector3, kick := Vector3.ZERO) -> bool:
 	if not flight_mask or flying.has(id) or not is_inside_tree(): return false
 	var car: Car = ride.fleet.cars.get(id) if v else ride.car
-	if not is_instance_valid(car) or not car.is_inside_tree(): return false
+	if not is_instance_valid(car) or not car.is_inside_tree() or car.sheet.has("rider"): return false
 	var t: Transform3D = Hulls.axles_of(all[id].folder, ride.traffic.pose(v)) if v else car.transform
 	var exclude: Array[RID] = []
 	if _hulls and _hulls.bodies.has(id): exclude.append(_hulls.bodies[id].get_rid())

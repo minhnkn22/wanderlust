@@ -21,7 +21,8 @@ PRIVATE = re.compile(rb'[ \t]*<tag k="(?:addr:|contact:|[a-z_]*county:|(?:[a-z_:
 
 SERVER = "https://overpass-api.de/api/interpreter"
 WANTED = ["way[highway]", "node[highway]", "way[building]", "relation[building]", "way[natural]", "relation[natural]",
-          "way[leisure]", "relation[leisure]", "way[landuse]", "relation[landuse]", "node[natural=tree]", "way[barrier]", "relation[restriction]"]
+          "way[leisure]", "relation[leisure]", "way[landuse]", "relation[landuse]", "node[natural=tree]", "way[barrier]", "relation[restriction]",
+          *(f"{what}[amenity~\"^(school|kindergarten|college|university|hospital|clinic|place_of_worship|townhall|police)$\"]" for what in ("way", "relation"))]
 # Square kilometres, about 6 on a side. The server is shared and free.
 LARGEST = 40
 

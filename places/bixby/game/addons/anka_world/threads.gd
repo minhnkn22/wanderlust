@@ -47,3 +47,9 @@ static func loading(work: Callable) -> int:
 	if DisplayServer.get_name() != "headless": return WorkerThreadPool.add_task(work)
 	work.call()
 	return WorkerThreadPool.add_task(_nothing)
+
+
+## A dedicated loader can still be returning after its completion signal.
+static func join(thread: Thread) -> void:
+	while thread.is_alive(): _answer()
+	thread.wait_to_finish()

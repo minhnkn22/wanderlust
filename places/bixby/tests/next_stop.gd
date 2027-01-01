@@ -13,6 +13,8 @@ const Keep := preload("res://addons/anka_world/interface/keep.gd")
 const DT := 1.0 / 60.0
 const FORBIDDEN := ["mission", "quest", "objective"]
 
+## From beside the bedroom's shut door to the street, in the metres of the house: the venue tells it, and tests/dewey_house.gd walks it too.
+var WAY_OUT: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/venues/sm_dewey.json")).way_out
 var ok := true
 var checks := 0
 
@@ -213,8 +215,8 @@ func test_in_order(prefix: String) -> void:
 
 	# --- Stop 1: Dewey Street (look -> door -> car) ---
 	check(line.current_step_key() == "dewey/look", "Starts at dewey/look (got %s)" % line.current_step_key())
-	check(scene.hud.cue.text.contains("Next stop") and scene.hud.cue.text.contains("Dewey Street") and scene.hud.cue.text.contains("Look round"), "Cue shows Next stop · Dewey Street · Look round: " + scene.hud.cue.text)
-	check(line.current_lesson().get("id", "") == "look" and scene.hud.lesson.text.contains("Look round"), "Look lesson has a card")
+	check(scene.hud.cue.text.contains("Next stop") and scene.hud.cue.text.contains("Dewey Street") and scene.hud.cue.text.contains("Look around"), "Cue shows Next stop · Dewey Street · Look around: " + scene.hud.cue.text)
+	check(line.current_lesson().get("id", "") == "look" and scene.hud.lesson.text.contains("Look around"), "Look lesson has a card")
 	_check_clean_hud(scene, "dewey/look")
 
 	# Look round
@@ -225,15 +227,13 @@ func test_in_order(prefix: String) -> void:
 
 	# Open door and walk outside
 	var home = scene.shells["sm/dewey"]
-	var door_local: Vector3 = home.frame.affine_inverse() * scene.venue_anchor("sm/dewey", "door")
-	var out_yaw: float = PI * 0.5 + home.frame.basis.get_euler().y
-	scene.walker.place(home.frame * Vector3(door_local.x + 0.65, 0, door_local.z))
+	_walk(scene, home.frame * Vector3(WAY_OUT[0][0], 0, WAY_OUT[0][1]))
 	await _tick(scene)
 	check(line.current_lesson().get("id", "") == "door" and scene.hud.lesson.text.contains("E"), "Door lesson appears beside shut door with resolved key cap")
 	_press(scene, "use")
 	check(home.door_open(), "Door opened on E")
-	for _i in 100:
-		scene.walker.step(DT, Vector2(0, 1), out_yaw, 1.4)
+	for at in WAY_OUT:
+		_walk(scene, home.frame * Vector3(at[0], 0, at[1]))
 		scene._step_line(DT)
 	await _tick(scene)
 	check(line.is_step_done("dewey", "door") and line.current_step_key() == "dewey/car", "Stepping outside completes dewey/door -> dewey/car")

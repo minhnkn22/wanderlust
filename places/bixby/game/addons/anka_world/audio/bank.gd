@@ -18,6 +18,7 @@ var _later: Object
 var _loading := {}
 var _waiters := {}
 var _streams := {}
+var _since_sweep := 0.0
 var _last := {}
 var _random := RandomNumberGenerator.new()
 
@@ -65,6 +66,24 @@ func is_deferred() -> bool:
 
 func has_loaded(name: String, i := 0) -> bool:
 	return _streams.has("%s/%d" % [name, i])
+
+
+## Call once per bank per frame. A player, pending playback or caller holding
+## a stream pins it automatically. Pass zero interval and size on teardown.
+func sweep(dt: float, interval := 30.0, minimum_bytes := 65536) -> int:
+	_since_sweep += dt
+	if _since_sweep < interval: return 0
+	_since_sweep = 0.0
+	var dropped := 0
+	for key: String in _streams.keys():
+		var stream: AudioStreamWAV = _streams[key]
+		if stream.get_reference_count() > 2: continue # dictionary and local
+		# Read the index. Asking a WAV for its data copies the whole buffer.
+		var slot := key.rsplit("/", true, 1)
+		if clips[slot[0]][int(slot[1])].bytes < minimum_bytes: continue
+		_streams.erase(key)
+		dropped += 1
+	return dropped
 
 
 static func _make_stream(row: Dictionary, bytes: PackedByteArray) -> AudioStreamWAV:
