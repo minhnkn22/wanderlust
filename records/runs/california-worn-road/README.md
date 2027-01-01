@@ -46,6 +46,6 @@ These ran on `v-1a1729f4c787` with Godot 4.7.2 and Chrome on the M2 Air.
 - [Save](save-update.json): a trip saved on the release before, `v-a87880014391`, reopened at the same station, 11,999.377 m, and drove on.
 - The packed scripts equal the repository, and the packed shaders equal the merged engine after its own conversion for the browser.
 - The [timings](timings.txt) above are from this build.
-- @@OFFLINE@@
+- The offline package has 11,172 files with matching checksums, and its 11,113 streamed files match the tested build. Served from its installed folder, it passed the coast and story runs in Chrome: 66 assertions, no errors.
 
 Nobody has driven the whole road at normal speed on this build. The last such drive was on the builds of the same day before it.
