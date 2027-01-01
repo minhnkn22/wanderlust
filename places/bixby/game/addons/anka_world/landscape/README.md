@@ -3,6 +3,7 @@
 - `lot.gdshaderinc` and `worn.gdshaderinc` give the country road, town roads and car parks the same scanned surface. The old includes in `streets` forward to these files.
 
 - `land.gd`: ground from a grid of heights, drawn to the horizon in pieces that other threads make, and walked on. Cells that somebody else draws, such as roads, stay open.
+  `farther = [[420.0, 0.6], [1300.0, 2.0]]`, set before `take()` together with `incremental`, draws pieces coarser in the distance: past 420 m the mesh may leave the heights by 0.6 m, past 1,300 m by 2 m, and by up to twice that where a large cell meets finer ones. Edges between pieces and cells that somebody else draws keep every corner, so nothing gapes, and walking asks the heights as before (`far_piece.gd`). Empty, which is the default, changes nothing. A stretch takes it as `look.far_land`.
 - `heights.gd`: the heights alone, `land.heights`. Whoever asks on another thread asks these, since they outlast the land.
 - `ground.gd`, `ground.gdshader`: its surface. The colour comes from an aerial photograph, the grain near the eye from four scans that change with slope and green. `scrub` lets domes stand in for bushes too far off to be drawn.
   `below()` gives it `floor.webp` of `tools/landscape/growth.py`: under trees that are drawn, the ground has the colour of the open ground around and not that of their crowns.
@@ -113,6 +114,31 @@ if wear.open(surface_survey):
 `wear_start` is the station in profile metres corresponding to station zero of the photograph. It defaults to zero. If the sheet's `from` is 100 and `wear_start` is 13000, the first photographed pixel starts at metre 13100. The sheet extends by reflection outside its measured interval. Lateral metres on the right of the road are negative in the photo. Align the centre of the survey to the road and document the difference in widths.
 
 A section begins its own dash coordinates. The material receives the corresponding offset into the reflected pair of sheet lengths, computed before conversion to GPU floats. No road geometry or extra draw is needed. The photographed shader adds one array sampler and one filtered texture read. A plain profile keeps its old shader. A caller's `look.asphalt` still takes precedence. The same wear field can be reused in a second place as an explicitly labelled estimate.
+
+### A road that has been driven on
+
+Scanned asphalt alone is one clean material, equally dull everywhere, and reads as flat from a car. `road_age` in the look lays twenty years of use over it: two wheel tracks worn smoother than the rest, so that a low sun catches them, an oil line between, repairs, sealed and open cracks, dust at the edge, paint worn where tyres cross it. Everything is reckoned from the metres along the road and across it, so it needs no picture. It goes on from section to section and starts again after 30 km.
+
+```gdscript
+land.look.road_age = {"age": 1.0, "rough": 0.72, "marks": Vector4(0.75, 0.7, 0.3, 0.2), "dust": Color(0.56, 0.49, 0.39)}
+```
+
+Without `road_age` a road is new, and `age` 0 is the same. `marks` are four shares: lengths of 11 m with a crack across, cracks that are sealed, lengths of 43 m with a repair, and how strongly dust lies along the edge. `dust` is the colour of that dust. `rough` is the roughness of the open surface. `bleach` is the colour that sun gives old asphalt, as a factor. Everything is drawn, not surveyed: say so where a place has no photograph of its road. `worn.gd` above lays a real one. A road made of a network's meshes takes `age`, `marks`, `bleach` and `dust` too, through [streets/middle.gd](../streets/README.md). There `half_width` is half the asphalt in metres, `lines` names the finishes that are paint with the colour of the asphalt below them, and `wet` is the place's `weather/wet.gd`, without which the worn road stays dry in the rain. Each network begins at 0 m.
+
+### A town from a few styles
+
+With `fronts` in the look, a style may hold more than one of everything, and each building takes its own by its place, the same on every visit.
+
+| Key of a style | Meaning |
+|---|---|
+| `walls`, `roofs`, `accents` | Lists of tones in place of the single `wall`, `roof`, `accent` |
+| `spread` | How much lighter or darker one house may be than the next, up to 0.5 |
+| `unit` | Metres of one tenant. A long block is cut into several, each with its paint, door and awning. 4 or more |
+| `board` | A painted board over a shop window, without a name on it |
+| `form: "hip"`, `tiles`, `arch` | A hipped roof, which may take a third of the height, courses of tile, windows that end in an arch |
+| `tall` | `[low, high]`: what to draw where the survey has only its stand-in |
+
+Beside `styles` and `rules`, `unknown` is the height in metres that the survey writes where it knows none, `sets` holds lists of rules by name, and `sections` says which set a section follows. A height from `tall` is an estimate and also what a walker meets. `growth.yards` puts trees and shrubs beside the houses: `trees`, `shrubs` by kind, `every` metres, `share` of the places used, `near` and `far` from the wall, `reach` from the road. None stands on a road, in a house or in the crown of a surveyed tree.
 
 ### Windows at dusk
 

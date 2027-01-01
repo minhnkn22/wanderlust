@@ -1,8 +1,14 @@
 # Wanderlust · Project state
 
+## The worn road · 1 January 2027
+
+The [current playtest](records/runs/california-worn-road/README.md) is `v-1a1729f4c787`, on the private link and as a separate offline installation. Highway 1 has wheel tracks, oil, cracks, repairs and worn paint. The towns use sixteen building styles with their own tones, roofs and gardens. Land in the distance is coarser and drawn once. Frames in Big Sur take 19 to 28% less time. [Timings](records/runs/california-worn-road/README.md#speed), [pictures](records/runs/california-worn-road/README.md#towns) and [release checks](records/runs/california-worn-road/README.md#release-checks) are in the record. Route, road heights and saves are unchanged.
+
+Next, in the order a player notices them: a hard-edged speckle where the rock meets the sand on the slope at Esalen, the wide empty strips between the highway and the first houses in Santa Barbara and Goleta, and the rest of the way to 60 frames a second in Big Sur.
+
 ## Open Coast · 1 January 2027
 
-The [current playtest](records/runs/california-open-coast/README.md) is `v-a87880014391`, on the private link and as a separate offline installation. It replaces the white ground around Vandenberg with a public 2012 flight and steps the hillside houses of Malibu down their slopes. It also replaces 73 broken height readings along the coast, one of which stood as a pyramid in the sea by San Simeon. Scripts, road surface, lanes and saves are unchanged. All [release checks](records/runs/california-open-coast/README.md#release-checks) are accounted for, and the [whole road](records/runs/california-open-coast/README.md#the-whole-road-at-normal-speed) has now been driven at normal speed in the browser in three parts. The next visible gaps are the plain look of the towns between Ventura and Pismo, the same building styles everywhere and the frame rate, which is near 30 on the M2 Air from Esalen to Point Sur and lower on the Golden Gate Bridge.
+The preceding [playtest](records/runs/california-open-coast/README.md), `v-a87880014391`. It replaces the white ground around Vandenberg with a public 2012 flight and steps the hillside houses of Malibu down their slopes. It also replaces 73 broken height readings along the coast, one of which stood as a pyramid in the sea by San Simeon. Scripts, road surface, lanes and saves are unchanged. All [release checks](records/runs/california-open-coast/README.md#release-checks) are accounted for, and the [whole road](records/runs/california-open-coast/README.md#the-whole-road-at-normal-speed) has now been driven at normal speed in the browser in three parts. The next visible gaps are the plain look of the towns between Ventura and Pismo, the same building styles everywhere and the frame rate, which is near 30 on the M2 Air from Esalen to Point Sur and lower on the Golden Gate Bridge.
 
 ## Golden Hour · 1 January 2027
 

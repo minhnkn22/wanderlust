@@ -1181,9 +1181,6 @@ def export_web(game: Path, page: Path, parts_stage: Path, template: Path, progra
     ):
         if text.count(wordy) == 1:
             text = text.replace(wordy, "}" if wordy.endswith("}") else "")
-    old_copy = "FS.writeFile(path,new Uint8Array(buffer))"
-    if text.count(old_copy) == 1:
-        text = text.replace(old_copy, "try{FS.unlink(path)}catch(e){}FS.createDataFile(dir,path.slice(idx+1),new Uint8Array(buffer),true,true,true)")
     script.write_text(text)
     run("node", ENGINE / "tools/play/web/heap.mjs", script)
 

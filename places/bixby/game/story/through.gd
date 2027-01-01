@@ -49,6 +49,8 @@ func make(spec: Dictionary, look: Dictionary) -> Road:
 			look.road_wear = survey
 			look.wear_strength = wear.get("strength", 1.)
 			look.wear_start = spec.get("wear_start", 0.)
+	# Here the asphalt goes on beyond the line as a paved shoulder, so little dust reaches it.
+	if look.has("road_age"): look.road_age = look.road_age.merged({"marks": Vector4(0.75, 0.7, 0.3, 0.2)}, true)
 	if look.has("ground"):
 		look.ground = look.ground.merged(appearance.get("ground", {}), true)
 	appearance.roadside = Roadside
@@ -57,6 +59,7 @@ func make(spec: Dictionary, look: Dictionary) -> Road:
 	if spec.has("canopy") and look.has("plants"):
 		var path := str(spec.canopy)
 		appearance.growth = _read(path.path_join("cover.json"))
+		if appearance.has("canopy_yards"): appearance.growth.yards = appearance.canopy_yards
 		look.plants = look.plants.merged({"folder":path}, true)
 	if not look.has("plants"): appearance.erase("growth")
 	if not spec.get("ocean", true): look.erase("sea")

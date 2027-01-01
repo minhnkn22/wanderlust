@@ -84,6 +84,10 @@ func adopt(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("wet", amount)
 
 
+## For a material that goes with the ground it lay on.
+func leave(mat: ShaderMaterial) -> void: materials.erase(mat)
+
+
 ## The roofs under which it stays dry.
 func shelter(roofs: Shelter) -> void:
 	_roofs = roofs

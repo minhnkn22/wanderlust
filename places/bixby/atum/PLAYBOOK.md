@@ -376,6 +376,28 @@ One Godot project gives both an app with the full picture and a page that runs o
 7. **New versions.** `web/publish.mjs` gives each its own folder, so whoever plays an old one keeps getting its files.
 8. **Test** in Chrome, WebKit and Firefox, once over a slow line that is cut every 30 MB, with nothing kept from before, at the player's window size and pixels, on the player's computer. Lay each view beside the full renderer's at that size, with a low sun ahead and behind. Drive for minutes, not for a picture, and look at a sheet with one picture every five seconds, in the car and from outside.
 
+### Making the browser build faster
+
+What one game in a town learned in January 2027, in the order that paid. On an M2 mini with 8 GB in Chrome 159 at 1280 by 720, medians of three runs in turns: a fight went from 45 to 63 pictures a second, a film scene from 50 to 71, a farmhouse from 78 to 90, a night market from 33 to 39, and the map from 105 to 351, with the same picture. What the page held in memory after a fight fell from 723 to 282 MiB (one run each).
+
+1. **Turn pacing off and measure in turns.** With the browser's pacing a frame is a whole number of screen refreshes: 9 ms show as 10 or as 20. Start Chrome with `--disable-gpu-vsync --disable-frame-rate-limit`, and run old, new, new, old, with a fresh profile and nothing else heavy. For the slowest twentieth of the frames a single pair once said 30 % worse where four pairs said 21 % better.
+2. **Hold the scene still.** A saved hour and place where nobody arrests, attacks or leaves. In a fight the frame grows while one measures.
+3. **Find the pass before cutting.** `tools/play/web/probe.js` leaves one kind of drawing out and says what that saves. Skinning runs before the first picture of a frame, and a list sorted by picture size counts it as interface.
+4. **Cut what is drawn or moved and never seen.** Blend shapes that never change, bones of people who lie still, surfaces that look the same (`people/passes.gd`), people behind the camera and beyond any shadow they could throw, the town under a film scene that plays somewhere else, and hundreds of small marks on a map, which go out as one list of triangles.
+5. **Then what is held.** `web/own.mjs`, packs that hold only what is needed from the first moment, one collision hull for all stones of a kind, set in size by `shape_owner_set_transform` (1,044 ms became 53), and nothing set up for a title screen that nobody sees there.
+6. **Look at the pictures again**, as below. Two of our cuts changed them, and no number said so.
+7. **Draw the land coarser where it is far** (`land.farther`), and leave Godot's pass for depth alone out of a browser build (`driver/depth_prepass/enable.web=false` under `[rendering]`). Godot skips that pass for chips that draw by tiles, by the name of their maker, and a browser says "WebKit" for every maker, so there all land and trees are sent twice. On the Californian coast both together took page work at Esalen from 30.9 to 19.9 ms a frame and triangles from 12.4 to 3.0 million, with the same picture.
+
+**Not worth doing there** (ms saved by leaving it out altogether): shadows of lamps 0.15, twofold smoothing 0.0, glow 0.0 to 0.5, the interface of a fight 0.45, sun shadows 0.9 to 1.7. Cutting the town into smaller pieces for its shadows was left undone for that reason: at most 1.7 ms to win, and more draws to pay for it. Fewer dots of the picture save 3 ms and show. A weak phone may rank these in another order, and nobody has measured one yet.
+
+**So that a cut cannot change the picture unnoticed.** Same camera, hour and seed in both, and each pair looked at, not only counted: the faster build may simply lack somebody.
+
+- Warming up shaders with a second view dealt the shadows of two market lamps to others, and they kept them after the hour was set back. Warm up with a light of its own, and leave the clock alone.
+- A mode that leaves out people to be faster has to keep everyone who can be seen from anywhere the player may walk, the title's moving camera included.
+- Check each surface's material after a mesh was made anew, not only what lies over it. Ten of thirteen were lost, and a headless run could not see it.
+- On a browser a character missing from the font is an empty box. `lab/glyphs.gd` reads every text of a game.
+- While a probe leaves a pass out the window shows hair without people, or white. Say so to whoever sits there.
+
 ## 4. Prove equal or better quality
 
 Run these checks in each consuming project using its build tools. The foundation does not supply a universal world generator.

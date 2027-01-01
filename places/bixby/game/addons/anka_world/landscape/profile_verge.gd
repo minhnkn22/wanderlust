@@ -51,12 +51,17 @@ func scatter(code: int, p: Vector3, cell: Vector3i, spacing: float, terrain: Ter
 	return Vector3(xz.x,sample.x,xz.y)
 
 
+# Whether the crown of a surveyed tree is there.
+func _measured(p: Vector3) -> bool:
+	var at := Vector2(p.x,p.z)
+	for root: Vector3 in _pinned.get(Vector2i((at/CELL).floor()),[]):
+		if at.distance_squared_to(Vector2(root.x,root.z)) < root.y: return true
+	return false
+
+
 func accepts(code: int, colour: Color, p: Vector3, cell: Vector3i, road: Object) -> bool:
 	if not _kinds.has(code): return false
-	if not _pinned.is_empty():
-		var at := Vector2(p.x,p.z)
-		for root: Vector3 in _pinned.get(Vector2i((at/CELL).floor()),[]):
-			if at.distance_squared_to(Vector2(root.x,root.z)) < root.y: return false
+	if _measured(p): return false
 	var spec: Dictionary = _kinds[code]
 	# Developed ground can still contain planted strips. Use this optional
 	# gate only where colour was sampled, and keep grey surfaces bare.
@@ -77,6 +82,18 @@ func add(code: int, p: Vector3, cell: Vector3i) -> void:
 	var breadth := lerpf(recipe.w.x,recipe.w.y,float((twist>>16)&65535)/65535.)
 	var turn := TAU * float(twist & 65535) / 65536.
 	_store(kind,p,turn,height,breadth)
+
+
+## One that somebody has planted beside a house. Neighbours of another survey leave it its place.
+func garden(rule: Dictionary, shrub: bool, p: Vector3, seed: int) -> void:
+	var use: Array = rule.get("shrubs" if shrub else "trees",[])
+	if use.is_empty() or _measured(p): return
+	var twist := hash(Vector2i(seed,31))
+	var kind := _names.find(use[posmod(twist,use.size())])
+	if kind < 0: return
+	var tall: Array = rule.get("low" if shrub else "height",[1.,2.])
+	var wide: Array = rule.get("low_breadth" if shrub else "breadth",[1.,2.])
+	_store(kind,p,TAU*float(twist & 65535)/65536.,lerpf(tall[0],tall[1],float((seed>>4)&4095)/4095.),lerpf(wide[0],wide[1],float((twist>>12)&4095)/4095.))
 
 
 ## Measured roots take precedence over estimates in the area of the crown.
