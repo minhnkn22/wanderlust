@@ -651,6 +651,7 @@ def plan(s):
     kx, kz = ISLAND
     tx, tz = TABLE
     solids = {
+        "FrontDoor": (-7.655, -7.575, 0, 2.03, d["a"], d["b"]),
         "BathSide": (-2.0, -1.8, 0, t, -0.18, bz), "BathFront": (-2.0, -0.26, 0, t, 2.95, bz), "HallEast": (EAST, -0.26, 0, t, 4.0, SOUTH), "HallSouth": (WEST, EAST, 0, t, SOUTH, SOUTH + 0.1),
         "HallNorth": (-7.69, bx, -0.2, t, -0.18, NORTH), "WestA": (-7.69, WEST, -0.2, t, -0.18, d["a"]), "WestB": (-7.69, WEST, -0.2, t, d["b"], SOUTH + 0.1),
         "HouseBack": (-7.69, 5.30, 0, t, SOUTH + 0.1, 16.5), "HouseEast": (-0.26, 5.30, 0, t, 4.05, SOUTH + 0.1),
@@ -664,7 +665,8 @@ def plan(s):
     }  # fmt: skip
     z = (d["a"] + d["b"]) / 2
     anchors = dict(host=(hx, 0, hz, HOST_TURN), kitchen=(-3.60, 0, 6.30), living=(-4.30, 0, 2.95), front_door=(-7.62, 1.0, z))
-    return dict(Floors=floors, Solids=solids, Anchors=anchors, hinge=(WEST - 0.040, 0, d["b"] - 0.022))
+    overheads = {"FrontDoorOver": (-7.69, WEST, 2.03, t, d["a"], d["b"])}
+    return dict(Floors=floors, Solids=solids, Overheads=overheads, Anchors=anchors, hinge=(WEST - 0.040, 0, d["b"] - 0.022))
 
 
 def draw():

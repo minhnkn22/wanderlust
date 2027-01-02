@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## What the playtest left over · 2 January 2027
+
+The camera stays under doors, R sets the car on a road that leads on, and the café's card in the guide shows the real café from above ([log](DEVELOPMENT_LOG.md), [checks](records/runs/california-last-three/README.md)).
+
 ## The road goes on · 2 January 2027
 
 The road no longer ends where the line does: the page keeps the next 80 km ([log](DEVELOPMENT_LOG.md), [checks](records/runs/california-road-goes-on/README.md)). N is gone, the writing was gone over, the front door opens, the clock is on the map.

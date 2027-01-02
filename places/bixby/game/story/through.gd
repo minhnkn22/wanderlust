@@ -219,6 +219,8 @@ var _known := {}
 func _rows(spec: Dictionary) -> Array:
 	var folder := str(spec.stretches)
 	if _known.has(folder): return _known[folder]
+	# The list of a road further on travels with its scene. Until then nobody knows its stretches, and that is not kept.
+	if not FileAccess.file_exists(str(spec.road)): return []
 	var rows := []
 	if spec.has("profile"):
 		for row: Dictionary in catalogue(spec).get("segments", []):

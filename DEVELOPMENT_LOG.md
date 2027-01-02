@@ -1,5 +1,16 @@
 # Wanderlust development log
 
+## What the playtest left over · 2 January 2027
+
+Three faults were named at the last release and left for later. The owner asked for all of them.
+
+- **The camera stays under the door.** It went through the wall over the café's door as one walked in. Places now tell the camera what hangs above a head, in the café and in the house on Dewey Street. The engine's half is in Atum World ([#152](https://github.com/anka-ventures-labs/atum-world/pull/152)).
+- **One outfit** of the owner's own build was cut anew. It is private, as its wearer is.
+- **The café's card in the guide shows the café**, from above. It had a cup of coffee from somewhere else.
+- **R** no longer sets the car on a side road that only ends. The road to Fort Point is no longer asked for before its list is there, which filled the browser's log with errors. The list of shaders to make ahead was recorded again.
+
+Lesson: what stops feet and what stops the eye are two lists. Whoever draws a door has to fill both.
+
 ## The road goes on · 2 January 2027
 
 The owner drove north with G, and the road ended before Malibu: bare ground, no message. Every file of the road was there. The computer that serves the page had stopped doing so, and the next stretch never came.

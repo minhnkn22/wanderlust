@@ -131,7 +131,7 @@ const checks = {
       assert.ok(p.links.length && p.links.every(([, url]) => url.startsWith('https://')), p.id)
       assert.ok(p.radius_m > 0 && p.lat > 33.9 && p.lat < 37.9, p.id)
       if (!p.photo) continue
-      assert.ok(p.photo.author && p.photo.license && p.photo.page.startsWith('https://commons.wikimedia.org/'), p.id)
+      assert.ok(p.photo.author && p.photo.license && /^https:\/\/(commons\.wikimedia\.org|storms\.ngs\.noaa\.gov)\//.test(p.photo.page), p.id)
       assert.ok(Math.max(p.photo.w, p.photo.h) <= 960, p.id)
       assert.ok((await readFile(join(HERE, 'web', p.photo.file))).length <= 95000, p.id)
     }

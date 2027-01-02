@@ -18,6 +18,9 @@ func _initialize() -> void:
 	check(trip.open("res://data/journey.json"), "load trip")
 	var route := Through.new()
 	route.open(trip)
+	# A scene whose own list has not come yet: no stretches, no complaint, and asked again later.
+	var later := {"stretches": "res://data/nowhere", "road": "res://data/nowhere/road.json"}
+	check(route._rows(later).is_empty() and not route._known.has(later.stretches), "A road that has not come yet")
 	# A page lists the files of the detailed stretches. Here they lie in folders.
 	var spec: Dictionary = trip.scene_spec("big_sur")
 	for row: Dictionary in route._rows(spec): row.paths = PackedStringArray([str(spec.stretches).path_join(row.id).path_join("town/town.json")])

@@ -192,13 +192,13 @@ def finish(s, finishes, maps, out, draft=False, rooms=ROOMS, sky=sky, own=None, 
 def shell_scene(plan, path):
     """The scene that story/shell.gd mounts: boxes to stand on and to run into, the door, and named places."""
     subs, nodes = [], []
-    for group in ("Floors", "Solids"):
+    for group in ("Floors", "Solids", "Overheads"):
         nodes.append(f'[node name="{group}" type="Node3D" parent="."]\n')
         for name, (x0, x1, y0, y1, z0, z1) in plan[group].items():
             size = ", ".join(f"{v:.4g}" for v in (x1 - x0, y1 - y0, z1 - z0))
             at = ", ".join(f"{v:.4g}" for v in ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2))
             subs.append(f'[sub_resource type="BoxMesh" id="{name}"]\nsize = Vector3({size})\n')
-            door = "metadata/door = true\n" if name == "Door" else ""
+            door = {"Door": "metadata/door = true\n", "FrontDoor": "metadata/door = true\nmetadata/anchor = \"front_door\"\n"}.get(name, "")
             nodes.append(f'[node name="{name}" type="MeshInstance3D" parent="{group}"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {at})\nlayers = 0\nmesh = SubResource("{name}")\n{door}')
     nodes.append('[node name="Anchors" type="Node3D" parent="."]\n')
     for name, at in plan["Anchors"].items():

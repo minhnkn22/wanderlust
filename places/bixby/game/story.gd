@@ -1638,7 +1638,7 @@ func act(id: String) -> void:
 					hud.say(str(res.get("message", "")), 5.0)
 					_save_now()
 				else:
-					hud.curtain.across(ride.rescue)
+					hud.curtain.across(_back_on_the_road)
 		"lights":
 			_toggle_lights()
 		"faster": nudge_cruise(1)
@@ -1683,6 +1683,20 @@ func _drive_on() -> bool:
 	_road_on = road != null and road.here != null
 	_resume_at = Vector3.INF
 	return true
+
+
+## The nearest lane that leads to where the trip goes on. Without one, or on one that only ends, the nearest lane of all. Whoever steered goes on steering.
+func _back_on_the_road() -> void:
+	var drove: bool = ride.driver.driving_itself()
+	var to := wayside.goal()
+	if to.is_finite():
+		ride.rescue(to)
+		if ride.driver.driving_itself():
+			if not drove:
+				ride.driver.release()
+				ride._rests = true
+			return
+	ride.rescue()
 
 
 ## + and -: from the speed that it has now, in steps of five. Below the last step the signs count again.
@@ -2150,9 +2164,11 @@ func _look_ahead() -> void:
 # What _ensure_road_scans() will ask for when this scene opens.
 func _surface_files(spec: Dictionary) -> PackedStringArray:
 	var out := PackedStringArray()
-	if not FileAccess.file_exists(ROAD_SCANS_MANIFEST): return out
+	var of := str(spec.get("place", "res://data/place.json"))
+	# A place further on tells what its ground is made of once its own files are there.
+	if not FileAccess.file_exists(ROAD_SCANS_MANIFEST) or not FileAccess.file_exists(of): return out
 	var sheet = JSON.parse_string(FileAccess.get_file_as_string(ROAD_SCANS_MANIFEST))
-	var place = JSON.parse_string(FileAccess.get_file_as_string(str(spec.get("place", "res://data/place.json"))))
+	var place = JSON.parse_string(FileAccess.get_file_as_string(of))
 	if not sheet is Dictionary or not place is Dictionary: return out
 	var wanted := _ground_scans(place.look.ground)
 	for row: Dictionary in sheet.get("files", []):
