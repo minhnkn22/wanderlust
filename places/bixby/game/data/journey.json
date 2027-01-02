@@ -9,7 +9,7 @@
   "route_miles_reference": 452,
   "venues": ["res://data/venues/sm_dewey.json", "res://data/venues/sm_bubueys.json", "res://data/venues/sf_golden_gate.json"],
   "start": {
-    "name": "traveller",
+    "name": "traveler",
     "hour": 8.1,
     "declination": 20.0,
     "cash_cents": 5000,
