@@ -39,3 +39,5 @@ Build `v-955c1859e6ba`, looked at in the same Chrome: the film runs while the ga
 `story` had asked for the old greeting and asks for the new one.
 
 Known: on the way through the café's door the camera goes through the beam over it for a moment.
+
+The long drive north of Big Sur is added when it is over.

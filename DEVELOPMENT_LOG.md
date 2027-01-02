@@ -11,6 +11,9 @@ The owner drove north with G, and the road ended before Malibu: bare ground, no 
 - **No picture of the engine at the start.** The game begins on its own dark ground and wears the compass. Godot's licence stays in the credits.
 - **Small things from the same playtest.** F to get out is shown where there is something to get out for. The house's front door has to be opened. The café's sign has the arched letters of the one it nods to. The Screen tab is on the left, the guide's on the right, and the guide shows its pictures in the list of stops too. The time of day stands in the lower right corner of the map. The first two travellers in the owner's build are the ones that were asked for.
 
+- **Two holes in the road that only a drive of the whole coast showed.** The autopilot still had the old jump: G, pressed while the next stretch was coming, went past 40 km of Big Sur. It waits now. And the circle in which one scene hands over to the next could be missed by a fast car on a slow picture, which then stood before bare ground for good. It crosses from anywhere behind the circle now.
+- **The beginning again.** The greeting fits between the map and the guide, and the film shows the café's sign as it is (`tools/film.py --only`).
+
 Lesson: a page that is served from a desk needs something that starts the server again, and a game that streams has to be tried with the line cut. `tests/road_ahead.gd` covers the list; the cut itself was tried in Chrome.
 
 ## Take your time · 2 January 2027
