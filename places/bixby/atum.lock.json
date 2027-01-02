@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "6c662282e19000f68c5fbcf9b91f5d4b65437dfe",
+ "commit": "2dd1484d6c7bdc0b5a88515202f19010605fce20",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -541,8 +541,8 @@
   "game/addons/anka_world/architecture/sash.gdshader": "b6eb7375fd910b30e81fae851b0aaceed20bbf6c520adc3908e8494a3d58ac36",
   "game/addons/anka_world/architecture/wall.gdshaderinc": "36dd65feb04ac133549ee2ce02d26134377345b3ca038d5bb42ce5cd440d4d48",
   "game/addons/anka_world/architecture/window_light.gd": "bf342c0e37c312837bef93a5441077c823b21d13df0638b86688f2248e31040f",
-  "game/addons/anka_world/audio/README.md": "3a7d0927c98f9f9b33b222dc286c72c06b8765544bf50c98b1b618ab0f0725e9",
-  "game/addons/anka_world/audio/acoustics.gd": "c9c81f32f1f80623fa1c93dfdb46f0fa6a6eae2183b6b28a55fe67c6c29e72af",
+  "game/addons/anka_world/audio/README.md": "65ebeec937776287c0b69ea6063b466a5dcecca29fd0c86a90217c5d9776ee93",
+  "game/addons/anka_world/audio/acoustics.gd": "86dbbf5e90f804747defb2867f16bdfcafeda05de0d8657668b5233f40e89ba3",
   "game/addons/anka_world/audio/air_sound.gd": "a047a7336f68edda7019858777ac7d074c2b10ecaf3482ba4f88064e7fea479f",
   "game/addons/anka_world/audio/bank.gd": "96d3c3793a27d65df503578ed69cce195e4b06aab43401937974b7e148116ebb",
   "game/addons/anka_world/audio/bed.gd": "d7226f33915c6682f357f608ed237bb19d668f9712450aacc6dbd9dd69a6b0a9",

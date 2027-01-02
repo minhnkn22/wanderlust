@@ -113,7 +113,7 @@ A world that shifts its origin (`onward/road.gd`) calls `acoustics.carry_over(by
 Godot 4 web exports default to `AudioServer.PLAYBACK_TYPE_SAMPLE` (`audio/general/default_playback_type.web`), which plays through browser Web Audio nodes and bypasses Godot bus effects. In Sample mode (`is_web_sample_mode()`):
 - **Still active:** propagation delay, wall volume attenuation (smooth around corners and through openings), voice-level blast ducking (`sample_duck_db()`), ray budgeting and 3D panning.
 - **Quietly degraded:** occlusion filter buses, `AudioEffectReverb` (reverb ray probing is skipped to save browser CPU) and blast low-pass dullness are bypassed without errors or warnings. Inspect `acoustics.capabilities()` to see what is active.
-- **Opt-in full DSP on web:** Set `acoustics.web_use_stream = true` (recommended only with threaded web exports or tuned output latency) to set `AudioServer.PLAYBACK_TYPE_STREAM` on acoustic voices and keep bus filters and reverb active.
+- **Full DSP where the page streams anyway:** `audio/general/default_playback_type.web=0` (Stream) keeps every filter. One that plays samples can still opt in: set `acoustics.web_use_stream = true` (recommended only with threaded web exports or tuned output latency) to set `AudioServer.PLAYBACK_TYPE_STREAM` on acoustic voices and keep bus filters and reverb active.
 
 ### Alternatives considered
 

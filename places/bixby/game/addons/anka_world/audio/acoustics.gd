@@ -481,8 +481,12 @@ func is_web_sample_mode() -> bool:
 		return false
 	if web_use_stream:
 		return false
-	var mode: int = int(ProjectSettings.get_setting("audio/general/default_playback_type.web", AudioServer.PLAYBACK_TYPE_SAMPLE))
-	return mode != AudioServer.PLAYBACK_TYPE_STREAM
+	return setting_plays_samples(ProjectSettings.get_setting("audio/general/default_playback_type.web", 1))
+
+
+## What `audio/general/default_playback_type` says. Its list is "Stream,Sample", so Stream is 0 there, and not AudioServer.PLAYBACK_TYPE_STREAM, which is 1.
+static func setting_plays_samples(setting: Variant) -> bool:
+	return int(setting) == 1
 
 
 ## True when acoustic players should explicitly request Stream playback (web opt-in).

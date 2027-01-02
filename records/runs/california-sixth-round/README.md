@@ -8,13 +8,14 @@ Nothing of the game changed. It compiled, and ten of the 64 checks had passed (`
 
 ## 2. What the engine had worse than we
 
-Found by reading both side by side and measured in the engine's own tests, each seen failing first. All six are fixed in Atum World, not here.
+Found by reading both side by side and measured in the engine's own tests, each seen failing first. All seven are fixed in Atum World, not here.
 
 | Where | What one would have noticed |
 |---|---|
 | `onward/corridor.gd` | A fast car, or one that stopped behind the circle, stayed at the end of a road for good |
 | `audio/place_sound.gd` | The café as loud through closed windows of the car as through open ones |
 | `audio/place_sound.gd`, `bed.gd` | Walls taken off twice: the street almost silent from the bed by the window |
+| `audio/acoustics.gd` | On a page no wall made anything duller, only quieter: streamed sound was taken for samples. Found in Chrome |
 | `streets/driver.gd` | With a speed held, the car went on after it had arrived by itself |
 | `interior/rooms.gd` | A house built in one frame, though asked to do it gently |
 | `interior/rooms.gd` | The eye went into the wall over a door, as no scene could say where that is |
