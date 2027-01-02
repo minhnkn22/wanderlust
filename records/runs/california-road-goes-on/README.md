@@ -11,3 +11,7 @@ Frames: 98,089, half under 16.7 ms, 95 % under 16.8, 99 % under 33.3, 19 over 10
 ## The game without a picture
 
 Headless Godot 4.7.2 on Linux, 30 steps a second, `tests/checks.json`. An independent review of the branch found two faults that no test had: R was deaf for somebody who had not sat down yet, and the pictures of the road's surface were not among what is kept ahead, so a first crossing would still have failed. Both are mended, with a check for R in `quiet_drive` and the surfaces in `_surface_files()`. Each door is saved by itself now.
+
+## The start
+
+The engine's own picture and icon are gone from the start. The ground is dark blue and the icon is the compass of `src/assets/compass.svg`.

@@ -795,6 +795,7 @@ def stage_game(
     # Copy only what the story scene needs — stretches, café crowd/plants, distant SM sections, and Big Sur scans go into parts/.
     keep_top = [
         "project.godot",
+        "compass.svg",
         "story.tscn",
         "story.gd",
         "journey.gd",

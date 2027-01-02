@@ -8,6 +8,7 @@ The owner drove north with G, and the road ended before Malibu: bare ground, no 
 - **Said, for as long as it lasts.** Whoever gets to the end all the same reads why, and the car goes on by itself when the road comes. The old words stood there for two seconds and then nothing did.
 - **No jumping ahead.** N and its hints are gone. The drive is the game. Stops can still be chosen from the list.
 - **The writing** again, all of it: what to do next, what the host says, the journal, the guide. Nobody is mentioned whom the player has not met.
+- **No picture of the engine at the start.** The game begins on its own dark ground and wears the compass. Godot's licence stays in the credits.
 - **Small things from the same playtest.** F to get out is shown where there is something to get out for. The house's front door has to be opened. The café's sign has the arched letters of the one it nods to. The Screen tab is on the left, the guide's on the right, and the guide shows its pictures in the list of stops too. The time of day stands in the lower right corner of the map. The first two travellers in the owner's build are the ones that were asked for.
 
 Lesson: a page that is served from a desk needs something that starts the server again, and a game that streams has to be tried with the line cut. `tests/road_ahead.gd` covers the list; the cut itself was tried in Chrome.
