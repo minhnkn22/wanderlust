@@ -68,6 +68,7 @@ var _shell_packed: PackedScene = null
 var _shell_root: Node3D = null
 var _shell_path := ""
 var _outside_path := ""
+var _outside_due := false
 var _door_nodes := {}     # door_id -> Node3D (pivoted leaf or static mesh)
 var _door_pivots := {}    # door_id -> Node3D (hinge pivot)
 var _door_angles := {}    # door_id -> float (current angle)
@@ -167,6 +168,7 @@ func close() -> void:
 	_inside_boxes.clear()
 	_stairwells.clear()
 	_shell_path = ""
+	_shell_packed = null
 	_outside_path = ""
 	_scans = null
 	eye_scale = 1.0
@@ -178,19 +180,25 @@ func drawn() -> bool:
 
 ## Streams visuals in when `eye_world` enters `reach` and unloads them past `reach * 1.2`.
 ## Floors, collision blocks, doors and anchors remain valid even while visuals are unloaded.
-func near(eye_world: Vector3, _gently := false) -> bool:
-	if not is_finite(reach):
-		if not _drawn:
-			return _mount_visuals()
-		return false
+## True when something was added. `gently` takes a call each for the scene file, the building and what stands outside it, so that none of them is paid for in one frame.
+func near(eye_world: Vector3, gently := false) -> bool:
 	var dist := Vector2(eye_world.x - frame.origin.x, eye_world.z - frame.origin.z).length()
-	if dist < reach:
+	if not is_finite(reach) or dist < reach:
 		if not _drawn:
-			return _mount_visuals()
+			if gently and _shell_path != "" and _shell_packed == null and ResourceLoader.exists(_shell_path):
+				_shell_packed = load(_shell_path)
+				return false
+			return _mount_visuals(gently)
+		if _outside_due:
+			_mount_outside()
+			came.emit()
+			return true
 		return false
-	if _drawn and dist > reach * 1.2:
-		_unmount_visuals()
-		left.emit()
+	if dist > reach * 1.2:
+		if _drawn:
+			_unmount_visuals()
+			left.emit()
+		_shell_packed = null
 	return false
 
 
@@ -874,14 +882,26 @@ func _extract_shell_node(node: Node3D) -> void:
 						"color": "#6b4f3a",
 						"radius": 2.0,
 						"label": "",
+						"anchor": str(child.get_meta(&"anchor", "")),
 					}
 					_door_angles[cname] = 0.0
 					_door_targets[cname] = 0.0
+	# The walls over its doors, boxes in the same form: they stop the eye and nobody who walks.
+	var over_group := node.get_node_or_null("Overheads")
+	if over_group:
+		for child in over_group.get_children():
+			if child is MeshInstance3D and child.mesh != null:
+				var box: AABB = child.mesh.get_aabb()
+				overheads["%s:%s" % [venue_id, str(child.name)]] = {
+					"at": frame * (child.position + child.basis * box.get_center()),
+					"size": box.size,
+					"rotation": child.rotation.y + frame.basis.get_euler().y,
+				}
 
 
 # ------------------------------------------------------------ visuals mounting
 
-func _mount_visuals() -> bool:
+func _mount_visuals(gently := false) -> bool:
 	if _drawn:
 		return true
 	_visual_root = Node3D.new()
@@ -915,27 +935,37 @@ func _mount_visuals() -> bool:
 	_mount_door_visuals()
 	_mount_lamps()
 
-	if _outside_path != "" and ResourceLoader.exists(_outside_path):
-		var out_scr: Variant = load(_outside_path)
-		if out_scr is Script:
-			var out_inst: Variant = out_scr.new()
-			if out_inst is Node3D:
-				outside = out_inst
-				outside.transform = frame
-				if get_parent() != null:
-					get_parent().add_child(outside)
-				else:
-					add_child(outside)
-				if _ground != null:
-					_attach_outside(_ground)
-
 	_drawn = true
 	_apply_light()
+	_outside_due = _outside_path != "" and ResourceLoader.exists(_outside_path)
+	if _outside_due:
+		if gently:
+			return true
+		_mount_outside()
 	came.emit()
 	return true
 
 
+func _mount_outside() -> void:
+	_outside_due = false
+	var out_scr: Variant = load(_outside_path)
+	if not out_scr is Script:
+		return
+	var out_inst: Variant = out_scr.new()
+	if not out_inst is Node3D:
+		return
+	outside = out_inst
+	outside.transform = frame
+	if get_parent() != null:
+		get_parent().add_child(outside)
+	else:
+		add_child(outside)
+	if _ground != null:
+		_attach_outside(_ground)
+
+
 func _unmount_visuals() -> void:
+	_outside_due = false
 	if is_instance_valid(outside):
 		if _ground != null:
 			_detach_outside(_ground)

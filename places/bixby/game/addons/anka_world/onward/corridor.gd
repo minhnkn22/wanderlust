@@ -30,6 +30,8 @@ var cancel_distance := 340.0
 var min_speed := 0.3
 var crossing_dot := 0.38
 var prestage_dot := 0.15
+## How far behind its circle an exit still counts, in metres, where it says nothing else.
+var past_end := 90.0
 ## Cooldown in milliseconds after a failed crossing before retrying the same boundary.
 var retry_cooldown_ms := 4000
 ## Fallback handoff speed cap (m/s) when `to.max_speed` is not specified.
@@ -199,10 +201,10 @@ func goal(scene_id: String, stretch_id: String, step_dir: int) -> Vector3:
 
 
 ## Checks whether a car at `pose` moving at `speed` is crossing an outgoing boundary right now.
-## Only fires when moving at least `min_speed`, outside retry cooldown, and facing outward.
+## Only outside the retry cooldown and facing outward: inside its circle when moving at least `min_speed`, or behind it on the last of the road.
 func crossing(scene_id: String, stretch_id: String, pose: Transform3D, speed: float, preferred: int, now_ms := -1) -> Dictionary:
 	var clock := now_ms if now_ms >= 0 else Time.get_ticks_msec()
-	if speed < min_speed or clock < _retry_at:
+	if clock < _retry_at:
 		return {}
 	for step_dir: int in [preferred, -preferred]:
 		var exit := find_exit(scene_id, stretch_id, step_dir)
@@ -214,10 +216,28 @@ func crossing(scene_id: String, stretch_id: String, pose: Transform3D, speed: fl
 			continue
 		var delta := pose.origin - _vec3(point.get("at", Vector3.ZERO))
 		delta.y = 0.0
-		if delta.length() > float(point.get("radius", 15.0)):
+		var radius := float(point.get("radius", 15.0))
+		if delta.length() <= radius and speed >= min_speed:
+			return exit
+		# A fast car on a slow picture jumps over the circle, and a place that was not ready the first time lets it roll on. From there
+		# to the last of its road the nose alone is enough, or else it stands before bare ground for good. Where it has still somewhere to
+		# go by itself it has to roll.
+		if speed < (min_speed if point.has("target") else -min_speed):
 			continue
-		return exit
+		var along := delta.dot(way)
+		if along > radius and along < _beyond(point, way) and (delta - way * along).length() <= radius:
+			return exit
 	return {}
+
+
+## Metres from the middle of an exit to where its road is over: as far as its `target`, or its own `beyond`, or `past_end`.
+## A way into a town whose streets go on beside it says `"beyond": 0`.
+func _beyond(point: Dictionary, way: Vector3) -> float:
+	if point.has("beyond"):
+		return float(point.beyond)
+	if point.has("target"):
+		return (_vec3(point.target) - _vec3(point.get("at", Vector3.ZERO))).dot(way)
+	return past_end
 
 
 ## Sets a retry cooldown after a failed or unavailable crossing.

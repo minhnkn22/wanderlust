@@ -722,6 +722,8 @@ func _ride_along(dt: float) -> void:
 	if _waits > 0.0 and me.to_s - me.s < (2.5 if _waits < 6.0 else 8.0):
 		release()
 		drive.stop()
+		# It has come to where it was sent. The held speed is for a hand on the wheel, not for nobody.
+		cruise_hold = false
 		arrived.emit()
 		return
 	_watch(dt, true, queued)

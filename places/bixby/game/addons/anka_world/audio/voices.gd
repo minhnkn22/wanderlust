@@ -34,7 +34,8 @@ func setup(source: Bank, count := 10) -> void:
 
 # `level` is dB(A) one metre away, or at the ear when no place is given.
 # `vary` is the spread in pitch that keeps repeats from sounding copied.
-# Optional `options` (used only when `acoustics` is set): {"delay": bool, "occlude": bool, "blast": bool}.
+# Optional `options` (used only when `acoustics` is set): {"delay": bool, "occlude": bool, "blast": bool, "inside": bool}.
+# "inside": it is in the same room as whoever hears it, whatever the outline of the room says.
 func play(name: String, level: float, at = null, bus := &"Master", vary := 0.04, from := 0.0, options := {}) -> Node:
 	if muted or not bank or not bank.clips.has(name): return null
 	if acoustics != null and acoustics.enabled and at != null:
@@ -109,7 +110,7 @@ func _finish_acoustic(name: String, player: Node, at: Vector3, base_level: float
 	if acoustics.should_use_stream_playback():
 		player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	if do_occlude and player is AudioStreamPlayer3D:
-		acoustics.track(player, at, base_level, bus, true, init_occ)
+		acoustics.track(player, at, base_level, bus, true, init_occ, bool(options.get("inside", false)))
 	if bool(options.get("blast", true)):
 		acoustics.trigger_arrived_blast(arrived_level)
 	arrived.emit(name, at, player)

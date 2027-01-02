@@ -8,6 +8,8 @@ var player: Node # AudioStreamPlayer or AudioStreamPlayer3D
 var level := 0.0 # current linear gain
 ## Optional Acoustics instance for smooth wall occlusion without delay/pitch drift.
 var acoustics = null
+## It stands in the same room as whoever hears it, for the rooms of `acoustics`.
+var inside := false
 var _length := 1.0
 var _bank: Bank
 var _name := ""
@@ -42,7 +44,7 @@ func set_level(loudness: float, dt: float, rate := 7.0, pitch := 1.0, muted := f
 		if loudness > Bank.SILENT + 1.0:
 			if acoustics.voice_info(player).is_empty():
 				var init_occ: float = acoustics.initial_occlusion(pos)
-				acoustics.track(player, pos, level_1m, _base_bus, false, init_occ)
+				acoustics.track(player, pos, level_1m, _base_bus, false, init_occ, inside)
 				if acoustics.should_use_stream_playback():
 					player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 			else:

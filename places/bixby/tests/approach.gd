@@ -1,7 +1,7 @@
 extends SceneTree
 ## Each measurement must start inside its own stretch, driving towards the neighbour.
 const Network := preload("res://addons/anka_world/streets/network.gd")
-const Approach := preload("res://story/approach.gd")
+const Parking := preload("res://addons/anka_world/streets/parking.gd")
 
 
 func _init() -> void:
@@ -26,7 +26,7 @@ func _init() -> void:
 			goal.y = net.point(closest.lane, closest.s).y
 			for length in [700.0, 1200.0]:
 				total += 1
-				var run := Approach.before(net, own, goal, length)
+				var run := Parking.approach_before(net, own, goal, length)
 				if run.is_empty() or not own.has_point(Vector2(run.at.x, run.at.z)):
 					push_error("Bad approach at %s %s, %.0f m" % [row.id, "north" if north else "south", length])
 					bad += 1
