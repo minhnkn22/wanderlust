@@ -25,6 +25,13 @@ The engine's own picture and icon are gone from the start. The ground is dark bl
 
 A save from before is read without a warning: `doors` keeps the first door under the name of its place, and the front door beside it. `saves` checks it.
 
+## From Santa Monica to Big Sur
+
+`v-330c115f1368`, moved along the lane by the page's test command at 150 m/s set, about 100 m/s in the end, twice as fast as the game's fastest car: `south_000` to `south_119`, 422 km, without a stretch missing. It came to a stand twice, and neither time because of the road.
+
+- **The end of the south.** The car went past the circle of 30 m in which a scene hands over to the next, and stood on the last of the road. The test moves a car that has no speed, and the autopilot crossed there 400 m later. But one long picture at 155 mph is enough to jump over the circle, and so is a next place that does not come the first time. `crossing()` now takes whoever is past it and still looks out, and `through` checks it at every join.
+- **A jump over 40 km of Big Sur.** G, pressed while the next stretch was still coming, used the old way to the next stop. The autopilot does not do that any more where a road leads on: it waits and says so. Two checks in `quiet_drive`.
+
 ## The morning in the page
 
 Build `v-955c1859e6ba`, looked at in the same Chrome: the film runs while the game loads, the chooser shows the two travelers in the clothes that were asked for, the front door opens, the clock stands on the map, and G goes from the bedroom through the café to the car. Three things came out of it. The greeting was longer than the room between the map and the guide and lost its end; it is two short sentences now. Somebody without a name was a "traveller", and is a "traveler" now. The film still showed the café's first sign; its shot was taken again and laid over the old one with `tools/film.py --only point`.

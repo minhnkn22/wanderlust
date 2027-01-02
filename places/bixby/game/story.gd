@@ -2127,6 +2127,13 @@ func _waiting_for_ground(at: Vector3) -> bool:
 	return next == null or not next.visible
 
 
+## The car stands where its road goes on and what comes next is not there yet.
+func waits_for_road() -> bool:
+	if _resume_at.is_finite(): return true
+	if road == null or road.here == null or ride == null: return false
+	return _waiting_for_ground(ride.car.position - ride.driver.pose.basis.z * (ride._half.y + 6.0))
+
+
 # For as long as it lasts, and with the reason once there is no line.
 func _say_waiting() -> void:
 	hud.say(Words.line("hud.road_no_line" if later.silent() > 5.0 else "hud.road_waiting"), 2.0)

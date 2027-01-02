@@ -78,6 +78,8 @@ var ends := {}
 var markers := {}
 var _parking := []
 var _retry_at := 0
+## The last of a road behind its exit, in metres.
+const PAST_END := 90.0
 
 
 static func _point(a: Array) -> Vector3:
@@ -244,7 +246,7 @@ func goal(scene_id: String, sid: String, step: int) -> Vector3:
 ## Only leave once the nose is pointing out. Entering, stopping and walking
 ## around a lookout are never requests to change maps.
 func crossing(scene_id: String, sid: String, pose: Transform3D, speed: float, preferred: int) -> Dictionary:
-	if speed < .3 or Time.get_ticks_msec() < _retry_at: return {}
+	if Time.get_ticks_msec() < _retry_at: return {}
 	for step: int in [preferred, -preferred]:
 		var exit := find_exit(scene_id, sid, step)
 		if exit.is_empty(): continue
@@ -253,9 +255,20 @@ func crossing(scene_id: String, sid: String, pose: Transform3D, speed: float, pr
 		if -pose.basis.z.dot(way) < .38: continue
 		var delta := pose.origin - _point(point.at)
 		delta.y = 0.0
-		if delta.length() > float(point.get("radius", 15.0)): continue
-		return exit
+		var radius := float(point.get("radius", 15.0))
+		if delta.length() <= radius and speed >= .3: return exit
+		# A fast car on a slow picture can jump over the circle, and a place that did not come the first time lets it roll on. From there to
+		# the last of the road the nose alone is enough, or else it stands before bare ground for good.
+		var along := delta.dot(way)
+		if speed < (.3 if point.has("target") else -.3): continue
+		if along > radius and along < _beyond(point, way) and (delta - way * along).length() <= radius: return exit
 	return {}
+
+
+# Metres from the middle of an exit to where its road is over. In a town with streets on both sides there is none.
+static func _beyond(point: Dictionary, way: Vector3) -> float:
+	if point.has("target"): return (_point(point.target) - _point(point.at)).dot(way)
+	return 0.0 if point.has("max_speed") else PAST_END
 
 
 func delay() -> void:

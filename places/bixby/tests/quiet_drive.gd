@@ -83,12 +83,28 @@ class AtWheel:
 	var counter := Empty.new()
 	var ride := {"driver": Empty.new()}
 	var hud := Empty.new()
+	var route := {"exits": {"south": []}}
+	var _mounted_scene := "south"
+	var journey := Trip.new()
+	var has_road := true
+	var waits := false
+	var jumped := 0
+	var said := 0
 	var sets_off := 0
+	func waits_for_road() -> bool: return waits
+	func _say_waiting() -> void: said += 1
+	func act(id: String) -> void:
+		if id == "advance": jumped += 1
 	func state() -> String: return "car"
 	func card_open() -> bool: return false
 	func _drive_on() -> bool:
 		sets_off += 1
-		return true
+		return has_road
+	class Trip:
+		class Line:
+			func current_stop() -> Dictionary: return {"id": "gorda"}
+		var line := Line.new()
+		func can_advance_cut() -> bool: return true
 
 
 var ok := true
@@ -170,6 +186,14 @@ func autopilot_waits() -> void:
 	at._resume_at = Vector3.INF
 	pilot._in_car(0.05)
 	check(at.sets_off == 1, "the autopilot did not set off on a road that is there")
+	# G before the road is there: it waits and says so for as long as it lasts, and nothing is jumped over.
+	at.has_road = false
+	at.waits = true
+	for i in 20: pilot._in_car(0.05)
+	check(pilot.on and at.said == 20 and at.jumped == 0, "G before a road that has not come: on %s, said %d times, jumped %d times" % [pilot.on, at.said, at.jumped])
+	at.waits = false
+	pilot._in_car(0.05)
+	check(at.jumped == 0, "the autopilot jumped over a road that can be driven")
 
 
 func run() -> void:

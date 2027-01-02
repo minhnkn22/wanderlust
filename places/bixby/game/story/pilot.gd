@@ -254,8 +254,14 @@ func _drive() -> void:
 		_tell("drive")
 		_wait = 1.0
 		return
-	# The road ends here and the trip goes on somewhere else.
-	if _game.journey.can_advance_cut():
+	# The road goes on and has not come yet.
+	if _game.waits_for_road():
+		_game._say_waiting()
+		_tries = 0
+		_wait = 1.0
+		return
+	# The road ends here and the trip goes on somewhere else. Where a road leads out it is driven, never jumped over.
+	if _game.journey.can_advance_cut() and not _game.route.exits.has(_game._mounted_scene):
 		_do("advance", 2.0)
 		return
 	if _game.journey.line.current_stop().is_empty():
