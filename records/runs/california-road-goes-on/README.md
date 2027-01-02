@@ -32,6 +32,19 @@ A save from before is read without a warning: `doors` keeps the first door under
 - **The end of the south.** The car went past the circle of 30 m in which a scene hands over to the next, and stood on the last of the road. The test moves a car that has no speed, and the autopilot crossed there 400 m later. But one long picture at 155 mph is enough to jump over the circle, and so is a next place that does not come the first time. `crossing()` now takes whoever is past it and still looks out, and `through` checks it at every join (401 checks).
 - **A jump over 40 km of Big Sur.** G, pressed while the next stretch was still coming, used the old way to the next stop. The autopilot does not do that any more where a road leads on: it waits and says so. Two checks in `quiet_drive`.
 
+## From Big Sur to the hotel
+
+`v-009a25a50c45`, with both mended, in the same Chrome, 1440 by 810. The saved trip of the version before opened in it where it had stood.
+
+- **Gorda to the north of Big Sur by G**, 155 mph set, as a player has it: each of the detailed stretches, 65 km, without one wait for the road. The autopilot took a break at Ventana and, at Bixby, parked, got out, took the picture and drove over the join to the north without a stop. Half and 95 % of 240 frames at Little Sur took 16.7 ms.
+- **Garrapata to Fort Point**, moved along at 130 m/s set: `north_000` to `north_061`, 216 km, sunset at Santa Cruz and dark at Pacifica, without a stand. From Fort Point G drove through the city to Bush Street.
+
+With the first part that is the whole coast, each stretch drawn in a browser. South and north were moved along by the test command, which drives on the lane but has no traffic to mind; Big Sur and the city were driven.
+
+On a MacBook that other programs held at 12 frames a second the detailed stretches came late, since files are taken in once a picture. At 60 they are there long before.
+
+Known: from 80 km before Fort Point the page asks for that place's settings before they are there and logs "Parse JSON failed" once a stretch. Nothing is missing because of it.
+
 ## The morning in the page
 
 Build `v-955c1859e6ba`, looked at in the same Chrome: the film runs while the game loads, the chooser shows the two travelers in the clothes that were asked for, the front door opens, the clock stands on the map, and G goes from the bedroom through the café to the car. Three things came out of it. The greeting was longer than the room between the map and the guide and lost its end; it is two short sentences now. Somebody without a name was a "traveller", and is a "traveler" now. The film still showed the café's first sign; its shot was taken again and laid over the old one with `tools/film.py --only point`.
@@ -39,5 +52,3 @@ Build `v-955c1859e6ba`, looked at in the same Chrome: the film runs while the ga
 `story` had asked for the old greeting and asks for the new one.
 
 Known: on the way through the café's door the camera goes through the beam over it for a moment.
-
-The long drive north of Big Sur is added when it is over.
