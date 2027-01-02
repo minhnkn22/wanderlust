@@ -22,7 +22,7 @@ const ROW := 8
 const TAKES := [0.65, 1.2]
 # "shade": metres to which plants throw shade, more than `near` and `mid` at most, whichever form is drawn there. None beyond, and so no "far_shadows".
 # Without it, or with 0, each form throws its own as far as it is drawn.
-const SCRUB := {"near": 24.0, "mid": 80.0, "far": 420.0, "band": 6.0, "tile": 48.0, "step": 4.0, "breeze": 0.06, "tasks": 6, "level": 0.62}
+const SCRUB := {"near": 24.0, "mid": 80.0, "far": 420.0, "far_shadows": false, "band": 6.0, "tile": 48.0, "step": 4.0, "breeze": 0.06, "tasks": 6, "level": 0.62}
 
 var kinds: Array = []
 var _from: Object

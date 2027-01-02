@@ -252,9 +252,9 @@ Call `street()` again as paving loads. New materials immediately follow the wet 
 
 ## Horizon skyline and lamp rings (`skyline.gd`)
 
-Computes 1D 360-degree textures around the eye on a worker thread for water and wet streets when no live planar mirror is active:
+Computes 1D 360-degree textures around the eye for water and wet streets when no live planar mirror is active:
 
-- `picture` (`round_size` × 1 `FORMAT_RGF`, default 256): `R` = tangent of the building skyline elevation angle, `G` = distance in metres (fallback `trees = Vector2(0.012, 500.0)`).
+- `picture` (`round_size` × 1 `FORMAT_RGF`, in the Compatibility renderer `FORMAT_RGH`, because WebGL 2 does not guarantee linear filtering of 32-bit floats; default 256): `R` = tangent of the building skyline elevation angle, `G` = distance in metres (fallback `trees = Vector2(0.012, 500.0)`).
 - `lamps` (`lamp_bins` × 1 `FORMAT_RGBAF`, default 512): nearest unoccluded waterside lamp per azimuth (`RGB` = world head position, `A` = intensity).
 - `over_streets` (`street_bins` × 1 `FORMAT_RGBAF`, default 256): nearest unoccluded street lamp per azimuth while `streets = true`.
 - `open_to(dir)` reports whether a direction (such as the sun) clears surrounding roofs; `hidden(eye, at)` checks building occlusion against both the skyline ring and the `lies` footprint map.
@@ -268,9 +268,11 @@ skyline.hang(lamp_heads, "res://data/lies.bin", town_frame)
 skyline.step(camera.global_position)
 ```
 
-Each `open()` joins the previous jobs and clears lamp and land-cover data. Call `hang()` for the new place if it has lamps.
+Each `open()` joins the previous jobs and clears the tables in place, preserving texture bindings. Call `hang()` for the new place, even with an empty lamp list if you use the footprint map. Set `water_code` and `bank` before `hang()`. Replacing the list discards unfinished work. Changing `streets` clears or refreshes street lamps even at rest.
 
-- **Cost & limits.** Runs off the main thread whenever the eye travels past `step_distance` (10 m for roofs, 1 m for lamps), so per-frame main-thread cost is near zero. Approximates occlusion from vertical building footprints only (ignores trees, bridges and terrain slope). Call `skyline.close()` on exit.
+- **With threads** (`parts = 1`), workers update roofs after `step_distance` (10 m) and lamps after 1 m. The main thread publishes completed textures. Changes to resolution, slicing or lighting may wait for pending jobs. Call `close()` on exit to join jobs and discard unfinished slices.
+- **Without threads**, `parts` defaults to 8. Each call to `step` processes up to one slice of walls and one slice of lamp heads. A new lamp pass waits for any pending roof slices, then computes waterside and optional street lamps in turn. Each table takes at most `parts` calls once started. Bin counts need not divide evenly. The lamp pair publishes together and refreshes after `lamp_distance` (2.5 m) or a new roof ring. Use `step(eye, true)` to finish synchronously. At a fixed eye the CPU tables match the worker path. Uploading the roof ring in Compatibility rounds it to half precision.
+- Occlusion uses vertical walls and footprint data. Trees, bridges and ground slope are omitted.
 
 ## Narrow-street canyon shade and opposite-wall bounce (`canyon.gd`, `canyon.gdshader`)
 
@@ -283,9 +285,10 @@ var canyon := Canyon.new()
 add_child(canyon)
 canyon.setup(still)
 canyon.bind(fronts.materials() + paving.materials())
-# after each lighting update:
+# after a lighting update or in every frame
 canyon.light(rig)
 ```
 
+- Binding or rebinding a material immediately applies the current shade and bounce. Later updates compare daylight, sun direction, direct light colour and energy, `throws` and `paint` through their resulting uniforms. Differences below 0.0005 accumulate against the last values sent. Daylight and bounce crossing zero are exact. Ambient light comes from the environment independently.
 - **Off by default.** When `canyon.bind()` is not called (or `canyon.on = false`, or at night), `anka_canyon_shade.x == 0.0` and every shader reads the unmodified field. No global shader parameters and no runtime shader text replacement are needed.
 - **Cost & limits.** One `SubViewport` pass at startup (`UPDATE_ONCE`); zero per-frame render passes and zero extra draw calls. Under `gl_compatibility`, `anka_canyon_map` is omitted to keep `fronts/cell.gdshader` and `fronts/shell.gdshader` within the 11-sampler WebGL 2 cap (`anka_canyon_sees()` narrow-street darkening and ground bounce still run; directional opposite-wall height falloff and wall-to-wall bounce stay off).

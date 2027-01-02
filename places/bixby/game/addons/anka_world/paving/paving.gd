@@ -19,6 +19,8 @@ var mirror := false
 var wet_film := false
 ## Detailed lawns and verges: unified lawn edge map, close-up blade/clover sward, mid-range parallax tufts, worn/straw verges, far cushions and grazing tuft rows, night lamp green preservation. Set before material()/together().
 var detailed_lawns := false
+## Worn places and rows of tufts in lawns from some ten metres on, a part of `detailed_lawns`. False for a slow machine: the rest of the lawn stays. Set before material()/together().
+var worn_lawns := true
 ## Straightened pavement colour bands along street bearing, grazing-angle road aggregate brightening, dust clouds clear of wheel tracks, and oil stains. Set before material()/together().
 var detailed_roads := false
 var names := PackedStringArray()
@@ -158,8 +160,10 @@ func open(folder: String, rows: Dictionary, maps := {}, broad := {}) -> bool:
 	while lay.size() < MOST:
 		for list in [lay, look, drift, joint, stone, beside, age, worn, grain, pressed]: list.append(Vector4.ZERO)
 		for list in [low, high]: list.append(Vector3.ZERO)
+	var tones = _shared.get("mend_tones")
 	_shared = {"scans": array, "lay": lay, "low_tone": low, "high_tone": high, "look": look, "drift": drift, "joint": joint, "stone": stone, "beside": beside, "bands": bands, "band_tones": band_tones, "age": age, "worn": worn, "grain": grain, "pressed": pressed,
 		"broad_scan": Vector2(far, broad.get("metres", 0.0))}
+	if tones != null: _shared.mend_tones = tones
 	for key in maps: _shared[key] = maps[key]
 	return true
 
@@ -188,13 +192,14 @@ func split(paved: String, lawn: String, edge: String, from_kerb: float, from_wal
 func _shader() -> Shader:
 	if not mirror and not wet_film and not detailed_lawns and not detailed_roads:
 		return SHADER
-	var key := "%s:%s:%s:%s" % [mirror, wet_film, detailed_lawns, detailed_roads]
+	var key := "%s:%s:%s:%s:%s" % [mirror, wet_film, detailed_lawns, detailed_roads, detailed_lawns and worn_lawns]
 	if _custom_shader and _custom_key == key:
 		return _custom_shader
 	var defines := "shader_type spatial;" \
 		+ ("\n#define ANKA_PAVING_MIRROR" if mirror else "") \
 		+ ("\n#define ANKA_PAVING_FILM" if wet_film else "") \
 		+ ("\n#define ANKA_PAVING_LAWNS" if detailed_lawns else "") \
+		+ ("\n#define ANKA_PAVING_LAWNS_EVEN" if detailed_lawns and not worn_lawns else "") \
 		+ ("\n#define ANKA_PAVING_ROADS" if detailed_roads else "")
 	var out := Shader.new()
 	out.code = FileAccess.get_file_as_string(HERE + "laid.gdshader") \
@@ -345,6 +350,14 @@ func set_lamplit(amount: float) -> void:
 	_shared["anka_lamplit"] = amount
 	for mat in _made:
 		mat.set_shader_parameter("anka_lamplit", amount)
+
+
+## How dark the darkest filled trench is beside the road round it, and how light the lightest. Each lies somewhere between the two. 0.66 and 1.16 unless told otherwise.
+func set_mends(dark: float, light: float) -> void:
+	if not is_finite(dark) or not is_finite(light): return
+	var tones := Vector2(minf(dark, light), maxf(dark, light)).max(Vector2.ZERO)
+	_shared["mend_tones"] = tones
+	for mat in _made: mat.set_shader_parameter("mend_tones", tones)
 
 
 ## Every material that was made, for a wet.gd, a field or lamps.

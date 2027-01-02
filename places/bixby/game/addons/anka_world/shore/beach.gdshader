@@ -32,12 +32,14 @@ void fragment() {
 	float patch_ = anka_sand_patch(here.xz, 6.0) * 0.5 + anka_sand_patch(here.xz + 71.0, 0.35) * 0.3 + anka_sand_hash(floor(here.xz * 180.0)) * 0.2 * near + 0.1 * (1.0 - near);
 	vec3 colour = mix(sand_low, sand_high, clamp(patch_ + sand.height * 4.0, 0.0, 1.0));
 	float into = texture(lawn, (here.xz - lawn_town.xy) / lawn_town.zw).r * 2.55;
+	mat2 lawn_pixel = mat2(dFdx(here.xz), dFdy(here.xz));
+	float lawn_seen = min(length(fwidth(here.xz)), 1.0);
 	if (into > 0.02) {
 		float tufts = anka_sand_patch(here.xz + 13.0, 0.5) * 0.5 + anka_sand_patch(here.xz + 5.0, 0.13) * 0.32 + anka_sand_patch(here.xz, 0.035) * 0.18;
 		float green = smoothstep(-0.12, 0.12, into / 0.7 - tufts);
 		vec3 grass = mix(grass_low, grass_high, anka_sand_patch(here.xz, 0.05) * 0.6 + 0.2);
 		float feet = anka_sward_strength * (1.0 - smoothstep(8.0, 15.0, far));
-		if (feet > 0.0 && green > 0.0) grass = mix(grass, anka_sward_look(mix(grass_low, grass_high, 0.5), here.xz, to_eye / max(far, 1e-4), min(length(fwidth(here.xz)), 1.0), 0.3), feet);
+		if (feet > 0.0 && green > 0.0) grass = mix(grass, anka_sward_look(mix(grass_low, grass_high, 0.5), here.xz, to_eye / max(far, 1e-4), lawn_seen, 0.3, lawn_pixel), feet);
 		colour = mix(colour, grass, green);
 	}
 	ALBEDO = colour * mix(1.0, 0.62, wet);

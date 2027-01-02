@@ -58,9 +58,15 @@ vec3 ripples(vec2 p, float seconds, float span) {
 	float along = atan(blows.y, blows.x);
 	// Gusts leave smooth lanes.
 	float gust = mix(0.35, 1.25, anka_patch(p - blows * seconds * 0.6, 23.0, 71u) * 0.6 + anka_patch(p - blows * seconds * 0.9, 7.0, 72u) * 0.4);
-	for (int i = 0; i < 13; i++) {
+#ifndef ANKA_WATER_RIPPLES
+#define ANKA_WATER_RIPPLES 13
+#endif
+	// Preserve both original endpoints and the summed slope variance.
+	float ratio = ANKA_WATER_RIPPLES == 13 ? 0.74 : pow(0.74, 12.0 / float(ANKA_WATER_RIPPLES - 1));
+	float gain = 0.40 * sqrt(13.0 / float(ANKA_WATER_RIPPLES));
+	for (int i = 0; i < ANKA_WATER_RIPPLES; i++) {
 		float f = float(i);
-		float wave = 1.9 * pow(0.74, f);
+		float wave = 1.9 * pow(ratio, f);
 		float k = 6.2832 / wave;
 		// Gravity for the long ones, the water's skin for the short.
 		float speed = sqrt(9.81 * k + 7.3e-5 * k * k * k);
@@ -68,7 +74,7 @@ vec3 ripples(vec2 p, float seconds, float span) {
 		vec2 way = vec2(cos(turn), sin(turn));
 		float bent = 1.7 * anka_patch(p + f * 13.0, wave * 5.0, uint(80 + i));
 		float share = exp2(-pow(span * 2.2 / wave, 2.0));
-		float steep = height * gust * 0.40;
+		float steep = height * gust * gain;
 		slope += way * cos(dot(p, way) * k - speed * seconds + f * 1.9 + bent * 3.0) * steep * share;
 		lost += steep * steep * 0.5 * (1.0 - share * share);
 	}
@@ -92,12 +98,15 @@ vec3 anka_water_open_air(vec3 w_n, vec3 w_eye, float w_hidden) {
 	vec2 w_toward = normalize(w_eye.xz + 1e-5);
 	vec3 w_sum = vec3(0.0);
 	float w_all = 0.0;
-	for (int w_i = 0; w_i < 5; w_i++) {
-		float w_t = (float(w_i) + 0.5) / 5.0 * 2.0 - 1.0;
+#ifndef ANKA_WATER_RAYS
+#define ANKA_WATER_RAYS 5
+#endif
+	for (int w_i = 0; w_i < ANKA_WATER_RAYS; w_i++) {
+		bool w_center = abs(2 * w_i + 1 - ANKA_WATER_RAYS) <= 1;
+		float w_t = (float(w_i) + 0.5) / float(ANKA_WATER_RAYS) * 2.0 - 1.0;
 		vec3 w_r = reflect(-w_eye, normalize(w_n + vec3(w_toward.x, 0.0, w_toward.y) * w_hidden * w_t * 2.2));
 		w_r.y = max(abs(w_r.y), 0.002);
-		vec3 w_c = anka_atmosphere(w_r);
-		if (w_i == 2) w_c = anka_sky(w_r, true);
+		vec3 w_c = w_center ? anka_sky(w_r, true) : anka_atmosphere(w_r);
 		w_c = (w_c + anka_water_air(w_r)) * anka_water_balance;
 		vec2 w_there = textureLod(anka_water_skyline, vec2(atan(w_r.z, w_r.x) / 6.2831853, 0.5), 0.0).rg;
 		float w_up = w_r.y / max(length(w_r.xz), 1e-3);
@@ -105,7 +114,7 @@ vec3 anka_water_open_air(vec3 w_n, vec3 w_eye, float w_hidden) {
 		vec4 w_air = anka_distance(w_r, w_there.g);
 		vec3 w_wall = town + town_in_sun * max(-dot(normalize(w_r.xz + 1e-5), normalize(anka_sun_dir.xz + 1e-5)), 0.0);
 		w_c = mix(w_c, mix(w_wall, w_air.rgb * anka_water_balance, w_air.a), w_under * step(1e-4, w_there.r));
-		float w_weight = exp(-2.4 * w_t * w_t) * (w_i == 2 ? 1.5 : 1.0);
+		float w_weight = exp(-2.4 * w_t * w_t) * (w_center ? 1.5 : 1.0);
 		w_sum += w_c * w_weight;
 		w_all += w_weight;
 	}

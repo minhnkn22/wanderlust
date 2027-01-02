@@ -25,6 +25,8 @@ var size := DEFAULT_SIZE
 ## Current uniform values pushed to bound materials (read by tests).
 var shade := Vector4(0.0, 0.4, 0.0, 0.0)
 var thrown := Vector3.ZERO
+## How often the materials were told.
+var told := 0
 
 var _view: SubViewport
 var _texture: Texture2D
@@ -103,16 +105,24 @@ func bind_material(mat: ShaderMaterial) -> void:
 
 ## Update canyon shade and bounced sunlight from a `lighting/light_rig.gd`.
 func light(rig) -> void:
-	if rig == null:
+	if rig == null or (not on and shade.x == 0.0):
 		return
 	update_light(rig.day, rig.sun_direction, rig.sun_light())
 
 
-## Update canyon shade and bounced sunlight directly.
+## Update canyon shade and bounced sunlight directly. Cheap in every frame: materials are told only once the light has moved by more than one could see.
 func update_light(day: float, sun_direction: Vector3, sun_light: Vector3) -> void:
 	var up := smoothstep(0.25, 0.9, day) if on else 0.0
-	shade = Vector4(up, throws, sun_direction.x, sun_direction.z)
-	thrown = sun_light * paint * up
+	if up == 0.0 and shade.x == 0.0: return
+	var shade_ := Vector4(up, throws, sun_direction.x, sun_direction.z)
+	var thrown_ := sun_light * paint * up
+	# Cross zero exactly even when the residual bounce is smaller than the tolerance.
+	var same_state := (up == 0.0) == (shade.x == 0.0) and (thrown_ == Vector3.ZERO) == (thrown == Vector3.ZERO)
+	if same_state and (shade_ - shade).length() < 0.0005 and (thrown_ - thrown).length() < 0.0005:
+		return
+	shade = shade_
+	thrown = thrown_
+	told += 1
 	for mat in _live():
 		mat.set_shader_parameter("anka_canyon_shade", shade)
 		mat.set_shader_parameter("anka_canyon_thrown", thrown)

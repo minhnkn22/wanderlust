@@ -44,10 +44,12 @@ steel at any distance.
   radians on its style. `Grounds.furnish` follows each leaf around its hinge.
   Identical gates marked `repeat` with no sign or panel can share one mesh.
 * With a shorter `cast_to`, `Spread.lay` makes one visible group and one
-  shadow-only group from the same transforms per occupied square. The shorter
-  range saves distant shadow work at the cost of the extra group nearby. Both
-  ranges include the usual allowance for distance to the square's centre.
-  Leaving the argument out keeps the single group.
+  shadow-only group from the same transforms per occupied square. Pass optional
+  `shadow_mesh` and/or `shadow_block` to cast shadows from a low-poly proxy in
+  tighter spatial cells without splitting visible batches (works with both
+  `cast_to < seen` and `cast_to == INF`, and preserves per-instance custom data
+  when `shadow_mesh` is null). With the default casting range and no proxy options the visible mesh is the only
+  group. Both shadow paths honor `from_dist`, with the allowance for their own cell size. Empty shadow ranges disable casting. Invalid visibility ranges and mismatched custom color counts return zero nodes. `slot_map` addresses visible instances only. Separate proxy cells copy the initial transforms and do not follow later changes to visible slots.
 
 
 # Breakaway roadside fixtures

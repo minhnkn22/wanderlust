@@ -144,13 +144,16 @@ The optional profile setting `twilight: 2` blends sky and fill energy separately
 
 ## City evening grading, depth air and moonlight
 
-All opt-in on `LightRig.setup()` and off by default so existing places compile and render identically:
+The following settings are optional.
 
-- `grade`: Array of Dictionaries sorted by solar elevation `sun` (degrees) with interpolated camera grading keys: `exposure`, `trust` (auto white-balance 0..1), `tint`, `cloud`, `fill` (daytime bounced street fill), `night_fill`, `city` (warm night horizon dome), `dusk` (blue-hour overhead + sunset rose band), `white` / `contrast` (AgX), `colour` (saturation), `curve` / `low` / `high` (256-entry 1D RGB colour-correction LUT), `haze`, `veil`, `glare`. `sky.gdshaderinc` exposes `anka_sky_air(view)`, `anka_graded_haze(view)`, `anka_graded_distance(view, path)` and `anka_balance` so `sky.gdshader`, `landscape/far_country.gd` and bound water/sky materials stay in step (`tell_air()` updates unbound materials).
+- `grade`: Array of Dictionaries sorted by solar elevation `sun` (degrees) with interpolated camera grading keys: `exposure`, `trust` (auto white-balance 0..1), `tint`, `cloud`, `fill` (daytime bounced street fill), `night_fill`, `city` (warm night horizon dome, 1.7 times as strong under a closed sky, which lamps light from below), `behind` (added to it on the same side, but hidden by clouds: the last red of the day; one row alone may have it), `dusk` (blue-hour overhead + sunset rose band), `white` / `contrast` (AgX), `colour` (saturation), `curve` / `low` / `high` (256-entry 1D RGB colour-correction LUT), `haze`, `veil`, `glare`. `sky.gdshaderinc` exposes `anka_sky_air(view)`, `anka_graded_haze(view)`, `anka_graded_distance(view, path)` and `anka_balance` so `sky.gdshader`, `landscape/far_country.gd` and bound water/sky materials stay in step (`tell_air()` updates unbound materials).
 - `air_fog`: `{"begin": 70.0, "end": 1600.0, "curve": 0.6, "closed": 1.15}` switches `Environment` fog to `FOG_MODE_DEPTH` so shaded foreground streets stay clear while haze gathers behind them.
 - `moon_energy`: positive value enables `rig.moon` (`DirectionalLight3D`, `SKY_MODE_LIGHT_ONLY`, zero specular, orthogonal 90 m shadow setup, shadows off by default until caller enables `rig.moon.shadow_enabled = true`). Never shines alongside the sun.
 - `city_way`: normalized XZ `Vector2` pointing toward the brightest city horizon dome glow (defaults to `(1, 0)`).
 - `rig.opens` (default `1.0`) opens night exposure where few street lamps stand near (`roadside/lamps.gd` `exposure_open()` supplies it from the same lamp list); `rig.closed_white` (default `0.0`) overrides `tonemap_agx_white` under overcast daylight.
+- `rig.lens` multiplies the final exposure with or without grading. Restore `1.0` after the shot. Zero closes the lens, negatives clamp to zero and values above one brighten the scene.
+- A missing `tint` or `high` is white, other missing colours are black. A number in just one row holds across the interval. A single constant row needs no `sun`. Grading leaves the base exposure, cloud amount and haze intact. `sun_light()` reports the actual directional light energy after grading.
+- `behind` is a linear RGB triple, either an array or a Vector3. Negative components clamp to zero and highlights can exceed one. For cloud cover `c` clamped to 0–1, the horizon glow is `(city + behind * (1 - c)²) * (1 + 0.7 * c)`.
 - **Compatibility (`gl_compatibility`)**: uses `Image.FORMAT_RGBA8` instead of `FORMAT_RGBAH` for the 1D colour-correction LUT so WebGL 2 / GLES3 renders cleanly; all other settings work in both Forward+ and Compatibility.
 
 ## The dark at the foot of things

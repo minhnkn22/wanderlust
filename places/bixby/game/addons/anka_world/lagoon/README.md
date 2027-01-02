@@ -21,6 +21,8 @@ Off by default so `still.gdshader` and `strand.gdshader` compile unchanged unles
 ```gdscript
 lakes.reflections = true       # before open(): planar mirror + skyline/lamp open-air fallback, Cox-Munk sun/moon path, daylight-gated caustics, night desaturation
 lakes.detailed_shore = true    # before open(): uneven wet-wash waterline, shining film, optional trodden sand & shell/foam line
+lakes.ripple_octaves = 7       # optional before open(): wave octaves (default 13, clamped 3..13) with amplitude scaled to preserve total slope variance
+lakes.sky_rays = 3             # optional before open(): open-air reflection rays when reflections=true (default 5, clamped 1..5)
 lakes.open("res://data/shores.glb.bin", kinds, "res://assets/scans")
 lakes.set_water_layer(Mirror.SELF)
 lakes.bind_rig(rig)
@@ -29,6 +31,7 @@ lakes.bind_sand(sand_relief, dry_low, dry_high)     # for sandy shores with shor
 lakes.light(rig, town_tone, window_glow, evening_wind, balance, city, city_way, dusk)
 ```
 
+- Fewer ripples span the original wavelength range. Even sky budgets give both middle rays the full sky calculation and equal weight. Odd budgets use one full sky ray.
 - `lakes.water_places()` extracts `[{"faces", "level", "look"}, ...]` for `environment/mirror.gd` `setup()`.
 - `lakes.light(rig, town_tone, window_glow, ...)` automatically reads `rig.balance`, `rig.city_glow`, `rig.city_way` and `rig.dusk_glow` when omitted, so places using `LightRig` grading do not need to pass them manually.
 - When `anka_mirror_on > 0.5`, water reflects the live planar mirror (`environment/mirror.gdshaderinc`). When the mirror is off or another surface holds it, water reflects 5 sky/cloud rays blended with the building horizon ring (`skyline.picture`) and draws directional lamp streaks (`skyline.lamps`) at night.

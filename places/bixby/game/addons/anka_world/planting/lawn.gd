@@ -74,7 +74,7 @@ func setup(map: Texture2D, town: Vector4, more := {}) -> void:
 static func _card() -> ArrayMesh:
 	var at := PackedVector3Array()
 	var uv := PackedVector2Array()
-	for c: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+	for c: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
 		at.append(Vector3(c.x - 0.5, 1.0 - c.y, 0))
 		uv.append(c)
 	var up := PackedVector3Array()
@@ -85,6 +85,7 @@ static func _card() -> ArrayMesh:
 	data[Mesh.ARRAY_VERTEX] = at
 	data[Mesh.ARRAY_NORMAL] = up
 	data[Mesh.ARRAY_TEX_UV] = uv
+	data[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
 	return mesh

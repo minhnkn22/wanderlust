@@ -568,24 +568,31 @@ vec2 anka_facet(vec2 m, float slope, vec2 size) {
 	return slope * (abs(p.x) > abs(p.y) ? vec2(sign(p.x), 0.0) : vec2(0.0, sign(p.y)));
 }
 
+// One of the two sets of bills, `nth` 0 or 1.
+void anka_bill(inout vec3 color, vec2 along, float high, float pixel, float nth) {
+	vec2 cell = vec2(0.62, 0.8), q = (vec2(along.x + nth * 0.31, high - 0.7 + nth * 0.2)) / cell;
+	vec2 id = floor(q), dice = vec2(anka_dice(id + 3.0 + nth * 9.0), anka_dice(id + 11.0 + nth * 9.0));
+	// They come in clusters.
+	if (dice.x > anka_front_bills * smoothstep(0.45, 0.8, anka_soft(vec2(along.x * 0.21, nth * 4.0)))) return;
+	vec2 size = mix(vec2(0.10, 0.07), vec2(0.21, 0.29), dice.y);
+	vec2 at = (fract(q) - 0.5) * cell - (vec2(dice.y, dice.x) - 0.5) * 0.12;
+	at = vec2(at.x + at.y * (dice.x - 0.5) * 0.2, at.y);
+	vec2 off = abs(at) - size;
+	if (max(off.x, off.y) > 0.0) return;
+	vec3 paper = mix(vec3(0.62, 0.60, 0.55), 0.25 + 0.5 * vec3(anka_dice(id + 21.0), anka_dice(id + 22.0), anka_dice(id + 23.0)), step(0.5, dice.y) * 0.7);
+	float line = step(0.45, fract(at.y / 0.035)) * step(abs(at.x), size.x * 0.8) * step(at.y, size.y * 0.55);
+	float torn = smoothstep(0.25, 0.3, anka_soft(along * 9.0 + id));
+	color = mix(color, paper * mix(1.0, 0.45, line * step(pixel, 0.012) + 0.35 * line * step(0.012, pixel)), torn * 0.9);
+}
+
 // Bills and stencils, at the height of a hand, where a wall offers nothing else. `high`: metres over the ground.
+// Two calls and no loop: with `for (int i = 0; i < 2; i++)` around them, the depth-only and the shadow program of a wall linked in Chrome
+// (ANGLE over an NVIDIA driver, WebGL 2) and then drew nothing, without any error. Godot leaves this text in those programs, where it has
+// no effect, and draws the colour of a wall without writing depth: so near walls were painted over by whatever lay behind them.
 void anka_bills(inout vec3 color, vec2 along, float high, float pixel) {
 	if (anka_front_bills <= 0.0 || high < 0.7 || high > 2.3 || pixel > 0.05) return;
-	for (int i = 0; i < 2; i++) {
-		vec2 cell = vec2(0.62, 0.8), q = (vec2(along.x + float(i) * 0.31, high - 0.7 + float(i) * 0.2)) / cell;
-		vec2 id = floor(q), dice = vec2(anka_dice(id + 3.0 + float(i) * 9.0), anka_dice(id + 11.0 + float(i) * 9.0));
-		// They come in clusters.
-		if (dice.x > anka_front_bills * smoothstep(0.45, 0.8, anka_soft(vec2(along.x * 0.21, float(i) * 4.0)))) continue;
-		vec2 size = mix(vec2(0.10, 0.07), vec2(0.21, 0.29), dice.y);
-		vec2 at = (fract(q) - 0.5) * cell - (vec2(dice.y, dice.x) - 0.5) * 0.12;
-		at = vec2(at.x + at.y * (dice.x - 0.5) * 0.2, at.y);
-		vec2 off = abs(at) - size;
-		if (max(off.x, off.y) > 0.0) continue;
-		vec3 paper = mix(vec3(0.62, 0.60, 0.55), 0.25 + 0.5 * vec3(anka_dice(id + 21.0), anka_dice(id + 22.0), anka_dice(id + 23.0)), step(0.5, dice.y) * 0.7);
-		float line = step(0.45, fract(at.y / 0.035)) * step(abs(at.x), size.x * 0.8) * step(at.y, size.y * 0.55);
-		float torn = smoothstep(0.25, 0.3, anka_soft(along * 9.0 + id));
-		color = mix(color, paper * mix(1.0, 0.45, line * step(pixel, 0.012) + 0.35 * line * step(0.012, pixel)), torn * 0.9);
-	}
+	anka_bill(color, along, high, pixel, 0.0);
+	anka_bill(color, along, high, pixel, 1.0);
 }
 
 

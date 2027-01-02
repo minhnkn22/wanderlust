@@ -31,7 +31,7 @@ Words in `over` replace single values. A list, or a choice such as `kinds` and `
 | Part | Holds |
 | --- | --- |
 | `town` | What `tools/streets/rules.json` should guess here: storeys, widths |
-| `ground` | `rows` for `paving/`, `broad`, `paint`, how often a street was dug up (`mended`), long cracks and sealed seams (`cracks`), what plain ground is (`wild`, `near_house`) |
+| `ground` | `rows` for `paving/`, `broad`, `paint`, how often a street was dug up (`mended`), how dark and how light the filled places may be (`mends`, two numeric multipliers such as `[0.85, 1.05]`, also in `apply_over()`. Malformed pairs are ignored.), long cracks and sealed seams (`cracks`), what plain ground is (`wild`, `near_house`) |
 | `walls` | `skins`, `palettes`, `kinds` and `styles` for `fronts/`. `choose` says by height, area, use and number of fronts which house gets which style. `vary` and `differ` make several tins of every paint. `weather`, `bills`, `across`. `signs`: what is written over shops, in which font and look, and the `trade` that says which goods lie under it (`assets/goods/shops`) |
 | `plants` | Which of the plants in `assets/finish/PACK` stand along streets, in yards and in tubs, how far apart |
 | `grounds` | Edges, gates, courts and trees of schools, temples and the like by kind: [tools/grounds](../../../tools/grounds/README.md) |

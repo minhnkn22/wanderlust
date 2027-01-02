@@ -59,7 +59,7 @@ Without it a place looks the same and the card holds three to four times as much
 - before an export, which takes `data/pictures` and `.godot/imported/` along,
 - after a new or changed scan, plant, cast of people, shelf of goods, vehicle or mounted place, and after an engine update that brings any of those. Maps, streets and fronts do not matter.
 
-`pack.gd` also walks every mounted place under `res://places/<id>/`, packs its `*.leaf.bin` foliage sheets into `data/pictures`, ensures every image's `.import` sidecar matches `place.package.json`'s optional `"pictures"` rules (defaulting to VRAM compression with mipmaps), and runs Godot `--import` when any `.import` sidecar was updated or has not yet built its compressed `.ctex`. `packed.py` checks both `data/pictures/packed.json` and mounted place `.import` sidecars.
+`pack.gd` also walks every mounted place under `res://places/<id>/`, packs its `*.leaf.bin` foliage sheets into `data/pictures`, ensures every image's `.import` sidecar matches `place.package.json`'s optional `"pictures"` rules (defaulting to VRAM compression with mipmaps), and runs Godot `--import` when any `.import` sidecar was updated or has not yet built its compressed `.ctex`. For stripped exports, keep `packed.json` beside the `.bin` files. `Pictures` reads source hashes there only when raw files are absent. A missing or malformed entry falls back to the normal image loader, which needs the raw file. `packed.py` checks both `data/pictures/packed.json` and mounted place `.import` sidecars.
 
 The first time takes some four seconds for each million pixels: two minutes for a quarter of Saigon and nine for Ocean Park, on four cores that others used as well. After that only what is new is packed. A game started from the editor's program without it says so once.
 
@@ -142,10 +142,10 @@ views can still differ because of those conditions.
 | `web/own.mjs` | Packs are owned once without a copy, evicted with `ArrayBuffer.transfer(0)` on `null`, or mounted on disk via `shelf.js` (`atumMount`). Applied by `pack.mjs` |
 | `web/horizon.js` | What stands behind the houses, for a game in streets (512 bins on desktop, 256 bins + `Float32Array` on phones via `window.atumMobile` or `{ mobile: true }`; opt-in rebuild movement deadband via `horizonStep` / `horizonPad`) |
 | `web/probe.js` | For measuring: what each kind of drawing costs, by leaving it out while the game runs |
-| `web/pack.mjs`, `web/serve.mjs` | Cuts BOM-safe pieces, patches Godot 4.7.2 (`own`, `heap`, `trackFailures`, `connectAudio`), prepends `bridge.js`, optionally unpacks `.gdc` scripts when that shrinks `.br` (`--plain-scripts`), optionally shrinks textures least-coverage-first to fit budgets (`--budget`, `--vram-budget`, `--coverage`), optionally splits volumes (`--volumes`) and strips mobile mips (`--mobile`/`--lighten`), writes incremental Brotli copies, and serves them |
+| `web/pack.mjs`, `web/serve.mjs` | Cuts BOM-safe pieces, patches Godot 4.7.2 (`own`, `heap`, `trackFailures`, `connectAudio`, `serializeSync`), prepends `bridge.js`, optionally unpacks `.gdc` scripts when that shrinks `.br` (`--plain-scripts`), optionally shrinks textures least-coverage-first to fit budgets (`--budget`, `--vram-budget`, `--coverage`), optionally splits volumes (`--volumes`) and strips mobile mips (`--mobile`/`--lighten`), writes incremental Brotli copies, and serves them |
 | `web/publish.mjs` | A page laid out by version (`v-<hash>/`, `part-<hash>/`) with `versions.json` clean-up; `--lean` keeps only `.br` copies; `--shared` moves pack pieces to a shared `p/<20-hex>` pool; `--budget MB` refuses an over-budget first visit before updating `index.html` |
 | `web/steady.js` | Streams pack pieces through a bounded sliding window (6 desktop / 2 phone) with mid-piece resume, single pre-sized buffer (`readPack`), `once()` short-deadline fetch, and versioned Cache Storage (`atumSteady.piece`) |
-| `web/shelf.js` | Phone-only (`window.atumMobile`) IndexedDB piece store with an 80 MiB LRU and synchronous blob-URL reads so large packs stay off RAM |
+| `web/shelf.js` | IndexedDB piece store on mobile and on desktops with `window.atumWeb.shelf === true` with an 80 MiB LRU and synchronous blob-URL reads so large packs stay off RAM |
 | `web/lighten.mjs`, `web/regions.mjs` | Optional Godot 4.7.2 `.pck` v4 chapter splitter and ASTC 4×4 / ETC2 RG11 top-mip stripper, driven by a game's JSON config |
 | `thin.gd` | `godot --headless --path COPY --script .../thin.gd -- res://folder ...`: compresses mesh attributes (40 → 24 B/vertex) and drops `shadow_mesh` on imported `.glb`/`.gltf` scenes in a disposable copy |
 | `web/pack-select.js` | Real WebGL 2 4×4 compressed block upload + draw + `readPixels` probe (`window.atumPack`) that chooses `desktop`, `mobile` or `portable` packs and falls back to `portable` on failure |
@@ -201,7 +201,7 @@ One set of files in `tools/play/web/` serves both an open-world desktop page and
    node tools/play/web/publish.mjs EXPORT SITE --days 30
    node tools/play/web/serve.mjs SITE --port 8020
    ```
-   `pack.mjs` cuts `index.pck` and `boot.pck` into BOM-safe 16 MiB pieces, patches Godot 4.7.2's `index.js` (`own`, `heap`, `trackFailures`, `connectAudio`), prepends `bridge.js` to `index.audio.worklet.js`, and writes incremental `.br` copies. `shell.html` leaves DPR, orientation and `shelf.js` untouched, warms `programs.json` through `ahead.js`, preloads `boot.pck` if present, and loads `index.pck` in a single pre-sized buffer through `steady.js` (6-way sliding window, Cache Storage on `/v-<hash>/`).
+   `pack.mjs` cuts `index.pck` and `boot.pck` into BOM-safe 16 MiB pieces, patches Godot 4.7.2's `index.js` (`own`, `heap`, `trackFailures`, `connectAudio`, `serializeSync`), prepends `bridge.js` to `index.audio.worklet.js`, and writes incremental `.br` copies. `shell.html` leaves DPR, orientation and `shelf.js` untouched, warms `programs.json` through `ahead.js`, preloads `boot.pck` if present, and loads `index.pck` in a single pre-sized buffer through `steady.js` (6-way sliding window, Cache Storage on `/v-<hash>/`).
 
 **Phone page (chapter volumes, disk-backed packs, lighter meshes and textures):**
 
@@ -233,6 +233,7 @@ One set of files in `tools/play/web/` serves both an open-world desktop page and
 | `window.atumWeb` | `bootVolume` | unset | Volume ID preloaded beside `index.pck` and evicted on `window.atumReady()` |
 | `window.atumWeb` | `volumePrefix` | `'/tmp/atum-'` | Emscripten MEMFS path prefix for mounted/evicted chapter volumes (`<prefix><id>.pck`) |
 | `window.atumWeb` | `warmVolumes` | `[]` | Volume IDs that `shelf.js` gently prefetches when mounted |
+| `window.atumWeb` | `shelf` | `false` | Set to `true` to use IndexedDB on desktop without enabling phone controls or changing desktop concurrency. `steady.js` bypasses Cache Storage when the shelf owns pieces. |
 | `window.atumWeb` | `shelfRoom` | `80 MiB` | In-RAM LRU ceiling for `shelf.js` |
 | `window.atumWeb` | `shelfDb` | `'atum-shelf'` | IndexedDB database name for `shelf.js` |
 | `window.atumWeb` | `watchdogMs` | `180000` | Milliseconds without `atumProgress()` before showing `text.slow` and Retry (`0` disables) |

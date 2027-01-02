@@ -2,7 +2,7 @@
 // and lists them in pieces.js (window.atumPieces: file -> [[piece, bytes], ...]).
 // Fetches pieces through a bounded sliding window (6 desktop / 2 phone), verifies
 // exact decoded lengths, resumes mid-piece after stream drops, caches decoded pieces
-// on immutable /v-<hash>/ builds (except when shelf.js owns storage on phones), and
+// on immutable /v-<hash>/ builds (except when shelf.js owns storage), and
 // exposes readPack() to fill a single pre-sized buffer without doubling memory.
 //
 //   atumSteady.broken   how often a piece failed    atumSteady.waits   whether any piece is retrying
@@ -39,7 +39,7 @@
     let store
     try { store = typeof caches !== 'undefined' ? caches : null } catch { return null }
     if (!store) return null
-    // On phones shelf.js stores pieces in IndexedDB; clear Cache Storage copies so storage is not doubled.
+    // When enabled, shelf.js stores pieces in IndexedDB; clear Cache Storage copies so storage is not doubled.
     if (window.atumShelf) {
       cachePromise ??= Promise.resolve().then(() => store.keys()).then((keys) => Promise.all(
         keys.filter((k) => k.startsWith(CACHE_PREFIX)).map((k) => store.delete(k).catch(() => {}))
