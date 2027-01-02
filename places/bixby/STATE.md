@@ -2,7 +2,11 @@
 
 ## All 17 stops playable & King City Supercharger hub · 2 January 2027
 
-All 9 formerly dormant coastal stops (Malibu Pier, Santa Barbara Stearns Wharf, Pismo Beach, Piedras Blancas, Ragged Point Inn, Gorda, King City Supercharger & Diner, Point Lobos, and Santa Cruz West Cliff Lighthouse) are now playable via the shared data-driven `story/places/attraction.gd` runtime (`data/story/attractions/*.json` + Opus-authored `story/places/attractions/*_visual.gd`). Passed all 65 checks in `tests/checks.json` (including new `tests/attractions.gd` 48/48), Chrome WebGL2 checks across all 9 sites, and Claude Opus 5.6's two-pass visual GO ([record](../../records/runs/california-all-attractions/README.md)). Atum World Round 10 (`5561e3a2`, Santa Monica sloped-lawn fix) is noted and queued for the next engine pin.
+All 9 formerly dormant coastal stops (Malibu Pier, Santa Barbara Stearns Wharf, Pismo Beach, Piedras Blancas, Ragged Point Inn, Gorda, King City Supercharger & Diner, Point Lobos, and Santa Cruz West Cliff Lighthouse) are now playable via the shared data-driven `story/places/attraction.gd` runtime (`data/story/attractions/*.json` + Opus-authored `story/places/attractions/*_visual.gd`). Passed all 65 checks in `tests/checks.json` (including new `tests/attractions.gd` 48/48), Chrome WebGL2 checks across all 9 sites, and Claude Opus 5.6's two-pass visual GO ([record](../../records/runs/california-all-attractions/README.md)).
+
+**Queued next:**
+- Pin Atum World Round 12 (`bc7e816d`, which includes Round 10's Santa Monica sloped-lawn fix, Round 11's opt-in browser budgets, and Round 12's `road.exclude_foliage` + `beam_shadows` APIs so our game-side workarounds can be replaced with the shared engine APIs).
+- Add an **Outfit picker** to the traveller chooser (and mid-trip wardrobe switching) so any chosen face can wear any compatible outfit pack independently of face selection.
 
 ## Seventh and eighth rounds of the engine · 2 January 2027
 
