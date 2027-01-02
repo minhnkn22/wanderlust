@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Seventh and eighth rounds of the engine · 2 January 2027
+
+The current playtest is `v-a20965e82c39`, on the private link, pinned to Atum World `b35a4242` ([#157](https://github.com/anka-ventures-labs/atum-world/pull/157) and [#158](https://github.com/anka-ventures-labs/atum-world/pull/158)). Browser saves now mirror synchronously to `localStorage` with serialized IDBFS flushes (`window.atumSyncFS`), Dewey Street holds steady 60 fps (`16.7 ms` p50/p95, `16.8 ms` max), and the pre-recorded shader list is refreshed to `2,079` programs (`0` missed on ordinary start) ([log](DEVELOPMENT_LOG.md), [checks](records/runs/california-eighth-round/README.md)).
+
 ## Sixth round of the engine · 2 January 2027
 
 The current playtest is `v-162d4fd6d029`, on the private link, pinned to Atum World `2dd1484d` ([#155](https://github.com/anka-ventures-labs/atum-world/pull/155) and [#156](https://github.com/anka-ventures-labs/atum-world/pull/156), landed at `9ee30b25`). Cruise control, parking bay selection, charger search, legacy save import, room acoustics and corridor crossings now come from Atum World, with seven regressions caught during the swap fixed upstream ([log](DEVELOPMENT_LOG.md), [checks](records/runs/california-sixth-round/README.md)).

@@ -1,5 +1,9 @@
 # Where the work stands
 
+## Seventh and eighth rounds of the engine · 2 January 2027
+
+Pinned Atum World `b35a4242` ([#157](https://github.com/anka-ventures-labs/atum-world/pull/157), [#158](https://github.com/anka-ventures-labs/atum-world/pull/158)) and refreshed `tools/story_programs.json.xz` (`2,079` programs, `0` missed on ordinary start). All 64 checks of `tests/checks.json`, live IDB-wipe save recovery from `keep.gd`'s `localStorage` mirror, Dewey Street 60 fps (`16.8 ms` max) and Opus's two-pass visual review passed ([record](../../records/runs/california-eighth-round/README.md)). Logged pre-existing `lawn.gdshaderinc` missing-uniform defect (`reads`/`heights`/`level`) upstream to Atum World.
+
 ## Sixth round of the engine · 2 January 2027
 
 Pinned Atum World `2dd1484d` ([#155](https://github.com/anka-ventures-labs/atum-world/pull/155), [#156](https://github.com/anka-ventures-labs/atum-world/pull/156), landed on `main` at `9ee30b25`). Replaced local cruise control, bay approach (`story/approach.gd` removed), progressive bay search, charger selection, legacy save import, room/venue acoustics and corridor crossings with the shared engine implementations. Kept `story/shell.gd`, single-scene streaming lookahead, v1-to-v2 save steps and moving-origin cues local. All 64 checks of `tests/checks.json`, Chrome audio/driving/FPS/save checks and Opus's visual review passed ([record](../../records/runs/california-sixth-round/README.md)).
