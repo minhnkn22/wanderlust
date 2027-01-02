@@ -8,6 +8,8 @@
   ],
   "photo_stop": "santa-cruz",
   "photo_radius": 80.0,
+  "clear_margin": 12.0,
+  "clear_rects": [[-26.0, -4.0, 26.0, 42.0]],
   "origin": {"at": [-311.032, 26.832, 269.92], "forward": [-0.6237, 0.0, 0.7816], "side": -1.0, "offset": 7.5},
   "visual": "res://story/places/attractions/santa_cruz_visual.gd",
   "about": "Measured: the ground under it, sampled over x -30..30 and z -12..40. The highway's pavement reaches z 1.2 and the bluff crowns at 1.24, so the ramp begins at 1.35 and the terrace lies at 1.35. Invented: promenade, walls, trees and the lighthouse's exact sizes. Decks, solids and seats must match santa_cruz_visual.gd.",

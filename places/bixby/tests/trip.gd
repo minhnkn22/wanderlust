@@ -245,9 +245,9 @@ func run() -> void:
 	check(jd.open("res://data/journey.json"), "Fresh journey opens for double-count test")
 	while jd.card_open(): jd.advance_opening()
 	jd.pay_order("sm/bubueys")
-	for _s in 8: # incline .. gorda (arrives on plaskett)
+	for _s in 9: # incline .. gorda + king-city (arrives before mcway)
 		jd.advance_cut()
-	check(jd.active_pin().id == "julia-pfeiffer" and jd.active_pin().stretch == "mcway" and not jd.active_pin().cut and jd.active_pin().allow_cut, "After gorda, next stop is julia-pfeiffer on mcway")
+	check(jd.active_pin().id == "julia-pfeiffer" and jd.active_pin().stretch == "mcway" and not jd.active_pin().cut and jd.active_pin().allow_cut, "After king-city, next stop is julia-pfeiffer on mcway")
 	var dist_at_plaskett := jd.driven_metres
 	# Simulate driving 15,000 m north toward Julia Pfeiffer Burns, save/restore mid-leg, then press N.
 	jd.add_driven_metres(15000.0)

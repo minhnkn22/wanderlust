@@ -790,6 +790,7 @@
       "scene": "sf",
       "cut": false,
       "allow_cut": true,
+      "visit_on_cut": true,
       "leg_metres": 2000.0,
       "stretch": "fort_point",
       "at": [-157.5, 3.6, -139.0],
@@ -1192,7 +1193,7 @@
         },
         {
           "id": "lee",
-          "text": "Talk with Lee above Carmel Bay",
+          "text": "Talk with Lee under the Monterey cypresses",
           "action": "use",
           "done": ["talked lee"]
         }

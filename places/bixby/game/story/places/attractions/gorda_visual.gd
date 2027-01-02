@@ -24,7 +24,7 @@ const LIFT := 10.0
 
 const DECK_Y := 0.35
 const PORCH_Y := 0.70
-const RAMP_Y := 0.07 # the foot of the ramp: the shoulder falls from 0.1 to 0 along it
+const RAMP_Y := 0.17 # the foot of the ramp: clears roadside grass tufts while remaining well within walker step height
 const WAY0 := -2.2 # both sides of the ramp and the step
 const WAY1 := 1.0
 # The store: x and z of its walls, the eaves and the ridge.

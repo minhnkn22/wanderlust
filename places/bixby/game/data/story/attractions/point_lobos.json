@@ -8,6 +8,8 @@
   ],
   "photo_stop": "point-lobos",
   "photo_radius": 75.0,
+  "clear_margin": 11.0,
+  "clear_rects": [[-24.0, -4.0, 24.0, 48.0]],
   "origin": {"at": [-702.418, 25.775, 129.075], "forward": [0.4231, 0.0, -0.9061], "side": -1.0, "offset": 7.5},
   "visual": "res://story/places/attractions/point_lobos_visual.gd",
   "about": "Measured: the ground under it, sampled over x -30..30 and z -12..40; it falls towards -X, so the overlook lies at -0.55 above its highest corner. Invented: trail, platform, trees and boulders. Decks, solids and seats must match point_lobos_visual.gd.",
@@ -75,9 +77,9 @@
       "label": "Talk with Lee",
       "at": [2.6, -0.55, 23.0],
       "lines": [
-        "Every cypress on this headland is bent east by the same salt wind. Half of them have watched Carmel Bay for two hundred years.",
-        "Look straight down into the cove—on clear mornings you can trace the whole kelp forest and spot sea otters floating in the calm.",
-        "From here the coast opens wide around Monterey Bay toward Santa Cruz. Enjoy the quiet before the city."
+        "Every Monterey cypress on this headland is bent east by the same salt wind. Half of them have stood above this reserve for two hundred years.",
+        "Keep following the granite trail past the cypresses and you'll hear the surf breaking into the kelp coves of Carmel Bay just past the point.",
+        "From here the coast opens wide around Monterey Bay toward Santa Cruz. Enjoy the quiet under the trees before the city."
       ]
     }
   ],

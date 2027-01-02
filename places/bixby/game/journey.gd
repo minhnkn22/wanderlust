@@ -690,8 +690,8 @@ func advance_cut() -> Dictionary:
 	var cp_id := str(cp.id)
 	var prev_scene := active_scene
 	var next_scene := str(cp.get("scene", active_scene))
-	# A place that is really there (e.g. a hotel stay) has still to be visited: the cut only leaves out the road to it.
-	var visit := next_scene != prev_scene and not bool(cp.get("cut", false)) and not bool(cp.get("passage", false)) and str(cp.get("rule", "")) != "near"
+	# A place that is really there (e.g. a hotel stay or visit_on_cut) has still to be visited: the cut only leaves out the road to it.
+	var visit := next_scene != prev_scene and (bool(cp.get("visit_on_cut", false)) or (not bool(cp.get("cut", false)) and not bool(cp.get("passage", false)) and not bool(cp.get("allow_cut", false))))
 	# Entering a scene and skipping the approach are two ways of travelling the same leg.
 	var leg_key := "cut:" + cp_id
 	var leg_m := float(cp.get("leg_metres", 0.0))
@@ -790,7 +790,8 @@ func check_proximity(pos: Vector3, stretch_id := "") -> Dictionary:
 
 func _arrival_text(cp: Dictionary) -> String:
 	if cp.get("passage", false): return str(cp.name)
-	var tmpl := str(data.get("texts", {}).get("fort_point", "{name} · {miles} mi travelled · 7 to photograph the bay"))
+	var default_tmpl := "{name} · {miles} mi traveled · 7 to take a photo"
+	var tmpl := str(data.get("texts", {}).get("fort_point", default_tmpl)) if str(cp.id) == "fort-point" else default_tmpl
 	return _fmt(tmpl, {
 		"name": str(cp.get("name", cp.id)),
 		"miles": str(int(round(driven_miles()))),

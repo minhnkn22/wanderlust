@@ -128,6 +128,7 @@ func _finish_setup(host: Node3D, data: Dictionary, frame: Transform3D) -> bool:
 	_register_decks(data)
 	_register_solids(data)
 	_register_points(data)
+	_clear_foliage(data)
 	_spawn_chargers(data)
 	_build_visual(data)
 	_build_lights(data)
@@ -256,6 +257,85 @@ func _register_points(data: Dictionary) -> void:
 	for row in data.get("npcs", []):
 		if row is Dictionary and row.has("id") and row.has("at"):
 			_local_npcs.append(row)
+
+
+func _clear_foliage(data: Dictionary) -> void:
+	if _part == null or _part.get("scene") == null:
+		return
+	var growth = _part.scene.get("growth")
+	if growth == null or not ("_cells" in growth):
+		return
+	var rects := []
+	var margin := float(data.get("clear_margin", 9.0))
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for d in _decks:
+		lo.x = minf(lo.x, float(d.x0))
+		lo.y = minf(lo.y, float(d.z0))
+		hi.x = maxf(hi.x, float(d.x1))
+		hi.y = maxf(hi.y, float(d.z1))
+	for b in data.get("solids", []):
+		if b is Array and b.size() >= 6:
+			lo.x = minf(lo.x, float(b[0]) - float(b[3]) * 0.5)
+			lo.y = minf(lo.y, float(b[2]) - float(b[5]) * 0.5)
+			hi.x = maxf(hi.x, float(b[0]) + float(b[3]) * 0.5)
+			hi.y = maxf(hi.y, float(b[2]) + float(b[5]) * 0.5)
+	for a in _local_spots.values() + _local_anchors.values():
+		lo.x = minf(lo.x, float(a.x))
+		lo.y = minf(lo.y, float(a.z))
+		hi.x = maxf(hi.x, float(a.x))
+		hi.y = maxf(hi.y, float(a.z))
+	if is_finite(lo.x) and is_finite(hi.x):
+		rects.append(Rect2(lo.x - margin, lo.y - margin, (hi.x - lo.x) + margin * 2.0, (hi.y - lo.y) + margin * 2.0))
+	for cr in data.get("clear_rects", []):
+		if cr is Array and cr.size() >= 4:
+			rects.append(Rect2(float(cr[0]), float(cr[1]), float(cr[2]) - float(cr[0]), float(cr[3]) - float(cr[1])))
+	if rects.is_empty():
+		return
+	var inv := transform.affine_inverse()
+	var wlo := Vector2(INF, INF)
+	var whi := Vector2(-INF, -INF)
+	for r: Rect2 in rects:
+		for c: Vector2 in [r.position, Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), r.end]:
+			var wp := transform * Vector3(c.x, 0.0, c.y)
+			wlo.x = minf(wlo.x, wp.x)
+			wlo.y = minf(wlo.y, wp.z)
+			whi.x = maxf(whi.x, wp.x)
+			whi.y = maxf(whi.y, wp.z)
+	var cell_size := 48.0
+	var pad := 16.0
+	var removed := false
+	for cx in range(floori((wlo.x - pad) / cell_size), floori((whi.x + pad) / cell_size) + 1):
+		for cz in range(floori((wlo.y - pad) / cell_size), floori((whi.y + pad) / cell_size) + 1):
+			var key := Vector2i(cx, cz)
+			if not growth._cells.has(key):
+				continue
+			var rows: PackedFloat32Array = growth._cells[key]
+			var kept := PackedFloat32Array()
+			var changed := false
+			for i in range(0, rows.size(), 8):
+				var lx_v := inv * Vector3(rows[i + 1], transform.origin.y, rows[i + 3])
+				var crown := float(rows[i + 6]) * 0.45
+				var hit := false
+				for r: Rect2 in rects:
+					if lx_v.x >= r.position.x - crown and lx_v.x <= r.end.x + crown and lx_v.z >= r.position.y - crown and lx_v.z <= r.end.y + crown:
+						hit = true
+						break
+				if hit:
+					changed = true
+				else:
+					for k in 8: kept.append(rows[i + k])
+			if changed:
+				removed = true
+				if kept.is_empty():
+					growth._cells.erase(key)
+				else:
+					growth._cells[key] = kept
+	if removed:
+		var road := _part.get_parent()
+		if road != null and road.get("_foliage") != null:
+			var world_rect := Rect2(wlo.x + _part.position.x - pad, wlo.y + _part.position.z - pad, (whi.x - wlo.x) + pad * 2.0, (whi.y - wlo.y) + pad * 2.0)
+			road._foliage.forget(world_rect)
 
 
 func _spawn_chargers(data: Dictionary) -> void:

@@ -1316,6 +1316,10 @@ func _setup_car() -> void:
 	ride.arm = 2.6
 	ride.rejoined.connect(_on_rejoined)
 	ride.pull_in_aborted.connect(_on_pull_in_aborted)
+	# In WebGL2 Compatibility mode, the wide 68-deg headlight SpotLight3D cone suffers
+	# severe perspective shadow-map striping across flat ground and facades at night.
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility" and ride.car != null and ride.car.get("lights") != null and ride.car.lights.get("beam") != null:
+		ride.car.lights.beam.shadow_enabled = false
 	_fit_dash()
 
 
