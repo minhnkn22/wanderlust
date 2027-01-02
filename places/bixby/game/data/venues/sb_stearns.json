@@ -1,0 +1,48 @@
+{
+  "id": "south/sb_stearns",
+  "kind": "cafe",
+  "name": "Stearns Wharf Oyster & Coffee",
+  "staff": "Wharf counter",
+  "address": "217 Stearns Wharf",
+  "area": "Santa Barbara",
+  "letter": "S",
+  "scene": "south",
+  "welcome": "Grab a table by the rail and watch the channel.",
+  "action_label": "Order on the wharf",
+  "default_order": ["lemonade", "fish_tacos"],
+  "default_tip": 15,
+  "menu": [
+    {
+      "id": "lemonade",
+      "name": "Coastal Citrus Lemonade",
+      "section": "Drinks",
+      "item": "drink",
+      "price": 475,
+      "detail": "Fresh Santa Barbara Meyer lemon over crushed ice."
+    },
+    {
+      "id": "wharf_coffee",
+      "name": "Iced Espresso Tonic",
+      "section": "Drinks",
+      "item": "coffee",
+      "price": 550,
+      "detail": "Bright double shot poured over chilled tonic."
+    },
+    {
+      "id": "fish_tacos",
+      "name": "Channel Fish Tacos",
+      "section": "Food",
+      "item": "meal",
+      "price": 1350,
+      "detail": "Grilled local rockfish, cabbage slaw and lime crema."
+    },
+    {
+      "id": "chowder",
+      "name": "Wharf Clam Chowder",
+      "section": "Food",
+      "item": "meal",
+      "price": 1100,
+      "detail": "Warm sourdough bowl for the sea breeze."
+    }
+  ]
+}

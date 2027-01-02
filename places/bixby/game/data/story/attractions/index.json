@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "attractions": [
+    "res://data/story/attractions/malibu_pier.json",
+    "res://data/story/attractions/santa_barbara.json",
+    "res://data/story/attractions/pismo.json",
+    "res://data/story/attractions/piedras_blancas.json",
+    "res://data/story/attractions/ragged_point.json",
+    "res://data/story/attractions/gorda.json",
+    "res://data/story/attractions/point_lobos.json",
+    "res://data/story/attractions/santa_cruz.json"
+  ]
+}

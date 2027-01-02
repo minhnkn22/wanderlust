@@ -7,7 +7,16 @@
   "destination": "sf/golden-gate",
   "finish_view": "Golden Gate Bridge · Fort Point",
   "route_miles_reference": 452,
-  "venues": ["res://data/venues/sm_dewey.json", "res://data/venues/sm_bubueys.json", "res://data/venues/sf_golden_gate.json"],
+  "venues": [
+    "res://data/venues/sm_dewey.json",
+    "res://data/venues/sm_bubueys.json",
+    "res://data/venues/sf_golden_gate.json",
+    "res://data/venues/malibu_pier.json",
+    "res://data/venues/sb_stearns.json",
+    "res://data/venues/ragged_lodge.json",
+    "res://data/venues/gorda_store.json",
+    "res://data/venues/king_city_diner.json"
+  ],
   "start": {
     "name": "traveler",
     "hour": 8.1,
@@ -259,13 +268,14 @@
       "stretches": "res://data/through/central",
       "profile": "res://data/through/appearance.json",
       "place": "res://data/place.json",
+      "landmarks": ["res://story/places/coastal_attractions.gd"],
       "latitude": 35.87,
       "start_stretch": "central_000",
       "way": 1,
       "shadows": true,
       "passing": 10,
       "parcels": ["res://assets/cars/wrangler_jk", "res://assets/cars/defender_110", "res://assets/plants/big_sur"],
-      "venues": [],
+      "venues": ["big_sur/gorda_store"],
       "extras": []
     },
     "city": {
@@ -307,7 +317,7 @@
       "stretches": "res://data/through/south",
       "profile": "res://data/through/appearance.json",
       "place": "res://data/place.json",
-      "landmarks": ["res://story/places/malibu_landing.gd", "res://story/places/pier_parking.gd"],
+      "landmarks": ["res://story/places/malibu_landing.gd", "res://story/places/coastal_attractions.gd", "res://story/places/pier_parking.gd"],
       "canopy": "res://assets/plants/southern_coast",
       "latitude": 34.023,
       "wear_start": 13660.52,
@@ -318,7 +328,7 @@
       "passing": 10,
       "charging_post": "res://assets/forecourt/charging_post",
       "parcels": ["res://assets/forecourt/charging_post", "res://assets/cars/wrangler_jk", "res://assets/cars/defender_110", "res://assets/plants/southern_coast", "res://data/story/malibu_landing", "res://data/story/malibu_parking"],
-      "venues": [],
+      "venues": ["south/malibu_pier", "south/sb_stearns", "south/ragged_lodge"],
       "extras": []
     },
     "north": {
@@ -329,6 +339,7 @@
       "stretches": "res://data/through/north",
       "profile": "res://data/through/appearance.json",
       "place": "res://data/place.json",
+      "landmarks": ["res://story/places/coastal_attractions.gd"],
       "latitude": 36.39,
       "start_stretch": "north_000",
       "start_at": [575.07, 71.44, 1531.12],
@@ -339,6 +350,20 @@
       "parcels": ["res://assets/forecourt/charging_post", "res://assets/cars/wrangler_jk", "res://assets/cars/defender_110", "res://assets/plants/big_sur"],
       "venues": [],
       "extras": []
+    },
+    "king_city": {
+      "label": "King City Supercharger",
+      "area": "Salinas Valley",
+      "town": "res://data/story/king_city",
+      "latitude": 36.21,
+      "shadows": true,
+      "looks": "res://story/places/king_city_looks.gd",
+      "parcels": ["res://assets/forecourt/charging_post"],
+      "venues": ["king_city/diner"],
+      "attractions": ["res://data/story/attractions/king_city.json"],
+      "extras": [],
+      "entry_car": [2.25, 0.0, 62.0],
+      "entry_yaw": 0.0
     },
     "sm": {
       "label": "Santa Monica",
@@ -361,6 +386,7 @@
       "road": "res://data/road.json",
       "stretches": "res://data/stretches",
       "place": "res://data/place.json",
+      "landmarks": ["res://story/places/coastal_attractions.gd"],
       "start_stretch": "plaskett",
       "start_at": [220.7, 60.8, 1950.0],
       "fallback_stretch": "point_sur",
@@ -369,7 +395,7 @@
       "shadows": true,
       "passing": 10,
       "parcels": ["res://assets/cars/wrangler_jk", "res://assets/cars/defender_110", "res://assets/plants/big_sur"],
-      "venues": [],
+      "venues": ["big_sur/gorda_store"],
       "extras": []
     },
     "sf": {
@@ -437,6 +463,69 @@
       "hour": 17.27,
       "view": "hood",
       "next": "cross-creek"
+    },
+    "santa-barbara": {
+      "scene": "south",
+      "stretch": "south_038",
+      "at": [1361.622, 16.502, 676.492],
+      "hour": 11.4,
+      "view": "chase",
+      "next": "santa-barbara"
+    },
+    "pismo": {
+      "scene": "south",
+      "stretch": "south_083",
+      "at": [-121.484, 12.588, -498.161],
+      "hour": 18.35,
+      "view": "chase",
+      "next": "pismo"
+    },
+    "piedras-blancas": {
+      "scene": "south",
+      "stretch": "south_109",
+      "at": [-736.196, 5.175, 331.612],
+      "hour": 15.2,
+      "view": "chase",
+      "next": "piedras-blancas"
+    },
+    "ragged-point": {
+      "scene": "south",
+      "stretch": "south_114",
+      "at": [-472.185, 99.631, -1130.439],
+      "hour": 18.55,
+      "view": "chase",
+      "next": "ragged-point"
+    },
+    "gorda": {
+      "scene": "big_sur",
+      "stretch": "gorda",
+      "at": [591.314, 102.705, 795.6],
+      "hour": 8.4,
+      "view": "chase",
+      "next": "gorda"
+    },
+    "king-city": {
+      "scene": "king_city",
+      "at": [2.25, 0.0, 62.0],
+      "hour": 12.6,
+      "view": "chase",
+      "next": "king-city"
+    },
+    "point-lobos": {
+      "scene": "north",
+      "stretch": "north_004",
+      "at": [-702.418, 25.775, 129.075],
+      "hour": 14.5,
+      "view": "chase",
+      "next": "point-lobos"
+    },
+    "santa-cruz": {
+      "scene": "north",
+      "stretch": "north_026",
+      "at": [-311.032, 26.832, 269.92],
+      "hour": 17.6,
+      "view": "chase",
+      "next": "santa-cruz"
     },
     "mugu": {
       "scene": "south",
@@ -550,20 +639,24 @@
     {
       "id": "cross-creek",
       "name": "Malibu · Cross Creek",
+      "venue": "south/malibu_pier",
       "rule": "near",
       "radius": 180.0,
-      "scene": "sm",
-      "cut": true,
+      "scene": "south",
+      "cut": false,
+      "allow_cut": true,
       "leg_metres": 15000.0,
       "stage": 1
     },
     {
       "id": "santa-barbara",
       "name": "Santa Barbara",
+      "venue": "south/sb_stearns",
       "rule": "near",
       "radius": 180.0,
-      "scene": "sm",
-      "cut": true,
+      "scene": "south",
+      "cut": false,
+      "allow_cut": true,
       "leg_metres": 117045.0,
       "stage": 2
     },
@@ -572,8 +665,9 @@
       "name": "Pismo Beach",
       "rule": "near",
       "radius": 180.0,
-      "scene": "sm",
-      "cut": true,
+      "scene": "south",
+      "cut": false,
+      "allow_cut": true,
       "leg_metres": 160516.0,
       "stage": 3
     },
@@ -582,32 +676,48 @@
       "name": "Piedras Blancas · Elephant Seals",
       "rule": "near",
       "radius": 180.0,
-      "scene": "sm",
-      "cut": true,
+      "scene": "south",
+      "cut": false,
+      "allow_cut": true,
       "leg_metres": 91579.0,
       "stage": 4
     },
     {
       "id": "ragged-point",
       "name": "Ragged Point",
+      "venue": "south/ragged_lodge",
       "rule": "near",
       "radius": 180.0,
-      "scene": "sm",
-      "cut": true,
+      "scene": "south",
+      "cut": false,
+      "allow_cut": true,
       "leg_metres": 18442.0,
       "stage": 5
     },
     {
       "id": "gorda",
       "name": "Gorda",
+      "venue": "big_sur/gorda_store",
       "rule": "near",
       "radius": 180.0,
-      "scene": "big_sur",
-      "stretch": "plaskett",
-      "at": [220.7, 60.8, 1950.0],
       "letter": "G",
-      "cut": true,
+      "cut": false,
+      "allow_cut": true,
       "leg_metres": 18464.0,
+      "stage": 6
+    },
+    {
+      "id": "king-city",
+      "name": "King City Supercharger",
+      "venue": "king_city/diner",
+      "rule": "near",
+      "radius": 90.0,
+      "scene": "king_city",
+      "at": [3.1, 0.0, 37.0],
+      "letter": "K",
+      "cut": false,
+      "allow_cut": true,
+      "leg_metres": 48000.0,
       "stage": 6
     },
     {
@@ -643,7 +753,9 @@
       "name": "Point Lobos · Highway 1",
       "rule": "near",
       "radius": 180.0,
-      "cut": true,
+      "scene": "north",
+      "cut": false,
+      "allow_cut": true,
       "leg_metres": 17516.0,
       "stage": 9
     },
@@ -652,7 +764,9 @@
       "name": "Santa Cruz",
       "rule": "near",
       "radius": 180.0,
-      "cut": true,
+      "scene": "north",
+      "cut": false,
+      "allow_cut": true,
       "leg_metres": 78274.0,
       "stage": 10
     },
@@ -676,6 +790,7 @@
       "scene": "sf",
       "cut": false,
       "allow_cut": true,
+      "visit_on_cut": true,
       "leg_metres": 2000.0,
       "stretch": "fort_point",
       "at": [-157.5, 3.6, -139.0],
@@ -827,23 +942,27 @@
       "caption": "Wind off the water, white planks underfoot, and Santa Monica Bay curving south behind me.",
       "name": "Malibu",
       "checkpoint": "cross-creek",
-      "playable": false,
+      "scene": "south",
+      "stretch": "south_004",
+      "venue": "south/malibu_pier",
+      "playable": true,
+      "when": ["at_scene south"],
       "steps": [
         {
           "id": "water",
           "text": "Walk across the sand to the water",
-          "done": ["near_spot malibu_water 12"]
+          "done": ["near_spot malibu_water 14"]
         },
         {
           "id": "pier",
           "text": "Walk out onto Malibu Pier",
-          "done": ["near_spot malibu_pier 15"]
+          "done": ["near_spot malibu_pier 16"]
         },
         {
           "id": "brew",
           "text": "Get a cold brew and sit by the sea",
           "action": "order",
-          "done": ["sipped", "sat"]
+          "done": ["paid south/malibu_pier", "sat south/malibu_pier", "sipped south/malibu_pier"]
         }
       ]
     },
@@ -853,24 +972,28 @@
       "caption": "For once the car stood still while the deck gently rocked above the kelp.",
       "name": "Santa Barbara",
       "checkpoint": "santa-barbara",
-      "playable": false,
+      "scene": "south",
+      "stretch": "south_038",
+      "venue": "south/sb_stearns",
+      "playable": true,
+      "when": ["at_scene south"],
       "steps": [
         {
           "id": "table",
-          "text": "Find a table on the wharf",
-          "action": "sit",
-          "done": ["sat"]
+          "text": "Order on Stearns Wharf and find a table",
+          "action": "order",
+          "done": ["paid south/sb_stearns", "sat south/sb_stearns"]
         },
         {
           "id": "drink",
           "text": "Have a drink and a bite",
           "action": "sip",
-          "done": ["sipped"]
+          "done": ["sipped south/sb_stearns"]
         },
         {
           "id": "rest",
-          "text": "Take a short rest",
-          "done": ["rested"]
+          "text": "Take a short rest by the channel",
+          "done": ["rested santa-barbara"]
         }
       ]
     },
@@ -880,17 +1003,20 @@
       "caption": "I stayed for one more set of waves, then one more.",
       "name": "Pismo Beach",
       "checkpoint": "pismo",
-      "playable": false,
+      "scene": "south",
+      "stretch": "south_083",
+      "playable": true,
+      "when": ["at_scene south"],
       "steps": [
         {
           "id": "arrive",
           "text": "Pull over by Pismo Beach",
-          "done": ["near_stop pismo"]
+          "any": [["near_stop pismo"], ["stamped pismo"]]
         },
         {
           "id": "surf",
-          "text": "Listen to the surf at sunset",
-          "done": ["at_sunset", "near_stop pismo"]
+          "text": "Walk the dune boardwalk and listen to the surf",
+          "done": ["near_spot pismo_surf 12", "at_sunset"]
         }
       ]
     },
@@ -900,16 +1026,19 @@
       "caption": "Low barks echoing off the cliffs and cold Pacific wind coming straight off the point.",
       "name": "Piedras Blancas",
       "checkpoint": "piedras-blancas",
-      "playable": false,
+      "scene": "south",
+      "stretch": "south_109",
+      "playable": true,
+      "when": ["at_scene south"],
       "steps": [
         {
           "id": "seals",
           "text": "Walk to the elephant seal lookout",
-          "done": ["near_spot piedras_lookout 15"]
+          "done": ["near_spot piedras_lookout 12"]
         },
         {
           "id": "nora",
-          "text": "Watch the elephant seal rookery",
+          "text": "Talk with Nora above the rookery",
           "action": "use",
           "done": ["talked nora"]
         }
@@ -921,18 +1050,22 @@
       "caption": "The southern edge of Big Sur, with the road climbing into dark coastal cliffs ahead.",
       "name": "Ragged Point",
       "checkpoint": "ragged-point",
-      "playable": false,
+      "scene": "south",
+      "stretch": "south_114",
+      "venue": "south/ragged_lodge",
+      "playable": true,
+      "when": ["at_scene south"],
       "steps": [
         {
           "id": "bluff",
           "text": "Walk the bluff trail at last light",
-          "done": ["near_spot ragged_bluff 15"]
+          "done": ["near_spot ragged_bluff 12"]
         },
         {
           "id": "lodge",
           "text": "Check in and sleep at the lodge",
           "action": "use",
-          "done": ["slept ragged_lodge"]
+          "done": ["checked_in south/ragged_lodge", "slept south/ragged_lodge"]
         }
       ]
     },
@@ -942,18 +1075,19 @@
       "caption": "A damp windshield, redwoods above the mist, and the sea far below.",
       "name": "Gorda",
       "checkpoint": "gorda",
-      "playable": false,
+      "venue": "big_sur/gorda_store",
+      "playable": true,
       "steps": [
         {
           "id": "morning",
           "text": "Step out into the morning light at Gorda",
-          "done": ["near_stop gorda"]
+          "done": ["near_spot gorda_overlook 12"]
         },
         {
           "id": "supply",
           "text": "Pick up supplies for the road ahead",
-          "action": "use",
-          "done": ["serviced gorda"]
+          "action": "order",
+          "done": ["paid big_sur/gorda_store"]
         }
       ]
     },
@@ -962,24 +1096,28 @@
       "guide": ["Salinas Valley", "Time for a charge. Stop at the King City hub, plug in, and grab lunch while the battery fills."],
       "caption": "Strange to sit down to lunch with warm valley air and no ocean in earshot.",
       "name": "King City Supercharger",
-      "playable": false,
+      "checkpoint": "king-city",
+      "scene": "king_city",
+      "venue": "king_city/diner",
+      "playable": true,
+      "when": ["at_scene king_city"],
       "steps": [
         {
           "id": "hub",
-          "text": "Head inland to King City Supercharger",
-          "done": ["near_stop king-city"]
+          "text": "Pull into King City Supercharger",
+          "any": [["at_scene king_city"], ["near_stop king-city"]]
         },
         {
           "id": "plug",
           "text": "Plug the car in at a post",
           "action": "use",
-          "done": ["charging"]
+          "done": ["charged king-city"]
         },
         {
           "id": "eat",
-          "text": "Have something to eat while it charges",
+          "text": "Have something to eat at the diner",
           "action": "eat",
-          "done": ["ate"]
+          "done": ["paid king_city/diner", "ate king_city/diner"]
         }
       ]
     },
@@ -1039,20 +1177,23 @@
     },
     {
       "id": "point-lobos",
-      "guide": ["Point Lobos", "Walk the headland trail under wind-twisted Monterey cypresses and look out across the clear green coves."],
-      "caption": "Cypress shade, bright kelp beds below, and Carmel Bay opening to the north.",
+      "guide": ["Point Lobos", "Walk the granite headland trail under wind-twisted Monterey cypresses on the edge of the coastal reserve."],
+      "caption": "Salt-bent cypress shade, granite outcrops, and the surf of Carmel Bay carrying past the point.",
       "name": "Point Lobos",
       "checkpoint": "point-lobos",
-      "playable": false,
+      "scene": "north",
+      "stretch": "north_004",
+      "playable": true,
+      "when": ["at_scene north"],
       "steps": [
         {
           "id": "cypress",
           "text": "Walk under the cypresses",
-          "done": ["near_spot point_lobos_trail 15"]
+          "done": ["near_spot point_lobos_trail 12"]
         },
         {
           "id": "lee",
-          "text": "Take in the view across Carmel Bay",
+          "text": "Talk with Lee under the Monterey cypresses",
           "action": "use",
           "done": ["talked lee"]
         }
@@ -1064,17 +1205,20 @@
       "caption": "From West Cliff you can watch the lines of swell marching in long before they break.",
       "name": "Santa Cruz",
       "checkpoint": "santa-cruz",
-      "playable": false,
+      "scene": "north",
+      "stretch": "north_026",
+      "playable": true,
+      "when": ["at_scene north"],
       "steps": [
         {
           "id": "cliff",
           "text": "Pull over along West Cliff",
-          "done": ["near_stop santa-cruz"]
+          "any": [["near_stop santa-cruz"], ["stamped santa-cruz"]]
         },
         {
           "id": "sea",
-          "text": "Take one last long look at the sea",
-          "done": ["near_stop santa-cruz", "looked"]
+          "text": "Walk to the lighthouse bluff and look at the sea",
+          "done": ["near_spot west_cliff 14", "looked"]
         }
       ]
     },

@@ -291,6 +291,11 @@ func use_service(stop: Dictionary, need_id := "") -> Dictionary:
 		last_notice = str(ch.get("message", ""))
 		ch["action"] = "charge"
 		ch["gained"] = bool(ch.get("ok", false))
+		if ch.get("ok", false):
+			line.set_fact("charged", true)
+			if str(stop.get("stop_id", "")) != "":
+				line.set_fact("charged." + str(stop.stop_id), true)
+			line.look()
 		return ch
 	if target == r_need:
 		var before_r := float(trip.needs.get(r_need, 100.0))
@@ -433,7 +438,17 @@ func _ask_line(words: PackedStringArray) -> bool:
 		"at_scene":
 			return words.size() >= 2 and active_scene == words[1]
 		"charging":
-			return trip.is_charging()
+			return trip.is_charging() or line.has_fact("charged")
+		"charged":
+			return trip.is_charging() or line.has_fact("charged") if words.size() < 2 else (trip.is_charging() or line.has_fact("charged." + words[1]))
+		"slept":
+			return line.has_fact("slept." + words[1]) if words.size() >= 2 else line.has_fact("slept")
+		"rested":
+			return line.has_fact("rested." + words[1]) if words.size() >= 2 else line.has_fact("rested")
+		"talked":
+			return words.size() >= 2 and line.has_fact("talked." + words[1])
+		"serviced":
+			return words.size() >= 2 and (line.has_fact("serviced." + words[1]) or paid_venues.has(words[1]))
 		"photo_at":
 			return words.size() >= 2 and line.has_fact("photo_at." + words[1])
 	if world_ask.is_valid():
@@ -481,13 +496,19 @@ func _reconcile_line_from_stamps() -> void:
 		if cid != "dewey" and bool(preview_stamps.get(cid, false)):
 			any_after_origin = true
 			break
-	for s: Dictionary in line.stops:
+	var last_stamped_idx := -1
+	for i in line.stops.size():
+		var cp_id := str(line.stops[i].get("checkpoint", ""))
+		if cp_id != "" and bool(preview_stamps.get(cp_id, false)):
+			last_stamped_idx = i
+	for i in line.stops.size():
+		var s: Dictionary = line.stops[i]
 		var sid := str(s.id)
 		var cp_id := str(s.get("checkpoint", ""))
 		if cp_id == "dewey":
 			if any_after_origin:
 				line.complete_stop(sid, false)
-		elif cp_id != "" and bool(preview_stamps.get(cp_id, false)):
+		elif (cp_id != "" and bool(preview_stamps.get(cp_id, false))) or i < last_stamped_idx:
 			_complete_dormant_before(sid)
 			line.complete_stop(sid, false)
 			_complete_trailing_dormant(sid)
@@ -631,8 +652,11 @@ func active_pin() -> Dictionary:
 		out.name = str(v.get("name", out.name))
 		out.letter = str(v.get("letter", out.letter))
 		out.kind = str(v.get("kind", ""))
-		out.scene = str(v.get("scene", out.scene))
-		out.at = _vec3(v.get("door", v.get("at", [])))
+		if str(v.get("scene", "")) != "":
+			out.scene = str(v.get("scene", out.scene))
+		var vat := _vec3(v.get("door", v.get("at", [])))
+		if vat.is_finite():
+			out.at = vat
 	# Metres of another town say nothing here.
 	out.elsewhere = out.scene != active_scene
 	if out.elsewhere:
@@ -666,8 +690,8 @@ func advance_cut() -> Dictionary:
 	var cp_id := str(cp.id)
 	var prev_scene := active_scene
 	var next_scene := str(cp.get("scene", active_scene))
-	# A place that is really there has still to be visited: the cut only leaves out the road to it.
-	var visit := next_scene != prev_scene and not bool(cp.get("cut", false)) and not bool(cp.get("passage", false))
+	# A place that is really there (e.g. a hotel stay or visit_on_cut) has still to be visited: the cut only leaves out the road to it.
+	var visit := next_scene != prev_scene and (bool(cp.get("visit_on_cut", false)) or (not bool(cp.get("cut", false)) and not bool(cp.get("passage", false)) and not bool(cp.get("allow_cut", false))))
 	# Entering a scene and skipping the approach are two ways of travelling the same leg.
 	var leg_key := "cut:" + cp_id
 	var leg_m := float(cp.get("leg_metres", 0.0))
@@ -766,7 +790,8 @@ func check_proximity(pos: Vector3, stretch_id := "") -> Dictionary:
 
 func _arrival_text(cp: Dictionary) -> String:
 	if cp.get("passage", false): return str(cp.name)
-	var tmpl := str(data.get("texts", {}).get("fort_point", "{name} · {miles} mi travelled · 7 to photograph the bay"))
+	var default_tmpl := "{name} · {miles} mi traveled · 7 to take a photo"
+	var tmpl := str(data.get("texts", {}).get("fort_point", default_tmpl)) if str(cp.id) == "fort-point" else default_tmpl
 	return _fmt(tmpl, {
 		"name": str(cp.get("name", cp.id)),
 		"miles": str(int(round(driven_miles()))),
@@ -894,6 +919,10 @@ func sleep_at_venue(venue_id: String, hours := -1.0) -> Dictionary:
 	var res := trip.sleep(dur, is_hotel, breakfast)
 	var msg := ("%s%d%% energy" % ["Breakfast included · " if res.breakfast_served else "Rested · ", roundi(res.energy)])
 	last_notice = msg
+	line.set_fact("slept", true)
+	line.set_fact("slept." + venue_id, true)
+	line.set_fact("rested", true)
+	line.look()
 	res["ok"] = true
 	res["message"] = msg
 	return res
@@ -905,6 +934,8 @@ func rest_in_car(minutes := 0) -> Dictionary:
 	var res := trip.sleep(hours, false, false)
 	var msg := "Rested %d min · %d%% energy" % [roundi(hours * 60.0), roundi(res.energy)]
 	last_notice = msg
+	line.set_fact("rested", true)
+	line.look()
 	res["ok"] = true
 	res["message"] = msg
 	return res
@@ -958,8 +989,11 @@ func pin_for_stop(stop: Dictionary) -> Dictionary:
 		var v: Dictionary = venues[out.venue]
 		out.letter = str(v.get("letter", out.letter))
 		out.kind = str(v.get("kind", ""))
-		out.scene = str(v.get("scene", out.scene))
-		out.at = _vec3(v.get("door", v.get("at", [])))
+		if str(v.get("scene", "")) != "":
+			out.scene = str(v.get("scene", out.scene))
+		var vat := _vec3(v.get("door", v.get("at", [])))
+		if vat.is_finite():
+			out.at = vat
 	out.elsewhere = out.scene != active_scene
 	if out.elsewhere:
 		out.at = Vector3.INF

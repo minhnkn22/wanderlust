@@ -1,5 +1,24 @@
 # Wanderlust development log
 
+## All 17 stops playable & King City Supercharger hub · 2 January 2027
+
+Activated all 9 remaining dormant stops in `places/bixby/game/data/journey.json` so every stop from Santa Monica to San Francisco is playable on foot and by car (including `G` autopilot and `?drive=` direct starts). All 3D architectural/natural scenes and two-pass Chrome visual reviews were produced by Claude Opus 5.6 ([checks](records/runs/california-all-attractions/README.md)).
+
+- **Reusable attraction system (`story/places/attraction.gd` & `story/places/coastal_attractions.gd`):** one authoritative JSON per stop (`data/story/attractions/*.json`) drives walkable decks (with sloped ramps), solid collision boxes, named walking spots (`near_spot`), venue anchors (`order`, `checkin`, `bedside`, `bay`, `yard`), seating (`hands.sit` + short `rested`), interactive docent NPCs (`talked nora` / `talked lee`), Atum `Fixture` charging posts, warm evening lights, photo zones, and automatic procedural road-tree clearing (`_clear_foliage()` filtering `part.scene.growth._cells` and calling `road._foliage.forget()`). Mounts identically on `ProfileRoad` (`south`, `north`, `central`), detailed `Road` (`big_sur`), and standalone `Town` (`king_city`).
+- **Nine newly playable attractions:**
+  1. **Malibu Pier (`south_004`):** Malibu Pier Coffee Bar kiosk, ocean-view benches, and west-side beach access ramp to the surf (`malibu_water`, `malibu_pier`, `south/malibu_pier`).
+  2. **Santa Barbara (`south_038`):** Stearns Wharf timber promenade, Spanish-revival café pavilion, market-umbrella harbour tables (`south/sb_stearns`).
+  3. **Pismo Beach (`south_083`):** bleached-cedar dune boardwalk, octagonal surf overlook, dune fencing, surfboard rack, benches (`pismo_surf`).
+  4. **Piedras Blancas (`south_109`):** split-rail boardwalk overlook, interpretive wildlife shelter, 26 sculpted northern elephant seals, docent Nora (`piedras_lookout`, `talked nora`).
+  5. **Ragged Point (`south_114`):** Big Sur Gateway arch, wind-bent cypress bluff trail, Ragged Point Inn cliffside lodge check-in & overnight sleep (`ragged_bluff`, `south/ragged_lodge`).
+  6. **Gorda (`big_sur/gorda` + `central_000`):** Gorda Springs General Store, redwood picnic deck, King City turnoff signpost (`gorda_overlook`, `big_sur/gorda_store`).
+  7. **King City Supercharger (`scene: "king_city"`):** dedicated Salinas Valley hub scene reusing the compact drivable town layout with warm Salinas Valley materials (`king_city_looks.gd`), 8 glowing Atum `charging_post` stalls under a solar canopy, Salinas Valley Diner & patio (`king_city/diner`), connected via a non-intrusive detour from Gorda and northbound return onto Big Sur toward McWay Falls.
+  8. **Point Lobos (`north_004`):** 8 gnarled Monterey cypresses, granite outcrops, cedar trailhead platform, naturalist Lee (`point_lobos_trail`, `talked lee`).
+  9. **Santa Cruz (`north_026`):** West Cliff promenade, benches, Mark Abbott Memorial Lighthouse / Surfing Museum with glowing dusk beacon (`west_cliff`).
+- **Two visual faults caught by Opus in Chrome and fixed before GO:** procedural road trees growing through Point Lobos and Santa Cruz (fixed cleanly via `Attraction._clear_foliage()`), and dark WebGL2 headlight shadow-map striping at King City and Bush Street at night (fixed by disabling shadows on the wide 68° low-beam cone in `gl_compatibility` mode in `story.gd`). Both are candidates for Atum World upstream extraction (`profile_land.gd` exclusion rects and `lights.gd` Compatibility shadow handling).
+
+Lesson: procedural road vegetation (`profile_land.gd` / `profile_verge.gd`) must respect landmark exclusion rectangles with crown margins, and wide low-beam `SpotLight3D` cones in WebGL2 Compatibility produce severe shadow-map striping unless shadowed off or heavily biased.
+
 ## Seventh and eighth rounds of the engine · 2 January 2027
 
 Updated California to Atum World `b35a4242` ([#157](https://github.com/anka-ventures-labs/atum-world/pull/157), [#158](https://github.com/anka-ventures-labs/atum-world/pull/158)). Released on the private link as `v-a20965e82c39` ([checks](records/runs/california-eighth-round/README.md)).

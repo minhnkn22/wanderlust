@@ -1,0 +1,14 @@
+{
+  "id": "south/ragged_lodge",
+  "kind": "hotel",
+  "name": "Ragged Point Inn",
+  "staff": "Lodge host",
+  "address": "19019 Cabrillo Hwy",
+  "area": "Ragged Point",
+  "letter": "R",
+  "scene": "south",
+  "breakfast": true,
+  "welcome": "Ragged Point Inn · Here's your cabin key. Rest up before Big Sur.",
+  "approach": "Ragged Point Inn · Check in at the veranda",
+  "action_label": "Check in at the lodge"
+}

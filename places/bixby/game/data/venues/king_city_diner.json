@@ -1,0 +1,50 @@
+{
+  "id": "king_city/diner",
+  "kind": "cafe",
+  "name": "Salinas Valley Diner",
+  "staff": "Diner counter",
+  "address": "620 Broadway St · King City",
+  "area": "King City",
+  "letter": "K",
+  "scene": "king_city",
+  "at": [13.4, 0.15, 57.5],
+  "bay": [3.1, 0.0, 37.0],
+  "welcome": "Plugged in outside? Grab a booth or a patio table while you charge.",
+  "action_label": "Order at the diner",
+  "default_order": ["valley_burger", "iced_tea"],
+  "default_tip": 15,
+  "menu": [
+    {
+      "id": "valley_burger",
+      "name": "Salinas Valley Cheeseburger",
+      "section": "Grill",
+      "item": "meal",
+      "price": 1250,
+      "detail": "Double griddled patty, sharp cheddar, crisp lettuce and fries."
+    },
+    {
+      "id": "club_melt",
+      "name": "Highway 101 Club Melt",
+      "section": "Grill",
+      "item": "meal",
+      "price": 1175,
+      "detail": "Toasted sourdough, smoked turkey, bacon and avocado."
+    },
+    {
+      "id": "iced_tea",
+      "name": "Fresh Brewed Iced Tea",
+      "section": "Drinks",
+      "item": "tea",
+      "price": 375,
+      "detail": "Cold sweet or unsweetened tea with a lemon wedge."
+    },
+    {
+      "id": "berry_shake",
+      "name": "Strawberry Valley Shake",
+      "section": "Drinks",
+      "item": "smoothie",
+      "price": 650,
+      "detail": "Thick milkshake made with local Salinas strawberries."
+    }
+  ]
+}

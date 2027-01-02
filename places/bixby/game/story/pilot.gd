@@ -163,10 +163,13 @@ func _wants_out(task: Dictionary) -> bool:
 	return task.get("kind", "") == "walk" and _game.wayside._far(task.at) < 75.0
 
 
-# Stops with a view of their own are seen on foot; the others through the window.
+# Stops with a view or attraction of their own are seen on foot; the others through the window.
 func _stops_here(task: Dictionary) -> bool:
 	var stop: Dictionary = _game.journey.line.stop_by_id(str(task.get("stop", "")))
-	return _game.road != null and not stop.is_empty() and not stop.get("approach", false) and not str(stop.get("stretch", "")).is_empty()
+	if stop.is_empty() or stop.get("approach", false): return false
+	if _game.road != null and (not str(stop.get("stretch", "")).is_empty() or _game._has_attraction_for(str(stop.id))):
+		return true
+	return false
 
 
 # On the way to a stop it turns into a bay or onto the shoulder rather than stand in the lane.
@@ -177,7 +180,8 @@ func _near_stop(task: Dictionary) -> void:
 	if stop.is_empty() or _game.journey.line.current_stop().get("id", "") != id or str(stop.get("venue", "")) == "" and not _stops_here(task): return
 	var pin: Dictionary = _game.journey.pin_for_stop(stop)
 	if pin.elsewhere or not pin.at.is_finite() or str(pin.stretch) != "" and (_game.road == null or _game.road.here == null or str(pin.stretch) != _game.road.here.id): return
-	var at: Vector3 = _game.journey.town_goal(pin) if str(pin.stretch) == "" else pin.at
+	var bay_at: Vector3 = _game.venue_anchor(str(stop.get("venue", stop.id)), "bay")
+	var at: Vector3 = bay_at if bay_at.is_finite() else (_game.journey.town_goal(pin) if str(pin.stretch) == "" else pin.at)
 	if _game.wayside._far(at) > PARKS_FROM: return
 	var opts := {"continue_to": _game.ride.driver.goal}
 	var way: Dictionary = _game.ride.driver.route_to(at)
@@ -347,7 +351,7 @@ func _there(task: Dictionary) -> void:
 
 func _here(task: Dictionary, dt: float) -> void:
 	match str(task.get("act", "")):
-		"look": _look_round(dt)
+		"look", "rest", "charge": _look_round(dt)
 		"photo":
 			if _turn < 2.2:
 				_face_view(dt)
@@ -370,6 +374,9 @@ func _at_table() -> void:
 		if _ate == "": _tell("eat")
 		_ate = next
 		_do(next, 4.2)
+		return
+	if _game.wayside.task.get("act", "") == "rest":
+		_wait = 0.5
 		return
 	_ate = ""
 	_tell("to_go")

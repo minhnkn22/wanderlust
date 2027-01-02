@@ -275,7 +275,7 @@ func run() -> void:
 	check(scene.keep.trouble == Keep.NEWER and FileAccess.get_file_as_bytes(v3_file) == damaged, "A damaged newer body still protects its slot")
 	scene.free()
 
-	# 6. T stop list: shows all 17 stops, "Start here" only on earned loadable stops, and jumps cleanly.
+	# 6. T stop list: shows all 18 stops (17 coastal + King City), "Start here" only on earned loadable stops, and jumps cleanly.
 	var stops_prefix := base.path_join("story-stops")
 	scene = _open_story(stops_prefix)
 	await process_frame
@@ -285,7 +285,7 @@ func run() -> void:
 	_press(scene, "stops")
 	check(scene.hud.stops_open(), "T opens the stops list")
 	var list0: Array = scene.journey.stop_list()
-	check(list0.size() == 17 and scene.hud.stops_rows.get_child_count() == 17, "Stops list displays all 17 stops (%d rows)" % scene.hud.stops_rows.get_child_count())
+	check(list0.size() == 18 and scene.hud.stops_rows.get_child_count() == 18, "Stops list displays all 18 stops (%d rows)" % scene.hud.stops_rows.get_child_count())
 	check(scene.hud.stop_buttons.has("dewey") and not scene.hud.stop_buttons.has("berkeley") and not scene.hud.stop_buttons.has("bixby"), "At start, only earned loadable stop (dewey) has 'Start here'")
 	# Earn berkeley, the incline that one can drive to, the Malibu turn, and bixby; refresh stops list.
 	scene.journey.preview_stamps["berkeley"] = true

@@ -1,0 +1,79 @@
+{
+  "id": "gorda",
+  "name": "Gorda Springs General Store & Ocean Overlook",
+  "stop": "gorda",
+  "venue": "big_sur/gorda_store",
+  "stretches": ["gorda", "central_000"],
+  "photo_stop": "gorda",
+  "photo_radius": 75.0,
+  "visual": "res://story/places/attractions/gorda_visual.gd",
+  "about": "x runs north along Highway 1, y up from the shoulder, z inland. The store, deck and sign are invented. The ground, the highway and the village houses beside them are the measured ones.",
+  "note": "Moved 15 m north of the measured road point on the detailed stretch: at the point itself the village's own drive comes off the highway and runs through z 0 to 10, and two measured houses stand behind it. Here the shelf is open, and the store fits into the corner of the northern house. On the survey profile the hill rises 0.2 m for each metre inland, so there the store stands 40 m south and 2.5 m nearer the road, with its back in the slope. The ramp meets the shoulder on both.",
+  "stretch_overrides": {
+    "gorda": {
+      "at": [591.314, 102.705, 795.649],
+      "forward": [-0.5692, 0.0, -0.8222],
+      "side": 1.0,
+      "offset": 7.5,
+      "along": 15.0
+    }
+  },
+  "origin": {
+    "at": [302.812, 101.353, 689.351],
+    "forward": [-0.5717, 0.0, -0.8205],
+    "side": 1.0,
+    "offset": 5.0,
+    "along": -40.0,
+    "y_offset": 0.1
+  },
+  "signs": {
+    "store": "GORDA · BIG SUR",
+    "porch": "SPRINGS GENERAL STORE",
+    "turnoff": "KING CITY\nSUPERCHARGER",
+    "wood": "FIREWOOD",
+    "door": "OPEN"
+  },
+  "decks": [
+    {"x0": -2.2, "z0": -0.3, "x1": 1.0, "z1": 1.2, "y": 0.17, "y1": 0.35},
+    {"x0": -4.2, "z0": 1.2, "x1": 9.0, "z1": 4.0, "y": 0.35},
+    {"x0": 3.0, "z0": 4.0, "x1": 9.0, "z1": 4.6, "y": 0.35},
+    {"x0": -2.2, "z0": 3.68, "x1": 1.0, "z1": 4.0, "y": 0.525},
+    {"x0": -5.2, "z0": 4.0, "x1": 3.0, "z1": 6.5, "y": 0.7}
+  ],
+  "solids": [
+    [-1.1, 2.3, 9.9, 8.3, 5.0, 7.0],
+    [-0.65, 1.2, 6.2, 3.1, 1.2, 0.42],
+    [-4.75, 1.3, 6.15, 0.8, 1.3, 0.5],
+    [2.15, 1.2, 6.15, 1.35, 1.1, 0.5],
+    [-3.92, 1.2, 4.14, 2.4, 1.0, 0.14],
+    [2.02, 1.2, 4.14, 1.8, 1.0, 0.14],
+    [5.91, 0.7, 1.28, 6.1, 0.9, 0.12],
+    [8.92, 0.7, 2.9, 0.12, 0.9, 3.4],
+    [4.6, 0.7, 2.35, 1.85, 0.8, 0.8],
+    [7.4, 0.7, 2.35, 1.85, 0.8, 0.8],
+    [-3.75, 0.6, 1.65, 0.5, 0.6, 0.5],
+    [2.3, 0.6, 1.65, 0.5, 0.6, 0.5],
+    [14.27, 1.0, 1.2, 0.5, 4.0, 0.5],
+    [13.73, 1.0, 4.6, 0.5, 4.0, 0.5]
+  ],
+  "spots": {
+    "gorda_overlook": [0.0, 0.35, 3.0]
+  },
+  "anchors": {
+    "order": [-1.0, 0.7, 5.6],
+    "counter": [-0.2, 0.7, 5.6],
+    "yard": [1.9, 0.35, 2.9],
+    "bay": [-4.0, 0.0, -2.5]
+  },
+  "seats": [
+    {"id": "gorda_seat_1", "at": [4.6, 0.8, 3.08], "yaw": 0.0, "approach": [4.6, 0.35, 3.8], "glance": 0.0},
+    {"id": "gorda_seat_2", "at": [7.4, 0.8, 3.08], "yaw": 0.0, "approach": [7.4, 0.35, 3.8], "glance": 0.0}
+  ],
+  "lights": [
+    {"at": [-3.3, 2.5, 5.4], "range": 6.0, "power": 1.0, "color": "#ffb45e"},
+    {"at": [-0.6, 2.35, 5.2], "range": 6.5, "power": 1.1, "color": "#ffb45e"},
+    {"at": [-1.1, 4.75, 5.2], "range": 5.5, "power": 1.2, "color": "#ffc98a"},
+    {"at": [6.0, 2.75, 3.6], "range": 8.0, "power": 0.9, "color": "#ffc278"},
+    {"at": [13.1, 3.5, 2.8], "range": 5.5, "power": 1.1, "color": "#ffe0b4"}
+  ]
+}

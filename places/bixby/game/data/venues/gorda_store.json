@@ -1,0 +1,48 @@
+{
+  "id": "big_sur/gorda_store",
+  "kind": "cafe",
+  "name": "Gorda Springs General Store",
+  "staff": "Storekeeper",
+  "address": "Highway 1 · Gorda",
+  "area": "Gorda",
+  "letter": "G",
+  "scene": "big_sur",
+  "welcome": "Coffee's hot and the highway's clear north through Big Sur.",
+  "action_label": "Pick up road supplies",
+  "default_order": ["road_coffee", "trail_pack"],
+  "default_tip": 10,
+  "menu": [
+    {
+      "id": "road_coffee",
+      "name": "Big Sur Roast Coffee",
+      "section": "Drinks",
+      "item": "coffee",
+      "price": 450,
+      "detail": "Dark roast poured hot for the coastal mist."
+    },
+    {
+      "id": "spring_water",
+      "name": "Coast Range Spring Water",
+      "section": "Drinks",
+      "item": "water",
+      "price": 250,
+      "detail": "Cold bottle for the cliffs ahead."
+    },
+    {
+      "id": "trail_pack",
+      "name": "Highway 1 Trail Provisions",
+      "section": "Supplies",
+      "item": "food",
+      "price": 550,
+      "detail": "Roasted almonds, dried figs and sea-salt crackers."
+    },
+    {
+      "id": "redwood_sandwich",
+      "name": "Gorda Country Sandwich",
+      "section": "Food",
+      "item": "meal",
+      "price": 1250,
+      "detail": "Turkey, cheddar and heirloom tomato on toasted sourdough."
+    }
+  ]
+}

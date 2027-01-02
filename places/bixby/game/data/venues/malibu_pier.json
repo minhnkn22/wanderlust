@@ -1,0 +1,48 @@
+{
+  "id": "south/malibu_pier",
+  "kind": "cafe",
+  "name": "Malibu Pier Coffee Bar",
+  "staff": "Pier barista",
+  "address": "23000 Pacific Coast Hwy",
+  "area": "Malibu",
+  "letter": "M",
+  "scene": "south",
+  "welcome": "Cold brew's fresh — take a seat over the surf.",
+  "action_label": "Order cold brew",
+  "default_order": ["cold_brew"],
+  "default_tip": 15,
+  "menu": [
+    {
+      "id": "cold_brew",
+      "name": "Malibu Cold Brew",
+      "section": "Coffee",
+      "item": "coffee",
+      "price": 550,
+      "detail": "Slow-steeped coastal roast over clear ice."
+    },
+    {
+      "id": "iced_matcha",
+      "name": "Iced Matcha",
+      "section": "Tea",
+      "item": "tea",
+      "price": 625,
+      "detail": "Whisked ceremonial matcha with oat milk."
+    },
+    {
+      "id": "surf_toast",
+      "name": "Avocado Surf Toast",
+      "section": "Food",
+      "item": "meal",
+      "price": 1150,
+      "detail": "Sourdough toast, smashed avocado, sea salt and lemon."
+    },
+    {
+      "id": "sea_salt_chips",
+      "name": "Sea Salt Chips",
+      "section": "Snacks",
+      "item": "food",
+      "price": 325,
+      "detail": "Crisp kettle chips for the pier walk."
+    }
+  ]
+}
