@@ -140,6 +140,9 @@ func _handler_for(stop: Dictionary, step: Dictionary, key: String) -> Callable:
 		var full := "%s/%s" % [str(stop.id), sid]
 		if handlers.has(full):
 			return handlers[full]
+	var kind := str(step.get("kind", ""))
+	if kind != "" and handlers.has("kind:" + kind):
+		return handlers["kind:" + kind]
 	return Callable()
 
 

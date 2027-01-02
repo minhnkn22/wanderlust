@@ -1,5 +1,9 @@
 # Where the work stands
 
+## Sixth round of the engine · 2 January 2027
+
+Pinned Atum World `2dd1484d` ([#155](https://github.com/anka-ventures-labs/atum-world/pull/155), [#156](https://github.com/anka-ventures-labs/atum-world/pull/156), landed on `main` at `9ee30b25`). Replaced local cruise control, bay approach (`story/approach.gd` removed), progressive bay search, charger selection, legacy save import, room/venue acoustics and corridor crossings with the shared engine implementations. Kept `story/shell.gd`, single-scene streaming lookahead, v1-to-v2 save steps and moving-origin cues local. All 64 checks of `tests/checks.json`, Chrome audio/driving/FPS/save checks and Opus's visual review passed ([record](../../records/runs/california-sixth-round/README.md)).
+
 ## What the playtest left over · 2 January 2027
 
 **Doors have a top.** Everything that stops a walker in a venue is two metres high, and the camera went over it: over the café's door, and through the walls beside it. A venue's scene now has a group `Overheads` beside `Solids`, boxes in the same form, and `game/story/shell.gd` gives them to `ground.overheads` ([Atum World #152](https://github.com/anka-ventures-labs/atum-world/pull/152)). Nobody walks into them, and the eye stays below. The café has its front, its arch, its walls above two metres and its ceiling (`make.py place`), the house on Dewey Street the walls over its three doors (`room.py ... plan`). A new venue needs them where a door is. `tests/under_doors.gd` walks the camera through both, with and without.

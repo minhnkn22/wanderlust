@@ -12,6 +12,8 @@ const Atmosphere := preload("atmosphere.gd")
 var latitude: float
 var declination: float
 var hour := 12.0
+## Whole days elapsed since start; advances automatically when `step()`, `next()` or `advance_hours()` crosses midnight.
+var day := 0
 ## Hour on the wall when the sun is highest. Use noon_at() for civil time.
 var noon := 12.0
 ## Minutes that a day would last at full pace. The slow hours come on top.
@@ -57,7 +59,20 @@ func pace() -> float:
 
 func step(dt: float) -> void:
 	if held: return
-	hour = fposmod(hour + dt * 24.0 / (minutes * 60.0) * pace(), 24.0)
+	advance_hours(dt * 24.0 / (minutes * 60.0) * pace())
+
+
+## Monotonic total hours since day 0, 00:00 (for `journey/line.gd` and `regard/schedule.gd`).
+func total_hours() -> float:
+	return day * 24.0 + hour
+
+
+## Advances the clock forward by `hours`, incrementing `day` on every midnight crossing.
+func advance_hours(hours: float) -> void:
+	if hours <= 0.0: return
+	var raw := hour + hours
+	if raw >= 24.0: day += int(floor(raw / 24.0))
+	hour = fposmod(raw, 24.0)
 
 
 func _solar_edges() -> PackedFloat32Array:
@@ -102,6 +117,7 @@ func next() -> void:
 		if at > hour + 0.02:
 			hour = at
 			return
+	day += 1
 	hour = moments()[0]
 
 

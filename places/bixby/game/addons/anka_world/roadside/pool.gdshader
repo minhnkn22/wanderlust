@@ -6,7 +6,11 @@ uniform float night = 0.0;
 uniform vec2 begin = vec2(40.0, 60.0);
 uniform vec3 eye;
 varying float share;
+#ifdef ANKA_POOL_CULL
+void vertex() { share = smoothstep(begin.x, begin.y, distance(MODEL_MATRIX[3].xyz, eye)); if (share <= 0.0) VERTEX = vec3(0.0); }
+#else
 void vertex() { share = smoothstep(begin.x, begin.y, distance(MODEL_MATRIX[3].xyz, eye)); }
+#endif
 void fragment() {
 	float r = length(UV - 0.5) * 2.0;
 	// Inverse square from a head at 1/2.4 of the pool's radius above the ground.

@@ -140,17 +140,29 @@ func open(path: String, from: String) -> bool:
 		if parsed is Dictionary: _manifest = parsed
 	if not _manifest.is_empty():
 		_stage_root = OS.get_temp_dir().path_join("atum-road-%d" % get_instance_id())
-	# Those that are there (local or listed in manifest.json). A list may name one more, which nobody has made yet.
-	list = got
+	# Those that are there (local or listed in manifest.json). A road may hold a partial subset of stretches.
+	var present: Array[bool] = []
+	present.resize(got.size())
 	for i in got.size():
-		if FileAccess.file_exists(from.path_join(got[i].id + "/town/town.json")) or _manifest.has(got[i].id): continue
-		list = got.slice(0, i)
-		break
+		present[i] = FileAccess.file_exists(from.path_join(got[i].id + "/town/town.json")) or _manifest.has(got[i].id)
+	list = []
+	for i in got.size():
+		if not present[i]: continue
+		var entry: Dictionary = got[i].duplicate(true)
+		var ends: Array = entry.get("ends", [])
+		var open_sides := []
+		if i > 0 and not present[i - 1] and ends.size() >= 1:
+			open_sides.append(int(ends[0]))
+		var missing_next: bool = (i + 1 < got.size() and not present[i + 1]) or (i + 1 == got.size() and ends.size() > mini(i, 1))
+		if missing_next:
+			if i == 0 and ends.size() >= 1: open_sides.append(int(ends[0]))
+			elif i > 0 and ends.size() >= 2: open_sides.append(int(ends[1]))
+		if open_sides.size() == 1: entry.open = open_sides[0]
+		elif open_sides.size() > 1: entry.open = open_sides
+		list.append(entry)
 	if list.is_empty():
 		push_error("No stretch of it in " + from)
 		return false
-	# It goes on from there, but not yet.
-	if list[-1].get("ends", []).size() > mini(list.size() - 1, 1): list[-1].open = list[-1].ends[-1]
 	folder = from
 	# Beside those of the game a stretch may bring some, with its own middle.
 	_all_hills = look.get("hills", []).duplicate()

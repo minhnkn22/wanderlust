@@ -171,12 +171,15 @@ func recognised(outfit: String) -> bool:
 	return _described.get(outfit, 0) > 0
 
 
+func _capped(stars: int) -> int:
+	var cap := int(_rules.get("max_stars", 0))
+	return mini(cap, stars) if cap > 0 else stars
+
+
 func alert(stars: int, seconds: float, outfit := "", chapter := 0) -> void:
 	if stars <= 0 or seconds <= 0.0:
 		return
-	var cap: int = int(_rules.get("max_stars", 0))
-	var capped: int = mini(cap, stars) if cap > 0 else stars
-	_peak = maxi(capped, level())
+	_peak = maxi(_capped(stars), level())
 	_duration = maxf(seconds, _left)
 	_left = _duration
 	if outfit == "":
@@ -258,10 +261,7 @@ func report_offence(event_id: String, witnessed: bool, outfit := "", chapter := 
 			if count >= need:
 				rule = esc
 				effective_id = str(esc.get("id", effective_id))
-	var stars: int = int(rule.get("stars", level() + int(rule.get("add_stars", 0))))
-	var cap: int = int(_rules.get("max_stars", 0))
-	if cap > 0:
-		stars = mini(cap, stars)
+	var stars := _capped(int(rule.get("stars", level() + int(rule.get("add_stars", 0)))))
 	var seconds: float = float(rule.get("seconds", 0.0))
 	if stars > 0 and seconds > 0.0:
 		alert(stars, seconds, outfit, chapter)
@@ -618,7 +618,7 @@ func state() -> Dictionary:
 
 func restore(data: Dictionary) -> void:
 	capture()
-	_peak = maxi(0, int(data.get("peak", 0)))
+	_peak = _capped(maxi(0, int(data.get("peak", 0))))
 	_duration = maxf(0, float(data.get("duration", 0)))
 	_left = clampf(float(data.get("left", 0)), 0, _duration)
 	_outfit = str(data.get("outfit", ""))

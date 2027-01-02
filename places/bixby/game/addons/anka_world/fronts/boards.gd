@@ -82,7 +82,7 @@ static func filled(entry: Variant, i: int, faces: Array, colours := TONES) -> Di
 	return out
 
 
-## Names that are set in one frame. Their letters are cut then, each in its own size.
+## Names that are set in one frame. Where each of their letters goes is known then and the letters are cut: see _plan().
 const AT_ONCE := 2
 ## Letters of names are cut in these sizes and drawn smaller. A size of its own for each of ninety names took 430 MB on the card. A font's textures are as wide as eight letters, rounded
 ## up to a power of two, and these fill them.
@@ -119,6 +119,10 @@ var _drawing := false
 var _leave := false
 # The second sheet, where the same pieces are as bright as they shine. Menus have none.
 var _shines: SubViewport
+# Whether boards are laid out, whose letters come in the sizes of CUT, or menus.
+var _shared := false
+# What the two sheets get, in this order: [Rect2, colour, how much it shines] for a plain patch, or what _word() wants.
+var _list: Array[Array] = []
 
 
 ## The names are set a few in a frame, on two sheets: how the boards look, and how much each spot of them shines. The sheets are as large as those few, and move on along the list one
@@ -130,6 +134,15 @@ func draw(rows: Array, faces: Dictionary) -> Texture2D:
 	var large := Vector2i(WIDE, HIGH * rows.size())
 	var out := open(rows.size())
 	var strip := HIGH * AT_ONCE
+	# What stands where, and every letter in every size: a third of a second for ninety names, on another thread. Cut in the frames that set them, two names made a picture up to 20 ms longer, and
+	# each new letter sent its whole sheet to the card once more.
+	_shared = true
+	var plans: Array[Array] = []
+	_task = Threads.loading(func() -> void:
+		for i: int in rows.size():
+			_list = []
+			_board(filled(rows[i], i, faces.keys(), tones), i * HIGH, faces)
+			plans.append(_list))
 	size = Vector2i(WIDE, strip)
 	disable_3d = true
 	render_target_update_mode = UPDATE_DISABLED
@@ -138,18 +151,21 @@ func draw(rows: Array, faces: Dictionary) -> Texture2D:
 	_shines.disable_3d = true
 	_shines.render_target_update_mode = UPDATE_DISABLED
 	add_child(_shines)
-	_patch(Rect2(0, 0, WIDE, large.y + strip), Color.BLACK)
+	_put([Rect2(0, 0, WIDE, large.y + strip), Color.BLACK, 0.0])
 	var card := not by_hand
 	var pictures: Array[Image] = []
 	while card and (_getting_ready < 0 or not WorkerThreadPool.is_task_completed(_getting_ready)):
 		prepare()
 		await get_tree().process_frame
+	while _task >= 0 and not WorkerThreadPool.is_task_completed(_task): await get_tree().process_frame
+	_wait()
 	# What this frame sets, and what the one before did.
 	var ahead: Array[Node] = []
 	for start in range(0, large.y + strip, strip):
 		var done := ahead
 		var had := [get_child_count(), _shines.get_child_count()]
-		for i in range(start / HIGH, mini(start / HIGH + AT_ONCE, rows.size())): _board(filled(rows[i], i, faces.keys(), tones), i * HIGH, faces)
+		for i in range(start / HIGH, mini(start / HIGH + AT_ONCE, rows.size())):
+			for one: Array in plans[i]: _put(one)
 		ahead = get_children().slice(had[0]) + _shines.get_children().slice(had[1])
 		if start:
 			# What was set a frame ago is on the canvas by now, whoever asks for this picture.
@@ -291,6 +307,8 @@ func menus(rows: Array, faces: Dictionary) -> ImageTexture:
 	disable_3d = true
 	render_target_update_mode = UPDATE_ALWAYS
 	_room = Vector2(-INF, INF)
+	_shared = false
+	_list = []
 	var plain: Font = faces.get("be-vietnam-pro")
 	for i in rows.size():
 		var row: Dictionary = rows[i]
@@ -304,6 +322,7 @@ func menus(rows: Array, faces: Dictionary) -> ImageTexture:
 			var y: float = i * tall + 94 + k * step
 			_write(row.lines[k][0], Rect2(20, y, 178, step * 0.8), plain, ink, 0.0, Color(0, 0, 0, 0), HORIZONTAL_ALIGNMENT_LEFT)
 			_write(row.lines[k][1], Rect2(204, y, 84, step * 0.8), plain, ink, 0.0, Color(0, 0, 0, 0), HORIZONTAL_ALIGNMENT_RIGHT)
+	for one: Array in _list: _put(one)
 	for k in 2: await RenderingServer.frame_post_draw
 	render_target_update_mode = UPDATE_DISABLED
 	var image := get_texture().get_image()
@@ -312,69 +331,83 @@ func menus(rows: Array, faces: Dictionary) -> ImageTexture:
 	return ImageTexture.create_from_image(image)
 
 
-func _patch(at: Rect2, tone: Color, shines := 0.0) -> void:
-	var one := ColorRect.new()
-	one.position = at.position
-	one.size = at.size
-	one.color = tone
-	add_child(one)
-	if not _shines: return
-	one = one.duplicate()
-	one.color = Color(shines, shines, shines)
-	_shines.add_child(one)
+func _patch(at: Rect2, tone: Color, shines := 0.0) -> void: _list.append([at, tone, shines])
 
 
+# Finds the place and the size of a line, and cuts its letters. Runs on any thread, and leaves all that stands in the tree alone.
 func _write(text: String, at: Rect2, face: Font, tone: Color, shines: float, edge := Color(0, 0, 0, 0), side := HORIZONTAL_ALIGNMENT_CENTER) -> void:
 	if text == "": return
-	var one := Label.new()
-	one.text = text
-	if face: one.add_theme_font_override("font", face)
-	else: face = ThemeDB.fallback_font
+	var own := face != null
+	if not own: face = ThemeDB.fallback_font
 	var tall := int(at.size.y * 0.86)
 	var wide := face.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _cut(tall)).x * tall / _cut(tall)
 	var high := maxi(8, int(tall * minf(1.0, at.size.x / maxf(wide, 1.0))))
 	# A mark on a mark or a dot below can leave the row, and the next row covers it. Such writing is moved, and made smaller only if it is higher than the row.
 	var room := _room + Vector2(EDGE, -EDGE) * (0.5 if edge.a > 0.0 else 0.0)
-	var ink := _ink(text, face, high, _cut(high))
+	# Each width of an edge is a size of its own too, so there is one for each cut, and it grows and shrinks a little with the letters.
+	var border := 0 if edge.a <= 0.0 else EDGE + 2 if _shared else EDGE
+	var ink := _ink(text, face, high, _cut(high), border)
 	while ink.y - ink.x > room.y - room.x and high > 8:
 		high = mini(high - 1, int(high * (room.y - room.x) / (ink.y - ink.x)))
-		ink = _ink(text, face, high, _cut(high))
+		ink = _ink(text, face, high, _cut(high), border)
 	var cut := _cut(high)
 	var less := float(high) / cut
 	ink += Vector2.ONE * (at.position.y + maxf(0.0, at.size.y - face.get_height(cut) * less) * 0.5)
-	one.add_theme_font_size_override("font_size", cut)
-	one.add_theme_color_override("font_color", tone)
-	if edge.a > 0.0:
-		# Each width of an edge is a size of its own too, so there is one for each cut, and it grows and shrinks a little with the letters.
-		one.add_theme_constant_override("outline_size", EDGE + 2 if _shines else EDGE)
-		one.add_theme_color_override("font_outline_color", edge)
-	one.horizontal_alignment = side
-	one.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	one.position = at.position + Vector2(0.0, clampf(0.0, room.x - ink.x, maxf(room.x - ink.x, room.y - ink.y)))
-	one.size = at.size / less
-	one.scale = Vector2.ONE * less
-	add_child(one)
+	var place := at.position + Vector2(0.0, clampf(0.0, room.x - ink.x, maxf(room.x - ink.x, room.y - ink.y)))
+	_list.append([text, face if own else null, cut, less, place, at.size, tone, shines, edge, border, side])
+
+
+# Puts a piece of the list on the sheets.
+func _put(one: Array) -> void:
+	var made: Control = _word(one) if one[0] is String else ColorRect.new()
+	if one[0] is Rect2:
+		made.position = one[0].position
+		made.size = one[0].size
+		made.color = one[1]
+	add_child(made)
 	if not _shines: return
-	one = one.duplicate()
-	for of in ["font_color", "font_outline_color"]: if one.has_theme_color_override(of): one.add_theme_color_override(of, Color(shines, shines, shines))
-	_shines.add_child(one)
+	var shines: float = one[2] if one[0] is Rect2 else one[7]
+	made = made.duplicate()
+	if made is ColorRect: made.color = Color(shines, shines, shines)
+	else: for of in ["font_color", "font_outline_color"]: if made.has_theme_color_override(of): made.add_theme_color_override(of, Color(shines, shines, shines))
+	_shines.add_child(made)
+
+
+func _word(said: Array) -> Label:
+	var one := Label.new()
+	one.text = said[0]
+	if said[1]: one.add_theme_font_override("font", said[1])
+	one.add_theme_font_size_override("font_size", said[2])
+	one.add_theme_color_override("font_color", said[6])
+	if said[9]:
+		one.add_theme_constant_override("outline_size", said[9])
+		one.add_theme_color_override("font_outline_color", said[8])
+	one.horizontal_alignment = said[10]
+	one.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	one.position = said[4]
+	one.size = said[5] / said[3]
+	one.scale = Vector2.ONE * said[3]
+	return one
 
 
 # The size that letters so high are cut in. Menus are few, and each of their lines has its own.
 func _cut(high: int) -> int:
-	if not _shines: return high
+	if not _shared: return high
 	for step: int in CUT: if step >= high: return step
 	return CUT[-1]
 
 
 # The highest and the lowest spot of a line's ink, from the top of the line. What a face says of its own height does not hold for marks.
-static func _ink(text: String, face: Font, high: int, cut: int) -> Vector2:
+# Asking how large a letter is cuts it, and with a `border` its edge is cut here as well. Small letters come in four forms, each a quarter of a point further on, of which the line picks one where it stands.
+static func _ink(text: String, face: Font, high: int, cut: int, border := 0) -> Vector2:
 	var line := TextLine.new()
 	line.add_string(text, face, cut)
 	var server := TextServerManager.get_primary_interface()
 	var out := Vector2(INF, -INF)
 	for one in server.shaped_text_get_glyphs(line.get_rid()):
 		if not one.font_rid.is_valid(): continue
+		for k: int in 4 if cut <= TextServer.SUBPIXEL_POSITIONING_ONE_HALF_MAX_SIZE else 1:
+			for edge: int in [0, border] if border else [0]: server.font_render_glyph(one.font_rid, Vector2i(one.font_size, edge), int(one.index) & 0xffffff | k << 27)
 		var tall: float = server.font_get_glyph_size(one.font_rid, Vector2i(one.font_size, 0), one.index).y
 		if tall <= 0.0: continue
 		var top: float = one.offset.y + server.font_get_glyph_offset(one.font_rid, Vector2i(one.font_size, 0), one.index).y

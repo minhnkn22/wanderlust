@@ -2,7 +2,6 @@ extends Node3D
 ## The story on a model street: a journey out of data, places that are still plain blocks, Atum World's Walker and Ride and its panels, and saves of its own.
 
 const Through := preload("res://story/through.gd")
-const Approach := preload("res://story/approach.gd")
 const Rig := preload("res://addons/anka_world/lighting/light_rig.gd")
 const Clock := preload("res://addons/anka_world/lighting/clock.gd")
 const PacificLight := preload("res://story/pacific_light.gd")
@@ -16,6 +15,7 @@ const Shoulder := preload("res://addons/anka_world/camera/shoulder.gd")
 const Walker := preload("res://addons/anka_world/walking/walker.gd")
 const Town := preload("res://addons/anka_world/streets/town.gd")
 const Ride := preload("res://addons/anka_world/streets/ride.gd")
+const Parking := preload("res://addons/anka_world/streets/parking.gd")
 const Road := preload("res://addons/anka_world/onward/road.gd")
 const Roadside := preload("res://addons/anka_world/streets/roadside.gd")
 const Later := preload("res://addons/anka_world/onward/later.gd")
@@ -111,8 +111,6 @@ var counter: Control:
 var tracked := ""
 ## Miles an hour that the car keeps, whoever steers. 0: as the signs say, or as the foot does.
 var cruise := 0
-# The car keeps it while somebody else steers. The brake ends that, and + or - begins it again.
-var _holds_speed := false
 ## How near the eye is, from the wheel of the mouse: smaller is nearer.
 var zoom := 1.0
 var _rode := false
@@ -1283,6 +1281,12 @@ func _setup_car() -> void:
 		ride.free()
 		ride = null
 		return
+	# The engine counts in metres a second; these roads and + and - count in miles an hour.
+	ride.driver.cruise_step = CRUISE_STEP * MPH
+	ride.driver.cruise_min = 2 * CRUISE_STEP * MPH
+	ride.driver.cruise_max = CRUISE_MOST * MPH
+	# It waits for a gap as long as it takes. Nobody would tell a car that had settled back into its bay to try again.
+	ride.driver.gap_wait_max = 0.0
 	ride.view = "chase"
 	ride.arm = 2.6
 	ride.rejoined.connect(_on_rejoined)
@@ -1702,31 +1706,21 @@ func _back_on_the_road() -> void:
 ## + and -: from the speed that it has now, in steps of five. Below the last step the signs count again.
 func nudge_cruise(way: int) -> void:
 	if state() != "car": return
-	var now := cruise
-	if cruise == 0 or not _holds_speed and not ride.driver.driving_itself():
-		now = snappedi(roundi(absf(ride.driver.speed()) / MPH), CRUISE_STEP)
-		# After the brake, + goes back to what was set.
-		if cruise > now and way > 0: now = cruise - CRUISE_STEP
-	set_cruise(now + way * CRUISE_STEP)
+	var before := cruise
+	ride.nudge_cruise(way)
+	_cruise_set(before)
 
 
 func set_cruise(mph: int) -> void:
 	var before := cruise
-	cruise = clampi(snappedi(mph, CRUISE_STEP), 0, CRUISE_MOST)
-	if cruise < 10: cruise = 0
-	_holds_speed = cruise > 0
-	if ride: ride.driver.cruise = cruise * MPH
+	if ride: ride.driver.set_cruise(mph * MPH)
+	_cruise_set(before)
+
+
+func _cruise_set(before: int) -> void:
+	cruise = roundi(ride.driver.cruise / MPH) if ride else 0
 	if cruise > 0: journey.line.did("cruised")
 	hud.say(Words.line("hud.cruise_off") if cruise == 0 else Words.line("hud.cruise_most") if cruise == CRUISE_MOST and before == cruise else Words.line("hud.cruise_set", {"mph": cruise}), 2.0)
-
-
-# The pedal that keeps the speed while somebody steers by hand.
-func _pedal_for(want: float) -> float:
-	var v := ride.driver.speed()
-	if v > want + 0.3: return 0.0
-	var car: Dictionary = ride.driver.drive.car
-	var pull := minf(car.pull, car.power / car.mass / maxf(v, 1.0))
-	return clampf((car.roll + car.drag * v * v + (want - v) * 0.9) / pull, 0.0, 0.75)
 
 
 ## Follows a stop that is still to come. The same again, or "", goes back to the next one.
@@ -2242,12 +2236,13 @@ func _process(dt: float) -> void:
 			var pedals := wish if seated else Vector2.ZERO
 			# Where the car has driven itself to, it stays: the speed is held for a hand on the wheel, not for nobody.
 			var by_itself: bool = ride.driver.driving_itself()
-			if pilot.on or _was_by_itself and not by_itself and wish == Vector2.ZERO: _holds_speed = false
+			if pilot.on or _was_by_itself and not by_itself and wish == Vector2.ZERO: ride.driver.cruise_hold = false
 			_was_by_itself = by_itself
-			if seated and _holds_speed and not by_itself:
-				if brake or wish.y < 0.0: _holds_speed = false
-				elif wish.y == 0.0 and not blocked: pedals.y = _pedal_for(cruise * MPH)
+			# Behind a card nobody steers: the car rolls out, and keeps its speed again afterwards.
+			var holds: bool = ride.driver.cruise_hold
+			if blocked: ride.driver.cruise_hold = false
 			ride.step(dt, pedals, brake, 0.0, walker.body)
+			if blocked: ride.driver.cruise_hold = holds
 		if seated:
 			var missing := _missing_deck()
 			if missing.is_finite():
@@ -3056,7 +3051,7 @@ func _publish_web_state() -> void:
 		"coming": str(road._coming.get("id", "")) if road != null and (road._reader != null or road._task >= 0) else "",
 		"near": _near_now(),
 		"earsPlaces": ears.places.size(),
-		"earsRooms": ears._rooms.size(),
+		"earsRooms": ears.acoustics._room_sets.size(),
 		"notice": hud._notice if hud._notice_left > 0.0 else "",
 		"laterWaiting": later.waiting(),
 		"laterArrived": later.arrived,
@@ -3477,7 +3472,9 @@ func _on_pull_in_aborted(reason: String) -> void:
 	if not _auto_stop.is_empty():
 		_refused_stops[str(_auto_stop.get("id", ""))] = true
 	_clear_auto_service()
-	hud.say("Passing %s (%s) · Driving on" % [name_txt, reason], 4.5)
+	# The player has taken the wheel, and nothing drives on by itself.
+	if reason == "player": return
+	hud.say("Passing %s · Driving on" % name_txt, 4.5)
 
 
 func _tell_air() -> void:
@@ -3543,7 +3540,7 @@ func _place_before_join(dist_m: float) -> void:
 	var goal := road.onward(_road_way)
 	if not goal.is_finite():
 		return
-	var run := Approach.before(net, road.here.own, goal, dist_m)
+	var run := Parking.approach_before(net, road.here.own, goal, dist_m)
 	if run.is_empty(): return
 	ride.driver.release()
 	ride.driver.drive.stop()
@@ -3719,8 +3716,8 @@ func _ask_line(words: PackedStringArray) -> bool:
 			if words.size() < 2 or not shells.has(words[1]):
 				return false
 			var vid := words[1]
-			if ears != null and not ears._rooms.is_empty():
-				return ears.room(walker.body).get("id", "") != vid
+			if ears != null and ears.acoustics.has_rooms():
+				return ears.room(walker.body).get("owner", "") != vid
 			var sp := venue_anchor(vid, "spawn")
 			return shells[vid].door_open() and sp.is_finite() and walker.body.distance_to(sp) > 3.2
 		"near":

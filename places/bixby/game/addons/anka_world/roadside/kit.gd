@@ -97,22 +97,24 @@ static func lamp_at(style := {}, arm := 0) -> Vector3:
 	return Vector3(0, p.height + p.rise - 0.1, (1.0 if arm == 0 else -1.0) * (p.arm + p.head.z * 0.4))
 
 
-## A traffic light: three lamps on the post and three over the lanes on an arm toward -X (over the road from the kerb on the right).
-const SIGNAL := {"height": 6.2, "arm": 5.5, "tone": "b9bcbd", "low": 2.6}
+## A traffic light: three lamps on the post and three over the lanes on an arm toward `arm_side * X` (-X on the right kerb, +X on the left kerb).
+const SIGNAL := {"height": 6.2, "arm": 5.5, "arm_side": -1.0, "tone": "b9bcbd", "low": 2.6}
 
 static func signal_post(style := {}) -> ArrayMesh:
 	var p := SIGNAL.merged(style, true)
 	var s := Shapes.new()
 	var c := tone(p.tone, 0.4)
+	var side := float(p.arm_side)
 	_pole(s, Vector3.ZERO, p.height, 0.11, 0.075, c)
-	s.tube(PackedVector3Array([Vector3(0, p.height - 0.2, 0), Vector3(-p.arm * 0.5, p.height + 0.1, 0), Vector3(-p.arm, p.height + 0.15, 0)]), PackedFloat32Array([0.07, 0.055, 0.04]), 8, c)
+	s.tube(PackedVector3Array([Vector3(0, p.height - 0.2, 0), Vector3(side * p.arm * 0.5, p.height + 0.1, 0), Vector3(side * p.arm, p.height + 0.15, 0)]), PackedFloat32Array([0.07, 0.055, 0.04]), 8, c)
 	for at in signal_lamps(p): _signal_box(s, at)
 	return _done(s)
 
 
 static func signal_lamps(style := {}) -> Array[Vector3]:
 	var p := SIGNAL.merged(style, true)
-	return [Vector3(0, p.low + 0.45, 0.17), Vector3(-p.arm + 0.2, p.height - 0.35, 0.12)]
+	var side := float(p.arm_side)
+	return [Vector3(0, p.low + 0.45, 0.17), Vector3(side * (p.arm - 0.2), p.height - 0.35, 0.12)]
 
 
 static func _signal_box(s: Shapes, at: Vector3) -> void:
@@ -123,12 +125,40 @@ static func _signal_box(s: Shapes, at: Vector3) -> void:
 
 
 ## A post for plates at the kerb.
-static func post(high := 2.75, radius := 0.038, banded := false) -> ArrayMesh:
+static func post(high := 2.75, radius := 0.038, banded := false, style := {}) -> ArrayMesh:
 	var s := Shapes.new()
 	if banded:
-		var n := roundi(high / 0.25)
-		for k in n: _pole(s, Vector3(0, high * k / n, 0), high / n, radius, radius, tone("c41f26" if k % 2 else "ecebe6", 0.5), 8)
-	else: _pole(s, Vector3.ZERO, high, radius, radius, tone("a9adaf", 0.4), 8)
+		var band_h := float(style.get("band_high", 0.25))
+		var col_a := String(style.get("band_a", "c41f26"))
+		var col_b := String(style.get("band_b", "ecebe6"))
+		var n := maxi(1, roundi(high / maxf(band_h, 0.05)))
+		for k in n: _pole(s, Vector3(0, high * k / n, 0), high / n, radius, radius, tone(col_a if k % 2 else col_b, 0.5), 8)
+	else: _pole(s, Vector3.ZERO, high, radius, radius, tone(String(style.get("tone", "a9adaf")), 0.4), 8)
+	return _done(s)
+
+
+## A pillar fire hydrant: flanged base, barrel, domed bonnet, operating nut and three outlets (+Z toward the road).
+static func hydrant(style := {}) -> ArrayMesh:
+	var p := {"high": 0.80, "radius": 0.12, "tone": "c42126", "cap": "e4e4df"}.merged(style, true)
+	var s := Shapes.new()
+	var body := tone(p.tone, 0.45)
+	var cap := tone(p.cap, 0.4)
+	var r: float = p.radius
+	var h: float = p.high
+	var flat := Transform3D(Basis(Vector3.RIGHT, -PI / 2), Vector3.ZERO)
+	s.turned(flat, PackedVector2Array([
+		Vector2(r * 1.35, 0.0), Vector2(r * 1.35, 0.05), Vector2(r * 0.95, 0.08),
+		Vector2(r * 0.95, h * 0.65), Vector2(r * 1.15, h * 0.68), Vector2(r * 1.15, h * 0.74),
+	]), 12, body)
+	s.turned(flat, PackedVector2Array([
+		Vector2(r * 1.15, h * 0.74), Vector2(r * 1.0, h * 0.84), Vector2(r * 0.58, h * 0.93),
+		Vector2(r * 0.28, h * 0.95), Vector2(r * 0.28, h), Vector2(0.0, h),
+	]), 12, cap)
+	for way in [Vector3.LEFT, Vector3.RIGHT, Vector3.BACK]:
+		var y := h * 0.52
+		var reach := r * 1.65 if way == Vector3.BACK else r * 1.55
+		var nr := r * 0.52 if way == Vector3.BACK else r * 0.42
+		s.tube(PackedVector3Array([Vector3(0, y, 0) + way * (r * 0.75), Vector3(0, y, 0) + way * reach]), PackedFloat32Array([nr, nr * 1.05]), 8, cap)
 	return _done(s)
 
 
@@ -611,4 +641,12 @@ static func cabin(style := {}) -> ArrayMesh:
 		for x in [-1.6, 0.4]: _box(s, Vector3(x, y + 1.45, z.z * 0.5 + 0.01), Vector3(1.15, 0.95, 0.03), tone("223038", 0.31), Basis.IDENTITY, 0.0)
 		_box(s, Vector3(2.1, y + 1.12, z.z * 0.5 + 0.01), Vector3(0.85, 2.0, 0.03), tone("8f979b", 0.45), Basis.IDENTITY, 0.0)
 		if k: _box(s, Vector3(0, y + 0.05, z.z * 0.5 + 0.5), Vector3(z.x, 0.08, 1.0), tone("6a6e70", 0.45), Basis.IDENTITY, 0.0)
+	return _done(s)
+
+
+## One metre of a high bevelled cast-stone kerb (symmetric in +Z/-Z).
+static func kerb_high(style := {}) -> ArrayMesh:
+	var p := {"high": 0.26, "wide": 0.22, "tone": "b6b2a9"}.merged(style, true)
+	var s := Shapes.new()
+	s.bar(Transform3D(Basis(), Vector3(0.0, float(p.high) * 0.5 - 0.03, 0.0)), Vector3(1.0, float(p.high) + 0.06, float(p.wide)), tone(str(p.tone), 0.9), 0.02)
 	return _done(s)

@@ -139,6 +139,37 @@ homes.light(sky_top, sky_low, daylight, lamps)       # when the hour changes
 
 Three materials for all of them: `painted.gdshader`, `sash.gdshader`, and `roofing.gdshader`, which draws shingles, clay tiles, gravel, felt and sheet metal by rule, without a picture, and lets each pattern go before it could flicker. `told.walls` are walls to run into.
 
+### Far blocks of authored kit houses
+
+`blocks.gd` merges authored kit houses built offline by [tools/houses/far_blocks.py](../../../tools/houses/README.md#far-blocks-of-authored-kit-houses) into one `ArrayMesh` per `block_size` square (default 64 m, or `<= 0` for the whole district in one draw), so whole blocks at distance render in **one draw call per block or fewer** with outlines, roofs, facade colours and cut-in window openings from the same definition as the near house.
+
+```gdscript
+const Blocks := preload("res://addons/anka_world/architecture/blocks.gd")
+
+var far := Blocks.new()
+far.block_size = 64.0                    # metres per merged block; <= 0 merges all into one mesh
+far.switch_distance = 110.0              # no house turns far nearer than this
+far.fade_margin = 14.0                   # cross-fade / hysteresis margin so the switch does not pop
+far.tall_limit = 13.5                    # optional: landmarks taller than this stay detailed
+add_child(far)
+far.open("res://art/far/plain.json", "res://art/far/plain.bin")
+far.bind_field(field)                    # optional: environment/field.gd or still.gd
+far.bind_rig(rig, 1.0)                   # optional: lighting/light_rig.gd aerial perspective
+far.build(buildings)                     # [{"type", "at", "yaw", "stretch"|"scale", "height", "tint"}, ...]
+far.attach_near(near_node, pos, height)  # wires visibility_parent for pop-free switch
+far.zoom(scope_factor)                   # scales switch range and margin through a scope
+far.set_night(night, 1.3, 0.45)          # lights cut-in far windows after dark
+```
+
+- **Default or custom material.** Left `null`, `blocks.gd` uses `blocks.gdshader` (works in Forward+ and Compatibility, 3 texture samplers total when bound to field and light rig, cut-in windows on `UV2.x < 0` with night glow and zero coplanar z-fighting). A place with its own surface shader (such as a scanned texture-array material) sets `far.material = my_material` and `far.generate_tangents = true` before `build()`.
+- **Transforms.** Non-uniform `stretch` / `scale` transforms normals by the inverse-transpose so pitched roofs keep true lighting; negative scale flips triangle winding automatically.
+- **Teardown.** Call `far.clear()` and `Blocks.clear_cache()` when unloading a place to release static form caches.
+- **Shadow continuity.** Far blocks default to `cast_shadow = SHADOW_CASTING_SETTING_OFF` because they sit beyond shadow cascades. Set `switch_distance` at or beyond your directional shadow fade distance (or enable `cast_shadow` on `far`) so ground shadows do not disappear at the switch.
+- **Cost.** Measured on shared Linux (Godot 4.7.2): offline bake ~91 ms/form (`embreex`) or ~133 ms/form (pure NumPy fallback), 5 building forms (including 24 m towers with 4×6 windows per face) = 16.2 KB gzipped; runtime assembly of 2,400 buildings across 64 blocks = 64 draw calls, 259,200 triangles, ~730 ms one-time build. Per-frame GPU cost is one opaque draw call per visible block (no shadows by default); real-hardware GPU frame times are not measured here.
+- **Limits.** Static buildings only (moving doors or animated banners stay separate and attach via `attach_near`). Window openings are axis-aligned in each face's tangent frame and merged within `window_gap` (0.14 m); recessed reveals, brackets and eaves thinner than `min_solid_dim` (0.50 m) are omitted beyond `switch_distance`. Godot measures the distance to the middle of a block, so half the diagonal of the block is added to `switch_distance` and near houses are drawn that much longer: 45 m for a 64 m block, 90 m for 128 m. Small blocks cost draws, large blocks cost near houses. The cross-fade is for Forward+, elsewhere the change is sudden.
+
+Checked by `tests/far_blocks.py` (offline bake, two unlike contexts, GLB round-trip, Embree/NumPy parity) and `tests/anka_far_blocks.gd` (runtime merge, 2,400-building stress, stretched normals, mirrored winding, `visibility_parent` + `zoom`).
+
 ## Checks
 
 `anka_architecture.gd` in the Wanderlust tests builds from the records of

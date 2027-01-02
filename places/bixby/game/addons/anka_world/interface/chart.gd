@@ -19,6 +19,12 @@ var day := true
 var zoom := 0.42
 var nearest := 1.6
 var farthest := 0.05
+## For a large map in a book, as in journal.gd. `bare` leaves out the plate, the words and the two buttons, and the traveller stands in the middle. `north` is always up, and the arrow turns instead.
+## `aside` is how many metres from the traveller one looks, and `larger` by how much pins and the arrow grow.
+var bare := false
+var north := false
+var aside := Vector2.ZERO: set = _look_aside
+var larger := 1.0
 var pins := []: set = _set_pins
 var text := ""
 var _window := Control.new()
@@ -33,6 +39,8 @@ var _yaw := 0.0
 var _along := 0.0
 var _split := Vector2.INF
 var _reach := 0.0
+var _view := Transform2D.IDENTITY
+var _extent := Rect2()
 var _marks: Array[Control] = []
 var _strokes := []
 var _route_strokes := []
@@ -54,6 +62,7 @@ func _init() -> void:
 
 func show_ground(data: Dictionary) -> void:
 	_data = data
+	_extent = Rect2()
 	_line = PackedVector2Array(data.get("route", []))
 	_meshes = []
 	for kind in ["water", "green", "blocks"]:
@@ -70,6 +79,26 @@ func show_route(line: PackedVector2Array) -> void:
 	_split = Vector2.INF
 	_ground.queue_redraw()
 	_way.queue_redraw()
+
+
+## All the ground that is known, in metres, for whoever lets somebody look around in it.
+func extent() -> Rect2:
+	if _extent.has_area(): return _extent
+	var least := Vector2.INF
+	var most := -Vector2.INF
+	for line in [_line] + _data.get("water", []) + _data.get("green", []) + _data.get("blocks", []) + _data.get("sand", []) + _data.get("roads", []).map(func(road): return road[1]):
+		for p: Vector2 in line:
+			least = least.min(p)
+			most = most.max(p)
+	_extent = Rect2(least, most - least) if least.is_finite() else Rect2(_at, Vector2.ZERO)
+	return _extent
+
+
+func _look_aside(to: Vector2) -> void:
+	if to == aside: return
+	aside = to
+	_way.queue_redraw()
+	_turn()
 
 
 # What depends on the scale or on the hour of the day.
@@ -225,7 +254,7 @@ func show_place(at: Vector2, yaw: float, along: float, title: String, state := "
 	_yaw = yaw
 	_along = clampf(along, 0.0, maxf(0.0, _line.size() - 1.0))
 	# The arrow hides where the colours change, so that place may stay behind it by half its length. And only what the window shows is drawn, with some to spare.
-	if _split.distance_to(at) * zoom > 8.0 or _reach != (size.x + size.y) / zoom: _way.queue_redraw()
+	if _split.distance_to(at) * zoom > 8.0 or _reach != _far(): _way.queue_redraw()
 	var words := [title, state, below, day, clock]
 	if words != _words:
 		if _words and _words[3] != day: _anew()
@@ -235,18 +264,24 @@ func show_place(at: Vector2, yaw: float, along: float, title: String, state := "
 	_turn()
 
 
+func _far() -> float: return (size.x + size.y) / zoom + aside.length()
+
+
 func _turn() -> void:
-	_window.position = Vector2(0, HEAD)
-	_window.size = size - Vector2(0, HEAD + FOOT)
+	_window.position = Vector2(0, 0.0 if bare else HEAD)
+	_window.size = size - Vector2(0, 0.0 if bare else HEAD + FOOT)
 	_over.position = _window.position
 	_over.size = _window.size
-	var view := Transform2D(_yaw, Vector2.ONE * zoom, 0.0, _middle())
-	view.origin -= view.basis_xform(_at)
+	var view := Transform2D(0.0 if north else _yaw, Vector2.ONE * zoom, 0.0, _middle())
+	view.origin -= view.basis_xform(_at + aside)
+	if bare and view != _view: _over.queue_redraw()
+	_view = view
 	_ground.transform = view
 	_way.transform = view
 	var inside := Rect2(Vector2.ZERO, _over.size).grow(-13.0)
 	for i in _marks.size():
 		_marks[i].position = view * pins[i].at
+		_marks[i].scale = Vector2.ONE * larger
 		_marks[i].visible = inside.has_point(_marks[i].position)
 
 
@@ -267,7 +302,17 @@ func _set_pins(next: Array) -> void:
 
 # The traveller is below the middle, since what comes matters more than what was.
 func _middle() -> Vector2:
+	if bare: return _window.size * 0.5
 	return Vector2(_window.size.x * 0.5, _window.size.y * 0.68)
+
+
+## The pin under a point of this map, or -1.
+func pin_at(point: Vector2) -> int:
+	var best := -1
+	for i in _marks.size():
+		var far := _marks[i].position.distance_to(point - _window.position)
+		if _marks[i].visible and far < 24.0 * larger and (best < 0 or far < _marks[best].position.distance_to(point - _window.position)): best = i
+	return best
 
 
 func zoom_by(factor: float) -> void:
@@ -293,6 +338,9 @@ func _button(i: int) -> Rect2:
 
 func _draw() -> void:
 	var c := colours()
+	if bare:
+		draw_rect(Rect2(Vector2.ZERO, size), c.land)
+		return
 	draw_style_box(Look.box(Color(0.03, 0.09, 0.15, 0.24), 25), Rect2(Vector2(-1, 2), size + Vector2(2, 2)))
 	draw_style_box(Look.box(c.paper, 23), Rect2(Vector2.ZERO, size))
 	draw_rect(Rect2(0, HEAD, size.x, size.y - HEAD - FOOT), c.land)
@@ -320,7 +368,7 @@ func _as_strokes(row: Array) -> Array: return [row[0], _stroked(row[1], 0.7 / zo
 func _draw_way() -> void:
 	if _line.size() < 2: return
 	_split = _at
-	_reach = (size.x + size.y) / zoom
+	_reach = _far()
 	var i := mini(int(_along), _line.size() - 2)
 	var here := _line[i].lerp(_line[i + 1], _along - i)
 	var first := i
@@ -353,12 +401,15 @@ func _draw_pin(mark: Control) -> void:
 
 func _draw_over() -> void:
 	var c := colours()
-	var me := _middle()
+	var me := _view * _at if bare else _middle()
+	if bare: _over.draw_set_transform(me, -_yaw if north else 0.0, Vector2.ONE * larger)
+	if bare: me = Vector2.ZERO
 	_over.draw_circle(me, 28.0, Color(Look.route, 0.17), true, -1.0, true)
 	var arrow := PackedVector2Array([me + Vector2(0, -17), me + Vector2(13, 13), me + Vector2(0, 7), me + Vector2(-13, 13)])
 	_over.draw_colored_polygon(arrow, Look.route)
 	arrow.append(arrow[0])
 	_over.draw_polyline(arrow, Color.WHITE, 2.6, true)
+	if bare: return
 	var both := _button(0).merge(_button(1))
 	both.position.y -= HEAD
 	_over.draw_style_box(Look.box(c.paper, 13), both)

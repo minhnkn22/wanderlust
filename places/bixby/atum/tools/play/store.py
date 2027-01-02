@@ -1,12 +1,17 @@
 """Large data of a place outside Git: packed, listed with its hash, and brought back the same.
 
     python3 store.py put LIST NAME PATH... [--leave GLOB]   pack files and folders of the place under a name, and lay the pack into the store
-    python3 store.py get LIST [NAME...] [--over]            bring back what is not there, of all names or of these
+    python3 store.py get LIST [NAME...] [--over] [--mirror WHERE] [--cache DIR] [--offline]
+                                                            bring back what is not there, of all names or of these
     python3 store.py check LIST [NAME...]                   does what is there match the list? Asks no store
 
 LIST is a file such as store.json in the place's folder and belongs in Git: for each name the file, its size and SHA-256, and what it holds. Paths count from the folder that LIST
 lies in. The store is a folder, such as one that Google Drive or a disk shows, or for `get` an https address. It is named by --store, or else by ATUM_STORE, or else by "store" in LIST.
 A folder of your own stays out of LIST: its path may hold your name.
+
+For `get`, --mirror (or ATUM_STORE_MIRROR) names a mirror folder or https address checked before the store with the same byte-size and SHA-256 checks. Verified packs fetched over https
+(or when --cache / ATUM_STORE_CACHE is set) are cached on the machine (default $XDG_CACHE_HOME/atum/store or ~/.cache/atum/store). With --offline (or ATUM_OFFLINE=1), `get` never opens
+the network and works from what is already unpacked in the place, the local cache, or a local mirror/store folder.
 
 A pack is never changed in the store: new contents get a new file, so an older state of the place still finds its own. `put` lists what went into the pack, and nothing if the files changed
 meanwhile. `get` looks at the hash before it opens anything, and at all of the contents before it writes. It takes plain files only, those of the list and no others, goes through no links, and
@@ -27,6 +32,7 @@ import sys
 import tarfile
 import tempfile
 import unicodedata
+import urllib.error
 import urllib.request
 from pathlib import Path, PurePosixPath
 
@@ -35,6 +41,11 @@ AGENT = "Atum World store tool"
 
 
 class Trouble(Exception):
+    pass
+
+
+class Missing(Trouble):
+    """A pack was absent or unreachable (not corrupt or invalid)."""
     pass
 
 
@@ -183,21 +194,134 @@ def put(book, name, holds, leave, where):
     return pack, True
 
 
-def bring(pack, where, to):
-    """The pack as a file of its own that has the right bytes."""
+def cache_dir(explicit=None):
+    chosen = explicit or os.environ.get("ATUM_STORE_CACHE")
+    if chosen:
+        return Path(chosen).expanduser()
+    base = os.environ.get("XDG_CACHE_HOME") or "~/.cache"
+    return Path(base).expanduser() / "atum" / "store"
+
+
+def _save_cache(dest_dir, pack, verified_file):
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    target = dest_dir / pack["file"]
+    if target.is_symlink():
+        raise Trouble(f"{target} is a link. The cache holds plain files only")
+    if target.is_file() and target.stat().st_size == pack["bytes"] and digest(target) == pack["sha256"]:
+        return
+    publish(target, lambda at: shutil.copyfile(verified_file, at))
+
+
+def _verify_pack_file(pack, candidate, label):
+    if candidate.stat().st_size != pack["bytes"] or digest(candidate) != pack["sha256"]:
+        raise Trouble(f"{pack['file']} from {label} is not the file of the list. Nothing was taken from it")
+
+
+def _try_source(pack, where, to, label):
+    """Try to fetch pack into `to` from a folder or https:// address.
+    Returns (True, None) on verified hit, (False, reason) when absent/unreachable.
+    Raises Trouble immediately on hash/size mismatch, http://, symlink, or unsafe redirect."""
+    if where.startswith("http://"):
+        raise Trouble(f"{label} must use https://, not http://")
     if where.startswith("https://"):
         ask = urllib.request.Request(where.rstrip("/") + "/" + pack["file"], headers={"User-Agent": AGENT})
-        with urllib.request.urlopen(ask, timeout=60) as answer, open(to, "wb") as out:
-            if not answer.geturl().startswith("https://"): raise Trouble("The store sends us to an address without https")
-            rest = pack["bytes"] + 1
-            while rest > 0 and (data := answer.read(min(1 << 20, rest))):
-                out.write(data)
-                rest -= len(data)
-    else:
-        at = folder(where) / pack["file"]
-        if not at.is_file(): raise Trouble(f"The store has no {pack['file']}")
+        try:
+            with urllib.request.urlopen(ask, timeout=60) as answer, open(to, "wb") as out:
+                if not answer.geturl().startswith("https://"):
+                    raise Trouble("The store sends us to an address without https")
+                rest = pack["bytes"] + 1
+                while rest > 0 and (data := answer.read(min(1 << 20, rest))):
+                    out.write(data)
+                    rest -= len(data)
+        except urllib.error.HTTPError as err:
+            if to.exists(): to.unlink()
+            if err.code == 404:
+                return False, f"{label} (not found)"
+            return False, f"{label} (HTTP {err.code})"
+        except urllib.error.URLError as err:
+            if to.exists(): to.unlink()
+            return False, f"{label} ({err.reason})"
+        _verify_pack_file(pack, to, label)
+        return True, None
+    at_dir = Path(where).expanduser()
+    if at_dir.is_symlink():
+        raise Trouble(f"{label} is a link")
+    if not at_dir.is_dir():
+        return False, f"{label} (folder not there)"
+    at = at_dir / pack["file"]
+    if at.is_symlink():
+        raise Trouble(f"{at} is a link. A pack is a plain file")
+    if not at.is_file():
+        return False, f"{label} (missing)"
+    shutil.copyfile(at, to)
+    _verify_pack_file(pack, to, label)
+    return True, None
+
+
+def bring(pack, where, to, *, mirror=None, cache=None, offline=None):
+    """The pack as a file of its own that has the right bytes."""
+    mirror = mirror if mirror is not None else os.environ.get("ATUM_STORE_MIRROR")
+    offline = (os.environ.get("ATUM_OFFLINE") == "1") if offline is None else bool(offline)
+    explicit_cache = cache or os.environ.get("ATUM_STORE_CACHE")
+    cache_path = cache_dir(explicit_cache)
+
+    # Fast path preserving exact legacy behaviour for a plain local --store with no mirror/cache/offline.
+    if where and not where.startswith(("https://", "http://")) and not mirror and not offline and not explicit_cache:
+        at_dir = Path(where).expanduser()
+        if not at_dir.is_dir():
+            raise Missing("The store is not there. Is the disk or the drive connected?")
+        at = at_dir / pack["file"]
+        if not at.is_file():
+            raise Missing(f"The store has no {pack['file']}")
         shutil.copyfile(at, to)
-    if to.stat().st_size != pack["bytes"] or digest(to) != pack["sha256"]: raise Trouble(f"{pack['file']} is not the file of the list. Nothing was taken from it")
+        if to.stat().st_size != pack["bytes"] or digest(to) != pack["sha256"]:
+            raise Trouble(f"{pack['file']} is not the file of the list. Nothing was taken from it")
+        return
+
+    checked = []
+
+    # 1. Mirror (folder or https:// address), checked first with the same hash verification.
+    if mirror:
+        if mirror.startswith("http://"):
+            raise Trouble("Mirror address must use https://, not http://")
+        if mirror.startswith("https://") and offline:
+            checked.append(f"mirror {mirror} (skipped: offline)")
+        else:
+            ok, why = _try_source(pack, mirror, to, f"mirror {mirror}")
+            if ok:
+                if explicit_cache or mirror.startswith("https://"):
+                    _save_cache(cache_path, pack, to)
+                return
+            checked.append(why)
+
+    # 2. Local machine cache.
+    cached = cache_path / pack["file"]
+    if cached.is_symlink():
+        raise Trouble(f"{cached} is a link. The cache holds plain files only")
+    if cached.is_file():
+        shutil.copyfile(cached, to)
+        _verify_pack_file(pack, to, f"cache {cache_path}")
+        return
+    checked.append(f"cache {cache_path} (missing)")
+
+    # 3. Primary store (folder or https:// address).
+    if where:
+        if where.startswith("http://"):
+            raise Trouble("Store address must use https://, not http://")
+        if where.startswith("https://") and offline:
+            checked.append(f"store {where} (skipped: offline)")
+        else:
+            ok, why = _try_source(pack, where, to, f"store {where}")
+            if ok:
+                if explicit_cache or where.startswith("https://"):
+                    _save_cache(cache_path, pack, to)
+                return
+            checked.append(why)
+
+    where_tried = "; ".join(checked) if checked else "no sources configured"
+    if offline:
+        raise Missing(f"{pack['file']} is not on this machine ({where_tried}) and --offline forbids network downloads")
+    raise Missing(f"{pack['file']} was not found ({where_tried})")
 
 
 def unpack(pack, packed, work):
@@ -210,8 +334,13 @@ def unpack(pack, packed, work):
             if not one.isreg() or path in came or len(came) == pack["files"] or size > pack["size"] or left(path, pack["leave"]) or not any(path == top or path.startswith(top + "/") for top in pack["holds"]):
                 raise Trouble(f"{pack['file']} holds {path}, which does not belong there")
             came[path] = work / str(len(came))
-            with open(came[path], "wb") as out: shutil.copyfileobj(tar.extractfile(one), out)
-            sums[path] = digest(came[path])
+            src = tar.extractfile(one)
+            h = hashlib.sha256()
+            with open(came[path], "wb") as out:
+                while chunk := src.read(1 << 20):
+                    out.write(chunk)
+                    h.update(chunk)
+            sums[path] = h.hexdigest()
     apart(sorted(came))
     if len(came) != pack["files"] or size != pack["size"] or together(sums) != pack["contents"]: raise Trouble(f"{pack['file']} does not hold what the list says")
     return came, sums
@@ -255,7 +384,7 @@ def like(home, names, pack):
     return len(names) == pack["files"] and sum((home / n).stat().st_size for n in names) == pack["size"] and contents(home, names) == pack["contents"]
 
 
-def get(book, name, pack, where, over=False):
+def get(book, name, pack, where, over=False, *, mirror=None, cache=None, offline=None):
     """How many files it brought, and how many there are here besides that are in no pack."""
     home = book.parent
     names = files(home, pack["holds"], pack["leave"])
@@ -263,7 +392,7 @@ def get(book, name, pack, where, over=False):
     # Beside the place, so that a file goes to where it belongs in one step.
     with tempfile.TemporaryDirectory(prefix=".store", dir=home) as work:
         work = Path(work)
-        bring(pack, where, work / "pack")
+        bring(pack, where, work / "pack", mirror=mirror, cache=cache, offline=offline)
         came, sums = unpack(pack, work / "pack", work)
         new, other = [], []
         for path in came:
@@ -293,6 +422,9 @@ def main(words):
     ask.add_argument("list", type=Path)
     ask.add_argument("names", nargs="*")
     ask.add_argument("--store")
+    ask.add_argument("--mirror", help="mirror folder or https:// address checked before --store")
+    ask.add_argument("--cache", help="local pack cache folder (else ATUM_STORE_CACHE or ~/.cache/atum/store)")
+    ask.add_argument("--offline", action="store_true", default=None, help="forbid network downloads; use unpacked files, cache, or local mirror/store")
     ask.add_argument("--leave", action="append", default=[])
     ask.add_argument("--over", action="store_true")
     a = ask.parse_args(words)
@@ -300,7 +432,10 @@ def main(words):
     book = a.list.resolve()
     said = read(book, new=a.what == "put")
     where = a.store or os.environ.get("ATUM_STORE") or said.get("store")
-    if a.what != "check" and not where: raise Trouble("Which store? Name it with --store or in ATUM_STORE")
+    mirror = a.mirror or os.environ.get("ATUM_STORE_MIRROR")
+    cache = a.cache or os.environ.get("ATUM_STORE_CACHE")
+    offline = (os.environ.get("ATUM_OFFLINE") == "1") if a.offline is None else True
+    if a.what == "put" and not where: raise Trouble("Which store? Name it with --store or in ATUM_STORE")
     if a.what == "put":
         if len(a.names) < 2: raise Trouble("put needs a name and what to pack")
         pack, new = put(book, a.names[0], sorted(a.names[1:]), sorted(a.leave), where)
@@ -311,7 +446,9 @@ def main(words):
     for name in a.names or sorted(said["packs"]):
         pack = said["packs"][name]
         if a.what == "get":
-            many, more = get(book, name, pack, where, a.over)
+            if not where and not mirror and not cache and not offline and state(book.parent, pack) != "there":
+                raise Trouble("Which store? Name it with --store, --mirror, or in ATUM_STORE (or pass --offline for local cache)")
+            many, more = get(book, name, pack, where, a.over, mirror=mirror, cache=cache, offline=offline)
             print(f"{name}: " + (f"{many} files brought" if many else "there") + (f". {more} more here are in no pack" if more else ""))
         else:
             how = state(book.parent, pack)

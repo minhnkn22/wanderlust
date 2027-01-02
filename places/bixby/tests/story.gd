@@ -348,18 +348,20 @@ func run() -> void:
 	# What is heard: the street through walls, then through the open door, then in the open.
 	var ears = scene.ears
 	var bedside: Vector3 = home.frame * Vector3(2.05, 1.6, 2.4)
-	check(ears.places.size() == 3 and ears.places["sm/bubueys:everyday"]._beds.size() == 2 and ears.places["sm/bubueys:everyday"]._single.size() == 5 and ears.places["sm/bubueys:cafe"]._beds.size() == 3 and ears.places["sm/bubueys:cafe"]._single.size() == 4, "Every sound of both places has its recording and its spot")
+	check(ears.places.size() == 2 and ears.places["sm/bubueys"].bed_count() == 5 and ears.places["sm/bubueys"].single_count() == 9 and ears.places["sm/bubueys"].pending_bank_count() == 0, "Every sound of both places has its recording and its spot")
 	scene.camera.global_position = bedside
 	for i in 60: ears.hear(DT)
 	var behind: float = ears.loss
-	check(ears.room(bedside).get("id", "") == "sm/dewey" and behind > 20.0, "The room keeps the street out (%.0f dB)" % behind)
+	check(ears.room(bedside).get("owner", "") == "sm/dewey" and behind > 20.0, "The room keeps the street out (%.0f dB)" % behind)
+	var fridge: Vector3 = home.frame * Vector3(-6.37, 1.0, 9.2)
+	check(ears.acoustics.room_loss_between(bedside, fridge, true) > 20.0, "and the kitchen's fridge, which hums in another room")
 	_press(scene, "use")
 	check(home.door_open(), "Door opened on E")
 	scene.camera.global_position = bedside
 	for i in 60: ears.hear(DT)
 	check(ears.loss < behind - 5.0, "One hears the house through the open door (%.0f dB)" % ears.loss)
-	check(ears.room(home.anchors.bay).is_empty() and ears.room(scene.venue_anchor("sm/bubueys", "order")).get("id", "") == "sm/bubueys", "The kerb is in the open, the café's counter is not")
-	check(ears.room(home.anchors.host + Vector3.UP).get("id", "") == "sm/dewey", "The host works indoors")
+	check(ears.room(home.anchors.bay).is_empty() and ears.room(scene.venue_anchor("sm/bubueys", "order")).get("owner", "") == "sm/bubueys", "The kerb is in the open, the café's counter is not")
+	check(ears.room(home.anchors.host + Vector3.UP).get("owner", "") == "sm/dewey", "The host works indoors")
 	# Between the kitchen and the host, up to the shut front door, open it with E, then down the passage.
 	for at in WAY_OUT.slice(0, 5): check(_walk(scene, home.frame * Vector3(at[0], 0, at[1])) < 0.5, "On foot to %s (at %s)" % [at, at_home.call()])
 	_walk(scene, home.frame * Vector3(WAY_OUT[5][0], 0, WAY_OUT[5][1]))
@@ -472,7 +474,7 @@ func run() -> void:
 			await _curtain(scene)
 			check(scene.journey.active_pin().id == cp_id, "A failed download keeps the next destination")
 			if cp_id == "cross-creek":
-				check(scene.road == null and scene.shells.has("sm/bubueys") and scene.ears.places.size() == 3, "The café and town stay mounted")
+				check(scene.road == null and scene.shells.has("sm/bubueys") and scene.ears.places.size() == 2, "The café and town stay mounted")
 			else:
 				check(scene.road != null and scene.road.here.id == occupied and occupied.begins_with("south_"), "The last point on the southern approach stays drivable")
 			check(absf(scene.journey.driven_metres - driven_pre_fail) < 0.001 and scene.journey.cash_cents == cash_pre_fail and absf(scene.journey.battery - batt_pre_fail) < 0.001, "A failed download applies zero driving updates, road pay, or battery drain")
@@ -638,7 +640,7 @@ func run() -> void:
 	var falls := "mcway" if FileAccess.file_exists(saved_stretches.path_join("mcway/town/town.json")) else "point_sur"
 	check(scene.journey.active_scene == "big_sur" and scene.road != null and scene.road.here != null and scene.road.here.id == falls, "Retry into Big Sur succeeded on %s" % falls)
 	# Bug (d): ears.settle() leaves zero stale SM places/rooms on Highway 1.
-	check(scene.ears.places.is_empty() and scene.ears._rooms.is_empty(), "ears.settle() left stale places or rooms on Highway 1")
+	check(scene.ears.places.is_empty() and not scene.ears.acoustics.has_rooms(), "ears.settle() left stale places or rooms on Highway 1")
 	# Bug (a): save while on Highway 1 and reload -> restores big_sur + stretch + position cleanly.
 	var road_pos: Vector3 = scene.walker.body
 	check(scene.keep.write("auto", scene.snapshot()), "Highway 1 save written")

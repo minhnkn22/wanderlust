@@ -6,11 +6,19 @@ const Curtain := preload("../interface/curtain.gd")
 const Boom := preload("../camera/boom.gd")
 const Talk := preload("talk.gd")
 const BAR := 0.115
+## The shape that shots are framed for. The bars of a film close a picture of this shape or wider, and a narrower one, such as a phone that stands, has none.
+const FRAMED := 1.3
+## A narrower picture frames a shot again when not everybody of its `faces` is in it: first further back, up to this share of the distance, then one speaker at a time.
+const BACK_MOST := 1.6
+## Metres from a face when one speaker is shown alone.
+const ALONE := 1.9
 signal finished(skipped: bool)
 signal placed(left: Dictionary)
 signal mark(kind: String, row: Array)
+signal line_changed(shot: int, line: int, tag: String)
 
 var speaker := ""
+var speaker_tag := ""
 var words := ""
 var caption := ""
 var cast := {}
@@ -49,6 +57,9 @@ var _placed := {}
 var _done := {}
 var _sure := 0.0
 var _hurry_wait := 0.0
+var _bars: Array[ColorRect] = []
+# How the current shot was framed again for the shape of the picture: which shot, line and shape it was decided for, and how.
+var _fitted := {}
 
 
 func playing() -> bool: return _stage != null
@@ -96,6 +107,7 @@ func play(scene: Dictionary, factory: Callable, frame: Callable, resolve: Callab
 		bar.anchor_right = 1
 		bar.anchor_top = 1 - BAR if bottom else 0.0
 		bar.anchor_bottom = 1.0 if bottom else BAR
+		_bars.append(bar)
 	curtain = Curtain.new()
 	layer.add_child(curtain)
 	_index = 0
@@ -221,8 +233,10 @@ func _cut() -> void:
 	for pair: Array in _shot.get("eyes", []):
 		mark.emit("eyes", pair)
 		if _stage != stage: return
+	_refresh_words()
+	line_changed.emit(_index, -1, "")
+	if _stage != stage: return
 	_picture()
-	if _line < 0: _refresh_words()
 
 
 static func reading(text: String) -> float: return 1.3 + text.length() * 0.056
@@ -242,12 +256,14 @@ func refresh() -> void:
 
 func _refresh_words() -> void:
 	speaker = ""
+	speaker_tag = ""
 	words = ""
 	caption = ""
 	if not playing(): return
 	if _shot.has("text"): caption = _resolve.call(_shot.text)
 	if _line < 0 or _line >= _shot.get("says", []).size(): return
 	var line: Array = _shot.says[_line]
+	speaker_tag = str(line[0])
 	speaker = _scene.get("cast", {}).get(line[0], {}).get("name", line[0])
 	words = _resolve.call(line[1])
 
@@ -371,7 +387,10 @@ func _clear_eye(look: Vector3, eye: Vector3) -> Vector3:
 func _picture() -> void:
 	var old := _line
 	while _line + 1 < _ends.size() and _time >= _ends[_line + 1]: _line += 1
-	if old != _line: _refresh_words()
+	if old != _line:
+		_refresh_words()
+		line_changed.emit(_index, _line, speaker_tag)
+		if not playing(): return
 	var fade: String = _shot.get("fade", "")
 	var black := 0.0
 	if fade in ["in", "both"]: black = maxf(black, 1 - _time / 0.9)
@@ -405,12 +424,82 @@ func _picture() -> void:
 	if drift != 0.0:
 		var t := _time + float(_index) * 3.0
 		eye += _frame.basis * Vector3(sin(t * 0.9), sin(t * 1.3 + 1.0), sin(t * 0.7 + 2.0)) * drift
+	var moved := eye - _point(cam.from)
 	eye = _clear_eye(look, eye)
+	var fov: float = lerpf(cam.get("fov", 40), cam.get("fov_to", cam.get("fov", 40)), k)
+	var shape := aspect()
+	for bar in _bars: bar.visible = shape >= FRAMED
+	if cam.has("faces") and shape < FRAMED:
+		var fitted := _fit(cam, shape, fov)
+		if fitted.get("how", "") == "back": eye = look + (eye - look) * float(fitted.by)
+		elif fitted.get("how", "") == "alone":
+			eye = fitted.eye + moved * 0.5
+			look = fitted.look
+		eye = _clear_eye(look, eye)
 	var ray := (look - eye).normalized()
 	if ray.is_zero_approx(): return
 	camera.look_at_from_position(eye, look, Vector3.BACK if absf(ray.y) > 0.999 else Vector3.UP)
-	camera.fov = lerpf(cam.get("fov", 40), cam.get("fov_to", cam.get("fov", 40)), k)
+	camera.fov = fov
 	if rig: rig.aim(camera, look, _shot.get("lamp", 1.0))
+
+
+## The part of the window under the lower bar, in pixels. Empty while there are no bars.
+func lower_bar() -> Rect2:
+	return _bars[1].get_global_rect() if _bars.size() > 1 and _bars[1].visible else Rect2()
+
+
+## Width over height of the picture that the camera fills.
+func aspect() -> float:
+	if not camera or not camera.is_inside_tree(): return 16.0 / 9.0
+	var room := camera.get_viewport().get_visible_rect().size
+	return room.x / maxf(1.0, room.y)
+
+
+## Whether these points are in the picture of a camera at `eye` that looks at `look`, with a margin, and between the bars if there are any.
+func sees(eye: Vector3, look: Vector3, fov: float, shape: float, points: Array) -> bool:
+	var ray := (look - eye).normalized()
+	if ray.is_zero_approx(): return false
+	var view := Transform3D(Basis.looking_at(ray, Vector3.BACK if absf(ray.y) > 0.999 else Vector3.UP), eye).affine_inverse()
+	var high := tan(deg_to_rad(fov * 0.5)) * (1.0 - 2.0 * BAR if shape >= FRAMED else 1.0)
+	var wide := tan(deg_to_rad(fov * 0.5)) * shape
+	for p: Vector3 in points:
+		# The head, and the shoulders below it, so that nobody is cut off at the neck.
+		for edge in [Vector3(-0.12, 0, 0), Vector3(0.12, 0, 0), Vector3(0, 0.16, 0), Vector3(-0.24, -0.3, 0), Vector3(0.24, -0.3, 0)]:
+			var local: Vector3 = view * (p + edge)
+			if -local.z < 0.2: return false
+			if absf(local.x) / -local.z > wide * 0.92 or absf(local.y) / -local.z > high * 0.94: return false
+	return true
+
+
+# A shot made for a wide picture in a narrow one, decided once for each shot, line and shape so that nothing jumps while it is seen: as it was if everybody is in it, further back if that is
+# enough and no wall is in the way, otherwise the one who speaks alone, from the same side of the line.
+func _fit(cam: Dictionary, shape: float, fov: float) -> Dictionary:
+	var key := [_index, speaker_tag, snappedf(shape, 0.01)]
+	if _fitted.get("key") == key: return _fitted
+	_fitted = {"key": key, "how": ""}
+	var faces: Array = cam.faces.filter(func(tag): return cast.has(tag))
+	if faces.is_empty(): return _fitted
+	var points := faces.map(_face)
+	var eye := _point(cam.from)
+	var look := _point(cam.look)
+	if sees(eye, look, fov, shape, points): return _fitted
+	var far := eye.distance_to(look)
+	for by in [1.15, 1.3, 1.45, BACK_MOST]:
+		var back: Vector3 = look + (eye - look) * float(by)
+		if _clear_eye(look, back).distance_to(back) > 0.01: break
+		if sees(back, look, fov, shape, points):
+			_fitted.merge({"how": "back", "by": by}, true)
+			return _fitted
+	var who: String = speaker_tag if speaker_tag in faces else faces[0]
+	var face := _face(who)
+	var side := (eye - face).slide(Vector3.UP)
+	side = side.normalized() if side.length() > 0.01 else _frame.basis.z
+	# Near enough to read the face, and far enough for the shoulders in a narrow picture. The eyes stand in the upper third.
+	var wide := tan(deg_to_rad(fov * 0.5)) * shape
+	var near := clampf(0.3 / maxf(0.01, wide * 0.92), ALONE, maxf(ALONE, far * BACK_MOST))
+	var alone := face + side * near + Vector3.UP * 0.04
+	_fitted.merge({"how": "alone", "eye": alone, "look": face - Vector3.UP * near * tan(deg_to_rad(fov * 0.5)) * 0.3}, true)
+	return _fitted
 
 
 func request_skip() -> void:
@@ -494,6 +583,8 @@ func abort() -> void:
 	_resolve = Callable()
 	_sure = 0
 	_hurry_wait = 0
+	_bars.clear()
+	_fitted = {}
 	refresh()
 
 

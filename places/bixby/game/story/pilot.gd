@@ -190,14 +190,9 @@ func _near_stop(task: Dictionary) -> void:
 	_parked_for = id
 	# Near enough to have arrived there.
 	var counts := maxf(float(pin.get("radius", 90.0)) * 0.85, 15.0)
-	for within: float in [18.0, 45.0, 90.0]:
-		if within > counts and opts.get("search_radius", 0.0) >= counts: break
-		opts.search_radius = minf(within, counts)
-		var found: Dictionary = _game.ride.pull_in(at, opts)
-		if not found.get("ok", false): continue
-		# A bay may lie farther along the lane than the lane itself is from there.
-		if _flat(found.stop.bay, at) <= counts + 4.0: return
-		_game.ride.driver.cancel_pull_in(opts.continue_to)
+	opts.progressive = true
+	opts.max_bay_distance = counts
+	if _game.ride.pull_in(at, opts).get("ok", false): return
 	if opts.has("on_route"):
 		_passes = id
 		_nearest = INF

@@ -13,6 +13,7 @@ const Threads := preload("../threads.gd")
 const Pictures := preload("../pictures.gd")
 const Foot := preload("../lighting/foot.gd")
 const Simple := preload("../display/simple.gd")
+const HERE := "res://addons/anka_world/planting/"
 const DEFAULTS := {
 	# Metres to which a plant is drawn leaf by leaf, then with a tenth of the triangles, then as a picture on two panes.
 	"near": 34.0, "mid": 115.0, "far": 2600.0, "band": 7.0,
@@ -31,6 +32,15 @@ const DEFAULTS := {
 	"shade": 0.0,
 	# Whether far plants stand in the fog of the scene's Environment. Else in lighting/air.gdshaderinc, for which their materials have to be bound.
 	"scene_fog": false,
+	# Opt-in evening/detail foliage settings (all false by default so existing shaders compile unchanged):
+	# rich_foliage: organic tree green drift, night lamp leaf balance & wax specular suppression, stronger backlit leaves, close-up leaf normals, hedge shaping, weathered bark.
+	"rich_foliage": false,
+	# foliage_bunches: far crown clump contrast & AO (omit on low-cost tiers).
+	"foliage_bunches": false,
+	# round_crowns: volumetric depth, bunch-by-bunch angle transitions and world-space lighting on far tree panes (omit on low-cost tiers).
+	"round_crowns": false,
+	# temporal_dither: per-frame dither phase and motion-calm factor for temporal upscalers (`set_temporal()`).
+	"temporal_dither": false,
 }
 const STRIDE := 5
 # Lower plants have leaves down to the ground, and no trunk to speak of.
@@ -54,6 +64,7 @@ var _sorts := -1
 var _found := [{}]
 # What lies on the card.
 var _lies := {}
+var _shaders := {}
 ## The dark at the foot of each trunk.
 var foot := Foot.new()
 
@@ -118,7 +129,44 @@ func _material(shader: Shader, from: float, to: float) -> ShaderMaterial:
 
 
 # A place whose air is its Environment's fog says so, or its far plants stand clear and dark in the haze.
-func _afar() -> Shader: return preload("far_fogged.gdshader") if profile.scene_fog else preload("far_air.gdshader")
+func _afar() -> Shader: return _shader("far_fogged.gdshader" if profile.scene_fog else "far_air.gdshader")
+
+
+func _shader(file: String) -> Shader:
+	var rich := bool(profile.get("rich_foliage", false))
+	var bunches := bool(profile.get("foliage_bunches", false))
+	var round_c := bool(profile.get("round_crowns", false))
+	var temporal := bool(profile.get("temporal_dither", false))
+	if not rich and not bunches and not round_c and not temporal:
+		return load(HERE + file)
+	var key := "%s:%s:%s:%s:%s" % [file, rich, bunches, round_c, temporal]
+	if _shaders.has(key):
+		return _shaders[key]
+	var defines := "shader_type spatial;" \
+		+ ("\n#define ANKA_RICH_FOLIAGE" if rich else "") \
+		+ ("\n#define ANKA_FOLIAGE_BUNCHES" if bunches else "") \
+		+ ("\n#define ANKA_ROUND_CROWNS" if round_c else "") \
+		+ ("\n#define ANKA_TEMPORAL_DITHER" if temporal else "")
+	var out := Shader.new()
+	out.code = FileAccess.get_file_as_string(HERE + file) \
+		.replace("shader_type spatial;", defines) \
+		.replace("#include \"../", "#include \"res://addons/anka_world/") \
+		.replace("#include \"sway.gdshaderinc\"", "#include \"" + HERE + "sway.gdshaderinc\"") \
+		.replace("#include \"far.gdshaderinc\"", "#include \"" + HERE + "far.gdshaderinc\"")
+	_shaders[key] = out
+	return out
+
+
+## Set per-frame temporal upscaler dither phase (0 when static) and motion calm factor (1 when still), when `temporal_dither` is true.
+func set_temporal(turn: float, calm := 1.0) -> void:
+	for mat in _materials:
+		mat.set_shader_parameter("anka_dither_turn", turn)
+		mat.set_shader_parameter("anka_dither_calm", calm)
+
+
+## Compute temporal dither calm factor from camera speed in m/s (1 when slow, down to `min_calm` at speed).
+static func calm_for_speed(speed: float, min_calm := 0.15) -> float:
+	return lerpf(1.0, min_calm, smoothstep(3.0, 9.0, speed)) if speed < 60.0 else 1.0
 
 
 ## Light that falls on level ground in display units, lighting/light_rig.gd: some of it comes through the leaves, so that a crown is green from below
@@ -147,13 +195,16 @@ func _open_kind(kind: String) -> Dictionary:
 	var made := {"forms": [], "shades": [], "variants": row.variants, "trunks": [], "leaf": leaf, "number": _kinds.size()}
 	var ends := [[0.0, profile.near], [profile.near, profile.mid]]
 	var looks := []
+	var is_hedge: bool = not row.variants.is_empty() and float(row.variants[0].get("far", 0.0)) < 0.0
 	for i in 2:
-		var leaves := _material(preload("leaf.gdshader"), ends[i][0], ends[i][1])
+		var leaves := _material(_shader("leaf.gdshader"), ends[i][0], ends[i][1])
 		leaves.set_shader_parameter("map", leaf)
+		if is_hedge and bool(profile.get("rich_foliage", false)):
+			leaves.set_shader_parameter("hedge", true)
 		if row.has("leaf_n"):
 			leaves.set_shader_parameter("slopes", picture(_folder.path_join(row.leaf_n)))
 			leaves.set_shader_parameter("sloped", true)
-		var stem := _material(preload("stem.gdshader"), ends[i][0], ends[i][1])
+		var stem := _material(_shader("stem.gdshader"), ends[i][0], ends[i][1])
 		var tone: Array = row.bark_tone
 		stem.set_shader_parameter("tone", Color(tone[0], tone[1], tone[2]))
 		var own: Array = [picture(_folder.path_join(row.bark_scan[0])), row.bark_scan[1], 0.0] if row.has("bark_scan") else [null, 1.0, 0.0]
@@ -240,7 +291,7 @@ func finish() -> void:
 	# Where leaves stop throwing shade the panes begin, or a ring of trees would stand without any.
 	var throws: ShaderMaterial
 	if profile.shade > 0.0:
-		throws = _material(preload("far.gdshader"), profile.shade, 1e7)
+		throws = _material(_shader("far.gdshader"), profile.shade, 1e7)
 		for key in ["map", "faces", "cells"]: throws.set_shader_parameter(key, look.get_shader_parameter(key))
 	for block in _far_rows:
 		var rows: Array = _far_rows[block]
@@ -276,8 +327,10 @@ func finish() -> void:
 	for key in _bodies:
 		var kind: Dictionary = _kinds[key[1]]
 		if not looks.has(key[1]):
-			looks[key[1]] = _material(preload("leaf.gdshader"), profile.mid, 1e7)
+			looks[key[1]] = _material(_shader("leaf.gdshader"), profile.mid, 1e7)
 			looks[key[1]].set_shader_parameter("map", kind.leaf)
+			if bool(profile.get("rich_foliage", false)):
+				looks[key[1]].set_shader_parameter("hedge", true)
 		var many := MultiMesh.new()
 		many.transform_format = MultiMesh.TRANSFORM_3D
 		many.mesh = kind.forms[key[2] * 2 + 1].multimesh.mesh

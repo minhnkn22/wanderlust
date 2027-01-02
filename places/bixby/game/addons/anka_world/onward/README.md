@@ -5,6 +5,7 @@ A road longer than one place, driven without a stop and without a curtain. `tool
 - `road.gd`: which stretches are there. It reads the next one on another thread when somebody comes within 3 km, lets one go that lies 4.2 km behind, and moves the whole world back when somebody drives over an end.
 - `stretch.gd`: one of them, out of its folder: ground, streets, bridges, sea, plants, those who stand there. A place of one stretch can use it alone.
 - `grown.gd`: what grows on all that are there, told as one ground, so that one pair of thickets does for the whole road.
+- `corridor.gd`: links roads and towns across `connections.json` (plus optional `registration.json` `ends` and `marks`) without a black frame — pre-staging the next road or town ahead of the crossing while the current one stays drawn, cancelling and freeing unused staged scenes on turn-back, handing over the car with its capped speed, pose and autopilot (`handoff_pose`, `apply_ride_handoff`), cooling down safely when a target is unavailable, counting a car that has gone past the exit's circle, up to `past_end` metres or the exit's own `"beyond"`, as one that crosses, and retiring the old scene only after the new one is live (`tests/anka_corridor.gd`).
 - `../origin.gdshaderinc`: patterns that stay where they are while the numbers change under them.
 
 ```gdscript

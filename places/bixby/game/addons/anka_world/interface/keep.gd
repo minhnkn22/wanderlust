@@ -22,6 +22,10 @@ const NEWER := "This save belongs to a newer version of the game"
 var every := 12.0
 ## Reads a file from before the game used this: takes its path and gives a Dictionary, or null if it is no such file. What it gives counts as version 0.
 var foreign := Callable()
+## Numbered migration steps: target_version (int) -> Callable(data: Dictionary) -> Dictionary (or null to refuse).
+var steps := {}
+## Record of the last migration run on read()/all(): {from, to, applied, ok}.
+var last_migration := {}
 ## Why the last read or write did not do what was asked, for the player to read. Empty if all is well.
 var trouble := ""
 var _path: String
@@ -37,6 +41,43 @@ func _init(path: String, version := 1, upgrade := Callable()) -> void:
 	_path = path
 	_version = version
 	_upgrade = upgrade
+
+
+## Registers a numbered migration step bringing a save into `to_version`.
+## Steps run in ascending version order (`from_version < v <= version`) on a deep copy without touching the source file.
+func add_step(to_version: int, fn: Callable) -> void:
+	if to_version > 0 and fn.is_valid():
+		steps[to_version] = fn
+
+
+## Runs numbered migration steps (then any legacy `upgrade` callback) on a deep copy of `data`.
+## Returns the migrated Dictionary, or `{}` with `last_migration.ok == false` if a step refuses/returns non-Dictionary.
+func migrate(from_version: int, data: Dictionary) -> Dictionary:
+	var out: Dictionary = data.duplicate(true)
+	var applied: Array[int] = []
+	if from_version < _version:
+		var versions: Array[int] = []
+		for k in steps:
+			var v := int(k)
+			if v > from_version and v <= _version:
+				versions.append(v)
+		versions.sort()
+		for v in versions:
+			var fn: Callable = steps[v]
+			var next: Variant = fn.call(out) if fn.is_valid() else null
+			if not next is Dictionary:
+				last_migration = {"from": from_version, "to": _version, "applied": applied, "ok": false}
+				return {}
+			out = {}.merged(next)
+			applied.append(v)
+		if _upgrade.is_valid():
+			var up: Variant = _upgrade.call(from_version, out)
+			if not up is Dictionary:
+				last_migration = {"from": from_version, "to": _version, "applied": applied, "ok": false}
+				return {}
+			out = {}.merged(up)
+	last_migration = {"from": from_version, "to": _version, "applied": applied, "ok": true}
+	return out
 
 
 func file(slot: String) -> String: return "%s.%s" % [_path, slot]
@@ -104,7 +145,12 @@ func read(slot: String, like := {}) -> Dictionary:
 			continue
 		# Without the types that a typed one insists on.
 		var data := {}.merged(found.data)
-		if found.version < _version and _upgrade.is_valid(): data = _upgrade.call(found.version, data)
+		last_migration = {"from": found.version, "to": _version, "applied": [], "ok": true}
+		if found.version < _version and (not steps.is_empty() or _upgrade.is_valid()):
+			data = migrate(found.version, data)
+			if not bool(last_migration.get("ok", false)):
+				_bar(slot, SHUT)
+				return {}
 		if _odd(data, like):
 			trouble = "Part of the last save could not be read"
 			DirAccess.copy_absolute(name, path + ".damaged")
@@ -134,17 +180,24 @@ static func _same_kind(a, b) -> bool:
 
 
 ## All that can be read in these slots, [{"slot", "data", "file", "when"}, ...], the newest first, whether it is a slot's last one or the one before. For a game that finds out only when it tries
-## whether a place is still there, and goes on with the first that will do. Nothing is said or barred here; `read` does that for the slot one stays with.
+## whether a place is still there, and goes on with the first that will do. A failed migration of the current save bars overwriting it, just as in read().
 func all(slots: Array) -> Array:
 	var out := []
 	for slot in slots:
+		var read_current := false
 		for more in ["", ".old"]:
 			var found := _look(file(slot) + more)
 			if found.get("version", 0) > _version or found.get("data") == null: continue
 			var data := {}.merged(found.data)
+			if found.version < _version and (not steps.is_empty() or _upgrade.is_valid()):
+				data = migrate(found.version, data)
+				if not bool(last_migration.get("ok", false)):
+					if not read_current: _shut[slot] = SHUT
+					continue
+			read_current = true
 			# Two files of one second from before the time was written down: the slot's last one is the newer.
 			out.append({"slot": slot, "file": file(slot) + more, "when": found.when - (0.5 if more else 0.0) * float(found.when == floorf(found.when)),
-				"data": _upgrade.call(found.version, data) if found.version < _version and _upgrade.is_valid() else data})
+				"version": found.version, "data": data})
 	out.sort_custom(func(a, b): return a.when > b.when)
 	return out
 
@@ -184,6 +237,43 @@ static func stored_var(path: String) -> Variant:
 	if from == null or from.get_length() <= 4 or from.get_32() != from.get_length() - 4: return null
 	from.seek(0)
 	return from.get_var(false)
+
+
+## Strictly read-only import from legacy save prefixes without modifying or creating any file beside them.
+## `sources`: Array of `{id, path, version?, slots?, foreign?, match?: Callable(data) -> bool, convert: Callable(data) -> Dictionary}`.
+## Returns `{ok: true, source, file, when, data}` for the newest matching save, or `{}` when none matches.
+static func import_legacy(sources: Array) -> Dictionary:
+	var newest := {}
+	for raw in sources:
+		if not raw is Dictionary:
+			continue
+		var spath := str(raw.get("path", ""))
+		var convert: Callable = raw.get("convert", Callable())
+		if spath == "" or not convert.is_valid():
+			continue
+		var reader := new(spath, int(raw.get("version", 1)))
+		var foreign_cb: Callable = raw.get("foreign", Callable())
+		if foreign_cb.is_valid():
+			reader.foreign = foreign_cb
+		var slots: Array = raw.get("slots", ["auto", "manual"])
+		var match_cb: Callable = raw.get("match", Callable())
+		for row in reader.all(slots):
+			if not newest.is_empty() and row.when <= newest.when: break
+			if not row.get("data") is Dictionary:
+				continue
+			if match_cb.is_valid() and not bool(match_cb.call(row.data)):
+				continue
+			var converted: Variant = convert.call(row.data.duplicate(true))
+			if converted is Dictionary and not converted.is_empty():
+				newest = {
+					"ok": true,
+					"source": str(raw.get("id", spath)),
+					"file": str(row.file),
+					"when": float(row.when),
+					"data": converted,
+				}
+				break
+	return newest
 
 
 # { version, data }, where data is null if the file is no whole save, or { locked } if it cannot be opened.

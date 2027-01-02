@@ -14,7 +14,19 @@ For plants that are known by place and kind, such as street trees. `vegetation/`
 | `thicket.gd` | The same plants by the hundred thousand, such as the scrub on a hillside. They grow round the eye on other threads, each with its own height, breadth and tone. `open()` again begins anew, and the new materials want light and air again |
 | `growth.gd` | Tells `thicket.gd` what `tools/landscape/growth.py` found in a survey, birds where they can sit (`perches`), the wind how many leaves are near (`leafy`), which picture shows the ground under trees (`below`), and where ferns and their like stand below them (`under`), if the plan of the tool asked for any. `span()` is the ground from its first tree to its last |
 | `hedges.gd` | Hedges and clipped bushes, each as long, broad and high as it was measured ([bounds.py](../../../tools/houses/bounds.py)) |
-| `lawn.gd`, `lawn.gdshader` | A grid of tufts that travels with the eye, wherever a map from above says lawn or weeds |
+| `lawn.gd`, `lawn.gdshader`, `turf.gdshader` | A grid of tufts that travels with the eye, wherever a map from above says lawn or weeds (`"lush": true` opts into richer per-tuft variation, root-to-tip brightness, matte specular and `set_lamplit()` night green balance; `Lawn.clear_mask()` clears blades over paved plots) |
+| `tufts.gd`, `tufts.gdshader` | Three concentric tiled distance rings of procedural grass tufts extending lawns out to ~60 m beyond `lawn.gd`, culling tiles that contain no lawn pixels (`setup(lawn.material)`, `set_lamplit()`, `set_temporal()`, `update(eye)`) |
+
+Calling `tufts.setup()` again replaces the old tiles and materials. Bind the new `tufts.looks` after each successful setup.
+
+### Rich evening foliage and temporal dither (`grove.gd`)
+
+Opt-in profile keys on `grove.open(folder, more)`, all `false` by default so existing shaders compile unchanged:
+
+- `"rich_foliage": true`: organic tree-to-tree green drift, night lamp leaf balance, night desaturation/backlight restraint (no neon greens under warm street lamps), wax specular suppression, stronger sunlit backlight, close-up leaf normals/edge fade, clipped-hedge shaping and gap discard (auto-marked on kinds with `far < 0`), and weathered bark.
+- `"foliage_bunches": true`: far crown clump contrast, night saturation drop and AO (leave `false` on low-cost tiers).
+- `"round_crowns": true`: volumetric depth, bunch-by-bunch transitions across the diagonal, and world-space `LIGHT_VERTEX` lighting on far tree panes (skips bunch math in `IN_SHADOW_PASS` and uses explicit `textureLod`; leave `false` on low-cost tiers).
+- `"temporal_dither": true`: per-frame dither phase and camera-speed calm factor (`grove.set_temporal(turn, Grove.calm_for_speed(speed))`) for temporal upscalers. Adds zero samplers; works in both Forward+ and Compatibility.
 
 ```gdscript
 var grove := Grove.new()

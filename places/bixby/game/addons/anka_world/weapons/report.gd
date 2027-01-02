@@ -397,7 +397,7 @@ func _bang(event: Dictionary, row: Dictionary, far: float) -> void:
 		# A suppressor lets the thump out and keeps the edge.
 		_keep(row, _play(name, _plain, event.at, volume, _band(3) if event.quiet else CLOSE, event.pitch * randf_range(0.98, 1.02), event.from))
 		if weight > 0.0 and bank.clips.has("explosion") and event.answer > 0.0:
-			var deep := _play("explosion", _plain, event.at, volume + (-4.0 if event.quiet else 4.0) + linear_to_db(weight), DEEP, clampf(event.pitch * 1.1, 0.6, 1.3), event.from)
+			var deep: Variant = _play("explosion", _plain, event.at, volume + (-4.0 if event.quiet else 4.0) + linear_to_db(weight), DEEP, clampf(event.pitch * 1.1, 0.6, 1.3), event.from)
 			if deep:
 				deep.fade = time + 0.25
 				deep.over = 0.5

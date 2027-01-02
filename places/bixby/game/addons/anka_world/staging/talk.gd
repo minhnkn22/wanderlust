@@ -80,8 +80,11 @@ static func scene(cast: Dictionary, lines: Array, options: Dictionary = {}) -> D
 				if not gaze.is_empty(): shot["eyes"] = gaze
 			if kind == "wide":
 				shot["cam"] = _wide_cam(tags, pos, eyes, u, n, mid_xz, fov_wide)
+				# Who has to be in the picture, for cinema.gd to frame a narrow one again.
+				shot.cam["faces"] = tags.duplicate()
 			else:
 				shot["cam"] = _close_cam(who, listener, tags, pos, eyes, n, fov_close)
+				shot.cam["faces"] = [who]
 			shots.append(shot)
 			cur_kind = kind
 			cur_who = who

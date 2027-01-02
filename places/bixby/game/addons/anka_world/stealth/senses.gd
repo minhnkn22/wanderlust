@@ -2,6 +2,8 @@ extends RefCounted
 ## Pure sight, hearing, and frame-rate independent noticing maths.
 ## Metres, seconds, radians, Y up, forward is -Z. No scene nodes, no game names.
 
+const Acoustics := preload("../audio/acoustics.gd")
+
 const RANGE := 52.0
 const NARROW := 0.82 # cosine of ~35 deg, looking straight at things
 const WIDE := 0.12 # cosine of ~83 deg, corner of the eye
@@ -11,7 +13,7 @@ const CROUCH_SCALE := 0.62
 const STILL_SCALE := 0.80
 const SPRINT_SCALE := 1.25
 const ALERT_BONUS := 0.25
-const WALL_ATTENUATION := 0.55
+const WALL_ATTENUATION := Acoustics.WALL_ATTENUATION
 const RAIN_ATTENUATION := 0.40
 const SPEED_OF_SOUND := 340.0
 
@@ -30,14 +32,9 @@ const SURFACES := {
 
 
 ## Interpret a game ray callback result: true or empty Dictionary means clear.
+## Shared with audio/acoustics.gd so guard ears and player ears agree on walls.
 static func is_clear(ray_result: Variant) -> bool:
-	if ray_result is bool:
-		return ray_result
-	if ray_result is Dictionary:
-		return ray_result.is_empty()
-	if ray_result == null:
-		return true
-	return not bool(ray_result)
+	return Acoustics.is_clear(ray_result)
 
 
 ## How well someone at `eye` looking along `forward` makes out a point at `target`:
@@ -134,6 +131,8 @@ static func heard(ear: Vector3, at: Vector3, loud: float, walls := false, rain :
 
 
 ## Hearing with automatic wall test via a game ray callback.
+## Uses audio/acoustics.gd's shared wall blockage/reach law; pass `acoustics.occlusion_cfg()`
+## in `cfg` to share multi-ray opening/partial-cover probes with the player's ear.
 static func hear_ray(ear: Vector3, at: Vector3, loud: float, ray := Callable(),
 		rain := 0.0, cfg := {}) -> float:
 	if loud <= 0.0:
@@ -142,10 +141,19 @@ static func hear_ray(ear: Vector3, at: Vector3, loud: float, ray := Callable(),
 	var open_reach: float = maxf(loud * (1.0 - rain_k * clampf(rain, 0.0, 1.0)), 0.01)
 	if ear.distance_squared_to(at) >= open_reach * open_reach:
 		return 0.0
-	var blocked := false
+	var occlusion := 0.0
 	if ray.is_valid():
-		blocked = not is_clear(ray.call(ear, at))
-	return heard(ear, at, loud, blocked, rain, cfg)
+		var probes: int = int(cfg.get("occlusion_probes", 0))
+		if probes > 0:
+			occlusion = float(Acoustics.probe_occlusion(ear, at, ray, probes, cfg).occlusion)
+		else:
+			occlusion = Acoustics.ray_blockage(ray.call(ear, at))
+	var wall_k: float = float(cfg.get("wall_attenuation", WALL_ATTENUATION))
+	var reach: float = maxf(open_reach * Acoustics.wall_reach_factor(occlusion, wall_k), 0.01)
+	var d2: float = ear.distance_squared_to(at)
+	if d2 >= reach * reach:
+		return 0.0
+	return clampf(1.0 - sqrt(d2) / reach, 0.0, 1.0)
 
 
 ## How far a footstep carries in metres given surface, movement speed, and posture.
@@ -167,9 +175,12 @@ static func step_loudness(surface: String, speed: float, crouched := false, cfg 
 
 
 ## Propagation delay of a sound through air in seconds.
+## Uses audio/acoustics.gd's shared speed-of-sound formula when `temperature_c` is given in `cfg`.
 static func sound_delay(ear: Vector3, at: Vector3, cfg := {}) -> float:
+	if cfg.has("temperature_c"):
+		return Acoustics.travel_time(ear, at, float(cfg.temperature_c), 0.0, 0.0, float(cfg.get("humidity", 0.0)))
 	var c: float = maxf(1.0, float(cfg.get("speed_of_sound", SPEED_OF_SOUND)))
-	return ear.distance_to(at) / c
+	return Acoustics.travel_time(ear, at, Acoustics.DEFAULT_TEMPERATURE_C, 0.0, c)
 
 
 ## Where a listener believes a sound came from: closer to truth when near.

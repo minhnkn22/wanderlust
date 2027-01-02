@@ -1,6 +1,8 @@
 extends Control
 ## A single, optional key card. The caller decides when to show it and when
 ## to retire it. Its key names and the guide come from the same table.
+## Sizes are points. `unit` is how many pixels a point has (`Screen.point()`, times the player's size of letters), and `width` how many points
+## wide it is, at most `WIDTH`: a narrow window gives it less, and its lines break anew. `size` is in pixels.
 
 const Look := preload("look.gd")
 const WIDTH := 292.0
@@ -9,6 +11,19 @@ const INSET := 16.0
 signal dismissed
 
 var text := ""
+## Pixels of one point.
+var unit := 1.0:
+	set(to):
+		if is_equal_approx(to, unit): return
+		unit = to
+		_lay()
+## Points across.
+var width := WIDTH:
+	set(to):
+		to = clampf(to, 160.0, WIDTH)
+		if is_equal_approx(to, width): return
+		width = to
+		_lay()
 var _key := ""
 var _lines: Array[String] = []
 var _dismiss := ""
@@ -43,29 +58,41 @@ func present(row: Dictionary, full: String, cap: Callable, fallback_key := "Look
 	text = full
 	_key = next_key
 	_dismiss = next_dismiss
+	_lay()
+
+
+# Lines are broken in points, so that they are the same at every density.
+func _lay() -> void:
 	_lines.clear()
 	var line := ""
 	for word in text.split(" ", false):
 		var next := line + " " + word if line != "" else word
-		if line != "" and Look.wide(next, Look.inter(540), 15) > WIDTH - 2 * INSET:
+		if line != "" and Look.wide(next, Look.inter(540), 15) > width - 2 * INSET:
 			_lines.append(line)
 			line = word
 		else:
 			line = next
 	if line != "": _lines.append(line)
-	size = Vector2(WIDTH, 57 + 20 * _lines.size())
+	size = Vector2(width, 57 + 20 * _lines.size()) * unit
 	queue_redraw()
 
 
 func fits() -> bool:
-	return _lines.all(func(row): return Look.wide(row, Look.inter(540), 15) <= WIDTH - 2 * INSET) and Look.wide(_key, Look.inter(720), 14) + Look.wide(_dismiss, Look.inter(520), 12) < WIDTH - 54
+	return _lines.all(func(row): return Look.wide(row, Look.inter(540), 15) <= width - 2 * INSET) and Look.wide(_key, Look.inter(720), 14) + Look.wide(_dismiss, Look.inter(520), 12) < width - 54
+
+
+static func badge_ink() -> Color:
+	return Look.legible(Color(Look.plate, 1.0), Look.fresh)
 
 
 func _draw() -> void:
 	if not visible or _lines.is_empty(): return
-	draw_style_box(Look.box(Look.plate, 16, Look.edge), Rect2(Vector2.ZERO, size))
+	var s := unit
+	var box := Look.box(Look.plate, 16 * s, Look.edge)
+	box.set_border_width_all(maxi(1, roundi(s)))
+	draw_style_box(box, Rect2(Vector2.ZERO, size))
 	var wide := maxf(28.0, Look.wide(_key, Look.inter(720), 14) + 16.0)
-	draw_style_box(Look.box(Look.fresh, 7), Rect2(INSET, 13, wide, 25))
-	Look.words(self, Vector2(INSET + (wide - Look.wide(_key, Look.inter(720), 14)) * 0.5, 0), 25, _key, Look.inter(720), 14, Color("0d3934"))
-	Look.words(self, Vector2(WIDTH - INSET - Look.wide(_dismiss, Look.inter(520), 12), 0), 25, _dismiss, Look.inter(520), 12, Look.quiet)
-	for i in _lines.size(): Look.words(self, Vector2(INSET, 0), 56 + i * 20, _lines[i], Look.inter(540), 15, Look.ink)
+	draw_style_box(Look.box(Look.fresh, 7 * s), Rect2(INSET * s, 13 * s, wide * s, 25 * s))
+	Look.words(self, Vector2((INSET + (wide - Look.wide(_key, Look.inter(720), 14)) * 0.5) * s, 0), 25 * s, _key, Look.inter(720), 14 * s, badge_ink())
+	Look.words(self, Vector2((width - INSET - Look.wide(_dismiss, Look.inter(520), 12)) * s, 0), 25 * s, _dismiss, Look.inter(520), 12 * s, Look.quiet)
+	for i in _lines.size(): Look.words(self, Vector2(INSET * s, 0), (56 + i * 20) * s, _lines[i], Look.inter(540), 15 * s, Look.ink)

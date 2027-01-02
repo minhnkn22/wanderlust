@@ -95,6 +95,16 @@ const DEFAULTS := {
 	"tonemap_white": 16.29,
 	"tonemap_contrast": 1.35,
 	"exposure": Vector2(1.22, 1.0),
+	# Optional sun-elevation grading table (`[{sun, exposure, trust, tint, cloud, fill, night_fill, city, dusk, white, contrast, colour, curve, low, high, haze, veil, glare}, ...]`).
+	# Empty leaves the rig on its plain clear-sky exposure and ambient model.
+	"grade": [],
+	# Optional depth-mode city air fog (`{begin, end, curve, closed}`), keeping foreground shaded streets clear while haze gathers behind them.
+	# Empty leaves fog mode unchanged.
+	"air_fog": {},
+	# Optional directional moonlight energy at night (0 leaves directional moonlight off; never shines alongside the sun).
+	"moon_energy": 0.0,
+	# Normalized horizontal direction (x, z) toward the brightest city horizon dome glow when `grade` supplies `city`.
+	"city_way": Vector2(1.0, 0.0),
 }
 
 ## See depth(). `thrown`: metres that light and shade reach from one thing to the next on the screen, and how strong. `shade`: metres, how strong, how much of it in fine corners, and how much of the
@@ -108,15 +118,27 @@ const DEPTH := {
 	"none": {},
 }
 
+const _CURVE_FINE := 256
+
 var profile: Dictionary
 var _thrown := 0.0
 var _aboard := false
 var model: Atmosphere
 var sun := DirectionalLight3D.new()
+## Optional directional moonlight (visible at night when `profile.moon_energy > 0`, never active with the sun).
+## Shadows are off by default; a caller may enable `moon.shadow_enabled = true` and adjust `moon.layers`.
+var moon := DirectionalLight3D.new()
 var environment := Environment.new()
 var sky_material := ShaderMaterial.new()
 var lut := SubViewport.new()
 var lut_material := ShaderMaterial.new()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for child in [sun, moon, lut]:
+			if is_instance_valid(child) and child.get_parent() == null:
+				child.free()
 
 ## Inputs. World space, Y up.
 var sun_direction := Vector3(0.0, 0.8, 0.6)
@@ -131,6 +153,10 @@ var time := 0.0
 ## Daylight where the eye is, relative to open ground. Below one, as in a
 ## room, exposure opens by the same adaptation rule. room.gd supplies it.
 var local_level := 1.0
+## Night exposure multiplier where few street lamps stand near (1.0 on a lit street). Used when `grade` is set.
+var opens := 1.0
+## Where AgX reaches white under a closed daytime sky, 0 to leave `white` alone.
+var closed_white := 0.0
 
 ## Where the eye looks, for the colour of the distance.
 var toward := Vector3.FORWARD
@@ -145,6 +171,16 @@ var sun_energy := 0.0
 var overcast_light := Vector3.ZERO
 var moon_fill := Vector3.ZERO
 var lut_updates := 0
+## Current interpolated `grade` row (empty when `grade` is unused), camera white balance, city horizon glow and dusk glow.
+var now := {}
+var balance := Vector3.ONE
+var city_glow := Vector3.ZERO
+var dusk_glow := Vector3.ZERO
+var city_way := Vector2(1.0, 0.0)
+
+var _curve: Image
+var _film: ImageTexture
+var _developed := {}
 
 # Held loosely: whatever is taken away with its place takes its pictures along.
 var _followers: Array[WeakRef] = []
@@ -198,6 +234,9 @@ func setup(overrides: Dictionary = {}, sky_shader: Shader = null) -> void:
 	set_static("anka_sun_size", profile.sun_size)
 	set_static("anka_moon_dir", (profile.moon_direction as Vector3).normalized())
 	set_static("anka_scale_height", Vector2(model.rayleigh_height, model.mie_height) * 1000.0)
+	var cw: Vector2 = profile.city_way if profile.city_way is Vector2 else Vector2(profile.city_way[0], profile.city_way[1])
+	city_way = cw.normalized() if cw.length_squared() > 1e-6 else Vector2(1.0, 0.0)
+	set_static("anka_city_way", city_way)
 	for deck in ["cloud", "high"]:
 		var wind: Vector2 = profile[deck + "_wind"] / float(profile[deck + "_height"])
 		set_static("anka_%s_height" % deck, profile[deck + "_height"])
@@ -205,6 +244,17 @@ func setup(overrides: Dictionary = {}, sky_shader: Shader = null) -> void:
 		set_static("anka_%s_yaw" % deck, profile[deck + "_yaw"])
 
 	add_child(sun)
+	moon.light_color = profile.moon_color
+	moon.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	moon.light_specular = 0.0
+	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	moon.directional_shadow_max_distance = 90.0
+	moon.shadow_blur = 1.5
+	moon.shadow_enabled = false
+	moon.light_energy = 0.0
+	moon.visible = false
+	add_child(moon)
+	moon.look_at_from_position(Vector3.ZERO, -(profile.moon_direction as Vector3).normalized())
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = Sky.new()
 	if profile.even_sky:
@@ -222,9 +272,22 @@ func setup(overrides: Dictionary = {}, sky_shader: Shader = null) -> void:
 	environment.tonemap_agx_white = profile.tonemap_white
 	environment.tonemap_agx_contrast = profile.tonemap_contrast
 	# Distant geometry fades into the sky behind it.
-	environment.fog_aerial_perspective = 0.0 if profile.distance > 0.0 else 1.0
+	var air_fog: Dictionary = profile.air_fog
+	environment.fog_aerial_perspective = 0.0 if (profile.distance > 0.0 or not air_fog.is_empty()) else 1.0
 	environment.fog_sky_affect = 0.0
-	environment.fog_enabled = profile.distance > 0.0
+	environment.fog_enabled = profile.distance > 0.0 or not air_fog.is_empty()
+	if not air_fog.is_empty():
+		environment.fog_mode = Environment.FOG_MODE_DEPTH
+		environment.fog_depth_begin = float(air_fog.get("begin", 70.0))
+		environment.fog_depth_end = float(air_fog.get("end", 1600.0))
+		environment.fog_depth_curve = float(air_fog.get("curve", 0.6))
+	var grade_rows: Array = profile.grade
+	if not grade_rows.is_empty():
+		var fmt := Image.FORMAT_RGBA8 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else Image.FORMAT_RGBAH
+		_curve = Image.create(_CURVE_FINE, 1, false, fmt)
+		_film = ImageTexture.create_from_image(_curve)
+		environment.adjustment_enabled = true
+		environment.adjustment_color_correction = _film
 
 
 ## Shade where things meet and light that they throw at each other, out of what is on the screen: under cars and tables, in corners, below balconies. Without it a town is flat, however well its
@@ -349,9 +412,66 @@ func _solve() -> void:
 		day = smoothstep(dark, bright, meter)
 
 
+# Interpolate one row of `profile.grade` by sun elevation in degrees.
+func _grade_between(high: float) -> Dictionary:
+	var rows: Array = profile.grade
+	if rows.is_empty():
+		return {}
+	if rows.size() == 1:
+		var single := {}
+		for key: String in rows[0]:
+			var v = rows[0][key]
+			single[key] = Vector3(float(v[0]), float(v[1]), float(v[2])) if v is Array else v
+		return single
+	for i in rows.size() - 1:
+		if high > float(rows[i + 1].sun) and i < rows.size() - 2:
+			continue
+		var share := clampf(inverse_lerp(float(rows[i].sun), float(rows[i + 1].sun), high), 0.0, 1.0)
+		var out := {}
+		for key: String in rows[i]:
+			var a = rows[i][key]
+			var b = rows[i + 1][key]
+			if a is Array:
+				out[key] = Vector3(lerpf(float(a[0]), float(b[0]), share), lerpf(float(a[1]), float(b[1]), share), lerpf(float(a[2]), float(b[2]), share))
+			elif a is Vector3:
+				out[key] = (a as Vector3).lerp(b as Vector3, share)
+			else:
+				out[key] = lerpf(float(a), float(b), share)
+		return out
+	return {}
+
+
+# Build the 1D RGB colour-correction curve whenever the graded endpoints move.
+func _develop() -> void:
+	if _curve == null or _film == null:
+		return
+	environment.adjustment_saturation = float(now.get("colour", 1.0))
+	var curve_val := snappedf(float(now.get("curve", 0.0)), 0.005)
+	var low_val: Vector3 = (now.get("low", Vector3.ZERO) as Vector3).snappedf(0.0005)
+	var high_val: Vector3 = (now.get("high", Vector3.ONE) as Vector3).snappedf(0.001)
+	var said := {"curve": curve_val, "low": low_val, "high": high_val}
+	if said == _developed:
+		return
+	_developed = said
+	for i in _CURVE_FINE:
+		var x := float(i) / float(_CURVE_FINE - 1)
+		var s := lerpf(x, x * x * (3.0 - 2.0 * x), curve_val)
+		var c: Vector3 = low_val * pow(1.0 - x, 3.0) + s * Vector3.ONE.lerp(high_val, x)
+		_curve.set_pixel(i, 0, Color(c.x, c.y, c.z))
+	_film.update(_curve)
+
+
 ## Cheap. Call every frame after setting the inputs.
 func update_light() -> void:
+	var graded: bool = not (profile.grade as Array).is_empty()
+	if graded:
+		now = _grade_between(rad_to_deg(asin(clampf(sun_direction.y, -1.0, 1.0))))
+		if now.has("cloud"): profile.cloud_amount = float(now.cloud)
+		if now.has("haze"): profile.distance = float(now.haze)
 	_solve()
+	if graded and now.has("exposure"):
+		var stop: float = float(now.exposure) * lerpf(opens, 1.0, day)
+		profile.exposure = Vector2(stop, stop)
 	RenderingServer.global_shader_parameter_set(CLOCK, time)
 	var open := (1.0 - cover) * (1.0 - cover)
 	var level: float = profile.sun_gain * gain
@@ -399,13 +519,63 @@ func update_light() -> void:
 		var dull: Vector3 = (profile.land as Vector3) * overcast_light
 		dull *= back.get_luminance() / maxf(Atmosphere.luminance(dull), 1e-6)
 		back = back.lerp(Color(dull.x, dull.y, dull.z), 1.0 - open) * left
-	if profile.distance > 0.0:
+	if profile.distance > 0.0 and not _horizon.is_empty():
 		environment.fog_density = Atmosphere.luminance(model.ground_extinction()) * 0.001 * profile.distance
 		var glow: Color = profile.night_glow
 		var far := _toward() * level + (moon_fill * 0.9 + Vector3(glow.r, glow.g, glow.b) * 2.6) * (1.0 - day)
 		far = far.lerp(overcast_light * 0.43, 1.0 - open)
 		environment.fog_light_color = Color(far.x, far.y, far.z).linear_to_srgb()
 	environment.ambient_light_color = (profile.bounce_night as Color).lerp(back.linear_to_srgb(), day)
+	if graded:
+		# Camera white balance from the colour of light falling on a level grey card.
+		var card := direct * (float(profile.sun_gain) * gain * open * maxf(sun_direction.y, 0.12)) + sky_light()
+		var grey := Atmosphere.luminance(card)
+		var trust := float(now.get("trust", 0.0))
+		balance = now.get("tint", Vector3.ONE) as Vector3
+		for i in 3:
+			balance[i] *= pow(grey / maxf(card[i], 1e-6), trust)
+		balance /= maxf(Atmosphere.luminance(balance), 1e-3)
+		var c := sun.light_color.srgb_to_linear()
+		var sunny := Vector3(c.r, c.g, c.b) * balance
+		var most := maxf(sunny.x, maxf(sunny.y, sunny.z))
+		if most > 0.0:
+			sun.light_color = Color(sunny.x / most, sunny.y / most, sunny.z / most).linear_to_srgb()
+		sun.light_energy = sun_energy * most
+		var air := environment.fog_light_color.srgb_to_linear()
+		environment.fog_light_color = Color(air.r * balance.x, air.g * balance.y, air.b * balance.z).linear_to_srgb()
+		var street_back: Vector3 = (now.get("fill", Vector3.ZERO) as Vector3) * grey * 2.0 + (now.get("night_fill", Vector3.ZERO) as Vector3)
+		var most_back := maxf(maxf(street_back.x, maxf(street_back.y, street_back.z)), 1e-5)
+		var closed_fog := float((profile.air_fog as Dictionary).get("closed", 1.0))
+		if now.has("veil"):
+			environment.fog_density = clampf(float(now.veil) * lerpf(1.0, closed_fog, cover), 0.0, 1.0)
+		if now.has("glare"):
+			environment.fog_sun_scatter = float(now.glare) * (1.0 - cover)
+		environment.ambient_light_energy = 1.0 + most_back
+		environment.ambient_light_sky_contribution = 1.0 / (1.0 + most_back)
+		environment.ambient_light_color = Color(street_back.x / most_back, street_back.y / most_back, street_back.z / most_back).linear_to_srgb()
+		var agx_w := float(now.get("white", profile.tonemap_white))
+		environment.tonemap_agx_white = agx_w
+		if closed_white > 0.0:
+			environment.tonemap_agx_white = exp(lerpf(log(agx_w), log(closed_white), cover * smoothstep(0.1, 0.35, sun_direction.y)))
+		if now.has("contrast"):
+			environment.tonemap_agx_contrast = float(now.contrast)
+		city_glow = (now.get("city", Vector3.ZERO) as Vector3) * lerpf(1.0, 1.7, cover)
+		dusk_glow = (now.get("dusk", Vector3.ZERO) as Vector3) * (1.0 - 0.75 * cover)
+		_develop()
+	else:
+		balance = Vector3.ONE
+		city_glow = Vector3.ZERO
+		dusk_glow = Vector3.ZERO
+		if closed_white > 0.0:
+			environment.tonemap_agx_white = exp(lerpf(log(float(profile.tonemap_white)), log(closed_white), cover * smoothstep(0.1, 0.35, sun_direction.y)))
+	var moon_e := float(profile.moon_energy)
+	if moon_e > 0.0:
+		var moon_up := smoothstep(0.35, 0.0, day) * (1.0 - cover * 0.9)
+		moon.visible = moon_up > 0.01 and sun_energy < 0.01
+		moon.light_energy = moon_e * moon_up
+	elif moon.visible:
+		moon.visible = false
+		moon.light_energy = 0.0
 	if _thrown > 0.0: _throw()
 
 
@@ -479,6 +649,9 @@ func update_sky() -> void:
 		"anka_high_sun": _scaled(_high_light, level * open),
 		"anka_cloud_ambient": skylight * level + moon_fill,
 		"anka_overcast_light": overcast_light,
+		"anka_balance": balance,
+		"anka_city_glow": city_glow,
+		"anka_dusk_glow": dusk_glow,
 	}
 	var land := direct * (level * open * sun_access * maxf(sun_direction.y, 0.0)) + sky_light()
 	sky_material.set_shader_parameter("anka_ground_radiance", (profile.land as Vector3) * land)
@@ -487,3 +660,11 @@ func update_sky() -> void:
 		sky_material.set_shader_parameter(parameter, dynamic[parameter])
 		for material in followers:
 			material.set_shader_parameter(parameter, dynamic[parameter])
+
+
+## Push white balance, city dome and dusk sky uniforms onto a ShaderMaterial (called automatically for sky_material and bind() followers in update_sky()).
+func tell_air(material: ShaderMaterial) -> void:
+	material.set_shader_parameter("anka_balance", balance)
+	material.set_shader_parameter("anka_city_glow", city_glow)
+	material.set_shader_parameter("anka_city_way", city_way)
+	material.set_shader_parameter("anka_dusk_glow", dusk_glow)

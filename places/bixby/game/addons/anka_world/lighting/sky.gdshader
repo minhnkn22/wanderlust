@@ -16,5 +16,5 @@ void sky() {
 	if (EYEDIR.y < 0.0) {
 		c = anka_ground(EYEDIR, anka_ground_radiance, max(anka_eye_height, 1.5));
 	}
-	COLOR = c;
+	COLOR = (c + anka_sky_air(EYEDIR)) * anka_balance;
 }

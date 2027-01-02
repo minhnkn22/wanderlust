@@ -124,21 +124,12 @@ static func from_road(data: Dictionary) -> Dictionary:
 	return out
 
 
-## Strictly read-only import from legacy Malibu or Road save prefixes.
-## Uses Keep.all() which only opens files with FileAccess.READ, leaving every source byte untouched.
+## The newest trip of the older games, or {}. Nothing of theirs is written.
 static func import_read_only(malibu_prefix := "", road_prefix := "") -> Dictionary:
-	if malibu_prefix != "":
-		var mk := Keep.new(malibu_prefix, 1)
-		mk.foreign = Keep.stored_var
-		for row in mk.all(["auto", "manual"]):
-			if row.data is Dictionary and is_malibu_save(row.data):
-				return {"ok": true, "source": "malibu", "file": str(row.file), "data": from_malibu(row.data)}
-	if road_prefix != "":
-		var rk := Keep.new(road_prefix, 1)
-		for row in rk.all(["auto"]):
-			if row.data is Dictionary and is_road_save(row.data):
-				return {"ok": true, "source": "road_v1", "file": str(row.file), "data": from_road(row.data)}
-	return {}
+	var from := []
+	if malibu_prefix != "": from.append({"id": "malibu", "path": malibu_prefix, "foreign": Keep.stored_var, "match": is_malibu_save, "convert": from_malibu})
+	if road_prefix != "": from.append({"id": "road_v1", "path": road_prefix, "slots": ["auto"], "match": is_road_save, "convert": from_road})
+	return Keep.import_legacy(from)
 
 
 static func _finite(val, fallback: float) -> float:

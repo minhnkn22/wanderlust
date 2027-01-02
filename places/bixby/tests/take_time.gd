@@ -126,7 +126,7 @@ func controls() -> void:
 	game.set_cruise(20)
 	await until(func(): return absf(game.ride.driver.speed() - 20 * MPH) < 0.3, 12.0)
 	check(absf(game.ride.driver.speed() - 20 * MPH) < 0.5, "By hand the pedal holds 20 mph: %.2f m/s" % game.ride.driver.speed())
-	game._holds_speed = false
+	game.ride.driver.cruise_hold = false
 	await until(func(): return game.ride.driver.speed() < 0.5, 20.0)
 	check(game.ride.driver.speed() < 1.0, "And lets it roll out after the brake: %.2f" % game.ride.driver.speed())
 	# Another stop to follow.

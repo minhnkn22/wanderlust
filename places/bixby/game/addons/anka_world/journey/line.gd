@@ -1111,18 +1111,14 @@ func snapshot() -> Dictionary:
 func restore(from: Dictionary) -> void:
 	if from.is_empty():
 		return
-	_did.clear()
-	_entered_key = ""
-	_clear_lesson(false)
+	# Fields absent from an older slot belong to a fresh line, never the last slot.
+	reset()
 	if from.get("facts") is Dictionary:
 		facts = from.facts.duplicate(true)
 	if from.get("done_stops") is Dictionary:
-		done_stops = {}
 		for k in from.done_stops:
 			if bool(from.done_stops[k]):
 				done_stops[str(k)] = true
-	_left_open = {}
-	_revisit = ""
 	if from.get("left_open") is Dictionary:
 		for k in from.left_open:
 			if k is String and from.left_open[k] is bool and from.left_open[k]:
@@ -1131,29 +1127,25 @@ func restore(from: Dictionary) -> void:
 	if chosen is String and _in_guidance(chosen):
 		_revisit = chosen
 	if from.get("done_steps") is Dictionary:
-		done_steps = {}
 		for k in from.done_steps:
 			if bool(from.done_steps[k]):
 				done_steps[str(k)] = true
-	lost_steps = {}
 	if from.get("lost_steps") is Dictionary:
 		for k in from.lost_steps:
 			if bool(from.lost_steps[k]):
 				lost_steps[str(k)] = true
 	if from.get("known_lessons") is Dictionary:
-		known_lessons = {}
 		for k in from.known_lessons:
 			if bool(from.known_lessons[k]):
 				known_lessons[str(k)] = true
 	if from.has("lessons_enabled"):
 		lessons_enabled = bool(from.lessons_enabled)
-	_later = []
-	_later_seq = 0
 	if from.get("later") is Array:
 		for raw in from.later:
-			if not raw is Dictionary or not raw.has("at") or not (raw.get("then") is Array):
+			if not raw is Dictionary or not (raw.get("then") is Array):
 				continue
-			var order := int(raw.get("order", _later_seq))
+			if not (raw.get("at") is int or raw.get("at") is float) or not is_finite(raw.at): continue
+			var order := int(raw.order) if raw.get("order") is int or raw.get("order") is float else _later_seq
 			_later.append({
 				"at": float(raw.at),
 				"then": (raw.then as Array).duplicate(true),
@@ -1162,11 +1154,11 @@ func restore(from: Dictionary) -> void:
 				"order": order,
 			})
 			_later_seq = maxi(_later_seq, order + 1)
-	pending = []
-	_queue_seq = int(from.get("queue_seq", 0))
+	if from.get("queue_seq") is int or from.get("queue_seq") is float:
+		_queue_seq = int(from.queue_seq)
 	if from.get("pending") is Array:
 		for raw in from.pending:
-			if not raw is Dictionary or not raw.has("token"):
+			if not raw is Dictionary or not raw.get("token") is String or raw.token == "":
 				continue
 			var tok := str(raw.token)
 			var hash_at := tok.rfind("#")
@@ -1181,17 +1173,14 @@ func restore(from: Dictionary) -> void:
 				"then": (raw.get("then", []) as Array).duplicate(true) if raw.get("then") is Array else [],
 				"data": (raw.get("data", {}) as Dictionary).duplicate(true) if raw.get("data") is Dictionary else {},
 			})
-	_queued_tokens = {}
 	if from.get("queued_tokens") is Dictionary:
 		for k in from.queued_tokens:
 			if bool(from.queued_tokens[k]):
 				_queued_tokens[str(k)] = true
-	_finished_tokens = {}
 	if from.get("finished_tokens") is Dictionary:
 		for k in from.finished_tokens:
 			if bool(from.finished_tokens[k]):
 				_finished_tokens[str(k)] = true
-	_started_stops = {}
 	if from.get("started_stops") is Dictionary:
 		for k in from.started_stops:
 			if bool(from.started_stops[k]):

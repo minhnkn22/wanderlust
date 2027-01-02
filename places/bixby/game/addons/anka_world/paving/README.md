@@ -28,6 +28,38 @@ Ground that has been in use, all of it off unless a row says so:
 | `over`, true | where the land map says this row it also covers `pavement` and `path`: a forecourt laid in one piece from the wall to the kerb |
 | `lean`, true | the cheap way: one copy of each scan, no wide one, no rings in puddles |
 
+## Wet-street mirroring and lamp streaks
+
+Both off by default so `laid.gdshader` compiles unchanged unless requested:
+
+```gdscript
+paving.mirror = true     # before material()/together(): sample environment/mirror.gd on wet roads and pavements
+paving.wet_film = true   # before material()/together(): continuous wet street film, sunk pavement puddles, and lamp/car streaks when no mirror is active
+paving.street_lamps(skyline.over_streets, linear_lamp_tone, 1.0)
+paving.car_lamps(lamp_vec4s, linear_tones)     # up to 12 vehicle lamps
+paving.mirror_turn(phase)                      # per-frame phase for temporal upscalers (0 when static)
+```
+
+- Pass `paving.materials()` to `mirror.street()` (`environment/mirror.gd`) so wet streets automatically claim the planar mirror when wet and away from water.
+- With `mirror` enabled, a thin wet film stretches reflected lights along the view direction while standing puddles reflect sharply; `ALBEDO` dims by Fresnel and roughness is kept at least `0.3` so reflections are not doubled.
+- **Cost & limits.** `mirror` adds 1 sampler (`anka_mirror_picture`, 8 total in `laid.gdshader`) and 20 texture taps per wet pixel when `anka_mirror_on > 0.5`; `wet_film` adds 1 sampler (`anka_street_lamps`, 9 total with both on — within Compatibility's 11-sampler cap). Both work in Forward+ and Compatibility (`gl_compatibility` uses an LDR mirror buffer, clamping bright reflections at 1.0). Only level surfaces (`!upright`) mirror; wet mirroring requires `pools = true` in `maps`.
+
+## Detailed lawns, verges and aged street surfaces
+
+Both opt-in and off by default so `laid.gdshader` compiles unchanged unless requested:
+
+```gdscript
+paving.detailed_lawns = true      # before material()/together()
+paving.detailed_roads = true      # before material()/together()
+paving.set_lawns(lawn_edge_tex)   # optional unified lawn/paving boundary map matching planting/lawn.gd
+paving.set_sward(Paving.pack_sward_sheet(sward_img), 1.0)   # optional packed RG8 close-up blades + clover
+paving.set_lamplit(night)         # preserve grass green under warm street lamps
+```
+
+- `detailed_lawns` (`ANKA_PAVING_LAWNS`): unifies lawn/verge edges with `anka_lawns`, renders close-up blade-and-clover sward (`sward.gdshaderinc`, packed into 1 RG8 sampler), mid-range parallax tufts, worn/straw verges (`anka_lawn_thin`/`anka_lawn_straw`), far turf cushions with sun-angle lighting, grazing procedural tuft rows (`lawn_rows.gdshaderinc`) and night lamp colour balance.
+- `detailed_roads` (`ANKA_PAVING_ROADS`): straightens pavement colour bands along street bearing (7-tap average within 60 m), brightens grazing road aggregate, adds road dust clouds kept clear of wheel tracks, and scatters small oil stains.
+- **Samplers & Compatibility.** `detailed_lawns` adds 2 samplers (`anka_lawns` + packed RG8 `anka_sward`), bringing `laid.gdshader` with all four options (`mirror`, `wet_film`, `detailed_lawns`, `detailed_roads`) to **11 samplers** — right at the Compatibility (`gl_compatibility`) cap, so every paving option works in both Forward+ and Compatibility.
+
 `seams.gd` lays long cracks, open or sealed with tar, as ribbons from rows of x, y, z, width and kind. `tools/finish` works them out from the plan of the town (`cracks` in a pack).
 
 `wear.gdshaderinc` holds the one rule for worn paint, which car parks (`streets/lot.gdshaderinc`) use as well.

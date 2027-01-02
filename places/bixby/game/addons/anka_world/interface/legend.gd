@@ -5,6 +5,7 @@ extends Control
 ## An item is [key, label] or [key, label, strength]. An empty key draws
 ## plain text. Strength 1 is the thing to do now, 0.6 is a reminder.
 ## Rows are centred, or lined up from the left with `columns`.
+## Sizes are points. `unit` is how many pixels a point has: `Screen.point()`, times the player's size of letters if it follows them.
 
 var font: Font
 var text_size := 15
@@ -17,6 +18,14 @@ var cap := Color(1, 1, 1, 0.14)
 ## Minimum width of each column, including the gap before the next one.
 ## A nonempty array sets a table. A heading or key can widen its column.
 var columns := PackedFloat32Array()
+## Pixels of one point. `size` is in pixels, so it changes with this.
+var unit := 1.0:
+	set(to):
+		if is_equal_approx(to, unit): return
+		unit = to
+		if not rows.is_empty():
+			size = measure()
+			queue_redraw()
 var _widths := PackedFloat32Array()
 var rows: Array = []
 ## The same words without the drawing, for checks and screen readers.
@@ -46,30 +55,34 @@ func show_rows(next: Array) -> void:
 	queue_redraw()
 
 
+## Letters in pixels.
+func letters() -> int: return maxi(1, roundi(text_size * unit))
+
+
 func _face() -> Font:
 	return font if font else ThemeDB.fallback_font
 
 
 func _wide(words: String) -> float:
-	return _face().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x
+	return _face().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, letters()).x
 
 
 func _cap_width(key: String) -> float:
-	return maxf(_line(), _wide(key) + 14.0) if key else 0.0
+	return maxf(_line(), _wide(key) + 14.0 * unit) if key else 0.0
 
 
 func _item(item: Array) -> float:
 	var label := _wide(item[1])
 	if not item[0]: return label
-	return _cap_width(item[0]) + (9.0 + label if item[1] else 0.0)
+	return _cap_width(item[0]) + (9.0 * unit + label if item[1] else 0.0)
 
 
 func _line() -> float:
-	return text_size * 1.6
+	return text_size * 1.6 * unit
 
 
 func _row(row: Array) -> float:
-	var total := gap * (row.size() - 1)
+	var total := gap * unit * (row.size() - 1)
 	for item in row: total += _item(item)
 	return total
 
@@ -78,6 +91,7 @@ func measure() -> Vector2:
 	if rows.is_empty(): return Vector2.ZERO
 	var wide := 0.0
 	_widths = columns.duplicate()
+	for i in _widths.size(): _widths[i] *= unit
 	if columns.is_empty():
 		for row in rows: wide = maxf(wide, _row(row))
 	else:
@@ -85,28 +99,28 @@ func measure() -> Vector2:
 			if row.size() > _widths.size(): _widths.resize(row.size())
 		for row in rows:
 			for i in row.size():
-				var space := gap if i + 1 < _widths.size() else 0.0
+				var space := gap * unit if i + 1 < _widths.size() else 0.0
 				_widths[i] = maxf(_widths[i], ceilf(_item(row[i]) + space))
 		for width in _widths: wide += width
-	return Vector2(wide, rows.size() * (_line() + leading) - leading) + pad * 2.0
+	return Vector2(wide, rows.size() * (_line() + leading * unit) - leading * unit) + pad * 2.0 * unit
 
 
 func _draw() -> void:
 	if rows.is_empty(): return
 	var back := StyleBoxFlat.new()
 	back.bg_color = plate
-	back.set_corner_radius_all(12)
+	back.set_corner_radius_all(roundi(12 * unit))
 	back.anti_aliasing_size = 0.6
 	draw_style_box(back, Rect2(Vector2.ZERO, size))
 	var button := StyleBoxFlat.new()
-	button.set_corner_radius_all(6)
-	button.set_border_width_all(1)
+	button.set_corner_radius_all(roundi(6 * unit))
+	button.set_border_width_all(maxi(1, roundi(unit)))
 	var face := _face()
 	var tall := _line()
-	var drop := (tall + face.get_ascent(text_size) - face.get_descent(text_size)) * 0.5
-	var y := pad.y
+	var drop := (tall + face.get_ascent(letters()) - face.get_descent(letters())) * 0.5
+	var y := pad.y * unit
 	for row in rows:
-		var x := pad.x if columns else (size.x - _row(row)) * 0.5
+		var x := pad.x * unit if columns else (size.x - _row(row)) * 0.5
 		var start := x
 		for i in row.size():
 			var item: Array = row[i]
@@ -118,10 +132,10 @@ func _draw() -> void:
 				button.bg_color = Color(cap, cap.a * (1.0 + strength))
 				button.border_color = Color(ink, 0.35 * strength)
 				draw_style_box(button, Rect2(x, y, wide, tall))
-				draw_string(face, Vector2(x + (wide - _wide(item[0])) * 0.5, y + drop), item[0], HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, shade)
-				draw_string(face, Vector2(x + wide + 9.0, y + drop), item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, shade)
+				draw_string(face, Vector2(x + (wide - _wide(item[0])) * 0.5, y + drop), item[0], HORIZONTAL_ALIGNMENT_LEFT, -1, letters(), shade)
+				draw_string(face, Vector2(x + wide + 9.0 * unit, y + drop), item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, letters(), shade)
 			else:
-				draw_string(face, Vector2(x, y + drop), item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, shade)
-			x += _item(item) + gap
+				draw_string(face, Vector2(x, y + drop), item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, letters(), shade)
+			x += _item(item) + gap * unit
 			if i < _widths.size(): start += _widths[i]
-		y += tall + leading
+		y += tall + leading * unit

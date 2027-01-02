@@ -34,9 +34,31 @@ A browser draws with Godot's Compatibility renderer. `simple.gd` makes shaders t
 
 It has no other threads either. `bits.gd` takes what a new part of a place has to do in small pieces and does some milliseconds of it in each frame, `glb_meshes.gd` reads the files of `tools/kerbside/mesh.py` one mesh at a time, and `rehearsal.gd` shows one of each kind of thing behind a curtain. `Rehearsal.materials(parent, items, eye, options)` (and the optional `options` argument to `Rehearsal.of`) also warms lists of `Material`/`Shader` entries on an isolated `WARM_LAYER` (`1 << 18`) with optional `spot_light` / `omni_light` (omni shadows off by default for phones) so temporary warm-up lights never compile light variants on surrounding world geometry.
 
-## Adaptive quality ladder
+## Adaptive quality ladder and pixel-budget scaling
 
-`ladder.gd` is an opt-in (`enabled = false` by default) adaptive quality ladder for phones and slower devices (distinct from `interface/pace.gd`, which is the vehicle speedometer HUD). It steps down cheapest-for-the-eye first along a configurable `ladder` (default 7 rungs including an emergency rung), probes pixels vs geometry without judging a scale cut deferred during `is_busy`, plunges within ~1–3 s on `< 20 FPS` emergencies, detects 30 Hz display locks (`locked30`) and thermal drift, optionally persists steady state to `persist_path`, and optionally publishes `window.atumPace` / reads `window.atumPacePin` (`web_publish = true`). Wire game hooks via `on_apply`, `on_scale`, `is_busy`, `is_paused` and `effective_scale`. Checked in `tests/anka_phone_display.gd`.
+`ladder.gd` is the **one owner of runtime 3D rendering scale** — opt-in (`enabled = false`, `pixel_budget = 0.0` by default), with no second ladder.
+
+- **Adaptive rungs (`enabled = true`)**: steps down cheapest-for-the-eye first along a configurable `ladder` (default 7 rungs including an emergency rung, or `Ladder.pixel_rungs()` for scale-only stepping), probes pixels vs geometry without judging a scale cut deferred during `is_busy`, plunges within ~1–3 s on `< 20 FPS` emergencies, detects 30 Hz display locks (`locked30`) and thermal drift, optionally persists steady state to `persist_path`, and optionally publishes `window.atumPace` / reads `window.atumPacePin` (`web_publish = true`).
+- **Pixel-budget scaling (`pixel_budget > 0.0`)**: pairs `panel.gd` (`Panel.PIXEL_BUDGETS` — 1.0 M native, 2.6 M desktop web, 1.6 M touch web — `Panel.budget_for()`, `Panel.share()`, `Panel.plan_budget()`) with `ladder.bind_viewport(window, points)` so 3D resolution tracks physical canvas pixels and never drops below one 3D pixel per logical point (`1 / density`) while reacting to `size_changed` and `dpi_changed`.
+- **Temporary supersampling (`ladder.refine(to)`)**: raises the scale ceiling (for example `1.6` while a cutaway plan is open on an ordinary screen, still bounded by `pixel_budget` so dense/phone canvases never overshoot their budget), snapshots adaptive walking state while refined, and restores it cleanly on `refine(1.0)`.
+
+```gdscript
+const Panel_ := preload("res://addons/anka_world/display/panel.gd")
+const Ladder := preload("res://addons/anka_world/display/ladder.gd")
+
+var ladder := Ladder.new()
+ladder.pixel_budget = Panel_.budget_for(OS.has_feature("web"), DisplayServer.is_touchscreen_available())
+ladder.ladder = Ladder.pixel_rungs()
+ladder.enabled = true
+add_child(ladder)
+ladder.bind_viewport(get_window(), Vector2i(1280, 720))
+# When opening a sharp overhead plan:
+ladder.refine(1.6)
+# When returning to eye level:
+ladder.refine(1.0)
+```
+
+Wire game hooks via `on_apply`, `on_scale`, `is_busy`, `is_paused` and `effective_scale`. Checked in `tests/anka_display.gd` and `tests/anka_phone_display.gd`.
 
 ## Cost
 

@@ -5,6 +5,8 @@
 uniform vec2 gain = vec2(1.0);	// farther off fewer hairs are drawn: how much wider each is then
 uniform vec3 dyed = vec3(1.0);	// another colour over their own
 uniform float thinnest = 0.35;	// how little of a pixel a hair may cover before it goes
+uniform float covered = 0.0;	// helmet coverage 0..1
+uniform mat4 shell = mat4(1.0);	// inverse helmet ellipsoid in skeleton space
 varying float cover;
 varying float thin;
 varying float unlike;	// how much hairs differ in what they throw back: far away single ones would flash
@@ -13,6 +15,15 @@ void vertex() {
 	vec3 v = VERTEX, n = NORMAL, t = TANGENT;
 	shaped(VERTEX_ID, v, n);
 	posed(CUSTOM0, v, n, t);
+	if (covered > 0.001) {
+		vec3 in_shell = (shell * vec4(v, 1.0)).xyz;
+		float dist_shell = length(in_shell);
+		float cap_mask = smoothstep(-0.18, 0.08, in_shell.y);
+		if (dist_shell > 0.92 && cap_mask > 0.0) {
+			vec3 pressed = in_shell * (mix(dist_shell, 0.92, cap_mask * covered) / dist_shell);
+			v = (inverse(shell) * vec4(pressed, 1.0)).xyz;
+		}
+	}
 	vec3 place = (MODEL_MATRIX * vec4(v, 1.0)).xyz;
 	bool flat_ = PROJECTION_MATRIX[3][3] > 0.5;
 	vec3 eye = flat_ ? INV_VIEW_MATRIX[2].xyz : INV_VIEW_MATRIX[3].xyz - place;

@@ -12,7 +12,7 @@ extends Node3D
 ## A vehicle whose kind has no `model`, such as a tram, is not drawn here. `plate` in a model is the picture on its number plates,
 ## and `plates` are several, of which each car gets one: see `plates()`. `shows` are the signs of a bus, as in car.gd.
 ##
-## In a street with more than some thirty of them set `near` before setup: past it, all cars of a folder with a far.glb.bin are one draw.
+## In a street with more than some thirty of them set `near` before setup: past it, all cars of a folder with a far.glb.bin are one draw for every 80 m.
 ##
 ## More that a model may say: `paints` with {pigment, metal, flake, also} instead of colours, `size` [long, wide, high] for one whose shape is
 ## borrowed from another car, and for a folder whose sheet has a `rider`, `riders` {cast, two, helmet, helmets}: how many characters
@@ -641,7 +641,7 @@ func _show(rows: Array, step: float, dt: float, camera: Camera3D, now: Dictionar
 			if row.has(key): its[key] = row[key]
 		car.show_at(dt, camera, now.merged(its, true))
 	if distant:
-		distant.for_paint = mirror != null
+		distant.picture = mirror
 		distant.finish()
 
 

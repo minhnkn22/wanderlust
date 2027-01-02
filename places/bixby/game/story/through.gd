@@ -5,6 +5,7 @@ extends RefCounted
 const Road := preload("res://addons/anka_world/onward/road.gd")
 const Profile := preload("res://addons/anka_world/onward/profile_road.gd")
 const Later := preload("res://addons/anka_world/onward/later.gd")
+const Corridor := preload("res://addons/anka_world/onward/corridor.gd")
 const Fixture := preload("res://addons/anka_world/props/fixture.gd")
 const HighwayEdge := preload("res://story/places/highway_edge.gd")
 const RoadLighting := preload("res://story/places/road_lighting.gd")
@@ -77,9 +78,8 @@ var exits := {}
 var ends := {}
 var markers := {}
 var _parking := []
-var _retry_at := 0
-## The last of a road behind its exit, in metres.
-const PAST_END := 90.0
+# Which exit there is, and whether a car is going through it.
+var _corridor := Corridor.new()
 
 
 static func _point(a: Array) -> Vector3:
@@ -124,6 +124,8 @@ func open(journey) -> void:
 			if here.has("unless") and installed.has(here.unless): continue
 			if there.has("unless") and installed.has(there.unless): continue
 			if here.has("requires") and not installed.has(here.requires): continue
+			# In a town the streets go on beside the way out.
+			if here.has("max_speed") and not here.has("target") and not here.has("beyond"): here.beyond = 0.0
 			var step := 1 - 2*i
 			exits.get_or_add(here.scene, []).append({"from":here, "to":there, "step":step})
 	for cp: Dictionary in journey.checkpoints:
@@ -141,6 +143,7 @@ func open(journey) -> void:
 		cp.merge({"scene":place.scene, "stretch":place.stretch, "at":place.at,
 			"station_m":place.station_m, "passage":true, "cut":false, "allow_cut":true}, true)
 	journey.set_service_stops(journey.service_stops + register.services)
+	_corridor.exits = exits
 
 
 ## The same landmark can be approached from either direction or loaded
@@ -173,10 +176,7 @@ func _put_posts(part, folder: String) -> void:
 	part.town.footing.add_boxes(boxes)
 
 
-func find_exit(scene_id: String, sid: String, step: int) -> Dictionary:
-	for exit: Dictionary in exits.get(scene_id, []):
-		if exit.step == step and exit.from.get("stretch","") == sid: return exit
-	return {}
+func find_exit(scene_id: String, sid: String, step: int) -> Dictionary: return _corridor.find_exit(scene_id, sid, step)
 
 
 ## What will be needed further along the road from stretch `sid` of a scene on, the nearest first, over the scene's end into the next: for later.keep_ahead().
@@ -237,44 +237,15 @@ func _rows(spec: Dictionary) -> Array:
 	return rows
 
 
-func goal(scene_id: String, sid: String, step: int) -> Vector3:
-	var exit := find_exit(scene_id, sid, step)
-	if exit.is_empty(): return Vector3.INF
-	var at := _point(exit.from.get("target", exit.from.at))
-	return at
+func goal(scene_id: String, sid: String, step: int) -> Vector3: return _corridor.goal(scene_id, sid, step)
 
 
-## A driver returning south crosses the same boundary in the other lane.
-## Only leave once the nose is pointing out. Entering, stopping and walking
-## around a lookout are never requests to change maps.
+## A driver returning south crosses the same boundary in the other lane. Entering, stopping and walking around a lookout are never requests to change maps.
 func crossing(scene_id: String, sid: String, pose: Transform3D, speed: float, preferred: int) -> Dictionary:
-	if Time.get_ticks_msec() < _retry_at: return {}
-	for step: int in [preferred, -preferred]:
-		var exit := find_exit(scene_id, sid, step)
-		if exit.is_empty(): continue
-		var point: Dictionary = exit.from
-		var way := _point(point.forward) * step
-		if -pose.basis.z.dot(way) < .38: continue
-		var delta := pose.origin - _point(point.at)
-		delta.y = 0.0
-		var radius := float(point.get("radius", 15.0))
-		if delta.length() <= radius and speed >= .3: return exit
-		# A fast car on a slow picture can jump over the circle, and a place that did not come the first time lets it roll on. From there to
-		# the last of the road the nose alone is enough, or else it stands before bare ground for good.
-		var along := delta.dot(way)
-		if speed < (.3 if point.has("target") else -.3): continue
-		if along > radius and along < _beyond(point, way) and (delta - way * along).length() <= radius: return exit
-	return {}
+	return _corridor.crossing(scene_id, sid, pose, speed, preferred)
 
 
-# Metres from the middle of an exit to where its road is over. In a town with streets on both sides there is none.
-static func _beyond(point: Dictionary, way: Vector3) -> float:
-	if point.has("target"): return (_point(point.target) - _point(point.at)).dot(way)
-	return 0.0 if point.has("max_speed") else PAST_END
-
-
-func delay() -> void:
-	_retry_at = Time.get_ticks_msec() + 4000
+func delay() -> void: _corridor.delay()
 
 
 func cue(scene_id: String, road: Road, position: Vector3, step: int, label: String) -> Dictionary:

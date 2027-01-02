@@ -229,9 +229,23 @@ the front on the segment. A real front made for one wall is worth more than a pa
 
 - One level. Bridges over water are flat and have no parapet, a bridge over a street and tunnels are left out and named in `other_levels`. Look at that list: a road that lacks its bridge ends there, and everybody turns round. A street that joins at the end of a bridge is not below it.
 - Flat roofs, no `building:part`, no arcades. Buildings that start above the ground are left out.
-- No overhead wires, street furniture or parked cars. Trees are listed, not planted.
+- No overhead wires or parked cars in `build.py` itself. Trees are listed, not planted. Street furniture and road signs are built as a separate pass (`tools/streets/furniture.py`, below).
 - A one-way street that riders may use both ways (`oneway:motorcycle=no`) is one-way for all.
 - About 4 km on a side at most in one go, and 12 seconds to build a large one.
+
+## Street furniture and road signs (`furniture.py`, `signs.py`)
+
+```sh
+python3 -m tools.streets.furniture MAP_FOLDER TOWN_FOLDER COUNTRY OUT_FOLDER [OVERRIDES.json]
+```
+
+Sets road signs, bus stops, lamps, hydrants, benches, bins, bollards, utility poles, manholes and kerb drains from the map (`map.osm` from `fetch.py` or `overture.py`) and the built street network (`network.json`, `levels.bin`, `walls.bin`). `COUNTRY` is a code (`vn`, `us`, `gb`) or path to a country rules JSON file in `addons/anka_world/streets/furniture_standards/`.
+
+- **Mapped vs derived**: nodes tagged in OSM (`bus_stop`, `street_lamp`, `fire_hydrant`, `bench`, `waste_basket`, `bollard`, `traffic_signals`, `stop`, `give_way`, `traffic_sign`, `power=pole`) are placed as `"source": "map"`. Missing items demanded by country rules (give-way or stop signs at unsignalled minor-to-major junctions, speed-limit signs after junctions, no-entry signs at one-way exits, crossing signs, street nameplates, bus-stop poles and route plaques, street lighting, hydrants, benches, bins and drainage covers) are derived and marked `"source": "derived"` with `"why"`.
+- **Country rules as data**: shapes, sizes, colours, post style, mounting height, kerb offset, driving side, speed unit, language templates and clearances live in one JSON file per country (`vn.json` QCVN 41:2024/BGTVT, `us.json` FHWA MUTCD 11th Edition, `gb.json` UK TSRGD 2016), with every number labelled `published`, `estimated` or `stand-in`.
+- **Sign atlas**: `signs.py` draws every needed sign procedurally from published dimensions into one lossless WebP atlas (`signs.bin`) using bundled SIL OFL 1.1 fonts (`assets/finish/common/fonts/`) or geometric stroke letters when `font` is `null`. No pictures are copied.
+- **Clear paths**: rejects placements on vehicle lanes or swept car envelopes (`envelope.Way`), pedestrian crossings and wheelchair kerb ramps, driveways (`highway=service`), building doors (`entrance`/`door`), narrow pavements below the country's minimum clear footway width, building walls, tree trunks, or overlapping solids, and verifies unobstructed driver sightlines for directional signs. Every dropped candidate is counted in `dropped_counts` and named in `dropped`.
+- **Cost & limits**: on an invented 4x4 block town (529 items, 84 signs), build time is `697–807 ms` (3 runs on Apple M2; `883–1271 ms` cold). Needs `numpy`, `shapely` and `Pillow` only. Does not place custom building-site hoardings, beach huts or sports courts (those stay in place-specific recipes). `tests/street_furniture.py` checks a dense right-hand old quarter (`vn`), a wide left-hand boulevard with driveways (`gb`), `us` sign rules, determinism and 9 hand-injected faults.
 
 ## How it is made, and why so
 

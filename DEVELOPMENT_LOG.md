@@ -1,5 +1,15 @@
 # Wanderlust development log
 
+## Sixth round of the engine · 2 January 2027
+
+Moved California onto Atum World's sixth round (`2dd1484d`, landed at `9ee30b25`), one system at a time, keeping ours wherever theirs was worse or heavier. Released on the private link as `v-162d4fd6d029` ([checks](records/runs/california-sixth-round/README.md)).
+
+- **Now shared with Atum World:** `+`/`-` cruise control (`streets/driver.gd`), progressive bay pull-in and approach (`streets/parking.gd`, dropping `story/approach.gd`), roadside charger lookahead (`streets/wayside.gd`), legacy save import (`Keep.import_legacy()`), room acoustics and venue sound (`audio/acoustics.gd`, `audio/place_sound.gd`), and road-to-road corridor crossing (`onward/corridor.gd`).
+- **Seven engine faults fixed upstream** in [Atum World #155](https://github.com/anka-ventures-labs/atum-world/pull/155) and [#156](https://github.com/anka-ventures-labs/atum-world/pull/156): fast cars stranded past an exit circle, car windows ignored once rooms were registered, walls subtracted twice from outdoor sound, streaming web builds misclassified as Sample mode (skipping wall low-pass filters — found by measuring spectral tilt in Chrome), cruise continuing after autopilot arrival, houses built in one frame despite stepped loading, and scene shells unable to mark overhead doorway blockers.
+- **Kept local:** the Dewey Street and hotel shells (matched by eye), single-scene streaming lookahead (phone browser memory budget), v1-to-v2 save upgrades, and moving-origin road cues.
+
+Lesson: Godot's `audio/general/default_playback_type.web` setting numbers Stream as `0` and Sample as `1`, whereas `AudioServer.PLAYBACK_TYPE_STREAM` is `1`. Always verify web DSP filters by measuring actual audio output in Chrome, not just headless bus checks.
+
 ## What the playtest left over · 2 January 2027
 
 Three faults were named at the last release and left for later. The owner asked for all of them. Released on the private link as `v-9bd7832e079c`.

@@ -34,6 +34,7 @@ const Spread := preload("../roadside/spread.gd")
 const Debris := preload("../vegetation/debris.gd")
 const Still := preload("../environment/still.gd")
 const Surroundings := preload("../surroundings.gd")
+const Shopfronts := preload("shopfronts.gd")
 const SWEPT := 16.0
 const LIGHT := {"shade_trees": 35.0, "near": 14.0, "mid": 60.0, "fronts": 45.0, "shade": 18.0, "lamps": 5, "small": 0.5, "mirror": []}
 const FULL := {"shade_trees": 80.0, "near": 28.0, "mid": 100.0, "fronts": 90.0, "shade": 40.0, "lamps": 14, "small": 1.0, "mirror": [22.0, 200.0, 1.2]}
@@ -45,6 +46,23 @@ var cheap := false
 var middle := false
 ## Shade in corners and light thrown from wall to wall, lighting/light_rig.gd depth(): as strong as the two above say, or one of its words, or "own" where a place sees to it itself. Before sky().
 var depth := ""
+## Opt-in rich rendering (rows 19-20a): lit daytime shops, weathered paint, dull glass, pane occlusion, calm strips, living guests, wet street film/mirror, detailed lawns/roads and volumetric foliage. Set before dress().
+var rich := false
+## Optional gzipped beside.bin path for far-wall neighbour relief (fronts.beside). Set before dress().
+var beside_path := ""
+## Optional unified lawns mask (lawns.bin) and packed sward texture (sward.bin) for detailed lawns. Set before dress().
+var lawns_path := ""
+var sward_path := ""
+## Optional package root (e.g. res://places/<id>) checked before res:// when resolving plants.folder and barks.
+var place_root := ""
+## Active seasonal/holiday lighting show name after apply_show(), or "".
+var show := ""
+## Optional trade-matched shopfront dressing config (`data/shopfronts.json`) and optional precomputed `.bin` path. Set before dress().
+var shopfronts_cfg := {}
+var shopfronts_bin := ""
+var shopfronts: Shopfronts
+## Share of shops open by the hour (used by set_trading() and Mounted).
+const TRADING := [[0, 0.0], [6, 0.1], [7, 0.6], [8.5, 0.9], [21, 0.9], [22, 0.5], [23, 0.1], [24, 0.0]]
 var book := {}
 var how := {}
 var paving := Paving.new()
@@ -168,6 +186,115 @@ func land() -> Vector3:
 	return sum / all if all > 0.0 else Vector3(0.21, 0.19, 0.16)
 
 
+## Apply live finish overrides (e.g. data/finish.json `over`) after open() and before dress(), without re-running tools/finish/dress.py.
+## Set `apply_signs = false` to keep the pack's default invented shop signs instead of the package's `over.walls.signs`.
+func apply_over(over: Dictionary, apply_signs := true) -> void:
+	if how.is_empty() or over.is_empty(): return
+	if over.has("night") and over.night is Dictionary:
+		how.night.merge(over.night, true)
+	if over.has("ground") and over.ground is Dictionary and over.ground.has("rows") and over.ground.rows is Dictionary:
+		_merge_deep(how.ground.rows, over.ground.rows)
+	if over.has("walls") and over.walls is Dictionary:
+		var w: Dictionary = over.walls
+		if apply_signs and w.has("signs") and w.signs is Array:
+			how.walls.signs = w.signs.duplicate(true)
+		for key in ["kinds", "palettes"]:
+			if w.has(key) and w[key] is Dictionary:
+				_merge_deep(how.walls[key], w[key])
+		for key in ["weather", "mended"]:
+			if w.has(key): how.walls[key] = w[key]
+		if w.has("years"):
+			var years := float(w.years)
+			for name: String in how.walls.palettes:
+				var paint: Dictionary = how.walls.palettes[name]
+				if paint.has("age") or not paint.has("like"):
+					paint.age = minf(float(paint.get("age", 0.15)) + years, 1.0)
+		if w.has("paint") and w.paint is Dictionary:
+			_apply_paint_balance(how.walls.palettes, w.paint)
+			if w.paint.has("white"):
+				var white_cap := float(w.paint.white)
+				for look: Dictionary in how.get("grounds", {}).get("looks", {}).values():
+					for part: Dictionary in [look, look.get("panel", {})]:
+						for key in ["tone", "cap"]:
+							if part.get(key) is String:
+								part[key] = _clamp_white(Color(part[key]), white_cap)
+		for kind: Dictionary in how.walls.kinds.values():
+			if kind.get("hood_slot", "") == "sign": kind.signs = 1.0
+		for name: String in how.walls.kinds:
+			if name.contains("shop") or name.contains("storefront"):
+				how.walls.kinds[name].lit = maxf(float(how.walls.kinds[name].get("lit", 0.0)), 1.4)
+
+
+static func _merge_deep(rows: Dictionary, said: Dictionary) -> void:
+	for key in said:
+		if said[key] is Dictionary and rows.get(key) is Dictionary:
+			_merge_deep(rows[key], said[key])
+		else:
+			rows[key] = said[key].duplicate(true) if (said[key] is Dictionary or said[key] is Array) else said[key]
+
+
+static func _apply_paint_balance(palettes: Dictionary, how_paint: Dictionary) -> void:
+	var white_cap := float(how_paint.get("white", 1.0))
+	var tins: Dictionary = how_paint.get("tins", {})
+	for name: String in palettes:
+		var paint: Dictionary = palettes[name]
+		var tin: Array = tins.get(name.get_slice(" ", name.get_slice_count(" ") - 1), [1.0, 1.0, 1.0])
+		for slot in ["wall", "trim", "accent", "base"]:
+			if not paint.has(slot): continue
+			paint[slot] = [_clamp_white(Color(paint[slot][0]), white_cap, tin), paint[slot][1]]
+
+
+static func _clamp_white(tone: Color, white: float, tin := [1.0, 1.0, 1.0]) -> String:
+	var c := tone.srgb_to_linear()
+	var much := lerpf(1.0, white, smoothstep(0.3, 0.6, c.get_luminance()))
+	return "#" + Color(c.r * much * float(tin[0]), c.g * much * float(tin[1]), c.b * much * float(tin[2])).linear_to_srgb().to_html(false)
+
+
+## Apply seasonal/holiday palette overrides (`shows` in data/finish.json) after dress().
+## Pass `show_name = "none"` to disable date matching, or a specific show name to force it.
+func apply_show(shows: Dictionary, show_name := "") -> String:
+	show = ""
+	if shows.is_empty() or show_name == "none": return ""
+	var today := Time.get_date_string_from_system().substr(5)
+	for name in shows:
+		if not shows[name] is Dictionary: continue
+		if show_name == name or (show_name.is_empty() and shows[name].get("days", []).has(today)):
+			show = name
+			break
+	if show.is_empty(): return ""
+	var paint_tex: ImageTexture = fronts._solid.get_shader_parameter("anka_front_paint")
+	if paint_tex == null: return show
+	var image := paint_tex.get_image()
+	for style: String in shows[show].get("palettes", {}):
+		for row in fronts.index.palettes.size():
+			var tin: String = fronts.index.palettes[row]
+			if tin != style and not (tin.begins_with(style) and tin.trim_prefix(style).strip_edges().trim_prefix("/").trim_prefix("~").trim_prefix("#").is_valid_int()):
+				continue
+			for slot in shows[show].palettes[style]:
+				var said: Array = shows[show].palettes[style][slot]
+				var c := Color(said[0]).srgb_to_linear()
+				c.a = float(said[1])
+				image.set_pixel(fronts.Cells.SLOTS[slot], row, c)
+	fronts.tell("anka_front_paint", ImageTexture.create_from_image(image))
+	return show
+
+
+## Update daytime shop interior lighting on `fronts` (when `rich` / `fronts.shops` is enabled).
+func set_trading(hour: float, rig: Node3D, shop_lamp := 0.8) -> void:
+	if not fronts.shops or rig == null: return
+	var outside: Vector3 = rig.sky_light() + rig.sun_light() * 0.15 * maxf(rig.sun_direction.y, 0.0)
+	fronts.trading(between(TRADING, hour), shop_lamp * outside.y * rig.day)
+
+
+func _resolve_ref(rel: String) -> String:
+	if rel.begins_with("res://"): return rel
+	if not place_root.is_empty():
+		var in_place := place_root.path_join(rel)
+		if DirAccess.dir_exists_absolute(in_place) or FileAccess.file_exists(in_place):
+			return in_place
+	return "res://" + rel
+
+
 func dress(town: Node3D) -> void:
 	var rule: Dictionary = LIGHT if cheap else MIDDLE if middle else FULL
 	if how.walls.get("signs"): Fronts.Boards.prepare()
@@ -183,6 +310,11 @@ func dress(town: Node3D) -> void:
 	if FileAccess.file_exists(drifts): maps.drifts = _drifts(drifts)
 	maps.pools = true
 	maps.lean = cheap
+	if rich:
+		paving.wet_film = true
+		paving.mirror = not cheap and not middle
+		paving.detailed_lawns = not cheap and (not lawns_path.is_empty() or not sward_path.is_empty())
+		paving.detailed_roads = true
 	if not paving.open(_assets.path_join("common"), how.ground.rows, maps, how.ground.broad): return
 	var split: Dictionary = how.ground.get("split", {})
 	if split: paving.split(split.paved, split.lawn, split.edge, split.metres[0], split.metres[1])
@@ -193,6 +325,13 @@ func dress(town: Node3D) -> void:
 		finishes[finish] = ["road", colour(row.tone), row.left]
 	if town.block <= 0.0: town.block = 128.0
 	town.together = paving.together(finishes)
+	if rich and not cheap:
+		if not lawns_path.is_empty() and FileAccess.file_exists(lawns_path):
+			paving.set_lawns(Paving.map(lawns_path))
+		if not sward_path.is_empty() and FileAccess.file_exists(sward_path):
+			var sw := Image.new()
+			if sw.load_webp_from_buffer(FileAccess.get_file_as_bytes(sward_path)) == OK:
+				paving.set_sward(Paving.pack_sward_sheet(sw), 1.0)
 	for mat in paving.materials(): still.bind(mat)
 	if FileAccess.file_exists(_folder.path_join("seams.bin")):
 		_seam = Seams.stuff()
@@ -210,7 +349,24 @@ func dress(town: Node3D) -> void:
 	fronts.shade = rule.shade
 	fronts.together = true
 	fronts.plain = cheap
+	if rich:
+		fronts.shops = true
+		fronts.weathered_paint = true
+		fronts.dull_glass = true
+		fronts.occlude_panes = true
+		fronts.calm_strips = true
+		fronts.apart = true
+		fronts.fitted = not cheap
+		fronts.lived = not cheap
+		fronts.living_guests = not cheap
+		fronts.upper_walls = {"books": "plain", "clothes": "plain"}
+		if fronts.watched != null: fronts.sparing = true
+		if not cheap and not beside_path.is_empty() and FileAccess.file_exists(beside_path):
+			fronts.beside = FileAccess.get_file_as_bytes(beside_path).decompress_dynamic(4 << 20, FileAccess.COMPRESSION_GZIP)
 	fronts.setup(how.walls, _folder.path_join("fronts"), scans)
+	if rich and not cheap:
+		fronts.carved(1.0, "plaster")
+		fronts.homely(1.0, 1.0)
 	var streaks := Image.new()
 	streaks.load_jpg_from_buffer(FileAccess.get_file_as_bytes(_assets.path_join("common/streaks.bin")))
 	streaks.generate_mipmaps()
@@ -223,8 +379,18 @@ func dress(town: Node3D) -> void:
 	fronts.goods(_assets.get_base_dir().path_join("goods/shops"))
 	fronts.signs(how.walls.signs, Fronts.Boards.fonts(_assets.path_join("common/fonts")), how.walls.get("sign_tones", []))
 	fronts.signs_by_day(float(how.walls.get("signs_by_day", 0.0)))
+	if not shopfronts_cfg.is_empty() and how.walls.get("signs") is Array and not how.walls.signs.is_empty():
+		shopfronts = Shopfronts.new()
+		shopfronts.begin(self, shopfronts_cfg, how.walls.signs, shopfronts_bin, town.footing)
+		shopfronts.apply_things(self)
 	_plant(rule)
 	_stand(rule)
+	if shopfronts != null:
+		shopfronts.add_wares(self)
+		# A grove that holds no plants, by the maker's wish or for want of their folder, has no pots either.
+		if not grove.book.is_empty():
+			shopfronts.plant(grove)
+			grove.finish()
 	_grounds(rule)
 	# Plants and street furniture stand in the shade of the same houses.
 	for mat in grove.materials() + [ware, fallen, _trays, _menus] + bars: still.bind(mat)
@@ -264,14 +430,17 @@ func _grounds(rule: Dictionary) -> void:
 func _plant(rule: Dictionary) -> void:
 	add_child(grove)
 	# A place may bring plants of its own, as tools/planting makes them.
-	var from: String = "res://" + how.plants.folder if how.plants.has("folder") else "%s/%s/plants" % [_assets, book.pack]
+	var from: String = _resolve_ref(str(how.plants.folder)) if how.plants.has("folder") else "%s/%s/plants" % [_assets, book.pack]
 	if book.plants_at.is_empty(): return
-	if not grove.open(from, {"near": rule.near, "mid": rule.mid, "shade": rule.shade_trees}):
-		push_error("No plants for this pack. Run: python3 engine.py add ENGINE assets/finish/" + book.pack)
+	var grove_profile := {"near": rule.near, "mid": rule.mid, "shade": rule.shade_trees}
+	if rich:
+		grove_profile.merge({"rich_foliage": true, "foliage_bunches": not cheap, "round_crowns": not cheap, "temporal_dither": not cheap}, true)
+	if not grove.open(from, grove_profile):
+		push_error("No plants in %s. Run: python3 engine.py add ENGINE %s" % [from, how.plants.folder if how.plants.has("folder") else "assets/finish/" + book.pack])
 		return
 	for name in ["bark_smooth", "bark_rough"]: grove.bark(name, Paving.picture("%s/common/%s.scan.bin" % [_assets, name]))
 	var barks: Dictionary = how.plants.get("barks", {})
-	for name in barks: grove.bark(name, Paving.picture("res://" + barks[name].scan), barks[name].get("metres", 1.0), barks[name].get("rings", 0.0))
+	for name in barks: grove.bark(name, Paving.picture(_resolve_ref(str(barks[name].scan))), barks[name].get("metres", 1.0), barks[name].get("rings", 0.0))
 	var rows := FileAccess.get_file_as_bytes(_folder.path_join("plants.bin")).to_float32_array()
 	for kind in book.plants_at:
 		var part: Array = book.plants_at[kind]
@@ -357,6 +526,10 @@ func _trade(small: float) -> void:
 	near.add(Trade.creeper({"bloom": 0.45, "seed": 9}.merged(_style("creeper"), true)), poses("climber"))
 	if _things.has("spill"):
 		_spill.shader = Spill
+		if rich:
+			_spill.set_shader_parameter("anka_spill_reach", 2.3)
+			_spill.set_shader_parameter("anka_spill_lift", 0.05)
+			_spill.set_shader_parameter("anka_spill_strength", 0.4)
 		fronts.adopt(_spill)
 		var quad := PlaneMesh.new()
 		quad.size = Vector2.ONE
@@ -512,6 +685,14 @@ func furnish(footing: RefCounted) -> void:
 		lawn.setup(Paving.map(_folder.path_join("lawn.bin")), Vector4(at[0], at[1], at[2], at[3]), {"ground": footing.kerb, "low": colour(row.low), "high": colour(row.high), "drift": Paving.drift_of(row)}.merged(drifting()))
 
 
+## The lines to walk along: of this finish, or beside it, where a place that draws its own keeps them. Without either nobody is on foot.
+func _paths() -> Dictionary:
+	for at in [_folder, _folder.get_base_dir()]:
+		if FileAccess.file_exists(at.path_join("paths.json")): return JSON.parse_string(FileAccess.get_file_as_string(at.path_join("paths.json")))
+	push_warning("No paths.json in %s or beside it: nobody is on foot" % _folder)
+	return {"lines": []}
+
+
 ## Who is in the streets, for streets/life.gd: what the pack says of it, with the cars, bikes and people that lie in the place's assets. `without`: a car
 ## that is somebody's own.
 func life(camera: Camera3D, assets := "res://assets", without := "") -> Dictionary:
@@ -520,7 +701,7 @@ func life(camera: Camera3D, assets := "res://assets", without := "") -> Dictiona
 	if cheap: said.merge({"company": 32.0, "guests": 18}, true)
 	if cheap: said.merge({"whole": minf(8.0, how.life.get("whole", 18.0) * 0.6), "most": 1, "stands": 45.0, "vehicles": how.life.vehicles / 2, "walkers": how.life.walkers / 2}, true)
 	var out := {"how": said, "camera": camera, "people": assets.path_join("people").path_join(how.life.get("people", "walkers")), "drivers": assets + "/people", "cars": [], "bikes": [],
-		"paths": JSON.parse_string(FileAccess.get_file_as_string(_folder.path_join("paths.json"))), "stands": _things.get("scooter", []), "cars_at": _things.get("car", []), "clear": [], "mirror": mirror, "still": still}
+		"paths": _paths(), "stands": _things.get("scooter", []), "cars_at": _things.get("car", []), "clear": [], "mirror": mirror, "still": still}
 	# Nobody parks before the eye of a fixed view, or its picture shows a door handle.
 	var fixed := _folder.get_base_dir().path_join("views.json")
 	for view in JSON.parse_string(FileAccess.get_file_as_string(fixed)) if FileAccess.file_exists(fixed) else []:

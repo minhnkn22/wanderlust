@@ -8,7 +8,8 @@ extends Node3D
 
 const Surroundings := preload("../surroundings.gd")
 const Grove := preload("grove.gd")
-const DEFAULTS := {"spacing": 0.13, "radius": 12.0, "tall": Vector2(0.03, 0.07), "ground": 0.125, "low": Color(0.2, 0.28, 0.1), "high": Color(0.42, 0.5, 0.2), "blades": 7, "turf": "", "worn": 0.35, "drift": Vector4.ZERO, "drifts": null, "drifts_town": Vector4(0, 0, 1, 1)}
+const HERE := "res://addons/anka_world/planting/"
+const DEFAULTS := {"spacing": 0.13, "radius": 12.0, "tall": Vector2(0.03, 0.07), "ground": 0.125, "low": Color(0.2, 0.28, 0.1), "high": Color(0.42, 0.5, 0.2), "blades": 7, "turf": "", "worn": 0.35, "drift": Vector4.ZERO, "drifts": null, "drifts_town": Vector4(0, 0, 1, 1), "lush": false}
 const TURF := {"spacing": 0.08, "radius": 12.0}
 var material := ShaderMaterial.new()
 ## How high the ground lies, and how far it goes up or down from there.
@@ -20,7 +21,13 @@ var _tiles: Array[MultiMeshInstance3D] = []
 func setup(map: Texture2D, town: Vector4, more := {}) -> void:
 	var scanned: bool = more.get("turf", "") != ""
 	var p := (DEFAULTS.merged(TURF, true) if scanned else DEFAULTS).merged(more, true)
-	material.shader = preload("turf.gdshader") if scanned else preload("lawn.gdshader")
+	if bool(p.lush):
+		var src := FileAccess.get_file_as_string(HERE + ("turf.gdshader" if scanned else "lawn.gdshader"))
+		var s := Shader.new()
+		s.code = src.replace("shader_type spatial;", "shader_type spatial;\n#define ANKA_LAWN_LUSH").replace("#include \"lawn.gdshaderinc\"", "#include \"" + HERE + "lawn.gdshaderinc\"")
+		material.shader = s
+	else:
+		material.shader = preload("turf.gdshader") if scanned else preload("lawn.gdshader")
 	var tuft := _card() if scanned else _tuft(p.blades)
 	if scanned:
 		var told: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(p.turf.path_join("turf.json")))
@@ -124,3 +131,16 @@ func lay(map: Texture2D, town: Vector4, heights: Texture2D, from: float, most: f
 	material.set_shader_parameter("level", from)
 	level = from
 	rise = most
+
+
+## Set street-lamp green preservation factor (0 by day, up to 1 at night; active when `lush` is true).
+func set_lamplit(amount: float) -> void:
+	material.set_shader_parameter("lamplit", amount)
+
+
+## Clear grass blades from `blades` wherever `mask` has non-zero alpha (e.g. paved plots in a lawn map).
+static func clear_mask(blades: Image, mask: Image) -> void:
+	if blades == null or mask == null:
+		return
+	var bare := Image.create(blades.get_width(), blades.get_height(), false, blades.get_format())
+	blades.blit_rect_mask(bare, mask, Rect2i(Vector2i.ZERO, blades.get_size()), Vector2i.ZERO)

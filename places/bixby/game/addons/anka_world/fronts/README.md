@@ -86,7 +86,7 @@ glow = Glow.new(); add_child(glow); glow.setup(fronts)   # fronts/glow.gd: lit w
 
 - **Trades**: `bakery`, `books`, `clothes`, `electronics`, `grocer`, `hardware`, `kitchen` and `pharmacy` have shelves, `cafe`, `restaurant`, `salon` and `clinic` whole rooms: a counter, and two rows of tables, chairs and guests at 1.5 and 3.2 m behind the pane, which shift against each other as one
   goes by. The guests come from a coarse crowd at 160 pixels a metre and have hardly a face from the footway: `guests(folder)` takes `KIND.near.bin` and `KIND.mid.bin` of any finer size in place
-  of both rows, no more pictures to look up than before, and 12.6 MB on the card for eight of 1536 by 768 once `tools/play/pack.gd` has run (50 without). Under ceilings of 2.9 m and more lamps, ducts or fans hang, and over 2.4 m come menus, more shelves or pictures (`UPPER` says which). All of it is flat pictures in the pane's own shader: no geometry and no passes. `plain` and the simple renderer, which is the browser's, use the simpler trades instead: `rooms.gdshaderinc` with its two textures is no part of their programs, which keeps them within the browser's eleven. `goods()` and `guests()` never change a program, so a place may give the walls shaders of its own, made of this text, in `_tables()`. A place that names none of them is drawn by lot among those with shelves and the café.
+  of both rows, no more pictures to look up than before. `KIND.near.2.bin` and `KIND.mid.2.bin`, for all kinds or for none, are a second company: shops next to each other never have the same one in front, and it takes four shops in a row until both rows are the same again. `counter.bin` and `counter.json` put somebody finer over whoever stands at the back wall, up to twelve, another one in each shop of a row (`guests()` says how they lie). 12.6 MB on the card for eight of 1536 by 768 once `tools/play/pack.gd` has run (50 without). Under ceilings of 2.9 m and more lamps, ducts or fans hang, and over 2.4 m come menus, more shelves or pictures (`UPPER` says which). All of it is flat pictures in the pane's own shader: no geometry and no passes. `plain` and the simple renderer, which is the browser's, use the simpler trades instead: `rooms.gdshaderinc` with its two textures is no part of their programs, which keeps them within the browser's eleven. `goods()` and `guests()` never change a program, so a place may give the walls shaders of its own, made of this text, in `_tables()`. A place that names none of them is drawn by lot among those with shelves and the café.
 - `glow.gd` puts a lamp without a shadow behind each lit pane near the ground within `near` metres (55) of the eye, as strong and in the colour of what the pane shows. It throws light on cars, people and hedges as well as on the pavement.
   A picture shows a window far darker than it is beside a road by night, or it would be a white hole. `strength` makes up for that: 6 in the first place that has it. A shop is a kind whose `room` is deeper than 7 m; `lit` above 1 leaves more of its rooms lit than of the homes around.
 - `fronts.written(picture, rows)` in place of `signs()` for a place that comes on the way: `python3 -m tools.fronts.boards styles.json FONT OUT.webp` has drawn the names beforehand, 70 KB for twelve.
@@ -126,6 +126,41 @@ fronts.fitted = true
 `apart` changes no picture. Panes and shutters become a surface of their own, blind strips a draw of their own, and plain wall runs a program without rooms. A card keeps room in each pixel for the longest way through a program, so this counts wherever walls fill much of the picture: 7 ms of 74 in a street of villas at all lines (MacBook Air M2, walls alone), about a quarter of that at half the lines, for five draws more and ten in the shadows. A place that puts shaders of its own into `_solid` or `_shell` has to do so for `_panes` and `_blind` too; `materials()` names all four.
 
 `fitted` draws rain pipes and the caps of kitchen fans on walls without windows, in cells from 1.7 m wide and storeys from 2.3 m high (caps up to 3.7 m, so not on schools and halls). Where they are is drawn by lot from the place of the column, so all storeys agree. They need `carved`. They are paint and light, without an outline against the sky.
+
+## Lit shops by day, weathered paint, pane shading and camera culling
+
+All off by default so existing places compile the same shader programs and keep their look:
+
+```gdscript
+fronts.shops = true                                   # before setup(): clear shop glass, ceiling tubes, reflective tile floors, softer opposite windows, sharper goods lookups
+fronts.weathered_paint = true                         # before setup(): large-scale bleached/damp wall fields and painted-over render patches
+fronts.dull_glass = true                              # before setup(): ignore specular highlights from lights with light_specular == 0 (bounce fills)
+fronts.occlude_panes = true                           # before setup(): clamp grazing-angle glass AO by sky visibility so occluded panes do not mirror bright sky
+fronts.sparing = true; fronts.watched = camera        # before setup(): cull near cells behind/outside the view into a flat shell fallback (`_flat`) for mirrors and probes
+fronts.upper_walls = {"books": "plain", "clothes": "plain"}   # before goods(): override over-2.4 m room wall layer (or [over_name, ceiling_kind]) per trade
+fronts.living_guests = true                           # before setup(): animate shop guests (lean, head turn, hands) from heads.json beside guest pictures or fronts.guest_heads()
+fronts.calm_strips = true                             # before setup(): calm exterior light strips near by (capped by `strip_near`, cylindrical rolloff) while keeping full skyline brightness afar
+fronts.trading(open_share, shop_lamp_energy)          # per hour/lighting update: share of shops open and daytime lamp brightness (also synced to adopted spill.gdshader)
+```
+
+- `fronts.named()` returns `true` once `signs()` has finished hanging boards (or in headless mode / without signs).
+- `Fronts.sign_row(seed, rows)` computes the sign row index in 32-bit float math matching `anka_row()` in `front.gdshaderinc`; `fronts.shop_strips()` and `fronts.strip_place(i)` return ground-floor shop strip indices and outward-facing world transforms so place code does not read private `_records`.
+- `fronts/spill.gdshader` accepts `anka_spill_reach` (default `1.0`), `anka_spill_lift` (`0.0`), `anka_spill_strength` (`0.32`) and `anka_front_trading` (`0.0`).
+- `fronts/light_strip.gdshader` draws standalone exterior light strips or fins that stay calm and segmented with 2 cm tube joints near by (`near_cap`, `segment_length`, `detail_span`, `strength_span`) and shine at full `strength` across the skyline (zero samplers; works in Forward+ and Compatibility).
+- `living_guests` reads head positions from `heads.json` beside the guest pictures in `guests(folder)` (either a flat `rows` array of up to 16 layers × up to 4 `[u, v, facing]` tuples, or keyed by room kind `{near, mid, near_2, mid_2}` plus optional `counter`), or from `fronts.guest_heads(rows, counter_head)`. No guest coordinates are hardcoded in the shader, and zero extra texture samplers are used (`ANKA_ROOMS` remains omitted in Compatibility).
+- **Renderer notes.** All of these settings work in Forward+ and Compatibility (`gl_compatibility`), except ceiling light tubes inside `rooms.gdshaderinc` (`ANKA_ROOMS`), which Compatibility omits to stay within its 11-sampler cap.
+- **Cost & limits.** When off, none of the `#define`s (`ANKA_SHOPS`, `ANKA_WEATHERED_PAINT`, `ANKA_DULL_GLASS`, `ANKA_PANE_OCCLUSION`, `ANKA_FLAT_SHELL`, `ANKA_LIVING_GUESTS`, `ANKA_CALM_STRIPS`) are emitted and the shader programs are unchanged. With `sparing`, `_flat` shares `_shell.shader` (no extra pipeline compile) and cuts sent near-cell geometry when looking along a street while keeping culled walls in planar mirrors and reflection probes. `sparing` may be toggled at run time after `setup()` to compare cost.
+
+## People on far walls
+
+```gdscript
+fronts.lived = true      # before setup()
+```
+
+Past `near` a strip of wall is one quad, and what people add to their homes was not on it: a tower had washing, pots, blinds, window bars and air conditioners up to a line, and even squares of dark glass from there on. With `lived` the strips draw them too (`anka_lived()` in `front.gdshaderinc`, `ANKA_LIVED`): by the same dice, in the same size, place and colour as
+`cells.gd` builds them, each on its own plane, so nothing changes where the strip takes over. Each is a share of the pixel and no point, and what is finer than a pixel becomes the mean of itself. So they stay calm in motion: seven cloths on a line are one pale band at 400 m. Whoever changes `_added()` in `cells.gd` has to change them there as well.
+
+Three things come with it. Curtains throw back as much daylight as they get (`anka_front_curtains`, 0.26 of the light outside in place of 0.16), near and far alike. The glass of one window mirrors up to half more or less than the next one's. A kind of opening without any of these things, like the wall of an office tower, has an eighth of that, for its panes came together and a patchwork of them looks wrong. And past `near` walls have wide stains as long as a house is high, where the streaks are finer than a pixel. Not with `plain`.
 
 ## Walls that break
 

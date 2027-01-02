@@ -56,6 +56,7 @@ All relative paths resolve from `root` (defaults to the manifest's directory). O
 
 | Check | Severity | Catches |
 | --- | --- | --- |
+| Choices | Error | No open answer, shut first or leave answer, non-numeric time limit, or a timed question without an open fallback |
 | Duplicate keys & IDs | Error | Duplicate JSON keys; duplicate stop, step, lesson, dialogue, cutscene, artifact, or episode IDs |
 | Dangling IDs | Error | Unknown stops, steps, scenes, cast, places, lessons, line references (`scene:index` / `scene:variant` / `scene:id`), speaker mismatches, and unknown condition/result verbs |
 | Circular & unreachable conditions | Error | Direct cycles in `when`/`requires` (`done`, `step`, `lost`, `past`), indirect fact cycles, contradictory `X`/`!X`, impossible `lost` references, and steps with no satisfiable completion condition |

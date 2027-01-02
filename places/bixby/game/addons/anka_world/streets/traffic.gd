@@ -1244,7 +1244,7 @@ func _stray(v: Dictionary, dt: float) -> void:
 		var there := net.project(out.lane, _on_lane(out))
 		var yaw := _askew(out, there.s)
 		if there.away < 1.8 and absf(yaw) < 0.4:
-			var found_route := _route_for(v, out.lane, there.s, PAST)
+			var found_route: Variant = _route_for(v, out.lane, there.s, PAST)
 			if found_route != null: _rejoin(v, there, yaw, found_route)
 			else: _once_more(v)
 		else: _once_more(v)

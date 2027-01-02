@@ -6,6 +6,7 @@ extends RefCounted
 
 const Trip := preload("res://addons/anka_world/journey/trip.gd")
 const Line := preload("res://addons/anka_world/journey/line.gd")
+const Roadside := preload("res://addons/anka_world/streets/wayside.gd")
 
 const TIPS := [0, 10, 15, 20]
 const METRES_PER_MILE := 1609.344
@@ -20,6 +21,7 @@ var stages := []
 var opening_cards := []
 var service_stops := []
 var _services_by_stretch := {}
+var _roadside := Roadside.new()
 
 var active_scene := ""
 var traveller_name := "traveler"
@@ -111,6 +113,7 @@ func open_services(services_path: String) -> bool:
 
 func set_service_stops(stops: Array) -> void:
 	service_stops = stops.duplicate(true)
+	_roadside.open_data(service_stops)
 	_services_by_stretch.clear()
 	for s in service_stops:
 		if s is Dictionary and str(s.get("stretch", "")) != "":
@@ -248,68 +251,13 @@ func service_reason_text(need_id: String) -> String:
 func pick_service_stop(stretch_id: String, car_pos: Vector3, heading: Vector3, need_id: String, refused := {}, extra_stretches := []) -> Dictionary:
 	if stretch_id == "" or need_id == "":
 		return {}
-	var flat_h := Vector2(heading.x, heading.z)
-	if flat_h.length_squared() > 1e-6:
-		flat_h = flat_h.normalized()
-	else:
-		flat_h = Vector2(0.0, -1.0)
-	var groups := [{"id": stretch_id, "offset": Vector2.ZERO, "ahead_stretch": false}]
-	for row in extra_stretches:
-		if row is Dictionary and str(row.get("id", "")) != "":
-			groups.append({"id": str(row.id), "offset": row.get("offset", Vector2.ZERO), "ahead_stretch": true})
-	var ahead := []
-	for grp in groups:
-		var sid_group: String = grp.id
-		var off: Vector2 = grp.offset
-		var is_next: bool = grp.ahead_stretch
-		var max_dist := 14000.0 if is_next else 6500.0
-		for sv in services_in_stretch(sid_group):
-			var sid := str(sv.get("id", ""))
-			if sid == "" or bool(refused.get(sid, false)):
-				continue
-			if not service_matches_need(sv, need_id):
-				continue
-			var at: Array = sv.get("at", [])
-			if at.size() < 2:
-				continue
-			var wx := float(at[0]) + off.x
-			var wz := float(at[1]) + off.y
-			var delta := Vector2(wx - car_pos.x, wz - car_pos.z)
-			var dist := delta.length()
-			if dist < 24.0 or dist > max_dist:
-				continue
-			if not is_next and delta.normalized().dot(flat_h) < 0.15:
-				continue
-			var entry: Dictionary = sv.duplicate(true)
-			entry["local_at"] = [wx, wz]
-			ahead.append([dist, entry])
-	if ahead.is_empty():
-		return {}
-	ahead.sort_custom(func(a, b): return a[0] < b[0])
-	var pid := str(trip.rules.power.get("id", "battery"))
-	if need_id == pid:
-		var electric := bool(trip.rules.power.get("electric", true))
+	var opts := {"refused": refused, "extra_stretches": extra_stretches, "filter": func(stop: Dictionary) -> bool: return service_matches_need(stop, need_id)}
+	if need_id == str(trip.rules.power.get("id", "battery")):
 		var range_m := float(trip.rules.power.get("range_m", 492459.264))
-		var rem_m := (trip.power / 100.0) * range_m
-		var safe_m := maxf(0.0, rem_m - 4000.0)
-		# For EVs, prefer real charging stations over plain fuel stops whenever one is reachable.
-		var pool := ahead
-		if electric:
-			var chargers := ahead.filter(func(r): return (r[1].get("services", []) as Array).has("charge"))
-			if not chargers.is_empty():
-				pool = chargers
-		# Prefer a suitable stop in the current stretch before deferring to the next stretch.
-		var local_pool := pool.filter(func(r): return str(r[1].get("stretch", "")) == stretch_id)
-		var pick_from := local_pool if not local_pool.is_empty() else pool
-		var chosen: Dictionary = {}
-		for row in pick_from:
-			if float(row[0]) <= safe_m:
-				chosen = row[1]
-		if not chosen.is_empty():
-			return chosen
-		# If already inside reserve margin, take the nearest stop ahead we can still reach (or closest).
-		return pick_from[0][1]
-	return ahead[0][1]
+		opts.safe_range_m = maxf(0.0, trip.power / 100.0 * range_m - 4000.0)
+		# A charger before a place that only sells fuel, wherever one is within reach.
+		if bool(trip.rules.power.get("electric", true)): opts.prefer_service = "charge"
+	return _roadside.ahead(stretch_id, car_pos, heading, opts).get("stop", {})
 
 
 func use_service(stop: Dictionary, need_id := "") -> Dictionary:

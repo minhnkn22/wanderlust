@@ -6,6 +6,9 @@ render_mode world_vertex_coords, diffuse_lambert;
 #include "../environment/field.gdshaderinc"
 #include "../weather/wet.gdshaderinc"
 #include "wear.gdshaderinc"
+#ifdef ANKA_PAVING_MIRROR
+#include "../environment/mirror.gdshaderinc"
+#endif
 
 const int ROWS = 16;
 uniform sampler2DArray scans : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -50,6 +53,55 @@ uniform vec4 age[ROWS];
 // Grain as it was scanned: the strength (1 for the scan's own, 0 for colours from `low` to `high`), and what keeps the mean of either scan at the mean of
 // the two colours. A straight line from low to high in light had left a third of the grain. Last: 1 for paving that covers pavements and paths too, -1 for these.
 uniform vec4 grain[ROWS];
+#ifdef ANKA_PAVING_LAWNS
+uniform sampler2D anka_lawns : filter_linear, repeat_disable, hint_default_black;
+uniform bool anka_has_lawns = false;
+uniform float anka_lamplit = 0.0;
+#include "sward.gdshaderinc"
+#include "lawn_rows.gdshaderinc"
+#endif
+#ifdef ANKA_PAVING_FILM
+// Wet-street reflection film (used when no planar mirror is active) and lamp streaks.
+uniform float anka_wet_film = 0.0;
+uniform sampler2D anka_street_lamps : filter_nearest, repeat_disable, hint_default_black;
+uniform vec3 anka_street_tone = vec3(0.0);
+const int ANKA_CARS = 12;
+uniform int anka_car_count = 0;
+uniform vec4 anka_car_lamps[ANKA_CARS];
+uniform vec3 anka_car_tones[ANKA_CARS];
+
+float anka_street_streak(vec4 st_lamp, vec3 st_n, vec3 st_eye, vec3 st_here, vec3 st_lens, float st_steep) {
+	vec3 st_to = st_lamp.xyz - st_here;
+	float st_far = dot(st_to, st_to);
+	float st_rough = st_steep * st_steep + 0.0003;
+	float st_tilt = max(dot(normalize(st_to * inversesqrt(st_far) + st_eye), st_n), 1e-3);
+	st_tilt *= st_tilt;
+	vec2 st_away = st_lamp.xz - st_lens.xz;
+	vec2 st_look = normalize(st_eye.xz + 1e-5);
+	float st_len = max(length(st_away), 1.0);
+	float st_off = (st_away.x * st_look.y - st_away.y * st_look.x) / st_len / (0.007 + st_steep * 0.13 + 0.15 / st_len);
+	return st_lamp.w / st_far * exp(-(1.0 - st_tilt) / st_tilt / (2.0 * st_rough) - st_off * st_off) / (st_tilt * st_tilt) / (8.0 * st_rough * max(dot(st_n, st_eye), 0.08));
+}
+
+vec3 anka_car_streaks(vec3 st_n, vec3 st_eye, vec3 st_here, vec3 st_lens, float st_steep) {
+	vec3 st_light = vec3(0.0);
+	for (int st_i = 0; st_i < anka_car_count; st_i++) {
+		float st_much = anka_street_streak(anka_car_lamps[st_i], st_n, st_eye, st_here, st_lens, st_steep * 1.35 + 0.04);
+		st_light += st_much * 10.0 / (10.0 + st_much) * anka_car_tones[st_i];
+	}
+	return st_light;
+}
+
+vec3 anka_street_streaks(vec3 st_n, vec3 st_eye, vec3 st_here, vec3 st_lens, float st_steep) {
+	int st_all = textureSize(anka_street_lamps, 0).x;
+	float st_turn = fract(atan(-st_eye.z, -st_eye.x) / 6.2831853) * float(st_all);
+	float st_sum = 0.0;
+	for (int st_i = -2; st_i <= 2; st_i++) {
+		st_sum += anka_street_streak(texelFetch(anka_street_lamps, ivec2((int(st_turn) + st_i + st_all) % st_all, 0), 0), st_n, st_eye, st_here, st_lens, st_steep);
+	}
+	return anka_street_tone * min(st_sum, 14.0) + anka_car_streaks(st_n, st_eye, st_here, st_lens, st_steep);
+}
+#endif
 
 // A scan's own light as a share of its mean. The few brightest chips are held back: on a screen they become a sieve of white dots.
 float anka_grain(float light, float strong) {
@@ -112,12 +164,37 @@ void fragment() {
 	int said = int(plan.x + 0.5);
 	if (own >= 0 && said < ROWS && grain[own].w < -0.5 && grain[said].w > 0.5) own = -1;
 	int r = own >= 0 ? own : said;
+#ifdef ANKA_PAVING_LAWNS
+	float l_rim = 9.0;
+	if (anka_has_lawns && (r > 254 || (own < 0 && (r == split_rows.x || r == split_rows.y)))) {
+		float l_inner = (textureLod(anka_lawns, (p - town_near.xy) / town_near.zw, 0.0).r - 0.5) * 2.5;
+		l_rim = l_inner;
+		r = abs(l_inner) < 0.07 ? split_rows.z : l_inner < 0.0 ? split_rows.x : split_rows.y;
+	} else if (r > 254) {
+		float l_inner2 = min(lie.g * 6.4 - split.x, lie.b * 8.0 - split.y);
+		l_rim = l_inner2;
+		r = abs(l_inner2) < 0.07 ? split_rows.z : l_inner2 < 0.0 ? split_rows.x : split_rows.y;
+	}
+#else
 	if (r > 254) {
 		float inner = min(lie.g * 6.4 - split.x, lie.b * 8.0 - split.y);
 		r = abs(inner) < 0.07 ? split_rows.z : inner < 0.0 ? split_rows.x : split_rows.y;
 	}
+#endif
 	r = clamp(r, 0, ROWS - 1);
 	float bearing = texture(land, where).g * PI;
+#ifdef ANKA_PAVING_ROADS
+	if (!upright && !lean && lie.g < 0.95) {
+		bool r_rows = false;
+		for (int ri = 0; ri < 4; ri++) r_rows = r_rows || (bands[ri].w > 0.0 && int(bands[ri].x + 0.5) == r);
+		if (r_rows && distance(at, CAMERA_POSITION_WORLD) < 60.0) {
+			vec2 r_along = vec2(cos(bearing), sin(bearing)) / town_near.zw;
+			vec2 r_here = (p - town_near.xy) / town_near.zw;
+			lie.g = (lie.g + textureLod(near_, r_here + r_along * 0.9, 0.0).g + textureLod(near_, r_here - r_along * 0.9, 0.0).g + textureLod(near_, r_here + r_along * 2.1, 0.0).g
+				+ textureLod(near_, r_here - r_along * 2.1, 0.0).g + textureLod(near_, r_here + r_along * 3.6, 0.0).g + textureLod(near_, r_here - r_along * 3.6, 0.0).g) / 7.0;
+		}
+	}
+#endif
 	if (upright) p = UV;
 	// How far inside a filled trench this is, metres, and which one.
 	vec3 fill = vec3(-1.0, 0.0, 0.0);
@@ -138,6 +215,9 @@ void fragment() {
 		dice = anka_cell_hash(ivec2(cell), 31u);
 	}
 	vec2 slope;
+#ifdef ANKA_PAVING_LAWNS
+	vec2 l_lumps = vec2(0.0);
+#endif
 	vec2 got = read(r, p, filled ? 0.0 : stones && age[r].y > 0.0 ? step(1.0 - worn[r].w, dice.y) : -1.0, slope);
 	float light = got.x;
 	// At one's feet a scan of two metres is soft. The same scan smaller gives the chips their edges back.
@@ -155,6 +235,68 @@ void fragment() {
 	}
 	colour *= mix(1.0 - look[r].z, 1.0 + look[r].z, patch_);
 	if (!upright && drift[r].w > 0.0) colour *= anka_lawn_tint(at.xz, drift[r], texture(drifts, where).r);
+#ifdef ANKA_PAVING_LAWNS
+	if (!upright && drift[r].w > 0.0) {
+		vec3 l_way = CAMERA_POSITION_WORLD - at;
+		float l_far = max(length(l_way), 1.0e-4);
+		l_way /= l_far;
+		vec2 l_leans = l_way.xz / max(l_way.y, 0.05);
+		float l_place = anka_patch(p, 2.9, 83u) * 0.6 + anka_patch(p, 0.9, 81u) * 0.4;
+		float l_feet = anka_sward_strength * (1.0 - smoothstep(8.0, 15.0, l_far));
+		vec3 l_blades = l_feet > 0.0 ? anka_sward_look(colour, p, l_way, seen, l_place) : vec3(0.0);
+		vec3 l_tuft = vec3(1.0);
+		float l_clump = 0.5, l_crumb = 0.5;
+		if (l_feet < 1.0 || l_far > 4.0) {
+			l_clump = anka_patch(p, 0.37, 82u);
+			l_crumb = anka_patch(p, 0.15, 80u);
+		}
+		if (l_feet < 1.0) {
+			float l_tips = lean ? light : max(texture(scans, vec3((p + l_leans * 0.045) / 1.1, lay[r].x), -1.2).b, texture(scans, vec3((p + l_leans * 0.02) / 1.1 + 0.4, lay[r].x), -1.2).b * 0.8);
+			l_tuft = vec3(clamp(1.0 + (l_tips - 0.5) * mix(2.4, 9.0, smoothstep(0.01, 0.08, seen)), 0.45, 1.7));
+			l_tuft *= 1.0 + 1.0 * (l_clump - 0.5) * (1.0 - smoothstep(0.25, 1.0, seen)) + 0.9 * (l_crumb - 0.5) * (1.0 - smoothstep(0.1, 0.35, seen));
+			l_tuft *= mix(vec3(0.9, 0.96, 0.95), vec3(1.35, 1.18, 1.08), smoothstep(0.52, 0.8, l_place));
+			l_tuft *= mix(0.9, 1.25, 1.0 - l_way.y);
+			float l_afar = smoothstep(9.0, 24.0, l_far);
+			if (l_afar > 0.0 && !lean) {
+				vec3 l_grown = texture(scans, vec3(turned(p, 0.7) / 3.1, lay[r].x), -1.7).rgb;
+				vec3 l_wide = texture(scans, vec3(turned(p, 2.1) / 13.7, lay[r].x), -1.7).rgb;
+				l_tuft *= 1.0 + l_afar * (clamp((l_grown.b - 0.5) * 4.6, -0.45, 0.7) + clamp((l_wide.b - 0.5) * 4.2, -0.35, 0.6));
+				l_lumps = ((l_grown.rg - 0.5) * 2.2 + (l_wide.rg - 0.5) * 1.8) * vec2(1.0, -1.0) * l_afar;
+				float l_facing = dot(l_way.xz, anka_canyon_shade.zw) * anka_canyon_shade.x * smoothstep(20.0, 60.0, l_far);
+				l_tuft *= l_facing > 0.0 ? vec3(1.0 + 0.22 * l_facing) : mix(vec3(1.0), vec3(0.86, 0.84, 0.66), -l_facing);
+			}
+		}
+		colour = mix(colour * mix(vec3(0.82), l_tuft, smoothstep(2.5, 7.0, l_far)), l_blades, l_feet);
+		if (!lean) {
+			float l_thin = anka_lawn_thin(l_place, l_clump, l_crumb, l_rim);
+			float l_stands = smoothstep(12.0, 20.0, l_far) * (1.0 - smoothstep(55.0, 95.0, l_far));
+			colour = anka_lawn_straw(colour, l_thin * smoothstep(4.0, 9.0, l_far), l_rim);
+			if (l_stands > 0.0) {
+				colour *= mix(1.0, anka_lawn_rows(scans, lay[r].x, p, l_way, mix(0.075, 0.045, l_thin), length(dFdx(p))), l_stands);
+			}
+		}
+		colour = mix(vec3(dot(colour, vec3(0.3, 0.6, 0.1))), colour, 1.0 - 0.3 * anka_lamplit) * mix(vec3(1.0), vec3(0.68, 0.9, 1.25), anka_lamplit);
+	}
+#endif
+#ifdef ANKA_PAVING_ROADS
+	if (!upright && drift[r].w <= 0.0 && look[r].w > 0.5) {
+		float r_low_eye = 1.0 - smoothstep(0.02, 0.34, normalize(CAMERA_POSITION_WORLD - at).y);
+		colour *= mix(vec3(1.0), vec3(1.55, 1.5, 1.42), r_low_eye);
+		if (!lean) {
+			vec2 r_bent = texture(scans, vec3(turned(p, 1.9) / 41.0, broad_scan.x)).rg - 0.5;
+			float r_cloud = texture(scans, vec3((turned(p, 0.9) + r_bent * 9.0) / 26.0, broad_scan.x)).b;
+			float r_off = lie.r * 2.55 - 0.82;
+			float r_dust = smoothstep(0.36, 0.72, r_cloud) * (1.0 - 0.6 * exp(-r_off * r_off / 0.12) * step(lie.r, 0.95));
+			colour = mix(colour, colour * vec3(1.72, 1.66, 1.56) + 0.012, r_dust * (1.0 - 0.7 * wet));
+			vec4 r_spill = anka_cell_hash(ivec2(floor(p / 2.3)), 91u);
+			if (r_spill.z < 0.2) {
+				float r_size = mix(0.05, 0.34, r_spill.w * r_spill.w);
+				float r_blot = distance(fract(p / 2.3) * 2.3, 0.45 + r_spill.xy * 1.4) + (anka_patch(p, 0.19, 92u) - 0.5) * r_size * 1.3;
+				colour *= 1.0 - mix(0.15, 0.36, r_spill.x) * (1.0 - smoothstep(r_size * 0.15, r_size * 1.1 + max(seen, 0.02), r_blot)) * min(1.0, r_size * 2.0 / max(seen, 1.0e-4));
+			}
+		}
+	}
+#endif
 	float rough = mix(look[r].x, look[r].y, t);
 	slope *= lay[r].w;
 	// Cracks are darker than any stone in the asphalt.
@@ -240,13 +382,47 @@ void fragment() {
 	if (!(rough >= 0.0)) rough = 0.9;
 	if (!(dot(slope, slope) < 100.0)) slope = vec2(0.0);
 	if (!(dot(NORMAL, NORMAL) > 0.01)) NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+#if defined(ANKA_PAVING_MIRROR) || defined(ANKA_PAVING_FILM)
+	vec2 p_water = vec2(0.0);
+#endif
+#ifdef ANKA_PAVING_FILM
+	vec2 p_lies = vec2(0.0);
+#endif
 	float shine = 0.35;
 	float show = grain[r].x > 0.0 ? (1.0 - smoothstep(0.012, 0.07, seen)) : (1.0 - smoothstep(0.006, 0.03, seen));
 	if (pools && wet > 0.0) {
 		// Along the kerb the street is lowest.
 		float low_ = look[r].w > 0.5 && !upright ? 0.55 * (1.0 - smoothstep(0.05, 0.9, lie.g * 6.4)) : 0.0;
 		vec2 water = anka_wet_water(at, up, light - low_ * 2.0);
+#ifdef ANKA_PAVING_FILM
+		bool p_street = drift[r].w <= 0.0;
+		bool p_walk = p_street && look[r].w < 0.5 && !upright;
+		if (p_street) water.x = max(water.x, 0.82 * wet * step(0.001, water.x));
+		if (p_walk) {
+			float p_dip = smoothstep(0.6, 0.7, anka_patch(p, 2.1, 86u) * 0.65 + anka_patch(p, 0.7, 87u) * 0.35) * wet * step(0.001, water.x);
+			water = max(water, vec2(p_dip, p_dip * 0.85));
+		}
+#endif
 		anka_wet_look(water, colour, rough, shine);
+#ifdef ANKA_PAVING_FILM
+		if (p_street && anka_wet_film > 0.0 && !upright) {
+			bool p_unmirrored = true;
+#ifdef ANKA_PAVING_MIRROR
+			p_unmirrored = anka_mirror_on <= 0.5;
+#endif
+			if (p_unmirrored) {
+				float p_thin = anka_patch(p, 1.9, 84u) * 0.55 + anka_patch(p, 0.43, 85u) * 0.45;
+				p_lies = vec2(water.x * mix(mix(0.45, 1.0, smoothstep(0.3, 0.62, p_thin)), 1.0, water.y), mix(mix(0.17, 0.09, p_thin), 0.018, water.y));
+				colour *= mix(1.0, p_walk ? 0.22 : 0.6, min(water.x * 1.4, 1.0));
+				if (p_walk) p_lies = vec2(max(p_lies.x, water.x * 0.75), min(p_lies.y, 0.12));
+				rough = mix(rough, mix(0.2, 0.03, water.y), min(water.x * 1.5, 1.0));
+				shine = 0.5;
+			}
+		}
+#endif
+#if defined(ANKA_PAVING_MIRROR) || defined(ANKA_PAVING_FILM)
+		p_water = water;
+#endif
 		slope *= 1.0 - water.y;
 		if (water.y > 0.3 && seen < 0.02 && !lean) slope += anka_wet_rings(p) * 0.5;
 	} else {
@@ -256,13 +432,51 @@ void fragment() {
 	ALBEDO = colour;
 	ROUGHNESS = clamp(rough, 0.03, 1.0);
 	SPECULAR = shine;
+#ifdef ANKA_PAVING_MIRROR
+	if (anka_mirror_on > 0.5 && !upright && p_water.x > 0.01) {
+		// A thin film stretches lights long; a puddle keeps them crisp.
+		vec3 m_way = normalize(CAMERA_POSITION_WORLD - at);
+		float m_still = smoothstep(0.1, 0.8, p_water.y);
+		vec3 m_lies = normalize(vec3(slope.x * 0.06, 1.0, slope.y * 0.06));
+		float m_dice = fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))) + anka_mirror_turn);
+		float m_back = 0.02 + 0.98 * pow(1.0 - clamp(dot(m_lies, m_way), 0.0, 1.0), 5.0);
+		m_back = mix(min(m_back, 0.45) * 0.8, m_back, m_still) * smoothstep(0.05, 0.3, p_water.x);
+		EMISSION = anka_mirror_seen(m_lies, m_way, mix(0.13, 0.012, m_still), m_dice, VIEW_MATRIX, PROJECTION_MATRIX) * m_back;
+#ifdef ANKA_PAVING_FILM
+		if (anka_car_count > 0) EMISSION += anka_car_streaks(normalize(vec3(slope.x * 0.25, 1.0, slope.y * 0.25)), m_way, at, CAMERA_POSITION_WORLD, mix(0.12, 0.018, m_still)) * m_back * 0.6;
+#endif
+		ALBEDO *= 1.0 - m_back;
+		SPECULAR = shine * 0.25;
+		ROUGHNESS = max(ROUGHNESS, 0.3);
+	}
+#endif
 	if (!upright) {
 		// Relief finer than a pixel becomes roughness, not glitter.
+#ifdef ANKA_PAVING_LAWNS
+		vec3 n = normalize(vec3(slope.x * show + l_lumps.x, 1.0, slope.y * show + l_lumps.y));
+#else
 		vec3 n = normalize(vec3(slope.x * show, 1.0, slope.y * show));
+#endif
+#ifdef ANKA_PAVING_FILM
+		if (p_lies.x > 0.0) {
+			vec3 f_way = normalize(CAMERA_POSITION_WORLD - at);
+			n = normalize(vec3(slope.x * show * 0.25, 1.0, slope.y * show * 0.25));
+			EMISSION = anka_street_streaks(n, f_way, at, CAMERA_POSITION_WORLD, p_lies.y) * (0.02 + 0.98 * pow(1.0 - clamp(dot(n, f_way), 0.0, 1.0), 5.0)) * p_lies.x;
+#ifdef ANKA_PAVING_MIRROR
+			float f_turn = anka_mirror_turn;
+#else
+			float f_turn = 0.0;
+#endif
+			vec2 f_sq = floor(FRAGCOORD.xy * 0.5) + floor(f_turn * vec2(61.0, 37.0));
+			float f_t = fract(52.9829189 * fract(dot(f_sq, vec2(0.06711056, 0.00583715))) + f_turn) * 2.0 - 1.0;
+			n = normalize(n + vec3(f_way.x, 0.0, f_way.z) * f_t * abs(f_t) * step(1e-6, f_turn) * min(p_lies.y * 0.6, dot(n, f_way) * 0.45) * smoothstep(0.08, 0.2, f_way.y));
+		}
+#endif
 		NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 		// Under a wall half the sky is missing.
 		AO = mix(0.5, 1.0, smoothstep(0.0, 0.7, lie.b));
 		if (anka_field_far_frame.z > 0.0 || anka_field_near_frame.z > 0.0) AO = anka_field(at).x;
+		if (anka_canyon_shade.x > 0.0 && (anka_field_far_frame.z > 0.0 || anka_field_near_frame.z > 0.0)) EMISSION += ALBEDO * anka_canyon_thrown * length(anka_canyon_shade.zw) * 0.5 * (1.0 - AO);
 		AO_LIGHT_AFFECT = 0.0;
 	}
 }

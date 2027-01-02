@@ -14,6 +14,14 @@ extends Node
 ##   ladder.is_busy = func(): return in_combat
 ##   ladder.on_apply = func(s): world.set_adaptive(s.row.shadow, s.row.lod, s.row.dist, s.row.lamps)
 ##   ladder.on_scale = func(scale): get_viewport().scaling_3d_scale = scale
+##
+## Pixel-budgeted single-owner scaling (replacing a separate pixel-count ladder):
+##   ladder.pixel_budget = Panel_.budget_for(OS.has_feature("web"), DisplayServer.is_touchscreen_available())
+##   ladder.ladder = Ladder.pixel_rungs()
+##   ladder.bind_viewport(get_window(), Vector2i(1280, 720))
+##   ladder.refine(1.6)   # supersample a sharp cutaway plan within pixel budget, then refine(1.0) back
+
+const Panel_ := preload("panel.gd")
 
 const SLOW := 1.0 / 45.0
 const FAST := 1.0 / 56.0
@@ -59,6 +67,18 @@ var enabled := false
 var ladder: Array = DEFAULT_LADDER.duplicate(true)
 ## Optional lower clamp for `share` (defaults to LEAST).
 var least_scale := LEAST
+## Optional 3D pixel budget (0.0 disables pixel-budget scaling and uses rung `share` directly).
+## When > 0.0, effective scale is `Panel.share(viewport_pixels, density, pixel_budget * share^2, finest)`.
+var pixel_budget := 0.0
+## Upper scale ceiling (`> 1.0` enables supersampling within `pixel_budget`, e.g. for a cutaway plan).
+var finest := 1.0
+## When `pixel_budget > 0.0`, never scale below `1 / density` (one 3D pixel per logical point).
+var density_floor := true
+## Optional viewport owned by this ladder (set via `bind_viewport()`).
+var viewport: Viewport = null
+## Optional overrides for deterministic headless tests (`0` / `<= 0.0` reads the live viewport/display).
+var test_viewport_size := Vector2i.ZERO
+var test_density := 0.0
 ## When true (and not headless), adjust Engine.max_fps (30 when goal == 30, 0 otherwise).
 var manage_engine := false
 ## When true alongside manage_engine, also step physics TPS (30/base) and max_physics_steps_per_frame (1 or 2).
@@ -116,6 +136,23 @@ var _steady_time := 0.0
 var _saved_sig := ""
 var _last := 0
 var _web_clock := 0.0
+var _refined_saved := {}
+## Fewer pixels were tried at this pace and bought nothing, so they are not taken away.
+var _pixels_idle := false
+var _plunge_mean := 0.0
+var _plunge_share := 1.0
+var _vp_bound: Viewport = null
+
+
+## Build a scale-only ladder whose rungs each trim 3D pixels by `step_pixels` (e.g. 0.7).
+static func pixel_rungs(steps := 6, step_pixels := 0.7) -> Array:
+	var out: Array = []
+	var ratio := sqrt(clampf(step_pixels, 0.25, 0.95))
+	var s := 1.0
+	for i in maxi(steps, 1):
+		out.append({"scale": clampf(s, 0.25, 1.0)})
+		s *= ratio
+	return out
 
 
 func _ready() -> void:
@@ -125,6 +162,12 @@ func _ready() -> void:
 		if not persist_path.is_empty(): load_remembered(persist_path)
 		apply(true)
 		_publish_web()
+	elif pixel_budget > 0.0 and viewport != null:
+		apply_viewport()
+
+
+func _exit_tree() -> void:
+	unbind_viewport()
 
 
 func _process(dt: float) -> void:
@@ -145,7 +188,8 @@ func _process(dt: float) -> void:
 	if pending_scale and not _busy():
 		pending_scale = false
 		_applied_share = share
-		_emit_scale(share)
+		apply_viewport()
+		_emit_scale(effective_viewport_scale())
 		_publish_web()
 	if _paused() or Engine.time_scale < 0.99:
 		_rest()
@@ -153,6 +197,166 @@ func _process(dt: float) -> void:
 	if frame(took):
 		apply(false)
 		_publish_web()
+
+
+## Makes this ladder the single owner of `vp.scaling_3d_scale` and `vp.scaling_3d_mode`.
+## Optional `points` sizes a windowed desktop `Window` via `Panel.frame()` on dense displays.
+func bind_viewport(vp: Viewport, points := Vector2i.ZERO) -> void:
+	if _vp_bound != null and _vp_bound != vp:
+		unbind_viewport()
+	viewport = vp
+	_vp_bound = vp
+	if vp == null: return
+	if vp is Window and points.x > 0 and points.y > 0 and DisplayServer.get_name() != "headless":
+		var win: Window = vp
+		var density := _viewport_density(win)
+		if density > 1.0 and not OS.has_feature("web") and win.mode == Window.MODE_WINDOWED:
+			var place := Panel_.frame(points, density, DisplayServer.screen_get_usable_rect(win.current_screen))
+			win.size = place.size
+			win.position = place.position
+	if not vp.size_changed.is_connected(apply_viewport):
+		vp.size_changed.connect(apply_viewport)
+	if vp is Window and DisplayServer.get_name() != "macOS":
+		var win: Window = vp
+		if not win.dpi_changed.is_connected(apply_viewport):
+			win.dpi_changed.connect(apply_viewport)
+	apply_viewport()
+
+
+func unbind_viewport() -> void:
+	if _vp_bound != null and is_instance_valid(_vp_bound):
+		if _vp_bound.size_changed.is_connected(apply_viewport):
+			_vp_bound.size_changed.disconnect(apply_viewport)
+		if _vp_bound is Window:
+			var win: Window = _vp_bound
+			if win.dpi_changed.is_connected(apply_viewport):
+				win.dpi_changed.disconnect(apply_viewport)
+	_vp_bound = null
+	viewport = null
+
+
+func _viewport_density(vp: Viewport) -> float:
+	if test_density > 0.0: return test_density
+	if DisplayServer.get_name() == "headless": return 1.0
+	if vp is Window: return Panel_._density(vp)
+	return maxf(DisplayServer.screen_get_scale(), 1.0)
+
+
+func _viewport_size(vp: Viewport) -> Vector2i:
+	if test_viewport_size.x > 0 and test_viewport_size.y > 0: return test_viewport_size
+	if vp is Window: return vp.size
+	if vp is SubViewport: return vp.size
+	return Vector2i.ZERO
+
+
+func _floor_scale() -> float:
+	return -1.0 if density_floor else least_scale
+
+
+## The actual 3D scale for the viewport, combining pixel budget, display density, `finest`, and rung `share`.
+func effective_viewport_scale(size := Vector2i.ZERO, density := -1.0) -> float:
+	if pixel_budget <= 0.0:
+		return clampf(_applied_share, least_scale, maxf(finest, 1.0))
+	var sz := size if (size.x > 0 and size.y > 0) else _viewport_size(viewport)
+	var d := density if density > 0.0 else _viewport_density(viewport)
+	var limit := pixel_budget * _applied_share * _applied_share
+	return Panel_.share(float(sz.x) * float(sz.y), d, limit, finest, _floor_scale())
+
+
+## Applies the current scale and upscaler mode to the bound viewport (if any).
+func apply_viewport() -> void:
+	var eff := effective_viewport_scale()
+	if viewport != null and is_instance_valid(viewport):
+		var sz := _viewport_size(viewport)
+		var d := _viewport_density(viewport)
+		var device := RenderingServer.get_rendering_device()
+		var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
+		var metal_fx := device != null and device.has_feature(RenderingDevice.SUPPORTS_METALFX_SPATIAL)
+		var limit := pixel_budget * _applied_share * _applied_share if pixel_budget > 0.0 else 0.0
+		var mode := Viewport.SCALING_3D_MODE_BILINEAR
+		if pixel_budget > 0.0:
+			var how := Panel_.plan_budget(sz, d, limit, forward_plus, metal_fx, finest, _floor_scale())
+			eff = float(how.scale)
+			mode = int(how.mode)
+		elif eff < 0.999 and eff >= 0.5:
+			if metal_fx: mode = Viewport.SCALING_3D_MODE_METALFX_SPATIAL
+			elif forward_plus: mode = Viewport.SCALING_3D_MODE_FSR
+		viewport.scaling_3d_mode = mode
+		viewport.scaling_3d_scale = eff
+		if eff < 0.999 and RenderingServer.get_current_rendering_method() != "gl_compatibility" and viewport.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED:
+			viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
+
+
+## Temporarily raise or restore the top scale ceiling (for example `1.6` while a cutaway plan is open,
+## then `1.0` when returning to eye level). Snapshots and restores adaptive walking state cleanly.
+func refine(to: float) -> void:
+	var clamped := maxf(to, 1.0)
+	if is_equal_approx(finest, clamped): return
+	var was_refined := finest > 1.001
+	var now_refined := clamped > 1.001
+	finest = clamped
+	if now_refined and not was_refined:
+		_refined_saved = {
+			"level": level, "detail": detail, "share": share, "applied_share": _applied_share,
+			"goal": goal, "bound": bound, "hold": _hold, "hold_mean": _hold_mean,
+			"before": _before, "sure": _sure, "probing": _probing, "probe_applied": _probe_applied,
+			"from_level": _from_level, "from_detail": _from_detail, "from_share": _from_share, "was": _was,
+			"spent": _spent, "seen": _seen, "wait": _wait,
+			"heat_time": _heat_time, "cool_mean": _cool_mean, "steady_time": _steady_time,
+			"rise": _rise, "rise_next": _rise_next, "raised": _raised, "hold_next": _hold_next,
+			"retry_60": _retry_60, "retry_60_next": _retry_60_next, "trying_60": _trying_60,
+			"retry_from_level": _retry_from_level, "retry_from_detail": _retry_from_detail, "retry_from_share": _retry_from_share,
+			"floor_slow": _floor_slow,
+			"pixels_idle": _pixels_idle, "plunge_mean": _plunge_mean, "plunge_share": _plunge_share,
+		}
+		level = 0
+		detail = 0
+		share = 1.0
+		_applied_share = 1.0
+		_hold = 0.0
+		_hold_mean = 0.0
+		_rest()
+		_wait = SETTLE
+	elif not now_refined and was_refined and not _refined_saved.is_empty():
+		level = int(_refined_saved.level)
+		detail = int(_refined_saved.detail)
+		share = float(_refined_saved.share)
+		_applied_share = float(_refined_saved.applied_share)
+		goal = int(_refined_saved.goal)
+		bound = str(_refined_saved.bound)
+		_hold = float(_refined_saved.hold)
+		_hold_mean = float(_refined_saved.hold_mean)
+		_before = float(_refined_saved.before)
+		_sure = bool(_refined_saved.sure)
+		_probing = str(_refined_saved.probing)
+		_probe_applied = bool(_refined_saved.probe_applied)
+		_from_level = int(_refined_saved.from_level)
+		_from_detail = int(_refined_saved.from_detail)
+		_from_share = float(_refined_saved.from_share)
+		_was = float(_refined_saved.was)
+		_spent = float(_refined_saved.spent)
+		_seen = int(_refined_saved.seen)
+		_wait = float(_refined_saved.wait)
+		_heat_time = float(_refined_saved.heat_time)
+		_cool_mean = float(_refined_saved.cool_mean)
+		_steady_time = float(_refined_saved.steady_time)
+		_rise = float(_refined_saved.rise)
+		_rise_next = float(_refined_saved.rise_next)
+		_raised = bool(_refined_saved.raised)
+		_hold_next = float(_refined_saved.hold_next)
+		_retry_60 = float(_refined_saved.retry_60)
+		_retry_60_next = float(_refined_saved.retry_60_next)
+		_trying_60 = bool(_refined_saved.trying_60)
+		_retry_from_level = int(_refined_saved.retry_from_level)
+		_retry_from_detail = int(_refined_saved.retry_from_detail)
+		_retry_from_share = float(_refined_saved.retry_from_share)
+		_floor_slow = int(_refined_saved.floor_slow)
+		_pixels_idle = bool(_refined_saved.pixels_idle)
+		_plunge_mean = float(_refined_saved.plunge_mean)
+		_plunge_share = float(_refined_saved.plunge_share)
+		_refined_saved.clear()
+	apply_viewport()
+	_emit_scale(effective_viewport_scale())
 
 
 func _busy() -> bool:
@@ -179,6 +383,9 @@ func current_state() -> Dictionary:
 		"detail": detail,
 		"share": share,
 		"applied_share": _applied_share,
+		"viewport_scale": effective_viewport_scale(),
+		"finest": finest,
+		"pixel_budget": pixel_budget,
 		"goal": goal,
 		"bound": bound,
 		"pending_scale": pending_scale,
@@ -187,7 +394,7 @@ func current_state() -> Dictionary:
 
 
 func status_text() -> String:
-	var eff: float = float(effective_scale.call()) if effective_scale.is_valid() else _applied_share
+	var eff: float = float(effective_scale.call()) if effective_scale.is_valid() else effective_viewport_scale()
 	return "level=%d scale=%.2f goal=%d" % [level, eff, goal]
 
 
@@ -244,6 +451,8 @@ func arrived(keep_remembered := false) -> void:
 	_retry_from_detail = 0
 	_retry_from_share = 1.0
 	_floor_slow = 0
+	_pixels_idle = false
+	_plunge_mean = 0.0
 	_heat_time = 0.0
 	_cool_mean = 0.0
 	_steady_time = 0.0
@@ -312,7 +521,8 @@ func apply(allow_scale_now := false) -> void:
 		pending_scale = false
 		if allow_scale_now or not is_equal_approx(share, _applied_share):
 			_applied_share = share
-			_emit_scale(share)
+			apply_viewport()
+			_emit_scale(effective_viewport_scale())
 	elif not is_equal_approx(share, _applied_share):
 		pending_scale = true
 		if _probing == "pixels":
@@ -406,7 +616,15 @@ func _slow(mean: float) -> void:
 		goal = 30
 		_retry_60 = _retry_60_next
 		var last := _last_index()
-		if mean >= CRITICAL:
+		if _plunge_mean <= 0.0:
+			_plunge_mean = mean
+			_plunge_share = _applied_share
+		elif not pending_scale and _applied_share < _plunge_share - 0.001 and mean > _plunge_mean * HELPS and not _pixels_idle:
+			_pixels_idle = true
+			share = _plunge_share
+		if _pixels_idle:
+			_set_state(last, last, share)
+		elif mean >= CRITICAL:
 			_set_state(last, last, _row_scale(last))
 		else:
 			var nd := mini(last, maxi(detail + 2, 4))
@@ -453,6 +671,7 @@ func _slow(mean: float) -> void:
 			_step_down_one()
 			return
 		# Fewer pixels did NOT help: restore resolution and probe geometry.
+		_pixels_idle = true
 		_probing = "geometry"
 		_probe_applied = true
 		_before = mean
@@ -562,6 +781,7 @@ func _well(mean: float, long: float) -> void:
 	_probe_applied = true
 	_raised = false
 	_floor_slow = 0
+	_plunge_mean = 0.0
 	if _trying_60:
 		_trying_60 = false
 		_retry_60_next = 120.0
@@ -631,16 +851,16 @@ func _drop_to_30() -> void:
 	var last := _last_index()
 	var target := mini(level, 3) if level >= 4 else mini(last, maxi(level + 1, 2))
 	var target_detail := mini(detail, 3) if detail >= 4 else mini(last, maxi(detail + 1, 2))
-	var target_share := share if (bound == "geometry" or _busy()) else _row_scale(target)
+	var target_share := share if (bound == "geometry" or _pixels_idle or _busy()) else _row_scale(target)
 	_set_state(target, target_detail, target_share)
 
 
 func _step_down_one() -> void:
 	var last := _last_index()
-	if bound == "geometry" or _busy():
+	if bound == "geometry" or _pixels_idle or _busy():
 		var nd := mini(last, detail + 1)
 		var nl := maxi(level, nd)
-		var ns := share if (bound == "geometry" or _busy()) else minf(share, _row_scale(nl))
+		var ns := share if (bound == "geometry" or _pixels_idle or _busy()) else minf(share, _row_scale(nl))
 		_set_state(nl, nd, ns)
 		return
 	var nl := mini(last, level + 1)

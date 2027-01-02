@@ -1,0 +1,40 @@
+{
+	"title": "Recurve bow, 45 lb (200 N) draw, 450 gr fletched arrow",
+	"load": { "mass": 0.02916, "speed": 58.0, "bc": 0.0485, "drag": "G1", "powder": 0.0, "gas": 0.0 },
+	"body": { "mass": 1.1, "length": 1.524, "sight": 0.03, "group": 10.0, "zero": 25.0 },
+	"hold": { "shoulder": 18.0, "aim": 12.0, "lever": 0.02 },
+	"bow": {
+		"draw_weight": 200.0,
+		"draw_length": 0.711,
+		"brace_height": 0.195,
+		"arrow_length": 0.762,
+		"arrow_radius": 0.004,
+		"embed_depth": 0.14,
+		"nock_time": 0.42,
+		"draw_time": 0.85,
+		"min_draw": 0.25,
+		"hold_time": 5.5,
+		"recover_time": 4.0,
+		"loose_time": 0.25,
+		"let_down_time": 0.40,
+		"sway_base_deg": 0.28,
+		"sway_tired_deg": 1.65,
+		"limb_flex_z": 0.12,
+		"limb_flex_y": 0.055
+	},
+	"sound": "bow_release",
+	"sources": {
+		"load.mass": "450 grains (29.16 g), standard 10 gr/lb hunting arrow for a 45 lb recurve bow (AMO/ATA standard)",
+		"load.speed": "58.0 m/s (190.3 fps), published typical launch speed for a 45 lb recurve at 28 in draw with a 450 gr arrow; Kooi (1998), 'Bow-arrow interaction in archery', J. Sports Sciences 16(8):721-731",
+		"load.bc, load.drag": "0.0485 lb/in2 on G1 table, matched to published fletched arrow drag area Cd*A = 1.6e-4 m2 (Park 2011, 'Arrow aerodynamics', Sports Engineering 14:15-22; ~15.5% velocity loss at 50 m, ~21% at 70 m)",
+		"load.powder, load.gas": "A bow has no propellant",
+		"body.mass": "1.1 kg, typical laminated hunting recurve bow (0.9-1.3 kg)",
+		"body.length": "1.524 m (60 in), standard hunting recurve bow length",
+		"body.sight": "0.03 m, arrow rest above grip centre",
+		"body.group, body.zero": "ESTIMATE for traditional/barebow shooting at 25 m",
+		"hold": "ESTIMATE for light release kick",
+		"bow.draw_weight, bow.draw_length, bow.brace_height, bow.arrow_length, bow.arrow_radius": "Published AMO standard recurve dimensions: 45 lb (200 N) at 28 in (0.711 m) draw, 7.7 in (0.195 m) brace height, 30 in (0.762 m) 5/16 in shaft arrow",
+		"bow.embed_depth, bow.nock_time, bow.draw_time, bow.min_draw, bow.hold_time, bow.recover_time, bow.loose_time, bow.let_down_time, bow.sway_base_deg, bow.sway_tired_deg, bow.limb_flex_z, bow.limb_flex_y": "ESTIMATE for play and biomechanics (holding 200 N steadily lasts 4-8 s before muscle tremor builds)",
+		"sound": "Existing bank clip assets/sounds/guns bow_release"
+	}
+}

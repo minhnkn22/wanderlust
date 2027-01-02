@@ -83,7 +83,7 @@ class Reader:
 	var _waiting_path := ""
 	var _got_bytes := PackedByteArray()
 	var _got_inflated := false
-	var _got_tex: ImageTexture = null
+	var _got_tex: Texture2D = null
 	var _has_got := false
 	var _gen := 0
 	var _heights_dec: Land.Heights.Decoder = null
@@ -709,7 +709,9 @@ func take(got: Dictionary, look: Dictionary) -> bool:
 	if row.has("at"): at = Vector2i(int(row.at[0]), int(row.at[1]))
 	if row.has("own"): own = Rect2(row.own[0], row.own[1], row.own[2] - row.own[0], row.own[3] - row.own[1])
 	ends = row.get("ends", []).map(func(side): return int(side))
-	if row.has("open"): own = own.merge(_beyond(got.town.land.heights, int(row.open)))
+	if row.has("open"):
+		var open_sides = row.open if row.open is Array else [row.open]
+		for side in open_sides: own = own.merge(_beyond(got.town.land.heights, int(side)))
 	net = got.net
 	shore = got.get("shore", {})
 	growth = got.get("growth")

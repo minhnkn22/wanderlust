@@ -1,4 +1,4 @@
-// node publish.mjs PAGE PLACE [--days 30] [--lean] [--shared]: lays a finished page (pack.mjs) where a server hands it out, beside the ones before.
+// node publish.mjs PAGE PLACE [--days 30] [--lean] [--shared] [--budget MB]: lays a finished page (pack.mjs) where a server hands it out, beside the ones before.
 //
 //   PLACE/index.html            says which version counts now, and is written last
 //   PLACE/v-1a2b3c4d5e6f/       the game: everything of the page but its parts (and shared pieces)
@@ -118,8 +118,18 @@ function sharePieces(page, place, rest) {
   return { rewritten, ids: [...ids].sort() }
 }
 
-export function publish(page, place, days = 30, today = Date.now(), lean = false, shared = false) {
+function parseBudgetBytes(val) {
+  if (!val) return 0
+  if (typeof val === 'number') return val
+  const m = /^(\d+(?:\.\d+)?)\s*(b|kb|mb|mib)?$/i.exec(String(val).trim())
+  if (!m) throw new Error(`--budget: expected a byte or MB number, got ${val}`)
+  const n = Number(m[1]), u = (m[2] || 'mb').toLowerCase()
+  return Math.round(n * (u === 'b' ? 1 : u === 'kb' ? 1e3 : u === 'mib' ? (1 << 20) : 1e6))
+}
+
+export function publish(page, place, days = 30, today = Date.now(), lean = false, shared = false, budget = 0) {
   if (!(days >= 0)) throw new Error('--days: a number, please')
+  const maxBytes = parseBudgetBytes(budget)
   page = resolve(page)
   place = resolve(place)
   const found = files(page), packed = new Set(found.filter((f) => f.endsWith('.br')))
@@ -128,6 +138,21 @@ export function publish(page, place, days = 30, today = Date.now(), lean = false
   const rest = all.filter((f) => !f.startsWith('parts/') && !f.startsWith('index.html'))
   const html = readFileSync(join(page, 'index.html'), 'utf8')
   if (html.split('<head>').length !== 2) throw new Error('index.html: no head, or two')
+  if (maxBytes > 0) {
+    // Check first-visit transfer size (preferring .br when present) before writing anything to PLACE.
+    const counted = new Set()
+    let transfer = brotliCompressSync(html).length
+    for (const f of rest) {
+      const base = f.endsWith('.br') ? f.slice(0, -3) : f
+      if (counted.has(base)) continue
+      counted.add(base)
+      const pick = packed.has(base + '.br') ? base + '.br' : base
+      transfer += statSync(join(page, pick)).size
+    }
+    if (transfer > maxBytes) {
+      throw new Error(`Publish refused: first visit transfers ${(transfer / 1e6).toFixed(2)} MB (budget ${(maxBytes / 1e6).toFixed(2)} MB, ${((transfer - maxBytes) / 1e6).toFixed(2)} MB over)`)
+    }
+  }
   mkdirSync(place, { recursive: true })
   const book = join(place, 'versions.json')
   const before = existsSync(book) ? JSON.parse(readFileSync(book, 'utf8')) : []
@@ -223,7 +248,7 @@ export function publish(page, place, days = 30, today = Date.now(), lean = false
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const args = process.argv.slice(2), at = args.indexOf('--days')
+  const args = process.argv.slice(2), at = args.indexOf('--days'), bat = args.indexOf('--budget')
   const { now, fresh, gone } = publish(
     args[0],
     args[1],
@@ -231,6 +256,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     Date.now(),
     args.includes('--lean'),
     args.includes('--shared'),
+    bat < 0 ? 0 : args[bat + 1],
   )
   const nParts = now.parts ? Object.keys(now.parts).length : 0
   console.log(`${now.page}${fresh[0] ? ' is new' : ''}, ${nParts ? `${nParts} part groups` : 'no parts'}${fresh[1] ? ' (updated)' : ''}${now.pieces ? `, ${now.pieces.length} shared pieces` : ''}${gone.length ? `; taken away: ${gone.join(' ')}` : ''}`)

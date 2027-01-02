@@ -155,3 +155,46 @@ Add four fields to a section in the profile index. `photo` is a simple filename 
 Set `ProfileRoad.options.photo_strength` from 0 (skip the request) to 1 (full coverage, the default). The section owns its texture and cancels any outstanding request on retirement. The existing ground sampler is reused. Account for the decoded cost, about 21.3 MiB for an RGBA8 square of 2,048 pixels with mipmaps. Only residents need textures. `look.ground.scrub` can set the existing ground shader's distance and expected scrub diameter in metres as two positive numbers. Keep both off if the mapper has no cover data.
 
 The local hairpin and streamed estuary in `tests/anka_profile_drive.gd` exercise both paths, a shift of origin, early retirement, bad data, bad metadata and the opt-out.
+
+## Fields and villages to the horizon
+
+`far_country.gd` fills the countryside beyond the mapped town or road out to the horizon in **4 draw calls** (plus optional 1 draw call each for 3D dykes and major canals): crops in warped parcels with farm tracks, water ditches, arterial canals and unloaded town-plan continuity (`fields.gdshader`), far villages with data-driven roof/house silhouettes, window rows and night lights (`villages.gdshader`), far tree lines and village shelterbelts (`far_trees.gdshader`), an eye-following horizon haze band (`horizon_rim.gdshader`), and optional 3D dykes/canals (`far_band.gdshader`). All shaders bind to `lighting/light_rig.gd` and share graded air via `far_air.gdshaderinc`.
+
+```gdscript
+const FarCountry := preload("res://addons/anka_world/landscape/far_country.gd")
+
+var country := FarCountry.new()
+add_child(country)
+var stats := country.setup(rig, {
+    "ground_y": 0.0,                                 # base plain elevation (metres); or pass height_fn(x, z)
+    "extent": 40000.0,                               # width of the surrounding field plane (metres)
+    "exclude": [Rect2(-1600, -1300, 3200, 2600)],    # areas kept clear of far villages and tree lines
+    "loaded_rect": Rect2(-420, -340, 840, 680),      # dynamic cutout where loaded town sections draw
+    "depth_safe": true,                              # graded horizon melt, depth_draw_never rim, flat plane follow
+    "graded_air": true,                              # match LightRig evening grading, dusk/city sky glow and depth air_fog
+    "wet": true,                                     # rain darkening/roughness via set_wet() or adopt_wet(wet)
+    "still": still, "canyon": canyon,                # environment/still.gd sky share + environment/canyon.gd shade/bounce
+    "town": {"frame": town_rect, "lies": lies_bin, "land": land_bin, "drifts": drifts_bin,
+             "rows": rows, "row_of": ["grass", "road", ...], "water": "discard", "blend": 140.0},
+    "fields": {"block": [330, 250], "widths": [0.5, 6.0, 3.0], "detail": true, "furrows": 0.58},
+    "dykes": {"lines": [dyke_pts], "width": 24.0, "crest": 7.0, "height": 3.8},
+    "canals": {"lines": [canal_pts], "width": 28.0, "bank_width": 8.0},
+    "villages": {"count": 40, "density": 0.55, "kinds": house_kinds, "avoid_water": true},
+    "trees": {"along_fields": 30, "spacing": 18.0, "varied": true, "forms": ["dome", "conifer", "shrub"]},
+})
+# Each frame / lighting change:
+country.follow(camera.global_position)
+country.sync_light(rig)
+country.set_wet(wet.amount)
+```
+
+All new settings (`depth_safe`, `graded_air`, `wet`, `still`/`canyon`, `town`, `fields.detail`, `dykes`, `canals`, `villages.kinds`, `trees.varied`) are **off by default**: existing calls compile the stock shaders unchanged and render identically (`0.000/255`).
+
+- **One map frame & town continuity.** `FarCountry.map_frame(v)` converts `Rect2`, `Vector4` or `[x, z, w, d]` to the frame shared with `paving/lies.gdshaderinc` and `paving/laid.gdshader`; `FarCountry.still_frame(v, ref_y)` converts it to `environment/still.gd`'s `[cx, cz, 1/side, ref_y]`. Pass `town.finish` (reads `tell_lies`, `book.maps.town`, `how.ground.rows`, `drifting()`, `still`) or explicit `town` maps (`lies`, `land`, `drifts`, `rows`, `row_of`). `town.water = "discard"` leaves water to `lagoon/`; `"draw"` shades unloaded water directly. `town.blend` softens unmapped town borders into surrounding fields. `set_loaded_rect()` / `set_loaded_circle()` cut out active town sections to prevent Z-fighting.
+- **Data-driven village silhouettes.** Supply `villages.kinds` (up to 16 house kinds, 16 roof tones, 4 night lamp hues) with `width`, `depth`, `storeys`, `storey_height`, `roof` (`"flat"`, `"gable"`, `"hip"`, `"shed"`, `"parapet"`), `roof_rise`, `hip_inset`, `wall_tones`, `roof_tones`, `side_color`/`side_mix`, `windows` (`"front"`, `"long"`, `"all"`, `"none"`), `window_grid` and `lit_share`. All five roof silhouettes share one 24-triangle deformable mesh in **1 MultiMesh draw call** (`use_colors` + `use_custom_data`). Centres support `"cluster"` (with optional `core_boost`), `"ribbon"` (along roads/dykes/canals) and `"scattered"` (farmhouse + outbuildings). `avoid_water` checks `lies`, `water_exclude`, explicit `canals`, `dykes`, and the exact CPU match of `fields.gdshader` ditches/arterial canals so no house or tree lands in water.
+- **Varied trees, dykes, canals and slopes.** `trees.varied` uses a 49-triangle organic crown mesh with a 6 cm root skirt below `y = 0` so trees never float on sloped `height_fn` terrain, clumping hedgerows and village shelterbelts into natural copses and clearings. `dykes` and `canals` each add 1 batched `ArrayMesh` draw call (`far_band.gdshader`, 0 when omitted).
+- **Evening grading, sky share, canyon shade, wetness and depth stability.** `sync_light(rig)` pushes `LightRig` white balance, city dome glow, blue-hour dusk glow, `FOG_MODE_DEPTH` air fog match and night village glow; `fields.gdshader` reads `still` (`AO`) and `canyon` bounce identically to `paving/laid.gdshader`; `set_wet()` / `adopt_wet(wet)` darkens and polishes wet ground/roofs/foliage. `depth_safe` snaps flat plains to the camera in grid steps, sets `depth_draw_never` on `horizon_rim.gdshader`, and melts outer fields/villages/trees into `anka_graded_haze` ahead of `rim.radius` so 10–40 km edges stay flicker-free in Forward+ and Compatibility.
+- **Compatibility (`gl_compatibility`).** Every shader stays within Compatibility's 11-sampler cap (`fields.gdshader` = 9 counted / 6 runtime; `villages`, `far_trees`, `horizon_rim`, `far_band` = 4 counted / 1 runtime). As in `fronts/` and `paving/`, `anka_canyon_map` directional opposite-wall height falloff stays off in Compatibility (`#if CURRENT_RENDERER != RENDERER_COMPATIBILITY`), while `anka_field` sky share, `anka_canyon_sees` darkening, ground bounce, town maps, silhouettes, dykes, canals, wetness and graded air all run in both renderers. Runtime `#define` variants adapt via `Simple.adapt()` automatically in Compatibility.
+- **Cost & limits.** Legacy calls: 4 draw calls. Full upgraded plain with 3D dykes and canals: 6 draw calls (0 cast shadows). Measured in `delta_plain` (3,651 houses + 2,887 trees + 3 dykes + 2 canals): 6 draws, 235,517 tris. Designed for views beyond ~300 m (no collision, no near doors/details, no wind sway). On hilly `height_fn` terrain, set `ground_y` to the minimum hill elevation and `camera.far` to at least half `extent` (e.g. 20,000 m).
+
+Checked by `tests/far_country_data.py` + `tests/anka_far_country.gd` (187 checks across legacy compatibility, `delta_plain` and `dry_upland`, missing-data rejection, zero houses/trees in water), `tests/shader_places.py`, `tests/shader_pictures.py`, `tests/anka_far_country_views.gd` (0.000/255 off-mode parity), and `tests/anka_far_country_suite.gd` (Forward+ and Compatibility ground/roof/air captures & fault injection). See the far country measurements in [the project plans](../../../docs/plans/).

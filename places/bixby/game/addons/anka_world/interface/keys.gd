@@ -17,6 +17,7 @@ extends RefCounted
 ## `in` names the states in which it works, all of them if left out. `group` is its heading in the full list, the first state if left out.
 ## `shift` true for a key/mouse row that needs Shift, false for one that must not have it. `shows` replaces what the keyboard cap says while
 ## unbound from defaults (`shows_pad` for gamepad). Keys are physical places on the keyboard: a French one shows ZQSD.
+## `touch`, `short` and `icon` are for touch.gd, which puts the same rows under the fingers.
 
 signal changed
 
@@ -85,13 +86,14 @@ const AXIS_DIR_NAMES := {
 	"0-": "LS Left", "0+": "LS Right", "1-": "LS Up", "1+": "LS Down",
 	"2-": "RS Left", "2+": "RS Right", "3-": "RS Up", "3+": "RS Down",
 }
+const FINGER := "finger/"
 const FAMILIES := ["xbox", "playstation", "nintendo", "generic"]
 
 static var _joy_wired := false
 static var _instances: Array = []
 
 var rows: Array = []
-## Last used input device: "keyboard" (keyboard + mouse) or "pad" (gamepad).
+## Last used input device: "keyboard" (keyboard + mouse), "pad" (gamepad) or "touch" (fingers, only with a touch.gd).
 var device := "keyboard"
 ## Most recently active joypad device id, or -1 if none.
 var pad_device := -1
@@ -110,6 +112,15 @@ var mouse_switch_px := 48.0
 ## Axis magnitude needed to flip active device from keyboard to pad (ignores stick drift).
 var pad_switch_threshold := 0.5
 
+## There is a touch.gd. From then on a finger is a device of its own, and the mouse that Godot makes out of the first finger is none.
+var fingers := false
+## What the fingers do for each id, in words: the name of its button, or how its stick is moved. touch.gd keeps it.
+var finger_caps := {}
+
+# id -> how far a finger presses it, from 0 to 1, or a Vector2 for a stick: x to the right, y forward.
+var _finger := {}
+# Godot holds its left mouse button for a finger.
+var _mouse_is_finger := false
 var _defaults := {}
 var _pads := {}
 var _mouse_travel := Vector2.ZERO
@@ -173,6 +184,30 @@ static func _on_joy_connection_changed(dev: int, connected: bool) -> void:
 
 func using_pad() -> bool:
 	return device == "pad"
+
+
+func using_touch() -> bool:
+	return device == "touch"
+
+
+## What a finger does now, for touch.gd and tests. 0 or a zero vector lets go. It is a state: whoever waits for a press needs the event as well.
+func finger(id: String, to) -> void:
+	if to is Vector2 and to == Vector2.ZERO or not to is Vector2 and to <= 0.0: _finger.erase(id)
+	else: _finger[id] = to
+
+
+## The event that goes with it. It runs through the game like a key, and `pressed` and `released` know it. `lost` if the system, a screen or a turned phone took the finger away.
+static func finger_event(id: String, down: bool, lost := false) -> InputEventAction:
+	var out := InputEventAction.new()
+	out.action = FINGER + id
+	out.pressed = down
+	if lost: out.set_meta("lost", true)
+	return out
+
+
+## True if this ended without the player's will: put the bow down and do not shoot. Only fingers can be lost.
+static func lost(event: InputEvent) -> bool:
+	return event.has_meta("lost")
 
 
 func connected_pads() -> Array:
@@ -438,6 +473,10 @@ func _event_sig(event: InputEvent) -> Array:
 		return [event.get_instance_id(), 4, event.device, event.button_index, event.pressed]
 	if event is InputEventJoypadMotion:
 		return [event.get_instance_id(), 5, event.device, event.axis, event.axis_value]
+	if event is InputEventAction:
+		return [event.get_instance_id(), 6, event.action, event.pressed]
+	if event is InputEventScreenTouch:
+		return [event.get_instance_id(), 7, event.index, event.pressed]
 	return [event.get_instance_id(), 0]
 
 
@@ -448,6 +487,19 @@ func _ingest(event: InputEvent) -> void:
 	_last_sig = sig
 	_last_pressed = PackedStringArray()
 	_last_released = PackedStringArray()
+
+	if event is InputEventAction:
+		var said := String(event.action)
+		if said.begins_with(FINGER): (_last_pressed if event.pressed else _last_released).append(said)
+		return
+
+	if fingers:
+		if event is InputEventScreenTouch:
+			if event.pressed and not event.canceled: _set_device("touch")
+			return
+		if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+			if event is InputEventMouseButton: _mouse_is_finger = event.pressed
+			return
 
 	if event is InputEventKey:
 		if event.pressed and not event.echo:
@@ -467,6 +519,7 @@ func _ingest(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseButton:
+		_mouse_is_finger = false
 		if event.pressed and not event.is_echo():
 			_set_device("keyboard")
 			_last_pressed.append("mouse:%d" % event.button_index)
@@ -475,7 +528,7 @@ func _ingest(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseMotion:
-		if device == "pad":
+		if device != "keyboard":
 			_mouse_travel += event.relative
 			if event.relative.length() >= mouse_switch_px or _mouse_travel.length() >= mouse_switch_px:
 				_mouse_travel = Vector2.ZERO
@@ -560,6 +613,7 @@ func _works(row: Dictionary, state: String) -> bool:
 
 
 func _row_matches_token(row: Dictionary, tok: String, event: InputEvent) -> bool:
+	if tok.begins_with(FINGER): return tok == FINGER + row.id
 	if tok.begins_with("key:"):
 		if not (event is InputEventKey): return false
 		var key_code := tok.get_slice(":", 1).to_int()
@@ -588,14 +642,19 @@ func pressed(event: InputEvent, state: String) -> String:
 
 
 ## The id of what was just released (when no other binding or pad still holds it), or "".
+## The end of a finger is told in every state: a change of state is often what ended it, and whoever heard the press has to hear it.
 func released(event: InputEvent, state: String) -> String:
 	_ingest(event)
 	if _last_released.is_empty(): return ""
 	for tok in _last_released:
 		for row in rows:
-			if _works(row, state) and _row_matches_token(row, tok, event):
+			if (_works(row, state) or tok.begins_with(FINGER)) and _row_matches_token(row, tok, event):
 				if not _row_held_any(row): return row.id
 	return ""
+
+
+func _mouse_held(btn: int) -> bool:
+	return not _mouse_is_finger and not (device == "touch") and Input.is_mouse_button_pressed(btn as MouseButton)
 
 
 static func _shifted(row: Dictionary) -> bool:
@@ -636,10 +695,10 @@ func _stick_vector_for_pad(dev: int, axes: Array, dz: float) -> Vector2:
 
 
 func _row_held_any(row: Dictionary) -> bool:
+	if _finger.has(row.id): return true
 	if _shifted(row):
 		if row["keys"].any(Input.is_physical_key_pressed): return true
-		for btn in row["mouse"]:
-			if Input.is_mouse_button_pressed(btn as MouseButton): return true
+		if row["mouse"].any(_mouse_held): return true
 	for dev in _pads:
 		for btn in row["pad"]:
 			if _pad_button_held(dev, int(btn)): return true
@@ -665,9 +724,9 @@ func strength(id: String, state: String) -> float:
 	if row.is_empty() or not _works(row, state): return 0.0
 	if _shifted(row):
 		if row["keys"].any(Input.is_physical_key_pressed): return 1.0
-		for btn in row["mouse"]:
-			if Input.is_mouse_button_pressed(btn as MouseButton): return 1.0
-	var best := 0.0
+		if row["mouse"].any(_mouse_held): return 1.0
+	var by_finger = _finger.get(id, 0.0)
+	var best: float = by_finger.length() if by_finger is Vector2 else float(by_finger)
 	for dev in _pads:
 		for btn in row["pad"]:
 			if _pad_button_held(dev, int(btn)): return 1.0
@@ -692,7 +751,7 @@ func way(id: String, state: String) -> Vector2:
 	if row["keys"].size() == 4 and _shifted(row):
 		var on: Array = row["keys"].map(func(k): return int(Input.is_physical_key_pressed(k)))
 		kb = Vector2(on[3] - on[1], on[0] - on[2])
-	var pad_vec := Vector2.ZERO
+	var pad_vec: Vector2 = _finger[id] if _finger.get(id) is Vector2 else Vector2.ZERO
 	var s_axes := _stick_axes(row.get("stick", ""))
 	var dz := float(row.get("deadzone", stick_deadzone))
 	for dev in _pads:
@@ -774,7 +833,7 @@ func _cap_pad(row: Dictionary, fam: String) -> String:
 	return " ".join(names)
 
 
-## What the cap says for `id` on the active device (or on `for_device`: "key", "pad", a family name, or "key:N"/"pad:N").
+## What the cap says for `id` on the active device (or on `for_device`: "key", "pad", "touch", a family name, or "key:N"/"pad:N").
 ## Returns "" quietly if `id` is unknown so `keys.cap` can be passed directly to Loc, LessonCard and Spots.
 func cap(id: String, for_device := "") -> String:
 	var row := _find_row(id)
@@ -788,6 +847,8 @@ func cap(id: String, for_device := "") -> String:
 	if for_device in ["key", "keyboard"]: return _cap_kbm(row)
 	if for_device == "pad": return _cap_pad(row, pad_family)
 	if for_device in FAMILIES: return _cap_pad(row, for_device)
+	if for_device == "touch": return finger_caps.get(id, "")
+	if device == "touch" and finger_caps.has(id): return finger_caps[id]
 	if device == "pad":
 		var p := _cap_pad(row, pad_family)
 		return p if not p.is_empty() else _cap_kbm(row)
@@ -795,9 +856,16 @@ func cap(id: String, for_device := "") -> String:
 
 
 ## The few that matter now, for legend.gd. `also` puts a row in front, such as what can be used here: ["E", "Order"].
+## Under a finger a button that already bears these words is left out: it says so itself.
 func hint(state: String, also := []) -> Array:
-	var few := rows.filter(func(r): return r.hint and _works(r, state)).map(func(r): return [cap(r.id), r.says])
+	var few := rows.filter(func(r): return r.hint and _works(r, state) and not (device == "touch" and finger_caps.has(r.id) and r.get("short", r.says) in ["", r.says] and _on_button(r, state))).map(func(r): return [cap(r.id), r.says])
 	return ([[also]] if also else []) + ([few] if few else [])
+
+
+static func _on_button(row: Dictionary, state: String) -> bool:
+	var to = row.get("touch", "")
+	if to is Dictionary: to = to.get(state, "")
+	return (to if to is Array else [to]).any(func(seat): return seat in ["main", "near", "far", "side", "top"])
 
 
 ## All of them under their headings, side by side, for a legend with `columns`. `words` may replace what a row says, by id, such as "Lamps · On".

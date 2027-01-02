@@ -1,7 +1,10 @@
 // node pack.mjs FOLDER [--mobile] [--volumes FILE] [--lighten] [--no-lighten] [--lean]
-// Cuts packs into BOM-safe pieces (16 MiB desktop, 1 MiB --mobile), optionally splits
-// chapter volumes and lightens mobile textures (regions.mjs / lighten.mjs), patches
-// Godot 4.7.2's index.js (own.mjs, heap.mjs, trackFailures, connectAudio), prepends
+//                      [--plain-scripts] [--budget MB] [--vram-budget MB] [--coverage FILE] [--min-texture PX]
+// Cuts packs into BOM-safe pieces (16 MiB desktop, 1 MiB --mobile), optionally unpacks
+// compressed .gdc scripts when that makes Brotli smaller (--plain-scripts), optionally shrinks
+// textures least-coverage-first to fit transfer/VRAM budgets (--budget/--vram-budget/--coverage),
+// optionally splits chapter volumes and lightens mobile textures (regions.mjs / lighten.mjs),
+// patches Godot 4.7.2's index.js (own.mjs, heap.mjs, trackFailures, connectAudio), prepends
 // bridge.js to the audio worklet, and incrementally writes Brotli (.br) copies.
 import { readdirSync, readFileSync, statSync, utimesSync, writeFileSync, rmSync, existsSync } from 'node:fs'
 import { open } from 'node:fs/promises'
@@ -11,6 +14,7 @@ import { brotliCompress, constants as z } from 'node:zlib'
 import { promisify } from 'node:util'
 import { own, owned } from './own.mjs'
 import { NEW_HEAP_STEP, patchHeap } from './heap.mjs'
+import { fitPackBudget, plainScripts as unpackPlainScripts } from './lighten.mjs'
 import { blocks, loadConfig, volumes as splitVolumes } from './regions.mjs'
 
 const squeeze = promisify(brotliCompress)
@@ -87,6 +91,20 @@ async function writeVolumePieces(folder, file, volume, startChunk) {
   throw new Error(`Could not find a BOM-free piece size for ${volume.id}.pck`)
 }
 
+function parseByteBudget(val) {
+  if (val === null || val === undefined || val === false) return 0
+  if (typeof val === 'number') return val
+  const s = String(val).trim()
+  const m = /^(\d+(?:\.\d+)?)\s*(b|kb|mb|mib)?$/i.exec(s)
+  if (!m) throw new Error(`Invalid byte budget: ${val}`)
+  const n = Number(m[1])
+  const unit = (m[2] || 'mb').toLowerCase()
+  if (unit === 'b') return Math.round(n)
+  if (unit === 'kb') return Math.round(n * 1e3)
+  if (unit === 'mib') return Math.round(n * (1 << 20))
+  return Math.round(n * 1e6)
+}
+
 export async function pack(folder, options = {}) {
   // A lean export has no originals. The stale .br cleanup below would erase the game.
   if (existsSync(join(folder, 'pieces.js.br')) && !existsSync(join(folder, 'pieces.js')) && !existsSync(join(folder, 'index.pck'))) {
@@ -99,10 +117,63 @@ export async function pack(folder, options = {}) {
   const config = options.config ?? loaded?.config ?? null
   const baseDir = options.baseDir ?? loaded?.baseDir ?? process.cwd()
   const lightenOpt = options.lighten !== undefined ? options.lighten : (mobile ? (config?.lighten ?? true) : false)
+  const wantPlainScripts = !!options.plainScripts
+  const transferBudget = parseByteBudget(options.budget)
+  const vramBudget = parseByteBudget(options.vramBudget)
+  const coverage = typeof options.coverage === 'string'
+    ? JSON.parse(readFileSync(resolve(options.coverage), 'utf8'))
+    : (options.coverage ?? null)
+  const minTexture = options.minTexture ?? 64
+  const brQuality = options.brotliQuality ?? (mobile ? 5 : 9)
+  const compressBinary = (buf) => squeeze(buf, {
+    params: {
+      [z.BROTLI_PARAM_QUALITY]: brQuality,
+      [z.BROTLI_PARAM_LGWIN]: 24,
+      [z.BROTLI_PARAM_SIZE_HINT]: buf.length,
+    },
+  })
   const list = {}
   const volumeMap = {}
+  let plainScriptStats = null
+  let budgetStats = null
 
   const indexPath = join(folder, 'index.pck')
+  if (existsSync(indexPath) && (wantPlainScripts || transferBudget > 0 || vramBudget > 0)) {
+    let pckBuf = readFileSync(indexPath)
+    let dirty = false
+    if (wantPlainScripts) {
+      const unpacked = unpackPlainScripts(pckBuf)
+      if (unpacked.count > 0) {
+        const [origBr, plainBr] = await Promise.all([compressBinary(pckBuf), compressBinary(unpacked.buffer)])
+        const kept = plainBr.length < origBr.length
+        plainScriptStats = {
+          tried: true,
+          kept,
+          scripts: unpacked.count,
+          beforeBr: origBr.length,
+          afterBr: plainBr.length,
+          savedBr: origBr.length - plainBr.length,
+        }
+        if (kept) { pckBuf = unpacked.buffer; dirty = true }
+      } else {
+        plainScriptStats = { tried: true, kept: false, scripts: 0, beforeBr: 0, afterBr: 0, savedBr: 0 }
+      }
+    }
+    if (transferBudget > 0 || vramBudget > 0) {
+      const fit = await fitPackBudget(pckBuf, {
+        transferBudget,
+        vramBudget,
+        coverage,
+        minSize: minTexture,
+        keep: options.keepTextures ?? [],
+        compress: compressBinary,
+        label: 'index.pck',
+      })
+      budgetStats = { brSize: fit.brSize, vram: fit.vram, shrunk: fit.shrunk }
+      if (fit.shrunk.length > 0) { pckBuf = fit.buffer; dirty = true }
+    }
+    if (dirty) writeFileSync(indexPath, pckBuf)
+  }
   const useRegions = existsSync(indexPath) && (config || options.classify || lightenOpt)
   if (useRegions) {
     const size = statSync(indexPath).size
@@ -165,7 +236,7 @@ export async function pack(folder, options = {}) {
     const to = file + '.br'
     if (!existsSync(to) || statSync(to).mtimeMs !== mtime.getTime()) {
       // Nine for scripts/WASM, five for large binary pieces when --mobile.
-      const isText = file.endsWith('.js') || file.endsWith('.html') || file.endsWith('.json')
+      const isText = file.endsWith('.js') || file.endsWith('.html') || file.endsWith('.json') || file.endsWith('.txt')
       const highRatio = !mobile || isText || file.endsWith('.wasm')
       const out = await squeeze(readFileSync(file), {
         params: {
@@ -187,7 +258,7 @@ export async function pack(folder, options = {}) {
   const rows = []
   await Promise.all([0, 1, 2].map(async () => { while (todo.length) rows.push(await one(todo.pop())) }))
   const first = rows.filter(([name]) => !name.startsWith('parts/')).reduce((a, [, n]) => a + n, 0)
-  return { list, volumes: volumeMap, plain, packed, first }
+  return { list, volumes: volumeMap, plain, packed, first, plainScripts: plainScriptStats, budget: budgetStats }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
@@ -196,11 +267,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const opt = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null)
   const mobile = args.includes('--mobile')
   const lighten = args.includes('--no-lighten') ? false : args.includes('--lighten') ? true : undefined
-  const { plain, packed, first } = await pack(folder, {
+  const { plain, packed, first, plainScripts: ps, budget: bs } = await pack(folder, {
     mobile,
     lean: args.includes('--lean'),
     volumesConfig: opt('--volumes'),
     lighten,
+    plainScripts: args.includes('--plain-scripts'),
+    budget: opt('--budget'),
+    vramBudget: opt('--vram-budget'),
+    coverage: opt('--coverage'),
+    minTexture: opt('--min-texture') ? Number(opt('--min-texture')) : undefined,
   })
+  if (ps?.tried) console.log(`plain-scripts: ${ps.scripts} script(s), ${ps.kept ? `kept (-${ps.savedBr} B .br)` : `original smaller (${ps.beforeBr} <= ${ps.afterBr} B .br)`}`)
+  if (bs?.shrunk?.length) console.log(`budget: shrunk ${bs.shrunk.length} texture step(s) to fit (${(bs.brSize / 1e6).toFixed(2)} MB .br)`)
   console.log(`${(plain / 1e6).toFixed(0)} MB travel as ${(packed / 1e6).toFixed(0)}: ${(first / 1e6).toFixed(0)} before the game begins, the rest on the way`)
 }

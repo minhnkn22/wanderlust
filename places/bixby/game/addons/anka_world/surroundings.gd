@@ -1,6 +1,7 @@
 extends ReflectionProbe
 ## What a moving object's paint and glass mirror: the real street around it,
-## photographed again as it goes. One face a frame, small, without shadows.
+## photographed again as it goes, small, without shadows. Godot 4.7 draws all six sides in one frame and blurs them in those after.
+## So whatever is in the picture needs a box of its own size: a batch as large as the town is drawn whole for each side.
 ## Only what is on `LAYER` uses it, and nothing on `LAYER` is in the picture.
 ## A cabin goes on `INSIDE`: it lights itself, and is not in the picture either.
 
@@ -13,7 +14,7 @@ const OTHERS := 1 << 10
 ## What is too fine to be missed in paint, in place of layer 1: people, blades of grass, goods, litter, wires. Of nine million triangles round a street of Saigon they were a third. Cameras see all
 ## layers unless told otherwise. One with a `cull_mask` of its own has to name this one as well.
 const SMALL := 1 << 11
-## Only for paint: the light copy of whatever stands so near that the eye has a richer one. Cameras see twenty layers unless told otherwise, and this is the one past them.
+## Only for paint: the light copies of vehicles, one by one (vehicles/distant.gd). Cameras see twenty layers unless told otherwise, and this is the one past them.
 const PAINT := 1 << 20
 ## Metres travelled, or share of light changed, before the picture is stale.
 var stride := 1.2
@@ -24,7 +25,7 @@ var _rest := 0
 var _spots := PackedVector3Array()
 var _keep := Vector3.INF
 var _odd := false
-# Six faces, then the blurred copies: whole with the eighth picture that the renderer draws with this place in view. One more, and one for a notice that comes a picture late.
+# Once six faces in as many frames, now all in one, then the blurred copies: whole with the eighth picture that the renderer draws with this place in view. One more, and one for a notice that comes a picture late.
 const WHOLE := 10
 var _left := WHOLE
 var _hidden := true

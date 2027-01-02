@@ -10,6 +10,7 @@ extends Node3D
 const Bank := preload("res://addons/anka_world/audio/bank.gd")
 const Later := preload("res://addons/anka_world/onward/later.gd")
 const Voices := preload("res://addons/anka_world/audio/voices.gd")
+const Acoustics := preload("res://addons/anka_world/audio/acoustics.gd")
 const Outdoors := preload("res://addons/anka_world/audio/outdoors.gd")
 const AirSound := preload("res://addons/anka_world/audio/air_sound.gd")
 const CarSound := preload("res://addons/anka_world/audio/car_sound.gd")
@@ -17,9 +18,13 @@ const CoastSound := preload("res://addons/anka_world/audio/coast_sound.gd")
 const PlaceSound := preload("res://addons/anka_world/audio/place_sound.gd")
 const BANK := "res://assets/sounds/%s/sounds"
 const STEP := 50.0
+## What the player does is heard as if beside them, also where the eye hangs behind a wall.
+const HERE := {"occlude": false}
 
 var bank: Bank
 var voices := Voices.new()
+## Which room one is in, and what its walls take from whatever sounds elsewhere.
+var acoustics := Acoustics.new()
 var air := AirSound.new()
 var car := CarSound.new()
 ## The sea, along the shore of a road's stretches, or of a town whose place says where it breaks.
@@ -27,13 +32,11 @@ var coast := CoastSound.new()
 var _shore = null
 var places := {}
 ## dB that walls take from what is outside, at the ear.
-var loss := 0.0
+var loss: float:
+	get: return acoustics.outdoor_loss_db()
 var _game
-var _rooms := {}
 var _phase := 0.0
 var _door := {}
-var _to_come := []
-var _asked := 0.0
 var _prefetched := false
 
 
@@ -44,6 +47,11 @@ func setup(game) -> void:
 	if bank == null: return
 	Bank.protect()
 	voices.setup(bank)
+	# The glass of the car dulls the world as well, so that is done once for both, in hear().
+	acoustics.muffle_outdoors_bus = false
+	# A kerb is no bomb.
+	acoustics.blast_effect = false
+	voices.acoustics = acoustics
 	air.setup(bank)
 	coast.setup(bank, {"level": 0.0, "shore": []}, Flat.new())
 	if game.ride:
@@ -110,49 +118,28 @@ func step_back(on: bool) -> void:
 func _inside() -> bool: return _game.ride and _game.ride.seated and not _game.ride.outside
 
 
-## The places of this scene, once they are mounted.
+## The places of this scene, once they are mounted. Recordings that are still on their way are heard once they are there.
 func settle() -> void:
 	for id in places: places[id].queue_free()
 	places.clear()
-	_to_come.clear()
-	_rooms.clear()
+	acoustics.clear_rooms()
 	_door.clear()
 	if bank == null or _game == null: return
 	for id: String in _game.shells:
 		var shell = _game.shells[id]
 		var venue: Dictionary = _game.journey.venues.get(id, {})
-		_rooms[id] = []
-		for room: Dictionary in venue.get("rooms", []):
-			var ring := PackedVector2Array()
-			for p in room.ring:
-				var at: Vector3 = shell.frame * Vector3(p[0], 0, p[1])
-				ring.append(Vector2(at.x, at.z))
-			_rooms[id].append({"ring": ring, "room": room})
+		acoustics.add_rooms(id, venue.get("rooms", []), shell.frame, func(_room): return 1.0 if not shell.has_door() or shell.door_open() else 0.0)
 		if not venue.has("heard"): continue
-		var sets := {}
-		for row: Dictionary in venue.heard: sets.get_or_add(row.get("bank", "everyday"), []).append(row)
-		for name: String in sets: _to_come.append([id, name, sets[name]])
-	_arrive()
-
-
-## Sets whose recordings are there begin to sound.
-func _arrive() -> void:
-	for one: Array in _to_come.duplicate():
-		var set: Bank = bank if one[1] == "everyday" else _open(one[1])
-		if set == null: continue
-		_to_come.erase(one)
-		var speak := voices
-		if set != bank:
-			speak = Voices.new()
 		var here := PlaceSound.new()
 		add_child(here)
-		if set != bank:
-			here.add_child(speak)
-			speak.setup(set)
-		var shell = _game.shells[one[0]]
-		here.setup(set, speak, one[2], func(at): return shell.anchors.get(at, Vector3.INF) if at is String else shell.frame * Vector3(at[0], at[1], at[2]))
-		places["%s:%s" % [one[0], one[1]]] = here
-		if one[1] == "cafe": prefetch_cafe()
+		places[id] = here
+		here.setup_venue(venue, shell.frame, shell.anchors, bank, voices, _open_set)
+
+
+func _open_set(name: String) -> Bank:
+	var set := _open(name)
+	if set != null and name == "cafe": prefetch_cafe()
+	return set
 
 
 ## Prefetch café one-shot clips (e.g. till) when approaching or opening the café.
@@ -162,13 +149,8 @@ func prefetch_cafe() -> void:
 		bank.prefetch("till", i, 20.0)
 
 
-## The room somebody is in, with the place it belongs to; empty in the open.
-func room(at: Vector3) -> Dictionary:
-	for id in _rooms:
-		for one in _rooms[id]:
-			if absf(at.y - _game.shells[id].frame.origin.y) < 4.0 and Geometry2D.is_point_in_polygon(Vector2(at.x, at.z), one.ring):
-				return {"id": id, "room": one.room}
-	return {}
+## The room somebody is in, with the place it belongs to as `owner`; empty in the open.
+func room(at: Vector3) -> Dictionary: return acoustics.room_at(at)
 
 
 ## Prefetch car and foot one-shot clips on a deferred bank ahead of their first trigger.
@@ -184,13 +166,8 @@ func hear(dt: float) -> void:
 	if bank == null or dt <= 0.0: return
 	if bank.is_deferred() and not _prefetched: prefetch_everyday()
 	var ear: Vector3 = _game.camera.global_position
+	acoustics.sync(dt, ear)
 	voices.listener = ear
-	var here := room(ear)
-	var walls := 0.0
-	if here:
-		var shell = _game.shells[here.id]
-		walls = float(here.room.get("open" if not shell.has_door() or shell.door_open() else "shut", 20.0))
-	loss = move_toward(loss, walls, dt * 40.0)
 	if _game.ride:
 		var load: float = maxf(0.0, _game.hud.keys.way("move", "car").y) if _inside() else 0.0
 		car.sync(dt, ear, {"inside": _inside(), "awake": _game.ride.seated, "load": load})
@@ -198,25 +175,20 @@ func hear(dt: float) -> void:
 	var all := loss + car.loss
 	air.sync(dt, {"night": 1.0 - _game.rig.day, "leaves": 0.6, "loss": all})
 	_sea(dt, ear, all)
-	_asked -= dt
-	if _to_come and _asked < 0.0:
-		_asked = 2.0
-		_arrive()
-	for id in places: places[id].sync(dt, ear, all)
+	for id in places: places[id].sync(dt, ear, NAN, car.loss)
 	# A step whenever a foot comes down, on what lies there.
 	if floori(_game.walker.phase) != floori(_phase) and _game.state() == "foot":
-		var under := room(_game.walker.body)
-		voices.play(str(under.room.get("step", "step_stone")) if under else "step_stone", STEP, _game.walker.body, &"Master", 0.06)
+		voices.play(acoustics.room_step(_game.walker.body), STEP, _game.walker.body, &"Master", 0.06, 0.0, HERE)
 	_phase = _game.walker.phase
 	for id in _game.shells:
 		var shell = _game.shells[id]
 		if not shell.has_door(): continue
 		for dkey in shell.door_positions():
 			var open: bool = shell.door_open(dkey)
-			if _door.has(dkey) and _door[dkey] != open: voices.play("door_open" if open else "door_shut", 58.0, shell.door_positions()[dkey], &"Master")
+			if _door.has(dkey) and _door[dkey] != open: voices.play("door_open" if open else "door_shut", 58.0, shell.door_positions()[dkey], &"Master", 0.04, 0.0, HERE)
 			_door[dkey] = open
 
 
 ## One sound at the ear or at a point: a till, a cup.
 func say(clip: String, level: float, at = null) -> void:
-	if bank: voices.play(clip, level, at)
+	if bank: voices.play(clip, level, at, &"Master", 0.04, 0.0, HERE)

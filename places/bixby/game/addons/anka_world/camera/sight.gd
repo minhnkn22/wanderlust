@@ -12,7 +12,7 @@ const RADIUS := 0.15
 ## Seconds after which it looks round again, and metres.
 const KEEPS := 0.1
 const SLACK := 1.0
-## Metres from a floor to the ceiling over it, unless the floor says `ceiling`.
+## Metres from an indoor floor to the ceiling over it, unless the floor says `ceiling`.
 const CEILING := 2.35
 const PACE := 0.9
 ## A street that lies so far above somebody is a bridge over them.
@@ -74,9 +74,21 @@ func _under(p: Vector3) -> bool:
 	return not is_nan(y) and p.y < y + 0.1 and y - p.y < BRIDGE
 
 
+func _ceiling_of(f: Dictionary) -> float:
+	if f.has("ceiling"):
+		var c: Variant = f.ceiling
+		if (c is float or c is int) and is_finite(float(c)) and float(c) > 0.0:
+			return float(c)
+		return INF
+	var is_indoor: bool = bool(f.indoor) if f.has("indoor") else (_ground != null and bool(_ground.get("indoor")))
+	return CEILING if is_indoor else INF
+
+
 func _above(p: Vector3) -> bool:
 	for f in _floors:
-		var top: float = f.y + f.get("ceiling", CEILING)
+		var ceil_h := _ceiling_of(f)
+		if not is_finite(ceil_h): continue
+		var top: float = float(f.y) + ceil_h
 		if p.y > top and p.y < top + 1.0 and _ground.over(f, p): return true
 	return false
 
@@ -124,6 +136,8 @@ func reach(from: Vector3, ray: Vector3, most: float) -> float:
 				break
 	if ray.y > 1e-6:
 		for f in _floors:
-			var t: float = (f.y + f.get("ceiling", CEILING) - from.y) / ray.y
+			var ceil_h := _ceiling_of(f)
+			if not is_finite(ceil_h): continue
+			var t: float = (float(f.y) + ceil_h - from.y) / ray.y
 			if t >= 0.0 and t < best and _ground.over(f, from + ray * t): best = t
 	return best

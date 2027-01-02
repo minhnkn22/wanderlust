@@ -5,6 +5,9 @@ const STAND := {"hip": Vector3(0, -0.07, 0), "turn": -0.55, "lean": 0.10, "twist
 	"lf": Vector3(0.13, 0.10, 0.25), "rf": Vector3(-0.19, 0.10, -0.25), "fist": 1.0, "nod": 0.0, "tilt": 0.0, "lt": 0.0, "rt": 0.0, "lr": 0.0, "rr": 0.0}
 const CORE := ["Pelvis", "Spine", "Spine1", "Spine2", "Neck", "Head"]
 const LIMBS := ["Clavicle", "UpperArm", "Forearm", "Hand", "Thigh", "Calf", "Foot"]
+const WRIST_BEND := 1.05 # radians, max wrist bend during two-hand prop grip alignment
+
+static var _cache := {}
 
 var rest := {}
 var local := {}
@@ -38,7 +41,12 @@ static func rocketbox() -> Dictionary:
 	return names
 
 
-static func teach(library: AnimationLibrary, skeleton: Skeleton3D, hands := {}, bone_names := {}, book = null, root: Node = null) -> bool:
+## Bakes all moves of `book` into `library`. Optional `opts` keys:
+##   collars      bool (false) — key collar bones at rest so walks leave no drift
+##   grip         bool (true)  — align hands/wrists onto clip `tip` prop axes
+##   thumbs       bool (false) — tuck thumbs over closed fingers in fists/grips
+##   motion_scale bool (false) — divide hip position tracks by skeleton rest hip height
+static func teach(library: AnimationLibrary, skeleton: Skeleton3D, hands := {}, bone_names := {}, book = null, root: Node = null, opts := {}) -> bool:
 	var solver = new()
 	if not solver._bind(skeleton, hands, bone_names, root): return false
 	if book == null: book = Book.new()
@@ -48,7 +56,252 @@ static func teach(library: AnimationLibrary, skeleton: Skeleton3D, hands := {}, 
 		if book.blend_s.has(id): clip.set_meta("blend_s", book.blend_s[id])
 		if library.has_animation(id): library.remove_animation(id)
 		library.add_animation(id, clip)
+	var map := bone_names if not bone_names.is_empty() else humanoid()
+	if opts.get("collars", false):
+		collars(library, skeleton, map)
+	if opts.get("grip", true):
+		grip(library, skeleton, book.moves, root, map, book.mirrored)
+	if opts.get("thumbs", false):
+		thumbs(library, skeleton, book.moves, map)
+	if opts.get("motion_scale", false):
+		scale_hips(library, skeleton, map)
 	return true
+
+
+## Cached bake keyed by skeleton geometry hash, mirroring, and opts.
+## Skeletons with identical rest poses share one baked AnimationLibrary.
+static func library_for(skeleton: Skeleton3D, root: Node = null, book = null, bone_names := {}, opts := {}) -> AnimationLibrary:
+	if book == null: book = Book.new()
+	var map := bone_names if not bone_names.is_empty() else humanoid()
+	var rests := []
+	for i in skeleton.get_bone_count():
+		rests.append(skeleton.get_bone_rest(i))
+	var path := str(root.get_path_to(skeleton)) if root else str(skeleton.name)
+	var key := "%s|%d|%s|%d|%d" % [path, hash(rests), str(book.mirrored), book.moves.size(), hash(opts)]
+	if _cache.has(key):
+		return _cache[key]
+	var lib := AnimationLibrary.new()
+	if not teach(lib, skeleton, {}, map, book, root, opts):
+		return null
+	_cache[key] = lib
+	return lib
+
+
+static func clear_cache() -> void:
+	_cache.clear()
+
+
+## A hand in its bone's rest frame: across knuckles (little -> index), ahead (to middle knuckle),
+## palm normal, and centre of what a closed fist holds.
+static func fist(rig: Skeleton3D, side: String, bone_names := {}) -> Dictionary:
+	var map := bone_names if not bone_names.is_empty() else humanoid()
+	var s := "L" if side.begins_with("L") or side == "left" else "R"
+	var hand_idx := rig.find_bone(map.get(s + " Hand", ("Left" if s == "L" else "Right") + "Hand"))
+	if hand_idx < 0:
+		return {"along": Vector3.RIGHT, "ahead": Vector3.DOWN, "middle": Vector3.ZERO, "palm": Vector3.FORWARD}
+	var hand := rig.get_bone_global_rest(hand_idx).affine_inverse()
+	var idx_i := rig.find_bone(map.get(s + " Finger1", ("Left" if s == "L" else "Right") + "IndexProximal"))
+	var mid_i := rig.find_bone(map.get(s + " Finger2", ("Left" if s == "L" else "Right") + "MiddleProximal"))
+	var lit_i := rig.find_bone(map.get(s + " Finger4", ("Left" if s == "L" else "Right") + "LittleProximal"))
+	if idx_i < 0 or mid_i < 0 or lit_i < 0:
+		var fallback_palm := Vector3(-1.0 if s == "L" else 1.0, 0, 0)
+		return {"along": Vector3.FORWARD, "ahead": Vector3.DOWN, "middle": Vector3(0, -0.07, 0) + fallback_palm * 0.026, "palm": fallback_palm}
+	var idx_p := hand * rig.get_bone_global_rest(idx_i).origin
+	var mid_p := hand * rig.get_bone_global_rest(mid_i).origin
+	var lit_p := hand * rig.get_bone_global_rest(lit_i).origin
+	var along := (idx_p - lit_p).normalized()
+	var palm := mid_p.cross(along).normalized() * (-1.0 if s == "R" else 1.0)
+	return {"along": along, "ahead": mid_p.normalized(), "middle": mid_p * 0.88 + palm * 0.026, "palm": palm}
+
+
+## Keys collar bones at rest on every clip so walk/idle drift cannot shift fists.
+static func collars(library: AnimationLibrary, rig: Skeleton3D, bone_names := {}) -> void:
+	var map := bone_names if not bone_names.is_empty() else humanoid()
+	for id in library.get_animation_list():
+		var clip := library.get_animation(id)
+		if clip.get_track_count() == 0: continue
+		var path := str(clip.track_get_path(0)).get_slice(":", 0)
+		for key in ["L Clavicle", "R Clavicle"]:
+			var bname: String = map.get(key, "")
+			if bname == "": continue
+			var bi := rig.find_bone(bname)
+			if bi < 0: continue
+			var at := NodePath(path + ":" + bname)
+			if clip.find_track(at, Animation.TYPE_ROTATION_3D) >= 0: continue
+			var track := clip.add_track(Animation.TYPE_ROTATION_3D)
+			clip.track_set_path(track, at)
+			clip.rotation_track_insert_key(track, 0.0, rig.get_bone_rest(bi).basis.get_rotation_quaternion())
+
+
+## Aligns forearms and wrists of clips carrying a `tip` vector onto the held prop axis
+## and places the off-hand along the same shaft.
+static func grip(library: AnimationLibrary, rig: Skeleton3D, moves: Dictionary, root: Node = null, bone_names := {}, mirrored := false) -> void:
+	var map := bone_names if not bone_names.is_empty() else humanoid()
+	var model := Basis.IDENTITY
+	var node: Node = rig
+	while node and node != root and node is Node3D:
+		model = node.transform.basis * model
+		if not root: break
+		node = node.get_parent()
+	model = model.orthonormalized().inverse()
+	var order := ["L", "R"] if mirrored else ["R", "L"]
+	for id in moves:
+		var move: Array = moves[id]
+		if move.size() < 3 or not (move[2][1] is Dictionary) or not move[2][1].has("tip") or not library.has_animation(id):
+			continue
+		var clip := library.get_animation(id)
+		if clip.get_track_count() == 0: continue
+		var path := str(clip.track_get_path(0)).get_slice(":", 0)
+		var holds := PackedVector3Array()
+		for si in 2:
+			var s: String = order[si]
+			var chain := []
+			var bone := rig.find_bone(map.get(s + " Hand", ""))
+			if bone < 0: break
+			while bone >= 0:
+				chain.push_front([bone, clip.find_track(NodePath("%s:%s" % [path, rig.get_bone_name(bone)]), Animation.TYPE_ROTATION_3D)])
+				bone = rig.get_bone_parent(bone)
+			if chain.size() < 3: break
+			var hand_track: int = chain[-1][1]
+			if hand_track < 0 or chain[-2][1] < 0 or chain[-3][1] < 0: break
+			var how := fist(rig, s, map)
+			var to_elbow := rig.get_bone_rest(chain[-2][0]).origin
+			var to_wrist := rig.get_bone_rest(chain[-1][0]).origin
+			var way := 0.0
+			var part := 0.0
+			var before := []
+			for k in clip.track_get_key_count(hand_track):
+				var t := clip.track_get_key_time(hand_track, k)
+				var above := Quaternion.IDENTITY
+				var shoulder := Vector3.ZERO
+				for i in chain.size() - 2:
+					shoulder += above * rig.get_bone_rest(chain[i][0]).origin
+					if i < chain.size() - 3: above *= _clip_turn(rig, clip, chain[i], t)
+				var arm := [above * _clip_turn(rig, clip, chain[-3], t)]
+				arm.append(arm[0] * _clip_turn(rig, clip, chain[-2], t))
+				arm.append(arm[1] * _clip_turn(rig, clip, chain[-1], t))
+				var tip_dir := (model * Book.tip(move, t, mirrored)).normalized()
+				if tip_dir.is_zero_approx(): continue
+				if way == 0.0: way = 1.0 if si == 0 or (arm[2] * how.along).dot(tip_dir) > -0.2 else -1.0
+				if si == 0:
+					_close_grip(arm, to_wrist, how.along, tip_dir)
+					holds.append(shoulder + arm[0] * to_elbow + arm[1] * to_wrist + arm[2] * how.middle)
+				elif k < holds.size():
+					var from_v: Vector3 = shoulder + arm[0] * to_elbow + arm[1] * to_wrist + arm[2] * how.middle - holds[k]
+					var along := from_v.dot(tip_dir)
+					if part == 0.0: part = 1.0 if along > 0.0 else -1.0
+					along = maxf(along * part, 0.085)
+					if not before.is_empty():
+						arm[1] = before[1]
+						arm[2] = before[2]
+					for _iter in 12:
+						_close_grip(arm, to_wrist, how.along, tip_dir * way)
+						var goal: Vector3 = holds[k] + tip_dir * along * part - arm[2] * how.middle - shoulder
+						while along > 0.1 and goal.length() > to_elbow.length() + to_wrist.length() - 0.012:
+							along -= 0.01
+							goal -= tip_dir * 0.01 * part
+						_reach_grip(arm, to_elbow, to_wrist, goal)
+					before = arm.duplicate()
+				clip.track_set_key_value(chain[-3][1], k, (above.inverse() * arm[0]).normalized())
+				clip.track_set_key_value(chain[-2][1], k, (arm[0].inverse() * arm[1]).normalized())
+				clip.track_set_key_value(hand_track, k, (arm[1].inverse() * arm[2]).normalized())
+
+
+static func _close_grip(arm: Array, to_wrist: Vector3, knuckles: Vector3, want: Vector3) -> void:
+	var along: Vector3 = (arm[1] * to_wrist).normalized()
+	var flat := want.slide(along)
+	var line: Vector3 = arm[2] * knuckles
+	if flat.length() > 1e-4 and line.slide(along).length() > 1e-4:
+		var turned := Quaternion(along, line.slide(along).signed_angle_to(flat, along) * smoothstep(0.08, 0.4, flat.length()))
+		arm[1] = turned * arm[1]
+		arm[2] = turned * arm[2]
+	line = arm[2] * knuckles
+	var axis := line.cross(want)
+	if axis.length() > 1e-4:
+		arm[2] = Quaternion(axis.normalized(), minf(line.angle_to(want), WRIST_BEND)) * arm[2]
+
+
+static func _reach_grip(arm: Array, to_elbow: Vector3, to_wrist: Vector3, goal: Vector3) -> void:
+	var elbow: Vector3 = arm[0] * to_elbow
+	var a := to_elbow.length()
+	var b := to_wrist.length()
+	var far := clampf(goal.length(), absf(a - b) + 0.01, a + b - 0.004)
+	var way := goal.normalized()
+	var share := clampf((a * a + far * far - b * b) / (2.0 * a * far), -1.0, 1.0)
+	var bend_dir := elbow.slide(way)
+	if bend_dir.is_zero_approx(): bend_dir = Vector3.DOWN.slide(way)
+	var bent := way * a * share + bend_dir.normalized() * a * sqrt(maxf(0.0, 1.0 - share * share))
+	var first := Quaternion(elbow.normalized(), bent.normalized())
+	for i in 2: arm[i] = first * arm[i]
+	arm[1] = Quaternion((arm[1] * to_wrist).normalized(), (way * far - bent).normalized()) * arm[1]
+
+
+static func _clip_turn(rig: Skeleton3D, clip: Animation, link: Array, t: float) -> Quaternion:
+	return clip.rotation_track_interpolate(link[1], t) if link[1] >= 0 else rig.get_bone_rest(link[0]).basis.get_rotation_quaternion()
+
+
+## Lays the thumb over closed fingers according to fist closure instead of curling sideways.
+static func thumbs(library: AnimationLibrary, rig: Skeleton3D, moves: Dictionary, bone_names := {}) -> void:
+	var map := bone_names if not bone_names.is_empty() else humanoid()
+	for s in ["L", "R"]:
+		var how := fist(rig, s, map)
+		var bones := [
+			rig.find_bone(map.get(s + " Finger0", "")),
+			rig.find_bone(map.get(s + " Finger01", "")),
+			rig.find_bone(map.get(s + " Finger02", "")),
+		]
+		var hand := rig.find_bone(map.get(s + " Hand", ""))
+		var mid := rig.find_bone(map.get(s + " Finger2", ""))
+		if -1 in bones or hand < 0 or mid < 0 or rig.get_bone_parent(bones[0]) != hand: continue
+		var points := [
+			how.ahead * 0.55 + how.palm * 0.80 + how.along * 0.12,
+			how.ahead * 0.45 + how.palm * 0.62 - how.along * 0.62,
+			how.ahead * 0.15 + how.palm * 0.05 - how.along,
+		]
+		var above := Quaternion.IDENTITY
+		var closed: Array[Quaternion] = []
+		for i in 3:
+			var rest_q := rig.get_bone_rest(bones[i]).basis.get_rotation_quaternion()
+			var along: Vector3 = rig.get_bone_rest(bones[mini(i + 1, 2)]).origin.normalized()
+			if along.is_zero_approx():
+				closed.append(rest_q)
+				continue
+			var now_q := above * rest_q
+			var turned: Quaternion = Quaternion((now_q * along).normalized(), points[i].normalized()) * now_q
+			closed.append((above.inverse() * turned).normalized())
+			above = turned
+		var mid_name := rig.get_bone_name(mid)
+		var open := rig.get_bone_rest(mid).basis.get_rotation_quaternion()
+		for id in moves:
+			if not library.has_animation(id): continue
+			var clip := library.get_animation(id)
+			if clip.get_track_count() == 0: continue
+			var path := str(clip.track_get_path(0)).get_slice(":", 0)
+			var curl := clip.find_track(NodePath(path + ":" + mid_name), Animation.TYPE_ROTATION_3D)
+			if curl < 0: continue
+			for i in 3:
+				var track := clip.find_track(NodePath(path + ":" + rig.get_bone_name(bones[i])), Animation.TYPE_ROTATION_3D)
+				if track < 0: continue
+				var rest_q := rig.get_bone_rest(bones[i]).basis.get_rotation_quaternion()
+				for k in clip.track_get_key_count(track):
+					var shut := clampf(open.angle_to(clip.track_get_key_value(curl, k)) / 1.18, 0.0, 1.0)
+					clip.track_set_key_value(track, k, rest_q.slerp(closed[i], shut))
+
+
+## Divides 3D position tracks by rest hip height so skeletons using `motion_scale = rest_hips.y`
+## (as People.Controller and reacting/body.gd do) keep exact hip heights.
+static func scale_hips(library: AnimationLibrary, rig: Skeleton3D, bone_names := {}) -> void:
+	var map := bone_names if not bone_names.is_empty() else humanoid()
+	var pelvis := rig.find_bone(map.get("Pelvis", "Hips"))
+	if pelvis < 0: return
+	var high := rig.get_bone_global_rest(pelvis).origin.y
+	if high <= 0.01: return
+	for id in library.get_animation_list():
+		var clip := library.get_animation(id)
+		for i in clip.get_track_count():
+			if clip.track_get_type(i) != Animation.TYPE_POSITION_3D: continue
+			for k in clip.track_get_key_count(i):
+				clip.track_set_key_value(i, k, clip.track_get_key_value(i, k) / high)
 
 
 func _bind(bones: Skeleton3D, hands: Dictionary, names: Dictionary, root: Node) -> bool:

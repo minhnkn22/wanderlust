@@ -246,7 +246,7 @@ func _tell(what: String) -> void:
 func _leave(action: String, fade: float) -> void:
 	if is_same(seat, null) and _board.is_empty(): return
 	if _board.get("timed", false): _tell(_board.action + " stopped")
-	var was := _hips_there()
+	var was: Variant = _hips_there()
 	var on := {} if was == null or not _there(_here.where) or not is_same(ride, null) or not player.has_animation("Rise") else {"where": _here.where, "at": seat_at if seat else _board.at}
 	if not _board.is_empty() and not _board.get("timed", false): on = {}
 	_let_go()

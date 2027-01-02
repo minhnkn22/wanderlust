@@ -2,12 +2,18 @@
 // under it holds, so a cell keeps its tuft whenever the eye comes back. lawn.gd fills in the numbers.
 #include "sway.gdshaderinc"
 #include "../environment/field.gdshaderinc"
+#include "../smaller.gdshaderinc"
 
 // Red: metres into the lawn over 2.55. Green: whether it lies raised by `ground`. Blue: whether it is
 // weeds and long grass. And what the picture covers: corner and size.
 uniform sampler2D lawn : filter_linear, repeat_disable;
 uniform vec4 town;
+#ifdef ANKA_LAWN_LUSH
 uniform float spacing = 0.14;
+uniform float lamplit = 0.0;
+#else
+uniform float spacing = 0.14;
+#endif
 uniform float radius = 13.0;
 uniform vec2 tall = vec2(0.03, 0.065);
 uniform float ground = 0.125;
@@ -78,12 +84,22 @@ void vertex() {
 	VERTEX = at;
 	sees = mix(0.4, 1.0, clamp(blade.y, 0.0, 1.0)) * anka_field(at).x;
 	// Lit as the lawn it stands in.
+#ifdef ANKA_LAWN_LUSH
+	NORMAL = normalize(vec3(blade.x * 0.3 + (k.x - 0.5) * 0.5, 1.0, blade.z * 0.3 + (k.y - 0.5) * 0.5));
+#else
 	NORMAL = normalize(vec3(blade.x * 0.5, 1.0, blade.z * 0.5));
+#endif
 	colour = mix(low, high, clamp(blade.y * 0.75 + 0.35 * (k.y - 0.5) + 0.25 * (anka_patch(root, 7.0, 21u) - 0.5), 0.0, 1.0));
 #ifdef PICTURED
 	// The ground's own mean, a little lighter and yellower where it is worn, and more alike the farther it is.
+#ifdef ANKA_LAWN_LUSH
+	colour = mix(low, high, 0.5) * (1.0 + left * (0.85 * (k.y - 0.5) + 0.3 * (anka_patch(root, 4.3, 21u) - 0.5)));
+	colour = mix(colour, colour * vec3(1.3, 1.2, 1.1), dry * dry * left);
+	if (k.w > 0.955) colour *= mix(vec3(1.0), vec3(1.75, 1.35, 1.15), left);
+#else
 	colour = mix(low, high, 0.5) * (1.0 + left * (0.24 * (k.y - 0.5) + 0.3 * (anka_patch(root, 4.3, 21u) - 0.5)));
 	colour = mix(colour, colour * vec3(1.5, 1.2, 1.1), dry * dry * left);
+#endif
 #else
 	// Here and there a dry blade, and many among weeds.
 	colour = mix(colour, vec3(0.32, 0.26, 0.12), step(mix(0.965, 0.5, weeds), k.z) * 0.6);
@@ -96,15 +112,29 @@ void fragment() {
 	vec4 got = texture(turf, place);
 	// The picture gives the blade, the place its green.
 	// Its tips are lighter than its mean and hide the dark between them from any eye but one that looks down.
+#ifdef ANKA_LAWN_LUSH
+	vec3 green = colour * tips * mix(vec3(1.0), got.rgb / max(mean, vec3(0.01)), 0.45) * mix(0.9, 1.4, sqrt(clamp(1.0 - fract(place.y * strip.y), 0.0, 1.0)));
+#else
 	vec3 green = colour * tips * got.rgb / max(mean, vec3(0.01));
-	ALPHA = clamp(got.a * (1.0 + 0.25 * max(textureQueryLod(turf, place).x, 0.0)), 0.0, 1.0);
+#endif
+	ALPHA = clamp(got.a * (1.0 + 0.25 * max(ANKA_SMALLER(turf, place), 0.0)), 0.0, 1.0);
 	ALPHA_SCISSOR_THRESHOLD = 0.4;
 #else
 	vec3 green = colour;
 #endif
+#ifdef ANKA_LAWN_LUSH
+	green = mix(vec3(dot(green, vec3(0.3, 0.6, 0.1))), green, 1.0 - 0.3 * lamplit) * mix(vec3(1.0), vec3(0.68, 0.9, 1.25), lamplit);
+	ALBEDO = green;
+	NORMAL = normalize((FRONT_FACING ? NORMAL : -NORMAL) + vec3(0.0, 1e-4, 1e-4));
+	BACKLIGHT = green * vec3(0.4, 0.45, 0.1);
+	ROUGHNESS = 0.9;
+	SPECULAR = 0.25;
+	AO = mix(sees, 1.0, 0.4);
+#else
 	ALBEDO = green;
 	NORMAL = normalize((FRONT_FACING ? NORMAL : -NORMAL) + vec3(0.0, 1e-4, 1e-4));
 	BACKLIGHT = green * vec3(0.4, 0.45, 0.1);
 	ROUGHNESS = 0.9;
 	AO = sees;
+#endif
 }
