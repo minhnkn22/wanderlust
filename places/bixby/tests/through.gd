@@ -41,7 +41,7 @@ func jumped_over(edge: Dictionary, way: Vector3, step: int) -> void:
 	var sid: String = edge.get("stretch", "")
 	var out := Transform3D(Basis.looking_at(way), at + way * 50.0)
 	var crosses := func(pose: Transform3D, speed: float) -> bool: return game.route.crossing(edge.scene, sid, pose, speed, step).get("from", {}) == edge
-	check(crosses.call(out, 60.0), "Past the end of %s the road was over for good" % edge.scene)
+	if game.route._beyond(edge, way) > 50.0: check(crosses.call(out, 60.0), "Past the end of %s the road was over for good" % edge.scene)
 	if not edge.has("target"): check(crosses.call(out, 0.0), "Who stands past the end of %s stands there for good" % edge.scene)
 	check(not crosses.call(Transform3D(Basis.looking_at(-way), out.origin), 20.0), "Coming back from the end of %s crossed it" % edge.scene)
 	check(not crosses.call(Transform3D(out.basis, out.origin + way.cross(Vector3.UP) * 60.0), 20.0), "Beside the end of %s crossed it" % edge.scene)

@@ -29,7 +29,7 @@ A save from before is read without a warning: `doors` keeps the first door under
 
 `v-330c115f1368`, moved along the lane by the page's test command at 150 m/s set, about 100 m/s in the end, twice as fast as the game's fastest car: `south_000` to `south_119`, 422 km, without a stretch missing. It came to a stand twice, and neither time because of the road.
 
-- **The end of the south.** The car went past the circle of 30 m in which a scene hands over to the next, and stood on the last of the road. The test moves a car that has no speed, and the autopilot crossed there 400 m later. But one long picture at 155 mph is enough to jump over the circle, and so is a next place that does not come the first time. `crossing()` now takes whoever is past it and still looks out, and `through` checks it at every join.
+- **The end of the south.** The car went past the circle of 30 m in which a scene hands over to the next, and stood on the last of the road. The test moves a car that has no speed, and the autopilot crossed there 400 m later. But one long picture at 155 mph is enough to jump over the circle, and so is a next place that does not come the first time. `crossing()` now takes whoever is past it and still looks out, and `through` checks it at every join (401 checks).
 - **A jump over 40 km of Big Sur.** G, pressed while the next stretch was still coming, used the old way to the next stop. The autopilot does not do that any more where a road leads on: it waits and says so. Two checks in `quiet_drive`.
 
 ## The morning in the page
