@@ -3107,7 +3107,8 @@ func snapshot() -> Dictionary:
 	var door_states := {}
 	for vid in shells:
 		if shells[vid].has_door():
-			door_states[vid] = shells[vid].doors.duplicate()
+			# The first door goes by the name of its place, as it did when each place had one.
+			for key: String in shells[vid].doors: door_states[key.trim_suffix(":Door")] = shells[vid].doors[key]
 	var out := kept.merged({
 		"at": walker.body,
 		"yaw": yaw,
@@ -3225,11 +3226,9 @@ func _apply_saved_pose(from: Dictionary) -> void:
 	var saved_doors = from.get("doors", {})
 	if saved_doors is Dictionary:
 		for vid in saved_doors:
-			if shells.has(vid):
-				# A save from before the front door could shut knows one door for each place: the first.
-				var said = saved_doors[vid]
-				if not said is Dictionary: said = {vid + ":Door": bool(said)}
-				for key in said: if shells[vid].doors.has(key): shells[vid].set_doors_open(town.footing, bool(said[key]), key)
+			var place := str(vid).get_slice(":", 0)
+			var key := str(vid) if ":" in str(vid) else place + ":Door"
+			if shells.has(place) and shells[place].doors.has(key): shells[place].set_doors_open(town.footing, bool(saved_doors[vid]), key)
 	if ride and from.get("ride") is Dictionary:
 		# There is one car here, with its plate, its screen and its window. It is moved and not opened anew, which would take them away.
 		var stood: Dictionary = from.ride.duplicate()

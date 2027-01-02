@@ -15,3 +15,5 @@ Headless Godot 4.7.2 on Linux, 30 steps a second, `tests/checks.json`. An indepe
 ## The start
 
 The engine's own picture and icon are gone from the start. The ground is dark blue and the icon is the compass of `src/assets/compass.svg`.
+
+A save from before is read without a warning: `doors` keeps the first door under the name of its place, and the front door beside it. `saves` checks it.
