@@ -525,6 +525,8 @@ def plan(s):
         "Bed": (1.33, WIDE, 0, 0.56, 0.72, 2.40), "Chest": (0, 0.52, 0, 1.04, 1.77, 2.59), "Desk": (0, 1.0, 0, 0.73, 0, 0.62), "Chair": (0.22, 0.70, 0, 0.9, 0.62, 1.08),
         "Tray": (2.97, WIDE, 0, 0.6, 0, 0.6), "Vanity": (b["x0"], -1.07, 0, 0.84, 0.62, 1.80), "Toilet": (-1.13, -0.71, 0, 0.8, 0, 0.74), "Shower": (b["x0"], b["x1"], 0, t, 1.81, b["z1"]),
     }  # fmt: skip
+    # The walls over the doors, for the camera.
+    overheads = {"DoorOver": (e["x"] - 0.12, e["x"], e["top"], t, e["z0"], e["z1"]), "BathDoorOver": (-0.12, 0, b["top"], t, *b["door"])}
     x, z, turn = street.bay()
     ground = street.feet
     door = (e["z0"] + e["z1"]) / 2
@@ -533,7 +535,7 @@ def plan(s):
         window=(WINDOW["post"], 1.45, 0), blinds=(1.95, 1.3, 0.08), lamp=(0, 1.23, 2.90), closet=(1.84, 1.0, DEEP), mirror=(-1.6, 1.5, 1.21), television=(0.15, 1.49, 2.21), corridor=(street.CORRIDOR[0], ground(*street.CORRIDOR), street.CORRIDOR[1]),
         street=(street.STREET[0], ground(*street.STREET), street.STREET[1]),
     )  # fmt: skip
-    s.spec["shell"] = dict(Floors=floors | shared["Floors"], Solids=solids | shared["Solids"], Anchors=anchors | shared["Anchors"])
+    s.spec["shell"] = dict(Floors=floors | shared["Floors"], Solids=solids | shared["Solids"], Overheads=overheads | shared["Overheads"], Anchors=anchors | shared["Anchors"])
     s.spec["hinge"] = (e["x"] - 0.006, 0, e["z1"] - 0.02)
     full = get("slat_blind").fill(None, dict(height=WINDOW["y1"] + 0.07 - WINDOW["y0"] - 0.004, bottom=WINDOW["y0"] + 0.002))
     at = slats_at(full)

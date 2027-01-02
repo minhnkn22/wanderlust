@@ -1,5 +1,15 @@
 # Where the work stands
 
+## What the playtest left over · 2 January 2027
+
+**Doors have a top.** Everything that stops a walker in a venue is two metres high, and the camera went over it: over the café's door, and through the walls beside it. A venue's scene now has a group `Overheads` beside `Solids`, boxes in the same form, and `game/story/shell.gd` gives them to `ground.overheads` ([Atum World #152](https://github.com/anka-ventures-labs/atum-world/pull/152)). Nobody walks into them, and the eye stays below. The café has its front, its arch, its walls above two metres and its ceiling (`make.py place`), the house on Dewey Street the walls over its three doors (`room.py ... plan`). A new venue needs them where a door is. `tests/under_doors.gd` walks the camera through both, with and without.
+
+**R leads on.** `_back_on_the_road()` in `game/story.gd` asks for the nearest lane from which the trip goes on. In Santa Monica 850 of 5,576 lanes lead nowhere. Whoever steered goes on steering. `tests/side_road.gd`.
+
+**What lies further on is not read before it is there.** `_rows()` in `game/story/through.gd` and `_surface_files()` in `game/story.gd` wait for the files of a scene.
+
+**The café's card** shows the real place: a piece of the aerial survey that NOAA flew on 28 January 2025, in the public domain. No free photograph from the street was found on Wikimedia Commons, Openverse, KartaView or Panoramax. The café's own are its property, and neither its site nor its Instagram profile may be framed. Mapillary may have some, which needs a free key. `web/make/photos.py --only=ID` makes one card without fetching the others.
+
 ## The road goes on · 2 January 2027
 
 The surveyed road comes in pieces of 3.5 km. Only the next one used to be fetched, so the road ended wherever the line did. `_look_ahead()` in `game/story.gd` now names the next 24 (or the next two detailed ones), over the end of a scene and with the parcels of the next scene, and the page keeps them ([Atum World #151](https://github.com/anka-ventures-labs/atum-world/pull/151)). `tests/road_ahead.gd` goes along the whole coast both ways and checks that each stretch is named before somebody gets there. Houses and plants of the detailed road that are fetched only near by are not in the list: without a line they are missing, the road is not.
@@ -7,8 +17,6 @@ The surveyed road comes in pieces of 3.5 km. Only the next one used to be fetche
 Nothing jumps ahead for the player any more: N is gone. `act("advance")` remains for the tests, and for the autopilot only where no road leads on. While the next stretch is coming `waits_for_road()` holds it back. R tries again after a place has failed to load.
 
 A scene is left anywhere between the circle of its exit and the last of its road (`crossing()` in `game/story/through.gd`).
-
-Next in the engine: an opening in a wall has no top for the camera, so on the way through the café's door the eye goes through the beam over it (`_past_gaps()` in `streets/footing.gd`, for `camera/sight.gd`). After R the nearest lane can be one of a side road from which no way leads to the highway.
 
 The writing was gone over again in `sources/words/words.json`. Nobody in it has a name that the player has not been told.
 

@@ -17,8 +17,11 @@ PLACES = [
           "Santa Monica was founded in 1875 and became a city in 1886. It grew into a seaside resort around its parks and piers. In 1922 Donald Douglas built an aircraft plant at Clover Field, today’s airport, just inland from here.",
           "Santa_Monica,_California", stop=["dewey"]),
     place("blueys", "Blueys Kitchen", "1814 Berkeley St, Santa Monica", 34.0314, -118.4628, 130,
-          "A person holds a cup of cappuccino featuring intricate latte art, sitting at a café table.jpg",
-          "Bubuey’s in the game is inspired by this real Santa Monica café and its sunlit courtyard on Berkeley Street. Open at seven on weekdays and eight on weekends, its signature Little Gordo pairs fried egg, bacon, American cheese, and sriracha aioli on a potato bun. The cappuccino pictured was poured elsewhere. The café’s own photos are on its site.",
+          # Nobody has published a free photograph of the café from the street. This one is the government's survey after the fires of January 2025.
+          {"name": "Emergency Response Imagery, flown on January 28, 2025", "tiles": "https://stormscdn.ngs.noaa.gov/20250128a-rgb/20/{x}/{y}", "zoom": 20, "at": [34.031454, -118.462745],
+           "size": [480, 320], "author": "NOAA National Geodetic Survey, cropped", "license": "Public domain", "licenseUrl": "https://registry.opendata.aws/noaa-eri/",
+           "page": "https://storms.ngs.noaa.gov/storms/2025_eri/index.html#19/34.03145/-118.46275"},
+          "Bubuey’s in the game is inspired by this real Santa Monica café and its sunlit courtyard on Berkeley Street. Open at seven on weekdays and eight on weekends, its signature Little Gordo pairs fried egg, bacon, American cheese, and sriracha aioli on a potato bun. The picture shows it from above in January 2025, with two white canopies over its front yard and the courtyard in the gap between the roofs.",
           "https://www.blueyskitchen.com/santa-monica-all-day", "Menu", stop=["berkeley"], more=[["Photos", "https://www.blueyskitchen.com/photos"]]),
     place("incline", "California Incline", "Ocean Avenue to the coast highway", 34.0187, -118.5041, 330, "California Incline.JPG",
           "In 1896 this was a footpath cut through the bluff, called the Sunset Trail. The ramp for cars followed in 1932. It was rebuilt and opened again on September 1, 2016, with wider sidewalks and lanes for bicycles.",

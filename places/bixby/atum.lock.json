@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "41f4a7d759c97c14bee34cd790a639bb3234ecba",
+ "commit": "265a36ebb78c627ea629505022ff2bcf2d97e1d8",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -1047,11 +1047,11 @@
   "game/addons/anka_world/vehicles/wiper.gdshader": "8bb8368addef35ea871b623c97a2a4e3b69b0c3a111e7eada40f16c2c76dbdaa",
   "game/addons/anka_world/vehicles/wipers.gd": "5b63563eb03671e576b47cbad746718647138260077f5f61b6f01a6a7e73ed2f",
   "game/addons/anka_world/vehicles/wreck.gd": "8c40a673f036cd1389198a5edf20777b1e71db90ff9a5c79285f69b056d75111",
-  "game/addons/anka_world/walking/README.md": "c790fa7ce98e38f5f3720ecd6ba048ea96533de2983f492d0001ef49349df75e",
+  "game/addons/anka_world/walking/README.md": "4e660c3fd8e5f652d1eaff69f4bf3ae903aa8a375a65a7ae4de4c2ebd6691c4e",
   "game/addons/anka_world/walking/arrows.gd": "6069624436968d19eb20732065f53f693480afbe022a49a27b4e288b4f68ec3f",
   "game/addons/anka_world/walking/arrows.gdshader": "42b45766a2c0a2dfc0915a6f861cf18c58ca88b65e85f0eee2fcdf2351655cfb",
   "game/addons/anka_world/walking/footpath.gd": "bafd60bb12caf9806651ebf027b26f70b24bdb44bffdc5fe79531e60dcd48dc0",
-  "game/addons/anka_world/walking/ground.gd": "e9883b0997a86382be37e0d1ca0153eb6eebe7f5b1f19d119253b8ea913eb1c0",
+  "game/addons/anka_world/walking/ground.gd": "f1a7f6b9b57eb9b0dd6e79db016f7971d95fadfe26b1121c78db065d643e0b63",
   "game/addons/anka_world/walking/plant.gd": "e14050eea398fee912cb34b77319474ca1104a7c35304731ffcd781453b4917c",
   "game/addons/anka_world/walking/stride.gd": "de26b23e2657d60be8a31e39617c943f138f0ed75d43f5f5db816decaf613f61",
   "game/addons/anka_world/walking/vault.gd": "f8e43f7ec19290b4b061ca93a7873a340c0819965d62bd04ae5a7a2e90347567",

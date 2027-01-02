@@ -48,6 +48,7 @@ Each venue points to its shell scene via `"shell"` in `places/bixby/game/data/ve
 
 - **Walkable floors** from `MeshInstance3D` children of `Floors` (top face AABB -> `town.footing.floors`).
 - **Collision solids** from `MeshInstance3D` children of `Solids` (AABB -> `town.footing.blocks`). Any child with `metadata/door = true` is toggled open/closed by `E`.
+- **What hangs above a head** from `MeshInstance3D` children of `Overheads` (-> `town.footing.overheads`): the wall over each door, and walls above the height of the solids. It stops the camera and nobody who walks.
 - **Named interaction anchors** from `Marker3D` children of `Anchors` (local offset added to `venue.at`).
 
 Replace any `.tscn` file below while keeping those node groups and anchor names; `story.gd` and `journey.gd` need no changes.

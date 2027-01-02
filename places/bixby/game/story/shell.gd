@@ -19,6 +19,8 @@ var anchors := {}
 var turns := {}
 var floors := []
 var blocks := {}
+## The walls over doors and whatever else hangs above a head: nobody runs into them, and the eye behind somebody stays out of them.
+var overheads := {}
 var doors := {}
 var _door_nodes := {}
 var _door_anchors := {}
@@ -154,6 +156,7 @@ func unmount() -> void:
 	turns.clear()
 	floors.clear()
 	blocks.clear()
+	overheads.clear()
 	doors.clear()
 	_door_nodes.clear()
 	_door_anchors.clear()
@@ -220,6 +223,18 @@ func _extract() -> void:
 						_door_anchors[key] = center
 
 
+	var over_group := root.get_node_or_null("Overheads")
+	if over_group:
+		for child in over_group.get_children():
+			if child is MeshInstance3D and child.mesh:
+				var box: AABB = child.mesh.get_aabb()
+				overheads["%s:%s" % [venue_id, String(child.name)]] = {
+					"at": frame * (child.position + child.basis * box.get_center()),
+					"size": box.size,
+					"rotation": child.rotation.y + frame.basis.get_euler().y,
+				}
+
+
 func _storeys() -> bool:
 	var script: Script = Ground
 	return script.get_script_constant_map().has("STOREYS")
@@ -233,6 +248,7 @@ func attach_to(ground) -> void:
 	for key in blocks:
 		if not doors.get(key, false):
 			ground.blocks[key] = blocks[key]
+	ground.overheads.merge(overheads, true)
 
 
 func detach_from(ground) -> void:
@@ -242,6 +258,7 @@ func detach_from(ground) -> void:
 	ground.floors = ground.floors.filter(func(f): return not String(f.get("id", "")).begins_with(prefix))
 	for key in blocks:
 		ground.blocks.erase(key)
+	for key in overheads: ground.overheads.erase(key)
 
 
 func toggle_door(ground, target_key := "") -> bool:

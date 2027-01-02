@@ -77,9 +77,6 @@ size = Vector3(0.12, 2.5, 0.15)
 [sub_resource type="BoxMesh" id="Door"]
 size = Vector3(0.05, 2.03, 0.76)
 
-[sub_resource type="BoxMesh" id="FrontDoor"]
-size = Vector3(0.08, 2.03, 0.9)
-
 [sub_resource type="BoxMesh" id="Bed"]
 size = Vector3(2.19, 0.56, 1.68)
 
@@ -103,6 +100,9 @@ size = Vector3(0.42, 0.8, 0.74)
 
 [sub_resource type="BoxMesh" id="Shower"]
 size = Vector3(1.48, 2.5, 0.94)
+
+[sub_resource type="BoxMesh" id="FrontDoor"]
+size = Vector3(0.08, 2.03, 0.9)
 
 [sub_resource type="BoxMesh" id="BathSide"]
 size = Vector3(0.2, 2.5, 3.26)
@@ -184,6 +184,15 @@ size = Vector3(0.7, 1.06, 1.4)
 
 [sub_resource type="BoxMesh" id="Host"]
 size = Vector3(0.42, 1.78, 0.54)
+
+[sub_resource type="BoxMesh" id="DoorOver"]
+size = Vector3(0.12, 0.47, 0.76)
+
+[sub_resource type="BoxMesh" id="BathDoorOver"]
+size = Vector3(0.12, 0.46, 0.585)
+
+[sub_resource type="BoxMesh" id="FrontDoorOver"]
+size = Vector3(0.15, 0.47, 0.9)
 
 [node name="SmDewey" type="Node3D"]
 script = ExtResource("script")
@@ -318,13 +327,6 @@ layers = 0
 mesh = SubResource("Door")
 metadata/door = true
 
-[node name="FrontDoor" type="MeshInstance3D" parent="Solids"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.615, 1.015, 4.8)
-layers = 0
-mesh = SubResource("FrontDoor")
-metadata/door = true
-metadata/anchor = "front_door"
-
 [node name="Bed" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.425, 0.28, 1.56)
 layers = 0
@@ -364,6 +366,13 @@ mesh = SubResource("Toilet")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 1.25, 2.28)
 layers = 0
 mesh = SubResource("Shower")
+
+[node name="FrontDoor" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.615, 1.015, 4.8)
+layers = 0
+mesh = SubResource("FrontDoor")
+metadata/door = true
+metadata/anchor = "front_door"
 
 [node name="BathSide" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.25, 1.45)
@@ -499,6 +508,23 @@ mesh = SubResource("HostDesk")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.16, 0.89, 2.86)
 layers = 0
 mesh = SubResource("Host")
+
+[node name="Overheads" type="Node3D" parent="."]
+
+[node name="DoorOver" type="MeshInstance3D" parent="Overheads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 2.265, 3.52)
+layers = 0
+mesh = SubResource("DoorOver")
+
+[node name="BathDoorOver" type="MeshInstance3D" parent="Overheads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06, 2.27, 1.078)
+layers = 0
+mesh = SubResource("BathDoorOver")
+
+[node name="FrontDoorOver" type="MeshInstance3D" parent="Overheads"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.615, 2.265, 4.8)
+layers = 0
+mesh = SubResource("FrontDoorOver")
 
 [node name="Anchors" type="Node3D" parent="."]
 

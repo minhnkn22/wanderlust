@@ -577,7 +577,10 @@ def board():
 def place():
     made = {name: json.loads((DATA / f"{name}.json").read_text()) for name in ("room", "yard")}
     H = plan["hall"]
-    solids = []
+    solids, overheads = [], []
+
+    def over(name, lo, hi):
+        overheads.append((name, [(lo[i] + hi[i]) / 2 for i in range(3)], [abs(hi[i] - lo[i]) for i in range(3)], False))
 
     def solid(name, lo, hi, door=False):
         solids.append((name, [(lo[i] + hi[i]) / 2 for i in range(3)], [abs(hi[i] - lo[i]) for i in range(3)], door))
@@ -603,6 +606,16 @@ def place():
         (x, z), along = one["at"], abs(math.sin(math.radians(one["turn"]))) > 0.7
         a, b = (2.2, 0.95) if along else (0.95, 2.2)
         solid(f"parked_{i}", (x - a, 0, z - b), (x + a, 1.5, z + b))
+
+    # Whatever stops a walker in the café is two metres high. Above that the walls go on for the camera, over the door and the arch as well, and there is a ceiling.
+    (x0, z0), (x1, _z) = R["board"]
+    between, z1, t, top = R["shop"][0][1], R["shop"][1][1], R["wall"] / 2, R["ceiling"]
+    over("front_over", (x0 - t, R["door"]["height"], z0 - t), (x0 + t, S["false_front"], z1 + t))
+    over("arch_over", (x0, R["arch"]["height"], between - t), (x1, top, between + t))
+    over("back_over", (x1 - t, 2.0, z0 - t), (x1 + t, top, z1 + t))
+    over("court_over", (x0, 2.0, z0 - t), (x1, top, z0 + t))
+    over("far_over", (x0, 2.0, z1 - t), (x1, top, z1 + t))
+    over("ceiling", (x0, top, z0), (x1, top + 0.1, z1))
 
     anchors = dict(plan["story"])
     anchors.pop("about")
@@ -639,8 +652,8 @@ def place():
 
     board()
 
-    lines = ["[gd_scene load_steps=%d format=3]\n" % (len(solids) + 3), '[ext_resource type="Script" path="res://story/places/sm_bubueys.gd" id="1"]\n']
-    for i, (name, at, size, door) in enumerate(solids):
+    lines = ["[gd_scene load_steps=%d format=3]\n" % (len(solids) + len(overheads) + 3), '[ext_resource type="Script" path="res://story/places/sm_bubueys.gd" id="1"]\n']
+    for i, (name, at, size, door) in enumerate(solids + overheads):
         lines.append('[sub_resource type="BoxMesh" id="b%d"]\nsize = Vector3(%.3f, %.3f, %.3f)\n' % (i, *size))
     lines.append('[node name="SmBubueys" type="Node3D"]\nscript = ExtResource("1")\n')
     # The place is level and stands turned in the town, and the story takes floors that lie square to it: one over everything.
@@ -648,12 +661,13 @@ def place():
     lines.append('[node name="Floors" type="Node3D" parent="."]\nvisible = false\n')
     mid = town([12.0, 0.0, 4.0])
     lines.append('[node name="ground" type="MeshInstance3D" parent="Floors"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %.3f, -0.08, %.3f)\nmesh = SubResource("floor")\n' % (mid[0], mid[2]))
-    lines.append('[node name="Solids" type="Node3D" parent="."]\nvisible = false\n')
     c, s = math.cos(YAW), math.sin(YAW)
-    for i, (name, at, size, door) in enumerate(solids):
+    for i, (name, at, size, door) in enumerate(solids + overheads):
+        group = "Solids" if i < len(solids) else "Overheads"
+        if i in (0, len(solids)): lines.append('[node name="%s" type="Node3D" parent="."]\nvisible = false\n' % group)
         p = town(at)
-        lines.append('[node name="%s" type="MeshInstance3D" parent="Solids"]\ntransform = Transform3D(%.6f, 0, %.6f, 0, 1, 0, %.6f, 0, %.6f, %.3f, %.3f, %.3f)\nmesh = SubResource("b%d")\n'
-                     % (name, c, s, -s, c, *p, i))
+        lines.append('[node name="%s" type="MeshInstance3D" parent="%s"]\ntransform = Transform3D(%.6f, 0, %.6f, 0, 1, 0, %.6f, 0, %.6f, %.3f, %.3f, %.3f)\nmesh = SubResource("b%d")\n'
+                     % (name, group, c, s, -s, c, *p, i))
     lines.append('[node name="Anchors" type="Node3D" parent="."]\n')
     for name, at in anchors.items():
         if not isinstance(at, list): continue

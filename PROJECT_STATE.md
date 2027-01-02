@@ -1,12 +1,16 @@
 # Wanderlust · Project state
 
+## What the playtest left over · 2 January 2027
+
+The current playtest is `v-9bd7832e079c`, on the private link. The camera stays under doors, R sets the car on a road that leads on, and the café's card in the guide shows the real café from above ([log](DEVELOPMENT_LOG.md), [checks](records/runs/california-last-three/README.md)).
+
 ## The road goes on · 2 January 2027
 
 The road no longer ends where the line does: the page keeps the next 80 km ([log](DEVELOPMENT_LOG.md), [checks](records/runs/california-road-goes-on/README.md)). N is gone, the writing was gone over, the front door opens, the clock is on the map.
 
 ## Take your time · 2 January 2027
 
-The current playtest is `v-5902b766769a`, on the private link. An opening film, a screen to choose the traveller, the house with its shared area and host, an autopilot for the whole trip, a cruising speed, arrows on foot, a screen in the car with films and games, and a guide to the places one passes ([log](DEVELOPMENT_LOG.md), [checks and timings](records/runs/california-take-your-time/README.md)). The streets round Dewey Street and the café are closer to the real ones. Trips saved in the version before go on where they were. There is no new offline copy of it.
+This playtest was `v-5902b766769a`. An opening film, a screen to choose the traveller, the house with its shared area and host, an autopilot for the whole trip, a cruising speed, arrows on foot, a screen in the car with films and games, and a guide to the places one passes ([log](DEVELOPMENT_LOG.md), [checks and timings](records/runs/california-take-your-time/README.md)). The streets round Dewey Street and the café are closer to the real ones. Trips saved in the version before go on where they were. There is no new offline copy of it.
 
 The host, the traveller, five people at Bubuey's and the hotel's reception can be pictured performers in the owner's own build ([CAST.md](places/bixby/CAST.md)). The viewpoints still have the older people. Before such a build goes to anybody else, it has to be settled which tool made their pictures and whether its terms allow it.
 

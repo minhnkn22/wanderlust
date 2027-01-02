@@ -16,6 +16,8 @@ var floors: Array = []
 # name -> { at: Vector3, the middle, size: Vector3, rotation: radians about Y, or none }. Whatever
 # is in here stops the walker at any height, so leave out what hangs above a head.
 var blocks: Dictionary = {}
+## The same for what does hang above a head: the wall over a door, a beam, a low roof. It stops nobody who walks, and the eye behind them stays out of it.
+var overheads: Dictionary = {}
 
 
 func floor_height_at(p: Vector3) -> float:
@@ -39,9 +41,9 @@ static func over(f: Dictionary, p: Vector3) -> bool:
 
 ## Tells camera/sight.gd what stands within `far` metres of a place.
 func sight(into, at: Vector3, far: float) -> void:
-	for id in blocks:
-		var b: Dictionary = blocks[id]
-		if Vector2(b.at.x - at.x, b.at.z - at.z).length() < far + (b.size.x + b.size.z) * 0.5: into.add(b.at, b.size, b.get("rotation", 0.0))
+	for some: Dictionary in [blocks, overheads]:
+		for b: Dictionary in some.values():
+			if Vector2(b.at.x - at.x, b.at.z - at.z).length() < far + (b.size.x + b.size.z) * 0.5: into.add(b.at, b.size, b.get("rotation", 0.0))
 	for f in floors:
 		var half := Vector2(f.max_x - f.min_x, f.max_z - f.min_z) * 0.5
 		if Vector2(f.min_x + half.x - at.x, f.min_z + half.y - at.z).length() < far + half.length(): into.add_floor(f)
