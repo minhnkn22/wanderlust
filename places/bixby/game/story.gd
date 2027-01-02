@@ -67,7 +67,7 @@ const FOV := 62.0
 const VIEW_NAMES := {"chase": "Chase view", "wide": "Wide view", "hood": "Hood view", "seat": "Driver's seat"}
 const ROAD_SOON := 1200.0
 const NO_LINE := 8.0
-## So many surveyed stretches of 3.5 km are fetched before they are needed: about 15 MB. A detailed one counts as ten (story/through.gd).
+## So many surveyed stretches of 3.5 km are fetched before they are needed: about 15 MB. A detailed one counts as ten (story/through.gd), so in Big Sur it is three of those, some 20 to 50 MB each.
 const KEEPS_AHEAD := 24
 ## Metres from the entry of a town beyond which a saved trip opens behind the curtain on a page.
 const AFAR := 250.0
@@ -2031,7 +2031,9 @@ func _no_way(spec: Dictionary, at_crossing := false) -> String:
 	var place := str(spec.get("label", "the next place")).get_slice(" · ", 0)
 	if at_crossing:
 		return "Could not load %s. Check the connection, then drive forward in a few seconds to retry." % place
-	return "Could not load %s right now. Check connection and press R to try again." % place
+	if _retry_restore.is_valid():
+		return "Could not load %s right now. Check the connection and press R to try again." % place
+	return "Could not load %s right now. Check the connection, then choose it again." % place
 
 
 ## Where the car stands for whoever comes into a town without a place in it to go to.
@@ -2135,7 +2137,20 @@ func _look_ahead() -> void:
 	var here := "%s/%s/%d" % [_mounted_scene, road.here.id if road and road.here else "", _direction]
 	if here == _looked_ahead: return
 	_looked_ahead = here
-	later.keep_ahead(route.ahead(journey, _mounted_scene, road.here.id if road and road.here else "", _direction, KEEPS_AHEAD, road))
+	later.keep_ahead(route.ahead(journey, _mounted_scene, road.here.id if road and road.here else "", _direction, KEEPS_AHEAD, road, _surface_files))
+
+
+# What _ensure_road_scans() will ask for when this scene opens.
+func _surface_files(spec: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	if not FileAccess.file_exists(ROAD_SCANS_MANIFEST): return out
+	var sheet = JSON.parse_string(FileAccess.get_file_as_string(ROAD_SCANS_MANIFEST))
+	var place = JSON.parse_string(FileAccess.get_file_as_string(str(spec.get("place", "res://data/place.json"))))
+	if not sheet is Dictionary or not place is Dictionary: return out
+	var wanted := _ground_scans(place.look.ground)
+	for row: Dictionary in sheet.get("files", []):
+		if _wants_scan(row, wanted, not spec.has("profile")): out.append(str(sheet.get("base", ROAD_SCANS_PARCEL)).path_join(str(row.file)))
+	return out
 
 
 # The front axle can leave the surveyed ground before the origin of the
@@ -3092,7 +3107,7 @@ func snapshot() -> Dictionary:
 	var door_states := {}
 	for vid in shells:
 		if shells[vid].has_door():
-			door_states[vid] = shells[vid].door_open()
+			door_states[vid] = shells[vid].doors.duplicate()
 	var out := kept.merged({
 		"at": walker.body,
 		"yaw": yaw,
@@ -3172,7 +3187,7 @@ func _restore(from: Dictionary) -> void:
 	if _mounted_scene != journey.active_scene:
 		journey.active_scene = _mounted_scene
 		if spec.has("road"):
-			hud.say("Could not load Highway 1 right now. Press R to try again.", 6.0)
+			hud.say("Could not load Highway 1 right now. Check the connection and reload the page to go on from there.", 6.0)
 		return
 	hud.show_streets()
 	_apply_saved_pose(from)
@@ -3211,7 +3226,10 @@ func _apply_saved_pose(from: Dictionary) -> void:
 	if saved_doors is Dictionary:
 		for vid in saved_doors:
 			if shells.has(vid):
-				shells[vid].set_doors_open(town.footing, bool(saved_doors[vid]))
+				# A save from before the front door could shut knows one door for each place: the first.
+				var said = saved_doors[vid]
+				if not said is Dictionary: said = {vid + ":Door": bool(said)}
+				for key in said: if shells[vid].doors.has(key): shells[vid].set_doors_open(town.footing, bool(said[key]), key)
 	if ride and from.get("ride") is Dictionary:
 		# There is one car here, with its plate, its screen and its window. It is moved and not opened anew, which would take them away.
 		var stood: Dictionary = from.ride.duplicate()

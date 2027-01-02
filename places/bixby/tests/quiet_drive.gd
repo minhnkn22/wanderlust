@@ -188,6 +188,8 @@ func run() -> void:
 	press(KEY_H)
 	check(not hud.guide.visible, "And away")
 	game.seat = "foot"
+	press(KEY_R)
+	check(game.asked.back() == "rescue", "R tries again on foot too, where nobody has sat down yet")
 	drive(0.0, 30.0)
 	check(shown() and not hud.pace.visible, "On foot nothing steps back")
 	game.seat = "car"

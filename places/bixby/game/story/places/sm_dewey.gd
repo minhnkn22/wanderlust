@@ -5,8 +5,8 @@ extends Node3D
 ## and the host at his desk.
 ##
 ## It needs no autoload and no other node. A story may call `set_hour`, `toggle_blinds`, `toggle_lamps`, `ring` and `host_look`; without them it is
-## 8:06 with the lamps on. The bedroom's door is the story's (the box "Door"). The front door opens by itself to whoever comes near and has no box:
-## near is `who`, or the camera if nobody was named.
+## 8:06 with the lamps on. The bedroom's door is the story's (the box "Door"). The front door is the story's too (the box "FrontDoor"),
+## and swings as that box says.
 const HERE := "res://story/places/sm_dewey/"
 const HALL := HERE+"hall/"
 const Standing := preload("res://addons/anka_world/people/standing.gd")
@@ -20,7 +20,7 @@ const ROOMS := {"bedroom": "a", "bath": "b", "kitchen": "a", "living": "b"}
 const LAMP := 8.5
 const OPEN_ANGLE := -1.75
 const FRONT_ANGLE := -1.62
-## The front door opens to who is this near, and shuts behind who is a little farther.
+## Without the story the front door opens to who is this near, and shuts behind who is a little farther.
 const COMES := 1.6
 ## The shared area has more windows than the bedroom, and by day its lamps are only for cosiness: shares of sky and lamps.
 const HALL_SKY := .9

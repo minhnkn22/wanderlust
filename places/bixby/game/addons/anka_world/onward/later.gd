@@ -17,6 +17,8 @@ var from := "parts/"
 var together := 3
 ## A download that brings nothing for so many seconds is given up and asked for again. A slow one is not.
 var patience := 20.0
+## Nobody has waited for anything for so many seconds before keep_ahead() fetches on.
+var calm := 1.0
 ## Bytes that have come, and files that are on their way or wait.
 var arrived := 0
 var failed := 0
@@ -352,7 +354,9 @@ func _keep_on(now: int) -> void:
 		if code > 0: _kept[_keeping.path] = code == 200
 		else: _keep_after = now + 10000
 		_keeping = {}
-	if not _busy.is_empty() or now < _keep_after: return
+	# A road that is read file by file asks for the next one a moment after the last: that is no pause.
+	if not _busy.is_empty(): _keep_after = maxi(_keep_after, now + roundi(calm * 1000.0))
+	if now < _keep_after: return
 	for path in _ahead:
 		if _kept.has(path) or _wait.has(path) or here(path): continue
 		_count += 1

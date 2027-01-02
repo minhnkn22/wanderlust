@@ -178,8 +178,9 @@ func find_exit(scene_id: String, sid: String, step: int) -> Dictionary:
 
 
 ## What will be needed further along the road from stretch `sid` of a scene on, the nearest first, over the scene's end into the next: for later.keep_ahead().
-## `count` surveyed stretches of 3.5 km, and a detailed one, which is ten times as much to fetch, for ten of them. `mounted` is the road that is there.
-func ahead(journey, scene_id: String, sid: String, step: int, count: int, mounted = null) -> PackedStringArray:
+## `count` surveyed stretches of 3.5 km, and a detailed one, which is ten times as much to fetch, for ten of them. `mounted` is the road that is there, and
+## `surfaces` tells the pictures of the ground that a scene needs before it opens.
+func ahead(journey, scene_id: String, sid: String, step: int, count: int, mounted = null, surfaces := Callable()) -> PackedStringArray:
 	var out := PackedStringArray()
 	var scenes := {}
 	while not scenes.has(scene_id):
@@ -188,6 +189,8 @@ func ahead(journey, scene_id: String, sid: String, step: int, count: int, mounte
 		if scenes.size() > 1:
 			for at: String in spec.get("parcels", []):
 				if not Later.whole(at, "body.glb.bin" if at.begins_with("res://assets/cars/") else ""): out.append(at + ".pck")
+			if surfaces.is_valid() and spec.has("road"):
+				for at: String in surfaces.call(spec): if not out.has(at): out.append(at)
 		var exit := {}
 		if not spec.has("road"):
 			for row: Dictionary in exits.get(scene_id, []):

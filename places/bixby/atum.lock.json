@@ -1,7 +1,7 @@
 {
  "version": 2,
  "repository": "https://github.com/anka-ventures-labs/atum-world",
- "commit": "481c8dd5f99389ffc4c963235c5666a81fce04b6",
+ "commit": "41f4a7d759c97c14bee34cd790a639bb3234ecba",
  "trees": {
   "addons/anka_world": "game/addons/anka_world",
   "tools": "atum/tools",
@@ -751,9 +751,9 @@
   "game/addons/anka_world/measuring/marks.gd": "cf469fac301839c540b5b5a2fdfec0abf108342afe7f1733119fcf213aa32cf0",
   "game/addons/anka_world/measuring/surfaces.gd": "643a0b4d090600cfe3a9b8566dbeb9b1cf64d00b7369dd3097310abcd56ad354",
   "game/addons/anka_world/measuring/tape.gd": "5beac7eaae3b79c86a708034751e81af7fd61e1ca9d5e1cd82ab3ac86b199631",
-  "game/addons/anka_world/onward/README.md": "1f67c47365b2da1e86eae62d9e6fd1fc466946c8da5d9fe09a4a59434b8890e5",
+  "game/addons/anka_world/onward/README.md": "7e6140abc7eee401d70e18d2533956d2380172bdc3766b8cc79985433256ac81",
   "game/addons/anka_world/onward/grown.gd": "4a6c73672d779e392b06b746273d7ca3d799c8aa0815e43d1d440fdbe8ef14b1",
-  "game/addons/anka_world/onward/later.gd": "3b1ab8d836de6a9ce045642206970d09aa33db9b8f74a6bf395bc4592a092f00",
+  "game/addons/anka_world/onward/later.gd": "31aa8a287043e05441351ada651c6015c8bbd50618819f117087eb1c8625a24c",
   "game/addons/anka_world/onward/profile_footing.gd": "3b4dc6f62f6ff155b2a6424f89d7e7f8af7593b2a73f7255035157f9060d2bc1",
   "game/addons/anka_world/onward/profile_road.gd": "6bbab49f7de8a930c6cf20a87865793924769bad797d19fee88382df39cfbffb",
   "game/addons/anka_world/onward/profile_stretch.gd": "e2eb841b7f494c29d1f0b6fc3645f09d5d832b9107d70528afcdcc2c9a07ab80",

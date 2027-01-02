@@ -48,7 +48,7 @@ var keys := Keys.new([
 	{"id": "window", "keys": [KEY_J], "shows": "J", "says": "Window", "in": ["car"], "group": DRIVING},
 	{"id": "arm", "keys": [KEY_K], "shows": "K", "says": "Arm out, hold", "in": ["car"], "group": DRIVING},
 	{"id": "lights", "keys": [KEY_L], "shows": "L", "says": "Lights", "in": ["car"], "group": DRIVING},
-	{"id": "rescue", "keys": [KEY_R], "shows": "R", "says": "Back on the road", "in": ["car"], "group": DRIVING},
+	{"id": "rescue", "keys": [KEY_R], "shows": "R", "says": "Back on the road, or try again", "group": DRIVING},
 	{"id": "move", "keys": [KEY_W, KEY_A, KEY_S, KEY_D], "shows": "WASD", "says": "Walk and drive", "group": FOOT, "hint": true},
 	{"id": "run", "keys": [KEY_SHIFT], "shows": "Shift", "says": "Run", "in": ["foot"], "group": FOOT},
 	{"id": "enter", "keys": [KEY_F], "shows": "F", "says": "Get in", "in": ["foot"], "group": FOOT},

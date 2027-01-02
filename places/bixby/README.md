@@ -91,11 +91,11 @@ G plays the whole trip and not only the car. On foot it walks to the next thing 
 
 Plus and minus set the speed that the car holds, up to 155 mph; it still slows for bends, lights and others. The small map shows the way to the next stop, and arrowheads on the ground show the way on foot ([wayside.gd](game/story/wayside.gd)). Every panel can be put away to a tab at the edge. X opens the [screen of the car](web/README.md) with trip, music, films, games and the guide to real places.
 
-Wake on Dewey Street, drive to breakfast, then take the California Incline to the Pacific Coast Highway. Keep driving north. The coast connects to Big Sur, Fort Point and Bush Street without pressing N. At the fort follow Long Avenue back up to Lincoln Boulevard for the hotel. The reverse route leaves on Pine Street. Press G to let the car drive, steer to take over, C for the next camera, U for a clear view, H for keys, T for visited stops and N to ride ahead. Slow to see the panels again. E uses a nearby charging stop. R can call for a roadside charge.
+Wake on Dewey Street, drive to breakfast, then take the California Incline to the Pacific Coast Highway. Keep driving north. The coast connects to Big Sur, Fort Point and Bush Street. At the fort follow Long Avenue back up to Lincoln Boulevard for the hotel. The reverse route leaves on Pine Street. Press G to let the car drive, steer to take over, C for the next camera, U for a clear view, H for keys and T for the stops. Slow to see the panels again. E uses a nearby charging stop. R can call for a roadside charge.
 
 For the story from bed to window, open the ordinary address. Press Enter through the cards. Walk to the door with W, open it with E, pass the host, leave by the front door and the corridor, get in with F and press G to go to Bubuey's. After stopping, F steps out. At the counter Q pays for the order. Use E at a table, 3 to eat, 4 to sip and E to stand. Return to the car, press F and then G. At Bush Street step out, cross the pavement and use E at the front desk. Follow the hall to the stairs, then walk into the room and up to the window. Enter dismisses the end card and leaves the town open.
 
-For the complete drive from Santa Monica, open `?drive=coast` and press G. This start puts you at the wheel on the California Incline after breakfast at 9:36 in the morning. In the accelerated test the car spent about ten simulated hours in motion and on short breaks. Longer rests can put San Francisco on the following morning. Use N for the next stop, C for the view, U for a clear screen and F to get out after stopping.
+For the complete drive from Santa Monica, open `?drive=coast` and press G. This start puts you at the wheel on the California Incline after breakfast at 9:36 in the morning. In the accelerated test the car spent about ten simulated hours in motion and on short breaks. Longer rests can put San Francisco on the following morning. Use T for the stops, C for the view, U for a clear screen and F to get out after stopping.
 
 For shorter drives, add `?drive=mugu`, `?drive=sunset`, `?drive=mist`, `?drive=malibu`, `?drive=carmel`, `?drive=bridge`, `?drive=city` or `?drive=night` to begin at the wheel. Each uses its own save and journal and resumes on a return. Open the plain address to resume the main journey. These links create no photos, receipts or road pay.
 
@@ -107,7 +107,7 @@ At Point Mugu you join the highway roughly 340 m before the cut at sunset. Press
 
 Hidden panels stay hidden as you drive from one survey to the next. A brief loading curtain and urgent messages can still appear. A deliberate jump, a failed transfer, a title card or an empty battery brings the guide back.
 
-If the next section fails to load at a map crossing, check the connection, wait a few seconds and drive forward again. Only press N if you want to skip ahead or retry a failed shortcut.
+If the next section fails to load at a map crossing, check the connection, wait a few seconds and drive forward again. If the game says so, press R to try again. The next 80 km of road are fetched ahead of time, so a line that is gone for an hour is not noticed on the way.
 
 The Malibu start faces the gate from about 110 m away. Pull clear of traffic, press F and walk between the posts to the end of the pier. The shops and benches here are scenery. G drives to the next stop and takes breaks along the way. Press G again during a turn-in to pass a stop. Steer or brake to take over.
 

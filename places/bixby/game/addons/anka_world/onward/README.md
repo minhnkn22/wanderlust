@@ -32,7 +32,7 @@ Tell them the light with every change of the hour, `road.light(sky + sun * 0.3, 
 
 `later.gd` brings files after the game has begun, the nearest first, from a folder beside the page. What lies in the game is handed over at once, so an app and a page share the lines that ask. Reading takes all that has come in a frame: Godot's own 64 kB a frame are 2 MB a second at 30 frames, whatever the line can do. `later.cancel(path)` drops an unneeded request, and `Later.clear_dir(path)` truncates and removes a disposable staging folder so Emscripten MEMFS reclaims its buffers immediately.
 
-A road that comes in pieces ends where the line does. `later.keep_ahead(paths)` has the page fetch what lies further on while nobody waits for anything, one file at a time, into the browser's own store and not into the game's memory. `road.files_ahead(id, step, count)` names the files of the next stretches (`Road.needed(manifest[id])` those of a detailed road that is not open yet), and `later.kept(paths)` counts those the browser has. Tell it again as one drives:
+A road that comes in pieces ends where the line does. `later.keep_ahead(paths)` has the page fetch what lies further on while nobody waits for anything, one file at a time and after a calm second (`later.calm`), into the browser's own store and not into the game's memory. `road.files_ahead(id, step, count)` names the files of the next stretches (`Road.needed(manifest[id])` those of a detailed road that is not open yet), and `later.kept(paths)` counts those the browser has. Tell it again as one drives:
 
 ```gdscript
 later.keep_ahead(road.files_ahead(road.here.id, step, 24))     # every few seconds, or at each new stretch
