@@ -211,6 +211,8 @@ static var _asked := {}
 static var _told := false
 # What somebody holds now, by its name: whoever asks for the same gets the same, and it goes with the last of them.
 static var _held := {}
+static var _manifest := {}
+static var _manifest_folder := ""
 static var _lock := Mutex.new()
 
 
@@ -271,12 +273,31 @@ static func _hold(name: String, what: Texture) -> Texture:
 # What lies in a pack never changes, so what somebody holds of it is found by its paths alone. Its file may be gone: a page puts a pack away once all in it is read,
 # and the hedges that grew after that stopped the game. Empty for loose files, which are read and told apart by what is in them.
 static func _by(sources: Array, how: String) -> String:
-	return "%s %s" % [how, " ".join(sources)] if sources.all(func(path): return FileAccess.get_modified_time(path) == 0) else ""
+	return "%s %s %s" % [folder, how, " ".join(sources)] if sources.all(func(path): return FileAccess.get_modified_time(path) == 0) else ""
+
+
+static func _source_md5(path: String) -> String:
+	if FileAccess.file_exists(path): return FileAccess.get_md5(path)
+	_lock.lock()
+	var cur := folder
+	if _manifest_folder != cur:
+		_manifest = {}
+		_manifest_folder = cur
+		var manifest_path := cur.path_join("packed.json")
+		if FileAccess.file_exists(manifest_path):
+			var json := JSON.new()
+			if json.parse(FileAccess.get_file_as_string(manifest_path)) == OK and json.data is Dictionary and json.data.get("from") is Dictionary:
+				_manifest = json.data.from
+	var out: Variant = _manifest.get(path, "")
+	_lock.unlock()
+	return out.to_lower() if out is String and out.length() == 32 and out.is_valid_hex_number() else ""
 
 
 static func _name(sources: Array, how: String) -> String:
 	var said := "%d %s" % [VERSION, how]
-	for path in sources: said += " " + FileAccess.get_md5(path)
+	for path in sources:
+		var digest := _source_md5(path)
+		said += " " + (digest if digest else "missing:" + str(path))
 	return folder.path_join(said.md5_text() + ".bin")
 
 
@@ -286,7 +307,9 @@ static func _read(sources: Array, how: String) -> Array:
 		_told = true
 		return []
 	var path := _name(sources, how)
+	_lock.lock()
 	_asked[path.get_file()] = sources
+	_lock.unlock()
 	if not OS.has_feature("bptc") or not FileAccess.file_exists(path): return []
 	var file := FileAccess.open(path, FileAccess.READ)
 	var about = JSON.parse_string(file.get_line())
@@ -320,12 +343,24 @@ static func _pack(images: Array, sources: Array, how: String) -> Array:
 
 ## Takes away files that nobody has asked for since the game began, and writes down what the others were made from, for tools/play/packed.py. Returns how many stay.
 static func tidy() -> int:
+	_lock.lock()
 	var stay := 0
 	for name in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
 		if _asked.has(name): stay += 1
 		elif name.ends_with(".bin"): DirAccess.remove_absolute(folder.path_join(name))
 	var from := {}
 	for name in _asked:
-		for path in _asked[name]: from[path] = FileAccess.get_md5(path)
-	if stay: FileAccess.open(folder.path_join("packed.json"), FileAccess.WRITE).store_string(JSON.stringify({"about": "Written by tools/play/pack.gd: what the pictures here were made from", "from": from}, " "))
+		for path in _asked[name]: from[path] = _source_md5(path)
+	var path := folder.path_join("packed.json")
+	if stay:
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		if file:
+			file.store_string(JSON.stringify({"about": "Written by tools/play/pack.gd: what the pictures here were made from", "from": from}, " "))
+			file.close()
+		else: push_error("Cannot write " + path)
+	elif FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+	_manifest = {}
+	_manifest_folder = ""
+	_lock.unlock()
 	return stay

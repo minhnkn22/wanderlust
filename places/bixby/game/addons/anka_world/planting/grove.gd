@@ -30,6 +30,10 @@ const DEFAULTS := {
 	"mid_shadows": true,
 	# Metres to which plants throw the shade of their simple form, and past that of the panes. 0: as far as that form is drawn.
 	"shade": 0.0,
+	# Whether far billboard panes throw sun shadows past `shade`.
+	"far_shadows": true,
+	# Shortest plant height (m) that throws a sun shadow.
+	"min_shadow_height": 0.0,
 	# Whether far plants stand in the fog of the scene's Environment. Else in lighting/air.gdshaderinc, for which their materials have to be bound.
 	"scene_fog": false,
 	# Opt-in evening/detail foliage settings (all false by default so existing shaders compile unchanged):
@@ -73,9 +77,8 @@ func _init() -> void: add_child(foot)
 
 
 static func picture(path: String) -> ImageTexture:
-	if not FileAccess.file_exists(path): return null
 	# A build may have packed it already, and then it is as the graphics card takes it.
-	return Pictures.one([path], func(): return Pictures.load_image(path))
+	return Pictures.one([path], func(): return Pictures.load_image(path) if FileAccess.file_exists(path) else null)
 
 
 func open(folder: String, more := {}) -> bool:
@@ -181,7 +184,11 @@ func materials() -> Array[ShaderMaterial]: return _materials
 
 
 # How far the meshes that only throw shade do so. What the second form throws besides begins there.
-func _shade() -> float: return profile.shade if profile.shade > 0.0 else profile.near
+func _shade() -> float:
+	if profile.shade > 0.0: return profile.shade
+	# A mixed mid batch cannot cast selectively. Use its filtered shadow copy out to mid.
+	if profile.min_shadow_height > 0.0 and profile.mid_shadows: return profile.mid
+	return profile.near
 
 
 # Meshes and materials of one kind, when it is first planted.
@@ -225,7 +232,8 @@ func _open_kind(kind: String) -> Dictionary:
 			var mesh: ArrayMesh = (scene.find_child(["near", "mid"][i]) as MeshInstance3D).mesh
 			if i == 0: made.trunks.append(Foot.upright_as(mesh, "wood") if variant.height >= TREE else {})
 			for s in mesh.get_surface_count(): mesh.surface_set_material(s, looks[i][mesh.surface_get_material(s).resource_name])
-			made.forms.append(_many(mesh, GeometryInstance3D.SHADOW_CASTING_SETTING_ON if i == 1 and profile.mid_shadows and profile.shade <= 0.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
+			var casts: bool = i == 1 and profile.mid_shadows and profile.shade <= 0.0 and profile.min_shadow_height <= 0.0
+			made.forms.append(_many(mesh, GeometryInstance3D.SHADOW_CASTING_SETTING_ON if casts else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
 			if i == 0: continue
 			# Near plants throw the shade of the simpler form: nobody can tell, and it is a tenth of the triangles in each of four shadow maps.
 			var shade: ArrayMesh = mesh.duplicate()
@@ -266,7 +274,10 @@ func plant(kind: String, rows: PackedFloat32Array) -> void:
 		var key := Vector2i(floori(at.x / profile.cell), floori(at.z / profile.cell))
 		if not _cells.has(key): _cells[key] = [PackedVector3Array(), PackedInt32Array(), PackedFloat32Array()]
 		_cells[key][0].append(at)
-		_cells[key][1].append(made.number * 256 + v)
+		# The size in the planting row changes the height of each individual.
+		var casts: bool = variants[v].height * absf(rows[i + 4]) >= profile.min_shadow_height
+		var id: int = made.number * 256 + v
+		_cells[key][1].append(id if casts else ~id)
 		var b := pose.basis
 		_cells[key][2].append_array(PackedFloat32Array([b.x.x, b.y.x, b.z.x, at.x, b.x.y, b.y.y, b.z.y, at.y, b.x.z, b.y.z, b.z.z, at.z]))
 		var block := Vector2i(floori(at.x / profile.block), floori(at.z / profile.block))
@@ -276,8 +287,9 @@ func plant(kind: String, rows: PackedFloat32Array) -> void:
 			if not _bodies.has(key_): _bodies[key_] = []
 			_bodies[key_].append(pose)
 		else:
-			if not _far_rows.has(block): _far_rows[block] = []
-			_far_rows[block].append([pose, variants[v].far, variants[v].side])
+			var group := Vector3i(block.x, block.y, int(casts and profile.far_shadows))
+			if not _far_rows.has(group): _far_rows[group] = []
+			_far_rows[group].append([pose, variants[v].far, variants[v].side])
 		_count += 1
 	for v in variants.size(): foot.plant(made.trunks[v], feet[v])
 
@@ -290,7 +302,7 @@ func finish() -> void:
 	look.set_shader_parameter("cells", Vector2(book.far.across * 3, book.far.down))
 	# Where leaves stop throwing shade the panes begin, or a ring of trees would stand without any.
 	var throws: ShaderMaterial
-	if profile.shade > 0.0:
+	if profile.shade > 0.0 and bool(profile.far_shadows):
 		throws = _material(_shader("far.gdshader"), profile.shade, 1e7)
 		for key in ["map", "faces", "cells"]: throws.set_shader_parameter(key, look.get_shader_parameter(key))
 	for block in _far_rows:
@@ -315,8 +327,9 @@ func finish() -> void:
 		node.visibility_range_end = profile.far
 		add_child(node)
 		_far.append(node)
-		if throws:
+		if not block.z or throws:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if block.z and throws:
 			var shade: MultiMeshInstance3D = node.duplicate()
 			shade.material_override = throws
 			shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
@@ -452,14 +465,16 @@ static func _pick(cells: Array[Array], eye: Vector3, ends: Vector4) -> Dictionar
 		var pose: PackedFloat32Array = cell[2]
 		for i: int in at.size():
 			var away: float = eye.distance_to(at[i])
-			if away <= ends.z: _note(lists, which[i] >> 8, which[i] & 255, pose.slice(i * 12, i * 12 + 12), away, ends)
+			if away > ends.z: continue
+			var id := which[i] if which[i] >= 0 else ~which[i]
+			_note(lists, id >> 8, id & 255, pose.slice(i * 12, i * 12 + 12), away, ends, which[i] >= 0)
 	return lists
 
 
-static func _note(lists: Dictionary, kind: int, variant: int, row: PackedFloat32Array, away: float, ends: Vector4) -> void:
+static func _note(lists: Dictionary, kind: int, variant: int, row: PackedFloat32Array, away: float, ends: Vector4, casts := true) -> void:
 	if away < ends.x: _add(lists, Vector3i(kind, variant, 0), row)
 	if away > ends.y: _add(lists, Vector3i(kind, variant, 1), row)
-	if away < ends.w: _add(lists, Vector3i(kind, variant, 2), row)
+	if casts and away < ends.w: _add(lists, Vector3i(kind, variant, 2), row)
 
 
 static func _add(lists: Dictionary, key: Vector3i, row: PackedFloat32Array) -> void:

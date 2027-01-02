@@ -192,8 +192,9 @@ func apply_over(over: Dictionary, apply_signs := true) -> void:
 	if how.is_empty() or over.is_empty(): return
 	if over.has("night") and over.night is Dictionary:
 		how.night.merge(over.night, true)
-	if over.has("ground") and over.ground is Dictionary and over.ground.has("rows") and over.ground.rows is Dictionary:
-		_merge_deep(how.ground.rows, over.ground.rows)
+	if over.get("ground") is Dictionary:
+		if over.ground.get("rows") is Dictionary: _merge_deep(how.ground.rows, over.ground.rows)
+		if over.ground.has("mends"): how.ground.mends = over.ground.mends
 	if over.has("walls") and over.walls is Dictionary:
 		var w: Dictionary = over.walls
 		if apply_signs and w.has("signs") and w.signs is Array:
@@ -318,6 +319,9 @@ func dress(town: Node3D) -> void:
 	if not paving.open(_assets.path_join("common"), how.ground.rows, maps, how.ground.broad): return
 	var split: Dictionary = how.ground.get("split", {})
 	if split: paving.split(split.paved, split.lawn, split.edge, split.metres[0], split.metres[1])
+	var mends = how.ground.get("mends")
+	if mends is Array and mends.size() == 2 and (mends[0] is float or mends[0] is int) and (mends[1] is float or mends[1] is int):
+		paving.set_mends(mends[0], mends[1])
 	var finishes := {"ground": [""], "wood": ["leaves"]}
 	for finish in ["road", "pavement", "path", "kerb", "grass", "sand"]: finishes[finish] = [finish]
 	for finish in how.ground.paint:

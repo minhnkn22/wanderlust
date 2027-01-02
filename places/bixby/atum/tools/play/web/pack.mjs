@@ -4,7 +4,7 @@
 // compressed .gdc scripts when that makes Brotli smaller (--plain-scripts), optionally shrinks
 // textures least-coverage-first to fit transfer/VRAM budgets (--budget/--vram-budget/--coverage),
 // optionally splits chapter volumes and lightens mobile textures (regions.mjs / lighten.mjs),
-// patches Godot 4.7.2's index.js (own.mjs, heap.mjs, trackFailures, connectAudio), prepends
+// patches Godot 4.7.2's index.js (own.mjs, heap.mjs, trackFailures, connectAudio, serializeSync), prepends
 // bridge.js to the audio worklet, and incrementally writes Brotli (.br) copies.
 import { readdirSync, readFileSync, statSync, utimesSync, writeFileSync, rmSync, existsSync } from 'node:fs'
 import { open } from 'node:fs/promises'
@@ -25,6 +25,30 @@ const PROGRESS = '\n\t\t\t\tonloadprogress(reader, controller).then('
 const PROGRESS_FIXED = '\n\t\t\t\treturn onloadprogress(reader, controller).then('
 const AUDIO = 'GodotAudio.ctx=ctx;'
 const AUDIO_HOOK = 'window.atumAudio?.(ctx);'
+const SYNC = 'sync:function(){if(GodotFS._syncing){GodotRuntime.error("Already syncing!");return Promise.resolve()}GodotFS._syncing=true;return new Promise(function(resolve,reject){FS.syncfs(false,function(error){if(error){GodotRuntime.error(`Failed to save IDB file system: ${error.message}`)}GodotFS._syncing=false;resolve(error)})})}'
+// A synchronous callback (no mounts) or exception must also release the queue.
+// All callers wait for the drain and see the first failure, even if a retry succeeds.
+const SYNC_FIXED = `sync:function(){
+  if(GodotFS._syncing){GodotFS._again=true;return GodotFS._pending}
+  GodotFS._syncing=true;
+  let finish,failed;
+  const pending=GodotFS._pending=new Promise(resolve=>{finish=resolve});
+  function done(error){
+    if(error){
+      failed=failed||error;
+      GodotRuntime.error("Failed to save IDB file system: "+(error.message||error))
+    }
+    if(GodotFS._again){GodotFS._again=false;run();return}
+    GodotFS._syncing=false;
+    GodotFS._pending=null;
+    finish(failed||error)
+  }
+  function run(){try{FS.syncfs(false,done)}catch(error){done(error)}}
+  run();
+  return pending
+}`
+const COPY_FS = 'Module["copyToFS"]=GodotFS.copy_to_fs;'
+const COPY_FS_FIXED = 'Module["copyToFS"]=GodotFS.copy_to_fs;if(typeof window!=="undefined")window.atumSyncFS=()=>GodotFS.sync();'
 
 // shelf.js reads a piece synchronously as x-user-defined text. Browsers take a leading
 // UTF-16 or UTF-8 BOM for another encoding regardless of MIME type and corrupt the piece.
@@ -63,8 +87,21 @@ export function connectAudio(js) {
   return js.replace(AUDIO, AUDIO + AUDIO_HOOK)
 }
 
+export const syncedFS = (js) => js.includes(SYNC_FIXED) && js.includes(COPY_FS_FIXED)
+
+// Godot 4.7.2 drops a second GodotFS.sync() while one is running ("Already syncing!")
+// and hides GodotFS inside its closure. Queue one follow-up sync and expose window.atumSyncFS.
+export function serializeSync(js) {
+  if (syncedFS(js)) return js
+  if (js.split(SYNC).length !== 2) throw new Error('Check GodotFS.sync for this Web template')
+  js = js.replace(SYNC, SYNC_FIXED)
+  if (js.split(COPY_FS).length !== 2) throw new Error('Check Module["copyToFS"] for this Web template')
+  return js.replace(COPY_FS, COPY_FS_FIXED)
+}
+
 export function patchEngine(js, { names = ['index.pck', 'boot.pck'], temporary = null } = {}) {
   if (js.includes('GodotFS') && !owned(js)) js = own(js, names, temporary)
+  if (js.includes('GodotFS') && /\bFS\.syncfs\(/.test(js)) js = serializeSync(js)
   if (js.includes('onloadprogress(') && !tracked(js)) js = trackFailures(js)
   if (js.includes('GodotAudio') && !connectedAudio(js)) js = connectAudio(js)
   if (js.includes('_emscripten_resize_heap') && !js.includes(NEW_HEAP_STEP)) js = patchHeap(js)

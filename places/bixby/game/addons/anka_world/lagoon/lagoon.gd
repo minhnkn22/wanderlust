@@ -14,6 +14,10 @@ const HERE := "res://addons/anka_world/lagoon/"
 var reflections := false
 ## Enable uneven wet-wash waterline, shining film and optional trodden dry-sand transition with foam/grit line on shores. Set before open().
 var detailed_shore := false
+## Number of crossing wave octaves in still.gdshader (13 by default; e.g. 7 for WebGL 2). Set before open().
+var ripple_octaves := 13
+## Number of open-air reflection rays in still.gdshader when reflections is true (5 by default; e.g. 3 for WebGL 2). Set before open().
+var sky_rays := 5
 
 var materials := {}
 var _kinds := {}
@@ -21,10 +25,12 @@ var _water_shader: Shader
 var _shore_shader: Shader
 
 
-static func _worded(file: String, define: String) -> Shader:
+static func _worded(file: String, defines: PackedStringArray) -> Shader:
+	var header := "shader_type spatial;"
+	for d in defines: header += "\n#define " + d
 	var out := Shader.new()
 	out.code = FileAccess.get_file_as_string(HERE + file) \
-		.replace("shader_type spatial;", "shader_type spatial;\n#define " + define) \
+		.replace("shader_type spatial;", header) \
 		.replace("#include \"../", "#include \"res://addons/anka_world/")
 	return out
 
@@ -37,8 +43,13 @@ func open(path: String, kinds: Dictionary, scans: String) -> bool:
 		return false
 	var scene := doc.generate_scene(state)
 	_kinds = kinds
-	var water_shader: Shader = _worded("still.gdshader", "ANKA_LAGOON_REFLECT") if reflections else preload("still.gdshader")
-	var shore_shader: Shader = _worded("strand.gdshader", "ANKA_SHORE_BEACH") if detailed_shore else preload("strand.gdshader")
+	var water_defs := PackedStringArray()
+	if reflections:
+		water_defs.append("ANKA_LAGOON_REFLECT")
+		if sky_rays != 5: water_defs.append("ANKA_WATER_RAYS %d" % clampi(sky_rays, 1, 5))
+	if ripple_octaves != 13: water_defs.append("ANKA_WATER_RIPPLES %d" % clampi(ripple_octaves, 3, 13))
+	var water_shader: Shader = _worded("still.gdshader", water_defs) if not water_defs.is_empty() else preload("still.gdshader")
+	var shore_shader: Shader = _worded("strand.gdshader", PackedStringArray(["ANKA_SHORE_BEACH"])) if detailed_shore else preload("strand.gdshader")
 	_water_shader = water_shader
 	_shore_shader = shore_shader
 	var read := {}

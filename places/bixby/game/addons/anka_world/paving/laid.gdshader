@@ -117,6 +117,8 @@ uniform vec2 broad_scan = vec2(0.0);
 // Trenches and patches that somebody has filled. Red: metres into one, 0.5 at its edge, 2.56 m from end to end. Green: a dice for each.
 uniform sampler2D mend : filter_linear, repeat_disable, hint_default_black;
 uniform vec4 town_mend = vec4(-1.0, -1.0, 0.0, 0.0);
+// The darkest and the lightest of them, beside the road round it.
+uniform vec2 mend_tones = vec2(0.66, 1.16);
 // Rain stands in low places and along the kerb. Without it the ground gets darker and smoother everywhere alike.
 uniform bool pools = false;
 // For weak hardware: one copy of each scan, no wide scan, no rings.
@@ -198,7 +200,7 @@ void fragment() {
 	if (upright) p = UV;
 	// How far inside a filled trench this is, metres, and which one.
 	vec3 fill = vec3(-1.0, 0.0, 0.0);
-	if (town_mend.z > 0.0 && !upright) fill.xy = (texture(mend, (p - town_mend.xy) / town_mend.zw).rg - vec2(0.5, 0.0)) * vec2(2.56, 1.0);
+	if (town_mend.z > 0.0 && !upright) fill.xy = (textureLod(mend, (p - town_mend.xy) / town_mend.zw, 0.0).rg - vec2(0.5, 0.0)) * vec2(2.56, 1.0);
 	// A sliver seen edge-on has no size that can be told. Without a bound its sums below have no value, and glow makes a ball of light of that pixel.
 	float seen = min(length(fwidth(p)), 100.0);
 	if (!(seen >= 0.0)) seen = 100.0;
@@ -234,8 +236,10 @@ void fragment() {
 		colour = mix(mean, hue, 0.6) * even * anka_grain(light, grain[r].x) * mix(0.93, 1.07, anka_patch(at.xz, 1.3, 23u));
 	}
 	colour *= mix(1.0 - look[r].z, 1.0 + look[r].z, patch_);
-	if (!upright && drift[r].w > 0.0) colour *= anka_lawn_tint(at.xz, drift[r], texture(drifts, where).r);
+	if (!upright && drift[r].w > 0.0) colour *= anka_lawn_tint(at.xz, drift[r], textureLod(drifts, where, 0.0).r);
 #ifdef ANKA_PAVING_LAWNS
+	// Neighbouring fragments need not share a surface or a distance band.
+	mat2 l_pixel = mat2(dFdx(p), dFdy(p));
 	if (!upright && drift[r].w > 0.0) {
 		vec3 l_way = CAMERA_POSITION_WORLD - at;
 		float l_far = max(length(l_way), 1.0e-4);
@@ -243,7 +247,7 @@ void fragment() {
 		vec2 l_leans = l_way.xz / max(l_way.y, 0.05);
 		float l_place = anka_patch(p, 2.9, 83u) * 0.6 + anka_patch(p, 0.9, 81u) * 0.4;
 		float l_feet = anka_sward_strength * (1.0 - smoothstep(8.0, 15.0, l_far));
-		vec3 l_blades = l_feet > 0.0 ? anka_sward_look(colour, p, l_way, seen, l_place) : vec3(0.0);
+		vec3 l_blades = l_feet > 0.0 ? anka_sward_look(colour, p, l_way, seen, l_place, l_pixel) : vec3(0.0);
 		vec3 l_tuft = vec3(1.0);
 		float l_clump = 0.5, l_crumb = 0.5;
 		if (l_feet < 1.0 || l_far > 4.0) {
@@ -251,15 +255,20 @@ void fragment() {
 			l_crumb = anka_patch(p, 0.15, 80u);
 		}
 		if (l_feet < 1.0) {
-			float l_tips = lean ? light : max(texture(scans, vec3((p + l_leans * 0.045) / 1.1, lay[r].x), -1.2).b, texture(scans, vec3((p + l_leans * 0.02) / 1.1 + 0.4, lay[r].x), -1.2).b * 0.8);
+			// Apply the old mip bias to the footprint. The displaced tips share their ground's gradients.
+			mat2 l_tip = l_pixel * (exp2(-1.2) / 1.1);
+			float l_tips = lean ? light : max(textureGrad(scans, vec3((p + l_leans * 0.045) / 1.1, lay[r].x), l_tip[0], l_tip[1]).b,
+				textureGrad(scans, vec3((p + l_leans * 0.02) / 1.1 + 0.4, lay[r].x), l_tip[0], l_tip[1]).b * 0.8);
 			l_tuft = vec3(clamp(1.0 + (l_tips - 0.5) * mix(2.4, 9.0, smoothstep(0.01, 0.08, seen)), 0.45, 1.7));
 			l_tuft *= 1.0 + 1.0 * (l_clump - 0.5) * (1.0 - smoothstep(0.25, 1.0, seen)) + 0.9 * (l_crumb - 0.5) * (1.0 - smoothstep(0.1, 0.35, seen));
 			l_tuft *= mix(vec3(0.9, 0.96, 0.95), vec3(1.35, 1.18, 1.08), smoothstep(0.52, 0.8, l_place));
 			l_tuft *= mix(0.9, 1.25, 1.0 - l_way.y);
 			float l_afar = smoothstep(9.0, 24.0, l_far);
 			if (l_afar > 0.0 && !lean) {
-				vec3 l_grown = texture(scans, vec3(turned(p, 0.7) / 3.1, lay[r].x), -1.7).rgb;
-				vec3 l_wide = texture(scans, vec3(turned(p, 2.1) / 13.7, lay[r].x), -1.7).rgb;
+				vec3 l_grown = textureGrad(scans, vec3(turned(p, 0.7) / 3.1, lay[r].x),
+					turned(l_pixel[0], 0.7) * (exp2(-1.7) / 3.1), turned(l_pixel[1], 0.7) * (exp2(-1.7) / 3.1)).rgb;
+				vec3 l_wide = textureGrad(scans, vec3(turned(p, 2.1) / 13.7, lay[r].x),
+					turned(l_pixel[0], 2.1) * (exp2(-1.7) / 13.7), turned(l_pixel[1], 2.1) * (exp2(-1.7) / 13.7)).rgb;
 				l_tuft *= 1.0 + l_afar * (clamp((l_grown.b - 0.5) * 4.6, -0.45, 0.7) + clamp((l_wide.b - 0.5) * 4.2, -0.35, 0.6));
 				l_lumps = ((l_grown.rg - 0.5) * 2.2 + (l_wide.rg - 0.5) * 1.8) * vec2(1.0, -1.0) * l_afar;
 				float l_facing = dot(l_way.xz, anka_canyon_shade.zw) * anka_canyon_shade.x * smoothstep(20.0, 60.0, l_far);
@@ -267,14 +276,16 @@ void fragment() {
 			}
 		}
 		colour = mix(colour * mix(vec3(0.82), l_tuft, smoothstep(2.5, 7.0, l_far)), l_blades, l_feet);
+#ifndef ANKA_PAVING_LAWNS_EVEN
 		if (!lean) {
 			float l_thin = anka_lawn_thin(l_place, l_clump, l_crumb, l_rim);
 			float l_stands = smoothstep(12.0, 20.0, l_far) * (1.0 - smoothstep(55.0, 95.0, l_far));
 			colour = anka_lawn_straw(colour, l_thin * smoothstep(4.0, 9.0, l_far), l_rim);
 			if (l_stands > 0.0) {
-				colour *= mix(1.0, anka_lawn_rows(scans, lay[r].x, p, l_way, mix(0.075, 0.045, l_thin), length(dFdx(p))), l_stands);
+				colour *= mix(1.0, anka_lawn_rows(scans, lay[r].x, p, l_way, mix(0.075, 0.045, l_thin), length(l_pixel[0])), l_stands);
 			}
 		}
+#endif
 		colour = mix(vec3(dot(colour, vec3(0.3, 0.6, 0.1))), colour, 1.0 - 0.3 * anka_lamplit) * mix(vec3(1.0), vec3(0.68, 0.9, 1.25), anka_lamplit);
 	}
 #endif
@@ -308,7 +319,7 @@ void fragment() {
 	}
 	if (filled) {
 		// Younger, darker and closer than what lies around it, or older and pale. Its seam was sealed, or not.
-		colour *= mix(0.66, 1.16, fill.y);
+		colour *= mix(mend_tones.x, mend_tones.y, fill.y);
 		slope *= 0.7;
 		float seam = (1.0 - smoothstep(0.02, 0.045, fill.x)) * step(0.3, fract(fill.y * 7.0)) * min(1.0, 0.03 / max(seen, 1e-4));
 		colour *= 1.0 - 0.55 * seam;

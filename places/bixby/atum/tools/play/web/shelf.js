@@ -3,10 +3,10 @@
 // piece is fetched once before the game starts and read synchronously a piece at a
 // time when Godot asks for it, via a blob URL (~2 ms) instead of the browser HTTP
 // cache (which iOS evicts aggressively on >300 MB packs).
-// Active only when window.atumMobile is truthy; desktop keeps packs in memory.
+// Active on mobile and on desktops that explicitly opt in.
 (() => {
-  if (!window.atumMobile) return
   const opts = window.atumWeb || {}
+  if (!window.atumMobile && opts.shelf !== true) return
   const ROOM = opts.shelfRoom ?? 80 * 1024 * 1024
   const DB_NAME = opts.shelfDb || 'atum-shelf'
   const TOGETHER = 6, TRIES = 5, PREFETCH_MAX = 1

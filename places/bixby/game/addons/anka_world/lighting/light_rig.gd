@@ -95,7 +95,7 @@ const DEFAULTS := {
 	"tonemap_white": 16.29,
 	"tonemap_contrast": 1.35,
 	"exposure": Vector2(1.22, 1.0),
-	# Optional sun-elevation grading table (`[{sun, exposure, trust, tint, cloud, fill, night_fill, city, dusk, white, contrast, colour, curve, low, high, haze, veil, glare}, ...]`).
+	# Optional sun-elevation grading table (`[{sun, exposure, trust, tint, cloud, fill, night_fill, city, behind, dusk, white, contrast, colour, curve, low, high, haze, veil, glare}, ...]`).
 	# Empty leaves the rig on its plain clear-sky exposure and ambient model.
 	"grade": [],
 	# Optional depth-mode city air fog (`{begin, end, curve, closed}`), keeping foreground shaded streets clear while haze gathers behind them.
@@ -143,7 +143,8 @@ func _notification(what: int) -> void:
 ## Inputs. World space, Y up.
 var sun_direction := Vector3(0.0, 0.8, 0.6)
 ## Overcast from zero to one.
-var cover := 0.0
+var cover := 0.0:
+	set(value): cover = clampf(value, 0.0, 1.0)
 ## Shallow haze such as a marine layer, zero to one.
 var haze := 0.0
 ## Share of the solar disc a region's terrain leaves visible.
@@ -155,6 +156,9 @@ var time := 0.0
 var local_level := 1.0
 ## Night exposure multiplier where few street lamps stand near (1.0 on a lit street). Used when `grade` is set.
 var opens := 1.0
+## How much further a scene opens the camera, on a face in the dark for example. 1 leaves the exposure alone.
+var lens := 1.0:
+	set(value): lens = maxf(value, 0.0) if is_finite(value) else 1.0
 ## Where AgX reaches white under a closed daytime sky, 0 to leave `white` alone.
 var closed_white := 0.0
 
@@ -387,7 +391,7 @@ func _solve() -> void:
 	model.haze.x = haze * profile.haze_extinction
 	direct = model.direct(s, profile.sun_size)
 	skylight = model.skylight(sun_direction)
-	if profile.distance > 0.0:
+	if float(now.get("haze", profile.distance)) > 0.0:
 		var flat := Vector3(sun_direction.x, 0.0, sun_direction.z).normalized()
 		_horizon.clear()
 		for i in ROUND: _horizon.append(model.radiance((flat if flat else Vector3.BACK).rotated(Vector3.UP, i * PI / (ROUND - 1)) + Vector3.UP * 0.012, sun_direction))
@@ -417,28 +421,35 @@ func _grade_between(high: float) -> Dictionary:
 	var rows: Array = profile.grade
 	if rows.is_empty():
 		return {}
-	if rows.size() == 1:
-		var single := {}
-		for key: String in rows[0]:
-			var v = rows[0][key]
-			single[key] = Vector3(float(v[0]), float(v[1]), float(v[2])) if v is Array else v
-		return single
-	for i in rows.size() - 1:
-		if high > float(rows[i + 1].sun) and i < rows.size() - 2:
-			continue
-		var share := clampf(inverse_lerp(float(rows[i].sun), float(rows[i + 1].sun), high), 0.0, 1.0)
-		var out := {}
-		for key: String in rows[i]:
-			var a = rows[i][key]
-			var b = rows[i + 1][key]
-			if a is Array:
-				out[key] = Vector3(lerpf(float(a[0]), float(b[0]), share), lerpf(float(a[1]), float(b[1]), share), lerpf(float(a[2]), float(b[2]), share))
-			elif a is Vector3:
-				out[key] = (a as Vector3).lerp(b as Vector3, share)
-			else:
-				out[key] = lerpf(float(a), float(b), share)
-		return out
-	return {}
+	var i := 0
+	while i < rows.size() - 2 and high > float(rows[i + 1].sun): i += 1
+	var left: Dictionary = rows[i]
+	var right: Dictionary = rows[mini(i + 1, rows.size() - 1)]
+	var share := 0.0
+	if rows.size() > 1 and left.sun != right.sun:
+		share = clampf(inverse_lerp(float(left.sun), float(right.sun), high), 0.0, 1.0)
+	var out := left.merged(right)
+	for key: String in out:
+		# Missing multipliers are white, additive colours black. A lone number holds across the interval.
+		if out[key] is Array or out[key] is Vector3 or key == "behind":
+			var neutral := Vector3.ONE if key in ["tint", "high"] else Vector3.ZERO
+			var a = left.get(key, neutral)
+			var b = right.get(key, neutral)
+			if key == "behind":
+				a = _glow(a)
+				b = _glow(b)
+			out[key] = Vector3(lerpf(float(a[0]), float(b[0]), share), lerpf(float(a[1]), float(b[1]), share), lerpf(float(a[2]), float(b[2]), share))
+		else:
+			out[key] = lerpf(float(left.get(key, out[key])), float(right.get(key, out[key])), share)
+	return out
+
+
+static func _glow(value) -> Vector3:
+	if value is Array and value.size() == 3:
+		for component in value:
+			if not (component is float or component is int): return Vector3.ZERO
+		value = Vector3(value[0], value[1], value[2])
+	return value.max(Vector3.ZERO) if value is Vector3 and value.is_finite() else Vector3.ZERO
 
 
 # Build the 1D RGB colour-correction curve whenever the graded endpoints move.
@@ -466,12 +477,13 @@ func update_light() -> void:
 	var graded: bool = not (profile.grade as Array).is_empty()
 	if graded:
 		now = _grade_between(rad_to_deg(asin(clampf(sun_direction.y, -1.0, 1.0))))
-		if now.has("cloud"): profile.cloud_amount = float(now.cloud)
-		if now.has("haze"): profile.distance = float(now.haze)
+	elif not now.is_empty():
+		now = {}
+	var exposure: Vector2 = profile.exposure
 	_solve()
 	if graded and now.has("exposure"):
 		var stop: float = float(now.exposure) * lerpf(opens, 1.0, day)
-		profile.exposure = Vector2(stop, stop)
+		exposure = Vector2(stop, stop)
 	RenderingServer.global_shader_parameter_set(CLOCK, time)
 	var open := (1.0 - cover) * (1.0 - cover)
 	var level: float = profile.sun_gain * gain
@@ -490,7 +502,6 @@ func update_light() -> void:
 	var share: Vector2 = profile.sky_contribution
 	# The sky and the land below it are all there is under cloud.
 	if profile.even_sky: share.y = lerpf(1.0, share.y, (1.0 - cover) * (1.0 - cover))
-	var exposure: Vector2 = profile.exposure
 	if int(profile.twilight) == 2:
 		# Ambient light is energy * (contribution * sky + (1 - contribution)
 		# * fill). Blending those two settings makes the fill swell to twice
@@ -503,7 +514,7 @@ func update_light() -> void:
 		environment.ambient_light_sky_contribution = lerpf(share.x, share.y, day)
 		environment.ambient_light_energy = lerpf(bounce.x, 1.0, day)
 	environment.tonemap_exposure = lerpf(exposure.x, exposure.y, day) \
-			* pow(clampf(local_level, 0.01, 1.0), (float(profile.adaptation) - 1.0) * day)
+			* pow(clampf(local_level, 0.01, 1.0), (float(profile.adaptation) - 1.0) * day) * lens
 	var moonlight: Color = profile.moon_color
 	var tint: Color = profile.overcast_tint
 	moon_fill = Vector3(moonlight.r, moonlight.g, moonlight.b) * (float(profile.moon_sky) * 0.35 * (1.0 - day))
@@ -519,8 +530,9 @@ func update_light() -> void:
 		var dull: Vector3 = (profile.land as Vector3) * overcast_light
 		dull *= back.get_luminance() / maxf(Atmosphere.luminance(dull), 1e-6)
 		back = back.lerp(Color(dull.x, dull.y, dull.z), 1.0 - open) * left
-	if profile.distance > 0.0 and not _horizon.is_empty():
-		environment.fog_density = Atmosphere.luminance(model.ground_extinction()) * 0.001 * profile.distance
+	var distance := float(now.get("haze", profile.distance))
+	if distance > 0.0 and not _horizon.is_empty():
+		environment.fog_density = Atmosphere.luminance(model.ground_extinction()) * 0.001 * distance
 		var glow: Color = profile.night_glow
 		var far := _toward() * level + (moon_fill * 0.9 + Vector3(glow.r, glow.g, glow.b) * 2.6) * (1.0 - day)
 		far = far.lerp(overcast_light * 0.43, 1.0 - open)
@@ -559,7 +571,8 @@ func update_light() -> void:
 			environment.tonemap_agx_white = exp(lerpf(log(agx_w), log(closed_white), cover * smoothstep(0.1, 0.35, sun_direction.y)))
 		if now.has("contrast"):
 			environment.tonemap_agx_contrast = float(now.contrast)
-		city_glow = (now.get("city", Vector3.ZERO) as Vector3) * lerpf(1.0, 1.7, cover)
+		# Lamps light up a closed sky from below. The last red of the day lies behind the clouds and goes with them.
+		city_glow = ((now.get("city", Vector3.ZERO) as Vector3) + (now.get("behind", Vector3.ZERO) as Vector3) * open) * lerpf(1.0, 1.7, cover)
 		dusk_glow = (now.get("dusk", Vector3.ZERO) as Vector3) * (1.0 - 0.75 * cover)
 		_develop()
 	else:
@@ -594,7 +607,7 @@ func _toward() -> Vector3:
 ## would show after update_light(). Linear, in the units of light_energy.
 func sun_light() -> Vector3:
 	var c := sun.light_color.srgb_to_linear()
-	return Vector3(c.r, c.g, c.b) * sun_energy
+	return Vector3(c.r, c.g, c.b) * sun.light_energy
 
 
 func sky_light() -> Vector3:
@@ -642,7 +655,7 @@ func update_sky() -> void:
 		"anka_rayleigh": model.rayleigh * 0.001,
 		"anka_mie": (model.mie_extinction + Vector3.ONE * model.haze.x) * 0.001,
 		"anka_overcast_yaw": time * profile.overcast_drift,
-		"anka_cloud_amount": profile.cloud_amount * (1.0 - cover) if _static.get("anka_cloud_map") else 0.0,
+		"anka_cloud_amount": float(now.get("cloud", profile.cloud_amount)) * (1.0 - cover) if _static.get("anka_cloud_map") else 0.0,
 		"anka_high_amount": profile.high_amount * (1.0 - cover) if _static.get("anka_high_map") else 0.0,
 		"anka_overcast": cover,
 		"anka_cloud_sun": _scaled(_cloud_light, level * open),

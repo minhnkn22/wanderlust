@@ -1,5 +1,9 @@
 # Atum World integration
 
+## Seventh and eighth rounds: web save protection, unrolled fronts and turf · 2 January 2027
+
+The story [pins](../places/bixby/atum.lock.json) Atum World `b35a4242` ([#157](https://github.com/anka-ventures-labs/atum-world/pull/157) and [#158](https://github.com/anka-ventures-labs/atum-world/pull/158)). California gains synchronous `localStorage` save mirroring and serialized `GodotFS.sync()` (`window.atumSyncFS`), unrolled near building fronts (`fronts/front.gdshaderinc`), faster scanned turf, sliced `skyline.gd`, explicit `textureGrad` gradients, and `light_rig`/`paving`/`finish` hardening with zero local script changes. Re-recorded `tools/story_programs.json.xz` for the updated shaders and reported a pre-existing `lawn.gdshaderinc` missing-uniform defect (`reads`/`heights`/`level`) upstream. See [the eighth-round record](../records/runs/california-eighth-round/README.md).
+
 ## Sixth round: sound, parking, cruise, corridors and saves · 2 January 2027
 
 The story [pins](../places/bixby/atum.lock.json) Atum World `2dd1484d` ([#155](https://github.com/anka-ventures-labs/atum-world/pull/155) and [#156](https://github.com/anka-ventures-labs/atum-world/pull/156), landed on `main` at `9ee30b25`). California moved cruise control (`streets/driver.gd`), parking approach and progressive bay pull-in (`streets/parking.gd`), charger lookahead (`streets/wayside.gd`), legacy save import (`Keep.import_legacy()`), room and venue acoustics (`audio/acoustics.gd`, `audio/place_sound.gd`) and boundary crossings (`onward/corridor.gd`) onto the shared engine, fixing seven regressions upstream with unit tests in Atum World.

@@ -1,5 +1,13 @@
 # Wanderlust development log
 
+## Seventh and eighth rounds of the engine · 2 January 2027
+
+Updated California to Atum World `b35a4242` ([#157](https://github.com/anka-ventures-labs/atum-world/pull/157), [#158](https://github.com/anka-ventures-labs/atum-world/pull/158)). Released on the private link as `v-a20965e82c39` ([checks](records/runs/california-eighth-round/README.md)).
+
+- **Browser save protection:** `interface/keep.gd` mirrors saves and prints synchronously to `localStorage` with deletion tombstones, and `pack.mjs` serializes `GodotFS.sync()` via `window.atumSyncFS`. Tested live in Chrome by wiping IndexedDB `/userfs` while preserving `localStorage`; reloading recovered the saved trip on `south_000` with no chooser.
+- **Shaders & speed:** refreshed `tools/story_programs.json.xz` (`1,636 -> 2,079` programs) for the updated front, lawn, sward, laid and beach shaders (`0` missed on ordinary start). Dewey Street frame times tightened to `p50 16.7 ms / p95 16.7 ms / max 16.8 ms`.
+- **Known pre-existing defect found during Opus visual review:** `lawn.gdshaderinc` no longer declares the `reads`/`weedy`/`uneven`/`heights`/`level` uniforms passed by `turf.gd` (lost in `760e382e`, already present in `v-162d4fd6d029`), leaving Santa Monica's modelled lawn blades buried at `y=0`. Reported upstream to Atum World.
+
 ## Sixth round of the engine · 2 January 2027
 
 Moved California onto Atum World's sixth round (`2dd1484d`, landed at `9ee30b25`), one system at a time, keeping ours wherever theirs was worse or heavier. Released on the private link as `v-162d4fd6d029` ([checks](records/runs/california-sixth-round/README.md)).
