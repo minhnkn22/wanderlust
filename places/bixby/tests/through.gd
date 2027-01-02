@@ -117,8 +117,11 @@ func run() -> void:
 			last_m = band[0]
 	var southern: Dictionary = game.journey.scene_spec("south")
 	check(game._area_at(southern.areas_m, 54312., "") == "Point Mugu", "The Mugu start has its own name")
-	check(not game._no_way(southern, true).contains("press N") and game._no_way(southern).contains("press N"),
-			"Driving forward retries a boundary. N retries an explicit trip request")
+	check(game._no_way(southern, true).contains("drive forward") and game._no_way(southern).contains("choose it again"),
+			"Driving forward retries a boundary. A stop is chosen again")
+	game._retry_restore = func() -> void: pass
+	check(game._no_way(southern).contains("press R"), "R tries a saved place again")
+	game._retry_restore = Callable()
 	var ground := ["grass_ground"]
 	for key in ["weathered_planks","weathered_brown_planks","sandstone_blocks_05","roof_slates_03"]:
 		var row := {"scan":key,"keep_raw":true}

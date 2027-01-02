@@ -23,7 +23,7 @@ func _initialize() -> void:
 
 
 func _press(scene, id: String) -> void:
-	var row: Dictionary = scene.hud.keys._row(id)
+	var row: Dictionary = scene.hud.keys._find_row(id)
 	if row.is_empty():
 		scene.act(id)
 		return

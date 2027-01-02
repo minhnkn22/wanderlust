@@ -104,7 +104,7 @@ func controls() -> void:
 	var line: PackedVector2Array = game.wayside.drive()
 	check(line.size() > 5 and line[-1].distance_to(Vector2(game.venue_anchor("sm/bubueys", "bay").x, game.venue_anchor("sm/bubueys", "bay").z)) < 15.0, "The map shows the way to breakfast: %d points" % line.size())
 	check(game.hud.chart.text.contains("Bubuey's") and (game.hud.chart.text.contains("AM") or game.hud.chart.text.contains("PM")), "And says where it goes and the time of day: " + game.hud.chart.text)
-	check(game.hud.keys._row("advance").is_empty(), "No N / Ride ahead key binding")
+	check(game.hud.keys._find_row("advance").is_empty(), "No N / Ride ahead key binding")
 	# + and -.
 	check(game.ride.driver.cruise == 0.0, "By the signs at first")
 	press("faster")
