@@ -12,6 +12,13 @@ Frames: 98,089, half under 16.7 ms, 95 % under 16.8, 99 % under 33.3, 19 over 10
 
 Headless Godot 4.7.2 on Linux, 30 steps a second, `tests/checks.json`. An independent review of the branch found two faults that no test had: R was deaf for somebody who had not sat down yet, and the pictures of the road's surface were not among what is kept ahead, so a first crossing would still have failed. Both are mended, with a check for R in `quiet_drive` and the surfaces in `_surface_files()`. Each door is saved by itself now.
 
+## Without a line
+
+Build `v-330c115f1368` in Chrome on an M2, 155 mph set and G, the page's server stopped while it drove.
+
+- Stopped 108 s in, on `south_000`: the car drove 9.9 km and over three joins in the next 330 s, without a wait and without a word about it. All of that had been kept ahead.
+- Stopped before anything was kept, at the end of `south_015`: the car stood at the edge with "Connection lost. Sit tight, you'll drive on as soon as it's back." With the server up again the next stretch opened 18 s later and the car drove on by itself; 400 m took 37 s in all. The run also showed a fault: every two seconds the autopilot set off again, a few metres on, and the message blinked. It waits now, with a check in `quiet_drive`.
+
 ## The start
 
 The engine's own picture and icon are gone from the start. The ground is dark blue and the icon is the compass of `src/assets/compass.svg`.

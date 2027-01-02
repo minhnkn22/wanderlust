@@ -108,6 +108,8 @@ func _do(id: String, rest := 1.0) -> void:
 func _in_car(dt: float) -> void:
 	_wait = 0.25
 	_still = 0.0
+	# The car stands where the road has not come yet. The game drives it on when it has.
+	if _game._resume_at.is_finite(): return
 	var driver = _game.ride.driver
 	var task: Dictionary = _game.wayside.find()
 	var moves := absf(driver.speed()) > 0.3

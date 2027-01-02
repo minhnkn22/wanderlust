@@ -64,6 +64,33 @@ class Game extends Node:
 	func hud_dict() -> Dictionary: return info.duplicate(true)
 
 
+# What the autopilot sees of the game at the wheel.
+class AtWheel:
+	class Empty:
+		var line = null
+		func find() -> Dictionary: return {}
+		func driving_itself() -> bool: return false
+		func parking_state() -> String: return ""
+		func speed() -> float: return 0.0
+		func stops_open() -> bool: return false
+		func open() -> bool: return false
+		func say(_words: String, _seconds := 0.0) -> void: pass
+	var _resume_at := Vector3.INF
+	var _auto_stop := {}
+	var _travelling := false
+	var _crossing := ""
+	var wayside := Empty.new()
+	var counter := Empty.new()
+	var ride := {"driver": Empty.new()}
+	var hud := Empty.new()
+	var sets_off := 0
+	func state() -> String: return "car"
+	func card_open() -> bool: return false
+	func _drive_on() -> bool:
+		sets_off += 1
+		return true
+
+
 var ok := true
 var count := 0
 var game := Game.new()
@@ -129,6 +156,20 @@ func view(name: String) -> void:
 		hud.show_now(0.0001)
 		for i in 3: await process_frame
 		check(port.get_texture().get_image().save_png(folder.path_join("%s-%d.png" % [name, size.x])) == OK, "picture " + name)
+
+
+# Where the road has not come yet the autopilot does not push the car on, a few metres at a time. The game drives on when the road is there.
+func autopilot_waits() -> void:
+	var at := AtWheel.new()
+	var pilot := preload("res://story/pilot.gd").new()
+	pilot.setup(at)
+	pilot.on = true
+	at._resume_at = Vector3.ZERO
+	for i in 200: pilot._in_car(0.05)
+	check(at.sets_off == 0, "the autopilot set off %d times with no road ahead" % at.sets_off)
+	at._resume_at = Vector3.INF
+	pilot._in_car(0.05)
+	check(at.sets_off == 1, "the autopilot did not set off on a road that is there")
 
 
 func run() -> void:
@@ -311,5 +352,6 @@ func run() -> void:
 	game.ride.car.free()
 	port.free()
 	game.free()
+	autopilot_waits()
 	if ok: print("QUIET DRIVE OK, %d checks" % count)
 	quit(0 if ok else 1)
