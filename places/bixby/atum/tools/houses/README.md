@@ -144,6 +144,16 @@ Not yet: brick and shiplap as relief, corner houses whose two fronts belong toge
 
 A roof over a skewed plan is best measured by hand: draw the laser's heights as a picture, read eaves and ridge off it, and write three boxes. The fit of `massing.py` made nine of a bungalow with a wing.
 
+## Far blocks of authored kit houses
+
+[`far_blocks.py`](far_blocks.py) turns a kit of authored 3D buildings (detailed near mesh + solid hulls, `.glb` files with `mesh`/`solid` nodes, or declarative recipes via `build_kit_house()`) into one compact gzip-packed binary (`plain.bin`, 14 float32 per vertex) and index (`plain.json`) for [`architecture/blocks.gd`](../../addons/anka_world/architecture/blocks.gd).
+
+```sh
+python3 -m tools.houses.far_blocks art/city art/far      # writes art/far/plain.bin and plain.json
+```
+
+For each building it drops thin solids (`min_solid_dim`, 0.50 m) and tiny faces (`min_area`, 0.30 m²), culls interior faces and computes per-face sky occlusion with 40 Fibonacci hemisphere rays, probes the near mesh inward (9 samples per face, ignoring glass) for wall/roof linear colour and surface slice, and cuts detected window openings cleanly out of each facade polygon with zero coplanar overlap (no z-fighting in Forward+ or Compatibility). Uses `embreex` when installed and falls back automatically to pure NumPy raycasting. Requires only `numpy`.
+
 ## What is measured and what is not
 
 Outline, height, roof and its colour, a low part before a high one, walls and hedges between houses are measured. **Storeys are counted from the height. What is a garage, windows, doors, finishes and the colour of walls are

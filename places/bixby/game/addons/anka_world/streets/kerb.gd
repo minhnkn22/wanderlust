@@ -169,7 +169,7 @@ func _lay(row: Dictionary, sign_: float, from: float, to: float, soil: PackedVec
 	var rows := [from]
 	for s in marks: if s > rows[-1] + 0.02: rows.append(s)
 	if to - rows[-1] < 0.03: rows[-1] = to
-	var piece: Piece
+	var piece: Piece = null
 	var full: float = style.batter + style.top
 	var back: float = full + style.walk
 	# Where the way up from the road reaches the pavement.

@@ -9,12 +9,23 @@ extends RefCounted
 
 const Pictures := preload("../pictures.gd")
 const SHADER := preload("laid.gdshader")
+const HERE := "res://addons/anka_world/paving/"
 const MOST := 16
 ## What lies.bin counts, in its order: FINISH of tools/finish/land.py. lies.gdshaderinc has the same for shaders.
 const LIES := ["", "road", "pavement", "path", "kerb", "ground", "grass", "wood", "sand", "water", "house"]
+## Reflect the planar mirror (environment/mirror.gd) on wet streets and pavements. Set before material()/together().
+var mirror := false
+## Continuous wet street film, sunk pavement puddles and wet-street lamp/car streaks when no mirror is active. Set before material()/together().
+var wet_film := false
+## Detailed lawns and verges: unified lawn edge map, close-up blade/clover sward, mid-range parallax tufts, worn/straw verges, far cushions and grazing tuft rows, night lamp green preservation. Set before material()/together().
+var detailed_lawns := false
+## Straightened pavement colour bands along street bearing, grazing-angle road aggregate brightening, dust clouds clear of wheel tracks, and oil stains. Set before material()/together().
+var detailed_roads := false
 var names := PackedStringArray()
 var _shared := {}
 var _made: Array[ShaderMaterial] = []
+var _custom_shader: Shader
+var _custom_key := ""
 
 
 static func linear(v: Array) -> Vector3:
@@ -174,9 +185,32 @@ func split(paved: String, lawn: String, edge: String, from_kerb: float, from_wal
 	_shared.split_rows = Vector3i(names.find(paved), names.find(lawn), names.find(edge))
 
 
+func _shader() -> Shader:
+	if not mirror and not wet_film and not detailed_lawns and not detailed_roads:
+		return SHADER
+	var key := "%s:%s:%s:%s" % [mirror, wet_film, detailed_lawns, detailed_roads]
+	if _custom_shader and _custom_key == key:
+		return _custom_shader
+	var defines := "shader_type spatial;" \
+		+ ("\n#define ANKA_PAVING_MIRROR" if mirror else "") \
+		+ ("\n#define ANKA_PAVING_FILM" if wet_film else "") \
+		+ ("\n#define ANKA_PAVING_LAWNS" if detailed_lawns else "") \
+		+ ("\n#define ANKA_PAVING_ROADS" if detailed_roads else "")
+	var out := Shader.new()
+	out.code = FileAccess.get_file_as_string(HERE + "laid.gdshader") \
+		.replace("shader_type spatial;", defines) \
+		.replace("#include \"../", "#include \"res://addons/anka_world/") \
+		.replace("#include \"wear.gdshaderinc\"", "#include \"" + HERE + "wear.gdshaderinc\"") \
+		.replace("#include \"sward.gdshaderinc\"", "#include \"" + HERE + "sward.gdshaderinc\"") \
+		.replace("#include \"lawn_rows.gdshaderinc\"", "#include \"" + HERE + "lawn_rows.gdshaderinc\"")
+	_custom_shader = out
+	_custom_key = key
+	return out
+
+
 func material(name: String, paint := Color.BLACK, left := 0.0) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
-	mat.shader = SHADER
+	mat.shader = _shader()
 	for key in _shared: mat.set_shader_parameter(key, _shared[key])
 	mat.set_shader_parameter("row", names.find(name) if name else -1)
 	var c := paint.srgb_to_linear()
@@ -211,6 +245,106 @@ func together(finishes: Dictionary) -> Dictionary:
 
 func weather(wet: float) -> void:
 	for mat in _made: mat.set_shader_parameter("wet", wet)
+
+
+## Bind skyline.over_streets lamp ring and wet-street film strength (with `wet_film = true`, when planar mirror is off).
+func street_lamps(lamps_tex: Texture2D, tone: Vector3, film_amount := 1.0) -> void:
+	_shared["anka_street_lamps"] = lamps_tex
+	_shared["anka_street_tone"] = tone
+	_shared["anka_wet_film"] = film_amount
+	for mat in _made:
+		mat.set_shader_parameter("anka_street_lamps", lamps_tex)
+		mat.set_shader_parameter("anka_street_tone", tone)
+		mat.set_shader_parameter("anka_wet_film", film_amount)
+
+
+## Pass up to 12 nearby vehicle lamp streaks (`lamps_arr`: Array of Vector4(x, y, z, power), `tones_arr`: Array of Vector3 linear colours) with `wet_film = true`.
+func car_lamps(lamps_arr: Array, tones_arr: Array) -> void:
+	var count := mini(mini(lamps_arr.size(), tones_arr.size()), 12)
+	var l := PackedVector4Array()
+	var t := PackedVector3Array()
+	l.resize(12)
+	t.resize(12)
+	for i in count:
+		l[i] = lamps_arr[i]
+		t[i] = tones_arr[i]
+	_shared["anka_car_count"] = count
+	_shared["anka_car_lamps"] = l
+	_shared["anka_car_tones"] = t
+	for mat in _made:
+		mat.set_shader_parameter("anka_car_count", count)
+		mat.set_shader_parameter("anka_car_lamps", l)
+		mat.set_shader_parameter("anka_car_tones", t)
+
+
+## Set per-frame temporal dither phase (0 when static) for `mirror` and `wet_film`.
+func mirror_turn(phase: float) -> void:
+	_shared["anka_mirror_turn"] = phase
+	for mat in _made:
+		mat.set_shader_parameter("anka_mirror_turn", phase)
+
+
+## Bind a unified lawn-edge map (red = 0.5 at edge, > 0.5 inside lawn; same frame as `town_near`) for `detailed_lawns = true`.
+func set_lawns(map_tex: Texture2D) -> void:
+	_shared["anka_lawns"] = map_tex
+	_shared["anka_has_lawns"] = map_tex != null
+	for mat in _made:
+		mat.set_shader_parameter("anka_lawns", map_tex)
+		mat.set_shader_parameter("anka_has_lawns", map_tex != null)
+
+
+## Bind a packed RG8 close-up sward texture (R = blades, G = clover; see `pack_sward()` / `pack_sward_sheet()`) and strength (0 = off) for `detailed_lawns = true`.
+func set_sward(sward_tex: Texture2D, strength := 1.0) -> void:
+	_shared["anka_sward"] = sward_tex
+	_shared["anka_sward_strength"] = strength if sward_tex != null else 0.0
+	for mat in _made:
+		mat.set_shader_parameter("anka_sward", sward_tex)
+		mat.set_shader_parameter("anka_sward_strength", strength if sward_tex != null else 0.0)
+
+
+## Pack separate grayscale blade and optional clover images of matching size into one mipmapped RG8 texture (1 sampler).
+static func pack_sward(blades: Image, clover: Image = null) -> ImageTexture:
+	if blades == null:
+		return null
+	var w := blades.get_width()
+	var h := blades.get_height()
+	var b: Image = blades.duplicate()
+	if b.is_compressed():
+		b.decompress()
+	b.convert(Image.FORMAT_R8)
+	var b_bytes := b.get_data()
+	var c_bytes := PackedByteArray()
+	if clover != null:
+		var c: Image = clover.duplicate()
+		if c.is_compressed():
+			c.decompress()
+		if c.get_width() != w or c.get_height() != h:
+			c.resize(w, h, Image.INTERPOLATE_BILINEAR)
+		c.convert(Image.FORMAT_R8)
+		c_bytes = c.get_data()
+	var rg := PackedByteArray()
+	rg.resize(w * h * 2)
+	for i in w * h:
+		rg[i * 2] = b_bytes[i]
+		rg[i * 2 + 1] = c_bytes[i] if c_bytes.size() == w * h else 0
+	var out := Image.create_from_data(w, h, false, Image.FORMAT_RG8, rg)
+	out.generate_mipmaps()
+	return ImageTexture.create_from_image(out)
+
+
+## Pack a 2:1 side-by-side sward sheet (left square = blades, right square = clover) into one mipmapped RG8 texture.
+static func pack_sward_sheet(sheet: Image) -> ImageTexture:
+	if sheet == null or sheet.get_height() <= 0 or sheet.get_width() < sheet.get_height() * 2:
+		return null
+	var side := sheet.get_height()
+	return pack_sward(sheet.get_region(Rect2i(0, 0, side, side)), sheet.get_region(Rect2i(side, 0, side, side)))
+
+
+## Set street-lamp green preservation factor (0 by day, up to 1 at night) for `detailed_lawns = true`.
+func set_lamplit(amount: float) -> void:
+	_shared["anka_lamplit"] = amount
+	for mat in _made:
+		mat.set_shader_parameter("anka_lamplit", amount)
 
 
 ## Every material that was made, for a wet.gd, a field or lamps.

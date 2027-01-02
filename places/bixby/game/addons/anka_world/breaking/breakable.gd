@@ -562,7 +562,7 @@ func _part(chunk: Node, blows: Array, failure := {}) -> void:
 # displaced mass and span at release to estimate the stored strain energy.
 # One seam per physics step keeps the failure moving through the wall.
 func _yield_seam(dt: float) -> void:
-	var next: Chunk
+	var next: Chunk = null
 	for chunk in _seams.keys():
 		if not is_instance_valid(chunk) or not chunk in chunks or chunk.sleeping:
 			_seams.erase(chunk)

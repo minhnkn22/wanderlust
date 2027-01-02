@@ -14,6 +14,30 @@ extends RefCounted
 ##
 ## Turn on display/window/dpi/allow_hidpi in the project, then once at start:
 ##   Panel.fit(get_window(), Vector2i(1280, 720))
+##
+## For pixel-budgeted 3D scaling (and runtime adaptation or cutaway supersampling),
+## hand the window to `display/ladder.gd` (`ladder.pixel_budget = Panel.budget_for(...)`,
+## `ladder.bind_viewport(get_window(), Vector2i(1280, 720))`) so one owner drives `scaling_3d_scale`.
+
+## Default 3D pixel budgets (native Mac/desktop, desktop WebGL, touch WebGL).
+const PIXEL_BUDGETS := {"native": 1.0e6, "web": 2.6e6, "touch": 1.6e6}
+
+
+## Pixel budget for this runtime (native, desktop browser, or touch browser).
+static func budget_for(web: bool, touch: bool, budgets := PIXEL_BUDGETS) -> float:
+	var key := "native" if not web else ("touch" if touch else "web")
+	return float(budgets.get(key, PIXEL_BUDGETS[key]))
+
+
+## Scale of the 3D pass along one side of a canvas of `pixels` physical pixels so it stays
+## within `limit` pixels, never dropping below `min_scale` (or `1 / density` when `min_scale < 0.0`)
+## and never exceeding `top` (`> 1.0` allows supersampling on ordinary screens within budget).
+static func share(pixels: float, density: float, limit: float, top := 1.0, min_scale := -1.0) -> float:
+	if pixels <= 0.0: return 1.0
+	var floor_scale := min_scale if min_scale >= 0.0 else (1.0 / maxf(density, 1.0))
+	var top_scale := maxf(top, floor_scale)
+	if limit <= 0.0: return floor_scale
+	return clampf(sqrt(limit / pixels), floor_scale, top_scale)
 
 
 ## How to draw 3D on a screen with this many pixels a point.
@@ -25,6 +49,19 @@ static func plan(density: float, forward_plus: bool, metal_fx: bool) -> Dictiona
 	if metal_fx: out.mode = Viewport.SCALING_3D_MODE_METALFX_SPATIAL
 	elif forward_plus: out.mode = Viewport.SCALING_3D_MODE_FSR
 	return out
+
+
+## How to draw 3D for a canvas of `size` physical pixels under a pixel `limit`, ceiling `top`,
+## and optional lower clamp `min_scale` (`< 0.0` defaults to the `1 / density` floor).
+static func plan_budget(size: Vector2i, density: float, limit: float, forward_plus: bool, metal_fx: bool, top := 1.0, min_scale := -1.0) -> Dictionary:
+	var pixels := float(maxi(size.x, 0)) * float(maxi(size.y, 0))
+	var scale := share(pixels, density, limit, top, min_scale)
+	var mode := Viewport.SCALING_3D_MODE_BILINEAR
+	# Spatial upscalers rebuild sub-native 3D (0.5..1.0); supersampling (>= 1.0) uses bilinear.
+	if scale < 0.999 and scale >= 0.5:
+		if metal_fx: mode = Viewport.SCALING_3D_MODE_METALFX_SPATIAL
+		elif forward_plus: mode = Viewport.SCALING_3D_MODE_FSR
+	return {"scale": scale, "mode": mode}
 
 
 ## A window of this many points, no larger than the screen has room for.

@@ -24,6 +24,8 @@ const GAP_AHEAD := 14.0          # m ahead of bay to keep clear on rejoin
 const GAP_MIN_DIST := 16.0       # m minimum distance behind bay for rejoin
 const GAP_TIME_MARGIN := 1.5     # s extra TTC safety margin beyond join duration
 const SIGNAL_HOLD := 0.5         # s minimum blinker display before pulling out
+const GAP_COURTESY_AFTER := 4.5  # s blinking at kerb before nudging nose toward lane so traffic yields
+const GAP_MAX_WAIT := 15.0       # s max wait with zero gap before aborting rejoin safely to parked
 
 
 ## Evaluates a C3-smooth septic step h(u) in [0, 1] with h'(0)=h'(1)=h''(0)=h''(1)=h'''(0)=h'''(1)=0.
@@ -574,3 +576,132 @@ static func sample_spline(net: Network, spline: Dictionary, s: float, offset: fl
 static func sample_along(net: Network, lane: int, join_lane: int, s: float, offset: float) -> Dictionary:
 	var sp := build_spline(net, lane, join_lane, s - 8.0, s + 8.0, 8.0)
 	return sample_spline(net, sp, s, offset)
+
+
+## Progressive-radius turnout search: tries tight radii first (`[18, 45, 90]` by default) and rejects
+## bays whose horizontal distance from `point` exceeds `max_bay_distance + 4.0` so a roadside pull-in
+## stays beside the intended stop instead of stopping far down the lane.
+static func turnout_progressive(net: Network, ground, traffic, kind: Dictionary, half: Vector2, point: Vector3, opts := {}) -> Dictionary:
+	if net == null or ground == null or not point.is_finite():
+		return {"ok": false, "reason": "no_network"}
+	var radii: Array = opts.get("radii", [18.0, 45.0, 90.0])
+	var cap := float(opts.get("max_bay_distance", INF))
+	var last := {"ok": false, "reason": "no_shoulder"}
+	var tried_cap := false
+	for r_val in radii:
+		var r := float(r_val)
+		if is_finite(cap):
+			if r > cap and tried_cap:
+				break
+			r = minf(r, cap)
+			if r >= cap - 1e-3:
+				tried_cap = true
+		var step_opts := opts.duplicate()
+		step_opts["search_radius"] = r
+		var found := turnout(net, ground, traffic, kind, half, point, step_opts)
+		if not found.get("ok", false):
+			last = found
+			continue
+		if is_finite(cap):
+			var bay_p: Vector3 = found.bay.origin
+			var flat_d := Vector2(bay_p.x - point.x, bay_p.z - point.z).length()
+			if flat_d > cap + 4.0:
+				last = {"ok": false, "reason": "too_far"}
+				continue
+		return found
+	return last
+
+
+## Walks incoming lanes backwards from `goal` by `dist_m` inside `own_rect`, rejecting any branch that
+## exits `own_rect` (such as an opposite-direction lane centimetres closer to a centre-line marker).
+## Returns `{at, way, route, s}` or `{}` when no complete interior approach exists.
+static func approach_before(net: Network, own_rect: Rect2, goal: Vector3, dist_m: float) -> Dictionary:
+	if net == null or not goal.is_finite() or dist_m < 0.0:
+		return {}
+	var choices := []
+	for id in net.about(goal, 30.0):
+		if net.is_turn(id):
+			continue
+		var on: Dictionary = net.project(id, goal)
+		if on.away <= 30.0:
+			choices.append({"lane": id, "s": on.s, "away": on.away})
+	choices.sort_custom(func(a, b): return a.away < b.away)
+	var prev_map := {}
+	for id in net.lanes.size():
+		for nxt in net.lanes[id].next:
+			if not prev_map.has(nxt):
+				prev_map[nxt] = []
+			prev_map[nxt].append(id)
+	for end: Dictionary in choices:
+		var start := _approach_back(net, own_rect, int(end.lane), float(end.s), dist_m, prev_map)
+		if not start.is_empty():
+			return start
+	return {}
+
+
+static func _approach_back(net: Network, own_rect: Rect2, cur: int, s: float, want: float, prev_map: Dictionary) -> Dictionary:
+	var left := want
+	var inside_own := false
+	var chain := [cur]
+	var visited := {cur: true}
+	var forks := []
+	var rejected := false
+	while left > 0.0:
+		var step := minf(25.0, s)
+		if step > 0.0:
+			var next_s := s - step
+			var p: Vector3 = net.point(cur, next_s)
+			var now_in := own_rect.has_point(Vector2(p.x, p.z))
+			if inside_own and not now_in:
+				s = 0.0
+				rejected = true
+				continue
+			if inside_own:
+				if step >= left:
+					s -= left
+					left = 0.0
+					break
+				left -= step
+			elif now_in:
+				var outside := s
+				for _i in 12:
+					var mid := 0.5 * (next_s + outside)
+					var at: Vector3 = net.point(cur, mid)
+					if own_rect.has_point(Vector2(at.x, at.z)):
+						next_s = mid
+					else:
+						outside = mid
+				inside_own = true
+			s = next_s
+			continue
+		var inc: Array = [] if rejected else prev_map.get(cur, [])
+		rejected = false
+		var cur_dir: Vector3 = net.way(cur, 0.0)
+		var paths := []
+		for incoming in inc:
+			if visited.has(incoming) or net.lanes[incoming].kind == "service":
+				continue
+			var size: float = net.length(incoming)
+			var way: Vector3 = net.way(incoming, size)
+			var score := 0.12 * float(net.lanes[incoming].speed) + way.dot(cur_dir) + minf(size * 0.0002, 0.2)
+			paths.append({"lane": incoming, "score": score, "chain": chain.size(), "inside": inside_own, "left": left})
+		paths.sort_custom(func(a, b): return a.score < b.score)
+		forks.append_array(paths)
+		while not forks.is_empty() and visited.has(forks.back().lane):
+			forks.pop_back()
+		if forks.is_empty():
+			return {}
+		var branch: Dictionary = forks.pop_back()
+		chain.resize(branch.chain)
+		left = branch.left
+		inside_own = branch.inside
+		cur = branch.lane
+		visited[cur] = true
+		chain.append(cur)
+		s = net.length(cur)
+	chain.reverse()
+	var pt: Vector3 = net.point(cur, s)
+	if not own_rect.has_point(Vector2(pt.x, pt.z)):
+		return {}
+	var way: Vector3 = net.way(cur, s)
+	return {"at": pt, "way": way, "route": PackedInt32Array(chain), "s": s}

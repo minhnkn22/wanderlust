@@ -21,6 +21,8 @@ var part := body.hit(hit.position, hit.direction, 2.0 * hit.energy / hit.speed) 
 body.pain(part, 1.0)
 body.limp = "HurtLeg"                                     # or "HurtStomach", "HurtBadly"
 body.fall(push); body.die(push); body.rise(); body.reset()
+body.settle_puppet(dt)                                    # blend out a puppet ragdoll when an external host owns standing clips
+body.detach()                                             # remove ragdoll & modifiers cleanly when a borrowed person leaves a fight
 body.fell.connect(...); body.stood_up.connect(...); body.died.connect(...)
 ```
 
@@ -40,7 +42,8 @@ one of 15 limbs while they are physical, so:
 ## Needs
 
 - **Jolt**, like `breaking`.
-- A skeleton with Godot's humanoid bone names, facing +Z, in metres. Its bones may rest along the limbs or unturned. Neck, shoulders and toes may be missing.
+- A skeleton with Godot's humanoid bone names, facing +Z, in metres. The character above it faces +Z as well, or has the
+  skeleton under half a turn and is made with `Vector3.FORWARD` as its last argument. New games do the second. Its bones may rest along the limbs or unturned. Neck, shoulders and toes may be missing.
 - Nothing scaled, neither the character nor the model under it: the feet jump at each blow and float while the body is physical. Somebody of another size
   needs a skeleton of that size.
 - An `AnimationLibrary` with `Idle`, `Walk`, `Run`, and what there is of `Up…`, `HurtLeg`, `HurtStomach`, `HurtBadly`. The clips of

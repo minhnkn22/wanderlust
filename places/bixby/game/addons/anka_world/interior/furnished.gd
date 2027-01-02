@@ -33,7 +33,10 @@ func open(path: String) -> bool:
 		b.size = _vector(b.size)
 		blocks[id] = b
 	for f in data.floors:
-		floors.append({"id": f.id, "min_x": f.min[0], "max_x": f.max[0], "min_z": f.min[1], "max_z": f.max[1], "y": f.y, "sound": f.sound})
+		var row := {"id": f.id, "min_x": f.min[0], "max_x": f.max[0], "min_z": f.min[1], "max_z": f.max[1], "y": f.y, "sound": f.sound, "indoor": true}
+		if f.has("ceiling"): row["ceiling"] = float(f.ceiling)
+		elif data.has("ceiling"): row["ceiling"] = float(data.ceiling)
+		floors.append(row)
 	if data.has("light"): _wear(path.get_base_dir().path_join(data.light.folder))
 	return true
 

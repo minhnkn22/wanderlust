@@ -19,7 +19,7 @@ Wanderlust repository.
 | Cover | `cover.gd`, `cover.gdshader` | Draws layers of stones, litter, tufts, seedlings and stalks on a grid that travels with the eye. |
 | Mask | `cover_ground.gdshader`, `cover_block.gdshader`, `cover.gdshaderinc` | A top-down picture of where cover may stand, which kits also read to stay out of walls. |
 | Debris | `debris.gd` | Generated meshes for a stone and for a patch of leaf litter. |
-| Shared | `vegetation.gdshaderinc` | The ring test for far forms, the dither, the cell hashes. |
+| Shared | `vegetation.gdshaderinc` | The ring test for far forms, the dither, the cell hashes, and lawn thinning/straw helpers (`anka_lawn_thin`, `anka_lawn_straw`). |
 
 ## Kits
 

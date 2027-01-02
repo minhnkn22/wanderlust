@@ -19,7 +19,13 @@ varying vec2 v_along;
 varying float v_sunny;
 varying vec3 v_hung;
 varying flat ivec2 v_beside;   // the word of what stands beside this strip, and its storeys
+varying flat int v_row;         // which shop of its row this is
 varying flat vec3 v_right;      // along the wall, in the world. In a fragment MODEL_MATRIX lacks the instance's turn
+
+#ifdef ANKA_FLAT_SHELL
+// True on the flat fallback strip used inside `anka_front_near` for culled walls (mirrors and reflection probes).
+uniform bool anka_front_flat = false;
+#endif
 
 void vertex() {
 	vec3 size = INSTANCE_CUSTOM.xyz;
@@ -36,8 +42,13 @@ void vertex() {
 	// Nearer than `shade` cells throw their own shadows. Past it one quad does for all of them, half a metre inside the wall, or it would darken its openings.
 	bool shade = IN_SHADOW_PASS && anka_front_shade < anka_front_near;
 	if (shade) VERTEX.z = -0.5;
+#ifdef ANKA_FLAT_SHELL
+	if ((distance(foot.xz, MAIN_CAM_INV_VIEW_MATRIX[3].xz) <= (shade ? anka_front_shade : anka_front_near)) != anka_front_flat) VERTEX = vec3(0.0);
+#else
 	if (distance(foot.xz, MAIN_CAM_INV_VIEW_MATRIX[3].xz) <= (shade ? anka_front_shade : anka_front_near)) VERTEX = vec3(0.0);
+#endif
 	v_right = normalize(MODEL_MATRIX[0].xyz);
+	v_row = int(floor(dot(MODEL_MATRIX[3].xyz - vec3(anka_front_zero.x, 0.0, anka_front_zero.y), v_right) / max(size.x, 0.1) + 0.5));
 	COLOR = vec4(1.0);
 }
 
@@ -149,17 +160,29 @@ void fragment() {
 					vec4 tint = texelFetch(anka_front_paint, ivec2(10, palette), 0), bars = texelFetch(anka_front_paint, ivec2(3, palette), 0);
 					bool dark = t[7].x > 0.0 && b.y < s + t[7].x;
 					float share = anka_front_lit * t[6].z * texelFetch(anka_front_paint, ivec2(15, palette), 0).r * anka_floor_in(v_along - p + vec2(w, h) * 0.5);
-					vec3 room = t[4].w > 7.0 ? anka_shop(b, d, vec3(w, h, t[4].w), seed, share, t[9].w, pixel) : anka_room(b, d, vec3(w, h, t[4].w), seed, share, texelFetch(anka_front_paint, ivec2(15, palette), 0).a, vec2(min(t[0].x, t[0].y) + min(t[2].x, t[2].y), t[0].w + t[2].w), pixel, hung);
+#ifdef ANKA_SHOPS
+					if (t[6].z > 1.35) share = max(share, anka_front_trading);
+#endif
+					vec3 room = t[4].w > 7.0 ? anka_shop(b, d, vec3(w, h, t[4].w), seed, share, t[9].w, pixel, v_row) : anka_room(b, d, vec3(w, h, t[4].w), seed, share, texelFetch(anka_front_paint, ivec2(15, palette), 0).a, vec2(min(t[0].x, t[0].y) + min(t[2].x, t[2].y), t[0].w + t[2].w), pixel, hung);
 					hung *= anka_through(tint) * 0.55 * (1.0 - frame) * float(!dark && anka_front_carved > 0.0);
 					glass = true;
 					float mirror;
 					vec2 pane = floor(vec2((b.x - lo.x) / each, dark ? 1.0 : 0.0)) + seed * 97.0;
 					vec2 hangs = (vec2(anka_dice(pane), anka_dice(pane + 3.0)) - 0.5) * 0.03;
 					float ground = anka_field_far_frame.z > 0.0 ? anka_field(world).w : 0.0;
-					vec3 street = anka_pane_at(d, vec2(v_along.x, world.y - ground), tint.a, seed, anka_front_afar > 0.0 ? anka_lamplight(world, CAMERA_POSITION_WORLD) : vec3(0.0), world, normalize(v_right), wall_out, ground, hangs, mirror);
+					vec3 street = anka_pane_at(d, vec2(v_along.x, world.y - ground), anka_sort(tint.a, seed, v_what.y), seed, anka_front_afar > 0.0 ? anka_lamplight(world, CAMERA_POSITION_WORLD) : vec3(0.0), world, normalize(v_right), wall_out, ground, hangs, mirror);
 					color = mix(vec3(mirror), bars.rgb, frame);
+#ifdef ANKA_PANE_OCCLUSION
 					metal = 1.0 - frame;
+					shade *= mix(clamp(mirror / max(tint.a, 1e-3), 0.0, 1.0), 1.0, frame);
+#else
+					metal = 1.0 - frame;
+#endif
+#ifdef ANKA_SHOPS
+					glow = (dark ? anka_front_outside * tint.rgb * 0.03 : room * (t[4].w > 7.0 ? anka_shop_glass(tint) : anka_through(tint))) * (1.0 - frame) + street * (1.0 - frame);
+#else
 					glow = (dark ? anka_front_outside * tint.rgb * 0.03 : room * anka_through(tint)) * (1.0 - frame) + street * (1.0 - frame);
+#endif
 					vec2 fold = t[9].x > 0.0 ? anka_facet(v_along, t[9].x, t[9].yz) : vec2(0.0);
 					normal = normalize(N + T * (fold.x + hangs.x) + U * (fold.y + hangs.y));
 					rough = mix(0.06, 0.5, frame);
@@ -168,7 +191,7 @@ void fragment() {
 					glass = true;
 					color = vec3(0.0);
 					rough = 1.0;
-					glow = anka_shop(b, d, vec3(w, h, t[4].w), seed, anka_front_lit * t[6].z + step(0.02, anka_front_lit) * 0.6, t[9].w, pixel) * mix(1.25, 0.6, smoothstep(0.02, 0.3, anka_front_lit));
+					glow = anka_shop(b, d, vec3(w, h, t[4].w), seed, anka_front_lit * t[6].z + step(0.02, anka_front_lit) * 0.6, t[9].w, pixel, v_row) * mix(1.25, 0.6, smoothstep(0.02, 0.3, anka_front_lit));
 				} else slot = back == 1 ? 9 : 8;
 			}
 			shade = mix(1.0, 0.55, smoothstep(0.0, 1.5, deep));
@@ -241,6 +264,32 @@ void fragment() {
 	}
 	v_sunny *= reached.x;
 	shade *= reached.y;
+#ifdef ANKA_LIVED
+#ifdef ANKA_FLAT_SHELL
+	if (!anka_front_flat && HAS_ROOMS && back != 3 && pixel < 2.6) {
+#else
+	if (HAS_ROOMS && back != 3 && pixel < 2.6) {
+#endif
+		float front;
+		vec4 own = anka_lived(p, d, vec2(w, h), v_what.y, seed, t[0], t[1], t[7].z < 0.5 ? t[7].y : 0.0, texelFetch(anka_front_paint, ivec2(4, palette), 0).rgb, pixels, front);
+		if (own.a > 0.0 && relief < 0.5) {
+			color = color * (1.0 - own.a) + own.rgb;
+			glow = glow * (1.0 - own.a) + (glass ? own.rgb * anka_lamplight(world, CAMERA_POSITION_WORLD) : vec3(0.0));
+			hung *= 1.0 - own.a;
+			metal *= 1.0 - own.a;
+			rough = mix(rough, 0.85, own.a);
+			normal = normalize(mix(normal, N, own.a));
+			shade = mix(shade, 0.9, front);
+			v_sunny = mix(v_sunny, step(0.0, sun.z) * reached.x, front);
+		}
+	}
+	// What ran down a wall in all its years, wider than any streak and as long as the house is high. The streaks themselves are finer than a pixel here.
+#ifdef ANKA_FLAT_SHELL
+	if (!anka_front_flat && !glass && !inside) color *= 1.0 - 0.30 * smoothstep(anka_front_near * 0.9, anka_front_near * 1.8, length(VERTEX)) * (anka_soft(vec2(v_along.x / 1.7, v_along.y / 23.0)) * anka_soft(vec2(v_along.x / 7.0 + 31.0, v_along.y / 41.0)) * 2.0 - 0.3);
+#else
+	if (!glass && !inside) color *= 1.0 - 0.30 * smoothstep(anka_front_near * 0.9, anka_front_near * 1.8, length(VERTEX)) * (anka_soft(vec2(v_along.x / 1.7, v_along.y / 23.0)) * anka_soft(vec2(v_along.x / 7.0 + 31.0, v_along.y / 41.0)) * 2.0 - 0.3);
+#endif
+#endif
 	if (railed && rail == 1) {
 		vec4 tint = texelFetch(anka_front_paint, ivec2(11, palette), 0);
 		color = mix(color, tint.rgb, 0.3);
@@ -264,6 +313,10 @@ void fragment() {
 		vec3 plain = texelFetch(anka_front_paint, ivec2(int(t[4].y + 0.5), palette), 0).rgb, deep_in = texelFetch(anka_front_paint, ivec2(int(t[4].z + 0.5), palette), 0).rgb;
 		float pane = clamp((r - l - t[2].x - t[2].y) * (h - t[0].w - s - t[2].z - t[2].w) / max((r - l) * (h - t[0].w - s), 0.1), 0.0, 1.0) * float(back == 0);
 		vec3 middle = mix(plain * 0.9, mix(deep_in * (t[1].x > 0.6 ? 0.5 : 0.8), vec3(0.05), pane), hole);
+#ifdef ANKA_LIVED
+		// Curtains, washing and blinds still make one opening lighter than the next.
+		middle = mix(middle, middle * (1.0 - hole) + hole * mix(vec3(0.03), vec3(0.24, 0.23, 0.21), pow(anka_dice(vec2(seed * 211.0, 3.0)), 2.0)), 0.7 * anka_home(v_what.y) * (1.0 - smoothstep(1.4, 3.4, pixel)));
+#endif
 		// A wall of nothing but glass stays a mirror.
 		float mirror = smoothstep(0.7, 0.95, hole * pane);
 		middle = mix(middle, vec3(texelFetch(anka_front_paint, ivec2(10, palette), 0).a), mirror);
@@ -295,6 +348,7 @@ void fragment() {
 	SPECULAR = spec;
 	NORMAL = FRONT_FACING ? normal : -normal;
 	AO = shade;
+	if (anka_canyon_shade.x > 0.0 && !glass && (anka_field_far_frame.z > 0.0 || anka_field_near_frame.z > 0.0)) EMISSION += ALBEDO * AO * anka_canyon_back(world, wall_out);
 	if (anka_field_far_frame.z > 0.0 || anka_field_near_frame.z > 0.0) AO *= anka_field_wall(world, wall_out).x;
 	if (anka_front_dusk > 0.0) AO *= anka_dusk(0.0, world.y - (anka_field_far_frame.z > 0.0 ? anka_field(world).w : 0.0));
 	AO_LIGHT_AFFECT = 0.0;
@@ -308,5 +362,9 @@ void light() {
 	vec3 half_ = normalize(LIGHT + VIEW);
 	float a = ROUGHNESS * ROUGHNESS, nh = clamp(dot(NORMAL, half_), 0.0, 1.0), k = nh * nh * (a * a - 1.0) + 1.0;
 	float g = 1.0 - clamp(dot(LIGHT, half_), 0.0, 1.0), f = 0.04 + 0.96 * g * g * g * g * g;
+#ifdef ANKA_DULL_GLASS
+	SPECULAR_LIGHT += LIGHT_COLOR * lit * (min(a * a / (PI * k * k), 40.0) * f * 0.25 * step(0.001, SPECULAR_AMOUNT) + (HAS_ROOMS ? v_hung / PI : vec3(0.0)));
+#else
 	SPECULAR_LIGHT += LIGHT_COLOR * lit * (min(a * a / (PI * k * k), 40.0) * f * 0.25 + (HAS_ROOMS ? v_hung / PI : vec3(0.0)));
+#endif
 }

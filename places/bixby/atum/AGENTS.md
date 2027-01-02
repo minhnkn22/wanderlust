@@ -13,7 +13,7 @@ driving speed. An older renderer or an earlier place is never the bar.
 ## 1. Use what is shared
 
 - Before planning a feature read the system table in [PLAYBOOK.md](PLAYBOOK.md), then the README of the module.
-  Then look at what the [gap list](PLAYBOOK.md#not-here-yet) says exists in an earlier place.
+  Then look at what the [gap list](PLAYBOOK.md#not-here-yet) says exists in an earlier place. For story games, follow [GAME_PLAYBOOK.md](GAME_PLAYBOOK.md) alongside it.
 - Never copy a system into a place to change it. Give it a setting, or change it here.
 - A place is data, assets and rules of its own. Its names, coordinates, traffic side, language, currency, plants, cars and story
   never appear in a shared module.

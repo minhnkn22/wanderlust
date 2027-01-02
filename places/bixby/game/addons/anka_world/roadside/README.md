@@ -5,7 +5,7 @@ whole town's lamps are a handful of draws with a MultiMesh and `ware.gdshader`. 
 
 | File | Makes |
 | --- | --- |
-| `kit.gd` | `lamp` `signal_post` `post` `shelter` `bin` `charger` `bollard` `planter` `booth` `lift_gate` `lounger` `parasol` `railing` `fence` `hoop` `goal` `net_posts` `play_tower` `swings` `cable_pole` `cables` `manhole` `drain` `pit` `tub` `lamp_arm`, for depots and building sites `open_roof` (with `open_roof_posts` for what stops wheels) `crane` `hoarding` `cabin`, and `pane` for plates and nets |
+| `kit.gd` | `lamp` `signal_post` (with `arm_side` for right/left traffic) `post` `hydrant` `shelter` `bin` `charger` `bollard` `planter` `booth` `lift_gate` `lounger` `parasol` `railing` `fence` `hoop` `goal` `net_posts` `play_tower` `swings` `cable_pole` `cables` `manhole` `drain` `pit` `tub` `lamp_arm`, for depots and building sites `open_roof` (with `open_roof_posts` for what stops wheels) `crane` `hoarding` `cabin`, and `pane` for plates and nets |
 | `trade.gd` | What people sit on, eat at and sell from (`stool` `chair` `table` `cart` `stand` `heap` `crates` `easel`), and what hangs on walls: `downpipe` `spout` `gutter` `meters` `step` `gate` `creeper` |
 | `grounds.gd` | The edge of a school, a temple and the like (`bay` `pier` `gate`), `porch` `flagpole` `rack` `stakes`, its name in letters and its court, out of what [tools/grounds](../../../tools/grounds/README.md) has planned. `furnish()` makes the edge stop people and cars |
 | `bars.gdshader`, `bars_far.gdshader` | Thin upright bars and their rails that stay whole while the eye moves. `grounds.gd` gives a bay as `bay(said, long, false)` (its wall), `bars()` and `pane_of_bars()`. Where a bar is narrower than `thinnest` pixels (0.7) it is left out as steel, and the pane of its bay shows how much of each pixel the bars cover, front and side, each in its own light. Shadows are always those of the steel. `finish.gd` does it for every edge with bars. 0 for `thinnest` keeps the steel everywhere |
@@ -13,13 +13,16 @@ whole town's lamps are a handful of draws with a MultiMesh and `ware.gdshader`. 
 | `gather.gd` | Many small things of many kinds near the eye, melted by squares into two draws. For what is seen from 75 m. Use `spread.gd` for what is seen from afar |
 | `spread.gd` | One thing in many places, in squares of the town: a MultiMesh each, gone beyond the distance that it is seen from |
 | `courts.gd` | Tennis, badminton, pickleball, volleyball, basketball (half of it where only half fits), football, table tennis and playgrounds, with lines to the games' rules |
-| `lamps.gd`, `pool.gdshader` | Night light of any number of lamps: real lights without shadows for the nearest, a pool on the ground for the rest |
+| `lamps.gd`, `pool.gdshader`, `halo.gdshader` | Night light of any number of lamps: real lights without shadows for the nearest, a pool on the ground for the rest (opt-in `cull_pools` drops zero-share near pool quads; `wet_pool`/`wet_specular` dim pools and glare on wet streets), opt-in atmospheric halos (`halo > 0`, 1 MultiMesh draw per `block`, hidden by day) from the exact same lamp list (`heads()`, `nearby_light()`, `unlit_share()`, `exposure_open()`) |
+| `beams.gd`, `beams.gdshader` | Night headlight low beams, tail-lamp road glow, vehicle lamp halos and wet-road car lamp streaks (`paving.car_lamps()` / `weather/spray.gd` `set_car_lamps()`) for up to `most` (40) passing vehicles in **1 MultiMesh draw call** (0 by day) |
 | `../lamplight.gdshaderinc`, `star.gdshader` | The same lamps on walls, trees and furniture from a map of the town (`lamps.reach(materials)`), and their heads as points that stay a pixel wide from kilometres away |
 | `plate.gdshader` | Signs and names out of one picture, one draw for a block of the town. The back is bare metal |
 | `mesh_fence.gdshader` | Wire mesh and nets that turn into a veil with distance |
 | `signal.gdshader` | Lamps of traffic lights, by the clock until `phase` is given from `streets/traffic.gd` |
 
-`COLOR.a` of a mesh is its roughness, below 0.3 bare metal, zero the glass of a lamp. Benches are in `props/bench.gd`.
+Calling `lamps.setup()` again replaces the previous lights, pools, stars, halos and map. Call `lamps.reach(materials)` for the new place. Repeated registrations count once and do not keep unloaded materials alive.
+
+`COLOR.a` of a mesh is its roughness, below 0.3 bare metal, zero the glass of a lamp. `ware.gdshader` accepts `wet` (`0.0` default, up to `1.0` in rain) to darken upward-facing roadside surfaces and soften their roughness when wet. Benches are in `props/bench.gd`.
 
 **Limits.** All proportions are defaults that nobody measured: photograph the real lamp and give its numbers. The pools of far lamps ignore the colour of the ground and shine
 through what stands on it. The map of lamplight knows no shadow: a wall is lit on its dark side too.

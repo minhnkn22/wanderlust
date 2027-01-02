@@ -206,7 +206,7 @@ AnkaSand anka_sand(vec2 at, float trodden, float rippled, vec2 wind, vec3 sun, v
 	}
 	float detail = anka_sand_frame.w * near;
 	float pixel = max(length(dx), length(dy));
-	float level = log2(max(pixel * anka_sand_frame.x * float(textureSize(anka_sand_tread, 0).x), 1.0));
+	float mip_level = log2(max(pixel * anka_sand_frame.x * float(textureSize(anka_sand_tread, 0).x), 1.0));
 	AnkaSandLay lay = anka_sand_lay(at);
 	float soften = (1.0 - trodden) * 1.6;
 	float feet_height = 0.0;
@@ -215,7 +215,7 @@ AnkaSand anka_sand(vec2 at, float trodden, float rippled, vec2 wind, vec3 sun, v
 			// A bowl is below the plane the eye's ray was aimed at, so the
 			// ray lands further off.
 			vec2 lean = to_eye.xz / max(to_eye.y, 0.3) * detail * trodden;
-			at += lean * anka_sand_trodden_height(at, lay, level + soften);
+			at += lean * anka_sand_trodden_height(at, lay, mip_level + soften);
 		}
 		float spread = exp2(soften);
 		vec4 feet = anka_sand_trodden(at, lay, dx * spread, dy * spread);
@@ -246,7 +246,7 @@ AnkaSand anka_sand(vec2 at, float trodden, float rippled, vec2 wind, vec3 sun, v
 			// Two steps toward the sun: is anything higher than the ray?
 			const float reach[2] = float[2](0.05, 0.15);
 			for (int i = 0; i < 2; i++) {
-				float there = trodden * anka_sand_trodden_height(at + toward * reach[i], lay, level + soften + 0.5 + float(i));
+				float there = trodden * anka_sand_trodden_height(at + toward * reach[i], lay, mip_level + soften + 0.5 + float(i));
 				over = max(over, (there - feet_height) / reach[i] - climb);
 			}
 		}

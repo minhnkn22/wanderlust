@@ -29,11 +29,21 @@ void vertex() {
 
 void fragment() {
 	vec3 got = texture(scan, UV / vec2(1.0, metres)).rgb;
+#ifdef ANKA_RICH_FOLIAGE
+	float worn = smoothstep(0.3, 0.75, texture(scan, vec2(UV.x + 0.37, UV.y / metres * 0.19)).b);
+	vec3 colour = tone * (0.12 + 1.75 * got.b);
+	colour = mix(colour, dot(colour, vec3(0.3, 0.55, 0.15)) * vec3(1.62, 1.55, 1.4), 0.35 + 0.5 * worn);
+#else
 	vec3 colour = tone * (0.35 + 1.3 * got.b);
+#endif
 	if (rings > 0.0) {
 		float r = UV.y / rings + 0.12 * sin(UV.x * 6.2832);
 		float near = smoothstep(0.5, 0.15, fwidth(r));
+#ifdef ANKA_RICH_FOLIAGE
+		colour *= 1.0 - 0.55 * near * smoothstep(0.32, 0.5, abs(fract(r) - 0.5));
+#else
 		colour *= 1.0 - 0.38 * near * smoothstep(0.32, 0.5, abs(fract(r) - 0.5));
+#endif
 	}
 	// Only after the pictures are read: a pixel given up earlier leaves its neighbours without the step from which the size of the copy is found.
 	if (!anka_mine(share, FRAGCOORD.xy)) discard;

@@ -1,0 +1,57 @@
+{
+  "sources": {
+    "bat": "stand-in: 0.83 m tapered youth bat (33 in) with 0.17 m butt-to-grip, 0.66 m grip-to-tip, 0.52 m strike zone, 0.034 m max radius, 0.9 kg mass; profile estimated",
+    "stick": "stand-in: 1.58 m wooden pole/broom staff with 0.32 m butt-to-grip, 1.26 m grip-to-tip, 1.14 m strike zone, 0.03 m radius, 0.7 kg mass; dimensions estimated",
+    "brick": "measured: standard modular clay brick 0.21 x 0.10 x 0.06 m, 1.6 kg mass; throw speed 9.0 m/s is a gameplay estimate"
+  },
+  "props": {
+    "bat": {
+      "grip": 0.17,
+      "tip": 0.66,
+      "hits": 0.52,
+      "thick": 0.034,
+      "mass": 0.9,
+      "guard": "bat_guard",
+      "block": "bat_block",
+      "throwable": false,
+      "shape": "tapered",
+      "color": "#c9ced6",
+      "grip_color": "#20242b",
+      "accent_color": "#d64848",
+      "source": "stand-in"
+    },
+    "stick": {
+      "grip": 0.32,
+      "tip": 1.26,
+      "hits": 1.14,
+      "thick": 0.028,
+      "mass": 0.7,
+      "guard": "stick_guard",
+      "block": "bat_block",
+      "throwable": false,
+      "shape": "pole",
+      "color": "#b89652",
+      "grip_color": "#7c5e34",
+      "accent_color": "#9b3a32",
+      "source": "stand-in"
+    },
+    "brick": {
+      "grip": 0.105,
+      "tip": 0.105,
+      "hits": 0.0,
+      "thick": 0.034,
+      "mass": 1.6,
+      "guard": "fists",
+      "block": "block",
+      "throwable": true,
+      "throw_speed": 9.0,
+      "throw_after": 0.30,
+      "throw_range": 14.0,
+      "throw_wide": 0.24,
+      "shape": "box",
+      "box": [0.10, 0.21, 0.06],
+      "color": "#a5492f",
+      "source": "measured (210x100x60 mm brick; throw tuning stand-in)"
+    }
+  }
+}

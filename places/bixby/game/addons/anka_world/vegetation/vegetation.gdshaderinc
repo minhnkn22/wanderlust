@@ -13,9 +13,17 @@ uniform vec2 anka_stand_ring = vec2(0.0, 1.0);
 
 // Interleaved gradient noise over pixels, 0 to 1. Two forms that test the
 // same pixel against the same share never both draw it or both leave it.
+#ifdef ANKA_TEMPORAL_DITHER
+uniform float anka_dither_turn = 0.0;
+uniform float anka_dither_calm = 1.0;
+float anka_dither(vec2 pixel) {
+	return fract(52.9829189 * fract(dot(pixel, vec2(0.06711056, 0.00583715))) + anka_dither_turn);
+}
+#else
 float anka_dither(vec2 pixel) {
 	return fract(52.9829189 * fract(dot(pixel, vec2(0.06711056, 0.00583715))));
 }
+#endif
 
 // Share of a plant rooted here that is still its far form: 1 beyond the
 // ring, 0 well inside it.
@@ -74,3 +82,14 @@ vec3 anka_lawn_tint(vec2 at, vec4 stretch, float share) {
 	return pow(stretch.rgb, vec3((smoothstep(0.18, 0.82, n) - 0.5) * share));
 }
 vec3 anka_lawn_tint(vec2 at, vec4 stretch) { return anka_lawn_tint(at, stretch, 1.0); }
+
+// Where a lawn is thin or worn, especially near a kerb or verge (`w_rim` in metres).
+// Shared by paving/laid.gdshader and planting/tufts.gdshader so ground and tufts agree.
+float anka_lawn_thin(float w_place, float w_clump, float w_crumb, float w_rim) {
+	return smoothstep(0.52, 0.68, w_place * 0.74 + w_clump * 0.15 + w_crumb * 0.13 + 0.28 * (1.0 - smoothstep(0.05, 0.55, w_rim)));
+}
+
+// Straw among green grass, shifting toward warm soil at the edge of the lawn.
+vec3 anka_lawn_straw(vec3 w_green, float w_thin, float w_rim) {
+	return mix(w_green, dot(w_green, vec3(0.3, 0.6, 0.1)) * mix(vec3(1.62, 1.25, 0.72), vec3(1.75, 1.22, 0.8), 1.0 - smoothstep(0.0, 0.4, w_rim)), w_thin * 0.55);
+}

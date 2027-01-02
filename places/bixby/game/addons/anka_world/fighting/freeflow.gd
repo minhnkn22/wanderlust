@@ -53,8 +53,78 @@ func _init(owner, forms = null):
 
 func record(who: Node3D) -> Dictionary:
 	if not fighters.has(who):
-		fighters[who] = {"actor": who, "position": who.global_position, "busy": false, "reload": 0.0, "staggered": 0.0}
+		fighters[who] = {"actor": who, "position": who.global_position, "busy": false, "reload": 0.0, "staggered": 0.0, "peel_until": -INF}
 	return fighters[who]
+
+
+## Clears transient combat state (clinch, chains, threats, dodge/guard) without dropping records.
+func reset() -> void:
+	target = null
+	form = ""
+	guarding = false
+	_keys = ""
+	_history.clear()
+	_last = null
+	_aim = Vector3.ZERO
+	_play_at = INF
+	_contact = INF
+	_ready = -INF
+	_beat = false
+	_finish = false
+	_queued.clear()
+	_contacted = false
+	_chain.clear()
+	_caught = null
+	_grip = -INF
+	_threat = null
+	_incoming = ""
+	_due = -INF
+	_red = false
+	_safe = -INF
+	_reply = -INF
+	_dash = Vector3.ZERO
+	_dodge_ready = -INF
+	_step = -INF
+	_travel.clear()
+
+
+func cancel_threat() -> void:
+	_threat = null
+	_incoming = ""
+	_due = -INF
+	_red = false
+
+
+func clinched() -> bool:
+	var me: Node3D = host.me()
+	return is_instance_valid(me) and host.now() <= _grip and _live(_caught) and _clear(_caught) and me.global_position.distance_to(_caught.global_position) <= 1.65
+
+
+func caught() -> Node3D:
+	return _caught if clinched() else null
+
+
+func reply_active() -> bool:
+	return host.now() < _reply and _live(_threat)
+
+
+func threat_active() -> bool:
+	return _live(_threat) and host.now() <= _due
+
+
+func aim_dir() -> Vector3:
+	return _aim
+
+
+## Launches an arbitrary fighter along a Knockback lane (used by throws and shoves).
+func launch(who: Node3D, direction: Vector3, speed: float, finish := false) -> void:
+	if not is_instance_valid(who) or direction.is_zero_approx() or speed <= 0.0: return
+	record(who).busy = true
+	_travel[who] = {"lane": Knockback.new(direction, speed), "finish": finish}
+
+
+func travelling(who: Node3D) -> bool:
+	return _travel.has(who)
 
 
 func _live(who) -> bool:
@@ -208,8 +278,10 @@ func _approach(dt: float, now: float) -> void:
 	if now >= _play_at: _play()
 	var me: Node3D = host.me()
 	var delta := (target.global_position - me.global_position) * FLAT
-	var gap: float = delta.length() - book.hits[form].spacing
-	var speed := clampf(gap / maxf(dt, _contact - now + dt), -3.0, 16.0 if flow >= 3 else 11.0)
+	var hit: Dictionary = book.hits[form]
+	var gap: float = delta.length() - float(hit.spacing)
+	var span := dt if hit.get("settle", false) else maxf(dt, _contact - now + dt)
+	var speed := clampf(gap / span, -3.0, 16.0 if flow >= 3 else 11.0)
 	host.figure(me).look_at_point(target.global_position)
 	host.move_fighter(me, delta.normalized() * speed, dt)
 

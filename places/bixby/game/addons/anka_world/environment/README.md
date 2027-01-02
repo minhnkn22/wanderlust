@@ -229,3 +229,63 @@ an M2. SDFGI had already failed on Metal.
 ## Scanned surfaces
 
 `scanned.gd` makes a material from a folder that `tools/polyhaven.py` filled: `Scanned.open("res://assets/scans").surface("white_stucco")`. It is laid by place in the world at the size the scan really has, so walls and slabs that meet carry one unbroken surface. Pass `laid := true` for a mesh with a layout of its own in metres. A plain `StandardMaterial3D`, sampled three times a map for the three directions. The repeat shows on a surface many times larger than the scan: break it with a second scan, wear or things that stand on it.
+
+## Planar mirror (`mirror.gd`, `mirror.gdshaderinc`)
+
+Renders the scene a second time from below a horizontal plane into a `SubViewport`, for `lagoon/` water and `paving/` wet streets. One level is active at a time: the nearest water surface in the frustum within `reach` (60 m), or the street plane (`y = 0`) when `wet > wet_threshold` (0.12), eye height `< max_street_height` (25 m), and no water is within `water_priority` (6 m).
+
+```gdscript
+const Mirror := preload("res://addons/anka_world/environment/mirror.gd")
+var mirror := Mirror.new()
+add_child(mirror)
+mirror.setup(camera, rig.environment, lakes.water_places())
+mirror.street(paving.materials())
+# each drawn frame
+mirror.step(wet.amount)
+```
+
+Call `street()` again as paving loads. New materials immediately follow the wet state and unloaded materials can be freed. Losing the camera stops reflection on the next step. Each `setup()` replaces the water and clears street registrations.
+
+- **Water behind houses.** Set `mirror.sight` after `setup()` to `skyline.sight` (or any `(eye, way: Vector2, far) -> metres`), and water that lies wholly behind houses draws no mirror. `place/mounted.gd` does. In a street 40 m from a lake behind a row of shops the picture stayed the same and went from 35 to 24.7 ms on an M2 (1280×720, full quality, 2,255 to 1,159 draw calls); the look itself takes 0.03–0.1 ms, every eighth picture. Above `skyline.low_height` (6 m) houses are taken to hide nothing. Trees and walls never do.
+- **Settings.** `on` (toggle rendering off/on), `fine` (viewport scale, default `0.5`), `reach` (60 m), `cell` (8 m grid), `max_far` (2500 m), `wet_threshold` (0.12), `water_priority` (6 m), `max_street_height` (25 m), `check_every` (8 frames between water scans unless the camera moves > 2 m or turns), `lod_threshold` (8.0), `cull_mask` (defaults to excluding `Surroundings.MIRROR`, `SMALL` and `INSIDE`).
+- **Cost & limits.** Draws a second opaque scene pass at `fine` resolution with linear tonemap, no MSAA, no positional shadows, no glow/SSR/SSAO/SSIL/volumetric fog, and coarse mesh LOD when active; `UPDATE_DISABLED` (zero draw cost) when dry and away from water or when `on = false`. Only one horizontal level mirrors at a time. Under `gl_compatibility`, `use_hdr_2d` is disabled (LDR buffer, bright reflections clamp at 1.0).
+
+## Horizon skyline and lamp rings (`skyline.gd`)
+
+Computes 1D 360-degree textures around the eye on a worker thread for water and wet streets when no live planar mirror is active:
+
+- `picture` (`round_size` × 1 `FORMAT_RGF`, default 256): `R` = tangent of the building skyline elevation angle, `G` = distance in metres (fallback `trees = Vector2(0.012, 500.0)`).
+- `lamps` (`lamp_bins` × 1 `FORMAT_RGBAF`, default 512): nearest unoccluded waterside lamp per azimuth (`RGB` = world head position, `A` = intensity).
+- `over_streets` (`street_bins` × 1 `FORMAT_RGBAF`, default 256): nearest unoccluded street lamp per azimuth while `streets = true`.
+- `open_to(dir)` reports whether a direction (such as the sun) clears surrounding roofs; `hidden(eye, at)` checks building occlusion against both the skyline ring and the `lies` footprint map.
+
+```gdscript
+const Skyline := preload("res://addons/anka_world/environment/skyline.gd")
+var skyline := Skyline.new()
+skyline.open("res://data/town/buildings.json")   # or Array of {top, fronts}
+skyline.hang(lamp_heads, "res://data/lies.bin", town_frame)
+# each frame
+skyline.step(camera.global_position)
+```
+
+Each `open()` joins the previous jobs and clears lamp and land-cover data. Call `hang()` for the new place if it has lamps.
+
+- **Cost & limits.** Runs off the main thread whenever the eye travels past `step_distance` (10 m for roofs, 1 m for lamps), so per-frame main-thread cost is near zero. Approximates occlusion from vertical building footprints only (ignores trees, bridges and terrain slope). Call `skyline.close()` on exit.
+
+## Narrow-street canyon shade and opposite-wall bounce (`canyon.gd`, `canyon.gdshader`)
+
+`still.gd` assumes occluding walls always return 0.4 of the sky they hide and opens facades to full sky within 2.5 m of the ground. `canyon.gd` renders one directional skyline-steepness texture (`canyon.gdshader`, 2048×1024 RGBA16F, `UPDATE_ONCE`) from `still.map`, tightens the sky floor in narrow streets (`throws`, default `0.2`), deepens facade occlusion according to the real height of opposite buildings, and bounces warm sunlight from sunlit opposite walls onto shaded facades (`anka_canyon_back()` in `fronts/cell.gdshader` and `fronts/shell.gdshader`) and onto shaded paving (`paving/laid.gdshader`).
+
+```gdscript
+const Canyon := preload("res://addons/anka_world/environment/canyon.gd")
+
+var canyon := Canyon.new()
+add_child(canyon)
+canyon.setup(still)
+canyon.bind(fronts.materials() + paving.materials())
+# after each lighting update:
+canyon.light(rig)
+```
+
+- **Off by default.** When `canyon.bind()` is not called (or `canyon.on = false`, or at night), `anka_canyon_shade.x == 0.0` and every shader reads the unmodified field. No global shader parameters and no runtime shader text replacement are needed.
+- **Cost & limits.** One `SubViewport` pass at startup (`UPDATE_ONCE`); zero per-frame render passes and zero extra draw calls. Under `gl_compatibility`, `anka_canyon_map` is omitted to keep `fronts/cell.gdshader` and `fronts/shell.gdshader` within the 11-sampler WebGL 2 cap (`anka_canyon_sees()` narrow-street darkening and ground bounce still run; directional opposite-wall height falloff and wall-to-wall bounce stay off).

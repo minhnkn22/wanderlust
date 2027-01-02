@@ -1,0 +1,1 @@
+extends "../people/gestures.gd"

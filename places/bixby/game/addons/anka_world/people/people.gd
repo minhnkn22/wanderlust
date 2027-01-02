@@ -24,6 +24,7 @@ const Threads := preload("../threads.gd")
 const Part := preload("res://addons/anka_world/people/part.gd")
 const Person := preload("res://addons/anka_world/people/person.gd")
 const Actor := preload("res://addons/anka_world/people/actor.gd")
+const Controller := preload("res://addons/anka_world/people/controller.gd")
 const Hair := preload("res://addons/anka_world/people/hair.gd")
 ## From the skin outwards. An outer garment hides what it covers of an inner one.
 const SLOTS := ["under", "feet", "legs", "top", "over", "bag"]
@@ -278,6 +279,26 @@ func person(look: Dictionary) -> Actor:
 	if ready.is_empty(): _waiting.erase(look)
 	_lock.unlock()
 	return one if one else _person(look)
+
+
+## A standing visitor facing -Z. The figure plays its own clips in place.
+func spawn(look: Dictionary) -> Controller:
+	var figure := person(look)
+	if figure == null: return null
+	figure.walks = false
+	return Controller.new(figure)
+
+
+## A +Z body for a host that supplies its own poses. Keep the rig, clothes and clips,
+## but leave the actor's animation, blinking and late contact solver switched off.
+func figure(look: Dictionary) -> Actor:
+	var body := person(look)
+	if not body: return null
+	body.player.stop()
+	# Godot enables _process on first entry, even if stopped before add_child.
+	body.ready.connect(body.set_process.bind(false), CONNECT_ONE_SHOT)
+	body.rig.get_node("Contacts").active = false
+	return body
 
 
 func _person(look: Dictionary) -> Actor:

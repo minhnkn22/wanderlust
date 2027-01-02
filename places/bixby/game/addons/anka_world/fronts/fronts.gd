@@ -53,6 +53,35 @@ var plain := false
 var apart := false
 ## Rain pipes and the caps of kitchen fans on walls without windows, drawn and not built. They come with `carved`. Say so before setup().
 var fitted := false
+## Washing, pots, blinds, bars and air conditioners also past `near`, drawn on the strips by the same dice as the cells have them, glass that differs from window to window, curtains that are as
+## light by day as daylight makes them, and stains as long as a house is high. Say so before setup().
+var lived := false
+## Lit shop interiors by day (`trading()`), clear shop glass, ceiling light tubes, reflective tiled shop floors, softer opposite-street window reflections and sharper goods lookups. Before setup().
+var shops := false
+## Large-scale sun-bleaching and damp fields on painted walls, and painted-over render patches. Before setup().
+var weathered_paint := false
+## Ignore specular highlights in custom light() from lights with `light_specular == 0` (bounce fills). Before setup().
+var dull_glass := false
+## Clamp grazing-angle glass AO by sky visibility so occluded panes do not mirror bright sky. Before setup().
+var occlude_panes := false
+## Subtle idle motion (leaning, head turns, hand movement) on shop guests using head positions loaded from data (`heads.json` beside guest images or `guest_heads()`). Before setup().
+var living_guests := false
+## Calm exterior wall light strips (`slot == 19` and `anka_line()`) up close with cylindrical rolloff while keeping full skyline brightness from afar. Before setup().
+var calm_strips := false
+## Near-view emission cap for `calm_strips`.
+var strip_near := 1.9:
+	set(value):
+		strip_near = maxf(value, 0.0)
+		if calm_strips: tell("anka_front_strip_near", strip_near)
+## Trade -> over-2.4 m wall texture name (e.g. `{"books": "plain", "clothes": "plain"}`) or `[over_name, ceiling_kind]`, applied in `goods()`.
+var upper_walls := {}
+## Camera (or any Node3D in its viewport) used when `sparing` culls near cells.
+var watched: Node3D
+## Cull near cells behind the camera or outside its horizontal view into flat shell fallback strips (`_flat`). Set true before setup(); may be toggled at run time to compare cost.
+var sparing := false:
+	set(to):
+		sparing = to
+		if _spared: _stale[0] = true
 var index := {}
 var shown := {}
 var counted := {"tiles": 0, "far_triangles": 0, "near_triangles": 0, "near_nodes": 0}
@@ -64,10 +93,23 @@ var _bodies := {}                 # kinds that are bodies, by number
 var _solid := ShaderMaterial.new()
 var _panes := ShaderMaterial.new()
 var _blind := ShaderMaterial.new()
+var _flat := ShaderMaterial.new()
 var _closed := {}                 # kinds without an opening, by number
 var _clear := ShaderMaterial.new()
 var _shell := ShaderMaterial.new()
 var _deck := ShaderMaterial.new()
+var _spared := false
+var _flats: MultiMeshInstance3D
+var _seen_nodes := {}
+var _shade_nodes := {}
+var _stood := Vector3.INF
+var _ahead := Vector3.ZERO
+var _wide := 0.0
+const _APART := 24.0
+const _SPARE := 0.17
+const _TURN := 0.996
+const _STEP := 1.5
+const _BEHIND := 3.0
 var _task := -1
 ## What tools/fronts/beside.py wrote for these records, before setup(): how far the neighbours of each strip stand out before it. A wall past `shade` gets their shadow then.
 var beside := PackedByteArray()
@@ -151,14 +193,26 @@ func _begin(styles: Dictionary, idx_text: String, rec_bytes: PackedByteArray, ro
 		if kind.has("body"): _bodies[i] = true
 		elif Cells.said(kind, "back") == Cells.WORDS.back.blind: _closed[i] = true
 	_kinds.clear()
+	_spared = sparing
 	bits.add(func():
+		var custom := breaks or plain or fitted or lived or shops or weathered_paint or dull_glass or occlude_panes or living_guests or calm_strips
 		for pair in [[_solid, "cell"], [_clear, "clear"], [_shell, "shell"], [_deck, "deck"]]:
-			pair[0].shader = _worded(pair[1]) if pair[1] != "deck" and (breaks or plain or fitted) else load(HERE + pair[1] + ".gdshader")
+			var flat_part := "ANKA_FLAT_SHELL" if pair[1] == "shell" and _spared else ""
+			pair[0].shader = _worded(pair[1], flat_part) if pair[1] != "deck" and (custom or not flat_part.is_empty()) else load(HERE + pair[1] + ".gdshader")
 		if apart:
 			_solid.shader = _worded("cell", "ANKA_WALLS")
 			_panes.shader = _worded("cell", "ANKA_PANES")
 			_blind.shader = _worded("shell", "ANKA_BLIND")
+		if _spared:
+			_flat.shader = _shell.shader
+			_flat.set_shader_parameter("anka_front_flat", true)
+			if not _more.has(_flat): _more.append(_flat)
 		_tables(styles, scans)
+		if lived and not plain:
+			tell("anka_front_curtains", 0.26)
+			tell("anka_front_sorts", 0.6)
+		if calm_strips:
+			tell("anka_front_strip_near", strip_near)
 		near = near)
 	bits.add(func():
 		var bare := {"washing": 0.0, "plants": 0.0, "shut": 0.0, "screen": 0.0} if plain else {}
@@ -202,6 +256,10 @@ func release_memory() -> void:
 	_made.clear()
 	shown.clear()
 	_all.clear()
+	_seen_nodes.clear()
+	_shade_nodes.clear()
+	_flats = null
+	_stood = Vector3.INF
 	_boxes.clear()
 	_strips.clear()
 	_grid.clear()
@@ -214,7 +272,18 @@ var _holes := []
 
 # The same shader, which leaves out what `open` was told, or for a plain front all that `carved` and `homely` ask for: a test that is never true still makes a large program slower.
 func _worded(name: String, part := "") -> Shader:
-	var words := "shader_type spatial;" + ("\n#define ANKA_HOLES" if breaks else "") + ("\n#define ANKA_PLAIN" if plain else "") + ("\n#define ANKA_FITTED" if fitted else "") + ("\n#define " + part if part else "")
+	var words := "shader_type spatial;" \
+		+ ("\n#define ANKA_HOLES" if breaks else "") \
+		+ ("\n#define ANKA_PLAIN" if plain else "") \
+		+ ("\n#define ANKA_FITTED" if fitted else "") \
+		+ ("\n#define ANKA_LIVED" if lived and not plain else "") \
+		+ ("\n#define ANKA_SHOPS" if shops else "") \
+		+ ("\n#define ANKA_WEATHERED_PAINT" if weathered_paint else "") \
+		+ ("\n#define ANKA_DULL_GLASS" if dull_glass else "") \
+		+ ("\n#define ANKA_PANE_OCCLUSION" if occlude_panes else "") \
+		+ ("\n#define ANKA_LIVING_GUESTS" if living_guests else "") \
+		+ ("\n#define ANKA_CALM_STRIPS" if calm_strips else "") \
+		+ ("\n#define " + part if part else "")
 	var out := Shader.new()
 	out.code = FileAccess.get_file_as_string(HERE + name + ".gdshader").replace("shader_type spatial;", words).replace("#include \"", "#include \"" + HERE).replace(HERE + "res://", "res://")
 	return out
@@ -343,6 +412,7 @@ func _exit_tree() -> void:
 func materials() -> Array[ShaderMaterial]:
 	var all: Array[ShaderMaterial] = [_solid, _shell]
 	if apart: all.append_array([_panes, _blind])
+	if _flat.shader: all.append(_flat)
 	return all
 
 
@@ -385,6 +455,50 @@ func rooms(daylight := 1.0, tones := Vector3(0.5, 0.36, 0.14), floors := 0.0, ho
 func open_shops(share: float, bills := 0.0) -> void:
 	tell("anka_front_open", share)
 	tell("anka_front_bills", bills)
+
+
+## Share of shops open now and how bright their interior lamps burn (with `shops = true`, and `spill.gdshader`).
+func trading(open_share: float, lamp_energy := 0.0) -> void:
+	tell("anka_front_trading", open_share)
+	tell("anka_front_shop_lamp", lamp_energy)
+
+
+## True once shop signs have finished hanging (or headless / no signs in styles).
+func named() -> bool:
+	if DisplayServer.get_name() == "headless" or not _styles.get("signs"): return true
+	var rows = _solid.get_shader_parameter("anka_front_word_rows")
+	return rows != null and float(rows) > 0.0
+
+
+static func _short_f32(v: float) -> float: return PackedFloat32Array([v])[0]
+
+
+## The row in the list of shop signs worn by a strip with `seed_`, matching `anka_row()` in 32-bit float math.
+static func sign_row(seed_: float, rows: int) -> int:
+	if rows <= 0: return 0
+	var three := _short_f32(seed_ * 3.0)
+	return int(_short_f32(_short_f32(_short_f32(three - floorf(three)) * float(rows)) * _short_f32(0.9999)))
+
+
+## Indices of ground-floor shop strips (deep room behind glass or shutter, with sign hood or shop/storefront kind name).
+func shop_strips() -> PackedInt32Array:
+	var sells := PackedByteArray()
+	for name in index.get("kinds", []):
+		var kind: Dictionary = _styles.kinds[name]
+		sells.append(int(not kind.has("body") and float(kind.get("room", 4.5)) > 7.0 and kind.get("back", "glass") in ["glass", "shutter"] and (kind.get("hood_slot", "") == "sign" or "shop" in name or "storefront" in name)))
+	var out := PackedInt32Array()
+	for section in index.get("sections", []):
+		for i in range(int(section.strips[0]), int(section.strips[0] + section.strips[1])):
+			if sells[int(_records[i * FIELDS + 12])] and _records[i * FIELDS + 7] < 1.0: out.append(i)
+	return out
+
+
+## Transform at the foot of strip `i` under the middle of its opening (X along wall, Z outward).
+func strip_place(i: int) -> Transform3D:
+	var k: int = i * FIELDS
+	var kind: Dictionary = _styles.kinds[index.kinds[int(_records[k + 12])]]
+	var middle: float = (float(kind.get("left", 0.0)) + _records[k + 16] - float(kind.get("right", 0.0))) * 0.5
+	return Transform3D(Basis(Vector3.UP, atan2(_records[k + 2], _records[k + 10])), Vector3(_records[k + 3] + _records[k] * middle, _records[k + 7], _records[k + 11] + _records[k + 8] * middle))
 
 
 var _boards: SubViewport
@@ -491,7 +605,16 @@ func _rooms(folder: String) -> void:
 	for i in _trades.size():
 		scenes[i] = book.kinds.find(_trades[i])
 		var up: Array = UPPER.get(_trades[i], ["plain", 2])
-		uppers[i] = maxi(over.find(up[0]), 0) + 4 * int(up[1])
+		var over_name: String = str(up[0])
+		var ceil_kind: int = int(up[1])
+		if upper_walls.has(_trades[i]):
+			var ov = upper_walls[_trades[i]]
+			if ov is Array and ov.size() >= 2:
+				over_name = str(ov[0])
+				ceil_kind = int(ov[1])
+			else:
+				over_name = str(ov)
+		uppers[i] = maxi(over.find(over_name), 0) + 4 * ceil_kind
 	_roomy = PackedStringArray(book.kinds)
 	tell("anka_front_rooms", layers)
 	tell("anka_front_scene", scenes)
@@ -502,11 +625,24 @@ func _rooms(folder: String) -> void:
 ## People with faces in the rooms of goods(), after it. Those are drawn with a coarse crowd at 160 pixels a metre, which is enough across a road and not from the footway. `folder` holds for
 ## every kind of room KIND.near.bin and KIND.mid.bin, WebP with nothing round what stands there, 4.8 by 2.4 m like those of recipes/goods/rooms.py but of any size, all alike: the rows 1.5 and
 ## 3.2 m behind the pane. They are looked up in place of the others, so they cost their memory and no time. Says whether it took them: not if one is missing, nor on a plain look.
+## KIND.near.2.bin and KIND.mid.2.bin for every kind are a second company, and shops next door to each other never have the same one in front. counter.bin and counter.json are who stands at the
+## back wall: twelve pictures of 0.8 by 1.2 m in two rows, and for each kind [left and upper edge as shares of the back wall, the first of its pictures, how many].
 func guests(folder: String) -> bool:
 	if plain or _roomy.is_empty(): return false
 	var paths := []
 	for kind in _roomy: paths.append_array([folder.path_join(kind + ".near.bin"), folder.path_join(kind + ".mid.bin")])
 	if not paths.all(FileAccess.file_exists): return false
+	var second := paths.map(func(path): return path.trim_suffix(".bin") + ".2.bin")
+	var sets := 2 if second.all(FileAccess.file_exists) else 1
+	if sets == 2: paths.append_array(second)
+	var counters := PackedVector4Array()
+	var who = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("counter.json"))) if FileAccess.file_exists(folder.path_join("counter.json")) and FileAccess.file_exists(folder.path_join("counter.bin")) else null
+	if who is Dictionary:
+		for kind in _roomy.slice(0, 4):
+			var at: Array = who.get(kind, [0, 0, 0, 0])
+			counters.append(Vector4(at[0], at[1], at[2], at[3]))
+		counters.resize(4)
+		paths.append(folder.path_join("counter.bin"))
 	var layers := Pictures.layers(paths, func(): return paths.map(func(path):
 		var image := Image.new()
 		if image.load_webp_from_buffer(FileAccess.get_file_as_bytes(path)) != OK: return null
@@ -516,7 +652,60 @@ func guests(folder: String) -> bool:
 	if layers == null: return false
 	tell("anka_front_guests", layers)
 	tell("anka_front_guests_kinds", _roomy.size())
+	tell("anka_front_guests_sets", sets)
+	tell("anka_front_guests_counter", paths.size() - 1 if counters else -1)
+	if counters: tell("anka_front_counters", counters)
+	if living_guests and FileAccess.file_exists(folder.path_join("heads.json")):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("heads.json")))
+		_load_guest_heads(parsed, sets)
 	return true
+
+
+## Supply data-driven guest head positions for `living_guests = true`:
+## `rows` is an Array of up to 16 guest layers, each an Array of up to 4 `[u, v, facing_street]` entries
+## (where `facing_street` is 1.0 facing the street, 0.0 profile, or -1.0 absent).
+## `counter_head` is the head `[u, v, facing]` in a counter attendant cell (set z < 0 to keep counter staff still).
+func guest_heads(rows: Array, counter_head := Vector3(0.54, 0.52, 1.0)) -> void:
+	var table := PackedVector3Array()
+	table.resize(64)
+	table.fill(Vector3(0.0, 0.0, -1.0))
+	var row_count := mini(rows.size(), 16)
+	for r in row_count:
+		var entries = rows[r]
+		if not entries is Array:
+			continue
+		for k in mini(entries.size(), 4):
+			var h = entries[k]
+			if h is Vector3:
+				table[r * 4 + k] = h
+			elif h is Array and h.size() >= 3:
+				table[r * 4 + k] = Vector3(float(h[0]), float(h[1]), float(h[2]))
+	tell("anka_front_guest_heads", table)
+	tell("anka_front_guest_head_rows", row_count)
+	tell("anka_front_counter_head", counter_head)
+
+
+func _load_guest_heads(parsed: Variant, sets: int) -> void:
+	if parsed is Array:
+		guest_heads(parsed)
+		return
+	if not parsed is Dictionary:
+		return
+	var counter_head := Vector3(0.54, 0.52, 1.0)
+	if parsed.has("counter") and parsed.counter is Array and parsed.counter.size() >= 3:
+		counter_head = Vector3(float(parsed.counter[0]), float(parsed.counter[1]), float(parsed.counter[2]))
+	if parsed.has("rows") and parsed.rows is Array:
+		guest_heads(parsed.rows, counter_head)
+		return
+	# Map keyed by room trade name: {kind: {near: [...], mid: [...], near_2?: [...], mid_2?: [...]}}
+	var rows: Array = []
+	for s in sets:
+		var suffix := "" if s == 0 else "_2"
+		for kind in _roomy:
+			var entry: Dictionary = parsed.get(kind, {})
+			rows.append(entry.get("near" + suffix, []))
+			rows.append(entry.get("mid" + suffix, []))
+	guest_heads(rows, counter_head)
 
 
 ## How far years and rain show on the walls (0 to 1, a wet city up to 2), by a picture of streaks from an edge above. Dirty feet and streaks under roofs need the
@@ -842,7 +1031,7 @@ func _away(row: Dictionary, at: Vector3) -> float:
 ## Builds the nearest missing section on another thread, one at a time, and lets go of far ones.
 func follow(at: Vector3) -> void:
 	_step(at)
-	if _stale: _gather()
+	if _stale or (_spared and _moved(at)): _gather()
 
 
 func _step(at: Vector3) -> void:
@@ -871,6 +1060,7 @@ func _step(at: Vector3) -> void:
 
 
 func _cast(one: Dictionary) -> void:
+	if _spared: return
 	var on := _away(one.row, _shaded) < shade + 4.0
 	if together:
 		if one.throws != on:
@@ -910,7 +1100,7 @@ func fill(at: Vector3) -> void:
 		if _task >= 0: _finish()
 		_step(at)
 		if _task < 0: break
-	if _stale: _gather()
+	if _stale or (_spared and _moved(at)): _gather()
 
 
 ## Every kind of cell once, too small to see, before `at` for two pictures. Call it behind a curtain: the shader of rails, say, is otherwise made when the first balcony comes near, and a browser stood still for 1.3 s in the middle of a street.
@@ -936,8 +1126,9 @@ func rehearse(at: Vector3) -> void:
 		if is_instance_valid(node): node.queue_free()
 
 
-## A section's strips as cells: {mesh: buffer for a MultiMesh}. Runs on any thread.
+## A section's strips as cells: {mesh: buffer for a MultiMesh}, or stretches when `sparing` is enabled. Runs on any thread.
 func cells(row: Dictionary) -> Dictionary:
+	if _spared: return _spared_cells(row)
 	var out := {}
 	var upper: float = row.low[1] + tall if _boxed and together else INF
 	for run in _runs(row.strips):
@@ -975,6 +1166,15 @@ func _finish() -> void:
 
 
 func _show() -> void:
+	if _spared:
+		var all := 0
+		for part: Dictionary in _made.values():
+			for mesh in part.cells: all += part.cells[mesh].size() / FIELDS * _triangles(mesh % HIGH)
+		shown[_loading.id] = {"walls": _made.values(), "row": _loading, "triangles": all}
+		counted.near_triangles += all
+		_stale[0] = true
+		_made = {}
+		return
 	if together:
 		var all := 0
 		for mesh in _made: all += _made[mesh].size() / FIELDS * _triangles(mesh % HIGH)
@@ -1002,6 +1202,9 @@ func _show() -> void:
 
 # One MultiMesh for each shape, and a second one for those that throw no shadows.
 func _gather() -> void:
+	if _spared:
+		_gather_spared()
+		return
 	for mesh in _stale:
 		for throws in [true, false]:
 			var buffer := PackedFloat32Array()
@@ -1037,6 +1240,10 @@ func _gather() -> void:
 
 func _drop(id: String) -> void:
 	counted.near_triangles -= shown[id].triangles
+	if _spared:
+		shown.erase(id)
+		_stale[0] = true
+		return
 	if together:
 		for mesh in shown[id].parts: _stale[mesh % HIGH] = true
 		shown.erase(id)
@@ -1044,3 +1251,175 @@ func _drop(id: String) -> void:
 	counted.near_nodes -= shown[id].node.get_child_count()
 	shown[id].node.queue_free()
 	shown.erase(id)
+
+
+# Stretches of wall facing one way for `sparing` frustum/backface culling. Runs on any thread.
+func _spared_cells(row: Dictionary) -> Dictionary:
+	var out := {}
+	var upper: float = row.low[1] + tall if _boxed else INF
+	var ends := _ends(row)
+	for i in range(int(row.strips[0]), int(row.strips[0] + row.strips[1])):
+		var one := _records.slice(i * FIELDS, (i + 1) * FIELDS)
+		var right := Vector2(one[0], one[8])
+		var face := Vector2(one[2], one[10])
+		var middle := Vector2(one[3], one[11]) + right * one[16] * 0.5
+		var corner := not _goes_on(ends, one, true) or not _goes_on(ends, one, false)
+		var key := Vector4i(roundi(face.angle() / 0.17), floori(middle.dot(right) / _APART), floori(middle.dot(face) / 6.0), int(corner))
+		var part: Dictionary = out.get(key, {})
+		if part.is_empty():
+			part = {"cells": {}, "strips": PackedFloat32Array(), "low": Vector3.INF, "high": -Vector3.INF, "face": face, "before": INF, "corner": corner}
+			out[key] = part
+		part.strips.append_array(one)
+		part.before = minf(part.before, middle.dot(part.face))
+		var half := Vector3(absf(right.x), 0, absf(right.y)) * one[16] * 0.5 + Vector3.ONE * 2.0
+		part.low = part.low.min(Vector3(middle.x, one[7], middle.y) - half)
+		part.high = part.high.max(Vector3(middle.x, one[7] + one[14] * one[17], middle.y) + half)
+		var y := one[7]
+		var seed_ := one[19]
+		var said := int(one[15])
+		var mesh := _worn[int(one[12])]
+		for storey in int(one[14]):
+			one[7] = y + storey * one[17]
+			one[19] = fposmod(seed_ + storey * 0.61803, 1.0)
+			one[15] = said if storey == int(one[14]) - 1 else said & 255
+			var at := mesh + (HIGH if one[7] > upper else 0)
+			var rows: PackedFloat32Array = part.cells.get(at, PackedFloat32Array())
+			rows.append_array(one)
+			part.cells[at] = rows
+	return out
+
+
+func _ends(row: Dictionary) -> Dictionary:
+	var ends := {}
+	for i in range(int(row.strips[0]), int(row.strips[0] + row.strips[1])):
+		var at := i * FIELDS
+		var foot := Vector2(_records[at + 3], _records[at + 11])
+		for last in [false, true]:
+			var key := Vector2i(((foot + Vector2(_records[at], _records[at + 8]) * _records[at + 16] * float(last)) * 2.0).round())
+			if not ends.has(key): ends[key] = []
+			ends[key].append([last, Vector2(_records[at + 2], _records[at + 10])])
+	return ends
+
+
+static func _goes_on(ends: Dictionary, one: PackedFloat32Array, first: bool) -> bool:
+	var key := Vector2i(((Vector2(one[3], one[11]) + Vector2(one[0], one[8]) * one[16] * float(not first)) * 2.0).round())
+	for x in [-1, 0, 1]:
+		for y in [-1, 0, 1]:
+			for other in ends.get(key + Vector2i(x, y), []):
+				if other[0] == first and other[1].dot(Vector2(one[2], one[10])) > 0.995: return true
+	return false
+
+
+func _lens() -> Camera3D:
+	if watched == null or not watched.is_inside_tree(): return null
+	if watched is Camera3D: return watched as Camera3D
+	return watched.get_viewport().get_camera_3d()
+
+
+func _moved(at: Vector3) -> bool:
+	if index.is_empty(): return false
+	var lens := _lens()
+	if lens == null: return at.distance_to(_stood) > _STEP
+	return lens.global_position.distance_to(_stood) > _STEP or lens.global_basis.z.dot(_ahead) < _TURN or absf(_open(lens) - _wide) > 0.05
+
+
+func _open(lens: Camera3D) -> float:
+	var size := lens.get_viewport().get_visible_rect().size
+	var up := tan(deg_to_rad(lens.fov) * 0.5)
+	var across := up * size.x / maxf(size.y, 1.0)
+	var pitch := asin(clampf(absf(lens.global_basis.z.y), 0.0, 1.0))
+	var level := cos(pitch) - up * sin(pitch)
+	return PI if level < 0.15 else atan(across / level)
+
+
+func _gather_spared() -> void:
+	_stale.clear()
+	var lens := _lens()
+	var eye := lens.global_position if lens else _shaded if _shaded.is_finite() else Vector3.ZERO
+	_stood = eye
+	_ahead = lens.global_basis.z if lens else Vector3.ZERO
+	_wide = _open(lens) if lens else PI
+	var all_round := _wide + _SPARE > PI * 0.48
+	var way := -Vector2(_ahead.x, _ahead.z).normalized()
+	var left := way.rotated(PI * 0.5 - _wide - _SPARE)
+	var right := way.rotated(_wide + _SPARE - PI * 0.5)
+	var at := Vector2(eye.x, eye.z)
+	var seen := {}
+	var dark := {}
+	var flat := PackedFloat32Array()
+	var box := AABB(eye, Vector3.ZERO)
+	for one in shown.values():
+		for wall: Dictionary in one.walls:
+			var low: Vector3 = wall.low
+			var high: Vector3 = wall.high
+			var away := Vector2(maxf(maxf(low.x - at.x, at.x - high.x), 0.0), maxf(maxf(low.z - at.y, at.y - high.z), 0.0)).length()
+			if sparing and away > near + _STEP: continue
+			box = box.merge(AABB(low, high - low))
+			if away < shade + _STEP:
+				for mesh: int in wall.cells: if mesh < HIGH: _put_spared(dark, mesh, wall)
+			var middle := Vector2(low.x + high.x, low.z + high.z) * 0.5 - at
+			var reach := Vector2(high.x - low.x, high.z - low.z).length() * 0.5 + _STEP
+			if sparing and (not wall.corner and at.dot(wall.face) - wall.before < -_BEHIND - _STEP or not all_round and (middle.dot(left) < -reach or middle.dot(right) < -reach)):
+				flat.append_array(wall.strips)
+			else:
+				for mesh: int in wall.cells: _put_spared(seen, mesh, wall)
+	_lay_spared(_seen_nodes, seen, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	_lay_spared(_shade_nodes, dark, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+	if _flat.shader:
+		if _flats == null and flat.size():
+			_flats = _instances(_strip_quad(), flat, box, _flat)
+			_flats.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(_flats)
+		elif _flats:
+			_fill_spared(_flats, flat, box)
+	counted.near_nodes = (_seen_nodes.values() + _shade_nodes.values()).filter(func(n): return n.visible).size()
+
+
+static func _put_spared(into: Dictionary, mesh: int, wall: Dictionary) -> void:
+	var kind := mesh % HIGH
+	if not into.has(kind): into[kind] = []
+	into[kind].append([wall.cells[mesh], wall])
+
+
+func _lay_spared(nodes: Dictionary, rows: Dictionary, shade_: GeometryInstance3D.ShadowCastingSetting) -> void:
+	for mesh in nodes: if not rows.has(mesh): nodes[mesh].visible = false
+	for mesh: int in rows:
+		var buffer := PackedFloat32Array()
+		var low := Vector3.INF
+		var high := -Vector3.INF
+		for pair in rows[mesh]:
+			buffer.append_array(pair[0])
+			low = low.min(pair[1].low)
+			high = high.max(pair[1].high)
+		var box := AABB(low, high - low)
+		if nodes.has(mesh): _fill_spared(nodes[mesh], buffer, box)
+		else:
+			_wear(_kinds[mesh])
+			nodes[mesh] = _instances(_kinds[mesh], buffer, box, null)
+			nodes[mesh].cast_shadow = shade_
+			add_child(nodes[mesh])
+
+
+func _fill_spared(node: MultiMeshInstance3D, buffer: PackedFloat32Array, box: AABB) -> void:
+	node.visible = not buffer.is_empty()
+	if buffer.is_empty(): return
+	var many := node.multimesh
+	var count := buffer.size() / FIELDS
+	if many.instance_count < count: many.instance_count = count + count / 2 + 8
+	buffer.resize(many.instance_count * FIELDS)
+	many.buffer = buffer
+	many.visible_instance_count = count
+	many.custom_aabb = box
+	node.custom_aabb = box
+
+
+static func _strip_quad() -> ArrayMesh:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3(1, 1, 0), Vector3.UP])
+	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK])
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 2, 1, 0, 3, 2])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh

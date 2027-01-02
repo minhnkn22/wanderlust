@@ -24,6 +24,7 @@ data sheet, 47 of them in `sheets/`. Models are made with [tools/weapons](../../
 | `blast.gd` | Who is reached by a blast and how much cover helps, the pieces that a grenade throws, and whom a flash blinds |
 | `burst.gd`, `burst.gdshader` | How it looks: flash, fireball, dust, smoke that hides |
 | `blade.gd`, `swings.json` | Swings of knives, swords, clubs, poles and pairs: rows that chain, what they strike, guard and parry |
+| `bow.gd` | Hand bow (nock, draw, hold with sway & tiring, loose, let down) and crossbow winding/raising, flexed 3D rig, `people/controller.gd` archer contacts, and sticky retrievable arrows over `flight.gd` |
 | `flash.gd`, `flash.gdshader` | The flash at the muzzle and its light, for one frame |
 | `cases.gd` | Spent cases: thrown, falling, bouncing, lying there. One mesh for all, no bodies |
 | `dot.gdshader` | The glass of a red-dot sight. The dot lies on the bore's line wherever the eye is |
@@ -239,6 +240,29 @@ metre. What bursts has `fragments` {many, mass, speed, slows} and `pressure`, th
 Each script's head explains them. A launcher has `feed` and `throw`: its `Round` flies as a thrown item. Sheets also name sounds: `sound` (the shot or the bang),
 `shot` (a launcher's), `loop` (while smoke pours), and `behind` is a rocket's burst `away` metres behind the node `Vent`. What lies or sticks rides lifts and trucks. `thrown.drop(item)` when one is picked up or its smoke is over; above
 `thrown.most`, 64, the oldest dud or can that went off goes by itself, even if a can still smokes, but never one that can still go off, and `lost` says so. For a flash call `Blast.dazzle` and not `reach`. `burst.veil(eye, target)` says how much smoke hides.
+
+### Bow and crossbow draw (`bow.gd`)
+
+`bow.gd` reuses `weapons/flight.gd` (no second projectile system) and existing `weapons/sheets/*.json` sheets: pass `sheets/recurve_bow.json` for a hand bow (with published AMO/Park 2011/Kooi 1998 arrow mass, launch speed and G1 drag area) or `sheets/crossbow.json` for a wound crossbow.
+
+```gdscript
+const Bow := preload("res://addons/anka_world/weapons/bow.gd")
+var bow := Bow.new()
+add_child(bow)
+bow.setup(JSON.parse_string(FileAccess.get_file_as_string("res://addons/anka_world/weapons/sheets/recurve_bow.json")), shared_flight, ground)
+bow.ammo = 12
+person.seat = func() -> Dictionary: return bow.archer_pose(person, feet_pos, aim_dir, draw_weight)
+# Each tick: draw_input in [0, 1] (no key names)
+bow.step(dt, draw_input, aim_dir, space, wall_mask, [player_body.get_rid()], player_velocity, eye_pos)
+for a in bow.nearby_arrows(player_pos, 2.2): bow.pick_up(a)
+```
+
+- **Hand bow:** `nock()`, `begin_draw()`, `let_down()`, `loose()`, `cancel()`. Full draw drains `hold_stamina` over `hold_time` while tremor sway grows; exhaustion cleanly lets down (or looses if `on_exhaust = "loose"`). Releasing below `min_draw` lets down without wasting an arrow. Launch velocity follows `v_full * sqrt(draw * (1.25 - 0.25 * draw))`.
+- **Crossbow:** `wind()`, `raise(on)`, `loose()`, `cancel()`. Latches at full draw with zero arm tiring; refuses loose if unwound, still winding, or still raising while aiming (`require_raised`).
+- **Contacts, walls and pickup:** `archer_pose()` turns the archer progressively sideways so the left palm meets `grip_world()`, the right palm meets `nock_world()` and `arrow_nock_world()`, and the string/arrow clear chest and head. `safe_origin` prevents arrows from spawning through a wall in front of the archer; arrows stick into physics bodies (riding moving `AnimatableBody3D`/platforms) and `ground.blocks` walls (spatial near-cache for 4,000+ walls), and can be picked up via `nearby_arrows()` / `pick_up()`.
+- **Cost (Apple M2, Godot 4.7.2 headless, 6 alternating turns):** 52.9–57.8 µs/step (1 wall) and 66.6–70.4 µs/step (4,001 walls in `ground.blocks`) for draw/sway + `Flight` arrow + procedural bow/string mesh.
+- **Where arrows end.** In physics bodies, in `ground.blocks`, and on top of the floors and meshes of `ground.gd`, so that a place without physics keeps its arrows. The upright face of a ground mesh and the underside of a floor do not stop them: give those as blocks or physics. Twelve arrows in the air cost 0.27 ms a step, 0.56 ms in a district of 4,000 walls (16 ms before each had its own `near.gd`).
+- **Limits:** Procedural recurve stave/string/arrow visuals (swap or hide for bespoke meshes); right-handed archery stance only; arrow penetration depth is a single `embed_depth` scalar, not material-dependent. Verified in `tests/anka_bow.gd` (130 checks at sea level, `-400 m` and `+2000 m`, 20/60/144 Hz; worst bow-hand 2.06 mm, draw-hand/string/arrow 1.08 mm). Generalised from Veil `main` (`b904774bf96641cd735c638a4bce5ddfb75e11d7`: `game/player/bow.gd`, `game/watch/bolts.gd`).
 
 ### Hand weapons
 

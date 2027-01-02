@@ -22,6 +22,7 @@ signal bumped(closing: float)
 signal pulled_in(stop: Dictionary)
 signal rejoined
 signal pull_in_aborted(reason: String)
+signal cruise_changed(speed_mps: float, holding: bool)
 
 const Hulls := preload("hulls.gd")
 const Scooter := preload("../vehicles/scooter.gd")
@@ -159,6 +160,7 @@ func setup(on: Town, what: Dictionary) -> bool:
 	driver.pulled_in.connect(pulled_in.emit)
 	driver.rejoined.connect(rejoined.emit)
 	driver.pull_in_aborted.connect(pull_in_aborted.emit)
+	driver.cruise_changed.connect(cruise_changed.emit)
 	if not _shared_fleet:
 		fleet.drivers = what.get("drivers", Fleet.people("res://assets/people"))
 		add_child(fleet)
@@ -527,6 +529,28 @@ func rejoin(to := Vector3.INF) -> bool:
 ## Refuses or cancels an active pull-in while continuing assisted driving.
 func cancel_pull_in(resume_to := Vector3.INF) -> bool:
 	return seated and not in_flight() and driver.cancel_pull_in(resume_to)
+
+
+## Nudges cruise speed by `steps` increments of `driver.cruise_step` (m/s).
+func nudge_cruise(steps: int) -> float:
+	if not seated or in_flight(): return driver.cruise
+	return driver.nudge_cruise(steps)
+
+
+## Sets cruise speed directly in m/s (0 turns cruise off).
+func set_cruise(speed_mps: float, hold := true) -> float:
+	if not seated or in_flight(): return driver.cruise
+	return driver.set_cruise(speed_mps, hold)
+
+
+## Turns cruise off without braking.
+func clear_cruise() -> void:
+	driver.clear_cruise()
+
+
+## True when stopped clear of driving lanes (and within `radius` of `near_point` when finite).
+func is_pulled_over(near_point := Vector3.INF, radius := INF) -> bool:
+	return driver.is_pulled_over(near_point, radius)
 
 
 ## Drives to some place far off, for whoever only wants to look out of the window. False if no way leads anywhere.

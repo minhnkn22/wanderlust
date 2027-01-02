@@ -68,7 +68,7 @@ all in main`. Rooms into which nobody can walk from `start` are named, not refus
 
 Builders name roles, such as `joinery.dark`, and never a colour. A role is `{"class": ..., "base_rgb": [r, g, b]}` or `{"same_as": "metal.brass"}`. The
 class brings roughness and texture: `finishes.py` has all of them and a neutral default for every role. `finishes` on a fixture or a prop sends one of
-its slots to another role: `{"seat": "accent.red"}`. New roles begin with `accent.` or `textile.`.
+its slots to another role: `{"seat": "accent.red"}`. New roles begin with `accent.` or `textile.`, and every new role added to `finishes.py` is named in `CHANGELOG.md` so single-file consumers (`docs/SINGLE_FILES.md`) see it on upgrade.
 
 Plaster, stone, canvas, quilts and prints are drawn. **Wood and fine cloth come from scans**, and without them a drawn figure of the same colour
 stands in, which is told. For the real ones:

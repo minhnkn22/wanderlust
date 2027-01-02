@@ -33,6 +33,7 @@ const FORGET := 120.0
 
 class Close:
 	var actor: Node3D
+	var figure: Node3D
 	var plain: Mesh
 
 	func show(one: Standing, detailed: bool) -> void:
@@ -43,7 +44,7 @@ class Close:
 		one.mesh = null if detailed else plain
 		actor.visible = detailed
 		actor.process_mode = Node.PROCESS_MODE_INHERIT if detailed else Node.PROCESS_MODE_DISABLED
-		if detailed: actor.snap()
+		if detailed: figure.snap()
 
 var _arrival := 0
 
@@ -146,7 +147,8 @@ func _dress(one: Standing, key: String, library, batch: int) -> void:
 	var wanted: Dictionary = _wanted[key]
 	loading = true
 	await library.prepare(wanted.look)
-	var actor = library.person(wanted.look)
+	var spawned: bool = library.has_method("spawn")
+	var actor = library.spawn(wanted.look) if spawned else library.person(wanted.look)
 	if batch != _batch:
 		if actor: actor.free()
 		if library != _book or (_close.is_empty() and not loading): library.forget()
@@ -160,15 +162,17 @@ func _dress(one: Standing, key: String, library, batch: int) -> void:
 	var detail := Close.new()
 	detail.plain = one.mesh
 	detail.actor = actor
+	detail.figure = actor.figure if spawned else actor
 	_close[key] = detail
-	# The animated person faces +Z, the standing one -Z. Both origins are on the ground.
-	actor.rotation.y = PI
-	actor.walks = false
-	actor.floor_at = _ground.bind(one.position.y)
+	# Old libraries hand back the +Z figure itself.
+	if not spawned:
+		actor.rotation.y = PI
+		actor.walks = false
+	detail.figure.floor_at = _ground.bind(one.position.y)
 	actor.process_mode = Node.PROCESS_MODE_DISABLED
 	actor.visible = false
 	one.add_child(actor)
-	actor.mingle(wanted.group, "Listen" if wanted.group == "talk" else "Idle")
+	detail.figure.mingle(wanted.group, "Listen" if wanted.group == "talk" else "Idle")
 
 
 # Feet can land on different heights. By a ledge or a missing ground tile use the centre's height.

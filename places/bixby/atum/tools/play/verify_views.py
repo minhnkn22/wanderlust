@@ -26,15 +26,22 @@ def sample_luma(image):
     return count, total / count
 
 
+def check_image(image, name):
+    """Refuse a blank (all/nearly all black) or flat (single-colour) picture."""
+    pixels = image.convert("L")
+    black = pixels.histogram()[0] / (image.width * image.height)
+    low, high = pixels.getextrema()
+    if black >= .99 or low == high:
+        raise ValueError(f"{name} blank or flat frame")
+    return black, low, high
+
+
 def verify_view(image, lab, name):
     stats = lab["display"]
     if list(image.size) != lab["pixels"]:
         raise ValueError(f"{name} unexpected size")
-    pixels = image.convert("L")
-    black = pixels.histogram()[0] / (image.width * image.height)
-    low, high = pixels.getextrema()
-    if (black >= .99 or low == high
-            or not 0 <= stats["black_fraction"] < .99
+    check_image(image, name)
+    if (not 0 <= stats["black_fraction"] < .99
             or not 0 < stats["mean_y"] < 255
             or not 0 <= stats["p5_y"] < stats["p95_y"] <= 255):
         raise ValueError(f"{name} blank or flat frame")
@@ -74,6 +81,29 @@ def verify(manifest, folder, require=()):
         if twin != name:
             raise ValueError(f"{name} is the same picture as {twin}")
     return len(expected)
+
+
+def verify_folder(folder, manifest=None, require=(), allow_empty=False):
+    """Verify every picture in `folder`. Uses manifest+metrics.json when present, else checks every PNG."""
+    folder = Path(folder)
+    if not folder.is_dir():
+        raise ValueError(f"Pictures folder does not exist: {folder}")
+    if manifest is not None:
+        return verify(Path(manifest), folder, require)
+    auto_manifest = folder / "views.json"
+    if auto_manifest.is_file() and (folder / "metrics.json").is_file():
+        return verify(auto_manifest, folder, require)
+    pngs = sorted(p for p in folder.rglob("*.png") if p.is_file())
+    if not pngs:
+        if allow_empty:
+            return 0
+        raise ValueError(f"No PNG pictures were written to {folder}")
+    for path in pngs:
+        rel = path.relative_to(folder).as_posix()
+        with Image.open(path) as source:
+            image = source.convert("RGB")
+        check_image(image, rel)
+    return len(pngs)
 
 
 if __name__ == "__main__":

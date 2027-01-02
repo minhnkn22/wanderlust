@@ -2,7 +2,8 @@ extends Node
 # Somebody who can be hit: rocks, steps to catch the fall, falls, gets up the way they lie, limps, dies. Stands on a pinned copy of
 # godot-active-ragdoll in `ragdoll/`. Nothing is random and nobody is hurt here: the game says who limps, who dies and who stays down.
 #
-#   var body := Body.new(who, skeleton, load(".../clips.res"))     who: a CharacterBody3D with the skeleton somewhere under it, facing +Z
+#   var body := Body.new(who, skeleton, load(".../clips.res"))     who: a CharacterBody3D with the skeleton somewhere under it, facing +Z.
+#                                                                 If it faces elsewhere, say so: Body.new(who, skeleton, clips, {}, Vector3.FORWARD)
 #   who.add_child(body)
 #   func _physics_process(dt): body.go(want, dt)                   want: metres a second. It walks, stumbles and plays the clips
 #   body.hit(place, way, newton_seconds)                           a bullet 3 to 12, a punch 10 to 30, a shove 60 to 200
@@ -28,6 +29,7 @@ enum {STANDS, LIES, RISES, DEAD}
 static var _fitted := {} # library and skeleton's name -> the clips
 var state := STANDS
 var who: CharacterBody3D
+var front := Vector3.BACK # where the character looks, in its own space. The skeleton under it has to look there too
 var skeleton: Skeleton3D
 var ragdoll: Ragdoll
 var player := AnimationPlayer.new()
@@ -65,8 +67,9 @@ var _roll := {} # get-up clip -> how the pelvis lies when it starts
 
 
 # `radii`: metres of the capsules by bone, where the body is not of common build.
-func _init(of: CharacterBody3D, on: Skeleton3D, clips: AnimationLibrary, radii := {}) -> void:
+func _init(of: CharacterBody3D, on: Skeleton3D, clips: AnimationLibrary, radii := {}, looks := Vector3.BACK) -> void:
 	who = of
+	front = looks
 	skeleton = on
 	skeleton.motion_scale = skeleton.get_bone_global_rest(skeleton.find_bone("Hips")).origin.y
 	player.add_animation_library("", fitted(clips, String(skeleton.name)))
@@ -264,6 +267,9 @@ func rise() -> bool:
 	_quicker.tween_property(player, "speed_scale", 1.0, 0.5).set_ease(Tween.EASE_IN)
 	_rise_left = clip.length + 0.35
 	_rise_long = _rise_left
+	# What the ragdoll follows is the pose of the picture before, on two feet, seen from where the character is now. More than a metre off, it would take
+	# the whole body there for a tick. Without a pose it waits for the next one.
+	ragdoll._target_mod.targets.clear()
 	ragdoll.get_up(_rise_left, 0.35)
 	return true
 
@@ -357,7 +363,7 @@ func go(want: Vector3, dt: float) -> void:
 	_going = flat + _step
 	who.velocity -= _step
 	if want.length() > 0.1 and not ragdoll.stumbling():
-		who.rotation.y = lerp_angle(who.rotation.y, atan2(want.x, want.z), 1.0 - exp(-10.0 * dt))
+		who.rotation.y = lerp_angle(who.rotation.y, atan2(want.x, want.z) - atan2(front.x, front.z), 1.0 - exp(-10.0 * dt))
 	_walk()
 	if ragdoll.is_puppet() and _calm > CALM and not ragdoll.stumbling() and ragdoll.drift().length() < 0.03: _rest(dt)
 
@@ -370,7 +376,7 @@ func _walk() -> void:
 		return
 	var clip := limp if limp and player.has_animation(limp) else "Run" if speed > 2.2 else "Walk"
 	play(clip)
-	var ahead := _going.dot(who.global_basis.z) >= -0.05
+	var ahead := _going.dot(who.global_basis * front) >= -0.05
 	player.speed_scale = clampf(speed / maxf(player.get_animation(clip).get_meta("speed", 1.4), 0.1), 0.4, 2.0) * (1.0 if ahead else -1.0)
 
 
@@ -406,6 +412,38 @@ func _rest(dt: float) -> void:
 	if ragdoll.simulator.influence > 0.0: return
 	ragdoll.puppet(false)
 	_unhide()
+
+
+## Public helper for external hosts (such as fighting/host.gd) to blend out a puppet ragdoll.
+func settle_puppet(dt: float) -> void:
+	if ragdoll and ragdoll.is_puppet():
+		_rest(dt)
+
+
+## Cleanly stops ragdoll physics and removes every helper node added to `skeleton`,
+## restoring `who`'s collision layer and metadata so a borrowed person can leave a fight.
+func detach() -> void:
+	if ragdoll:
+		if is_instance_valid(skeleton) and skeleton.skeleton_updated.is_connected(ragdoll._on_skeleton_updated):
+			skeleton.skeleton_updated.disconnect(ragdoll._on_skeleton_updated)
+		ragdoll.stop()
+	_stop_rising()
+	if is_instance_valid(flinch):
+		flinch.stop()
+	_unhide()
+	if is_instance_valid(who):
+		if who.has_meta("reacting") and who.get_meta("reacting") == self:
+			who.remove_meta("reacting")
+		if Blow.feeler(who) == self:
+			who.remove_meta(Blow.FEELS)
+	if is_instance_valid(skeleton):
+		for node in [flinch, _shown, ragdoll.simulator if ragdoll else null, ragdoll._target_mod if ragdoll else null, ragdoll._lean_mod if ragdoll else null, skeleton.get_node_or_null("BoneLengthGuard"), ragdoll]:
+			if is_instance_valid(node):
+				if node.get_parent(): node.get_parent().remove_child(node)
+				node.queue_free()
+	ragdoll = null
+	if get_parent(): get_parent().remove_child(self)
+	queue_free()
 
 
 func _stand() -> void:

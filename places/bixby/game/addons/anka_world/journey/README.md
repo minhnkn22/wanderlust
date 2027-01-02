@@ -130,7 +130,7 @@ host.resume()
 host.dispose()
 ```
 
-Every waiting word (`near`, `press`, `talk`, `barks`, `rest`, `later`) returns `false` if `clear()` ended the run or the step changed meanwhile. `clear()` also removes only spots under `spot_prefix` (default `"step."`) and wakes parked coroutines immediately.
+Every waiting word (`near`, `press`, `talk`, `barks`, `rest`, `later`) returns `false` if `clear()` ended the run or the step changed meanwhile. `clear()` also removes only spots under `spot_prefix` (default `"step."`) and wakes parked coroutines immediately. Registering `"kind:<kind>"` (such as `"kind:use"`, `"kind:talk"`, `"kind:choice"`) handles any step with that `kind` unless an explicit `"stop/step"` or `"step"` handler is registered.
 
 ## Cost and limits
 

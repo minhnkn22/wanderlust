@@ -439,7 +439,7 @@ func base(x: float, z: float) -> float:
 
 
 func floor_height_at(p: Vector3) -> float:
-	var y := height(floors, p)
+	var y := super.floor_height_at(p)
 	if not is_nan(y): return y
 	if rooms:
 		var one := _room(p.x, p.z, p.y)

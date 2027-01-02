@@ -23,6 +23,7 @@ varying flat ivec3 v_what;    // slot, palette, kind
 varying flat float v_seed;
 varying vec2 v_along;         // metres along the wall and up
 varying vec3 v_world;
+varying flat int v_beside;      // which shop of its row this is
 varying flat ivec2 v_near;     // the word of what stands beside this cell, and 1 where it throws no shadow of its own
 varying float v_sunny;
 varying vec3 v_hung;
@@ -42,6 +43,7 @@ void vertex() {
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_along = vec2(dot(v_world - vec3(anka_front_zero.x, 0.0, anka_front_zero.y), along), v_world.y);
 	v_near = ivec2(int(COLOR.a + 0.5), 0);
+	v_beside = int(floor(dot(MODEL_MATRIX[3].xyz - vec3(anka_front_zero.x, 0.0, anka_front_zero.y), along) / max(size.x, 0.1) + 0.5));
 	if (last.z < 0.5) {
 		// Cells far from the eye are drawn by the shell.
 		vec3 foot = (MODEL_MATRIX * vec4(size.x * 0.5, 0.0, 0.0, 1.0)).xyz;
@@ -89,7 +91,7 @@ void fragment() {
 			ALBEDO = vec3(0.0);
 			SPECULAR = 0.0;
 			ROUGHNESS = 1.0;
-			EMISSION = anka_shop(v_cell.xy, d, vec3(v_size.xy, t4.w), v_seed, max(anka_front_lit * t6.z, 0.0) + step(0.02, anka_front_lit) * 0.6, t9.w, pixel) * mix(1.25, 0.6, smoothstep(0.02, 0.3, anka_front_lit));
+			EMISSION = anka_shop(v_cell.xy, d, vec3(v_size.xy, t4.w), v_seed, max(anka_front_lit * t6.z, 0.0) + step(0.02, anka_front_lit) * 0.6, t9.w, pixel, v_beside) * mix(1.25, 0.6, smoothstep(0.02, 0.3, anka_front_lit));
 		}
 	} else if (HAS_WALLS && slot == 18) {
 		ALBEDO = vec3(0.70, 0.70, 0.68);
@@ -114,7 +116,7 @@ void fragment() {
 		// Pots, cloths, leaves and blinds, each in a colour of its own.
 		float piece = slot == 26 ? 0.0 : floor(v_cell.x / 0.31 + 0.5);
 		float a = anka_dice(vec2(v_seed * 389.0 + piece, 2.0)), b = anka_dice(vec2(v_seed * 389.0 + piece, 7.0));
-		vec3 c = slot == 23 ? mix(vec3(0.36, 0.15, 0.08), vec3(0.42, 0.41, 0.38), step(0.55, a)) : (slot == 25 ? mix(vec3(0.045, 0.11, 0.03), vec3(0.13, 0.22, 0.05), a) * (0.7 + 0.6 * b) : (slot == 26 ? mix(vec3(0.36, 0.27, 0.15), vec3(0.16, 0.26, 0.22), step(0.6, a)) : mix(vec3(a, b, anka_dice(vec2(v_seed * 389.0 + piece, 12.0))) * 0.45 + 0.03, vec3(0.62, 0.61, 0.58), step(0.6, b))));
+		vec3 c = slot == 23 ? mix(vec3(0.36, 0.15, 0.08), vec3(0.42, 0.41, 0.38), step(0.55, a)) : (slot == 25 ? mix(vec3(0.045, 0.11, 0.03), vec3(0.13, 0.22, 0.05), a) * (0.7 + 0.6 * b) : (slot == 26 ? anka_blind(a, b) : mix(vec3(a, b, anka_dice(vec2(v_seed * 389.0 + piece, 12.0))) * 0.45 + 0.03, vec3(0.62, 0.61, 0.58), step(0.6, b))));
 		if (slot == 26) c *= mix(0.88, 0.7 + 0.3 * smoothstep(0.0, 0.4, fract(v_cell.y / 0.035)), 1.0 - smoothstep(0.01, 0.03, pixel));
 		if (slot == 24) c *= 0.82 + 0.18 * sin(v_cell.x * 46.0 + v_seed * 60.0);
 		ALBEDO = c;
@@ -123,7 +125,11 @@ void fragment() {
 	} else if (HAS_WALLS && slot == 19) {
 		vec4 lamp = texelFetch(anka_front_paint, ivec2(19, palette), 0);
 		ALBEDO = vec3(0.6);
+#ifdef ANKA_CALM_STRIPS
+		EMISSION = lamp.rgb * mix(min(lamp.a, anka_front_strip_near), lamp.a, smoothstep(0.03, 0.3, pixel)) * mix(0.45, 1.0, abs(dot(n, VIEW))) * anka_front_show;
+#else
 		EMISSION = lamp.rgb * lamp.a * anka_front_show;
+#endif
 	} else if (HAS_PANES && slot == 10) {
 		vec3 T = normalize((VIEW_MATRIX * vec4(v_right, 0.0)).xyz);
 		vec3 d = vec3(-dot(VIEW, T), -dot(VIEW, up), dot(VIEW, n));
@@ -133,7 +139,10 @@ void fragment() {
 		vec2 fold = t9.x > 0.0 ? anka_facet(v_along, t9.x, t9.yz) : vec2(0.0);
 		bool dark = v_cell.y < t0.z + t7.x && t7.x > 0.0;
 		float share = anka_front_lit * t6.z * texelFetch(anka_front_paint, ivec2(15, palette), 0).r * anka_floor_in(v_along - v_cell.xy + v_size.xy * 0.5);
-		vec3 room = t4.w > 7.0 ? anka_shop(v_cell.xy, d, vec3(v_size.xy, t4.w), v_seed, share, t9.w, pixel) : anka_room(v_cell.xy, d, vec3(v_size.xy, t4.w), v_seed, share, texelFetch(anka_front_paint, ivec2(15, palette), 0).a, vec2(min(t0.x, t0.y) + min(t2.x, t2.y), t0.w + t2.w), pixel, hung);
+#ifdef ANKA_SHOPS
+		if (t6.z > 1.35) share = max(share, anka_front_trading);
+#endif
+		vec3 room = t4.w > 7.0 ? anka_shop(v_cell.xy, d, vec3(v_size.xy, t4.w), v_seed, share, t9.w, pixel, v_beside) : anka_room(v_cell.xy, d, vec3(v_size.xy, t4.w), v_seed, share, texelFetch(anka_front_paint, ivec2(15, palette), 0).a, vec2(min(t0.x, t0.y) + min(t2.x, t2.y), t0.w + t2.w), pixel, hung);
 		hung *= anka_through(tint) * 0.55 * float(!dark);
 		// A mirror as strong as the glass and its coating are, seen straight on. What passes comes back from the room.
 		float mirror;
@@ -141,10 +150,19 @@ void fragment() {
 		vec2 pane = floor(vec2((v_cell.x - t0.x) / max((v_size.x - t0.x - t0.y) / max(t3.x, 1.0), 0.3), dark ? 1.0 : 0.0)) + v_seed * 97.0;
 		vec2 hangs = (vec2(anka_dice(pane), anka_dice(pane + 3.0)) - 0.5) * 0.03;
 		float ground = anka_field_far_frame.z > 0.0 ? anka_field(v_world).w : 0.0;
-		vec3 street = anka_pane_at(d, vec2(v_along.x, v_world.y - ground), tint.a, v_seed, anka_front_afar > 0.0 ? anka_lamplight(v_world, CAMERA_POSITION_WORLD) : vec3(0.0), v_world, wall_right, wall_out, ground, hangs, mirror);
+		vec3 street = anka_pane_at(d, vec2(v_along.x, v_world.y - ground), anka_sort(tint.a, v_seed, v_what.z), v_seed, anka_front_afar > 0.0 ? anka_lamplight(v_world, CAMERA_POSITION_WORLD) : vec3(0.0), v_world, wall_right, wall_out, ground, hangs, mirror);
 		ALBEDO = vec3(mirror);
+#ifdef ANKA_PANE_OCCLUSION
 		METALLIC = 1.0;
+		AO = clamp(mirror / max(tint.a, 1e-3), 0.0, 1.0);
+#else
+		METALLIC = 1.0;
+#endif
+#ifdef ANKA_SHOPS
+		EMISSION = street + (dark ? anka_front_outside * tint.rgb * 0.03 : room * (t4.w > 7.0 ? anka_shop_glass(tint) : anka_through(tint)));
+#else
 		EMISSION = street + (dark ? anka_front_outside * tint.rgb * 0.03 : room * anka_through(tint));
+#endif
 		vec4 t10 = texelFetch(anka_front_kinds, ivec2(10, v_what.z), 0), t11 = texelFetch(anka_front_kinds, ivec2(11, v_what.z), 0);
 		EMISSION += anka_led(v_along, t10.zw, t11.w, pixel, palette);
 		NORMAL = normalize(n + T * (fold.x + hangs.x) + up * (fold.y + hangs.y));
@@ -224,6 +242,7 @@ void fragment() {
 			v_sunny = reached.x;
 			AO *= reached.y;
 		}
+		if (anka_canyon_shade.x > 0.0 && (anka_field_far_frame.z > 0.0 || anka_field_near_frame.z > 0.0)) EMISSION += ALBEDO * AO * anka_canyon_back(v_world, (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
 		if (anka_field_far_frame.z > 0.0 || anka_field_near_frame.z > 0.0) AO *= anka_field_wall(v_world, (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz).x;
 		if (anka_front_dusk > 0.0) AO *= anka_dusk(dot(n, up), v_world.y - (anka_field_far_frame.z > 0.0 ? anka_field(v_world).w : 0.0));
 		AO_LIGHT_AFFECT = 0.0;
@@ -241,6 +260,10 @@ void light() {
 	vec3 half_ = normalize(LIGHT + VIEW);
 	float a = ROUGHNESS * ROUGHNESS, nh = clamp(dot(NORMAL, half_), 0.0, 1.0), k = nh * nh * (a * a - 1.0) + 1.0;
 	float g = 1.0 - clamp(dot(LIGHT, half_), 0.0, 1.0), f = 0.04 + 0.96 * g * g * g * g * g;
+#ifdef ANKA_DULL_GLASS
+	SPECULAR_LIGHT += LIGHT_COLOR * lit * (min(a * a / (PI * k * k), 40.0) * f * 0.25 * step(0.001, SPECULAR_AMOUNT) + (HAS_PANES ? v_hung / PI : vec3(0.0)));
+#else
 	SPECULAR_LIGHT += LIGHT_COLOR * lit * (min(a * a / (PI * k * k), 40.0) * f * 0.25 + (HAS_PANES ? v_hung / PI : vec3(0.0)));
+#endif
 }
 #endif

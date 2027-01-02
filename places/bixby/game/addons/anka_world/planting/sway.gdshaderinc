@@ -22,8 +22,13 @@ vec2 anka_share(vec3 root) {
 
 // The form that comes takes exactly the pixels which the one that goes gives up.
 bool anka_mine(vec2 share, vec2 pixel) {
+#ifdef ANKA_TEMPORAL_DITHER
+	float d = 0.5 + (anka_dither(pixel) - 0.5) * max(anka_dither_calm, 0.3);
+	return share.x > d && share.y <= d;
+#else
 	float d = anka_dither(pixel);
 	return share.x > d && share.y <= d;
+#endif
 }
 
 // The same dice for the same plant wherever the world's zero lies.

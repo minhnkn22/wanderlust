@@ -85,7 +85,29 @@ scene from who stands where and what they say:
   holding consecutive lines by the same speaker on one shot to avoid jump cuts.
   All cameras stay on one side of the 180-degree line, frame faces by each
   person's `eye` height (sitting, standing or mounted) with eyes in the upper
-  part, and add `eyes` gaze marks.
+  part, and add `eyes` gaze marks. Each `cam` names in `faces` who has to be in
+  it: everybody for the wide shot, the speaker for the others.
+
+## Narrow pictures
+
+Talks are framed for a wide picture. A picture narrower than `FRAMED` (1.3 wide
+to 1 high, such as a phone that stands at 0.46) is framed again for each shot,
+line and shape, in `_fit()`, and only when a `cam` has `faces`:
+
+1. As made, if every face with its head and shoulders is inside the picture
+   (`sees(eye, look, fov, shape, points)`).
+2. Further back along the same line of sight, by 1.15 to `BACK_MOST` (1.6)
+   times the distance, if that is enough and no wall is in the way.
+3. Otherwise the one who speaks alone, from the side of the line where the
+   camera was, far enough for the shoulders (at least `ALONE`, 1.9 m), with the
+   eyes in the upper third. The next line of someone else is their own shot.
+
+The decision is kept for the whole shot and line, so nothing jumps while it is
+seen. A narrow picture has no bars: they close a picture of `FRAMED` or wider,
+as before. `aspect()` is the shape of the camera's viewport. Authored shots
+without `faces` are drawn as written at every shape. `camera/view.gd` still
+blends from the game's camera for its first half second, and that move is not
+framed again.
 
 ## Example
 
@@ -128,4 +150,9 @@ and `aim(camera, focus, strength)`.
 - Checked headlessly in `tests/anka_staging.gd` and `tests/anka_scenes.gd`
   (two invented settings: a narrow kitchen with unlike heights, a wall and two
   languages; three people on a hillside with one on horseback, hurried and
-  skipped).
+  skipped). `_test_shapes` plays both at six shapes of window, from 2560 by
+  1080 to 195 by 422, and checks at every tenth of a second that whoever speaks
+  is in the picture, that a shot of several shows all of them unless it shows
+  one speaker alone, and that nothing is framed again at 16 by 9.
+- Framing again costs one to five `sees()` tests of five points per face when
+  a shot, a line or the shape changes, and nothing in the frames between.

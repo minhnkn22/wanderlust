@@ -732,7 +732,7 @@ func _respond_to_hit(bone_name: StringName, impulse: Vector3, unpin: float, bala
 			if n == b or (_descends(n, b) and not struck_root):
 				_hold[n] = maxf(float(_hold.get(n, 0.0)), _t + hold)
 			_tone_mul[n] = minf(_tone_mul[n], maxf(1.0 - k * 0.85, spine_brace if trunk and _group[n] == "spine" else 0.0))
-	var bal := balance if balance >= 0.0 else {"legs": 0.85, "spine": 0.7, "head": 0.3, "arms": 0.1}.get(g, 0.3)
+	var bal: float = balance if balance >= 0.0 else {"legs": 0.85, "spine": 0.7, "head": 0.3, "arms": 0.1}.get(g, 0.3)
 	var root := _root_name()
 	_pin_mul[root] = minf(_pin_mul[root], 1.0 - bal)
 	if bal > 0.5:

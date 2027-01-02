@@ -46,6 +46,9 @@ uniform float loose = 0.0;
 uniform vec3 swing = vec3(0.0);
 // How far clothing tucks in under a garment laid over it, metres.
 uniform float tuck = 0.008;
+// A helmet shell in skeleton space (inverse ellipsoid transform) that presses grown hair underneath.
+uniform float covered = 0.0;
+uniform mat4 shell = mat4(1.0);
 // In a car or a small cabin: set the openings of windows.gdshaderinc, the
 // way from the world into their space, the light on level white outside,
 // and what the cabin itself passes on. anka_windows = 0 is the open air.
@@ -67,8 +70,17 @@ varying vec3 anka_misc;    // open share of the sky, how sure the strands are,
 void vertex() {
 	VERTEX -= NORMAL * COLOR.a * tuck;
 	if (grown) {
-		vec3 drift = (inverse(mat3(MODEL_MATRIX)) * swing) * COLOR.b;
+		vec3 drift = (inverse(mat3(MODEL_MATRIX)) * swing) * COLOR.b * (1.0 - covered);
 		VERTEX += drift - NORMAL * min(dot(drift, NORMAL), 0.0);
+		if (covered > 0.001) {
+			vec3 in_shell = (shell * vec4(VERTEX, 1.0)).xyz;
+			float dist_shell = length(in_shell);
+			float cap_mask = smoothstep(-0.18, 0.08, in_shell.y);
+			if (dist_shell > 0.92 && cap_mask > 0.0) {
+				vec3 pressed = in_shell * (mix(dist_shell, 0.92, cap_mask * covered) / dist_shell);
+				VERTEX = (inverse(shell) * vec4(pressed, 1.0)).xyz;
+			}
+		}
 	}
 	anka_place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }

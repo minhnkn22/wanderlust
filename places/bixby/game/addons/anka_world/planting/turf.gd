@@ -89,7 +89,7 @@ func _go_on() -> void:
 
 # The lawns of the next square. True if there are any.
 func _map(lay: bool) -> bool:
-	var out: Image
+	var out: Image = null
 	var there := {}
 	var low := (_next / _size).floor()
 	var high := ((_next + Vector2.ONE * WIDE) / _size).floor()
