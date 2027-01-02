@@ -211,9 +211,10 @@ func hear(dt: float) -> void:
 	for id in _game.shells:
 		var shell = _game.shells[id]
 		if not shell.has_door(): continue
-		var open: bool = shell.door_open()
-		if _door.has(id) and _door[id] != open: voices.play("door_open" if open else "door_shut", 58.0, shell.anchors.get("door"), &"Master")
-		_door[id] = open
+		for dkey in shell.door_positions():
+			var open: bool = shell.door_open(dkey)
+			if _door.has(dkey) and _door[dkey] != open: voices.play("door_open" if open else "door_shut", 58.0, shell.door_positions()[dkey], &"Master")
+			_door[dkey] = open
 
 
 ## One sound at the ear or at a point: a till, a cup.

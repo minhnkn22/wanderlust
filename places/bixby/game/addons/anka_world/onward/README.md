@@ -32,6 +32,14 @@ Tell them the light with every change of the hour, `road.light(sky + sun * 0.3, 
 
 `later.gd` brings files after the game has begun, the nearest first, from a folder beside the page. What lies in the game is handed over at once, so an app and a page share the lines that ask. Reading takes all that has come in a frame: Godot's own 64 kB a frame are 2 MB a second at 30 frames, whatever the line can do. `later.cancel(path)` drops an unneeded request, and `Later.clear_dir(path)` truncates and removes a disposable staging folder so Emscripten MEMFS reclaims its buffers immediately.
 
+A road that comes in pieces ends where the line does. `later.keep_ahead(paths)` has the page fetch what lies further on while nobody waits for anything, one file at a time and after a calm second (`later.calm`), into the browser's own store and not into the game's memory. `road.files_ahead(id, step, count)` names the files of the next stretches (`Road.needed(manifest[id])` those of a detailed road that is not open yet), and `later.kept(paths)` counts those the browser has. Tell it again as one drives:
+
+```gdscript
+later.keep_ahead(road.files_ahead(road.here.id, step, 24))     # every few seconds, or at each new stretch
+```
+
+Asking for a kept file later brings it from the store, also without a line. That needs the page's `courier.js` of the same version and a server that marks the files as immutable, as `serve.mjs` does of what `publish.mjs` has laid out. Twenty-four surveyed stretches of 3.5 km are about 15 MB. A detailed one can be 50 MB, so two of them do. `later.silent()` says for how many seconds nothing has come although something failed: show that to somebody who stands at the end of the road.
+
 ## Threadless browsers (`incremental` and `manifest.json`)
 
 A failed read consumes the download. `failed_stretch(id)` then stays true and background loading skips it until the game calls `bring(id)` again. A fresh request clears the failure. The current stretch stays playable.

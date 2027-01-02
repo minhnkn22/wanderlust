@@ -22,7 +22,7 @@ var service_stops := []
 var _services_by_stretch := {}
 
 var active_scene := ""
-var traveller_name := "traveller"
+var traveller_name := "traveler"
 var photos := 0
 
 var hour: float:
@@ -412,7 +412,7 @@ func open_dict(parsed: Dictionary, venue_map: Dictionary) -> bool:
 
 func reset() -> void:
 	var start: Dictionary = data.get("start", {})
-	traveller_name = str(start.get("name", "traveller"))
+	traveller_name = str(start.get("name", "traveler"))
 	trip.configure(data.get("trip", {}))
 	if start.has("hour"):
 		trip.hour = float(start.hour)

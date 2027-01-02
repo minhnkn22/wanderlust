@@ -2,7 +2,7 @@
   "id": "sf/golden-gate",
   "kind": "hotel",
   "name": "Golden Gate Hotel",
-  "staff": "Ellis",
+  "staff": "Front desk",
   "guest_print": "julia-pfeiffer",
   "address": "775 Bush Street",
   "area": "Bush Street",
@@ -13,7 +13,7 @@
   "at": [-17.549, 49.45, 37.495],
   "yaw": 0.15860505504664119,
   "breakfast": true,
-  "welcome": "Ellis · Here's your key. Stairs at the back. First room on the right.",
+  "welcome": "Front desk · Here's your key. Stairs are at the back—first room on the right.",
   "approach": "Golden Gate Hotel · Walk through the open door",
   "action_label": "Check in"
 }

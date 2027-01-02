@@ -64,6 +64,49 @@ class Game extends Node:
 	func hud_dict() -> Dictionary: return info.duplicate(true)
 
 
+# What the autopilot sees of the game at the wheel.
+class AtWheel:
+	class Empty:
+		var line = null
+		func find() -> Dictionary: return {}
+		func driving_itself() -> bool: return false
+		func parking_state() -> String: return ""
+		func speed() -> float: return 0.0
+		func stops_open() -> bool: return false
+		func open() -> bool: return false
+		func say(_words: String, _seconds := 0.0) -> void: pass
+	var _resume_at := Vector3.INF
+	var _auto_stop := {}
+	var _travelling := false
+	var _crossing := ""
+	var wayside := Empty.new()
+	var counter := Empty.new()
+	var ride := {"driver": Empty.new()}
+	var hud := Empty.new()
+	var route := {"exits": {"south": []}}
+	var _mounted_scene := "south"
+	var journey := Trip.new()
+	var has_road := true
+	var waits := false
+	var jumped := 0
+	var said := 0
+	var sets_off := 0
+	func waits_for_road() -> bool: return waits
+	func _say_waiting() -> void: said += 1
+	func act(id: String) -> void:
+		if id == "advance": jumped += 1
+	func state() -> String: return "car"
+	func card_open() -> bool: return false
+	func _drive_on() -> bool:
+		sets_off += 1
+		return has_road
+	class Trip:
+		class Line:
+			func current_stop() -> Dictionary: return {"id": "gorda"}
+		var line := Line.new()
+		func can_advance_cut() -> bool: return true
+
+
 var ok := true
 var count := 0
 var game := Game.new()
@@ -88,7 +131,7 @@ func fresh() -> void:
 		"gauges": ["food", "water", "comfort", "energy", "battery"].map(func(id): return {"id": id, "value": 77.0}),
 		"next_stop": {"playable": true, "stop": {"name": "Pacific Coast Highway"}, "step": {"text": "Rest your arm on the sill"}, "pin": {"id": "pch", "at": Vector3.INF, "elsewhere": true},
 			"lesson": {"id": "arm", "at": ["pch/arm"], "action": "arm", "text": "Press {arm} to rest your arm on the sill."}},
-		"extra_hints": [["3", "Eat (2)"], ["4", "Sip (2)"], ["N", "Cut to Malibu · Cross Creek"]]}
+		"extra_hints": [["3", "Eat (2)"], ["4", "Sip (2)"]]}
 
 
 func leg(name := "Malibu", metres := 16000.0, road := "Pacific Coast Highway", turn := "") -> void:
@@ -131,6 +174,28 @@ func view(name: String) -> void:
 		check(port.get_texture().get_image().save_png(folder.path_join("%s-%d.png" % [name, size.x])) == OK, "picture " + name)
 
 
+# Where the road has not come yet the autopilot does not push the car on, a few metres at a time. The game drives on when the road is there.
+func autopilot_waits() -> void:
+	var at := AtWheel.new()
+	var pilot := preload("res://story/pilot.gd").new()
+	pilot.setup(at)
+	pilot.on = true
+	at._resume_at = Vector3.ZERO
+	for i in 200: pilot._in_car(0.05)
+	check(at.sets_off == 0, "the autopilot set off %d times with no road ahead" % at.sets_off)
+	at._resume_at = Vector3.INF
+	pilot._in_car(0.05)
+	check(at.sets_off == 1, "the autopilot did not set off on a road that is there")
+	# G before the road is there: it waits and says so for as long as it lasts, and nothing is jumped over.
+	at.has_road = false
+	at.waits = true
+	for i in 20: pilot._in_car(0.05)
+	check(pilot.on and at.said == 20 and at.jumped == 0, "G before a road that has not come: on %s, said %d times, jumped %d times" % [pilot.on, at.said, at.jumped])
+	at.waits = false
+	pilot._in_car(0.05)
+	check(at.jumped == 0, "the autopilot jumped over a road that can be driven")
+
+
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if "--proof" in args: folder = args[-1]
@@ -152,12 +217,12 @@ func run() -> void:
 
 	# In town, and on any road, the panels wait until one cruises.
 	drive(3.0, 30.0)
-	check(shown() and hud.lesson.visible and hud.cue.text.contains("Ride ahead"), "All is there in slow traffic, as before")
+	check(shown() and hud.lesson.visible and not hud.cue.text.contains("Ride ahead"), "All is there in slow traffic without Ride ahead")
 	drive(24.0, Hud.SETTLE - 1.0)
 	check(shown(), "Not at once")
 	drive(24.0, 3.0)
 	check(gone() and hud.cue.visible and hud.pace.visible and hud.source.visible, "Then the sign, the speed and the sources alone")
-	check(hud.chart.visible and hud.chart.modulate.a == 1.0 and hud.chart._line.size() == 2 and hud.chart.text.contains("Pacific Coast Highway · 0.6 mi"), "And the map, with the way ahead: " + hud.chart.text)
+	check(hud.chart.visible and hud.chart.modulate.a == 1.0 and hud.chart._line.size() == 2 and hud.chart.text.contains("Pacific Coast Highway · 0.6 mi") and hud.chart.text.contains("9:47 AM"), "And the map, with the way ahead and time of day: " + hud.chart.text)
 	check(is_equal_approx(hud.cue.position.y, 32.0), "The sign moves up")
 	drive(8.0, 20.0)
 	check(gone(), "A bend does not bring them back")
@@ -188,6 +253,9 @@ func run() -> void:
 	press(KEY_H)
 	check(not hud.guide.visible, "And away")
 	game.seat = "foot"
+	press(KEY_R)
+	check(game.asked.back() == "rescue", "R tries again on foot too, where nobody has sat down yet")
+	game.asked.clear()
 	drive(0.0, 30.0)
 	check(shown() and not hud.pace.visible, "On foot nothing steps back")
 	game.seat = "car"
@@ -308,5 +376,6 @@ func run() -> void:
 	game.ride.car.free()
 	port.free()
 	game.free()
+	autopilot_waits()
 	if ok: print("QUIET DRIVE OK, %d checks" % count)
 	quit(0 if ok else 1)

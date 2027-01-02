@@ -114,9 +114,15 @@ func way() -> void:
 	to(out[1][0], out[1][1], 3.0)
 	check(here().x > -.26, "it walks through the shut door")
 	to(before[0], before[1])
-	shell.toggle_door(ground)
+	shell.toggle_door(ground, "sm/dewey:Door")
 	check(not place.get_node("Solids/Door").visible, "the door does not open")
 	check(not place.front_open(), "the front door stands open already")
+	# Walk up to the shut front door: it must block the walker until opened.
+	for p: Array in out.slice(0, 5): check(to(p[0], p[1]) < .12, "on the way to front door it stops at %s" % here())
+	to(out[5][0], out[5][1], 3.0)
+	check(here().x > -7.62, "it walks through the shut front door: %s" % here())
+	shell.toggle_door(ground, "sm/dewey:FrontDoor")
+	check(place.front_open(), "the front door did not open")
 	var was := 0.0
 	for turn in [out, _reversed(out)]:
 		for p: Array in turn:
@@ -126,9 +132,7 @@ func way() -> void:
 			var h := here()
 			check(absf(h.y-was) < .9 and h.y > -.4 and h.y < 1.2, "at %s its feet are at %.2f" % [p, h.y])
 			was = h.y
-			if Vector2(h.x+7.62, h.z-4.8).length() < 1.2: check(place.front_open(), "the front door is shut before %s" % h)
-			if h.z < 2.0 or h.x > -5.0: check(not place.front_open(), "the front door stays open behind %s" % h)
-	shell.toggle_door(ground)
+	shell.set_doors_open(ground, false)
 	# The named places are where one can stand or look, and the last is beside the car.
 	for id in ["kitchen", "living", "corridor", "street"]:
 		walker.place(shell.anchors[id])
@@ -146,7 +150,7 @@ func _reversed(a: Array) -> Array:
 
 ## From many places in every direction, sliding along what comes: nobody leaves but through the doors.
 func walls() -> void:
-	if shell.door_open(): shell.toggle_door(ground)
+	shell.set_doors_open(ground, false)
 	walker.setup(ground)
 	var bedroom := func(p: Vector3) -> bool: return p.x > (-1.75 if p.z < 2.8 else -.27) and p.x < 3.5 and p.z > 0.0 and p.z < 3.96
 	# The shared area and, as the front door opens by itself, what one reaches through it.

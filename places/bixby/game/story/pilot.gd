@@ -108,6 +108,8 @@ func _do(id: String, rest := 1.0) -> void:
 func _in_car(dt: float) -> void:
 	_wait = 0.25
 	_still = 0.0
+	# The car stands where the road has not come yet. The game drives it on when it has.
+	if _game._resume_at.is_finite(): return
 	var driver = _game.ride.driver
 	var task: Dictionary = _game.wayside.find()
 	var moves := absf(driver.speed()) > 0.3
@@ -252,8 +254,14 @@ func _drive() -> void:
 		_tell("drive")
 		_wait = 1.0
 		return
-	# The road ends here and the trip goes on somewhere else.
-	if _game.journey.can_advance_cut():
+	# The road goes on and has not come yet.
+	if _game.waits_for_road():
+		_game._say_waiting()
+		_tries = 0
+		_wait = 1.0
+		return
+	# The road ends here and the trip goes on somewhere else. Where a road leads out it is driven, never jumped over.
+	if _game.journey.can_advance_cut() and not _game.route.exits.has(_game._mounted_scene):
 		_do("advance", 2.0)
 		return
 	if _game.journey.line.current_stop().is_empty():
@@ -421,7 +429,9 @@ func _walk(dt: float, pace: float) -> Dictionary:
 	var door: String = side.shut_door()
 	if door != "":
 		if _wait <= 0.0:
-			_game.shells[door].toggle_door(_game.walker.ground)
+			var vid := door.get_slice("|", 0)
+			var dkey := door.get_slice("|", 1) if door.contains("|") else ""
+			_game.shells[vid].toggle_door(_game.walker.ground, dkey)
 			_wait = 0.7
 		return {}
 	if side.way.size() < 2:

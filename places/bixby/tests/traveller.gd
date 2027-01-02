@@ -112,7 +112,7 @@ func screen() -> void:
 			["abcdefghijklmnopqrstuvwxyz", "abcdefghijklmnop"], ["a\nb\tc", "abc"], ["🙂", ""]]:
 		cmd.call("name:" + one[0])
 		check(t.name == one[1], "%s is called %s (%s)" % [one[0].c_escape(), one[1], t.name])
-	check(game.journey.traveller_name == game.journey.data.start.get("name", "traveller"), "Without a name the journey has its own word")
+	check(game.journey.traveller_name == game.journey.data.start.get("name", "traveler"), "Without a name the journey has its own word")
 	check(t.line("host.greet") == game.Words.line("host.greet") and t.with_key(game.journey.data.destination, "Ellis · Hello. Up the stairs.") == "Ellis · Hello. Up the stairs.", "and nobody says a name")
 
 	# The other figure, in clothes of its own unless one has chosen some.

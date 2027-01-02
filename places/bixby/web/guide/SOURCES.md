@@ -8,6 +8,7 @@ From Wikimedia Commons, where maker and licence were read on 1 January 2027. Eac
 
 | Place | File | Maker | Licence | Size | Mark |
 | --- | --- | --- | --- | --- | --- |
+| Blueys Kitchen | [A person holds a cup of cappuccino featuring intricate latte art, sitting at a café table.jpg](https://commons.wikimedia.org/wiki/File:A_person_holds_a_cup_of_cappuccino_featuring_intricate_latte_art,_sitting_at_a_caf%C3%A9_table.jpg) | Shixart1985 | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | 18 kB | `45a3d1551b2aedd8` |
 | Santa Monica | [Santa Monica Beach 01.jpg](https://commons.wikimedia.org/wiki/File:Santa_Monica_Beach_01.jpg) | Cayambe | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 54 kB | `67eebc9edd883cfd` |
 | California Incline | [California Incline.JPG](https://commons.wikimedia.org/wiki/File:California_Incline.JPG) | Tinton5 | Public domain | 64 kB | `b662398432b1c929` |
 | Santa Monica Pier | [Santa monica pier entrance evening.jpg](https://commons.wikimedia.org/wiki/File:Santa_monica_pier_entrance_evening.jpg) | web4camguy | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) | 70 kB | `1ab72e26e40e0abe` |
@@ -77,7 +78,7 @@ From Wikimedia Commons, where maker and licence were read on 1 January 2027. Eac
 | Golden Gate Hotel | [San Francisco Union Square.jpg](https://commons.wikimedia.org/wiki/File:San_Francisco_Union_Square.jpg) | Lordsamp | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 83 kB | `cb10dce15e467b7f` |
 | Dragon Gate | [1 chinatown san francisco arch gateway.JPG](https://commons.wikimedia.org/wiki/File:1_chinatown_san_francisco_arch_gateway.JPG) | chensiyuan | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 82 kB | `0ec707d19aa39a5a` |
 
-Pictures under CC BY-SA stay under that licence, in this smaller form too. The café’s own gallery is not ours, so the guide links to it and shows none of it.
+Pictures under CC BY-SA stay under that licence, in this smaller form too. The café’s own gallery is not ours and nobody has put a free picture of the house on Commons, so its card shows a cappuccino from elsewhere, says so, and links to the gallery. The other 68 places have a picture of themselves.
 
 ## Facts and positions
 

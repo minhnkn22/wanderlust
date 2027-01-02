@@ -4,6 +4,7 @@ extends RefCounted
 
 const Road := preload("res://addons/anka_world/onward/road.gd")
 const Profile := preload("res://addons/anka_world/onward/profile_road.gd")
+const Later := preload("res://addons/anka_world/onward/later.gd")
 const Fixture := preload("res://addons/anka_world/props/fixture.gd")
 const HighwayEdge := preload("res://story/places/highway_edge.gd")
 const RoadLighting := preload("res://story/places/road_lighting.gd")
@@ -77,6 +78,8 @@ var ends := {}
 var markers := {}
 var _parking := []
 var _retry_at := 0
+## The last of a road behind its exit, in metres.
+const PAST_END := 90.0
 
 
 static func _point(a: Array) -> Vector3:
@@ -176,6 +179,62 @@ func find_exit(scene_id: String, sid: String, step: int) -> Dictionary:
 	return {}
 
 
+## What will be needed further along the road from stretch `sid` of a scene on, the nearest first, over the scene's end into the next: for later.keep_ahead().
+## `count` surveyed stretches of 3.5 km, and a detailed one, which is ten times as much to fetch, for ten of them. `mounted` is the road that is there, and
+## `surfaces` tells the pictures of the ground that a scene needs before it opens.
+func ahead(journey, scene_id: String, sid: String, step: int, count: int, mounted = null, surfaces := Callable()) -> PackedStringArray:
+	var out := PackedStringArray()
+	var scenes := {}
+	while not scenes.has(scene_id):
+		scenes[scene_id] = true
+		var spec: Dictionary = journey.scene_spec(scene_id)
+		if scenes.size() > 1:
+			for at: String in spec.get("parcels", []):
+				if not Later.whole(at, "body.glb.bin" if at.begins_with("res://assets/cars/") else ""): out.append(at + ".pck")
+			if surfaces.is_valid() and spec.has("road"):
+				for at: String in surfaces.call(spec): if not out.has(at): out.append(at)
+		var exit := {}
+		if not spec.has("road"):
+			for row: Dictionary in exits.get(scene_id, []):
+				if row.step == step: exit = row
+		else:
+			var rows := _rows(spec)
+			var way := int(spec.get("way", -1)) * step
+			var i := rows.find_custom(func(row): return row.id == sid)
+			while i >= 0 and i < rows.size() and count > 0:
+				if scenes.size() > 1 or mounted == null or not mounted.stretches.has(rows[i].id): out.append_array(rows[i].paths)
+				count -= 1 if spec.has("profile") else 10
+				exit = find_exit(scene_id, rows[i].id, step)
+				if not exit.is_empty(): break
+				i += way
+		if exit.is_empty() or count <= 0: break
+		scene_id = exit.to.scene
+		sid = str(exit.to.get("stretch", ""))
+	return out
+
+
+var _known := {}
+
+
+func _rows(spec: Dictionary) -> Array:
+	var folder := str(spec.stretches)
+	if _known.has(folder): return _known[folder]
+	var rows := []
+	if spec.has("profile"):
+		for row: Dictionary in catalogue(spec).get("segments", []):
+			var paths := PackedStringArray()
+			for key in ["file", "land", "photo"]: if row.has(key): paths.append(folder.path_join(row[key]))
+			rows.append({"id": row.id, "paths": paths})
+	else:
+		var files := _read(folder.path_join("manifest.json")) if FileAccess.file_exists(folder.path_join("manifest.json")) else {}
+		for row: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(str(spec.road))):
+			var paths := PackedStringArray()
+			for rel in Road.needed(files.get(row.id, [])): paths.append(folder.path_join(row.id).path_join(rel))
+			rows.append({"id": row.id, "paths": paths})
+	_known[folder] = rows
+	return rows
+
+
 func goal(scene_id: String, sid: String, step: int) -> Vector3:
 	var exit := find_exit(scene_id, sid, step)
 	if exit.is_empty(): return Vector3.INF
@@ -187,7 +246,7 @@ func goal(scene_id: String, sid: String, step: int) -> Vector3:
 ## Only leave once the nose is pointing out. Entering, stopping and walking
 ## around a lookout are never requests to change maps.
 func crossing(scene_id: String, sid: String, pose: Transform3D, speed: float, preferred: int) -> Dictionary:
-	if speed < .3 or Time.get_ticks_msec() < _retry_at: return {}
+	if Time.get_ticks_msec() < _retry_at: return {}
 	for step: int in [preferred, -preferred]:
 		var exit := find_exit(scene_id, sid, step)
 		if exit.is_empty(): continue
@@ -196,9 +255,20 @@ func crossing(scene_id: String, sid: String, pose: Transform3D, speed: float, pr
 		if -pose.basis.z.dot(way) < .38: continue
 		var delta := pose.origin - _point(point.at)
 		delta.y = 0.0
-		if delta.length() > float(point.get("radius", 15.0)): continue
-		return exit
+		var radius := float(point.get("radius", 15.0))
+		if delta.length() <= radius and speed >= .3: return exit
+		# A fast car on a slow picture can jump over the circle, and a place that did not come the first time lets it roll on. From there to
+		# the last of the road the nose alone is enough, or else it stands before bare ground for good.
+		var along := delta.dot(way)
+		if speed < (.3 if point.has("target") else -.3): continue
+		if along > radius and along < _beyond(point, way) and (delta - way * along).length() <= radius: return exit
 	return {}
+
+
+# Metres from the middle of an exit to where its road is over. In a town with streets on both sides there is none.
+static func _beyond(point: Dictionary, way: Vector3) -> float:
+	if point.has("target"): return (_point(point.target) - _point(point.at)).dot(way)
+	return 0.0 if point.has("max_speed") else PAST_END
 
 
 func delay() -> void:

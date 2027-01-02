@@ -54,12 +54,12 @@
     "again": "Watch intro again"
   },
   "host": {
-    "greet": "Morning. Hope you slept well.",
-    "greet_named": "Morning, {name}. Hope you slept well.",
-    "goodbye": "Have a safe drive north. Just pull the door shut behind you.",
-    "goodbye_named": "Have a safe drive north, {name}. Just pull the door shut behind you.",
-    "talk": ["Take the California Incline down to the water. Once the fog lifts, the drive past Malibu is hard to beat.", "If you want breakfast first, Bubuey's is a few minutes over. The Chagaccino is worth a try."],
-    "back": "Back already. Take your time, I'll be here working all morning."
+    "greet": "Morning! Hope you slept well.",
+    "greet_named": "Morning, {name}! Hope you slept well.",
+    "goodbye": "Have a great drive north—just head out the front door and down the path.",
+    "goodbye_named": "Have a great drive north, {name}—just head out the front door and down the path.",
+    "talk": ["Take the California Incline straight down to the water. Once the marine layer lifts, the drive past Malibu is hard to beat.", "If you want coffee before hitting the highway, Bubuey's on Berkeley has a great patio—the Little Gordo and a Chagaccino are worth a stop."],
+    "back": "Forgot something? No rush at all, I'll be here working all morning."
   },
   "auto": {
     "on": "Autopilot on. Sit back and enjoy the ride.",
@@ -85,6 +85,8 @@
   },
   "hud": {
     "cruise_set": "Cruise set to {mph} mph",
+    "road_waiting": "Bringing in the next stretch of road",
+    "road_no_line": "Connection lost. Sit tight, you'll drive on as soon as it's back.",
     "cruise_off": "Cruise off. The car follows the signs.",
     "cruise_most": "Top cruising speed reached: 155 mph",
     "cruise_hint": "Cruise speed",
@@ -227,7 +229,7 @@
     "swatches": {
       "skin": ["Fair", "Light", "Medium light", "Medium", "Medium deep", "Deep"],
       "hair": ["Black", "Dark brown", "Brown", "Light brown", "Blonde", "Red", "Gray"],
-      "top": ["White", "Sand", "Sky blue", "Navy", "Sage", "Rust", "Burgundy", "Charcoal"],
+      "top": ["White", "Sand", "Brown", "Sky blue", "Navy", "Sage", "Rust", "Burgundy", "Charcoal"],
       "bottoms": ["Denim", "Navy", "Khaki", "Olive", "Gray", "Black"],
       "shoes": ["White", "Tan", "Brown", "Black"]
     }

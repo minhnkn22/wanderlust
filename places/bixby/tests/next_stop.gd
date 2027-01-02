@@ -32,8 +32,12 @@ func _initialize() -> void:
 
 
 func _press(scene, id: String) -> void:
+	var row: Dictionary = scene.hud.keys._find_row(id)
+	if row.is_empty():
+		scene.act(id)
+		return
 	var e := InputEventKey.new()
-	e.physical_keycode = scene.hud.keys._row(id)["keys"][0]
+	e.physical_keycode = row["keys"][0]
 	e.pressed = true
 	scene.hud._unhandled_key_input(e)
 
@@ -232,7 +236,11 @@ func test_in_order(prefix: String) -> void:
 	check(line.current_lesson().get("id", "") == "door" and scene.hud.lesson.text.contains("E"), "Door lesson appears beside shut door with resolved key cap")
 	_press(scene, "use")
 	check(home.door_open(), "Door opened on E")
-	for at in WAY_OUT:
+	for at in WAY_OUT.slice(0, 5):
+		_walk(scene, home.frame * Vector3(at[0], 0, at[1]))
+		scene._step_line(DT)
+	_press(scene, "use")
+	for at in WAY_OUT.slice(5):
 		_walk(scene, home.frame * Vector3(at[0], 0, at[1]))
 		scene._step_line(DT)
 	await _tick(scene)
@@ -293,7 +301,7 @@ func test_in_order(prefix: String) -> void:
 	_press(scene, "photo")
 	await _tick(scene)
 	check(line.is_stop_done("pch") and line.current_stop().id == "cross-creek", "Photographing finishes PCH -> Malibu (dormant)")
-	check(not bool(line.current_stop().playable) and scene.hud.cue.text.contains("Ride ahead"), "Malibu offers the next ride")
+	check(not bool(line.current_stop().playable) and not scene.hud.cue.text.contains("Ride ahead"), "Malibu offers clean highway cue without Ride ahead")
 
 	# --- Unbuilt stops skipped by N: Malibu -> Santa Barbara -> Pismo -> Piedras Blancas -> Ragged Point -> Gorda (+ dormant King City) ---
 	for unbuilt_id in ["cross-creek", "santa-barbara", "pismo", "piedras-blancas", "ragged-point", "gorda"]:

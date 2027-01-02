@@ -1,6 +1,7 @@
 """Makes the opening film of the page out of the pictures that tools/film.gd took of the game.
 
     python3 tools/film.py PICTURES --music sunset_plains.wav [--crf 28]
+    python3 tools/film.py PICTURES --only point [--crf 25]        # one shot taken again, laid over its own place in the film that is there
 
 PICTURES holds a folder for each shot of film_shots.json. Written are web/film/film.mp4, poster.webp and film.json, which tells
 film.js when each line of sources/words/words.json comes. Each shot melts into the next. `grade` of a shot, 0 to 1, is how much of the
@@ -27,10 +28,27 @@ def look(much: float, warm: float) -> str:
             f"[a{{n}}][c{{n}}]blend=all_mode=screen:all_opacity={0.3 * much:.3f},eq=saturation=1.04")
 
 
+def over(args, shot: dict, fps: int) -> None:
+    """The new pictures melt in and out where the old ones did. Sound, words and times stay as they are."""
+    film, new = args.out / "film.mp4", args.out / "film.new.mp4"
+    row = next(row for row in json.loads((args.out / "film.json").read_text())["shots"] if row["id"] == shot["id"])
+    folder = args.pictures / shot["id"]
+    secs = row["secs"] + MELT
+    if len(list(folder.glob("*.jpg"))) < round(secs * fps): raise SystemExit(f"{shot['id']}: {round(secs * fps)} pictures wanted")
+    grade = look(shot.get("grade", 0.6), shot.get("warm", 0.0)).replace("{n}", "0")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(film), "-framerate", str(fps), "-t", f"{secs:.3f}", "-i", str(folder / "%04d.jpg"), "-filter_complex",
+                    f"[1]{grade},hqdn3d=2:1.5:4:4,scale=1280:-2:flags=lanczos,format=yuva420p,fade=in:st=0:d={MELT}:alpha=1,fade=out:st={secs - MELT:.3f}:d={MELT}:alpha=1,setpts=PTS+{row['at']}/TB[new];"
+                    "[0:v][new]overlay=eof_action=pass,format=yuv420p[film]", "-map", "[film]", "-map", "0:a", "-c:a", "copy",
+                    "-c:v", "libx264", "-preset", "medium", "-crf", args.crf, "-profile:v", "high", "-g", "60", "-movflags", "+faststart", str(new)], check=True)
+    new.replace(film)
+    print(f"{film.stat().st_size / 1e6:.1f} MB")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pictures", type=Path)
-    parser.add_argument("--music", type=Path, required=True)
+    parser.add_argument("--music", type=Path)
+    parser.add_argument("--only", help="the shot that was taken again")
     parser.add_argument("--crf", default="28")
     parser.add_argument("--again", action="store_true", help="the film is there: only its words and its poster")
     parser.add_argument("--out", type=Path, default=BIXBY / "web/film")
@@ -40,6 +58,10 @@ def main() -> None:
     words = json.loads((BIXBY / "sources/words/words.json").read_text())["film"]
     text = {row["id"]: row["text"] for row in words["lines"]}
     fps = plan["fps"]
+    if args.only:
+        over(args, next(shot for shot in plan["shots"] if shot["id"] == args.only), fps)
+        return
+    if not args.music: parser.error("--music is wanted")
     inputs, filters, rows, at, last = [], [], [], 0.0, None
     for n, shot in enumerate(plan["shots"]):
         folder = args.pictures / shot["id"]

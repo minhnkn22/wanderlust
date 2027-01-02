@@ -198,6 +198,12 @@ func _drop_pending() -> void:
 		_pending = null
 
 
+func _paths(one: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	for key in ["file", "land", "photo"]: if one.has(key): out.append(folder.path_join(one[key]))
+	return out
+
+
 func cancel_bring(id := "") -> void:
 	if not _want.is_empty() and (id == "" or _want.id == id): _drop_pending()
 

@@ -77,6 +77,9 @@ size = Vector3(0.12, 2.5, 0.15)
 [sub_resource type="BoxMesh" id="Door"]
 size = Vector3(0.05, 2.03, 0.76)
 
+[sub_resource type="BoxMesh" id="FrontDoor"]
+size = Vector3(0.08, 2.03, 0.9)
+
 [sub_resource type="BoxMesh" id="Bed"]
 size = Vector3(2.19, 0.56, 1.68)
 
@@ -314,6 +317,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.295, 1.015, 3.52)
 layers = 0
 mesh = SubResource("Door")
 metadata/door = true
+
+[node name="FrontDoor" type="MeshInstance3D" parent="Solids"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.615, 1.015, 4.8)
+layers = 0
+mesh = SubResource("FrontDoor")
+metadata/door = true
+metadata/anchor = "front_door"
 
 [node name="Bed" type="MeshInstance3D" parent="Solids"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.425, 0.28, 1.56)

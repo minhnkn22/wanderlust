@@ -5,8 +5,8 @@ extends Node3D
 ## and the host at his desk.
 ##
 ## It needs no autoload and no other node. A story may call `set_hour`, `toggle_blinds`, `toggle_lamps`, `ring` and `host_look`; without them it is
-## 8:06 with the lamps on. The bedroom's door is the story's (the box "Door"). The front door opens by itself to whoever comes near and has no box:
-## near is `who`, or the camera if nobody was named.
+## 8:06 with the lamps on. The bedroom's door is the story's (the box "Door"). The front door is the story's too (the box "FrontDoor"),
+## and swings as that box says.
 const HERE := "res://story/places/sm_dewey/"
 const HALL := HERE+"hall/"
 const Standing := preload("res://addons/anka_world/people/standing.gd")
@@ -20,7 +20,7 @@ const ROOMS := {"bedroom": "a", "bath": "b", "kitchen": "a", "living": "b"}
 const LAMP := 8.5
 const OPEN_ANGLE := -1.75
 const FRONT_ANGLE := -1.62
-## The front door opens to who is this near, and shuts behind who is a little farther.
+## Without the story the front door opens to who is this near, and shuts behind who is a little farther.
 const COMES := 1.6
 ## The shared area has more windows than the bedroom, and by day its lamps are only for cosiness: shares of sky and lamps.
 const HALL_SKY := .9
@@ -57,6 +57,7 @@ var _front: Node3D
 var _front_open := false
 var _front_turn: Tween
 var _door: MeshInstance3D
+var _front_door: MeshInstance3D
 var _host: Node3D
 # The same man for whoever has his pack (CAST.md): his face may be looked at. Null for everybody else.
 var _close: Node3D
@@ -75,7 +76,9 @@ func _ready() -> void:
 		for box: MeshInstance3D in get_node(group).get_children():
 			box.layers = 0
 			box.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			if box.get_meta(&"door", false): _door = box
+			if box.get_meta(&"door", false):
+				if String(box.name) == "FrontDoor": _front_door = box
+				else: _door = box
 	_told[HERE] = JSON.parse_string(FileAccess.get_file_as_string(HERE + "room.json"))
 	_told[HALL] = JSON.parse_string(FileAccess.get_file_as_string(HALL + "room.json"))
 	_room = _furnish(HERE, "Room")
@@ -87,6 +90,7 @@ func _ready() -> void:
 	_seal()
 	_seat_host()
 	_door.visibility_changed.connect(_swing)
+	if _front_door: _front_door.visibility_changed.connect(_swing_front)
 	_show_light()
 
 
@@ -204,12 +208,28 @@ func _swing() -> void:
 	_leaf_turn.tween_property(_leaf, "rotation:y", to, .85)
 
 
+func _swing_front() -> void:
+	if not is_inside_tree() or _front_door == null: return
+	var opening := not _front_door.visible
+	_front_open = opening
+	front_moved.emit(opening)
+	if _front_turn: _front_turn.kill()
+	_front_turn = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_front_turn.tween_property(_front, "rotation:y", FRONT_ANGLE if opening else 0.0, .75)
+
+
 ## Whether the front door stands open or is about to.
 func front_open() -> bool:
-	return _front_open
+	return (not _front_door.visible) if is_instance_valid(_front_door) else _front_open
 
 
 func _mind_front(at: Vector3, at_once := false) -> void:
+	if is_instance_valid(_front_door):
+		_front_open = not _front_door.visible
+		if at_once:
+			if _front_turn: _front_turn.kill()
+			_front.rotation.y = FRONT_ANGLE if _front_open else 0.0
+		return
 	var middle := Vector2(-7.62, 4.8)
 	var near := Vector2(at.x, at.z).distance_to(middle) < COMES*(1.25 if _front_open else 1.0) and absf(at.y-1.0) < 2.5
 	# Nor for who walks by on the other side of the fence.

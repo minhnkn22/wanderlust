@@ -67,6 +67,8 @@ const FOV := 62.0
 const VIEW_NAMES := {"chase": "Chase view", "wide": "Wide view", "hood": "Hood view", "seat": "Driver's seat"}
 const ROAD_SOON := 1200.0
 const NO_LINE := 8.0
+## So many surveyed stretches of 3.5 km are fetched before they are needed: about 15 MB. A detailed one counts as ten (story/through.gd), so in Big Sur it is three of those, some 20 to 50 MB each.
+const KEEPS_AHEAD := 24
 ## Metres from the entry of a town beyond which a saved trip opens behind the curtain on a page.
 const AFAR := 250.0
 
@@ -177,6 +179,7 @@ var _road_on := false
 # First point on an unloaded neighbour. Only a live assisted drive may
 # resume itself, and only while the driver has not touched the controls.
 var _resume_at := Vector3.INF
+var _looked_ahead := ""
 var _travelling := false
 var _road_place := {}
 var _lit_hour := -99.0
@@ -189,7 +192,7 @@ var _auto_succeeded := false
 var _auto_ahead_id := ""
 var _refused_stops := {}
 var _aside_save := {}
-const MISSING_STRETCH_NOTICE := "That save is from a part of the road this version does not have. It is kept safe; N takes you on."
+const MISSING_STRETCH_NOTICE := "That save is from a part of the road this version does not have. It is kept safe. Press G to drive on, or T to choose a stop."
 var _was_by_itself := false
 var _debug_cruise := 0.0
 var _debug_route := PackedInt32Array()
@@ -1367,12 +1370,14 @@ func _nearest_interaction() -> Dictionary:
 		if sh == null:
 			continue
 		if sh.has_door():
-			var dp: Vector3 = sh.anchors.get("door", Vector3.INF)
-			if dp.is_finite():
-				var d := Vector2(walker.body.x - dp.x, walker.body.z - dp.z).length()
-				if d < best_d:
-					best_d = d
-					best = {"kind": "door", "venue": vid, "label": "Close door" if sh.door_open() else "Open door"}
+			var dpos: Dictionary = sh.door_positions()
+			for dkey in dpos:
+				var dp: Vector3 = dpos[dkey]
+				if dp.is_finite():
+					var d := Vector2(walker.body.x - dp.x, walker.body.z - dp.z).length()
+					if d < best_d:
+						best_d = d
+						best = {"kind": "door", "venue": vid, "door_key": dkey, "label": "Close door" if sh.door_open(dkey) else "Open door"}
 		var kind := str(v.get("kind", ""))
 		if kind == "cafe":
 			for aname in ["counter", "order"]:
@@ -1444,11 +1449,23 @@ func hud_dict() -> Dictionary:
 		hands.hints(extra)
 		if state() == "foot" and ride and ride.near(walker.body):
 			extra.append(["F", "Get in"])
+		if state() == "car" and ride:
+			var speed := absf(ride.driver.speed())
+			var wants_out: bool = wayside.task.get("act", "") == "leave" or (wayside.task.get("kind", "") == "walk" and wayside.task.get("at", Vector3.INF).is_finite() and wayside._far(wayside.task.at) < 42.0)
+			var near_venue := false
+			for v in journey.scene_venues():
+				var vid := str(v.id)
+				var bay: Vector3 = venue_anchor(vid, "bay")
+				var door_at: Vector3 = venue_anchor(vid, "door")
+				if (bay.is_finite() and Vector2(ride.car.position.x - bay.x, ride.car.position.z - bay.z).length() < 32.0) or (door_at.is_finite() and Vector2(ride.car.position.x - door_at.x, ride.car.position.z - door_at.z).length() < 32.0):
+					near_venue = true
+					break
+			if speed < 0.8 and (wants_out or near_venue):
+				extra.append(["F", "Get out of the car"])
+			elif speed >= 0.8 and wants_out:
+				extra.append(["Space", "Stop to get out"])
 		if state() == "car" and journey.battery <= 0.0:
 			extra.append(["R", "Roadside charge (+8%)"])
-		if journey.can_advance_cut():
-			var pin: Dictionary = info.pin
-			extra.append(["N", "Ride ahead · " + str(pin.get("name", "next stop"))])
 	info["extra_hints"] = extra
 	info["credit"] = credit_text()
 	info["through"] = _shot
@@ -1466,7 +1483,7 @@ func act(id: String) -> void:
 		counter.close()
 		if id in ["use", "order"]: return
 	if _retry_restore.is_valid():
-		if id == "advance":
+		if id in ["rescue", "skip", "advance"]:
 			_restoring_road = true
 			hud.curtain.visible = true
 			hud.curtain.color.a = 1.0
@@ -1509,7 +1526,7 @@ func act(id: String) -> void:
 					_save_now()
 				"door":
 					var sh: Shell = shells[str(inter.venue)]
-					var opened := sh.toggle_door(town.footing)
+					var opened := sh.toggle_door(town.footing, str(inter.get("door_key", "")))
 					hud.say("Door opened" if opened else "Door closed", 2.0)
 				"order":
 					if id == "use" and not journey.paid_venues.has(str(inter.venue)): counter.show_menu(str(inter.venue))
@@ -1550,6 +1567,7 @@ func act(id: String) -> void:
 			if at == Vector3.INF:
 				hud.say("Stop first" if absf(ride.driver.speed()) > 0.6 else "No room to get out", 2.5)
 				return
+			journey.line.did("left_car")
 			walker.place(at)
 			shoulder.reset()
 			yaw = ride.car.rotation.y
@@ -2013,7 +2031,9 @@ func _no_way(spec: Dictionary, at_crossing := false) -> String:
 	var place := str(spec.get("label", "the next place")).get_slice(" · ", 0)
 	if at_crossing:
 		return "Could not load %s. Check the connection, then drive forward in a few seconds to retry." % place
-	return "Could not load %s right now. Check connection and press N to try again." % place
+	if _retry_restore.is_valid():
+		return "Could not load %s right now. Check the connection and press R to try again." % place
+	return "Could not load %s right now. Check the connection, then choose it again." % place
 
 
 ## Where the car stands for whoever comes into a town without a place in it to go to.
@@ -2107,6 +2127,39 @@ func _waiting_for_ground(at: Vector3) -> bool:
 	return next == null or not next.visible
 
 
+## The car stands where its road goes on and what comes next is not there yet.
+func waits_for_road() -> bool:
+	if _resume_at.is_finite(): return true
+	if road == null or road.here == null or ride == null: return false
+	return _waiting_for_ground(ride.car.position - ride.driver.pose.basis.z * (ride._half.y + 6.0))
+
+
+# For as long as it lasts, and with the reason once there is no line.
+func _say_waiting() -> void:
+	hud.say(Words.line("hud.road_no_line" if later.silent() > 5.0 else "hud.road_waiting"), 2.0)
+
+
+# The next 80 km travel into the browser's store while nobody waits for anything, so that the road goes on without a line.
+func _look_ahead() -> void:
+	var here := "%s/%s/%d" % [_mounted_scene, road.here.id if road and road.here else "", _direction]
+	if here == _looked_ahead: return
+	_looked_ahead = here
+	later.keep_ahead(route.ahead(journey, _mounted_scene, road.here.id if road and road.here else "", _direction, KEEPS_AHEAD, road, _surface_files))
+
+
+# What _ensure_road_scans() will ask for when this scene opens.
+func _surface_files(spec: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	if not FileAccess.file_exists(ROAD_SCANS_MANIFEST): return out
+	var sheet = JSON.parse_string(FileAccess.get_file_as_string(ROAD_SCANS_MANIFEST))
+	var place = JSON.parse_string(FileAccess.get_file_as_string(str(spec.get("place", "res://data/place.json"))))
+	if not sheet is Dictionary or not place is Dictionary: return out
+	var wanted := _ground_scans(place.look.ground)
+	for row: Dictionary in sheet.get("files", []):
+		if _wants_scan(row, wanted, not spec.has("profile")): out.append(str(sheet.get("base", ROAD_SCANS_PARCEL)).path_join(str(row.file)))
+	return out
+
+
 # The front axle can leave the surveyed ground before the origin of the
 # car does. Stop with all wheels supported, even when backing up. The
 # driver's yaw stays level when missing ground has already tipped the car.
@@ -2163,6 +2216,7 @@ func _process(dt: float) -> void:
 				_resume_at = Vector3.INF
 				_road_on = ride.go(_road_target())
 				hud.say("Driving on" if _road_on else "Take the wheel · G to resume", 2.)
+			else: _say_waiting()
 		var before_car := ride.car.transform
 		var before_lane := _debug_route_idx
 		var before_s := _debug_route_s
@@ -2187,10 +2241,11 @@ func _process(dt: float) -> void:
 				if _road_on and ride.driver.driving_itself() and not brake and wish == Vector2.ZERO:
 					_resume_at = missing
 				ride.set_down(before_car)
-				hud.say("Waiting for the next stretch of road", 2.0)
+				_say_waiting()
 			moved = Vector2(ride.car.position.x - before_car.origin.x, ride.car.position.z - before_car.origin.z).length()
 			walker.body = ride.car.position
 	_wished = wish != Vector2.ZERO
+	_look_ahead()
 	if seated: _to_door = false
 	if not seated and not blocked:
 		var before := walker.body
@@ -3059,7 +3114,8 @@ func snapshot() -> Dictionary:
 	var door_states := {}
 	for vid in shells:
 		if shells[vid].has_door():
-			door_states[vid] = shells[vid].door_open()
+			# The first door goes by the name of its place, as it did when each place had one.
+			for key: String in shells[vid].doors: door_states[key.trim_suffix(":Door")] = shells[vid].doors[key]
 	var out := kept.merged({
 		"at": walker.body,
 		"yaw": yaw,
@@ -3139,7 +3195,7 @@ func _restore(from: Dictionary) -> void:
 	if _mounted_scene != journey.active_scene:
 		journey.active_scene = _mounted_scene
 		if spec.has("road"):
-			hud.say("Could not load Highway 1 right now. Press N to try again.", 6.0)
+			hud.say("Could not load Highway 1 right now. Check the connection and reload the page to go on from there.", 6.0)
 		return
 	hud.show_streets()
 	_apply_saved_pose(from)
@@ -3177,8 +3233,9 @@ func _apply_saved_pose(from: Dictionary) -> void:
 	var saved_doors = from.get("doors", {})
 	if saved_doors is Dictionary:
 		for vid in saved_doors:
-			if shells.has(vid):
-				shells[vid].set_doors_open(town.footing, bool(saved_doors[vid]))
+			var place := str(vid).get_slice(":", 0)
+			var key := str(vid) if ":" in str(vid) else place + ":Door"
+			if shells.has(place) and shells[place].doors.has(key): shells[place].set_doors_open(town.footing, bool(saved_doors[vid]), key)
 	if ride and from.get("ride") is Dictionary:
 		# There is one car here, with its plate, its screen and its window. It is moved and not opened anew, which would take them away.
 		var stood: Dictionary = from.ride.duplicate()

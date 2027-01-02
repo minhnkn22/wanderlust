@@ -3,7 +3,7 @@ extends Control
 ##
 ##   chart.show_ground({"route": line, "water": [polygon, ...], "sand": [line, ...], "blocks": [polygon, ...], "roads": [[6.0, line], ...]})
 ##   chart.pins = [{"at": Vector2(x, z), "letter": "C", "colour": Color("5b3a29")}]
-##   chart.show_place(Vector2(x, z), yaw, along, "Malibu", "78 %", "Pacific Coast Hwy")
+##   chart.show_place(Vector2(x, z), yaw, along, "Malibu", "78 %", "Pacific Coast Hwy", "9:41 AM")
 ##   chart.show_route(line)          # another way over the same ground
 ##
 ## Points are metres east and south, as x and z in the world, and `yaw` is about the vertical as in Godot, 0 to the north. `along` is where on the route the
@@ -220,17 +220,17 @@ func colours() -> Dictionary:
 		"rim": Color("0f1c27"), "way": Color("dfe9ef"), "paper": Color("142330"), "ink": Color("eef3f6")}
 
 
-func show_place(at: Vector2, yaw: float, along: float, title: String, state := "", below := "") -> void:
+func show_place(at: Vector2, yaw: float, along: float, title: String, state := "", below := "", clock := "") -> void:
 	_at = at
 	_yaw = yaw
 	_along = clampf(along, 0.0, maxf(0.0, _line.size() - 1.0))
 	# The arrow hides where the colours change, so that place may stay behind it by half its length. And only what the window shows is drawn, with some to spare.
 	if _split.distance_to(at) * zoom > 8.0 or _reach != (size.x + size.y) / zoom: _way.queue_redraw()
-	var words := [title, state, below, day]
+	var words := [title, state, below, day, clock]
 	if words != _words:
 		if _words and _words[3] != day: _anew()
 		_words = words
-		text = "%s   %s\n%s" % [title, state, below]
+		text = ("%s   %s\n%s   %s" % [title, state, below, clock]).strip_edges()
 		queue_redraw()
 	_turn()
 
@@ -300,7 +300,9 @@ func _draw() -> void:
 	Look.words(self, Vector2(14, 0), HEAD / 2.0, _words[0], Look.inter(680), 12, c.ink, size.x * 0.62)
 	var state := Color("129457") if day else Look.fresh
 	Look.words(self, Vector2(size.x - 14.0 - Look.wide(_words[1], Look.inter(680), 11), 0), HEAD / 2.0, _words[1], Look.inter(680), 11, state)
-	Look.words(self, Vector2(14, 0), size.y - FOOT / 2.0, _words[2], Look.inter(560), 11, Color(c.ink, 0.72), size.x - 28.0)
+	var clock := 0.0 if _words[4] == "" else Look.wide(_words[4], Look.inter(620), 11)
+	if clock > 0.0: Look.words(self, Vector2(size.x - 14.0 - clock, 0), size.y - FOOT / 2.0, _words[4], Look.inter(620), 11, c.ink)
+	Look.words(self, Vector2(14, 0), size.y - FOOT / 2.0, _words[2], Look.inter(560), 11, Color(c.ink, 0.72), size.x - 28.0 - (clock + 10.0 if clock > 0.0 else 0.0))
 
 
 func _draw_ground() -> void:

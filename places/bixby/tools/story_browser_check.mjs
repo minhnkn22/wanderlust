@@ -374,9 +374,9 @@ if (mode === 'tour') {
   await auto(false)
   const journey = JSON.parse(readFileSync(new URL('../game/data/journey.json', import.meta.url), 'utf8'))
   for (const { id } of journey.stops.slice(1)) {
-    // N rides ahead, but not past breakfast.
+    // Jumps ahead, but not past breakfast.
     if (id === 'berkeley') await cmd('anchor:sm/bubueys:bay')
-    else await page.keyboard.press('KeyN')
+    else await cmd('act:advance')
     await sleep(2500)
     await still()
     await sleep(2500)
@@ -996,8 +996,8 @@ if (mode === 'tour') {
   }
   await page.evaluate(() => window.storyDebug.look())
   drives.push('looks along the way to the sea: ' + await frames())
-  // N sets one down on the Incline, in the lane and behind the curtain. Then the car drives itself down to the highway.
-  await page.keyboard.press('KeyN')
+  // A jump sets one down on the Incline, in the lane and behind the curtain. Then the car drives itself down to the highway.
+  await cmd('act:advance')
   await page.waitForFunction(() => window.storyState.previewCount === 3 && !window.storyState.changing, null, { timeout: 30000 }).catch(() => {})
   s = await getState()
   assert(s.previewCount === 3 && s.activeScene === 'sm' && Math.hypot(s.x + 3975.1, s.z - 229.9) < 15, `N reaches the California Incline (${s.previewCount}, ${s.x}, ${s.z})`)
@@ -1068,7 +1068,7 @@ if (mode === 'tour') {
     s = await getState()
     if (!s.changing && s.stretch) reached.add(s.stretch)
     if (s.previewCount >= 16 && !s.changing) break
-    if (!s.changing) await page.keyboard.press('KeyN')
+    if (!s.changing) await cmd('act:advance')
     await sleep(250)
   }
   s = await getState()
@@ -1095,9 +1095,9 @@ if (mode === 'tour') {
   drives.push('Fort Point: ' + await frames())
   markMtlPhase('hwy1_fort_point')
 
-  // 6. N leaves Fort Point for the hotel's street: its parcels come first.
+  // 6. A jump leaves Fort Point for the hotel's street: its parcels come first.
   await page.evaluate(() => { window.__frames = [] })
-  await page.keyboard.press('KeyN')
+  await cmd('act:advance')
   await page.waitForFunction(() => window.storyState.activeScene === 'sf_bush' && !window.storyState.changing, null, { timeout: 90000 }).catch(() => {})
   const dark = await page.evaluate(() => Math.max(0, ...window.__frames.splice(0)))
   s = await getState()

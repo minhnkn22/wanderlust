@@ -2,6 +2,9 @@ config_version=5
 [application]
 config/name="Bixby Creek"
 run/main_scene="res://main.tscn"
+config/icon="res://compass.svg"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.065, 0.126, 0.18, 1)
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720

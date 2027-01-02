@@ -1,10 +1,22 @@
 # Where the work stands
 
+## The road goes on · 2 January 2027
+
+The surveyed road comes in pieces of 3.5 km. Only the next one used to be fetched, so the road ended wherever the line did. `_look_ahead()` in `game/story.gd` now names the next 24 (or the next two detailed ones), over the end of a scene and with the parcels of the next scene, and the page keeps them ([Atum World #151](https://github.com/anka-ventures-labs/atum-world/pull/151)). `tests/road_ahead.gd` goes along the whole coast both ways and checks that each stretch is named before somebody gets there. Houses and plants of the detailed road that are fetched only near by are not in the list: without a line they are missing, the road is not.
+
+Nothing jumps ahead for the player any more: N is gone. `act("advance")` remains for the tests, and for the autopilot only where no road leads on. While the next stretch is coming `waits_for_road()` holds it back. R tries again after a place has failed to load.
+
+A scene is left anywhere between the circle of its exit and the last of its road (`crossing()` in `game/story/through.gd`).
+
+Next in the engine: an opening in a wall has no top for the camera, so on the way through the café's door the eye goes through the beam over it (`_past_gaps()` in `streets/footing.gd`, for `camera/sight.gd`). After R the nearest lane can be one of a side road from which no way leads to the highway.
+
+The writing was gone over again in `sources/words/words.json`. Nobody in it has a name that the player has not been told.
+
 ## Take your time · 2 January 2027
 
 An opening film, a traveller of one's own, the house with its host, G for the whole trip, a cruising speed, arrows on foot and a screen in the car. [The log](../../DEVELOPMENT_LOG.md) says what each is and what went wrong on the way. `tests/take_time.gd` has a part for each of them.
 
-People with faces come from private packs in the folder of `WANDERLUST_CAST`: the host, eight travellers, five people at Bubuey's and the hotel's reception. Without it everybody is a Rocketbox figure. [CAST.md](CAST.md) says how to build with them, what they cost and what is still plain. The people at the viewpoints have not been exchanged.
+People with faces come from private packs in the folder of `WANDERLUST_CAST`: the host, ten travellers, five people at Bubuey's and the hotel's reception. Without it everybody is a Rocketbox figure. [CAST.md](CAST.md) says how to build with them, what they cost and what is still plain. The people at the viewpoints have not been exchanged.
 
 Next, one at a time: Atum World's [#148](https://github.com/anka-ventures-labs/atum-world/pull/148) brings `vehicles/manoeuvre.gd` (`driver.turn_round()` and parking), `walking/surface.gd` (the ground under the shoes) and `weather/sea_mist.gd`. This place has its own way of parking at a view and its own mist. Compare, keep the better one and put it there.
 
@@ -28,7 +40,7 @@ Use `?drive=night` to test the hotel turn-in after dark. The [check](tools/drive
 
 In the story, `areas_m` in the scene description maps local metres to place names, on foot and in the car. The name, next stop and odometer can all be different. Road service lookahead now respects the direction of the trip as well as that of the map.
 
-The detailed road gets its local files before the game requests full surface textures. A profile still needs those surfaces when it opens. If a crossing fails, drive toward it again after reconnecting. Retry a failed shortcut with N. The [outage comparison](../../records/runs/california-through/blocked-road.json) and [314 handoff assertions](../../records/runs/california-through/crossings-and-materials.txt) cover both routes. The longer browser test in [Playback evidence](README.md#playback-evidence) uses the actual game's clock. Run that separately from the fast native simulation.
+The detailed road gets its local files before the game requests full surface textures. A profile still needs those surfaces when it opens. If a crossing fails, drive toward it again after reconnecting. Retry a place that failed to load with R. The [outage comparison](../../records/runs/california-through/blocked-road.json) and [314 handoff assertions](../../records/runs/california-through/crossings-and-materials.txt) cover both routes. The longer browser test in [Playback evidence](README.md#playback-evidence) uses the actual game's clock. Run that separately from the fast native simulation.
 
 ## A whole day from the bed · 31 December 2026
 
@@ -112,7 +124,7 @@ Use [the through drive](README.md#the-through-drive). The combined engine pin in
   redwoods took 38 ms, half of it for shade, and takes 15.6 since the sun's shadow map is 2048 wide and trees are whole up to 24 m. Single stops of 0.2 to 2 s come at another place in each run, never in the game's own scripts, with 4 to 5 GB of the memory swapped out by
   other programs. That they come from the full memory is likely, not proven.
   The houses cost nothing that can be told from this noise: over the line to Big Sur 23.3 and 18.6 ms with them and 20.2 without.
-- **Play it in a browser:** https://nms-mac-mini.tail349cbf.ts.net:8449/ on the tailnet, from a copy in `~/Wanderlust-native/play-bixby` on the Mac mini. `update.sh` there takes this folder's newest state.
+- **Play it in a browser:** on the owner's private link, whose address is not in this repository. `update.sh` there takes this folder's newest state.
 - **Engine:** Atum World `main` since its pull request 76. `atum.lock.json` names the commit.
 
 ## The story's first place

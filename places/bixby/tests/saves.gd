@@ -103,6 +103,16 @@ func run() -> void:
 	check(scene.journey.preview_stamps.get("berkeley", false) and scene.journey.preview_stamps.get("incline", false), "Upgraded story v1 preserved preview stamps")
 	check(scene.journey.applied_legs.get("cut:incline", false), "Upgraded story v1 populated applied_legs for already-earned cuts")
 	check(scene.keep.trouble == "", "No save trouble on valid v1 upgrade")
+	# It knew one door for each place. The front door came later, and each is kept by itself.
+	var home = scene.shells["sm/dewey"]
+	check(home.door_open("sm/dewey:Door") and not home.door_open("sm/dewey:FrontDoor"), "The old save opens the bedroom's door and not the front door")
+	home.set_doors_open(scene.town.footing, false, "sm/dewey:Door")
+	home.set_doors_open(scene.town.footing, true, "sm/dewey:FrontDoor")
+	var doors: Dictionary = scene.snapshot().doors
+	check(doors.get("sm/dewey") == false and doors.get("sm/dewey:FrontDoor") == true, "Each door is saved by itself: %s" % doors)
+	home.set_doors_open(scene.town.footing, false)
+	scene._apply_saved_pose({"doors": doors})
+	check(not home.door_open("sm/dewey:Door") and home.door_open("sm/dewey:FrontDoor"), "and comes back so")
 	scene.free()
 
 	# The warning for a damaged primary must not discard the good v1 reserve returned by Keep.

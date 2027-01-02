@@ -861,9 +861,9 @@ func _front() -> void:
 	var timber: Material = _wear_on(scans.surface("weathered_brown_planks", Color(1.15, 1.0, 0.85), true), "wall.jpg")
 	_box(timber, Vector3(s.front - 0.3, r.hatches[0].sill - 0.045, z_from + 0.2), Vector3(s.front, r.hatches[0].sill, z_to - 0.2), ["x-", "y+", "y-", "z-", "z+"])
 	# The board with the name, on the false front over the door.
-	# It fits between the two canopies, so that the street reads all of it.
-	_box(_paint(Color(0.1, 0.26, 0.3), 0.6), Vector3(s.front - 0.06, 3.2, r.door.z - 1.3), Vector3(s.front - 0.015, 4.0, r.door.z + 1.3), ["x-", "y+", "y-", "z-", "z+"])
-	_box(_paint(Color(0.9, 0.89, 0.85), 0.7), Vector3(s.front - 0.075, 3.16, r.door.z - 1.34), Vector3(s.front - 0.05, 4.04, r.door.z + 1.34), ["y+", "y-", "z-", "z+"])
+	# Warm white board with navy frame and arched BUBUEYS KITCHEN. sign (nod to Blueys Kitchen).
+	_box(_paint(Color(0.96, 0.95, 0.92), 0.7), Vector3(s.front - 0.06, 3.2, r.door.z - 1.3), Vector3(s.front - 0.015, 4.0, r.door.z + 1.3), ["x-", "y+", "y-", "z-", "z+"])
+	_box(_paint(Color(0.08, 0.14, 0.24), 0.65), Vector3(s.front - 0.075, 3.16, r.door.z - 1.34), Vector3(s.front - 0.05, 4.04, r.door.z + 1.34), ["y+", "y-", "z-", "z+"])
 
 
 # ---------- along the court ----------
@@ -1118,8 +1118,26 @@ func _mind(dt: float, camera: Camera3D) -> void:
 func _words() -> void:
 	var s: Dictionary = plan.shed
 	var r: Dictionary = plan.rooms
-	_label("BUBUEY'S", Vector3(s.front - 0.065, 3.68, r.door.z), -PI / 2, 0.46, Color(0.97, 0.95, 0.9))
-	_label("coffee  ·  breakfast  ·  all day", Vector3(s.front - 0.065, 3.34, r.door.z), -PI / 2, 0.12, Color(0.97, 0.95, 0.9))
+	var logo_tex := _picture("logo.png")
+	if logo_tex != null:
+		var logo_mat := StandardMaterial3D.new()
+		logo_mat.albedo_texture = logo_tex
+		logo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		logo_mat.roughness = 0.65
+		logo_mat.render_priority = 1
+		var sign_mesh := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(2.48, 0.775)
+		sign_mesh.mesh = quad
+		sign_mesh.material_override = logo_mat
+		sign_mesh.position = Vector3(s.front - 0.064, 3.6, r.door.z)
+		sign_mesh.rotation.y = -PI / 2
+		sign_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sign_mesh.name = "SignLogo"
+		court.add_child(sign_mesh)
+	else:
+		_label("BUBUEYS", Vector3(s.front - 0.065, 3.68, r.door.z), -PI / 2, 0.46, Color(0.06, 0.13, 0.25))
+		_label("KITCHEN.", Vector3(s.front - 0.065, 3.34, r.door.z), -PI / 2, 0.14, Color(0.06, 0.13, 0.25))
 	_label("DELIVERIES", Vector3(16.55, 1.53, s.near - 0.016), PI, 0.05, Color(0.95, 0.95, 0.92))
 	var c: Dictionary = plan.counter
 	_label("ORDER HERE", Vector3(c.x - 0.5 - 0.012, 2.2, 11.75), -PI / 2, 0.1, Color(0.96, 0.94, 0.88), true)

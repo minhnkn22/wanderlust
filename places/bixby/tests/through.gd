@@ -34,6 +34,20 @@ func settle() -> void:
 	await process_frame
 
 
+# A picture that took long can carry a fast car past the circle. It crosses all the same, and who turned round or stands beside the road does not.
+func jumped_over(edge: Dictionary, way: Vector3, step: int) -> void:
+	if edge.has("max_speed"): return
+	var at: Vector3 = game._vec3(edge.at)
+	var sid: String = edge.get("stretch", "")
+	var out := Transform3D(Basis.looking_at(way), at + way * 50.0)
+	var crosses := func(pose: Transform3D, speed: float) -> bool: return game.route.crossing(edge.scene, sid, pose, speed, step).get("from", {}) == edge
+	if game.route._beyond(edge, way) > 50.0: check(crosses.call(out, 60.0), "Past the end of %s the road was over for good" % edge.scene)
+	if not edge.has("target"): check(crosses.call(out, 0.0), "Who stands past the end of %s stands there for good" % edge.scene)
+	check(not crosses.call(Transform3D(Basis.looking_at(-way), out.origin), 20.0), "Coming back from the end of %s crossed it" % edge.scene)
+	check(not crosses.call(Transform3D(out.basis, out.origin + way.cross(Vector3.UP) * 60.0), 20.0), "Beside the end of %s crossed it" % edge.scene)
+	check(not crosses.call(Transform3D(out.basis, at - way * 60.0), 20.0), "Before the end of %s crossed it" % edge.scene)
+
+
 func move_near(gate: Dictionary) -> void:
 	var edge: Dictionary = gate.from
 	var p: Vector3 = game._vec3(edge.at)
@@ -54,6 +68,7 @@ func move_near(gate: Dictionary) -> void:
 	game.ride.set_down(pose)
 	game.walker.body = game.ride.car.position
 	check(game.route.crossing(edge.scene,edge.get("stretch",""),pose,0.,step).is_empty(), "Idle transition")
+	jumped_over(edge, direction, step)
 	# Travel under our own power toward the boundary. Curves and grades
 	# are handled by the ordinary traffic controller.
 	var goal: Vector3 = game.route.goal(edge.scene,edge.get("stretch",""),step)
@@ -117,8 +132,11 @@ func run() -> void:
 			last_m = band[0]
 	var southern: Dictionary = game.journey.scene_spec("south")
 	check(game._area_at(southern.areas_m, 54312., "") == "Point Mugu", "The Mugu start has its own name")
-	check(not game._no_way(southern, true).contains("press N") and game._no_way(southern).contains("press N"),
-			"Driving forward retries a boundary. N retries an explicit trip request")
+	check(game._no_way(southern, true).contains("drive forward") and game._no_way(southern).contains("choose it again"),
+			"Driving forward retries a boundary. A stop is chosen again")
+	game._retry_restore = func() -> void: pass
+	check(game._no_way(southern).contains("press R"), "R tries a saved place again")
+	game._retry_restore = Callable()
 	var ground := ["grass_ground"]
 	for key in ["weathered_planks","weathered_brown_planks","sandstone_blocks_05","roof_slates_03"]:
 		var row := {"scan":key,"keep_raw":true}
