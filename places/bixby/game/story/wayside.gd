@@ -130,15 +130,13 @@ func _for_line(words: PackedStringArray, car: Dictionary) -> Dictionary:
 		# Whoever ordered no drink, or nothing to eat, has nothing left to do for that.
 		"ate":
 			if _game.journey.trip.serving("eat"): return {"kind": "here", "act": "eat"}
-			var v_eat := words[1] if words.size() >= 2 else str(tracked().get("venue", ""))
-			if v_eat != "" and not _game.journey.paid_venues.has(v_eat):
-				return _or_car(_spot(v_eat, ["order", "counter"], "order", 1.1), car)
+			if words.size() >= 2 and not _game.journey.paid_venues.has(words[1]):
+				return _or_car(_spot(words[1], ["order", "counter"], "order", 1.1), car)
 			return {}
 		"sipped":
 			if _game.journey.trip.serving("sip"): return {"kind": "here", "act": "sip"}
-			var v_sip := words[1] if words.size() >= 2 else str(tracked().get("venue", ""))
-			if v_sip != "" and not _game.journey.paid_venues.has(v_sip):
-				return _or_car(_spot(v_sip, ["order", "counter"], "order", 1.1), car)
+			if words.size() >= 2 and not _game.journey.paid_venues.has(words[1]):
+				return _or_car(_spot(words[1], ["order", "counter"], "order", 1.1), car)
 			return {}
 	if words.size() < 2: return {}
 	var venue: String = words[1]

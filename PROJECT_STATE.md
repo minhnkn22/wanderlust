@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## All 17 stops playable & King City Supercharger hub · 2 January 2027
+
+All 9 formerly dormant coastal stops — **Malibu Pier**, **Santa Barbara (Stearns Wharf)**, **Pismo Beach**, **Piedras Blancas (Elephant Seal Rookery)**, **Ragged Point (Bluff Trail & Inn)**, **Gorda (General Store & Deck)**, **King City Supercharger & Salinas Valley Diner**, **Point Lobos (Cypress Grove)**, and **Santa Cruz (West Cliff & Mark Abbott Memorial Lighthouse)** — are now live and playable end-to-end, turning the entire 17-stop Santa Monica → San Francisco road trip into an attraction-to-attraction journey. Built on a single reusable data-driven `story/places/attraction.gd` runtime (shared decks, solids, walking spots, venue anchors, seats, docent NPCs, Atum charging posts, night lights, and automatic road-tree clearing) with all 3D models and visual reviews performed by Claude Opus 5.6. Passed all 65 headless tests (`checks.json`, including new `tests/attractions.gd` 48/48), Chrome WebGL2 checks (~47–60 fps, 0 console/WebGL errors, ~105 MB boot download), and Opus's two-pass visual GO ([log](DEVELOPMENT_LOG.md), [checks](records/runs/california-all-attractions/README.md)).
+
 ## Seventh and eighth rounds of the engine · 2 January 2027
 
 The current playtest is `v-a20965e82c39`, on the private link, pinned to Atum World `b35a4242` ([#157](https://github.com/anka-ventures-labs/atum-world/pull/157) and [#158](https://github.com/anka-ventures-labs/atum-world/pull/158)). Browser saves now mirror synchronously to `localStorage` with serialized IDBFS flushes (`window.atumSyncFS`), Dewey Street holds steady 60 fps (`16.7 ms` p50/p95, `16.8 ms` max), and the pre-recorded shader list is refreshed to `2,079` programs (`0` missed on ordinary start) ([log](DEVELOPMENT_LOG.md), [checks](records/runs/california-eighth-round/README.md)).

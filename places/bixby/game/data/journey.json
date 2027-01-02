@@ -1177,8 +1177,8 @@
     },
     {
       "id": "point-lobos",
-      "guide": ["Point Lobos", "Walk the headland trail under wind-twisted Monterey cypresses and look out across the clear green coves."],
-      "caption": "Cypress shade, bright kelp beds below, and Carmel Bay opening to the north.",
+      "guide": ["Point Lobos", "Walk the granite headland trail under wind-twisted Monterey cypresses on the edge of the coastal reserve."],
+      "caption": "Salt-bent cypress shade, granite outcrops, and the surf of Carmel Bay carrying past the point.",
       "name": "Point Lobos",
       "checkpoint": "point-lobos",
       "scene": "north",

@@ -1,5 +1,9 @@
 # Where the work stands
 
+## All 17 stops playable & King City Supercharger hub · 2 January 2027
+
+All 9 formerly dormant coastal stops (Malibu Pier, Santa Barbara Stearns Wharf, Pismo Beach, Piedras Blancas, Ragged Point Inn, Gorda, King City Supercharger & Diner, Point Lobos, and Santa Cruz West Cliff Lighthouse) are now playable via the shared data-driven `story/places/attraction.gd` runtime (`data/story/attractions/*.json` + Opus-authored `story/places/attractions/*_visual.gd`). Passed all 65 checks in `tests/checks.json` (including new `tests/attractions.gd` 48/48), Chrome WebGL2 checks across all 9 sites, and Claude Opus 5.6's two-pass visual GO ([record](../../records/runs/california-all-attractions/README.md)). Atum World Round 10 (`5561e3a2`, Santa Monica sloped-lawn fix) is noted and queued for the next engine pin.
+
 ## Seventh and eighth rounds of the engine · 2 January 2027
 
 Pinned Atum World `b35a4242` ([#157](https://github.com/anka-ventures-labs/atum-world/pull/157), [#158](https://github.com/anka-ventures-labs/atum-world/pull/158)) and refreshed `tools/story_programs.json.xz` (`2,079` programs, `0` missed on ordinary start). All 64 checks of `tests/checks.json`, live IDB-wipe save recovery from `keep.gd`'s `localStorage` mirror, Dewey Street 60 fps (`16.8 ms` max) and Opus's two-pass visual review passed ([record](../../records/runs/california-eighth-round/README.md)). Logged pre-existing `lawn.gdshaderinc` missing-uniform defect (`reads`/`heights`/`level`) upstream to Atum World.
