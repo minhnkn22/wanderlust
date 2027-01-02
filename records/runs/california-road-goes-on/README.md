@@ -29,4 +29,6 @@ A save from before is read without a warning: `doors` keeps the first door under
 
 Build `v-955c1859e6ba`, looked at in the same Chrome: the film runs while the game loads, the chooser shows the two travelers in the clothes that were asked for, the front door opens, the clock stands on the map, and G goes from the bedroom through the café to the car. Three things came out of it. The greeting was longer than the room between the map and the guide and lost its end; it is two short sentences now. Somebody without a name was a "traveller", and is a "traveler" now. The film still showed the café's first sign; its shot was taken again and laid over the old one with `tools/film.py --only point`.
 
+`story` had asked for the old greeting and asks for the new one.
+
 Known: on the way through the café's door the camera goes through the beam over it for a moment.

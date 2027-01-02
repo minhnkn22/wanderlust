@@ -335,7 +335,7 @@ func run() -> void:
 	check(c3.kicker == "2392 Dewey St" and c3.body.contains("Bubuey's"), "Opening card 3 exact wording: %s" % [c3])
 	_press(scene, "skip")
 	check(not scene.journey.card_open(), "Opening cards closed after third card")
-	check(scene.journey.last_notice.contains("Dewey Street"), "Room welcome text matches: " + scene.journey.last_notice)
+	check(scene.journey.last_notice.contains("parked at the curb"), "Room welcome text matches: " + scene.journey.last_notice)
 
 	# 2. The room stands turned at its real place. Its shut door blocks the walker, E opens it, and one walks out past the host to the car.
 	var home = scene.shells["sm/dewey"]
