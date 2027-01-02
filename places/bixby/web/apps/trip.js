@@ -74,11 +74,12 @@ export function trip(pane, layer) {
       ...trip.map(({ id, name }) => {
         const state = h('small')
         const head = h('button', { class: 'wl-stop-head', 'aria-expanded': 'false', onclick: () => choose(id) }, h('i', { class: 'wl-dot' }, icon('check')), h('span', { text: name }), state)
+        const photo = h('button', { class: 'wl-stop-photo', hidden: true, 'aria-label': name, onclick: () => layer.guide.openStop(id) })
         const track = press('pin', say('way.track'), () => layer.send('track:' + id))
         const start = press('car', say('trip.start'), () => layer.send('start_at:' + id))
         const real = press('guide', say('hud.tabs.guide'), () => layer.guide.openStop(id))
-        const item = h('li', { 'data-stop': id }, head, h('div', { class: 'wl-stop-more' }, track, start, real))
-        rows.set(id, { item, head, state, track, start, real })
+        const item = h('li', { 'data-stop': id }, head, h('div', { class: 'wl-stop-more' }, photo, track, start, real))
+        rows.set(id, { item, head, state, photo, track, start, real })
         return item
       }),
     )
@@ -124,7 +125,14 @@ export function trip(pane, layer) {
       put(row.state, stop.tracked && s.place?.id === stop.id && typeof s.place.metres === 'number' ? far(s.place.metres) : stop.stamped ? say('trip.stamped') : '')
       row.track.disabled = !!stop.tracked
       row.start.disabled = !stop.canStart
-      row.real.hidden = !layer.guide.forStop(stop.id)
+      const guidePlace = layer.guide.forStop(stop.id)
+      row.real.hidden = !guidePlace
+      if (guidePlace?.photo?.file) {
+        row.photo.hidden = false
+        if (!row.photo.firstChild) row.photo.append(h('img', { src: new URL('../' + guidePlace.photo.file, import.meta.url), alt: guidePlace.title, loading: 'lazy', decoding: 'async' }))
+      } else {
+        row.photo.hidden = true
+      }
       const pin = pins.get(stop.id)
       pin?.classList.toggle('wl-done', !!stop.stamped)
       pin?.classList.toggle('wl-tracked', !!stop.tracked)

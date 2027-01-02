@@ -245,14 +245,18 @@ func reset() -> void:
 	clear()
 
 
-## The shut door that the way goes through within reach, as the venue's id, or "".
+## The shut door that the way goes through within reach, as "venue_id|door_key", or "".
 func shut_door() -> String:
 	if way.size() < 2: return ""
 	for id in _game.shells:
 		var sh = _game.shells[id]
-		if not sh.has_door() or sh.door_open(): continue
-		var at: Vector3 = sh.anchors.get("door", Vector3.INF)
-		if at.is_finite() and _far(at) < 1.7 and absf(at.y - _game.walker.body.y) < 1.5 and Footpath.along(way, at).off < 1.2: return id
+		if not sh.has_door(): continue
+		var dpos: Dictionary = sh.door_positions()
+		for dkey in dpos:
+			if sh.door_open(dkey): continue
+			var at: Vector3 = dpos[dkey]
+			if at.is_finite() and _far(at) < 1.85 and absf(at.y - _game.walker.body.y) < 1.5 and Footpath.along(way, at).off < 1.2:
+				return "%s|%s" % [id, dkey]
 	return ""
 
 

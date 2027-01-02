@@ -154,6 +154,14 @@ const checks = {
     assert.equal(await shown(page, '.wl-screen'), false)
     assert.deepEqual(await sent(page), [])
     assert.ok(await shown(page, '[data-tab=screen]'))
+    const tabPos = await page.evaluate(() => ({
+      screen: document.querySelector('[data-tab=screen]').getBoundingClientRect().left,
+      guide: document.querySelector('[data-tab=guide]').getBoundingClientRect().right,
+      w: innerWidth,
+    }))
+    assert.ok(tabPos.screen < 40, `Screen tab should sit on the left edge, got x=${tabPos.screen}`)
+    assert.ok(tabPos.guide > tabPos.w - 40, `Guide tab should sit on the right edge, got right=${tabPos.guide} of ${tabPos.w}`)
+    assert.ok(places.every((p) => p.photo && p.photo.file), 'every place in the road guide must have a real photo')
     assert.ok(!page.asked.some((url) => !url.startsWith(home) && !url.startsWith('blob:')), 'something was fetched from elsewhere')
     assert.ok(!page.asked.some((url) => url.includes('.webp')), 'a photograph was fetched before it was shown')
     // A press beside the tabs goes to the game.
@@ -447,6 +455,8 @@ const checks = {
     await set(page, { cardOpen: false })
     await page.waitForFunction(() => window.__storyCmds.at(-1) === 'music:duck:1')
     // The queue, and a film that may not be embedded.
+    // The screen opens on the left, so the film goes to the right of it.
+    await drag('.wl-tube-bar', 2000, 0)
     await page.evaluate(() => wanderlustScreen.open('video'))
     await page.locator('[data-film=WhWc3b3KhnY] .wl-film-add').click()
     assert.equal(await page.locator('.wl-queue li').count(), 1)
@@ -677,6 +687,14 @@ const checks = {
     await gone(page, '.wl-trav')
     assert.ok((await sent(page)).includes('focus:0'))
     assert.ok(await shown(page, '[data-tab=screen]'))
+    const tabPos = await page.evaluate(() => ({
+      screen: document.querySelector('[data-tab=screen]').getBoundingClientRect().left,
+      guide: document.querySelector('[data-tab=guide]').getBoundingClientRect().right,
+      w: innerWidth,
+    }))
+    assert.ok(tabPos.screen < 40, `Screen tab should sit on the left edge, got x=${tabPos.screen}`)
+    assert.ok(tabPos.guide > tabPos.w - 40, `Guide tab should sit on the right edge, got right=${tabPos.guide} of ${tabPos.w}`)
+    assert.ok(places.every((p) => p.photo && p.photo.file), 'every place in the road guide must have a real photo')
     assert.equal(await page.evaluate(() => document.activeElement.id), 'canvas')
     // Later, from the car's screen.
     await page.evaluate(() => wanderlustScreen.open('car'))

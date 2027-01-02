@@ -421,7 +421,9 @@ func _walk(dt: float, pace: float) -> Dictionary:
 	var door: String = side.shut_door()
 	if door != "":
 		if _wait <= 0.0:
-			_game.shells[door].toggle_door(_game.walker.ground)
+			var vid := door.get_slice("|", 0)
+			var dkey := door.get_slice("|", 1) if door.contains("|") else ""
+			_game.shells[vid].toggle_door(_game.walker.ground, dkey)
 			_wait = 0.7
 		return {}
 	if side.way.size() < 2:

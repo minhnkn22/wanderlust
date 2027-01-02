@@ -88,7 +88,7 @@ func fresh() -> void:
 		"gauges": ["food", "water", "comfort", "energy", "battery"].map(func(id): return {"id": id, "value": 77.0}),
 		"next_stop": {"playable": true, "stop": {"name": "Pacific Coast Highway"}, "step": {"text": "Rest your arm on the sill"}, "pin": {"id": "pch", "at": Vector3.INF, "elsewhere": true},
 			"lesson": {"id": "arm", "at": ["pch/arm"], "action": "arm", "text": "Press {arm} to rest your arm on the sill."}},
-		"extra_hints": [["3", "Eat (2)"], ["4", "Sip (2)"], ["N", "Cut to Malibu · Cross Creek"]]}
+		"extra_hints": [["3", "Eat (2)"], ["4", "Sip (2)"]]}
 
 
 func leg(name := "Malibu", metres := 16000.0, road := "Pacific Coast Highway", turn := "") -> void:
@@ -152,12 +152,12 @@ func run() -> void:
 
 	# In town, and on any road, the panels wait until one cruises.
 	drive(3.0, 30.0)
-	check(shown() and hud.lesson.visible and hud.cue.text.contains("Ride ahead"), "All is there in slow traffic, as before")
+	check(shown() and hud.lesson.visible and not hud.cue.text.contains("Ride ahead"), "All is there in slow traffic without Ride ahead")
 	drive(24.0, Hud.SETTLE - 1.0)
 	check(shown(), "Not at once")
 	drive(24.0, 3.0)
 	check(gone() and hud.cue.visible and hud.pace.visible and hud.source.visible, "Then the sign, the speed and the sources alone")
-	check(hud.chart.visible and hud.chart.modulate.a == 1.0 and hud.chart._line.size() == 2 and hud.chart.text.contains("Pacific Coast Highway · 0.6 mi"), "And the map, with the way ahead: " + hud.chart.text)
+	check(hud.chart.visible and hud.chart.modulate.a == 1.0 and hud.chart._line.size() == 2 and hud.chart.text.contains("Pacific Coast Highway · 0.6 mi") and hud.chart.text.contains("9:47 AM"), "And the map, with the way ahead and time of day: " + hud.chart.text)
 	check(is_equal_approx(hud.cue.position.y, 32.0), "The sign moves up")
 	drive(8.0, 20.0)
 	check(gone(), "A bend does not bring them back")

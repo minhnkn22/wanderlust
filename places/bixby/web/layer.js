@@ -70,7 +70,10 @@ async function begin() {
     guide: tab('guide', 'guide', say('hud.tabs.guide'), ';', () => guide.open()),
     video: tab('video', 'play', say('screen.apps.video'), '`', () => tube.small(false)),
   }
-  root.append(h('nav', { class: 'wl-tabs', 'aria-label': say('screen.apps') }, ...Object.values(tabs)))
+  root.append(
+    h('nav', { class: 'wl-tabs wl-tabs-left', 'aria-label': say('hud.tabs.screen') }, tabs.screen, tabs.video),
+    h('nav', { class: 'wl-tabs wl-tabs-right', 'aria-label': say('guide.tab') }, tabs.guide),
+  )
 
   let hidden = false
   let shy = false

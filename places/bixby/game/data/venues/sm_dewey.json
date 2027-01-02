@@ -12,7 +12,7 @@
     13.73,
     1225.599
   ],
-  "welcome": "Your room is ready. Set an alarm or rest for a while. The car is outside, at the curb on Dewey Street.",
+  "welcome": "Morning on Dewey Street. Head out past the living room—your car is parked at the curb.",
   "action_label": "Open door",
   "outside": "res://story/places/sm_dewey_block.gd",
   "yaw": 0.55637,

@@ -129,6 +129,7 @@ static func dress_up(you: Player, id: String, colours: Dictionary) -> bool:
 		if not you.become(folder(), one): return false
 		you.close.set_meta(&"who", id)
 	var on := {}
+	for slot: String in one.get("dyes", {}): on[slot] = Color(one.dyes[slot])
 	for pair: Array in [["top", "top"], ["bottoms", "legs"], ["shoes", "shoes"]]:
 		if colours.has(pair[0]): on[pair[1]] = colours[pair[0]]
 	you.close.dye(on)

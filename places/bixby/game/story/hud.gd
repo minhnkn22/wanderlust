@@ -57,7 +57,6 @@ var keys := Keys.new([
 	{"id": "eat", "keys": [KEY_3], "shows": "3", "says": "Take a bite", "group": FOOT},
 	{"id": "sip", "keys": [KEY_4], "shows": "4", "says": "Take a sip", "group": FOOT},
 	{"id": "stops", "keys": [KEY_T], "shows": "T", "says": "Stops", "group": TRIP, "hint": true},
-	{"id": "advance", "keys": [KEY_N], "shows": "N", "says": "Ride ahead", "group": TRIP},
 	{"id": "guidebook", "keys": [KEY_SEMICOLON], "shows": ";", "says": "Trip guide", "group": TRIP},
 	{"id": "skip", "keys": [KEY_ENTER], "shows": "Enter", "says": "Continue", "group": TRIP},
 	{"id": "tips", "keys": [KEY_I], "shows": "I", "says": "Show or hide tips", "group": TRIP},
@@ -190,7 +189,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 ## What a key or a button asks for.
 func press(id: String) -> void:
-	if game.album.film and id in ["guide", "stops", "tips", "advance", "hide", "tabs"]: game.album.toggle_film()
+	if game.album.film and id in ["guide", "stops", "tips", "hide", "tabs"]: game.album.toggle_film()
 	# Whoever asks for something to read gets the panels too.
 	if id in ["guide", "stops", "tips"]: _wake()
 	if id == "guide":
@@ -389,9 +388,9 @@ func show_now(dt: float) -> void:
 		var ns_pin: Dictionary = ns.pin
 		var step_text := Line.format_actions(str(step.get("text", "")), action_cap)
 		if ns_pin.get("elsewhere", false):
-			cue.show_cue("straight", "Next stop", str(stop.name), "N   Ride ahead")
+			cue.show_cue("straight", "Next stop", str(stop.name), step_text if step_text != "" else "Highway 1 North")
 		elif not bool(ns.get("playable", true)):
-			cue.show_cue("straight", "Next stop", str(stop.name), "N   Ride ahead")
+			cue.show_cue("straight", "Next stop", str(stop.name), step_text if step_text != "" else "Highway 1 North")
 		elif str(ns_pin.get("stretch", "")) != "" and (game.road == null or game.road.here == null or game.road.here.id != str(ns_pin.stretch)):
 			cue.show_cue("straight", "Next stop", str(stop.name), step_text if step_text != "" else "Highway 1 North")
 		elif route and ns_pin.id == pin.id:
@@ -404,8 +403,8 @@ func show_now(dt: float) -> void:
 				cue.show_cue("arrive", "Next stop", str(stop.name), step_text if step_text != "" else info.area)
 	elif route: town_cue(cue, route, pin.name, info.area)
 	elif pin.is_empty(): cue.show_cue("")
-	elif pin.elsewhere: cue.show_cue("straight", "Next stop", pin.name, "N   Ride ahead")
-	elif pin.cut and not pin.at.is_finite(): cue.show_cue("straight", "Next stop", pin.name, "N   Ride ahead")
+	elif pin.elsewhere: cue.show_cue("straight", "Next stop", pin.name, "Highway 1 North")
+	elif pin.cut and not pin.at.is_finite(): cue.show_cue("straight", "Next stop", pin.name, "Highway 1 North")
 	elif pin.get("stretch", "") != "" and (game.road == null or game.road.here == null or game.road.here.id != str(pin.stretch)):
 		cue.show_cue("straight", "Next stop", pin.name, "Highway 1 North")
 	else:
@@ -448,8 +447,8 @@ func show_now(dt: float) -> void:
 	if info.extra_hints:
 		rows.append(info.extra_hints)
 	_show_tools(seated)
-	# What only waits, such as food and the ride ahead, steps back with the panels. What has to be done now stays.
-	var waits := ["eat", "sip", "advance"].map(action_cap)
+	# What only waits, such as food, steps back with the panels. What has to be done now stays.
+	var waits := ["eat", "sip"].map(action_cap)
 	var urgent: Array = info.extra_hints.filter(func(row): return not row[0] in waits)
 	_brief = quiet and (_brief or hint.modulate.a <= 0.0)
 	hint.show_rows([urgent] if _brief else rows)
@@ -483,7 +482,7 @@ func _show_route(seated: bool, info: Dictionary, battery: float) -> void:
 	var to: Dictionary = side.tracked()
 	var metres: float = side.metres()
 	var foot := Words.line("way.label", {"place": str(to.name).get_slice(" · ", 0), "far": far(metres)}) if not to.is_empty() and metres >= 0.0 else str(info.street)
-	chart.show_place(Vector2(game.walker.body.x, game.walker.body.z), game.ride.car.rotation.y if seated else game.yaw, along, info.area, "%d%%" % roundi(battery * 100.0), foot)
+	chart.show_place(Vector2(game.walker.body.x, game.walker.body.z), game.ride.car.rotation.y if seated else game.yaw, along, info.area, "%d%%" % roundi(battery * 100.0), foot, str(info.clock))
 
 
 func _show_tools(seated: bool) -> void:

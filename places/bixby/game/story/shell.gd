@@ -21,6 +21,7 @@ var floors := []
 var blocks := {}
 var doors := {}
 var _door_nodes := {}
+var _door_anchors := {}
 ## Metres from which on the place is drawn. It goes again a fifth farther out.
 var reach := INF
 var outside: Node3D
@@ -155,6 +156,7 @@ func unmount() -> void:
 	blocks.clear()
 	doors.clear()
 	_door_nodes.clear()
+	_door_anchors.clear()
 
 
 func _extract() -> void:
@@ -209,6 +211,13 @@ func _extract() -> void:
 				if child.get_meta(&"door", false):
 					doors[key] = false
 					_door_nodes[key] = child
+					var aname := str(child.get_meta(&"anchor", ""))
+					if aname != "" and anchors.has(aname):
+						_door_anchors[key] = anchors[aname]
+					elif doors.size() == 1 and anchors.has("door"):
+						_door_anchors[key] = anchors["door"]
+					else:
+						_door_anchors[key] = center
 
 
 func _storeys() -> bool:
@@ -235,9 +244,10 @@ func detach_from(ground) -> void:
 		ground.blocks.erase(key)
 
 
-func toggle_door(ground) -> bool:
+func toggle_door(ground, target_key := "") -> bool:
+	var keys: Array = [target_key] if target_key != "" and doors.has(target_key) else doors.keys()
 	var any_open := false
-	for key in doors:
+	for key in keys:
 		var now_open: bool = not doors[key]
 		doors[key] = now_open
 		any_open = any_open or now_open
@@ -251,8 +261,9 @@ func toggle_door(ground) -> bool:
 	return any_open
 
 
-func set_doors_open(ground, is_open: bool) -> void:
-	for key in doors:
+func set_doors_open(ground, is_open: bool, target_key := "") -> void:
+	var keys: Array = [target_key] if target_key != "" and doors.has(target_key) else doors.keys()
+	for key in keys:
 		doors[key] = is_open
 		var node: MeshInstance3D = _door_nodes.get(key)
 		if is_instance_valid(node):
@@ -272,7 +283,16 @@ func has_door() -> bool:
 	return not doors.is_empty()
 
 
-func door_open() -> bool:
+func door_positions() -> Dictionary:
+	return _door_anchors
+
+
+func door_open(target_key := "") -> bool:
+	if target_key != "":
+		return bool(doors.get(target_key, false))
+	var primary := venue_id + ":Door"
+	if doors.has(primary):
+		return bool(doors[primary])
 	for key in doors:
 		if doors[key]:
 			return true

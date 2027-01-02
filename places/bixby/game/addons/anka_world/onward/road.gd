@@ -349,24 +349,48 @@ func _farthest_other(at: Vector3, keep_id := "", occupied := {}, soon := Vector3
 	return farthest
 
 
+func _files(id: String) -> PackedStringArray: return needed(_manifest.get(id, []), look.is_empty() or look.has("plants"))
+
+
+## Those of a stretch's files in manifest.json that this screen fetches: one of the two kinds of picture, and what grows only where plants are wanted.
+static func needed(names: Array, plants := true) -> PackedStringArray:
+	var use_bptc := OS.has_feature("bptc")
+	var files := PackedStringArray()
+	for name in names:
+		var rel := String(name)
+		if not plants and rel == "growth.bin": continue
+		# If a manifest offers both .atex (BC7) and .webp fallback, fetch only the one this GPU supports.
+		if rel.ends_with(".atex") and names.has(rel.get_basename() + ".webp") and not use_bptc: continue
+		if rel.ends_with(".webp") and names.has(rel.get_basename() + ".atex") and use_bptc: continue
+		files.append(rel)
+	return files
+
+
+## The files of `count` stretches that are not here yet, from `id` on along the list (`step` -1: against it), the nearest first: for later.keep_ahead().
+func files_ahead(id: String, step := 1, count := 2) -> PackedStringArray:
+	var out := PackedStringArray()
+	var i := list.find_custom(func(one): return one.id == id)
+	if i < 0: return out
+	for n in count:
+		if i < 0 or i >= list.size(): break
+		if not stretches.has(list[i].id): out.append_array(_paths(list[i]))
+		i += step
+	return out
+
+
+func _paths(one: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	for rel in _files(one.id): out.append(folder.path_join(one.id).path_join(rel))
+	return out
+
+
 func _begin_stage(one: Dictionary, away: float) -> void:
 	var id: String = one.id
 	var raw_files: Array = _manifest.get(id, [])
 	if raw_files.is_empty() or _stage_root.is_empty():
 		_stage_failed[id] = true
 		return
-	var skip_growth := not look.is_empty() and not look.has("plants")
-	var file_set := {}
-	for rel_v in raw_files: file_set[String(rel_v)] = true
-	var use_bptc := OS.has_feature("bptc")
-	var files := []
-	for rel_v in raw_files:
-		var rel := String(rel_v)
-		if skip_growth and rel == "growth.bin": continue
-		# If a manifest offers both .atex (BC7) and .webp fallback, fetch only the one this GPU supports.
-		if rel.ends_with(".atex") and file_set.has(rel.get_basename() + ".webp") and not use_bptc: continue
-		if rel.ends_with(".webp") and file_set.has(rel.get_basename() + ".atex") and use_bptc: continue
-		files.append(rel)
+	var files := _files(id)
 	var dir := _stage_root.path_join(id)
 	Later.clear_dir(dir)
 	var gen := int(_stage_gen.get(id, 0)) + 1

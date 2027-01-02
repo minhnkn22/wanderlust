@@ -1,7 +1,7 @@
 // Fetches files in a worker of its own, so that they go on coming while the game is busy setting itself up. A game that fetches by itself reads a little in each frame and nothing in the seconds
 // without one. onward/later.gd uses this if the page has it.
 //
-//   atumCourier.ask(7, address, mode)   mode: '' | 'atex' | 'inflate'
+//   atumCourier.ask(7, address, mode)   mode: '' | 'atex' | 'inflate' | 'keep': only into the browser's store
 //   atumCourier.come(7) -> bytes so far     atumCourier.code(7) -> -1 while it travels, 200, another answer, or 0 for none
 //   atumCourier.head(7) / atumCourier.peek(7) / atumCourier.inflated(7) / atumCourier.take(7) / atumCourier.drop(7)
 window.atumCourier = (() => {
@@ -28,6 +28,15 @@ window.atumCourier = (() => {
       try {
         const answer = await fetch(address, { signal: line.signal })
         if (answer.status !== 200) { answer.body?.cancel(); return postMessage({ id, code: answer.status }) }
+        if (mode === 'keep') {
+          // Read to its end, so that the browser stores it, and thrown away: nobody waits for the bytes.
+          let come = 0
+          for (let from = answer.body.getReader(), one, said = 0; !(one = await from.read()).done;) {
+            come += one.value.length
+            if (performance.now() - said > 200) { postMessage({ id, come }); said = performance.now() }
+          }
+          return postMessage({ id, come, code: 200 })
+        }
         let whole = await readAll(answer.body, id, true)
         const come = whole.byteLength
         if (mode === 'inflate' && typeof DecompressionStream === 'function') {

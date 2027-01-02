@@ -4,8 +4,8 @@
   "figures": ["pf", "pm"],
   "name_most": 16,
   "first": {
-    "pf": {"skin": "medium_light", "hair": "dark_brown", "top": "sage", "bottoms": "denim", "shoes": "black"},
-    "pm": {"skin": "medium_light", "hair": "dark_brown", "top": "navy", "bottoms": "khaki", "shoes": "brown"}
+    "pf": {"skin": "light", "hair": "black", "top": "white", "bottoms": "denim", "shoes": "white"},
+    "pm": {"skin": "medium_light", "hair": "black", "top": "brown", "bottoms": "khaki", "shoes": "brown"}
   },
   "parts": {
     "skin": {"hues": 1.0, "folds": 1.7, "bright": 2.4, "colours": [
@@ -28,6 +28,7 @@
     "top": {"hues": 0.0, "folds": 3.2, "bright": 1.9, "colours": [
       {"id": "white", "name": "White", "colour": "dedcd6"},
       {"id": "sand", "name": "Sand", "colour": "c8b291"},
+      {"id": "brown", "name": "Brown", "colour": "5c3d28"},
       {"id": "sky_blue", "name": "Sky blue", "colour": "89aecb"},
       {"id": "navy", "name": "Navy", "colour": "283752"},
       {"id": "sage", "name": "Sage", "colour": "7f8f76"},
@@ -36,9 +37,9 @@
       {"id": "charcoal", "name": "Charcoal", "colour": "3d3f43"}
     ]},
     "bottoms": {"hues": 0.0, "folds": 3.4, "bright": 1.9, "colours": [
-      {"id": "denim", "name": "Denim", "colour": "3d5170"},
+      {"id": "denim", "name": "Denim", "colour": "4d6b94"},
       {"id": "navy", "name": "Navy", "colour": "29324a"},
-      {"id": "khaki", "name": "Khaki", "colour": "b09d7a"},
+      {"id": "khaki", "name": "Khaki", "colour": "c8b594"},
       {"id": "olive", "name": "Olive", "colour": "5c5b42"},
       {"id": "gray", "name": "Gray", "colour": "808285"},
       {"id": "black", "name": "Black", "colour": "27282b"}

@@ -10,10 +10,12 @@
 		"hotel_staff": {"who": "p101", "wears": "f_blazer", "moves": "f08", "dyes": {"top": "2f3a4a", "trim": "2f3a4a", "shirt": "e9e5da", "legs": "2b2d33", "shoes": "2a2624"}, "stuffs": {"top": "wool", "legs": "wool"}}
 	},
 	"travellers": [
+		{"who": "p078", "of": "pf", "wears": "f_tank_shorts", "own": {"skin": "light", "hair": "black"}, "stuffs": {"top": "jersey", "legs": "denim"}},
 		{"who": "p008", "of": "pf", "wears": "f_jacket", "own": {"skin": "light", "hair": "blonde"}, "stuffs": {"top": "fleece", "legs": "denim"}},
 		{"who": "p005", "of": "pf", "wears": "f_summer", "own": {"skin": "medium", "hair": "black"}, "stuffs": {"top": "oxford", "legs": "denim"}},
 		{"who": "p023", "of": "pf", "wears": "f_jacket", "own": {"skin": "medium_light", "hair": "dark_brown"}, "stuffs": {"top": "fleece", "legs": "denim"}},
 		{"who": "p006", "of": "pf", "wears": "f_summer", "own": {"skin": "fair", "hair": "black"}, "stuffs": {"top": "oxford", "legs": "denim"}},
+		{"who": "p001", "of": "pm", "wears": "m_blazer", "own": {"skin": "medium_light", "hair": "black"}, "dyes": {"shirt": "f2efe8", "trim": "5c3d28"}, "stuffs": {"top": "wool", "legs": "twill"}},
 		{"who": "p061", "of": "pm", "wears": "m_hoodie", "own": {"skin": "light", "hair": "dark_brown"}, "stuffs": {"top": "fleece", "legs": "denim"}},
 		{"who": "p104", "of": "pm", "wears": "m_jacket", "own": {"skin": "medium_deep", "hair": "black"}, "stuffs": {"top": "jersey", "legs": "twill"}},
 		{"who": "p004", "of": "pm", "wears": "m_hoodie", "own": {"skin": "medium_light", "hair": "blonde"}, "stuffs": {"top": "fleece", "legs": "denim"}},

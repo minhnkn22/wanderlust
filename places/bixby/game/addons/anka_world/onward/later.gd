@@ -21,7 +21,7 @@ var patience := 20.0
 var arrived := 0
 var failed := 0
 # The page's own courier (tools/play/web/courier.js), which goes on while the game is busy. Without it Godot fetches.
-var _courier: JavaScriptObject = JavaScriptBridge.get_interface("atumCourier") if OS.has_feature("web") else null
+var _courier: Object = JavaScriptBridge.get_interface("atumCourier") if OS.has_feature("web") else null
 static var _count := 0
 # Godot keeps the directory entries even when the backing file has gone.
 # Track active temp pack files, dropped folders, and the exact files mounted from active packs.
@@ -33,6 +33,11 @@ static var _dropped_entries := {}
 static var _pack_seq := 0
 var _wait := {}
 var _busy := {}
+# What will be asked for further on, what has been seen of it (true: the browser has it), and the one that travels.
+var _ahead := PackedStringArray()
+var _kept := {}
+var _keeping := {}
+var _keep_after := 0
 # When anything last came, and whether something has failed since.
 var _heard := 0
 var _refused := false
@@ -319,6 +324,44 @@ func waiting() -> int:
 	return _wait.size() + _busy.size()
 
 
+## Files that will be asked for further on, the nearest first: a new list takes the place of the one before. While nobody waits for anything they travel one at a time into the browser's own store,
+## and not into the game's memory. Asking for one later brings it from there, also if the line has gone meanwhile. The server has to say that they never change, as serve.mjs does of what
+## publish.mjs has laid out. Without the page's courier nothing happens.
+func keep_ahead(paths: PackedStringArray) -> void:
+	_ahead = paths
+
+
+## How many of these files the browser was seen to take whole.
+func kept(paths: PackedStringArray) -> int:
+	var n := 0
+	for path in paths: if _kept.get(path, false): n += 1
+	return n
+
+
+func _keep_on(now: int) -> void:
+	if _courier == null: return
+	if _keeping:
+		var code := int(_courier.code(_keeping.id))
+		var come := int(_courier.come(_keeping.id))
+		if code < 0 and come != _keeping.come:
+			_keeping.come = come
+			_keeping.since = now
+		if code < 0 and now - _keeping.since <= patience * 1000.0: return
+		_courier.drop(_keeping.id)
+		# Without a line it is tried again. What the server does not have is left to whoever needs it: ask() says so.
+		if code > 0: _kept[_keeping.path] = code == 200
+		else: _keep_after = now + 10000
+		_keeping = {}
+	if not _busy.is_empty() or now < _keep_after: return
+	for path in _ahead:
+		if _kept.has(path) or _wait.has(path) or here(path): continue
+		_count += 1
+		_keeping = {"path": path, "id": _count, "come": 0, "since": now}
+		_courier.ask(_count, address(path), "keep")
+		return
+	_ahead = PackedStringArray()
+
+
 ## Whether something has failed three times running and still has not come, so that a game can say so.
 func trouble() -> bool:
 	return (_wait.values() + _busy.values()).any(func(row): return row.tries >= 3)
@@ -399,6 +442,7 @@ func _process(_dt: float) -> void:
 			_over(path, row)
 			_again(path, row, "nothing for %.0f s" % patience)
 	hurry()
+	_keep_on(now)
 
 
 ## Begins with what has been asked for, without waiting for the next frame: before something that takes long.
@@ -492,6 +536,7 @@ func _notification(what: int) -> void:
 	# The page's courier would go on, and hold what nobody comes for.
 	if what == NOTIFICATION_PREDELETE and _courier:
 		for row in _busy.values(): if row.id: _courier.drop(row.id)
+		if _keeping: _courier.drop(_keeping.id)
 
 
 func _over(path: String, row: Dictionary) -> void:

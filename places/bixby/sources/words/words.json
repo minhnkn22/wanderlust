@@ -94,6 +94,7 @@
       "top": [
         "White",
         "Sand",
+        "Brown",
         "Sky blue",
         "Navy",
         "Sage",
@@ -126,26 +127,26 @@
       },
       {
         "kicker": "HIGHWAY 1 / NORTHBOUND",
-        "title": "A picture for Ellis",
-        "body": "There is a waterfall on the screen. Ellis has an empty frame for it in San Francisco."
+        "title": "The coast ahead",
+        "body": "Coffee in Santa Monica, cliffs in Big Sur, and dusk at the Golden Gate."
       },
       {
         "kicker": "{address}",
         "title": "Morning, {name}",
-        "body": "Whenever you're ready, {meal} is nearby for coffee and breakfast."
+        "body": "Your car is out by the curb. {meal} is just up the street whenever you're ready."
       }
     ]
   },
   "host": {
-    "greet": "Morning. Hope you slept well.",
-    "greet_named": "Morning, {name}. Hope you slept well.",
-    "goodbye": "Have a safe drive north. Just pull the door shut behind you.",
-    "goodbye_named": "Have a safe drive north, {name}. Just pull the door shut behind you.",
+    "greet": "Morning! Hope you slept well.",
+    "greet_named": "Morning, {name}! Hope you slept well.",
+    "goodbye": "Have a great drive north—just head out the front door and down the path.",
+    "goodbye_named": "Have a great drive north, {name}—just head out the front door and down the path.",
     "talk": [
-      "Take the California Incline down to the water. Once the fog lifts, the drive past Malibu is hard to beat.",
-      "If you want breakfast first, Bubuey's is a few minutes over. The Chagaccino is worth a try."
+      "Take the California Incline straight down to the water. Once the marine layer lifts, the drive past Malibu is hard to beat.",
+      "If you want coffee before hitting the highway, Bubuey's on Berkeley has a great patio—the Little Gordo and a Chagaccino are worth a stop."
     ],
-    "back": "Back already. Take your time, I'll be here working all morning."
+    "back": "Forgot something? No rush at all, I'll be here working all morning."
   },
   "auto": {
     "on": "Autopilot on. Sit back and enjoy the ride.",
@@ -171,6 +172,8 @@
   },
   "hud": {
     "cruise_set": "Cruise set to {mph} mph",
+    "road_waiting": "Bringing in the next stretch of road",
+    "road_no_line": "Connection lost. Sit tight, you'll drive on as soon as it's back.",
     "cruise_off": "Cruise off. The car follows the signs.",
     "cruise_most": "Top cruising speed reached: 155 mph",
     "cruise_hint": "Cruise speed",
@@ -280,22 +283,22 @@
   "stops": {
     "dewey": {
       "guide": [
-        "A picture for Ellis",
-        "There is a cove on the screen. Ellis would love a fresh photo of it for the hotel on Bush Street."
+        "Morning on Dewey Street",
+        "Sunlight through the blinds and a full day ahead. Step out past the living room—your car is parked at the curb."
       ],
-      "caption": "At eight, all I had to go on was a picture of a waterfall and the promise of a room.",
+      "caption": "Eight o'clock in Santa Monica, keys in hand, and 450 miles of coast waiting.",
       "steps": {
-        "look": "Look around the room for the cove",
-        "door": "Open the door and step outside",
+        "look": "Look around the room",
+        "door": "Head out the door to the street",
         "car": "Get into the car"
       }
     },
     "berkeley": {
       "guide": [
-        "Breakfast in the alley",
-        "Sunny knows that cove. Try the Little Gordo Sandwich and a Chagaccino before you head out."
+        "Breakfast at Bubuey's",
+        "Park by the shaded courtyard on Berkeley Street. Grab a Little Gordo Sandwich and a Chagaccino before heading for the coast."
       ],
-      "caption": "Sunny traced the coast on a napkin. \"The water falls straight onto the sand. You'll know it.\"",
+      "caption": "Warm coffee on the patio, eucalyptus in the air, and the whole highway still ahead.",
       "steps": {
         "arrive": "Drive to Bubuey's and park",
         "order": "Order breakfast at the counter",
@@ -306,9 +309,9 @@
     "incline": {
       "guide": [
         "Down to the water",
-        "Roll down the window as the road drops. The bright line between the palms is the Pacific."
+        "Drop down the California Incline between the palms. Roll the window down as the Pacific opens up ahead."
       ],
-      "caption": "The whole sky opened up at the bottom of the hill.",
+      "caption": "The whole horizon opened wide at the bottom of the bluff.",
       "steps": {
         "reach": "Head down the California Incline",
         "window": "Roll the window down"
@@ -316,10 +319,10 @@
     },
     "pch": {
       "guide": [
-        "The first frame",
-        "Rest an arm on the sill and take a photo of the bay. Your pictures stay in the road journal."
+        "Pacific Coast Highway",
+        "Rest an arm on the sill and snap your first photo of the bay. Every picture stays in your road journal."
       ],
-      "caption": "Salt air, one elbow in the sun, and my first photograph from the road.",
+      "caption": "Salt air, an elbow in the sun, and my first photograph from the road.",
       "steps": {
         "reach": "Join Pacific Coast Highway by the sea",
         "arm": "Rest your arm on the sill",
@@ -329,9 +332,9 @@
     "cross-creek": {
       "guide": [
         "Malibu Pier",
-        "Leave the car for a walk on the sand. There is cold brew down by the pier."
+        "Leave the car for a walk out over the surf. Grab a cold brew and watch the morning swell roll in."
       ],
-      "caption": "The wind off the water kept lifting the edge of Sunny's map.",
+      "caption": "Wind off the water, white planks underfoot, and Santa Monica Bay curving south behind me.",
       "steps": {
         "water": "Walk across the sand to the water",
         "pier": "Walk out onto Malibu Pier",
@@ -341,21 +344,21 @@
     "santa-barbara": {
       "guide": [
         "Stearns Wharf",
-        "Find a table on the wharf. Have a drink and give your legs a rest."
+        "Stretch your legs out on the timber wharf. Find a table, grab a drink, and look back at the mountains."
       ],
-      "caption": "For once the car was still and the floor moved under my feet.",
+      "caption": "For once the car stood still while the deck gently rocked above the kelp.",
       "steps": {
-        "table": "Find a table in Santa Barbara",
+        "table": "Find a table on the wharf",
         "drink": "Have a drink and a bite",
         "rest": "Take a short rest"
       }
     },
     "pismo": {
       "guide": [
-        "Last light",
-        "Stay for sunset by the water. Listen for the long pause between the waves."
+        "Pismo Beach",
+        "Pull over by the beach as the afternoon light softens. Listen to the long rhythm of the surf."
       ],
-      "caption": "I stayed for one more wave. Then one more.",
+      "caption": "I stayed for one more set of waves, then one more.",
       "steps": {
         "arrive": "Pull over by Pismo Beach",
         "surf": "Listen to the surf at sunset"
@@ -364,20 +367,20 @@
     "piedras-blancas": {
       "guide": [
         "Piedras Blancas",
-        "Follow the rail to the seals. Nora knows this stretch of coast even in the dark."
+        "Follow the rail out to the overlook. Hundreds of elephant seals crowd the cove below the bluff."
       ],
-      "caption": "Nora could pick out one pup's voice in all that noise. I could barely hear her.",
+      "caption": "Low barks echoing off the cliffs and cold Pacific wind coming straight off the point.",
       "steps": {
         "seals": "Walk to the elephant seal lookout",
-        "nora": "Ask Nora about the rookery"
+        "nora": "Watch the elephant seal rookery"
       }
     },
     "ragged-point": {
       "guide": [
-        "A night on the bluff",
-        "Take a walk along the bluff before turning in. Set a wake-up time at the lodge."
+        "Ragged Point",
+        "Walk the bluff trail above the black-sand cove at last light, then turn in at the lodge for the night."
       ],
-      "caption": "I put the napkin under my keys so I would not leave it behind.",
+      "caption": "The southern edge of Big Sur, with the road climbing into dark coastal cliffs ahead.",
       "steps": {
         "bluff": "Walk the bluff trail at last light",
         "lodge": "Check in and sleep at the lodge"
@@ -385,10 +388,10 @@
     },
     "gorda": {
       "guide": [
-        "Morning on Highway 1",
-        "Pick up supplies and check the battery. The next charger is inland."
+        "Morning in Big Sur",
+        "Step out into the cool coastal mist, pick up supplies, and check your charge for the road ahead."
       ],
-      "caption": "A wet windshield. The mountains came and went in the mist.",
+      "caption": "A damp windshield, redwoods above the mist, and the sea far below.",
       "steps": {
         "morning": "Step out into the morning light at Gorda",
         "supply": "Pick up supplies for the road ahead"
@@ -396,10 +399,10 @@
     },
     "king-city": {
       "guide": [
-        "Across the hills",
-        "Time for a charge. Stop at the King City hub, plug in, and grab something to eat."
+        "Salinas Valley",
+        "Time for a charge. Stop at the King City hub, plug in, and grab lunch while the battery fills."
       ],
-      "caption": "It was strange to sit down to lunch and hear no ocean at all.",
+      "caption": "Strange to sit down to lunch with warm valley air and no ocean in earshot.",
       "steps": {
         "hub": "Head inland to King City Supercharger",
         "plug": "Plug the car in at a post",
@@ -409,20 +412,20 @@
     "julia-pfeiffer": {
       "guide": [
         "McWay Falls",
-        "There it is. Frame the falls for Ellis whenever you are ready. Your print will hang over Bush Street."
+        "An eighty-foot waterfall pouring straight onto the turquoise cove below. Frame a photo whenever you're ready."
       ],
-      "caption": "I knew the bend of the beach at once. The picture on Dewey Street left out the sound.",
+      "caption": "The bend of the cove looked just like the postcards, except now I could hear the water.",
       "steps": {
         "arrive": "Reach Julia Pfeiffer Burns Vista Point",
-        "photo": "Photograph the falls for Ellis"
+        "photo": "Photograph McWay Falls"
       }
     },
     "bixby": {
       "guide": [
-        "Bixby Creek",
-        "Step out and get a picture of the car against the bridge. Leave room for the arch."
+        "Bixby Creek Bridge",
+        "Step out at the overlook for a clear shot of the car against the concrete arch. Leave room for the cliffs."
       ],
-      "caption": "Until now the car had been just outside every picture.",
+      "caption": "Until now the car had been just outside every frame.",
       "steps": {
         "arrive": "Pull up at Bixby Creek Bridge",
         "out": "Step out for a clear view of the car and bridge",
@@ -431,21 +434,21 @@
     },
     "point-lobos": {
       "guide": [
-        "Under the cypresses",
-        "Look for Lee on the trail. Ask about the last good place to stop before the city."
+        "Point Lobos",
+        "Walk the headland trail under wind-twisted Monterey cypresses and look out across the clear green coves."
       ],
-      "caption": "Lee pointed north through the cypresses. \"West Cliff. That's where I'd go.\"",
+      "caption": "Cypress shade, bright kelp beds below, and Carmel Bay opening to the north.",
       "steps": {
         "cypress": "Walk under the cypresses",
-        "lee": "Ask Lee where to go next"
+        "lee": "Take in the view across Carmel Bay"
       }
     },
     "santa-cruz": {
       "guide": [
         "West Cliff",
-        "Follow the bluff above the waves. This is your last long look at the open coast."
+        "Follow the bluff above the waves. This is your last long look at the open Pacific before the city."
       ],
-      "caption": "From West Cliff I could see the lines of swell coming in long before they broke.",
+      "caption": "From West Cliff you can watch the lines of swell marching in long before they break.",
       "steps": {
         "cliff": "Pull over along West Cliff",
         "sea": "Take one last long look at the sea"
@@ -454,9 +457,9 @@
     "fort-point": {
       "guide": [
         "The Golden Gate",
-        "Switch on the headlights at dusk. Frame the bridge from the edge of the bay."
+        "Switch on the headlights as dusk settles. Pull up beneath the red steel arch and frame the bridge from the bay."
       ],
-      "caption": "After all those pictures of the horizon, I had to tilt the camera straight up.",
+      "caption": "After all those miles staring at the horizon, I had to tilt the camera straight up.",
       "steps": {
         "arrive": "Reach Fort Point below the bridge",
         "lights": "Switch on the headlights at dusk",
@@ -466,9 +469,9 @@
     "bush": {
       "guide": [
         "775 Bush Street",
-        "Ellis is at the front desk. Pick up your key and take the stairs to the room over the street."
+        "Welcome to the Golden Gate Hotel. Pick up your key at the front desk and head upstairs to the room overlooking the street."
       ],
-      "caption": "The cars down on Bush Street sounded a little like the waves at Pismo.",
+      "caption": "The evening traffic down on Bush Street sounded a little like the surf back at Pismo.",
       "steps": {
         "checkin": "Check in at the front desk",
         "upstairs": "Walk through the arch to the end of the hall",
@@ -484,15 +487,15 @@
     "drive": "Drive with {move}. Press {brake} to stop.",
     "view": "Press {view} to change view.",
     "auto": "Press {auto} to let autopilot handle walking, food, and driving.",
-    "leave": "Stop and press {leave} to step out.",
-    "order": "Press {order} to order breakfast.",
+    "leave": "Stop and press {leave} to get out of the car.",
+    "order": "Press {order} for the house favorite, or {use} for the menu.",
     "sit": "Press {sit} to sit at a table.",
     "eat_sip": "Press {eat} to eat and {sip} to sip.",
     "window": "Press {window} to roll the window down.",
     "arm": "Press {arm} to rest your arm on the sill.",
     "photo": "Press {photo} to take a photograph.",
     "lights": "Press {lights} for headlights.",
-    "stops_menu": "Press {stops} for your stops, or {advance} to ride ahead.",
+    "stops_menu": "Press {stops} to view your stops along the coast.",
     "cruise": "Press {faster} or {slower} to set your cruising speed.",
     "screen": "Press {screen} to open the car's screen."
   },

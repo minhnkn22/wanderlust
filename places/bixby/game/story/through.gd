@@ -4,6 +4,7 @@ extends RefCounted
 
 const Road := preload("res://addons/anka_world/onward/road.gd")
 const Profile := preload("res://addons/anka_world/onward/profile_road.gd")
+const Later := preload("res://addons/anka_world/onward/later.gd")
 const Fixture := preload("res://addons/anka_world/props/fixture.gd")
 const HighwayEdge := preload("res://story/places/highway_edge.gd")
 const RoadLighting := preload("res://story/places/road_lighting.gd")
@@ -174,6 +175,59 @@ func find_exit(scene_id: String, sid: String, step: int) -> Dictionary:
 	for exit: Dictionary in exits.get(scene_id, []):
 		if exit.step == step and exit.from.get("stretch","") == sid: return exit
 	return {}
+
+
+## What will be needed further along the road from stretch `sid` of a scene on, the nearest first, over the scene's end into the next: for later.keep_ahead().
+## `count` surveyed stretches of 3.5 km, and a detailed one, which is ten times as much to fetch, for ten of them. `mounted` is the road that is there.
+func ahead(journey, scene_id: String, sid: String, step: int, count: int, mounted = null) -> PackedStringArray:
+	var out := PackedStringArray()
+	var scenes := {}
+	while not scenes.has(scene_id):
+		scenes[scene_id] = true
+		var spec: Dictionary = journey.scene_spec(scene_id)
+		if scenes.size() > 1:
+			for at: String in spec.get("parcels", []):
+				if not Later.whole(at, "body.glb.bin" if at.begins_with("res://assets/cars/") else ""): out.append(at + ".pck")
+		var exit := {}
+		if not spec.has("road"):
+			for row: Dictionary in exits.get(scene_id, []):
+				if row.step == step: exit = row
+		else:
+			var rows := _rows(spec)
+			var way := int(spec.get("way", -1)) * step
+			var i := rows.find_custom(func(row): return row.id == sid)
+			while i >= 0 and i < rows.size() and count > 0:
+				if scenes.size() > 1 or mounted == null or not mounted.stretches.has(rows[i].id): out.append_array(rows[i].paths)
+				count -= 1 if spec.has("profile") else 10
+				exit = find_exit(scene_id, rows[i].id, step)
+				if not exit.is_empty(): break
+				i += way
+		if exit.is_empty() or count <= 0: break
+		scene_id = exit.to.scene
+		sid = str(exit.to.get("stretch", ""))
+	return out
+
+
+var _known := {}
+
+
+func _rows(spec: Dictionary) -> Array:
+	var folder := str(spec.stretches)
+	if _known.has(folder): return _known[folder]
+	var rows := []
+	if spec.has("profile"):
+		for row: Dictionary in catalogue(spec).get("segments", []):
+			var paths := PackedStringArray()
+			for key in ["file", "land", "photo"]: if row.has(key): paths.append(folder.path_join(row[key]))
+			rows.append({"id": row.id, "paths": paths})
+	else:
+		var files := _read(folder.path_join("manifest.json")) if FileAccess.file_exists(folder.path_join("manifest.json")) else {}
+		for row: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(str(spec.road))):
+			var paths := PackedStringArray()
+			for rel in Road.needed(files.get(row.id, [])): paths.append(folder.path_join(row.id).path_join(rel))
+			rows.append({"id": row.id, "paths": paths})
+	_known[folder] = rows
+	return rows
 
 
 func goal(scene_id: String, sid: String, step: int) -> Vector3:

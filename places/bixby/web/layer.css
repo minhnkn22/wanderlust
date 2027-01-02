@@ -94,24 +94,32 @@
 #wl .wl-range::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 1.5em; height: 1.5em; margin-top: -0.5em; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px #06121e73; }
 #wl .wl-range::-moz-range-thumb { width: 1.5em; height: 1.5em; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px #06121e73; }
 
-/* The tabs on the edge, like those of the game's own panels. */
+/* The tabs on the edge, like those of the game's own panels. Screen lives on the left, Guide on the right. */
 #wl .wl-tabs { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; gap: 0.5em; transition: opacity 0.25s; }
+#wl .wl-tabs-left { left: 0; right: auto; top: 34%; align-items: flex-start; }
 #wl .wl-shy .wl-tabs, #wl.wl-shy .wl-tabs { opacity: 0; visibility: hidden; }
 #wl .wl-tab { pointer-events: auto; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5em; min-width: 2.2em; min-height: 5.6em; padding: 0.7em 0; border-radius: 0.7em 0 0 0.7em; background: #0c1c2dd9; color: #fff; box-shadow: inset 0 0 0 1px #ffffff21; animation: wl-in 0.25s ease-out; }
+#wl .wl-tabs-left .wl-tab { border-radius: 0 0.7em 0.7em 0; animation-name: wl-in-left; }
 #wl .wl-tab::before { content: ''; position: absolute; inset: -0.25em 0 -0.25em -1em; }
+#wl .wl-tabs-left .wl-tab::before { inset: -0.25em -1em -0.25em 0; }
 #wl .wl-tab:hover { background: #17324b; }
 #wl .wl-tab span { writing-mode: vertical-rl; font-size: 0.86em; font-weight: 640; }
+#wl .wl-tabs-left .wl-tab span { transform: rotate(180deg); }
 #wl .wl-tab .wl-icon { width: 1.2em; height: 1.2em; }
 #wl .wl-news::after, #wl .wl-sounds::after { content: ''; position: absolute; left: -0.3em; top: -0.3em; width: 0.8em; height: 0.8em; border-radius: 50%; background: #ffd75f; }
+#wl .wl-tabs-left .wl-sounds::after { left: auto; right: -0.3em; }
 #wl .wl-sounds::after { background: #98f0ce; }
 
-/* The screen. */
-#wl .wl-screen { pointer-events: auto; position: absolute; right: 3.6em; bottom: 10.4em; width: min(53em, 100vw - 4.6em); height: min(33em, 100vh - 12em); display: flex; overflow: hidden; border-radius: 1.5em; background: var(--paper); box-shadow: var(--shade); animation: wl-in 0.25s ease-out; }
-#wl.wl-both .wl-screen { right: min(28em, 100vw - 54em); }
-#wl .wl-screen.wl-large { inset: 1.6em 3.6em 1.6em 1.6em; width: auto; height: auto; }
+/* The screen (opens from the left tab). */
+#wl .wl-screen { pointer-events: auto; position: absolute; left: 3.6em; bottom: 10.4em; width: min(53em, 100vw - 4.6em); height: min(33em, 100vh - 12em); display: flex; overflow: hidden; border-radius: 1.5em; background: var(--paper); box-shadow: var(--shade); animation: wl-in-left 0.25s ease-out; }
+#wl.wl-both .wl-screen { width: min(53em, max(32em, 100vw - 31.6em)); }
+#wl .wl-screen.wl-large { inset: 1.6em 1.6em 1.6em 3.6em; width: auto; height: auto; }
 #wl .wl-leaves { animation: wl-out 0.2s ease-in forwards; }
+#wl .wl-screen.wl-leaves { animation-name: wl-out-left; }
 @keyframes wl-in { from { opacity: 0; transform: translateX(2.5em); } }
 @keyframes wl-out { to { opacity: 0; transform: translateX(2.5em); } }
+@keyframes wl-in-left { from { opacity: 0; transform: translateX(-2.5em); } }
+@keyframes wl-out-left { to { opacity: 0; transform: translateX(-2.5em); } }
 #wl .wl-dock { flex: none; width: 5.6em; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; padding: 0.7em 0; background: #0c1c2d0d; border-right: 1px solid var(--line); }
 #wl[data-theme='night'] .wl-dock { background: #0000002e; }
 #wl .wl-app { --tile: #1069ff; display: flex; flex-direction: column; align-items: center; gap: 0.25em; width: 5em; min-height: 44px; border-radius: 0.8em; color: var(--soft); }
@@ -178,8 +186,10 @@
 #wl .wl-done .wl-dot .wl-icon { opacity: 1; }
 #wl .wl-tracked .wl-dot { box-shadow: inset 0 0 0 5px var(--go); background: var(--sheet); }
 #wl .wl-tracked .wl-stop-head { font-weight: 720; }
-#wl .wl-stop-more { display: none; flex-wrap: wrap; gap: 0.5em; padding: 0.1em 0 0.7em 2.6em; }
+#wl .wl-stop-more { display: none; flex-wrap: wrap; align-items: center; gap: 0.5em; padding: 0.1em 0 0.7em 2.6em; }
 #wl .wl-chosen .wl-stop-more { display: flex; }
+#wl .wl-stop-photo { flex: 1 0 100%; display: block; width: 100%; height: 6.4em; border-radius: 0.75em; overflow: hidden; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); }
+#wl .wl-stop-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 #wl .wl-stop-more .wl-press { padding: 0 0.8em; gap: 0.4em; }
 #wl .wl-stop-more .wl-icon { width: 1.1em; height: 1.1em; }
 
@@ -346,8 +356,8 @@
 #wl .wl-guide-head b { flex: 1; font-weight: 680; }
 #wl .wl-all { background: none; color: var(--soft); padding: 0 0.7em; }
 #wl .wl-story-card { flex: 1; min-height: 0; }
-#wl .wl-photo { height: 10.6em; background: var(--fill); display: grid; place-items: center; overflow: hidden; }
-#wl .wl-photo img { width: 100%; height: 10.6em; object-fit: cover; }
+#wl .wl-photo { height: 12.2em; background: var(--fill); display: grid; place-items: center; overflow: hidden; }
+#wl .wl-photo img { width: 100%; height: 12.2em; object-fit: cover; }
 #wl .wl-photo figcaption { padding: 1.5em; text-align: center; font-size: 0.89em; color: var(--soft); }
 #wl .wl-story-text { padding: 0.45em 1.2em 0.6em; display: grid; gap: 0.3em; }
 #wl .wl-where { margin-top: 0.4em; font-size: 0.86em; font-weight: 600; color: var(--good); }

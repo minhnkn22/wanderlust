@@ -23,8 +23,12 @@ func _initialize() -> void:
 
 
 func _press(scene, id: String) -> void:
+	var row: Dictionary = scene.hud.keys._row(id)
+	if row.is_empty():
+		scene.act(id)
+		return
 	var e := InputEventKey.new()
-	e.physical_keycode = scene.hud.keys._row(id)["keys"][0]
+	e.physical_keycode = row["keys"][0]
 	e.pressed = true
 	scene.hud._unhandled_key_input(e)
 
