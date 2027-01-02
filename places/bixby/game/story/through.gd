@@ -29,7 +29,13 @@ static func local(spec: Dictionary, id: String) -> bool:
 
 
 func make(spec: Dictionary, look: Dictionary) -> Road:
-	if not spec.has("profile"): return Road.new()
+	if not spec.has("profile"):
+		var plain := Road.new()
+		if spec.has("landmarks"):
+			var plain_sites: Array[Script] = []
+			for site: String in spec.landmarks: plain_sites.append(load(site))
+			plain.came.connect(_stand.bind(plain_sites))
+		return plain
 	var road := Profile.new()
 	var appearance: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(spec.profile))
 	var index := catalogue(spec)
@@ -75,6 +81,7 @@ func make(spec: Dictionary, look: Dictionary) -> Road:
 
 var aprons := {}
 var exits := {}
+var detour_exits := {}
 var ends := {}
 var markers := {}
 var _parking := []
@@ -127,7 +134,11 @@ func open(journey) -> void:
 			# In a town the streets go on beside the way out.
 			if here.has("max_speed") and not here.has("target") and not here.has("beyond"): here.beyond = 0.0
 			var step := 1 - 2*i
-			exits.get_or_add(here.scene, []).append({"from":here, "to":there, "step":step})
+			var edge := {"from":here, "to":there, "step":step}
+			if here.has("detour"):
+				detour_exits.get_or_add(here.scene, []).append(edge)
+			else:
+				exits.get_or_add(here.scene, []).append(edge)
 	for cp: Dictionary in journey.checkpoints:
 		if not register.marks.has(cp.id): continue
 		var place: Dictionary = register.marks[cp.id]
@@ -140,8 +151,10 @@ func open(journey) -> void:
 			target.start_stretch = detailed.stretch
 			target.start_at = detailed.at
 		if cp.has("stretch"): continue
+		var stop_def: Dictionary = journey.line.stop_by_id(str(cp.id))
+		var is_passage := stop_def.is_empty() or not bool(stop_def.get("playable", true))
 		cp.merge({"scene":place.scene, "stretch":place.stretch, "at":place.at,
-			"station_m":place.station_m, "passage":true, "cut":false, "allow_cut":true}, true)
+			"station_m":place.station_m, "passage":is_passage, "cut":false, "allow_cut":true}, true)
 	journey.set_service_stops(journey.service_stops + register.services)
 	_corridor.exits = exits
 
@@ -235,6 +248,37 @@ func _rows(spec: Dictionary) -> Array:
 			rows.append({"id": row.id, "paths": paths})
 	_known[folder] = rows
 	return rows
+
+
+func find_detour_exit(scene_id: String, sid: String, active_stop_id: String) -> Dictionary:
+	if active_stop_id == "":
+		return {}
+	for edge: Dictionary in detour_exits.get(scene_id, []):
+		if str(edge.from.get("detour", "")) == active_stop_id and str(edge.from.get("stretch", "")) == sid:
+			return edge
+	return {}
+
+
+func detour_goal(scene_id: String, sid: String, active_stop_id: String) -> Vector3:
+	var edge := find_detour_exit(scene_id, sid, active_stop_id)
+	if edge.is_empty():
+		return Vector3.INF
+	return _point(edge.from.get("target", edge.from.get("at", [INF, INF, INF])))
+
+
+func detour_crossing(scene_id: String, sid: String, pose: Transform3D, speed: float, active_stop_id: String) -> Dictionary:
+	var edge := find_detour_exit(scene_id, sid, active_stop_id)
+	if edge.is_empty():
+		return {}
+	var point: Dictionary = edge.from
+	var way := _point(point.get("forward", [0, 0, -1])).normalized()
+	if (-pose.basis.z).dot(way) < 0.2:
+		return {}
+	var delta := pose.origin - _point(point.at)
+	delta.y = 0.0
+	if delta.length() <= float(point.get("radius", 22.0)) and speed >= 0.3:
+		return edge
+	return {}
 
 
 func goal(scene_id: String, sid: String, step: int) -> Vector3: return _corridor.goal(scene_id, sid, step)

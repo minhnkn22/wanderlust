@@ -37,6 +37,7 @@ const Plate := preload("res://story/plate.gd")
 const Wayside := preload("res://story/wayside.gd")
 const Pilot := preload("res://story/pilot.gd")
 const Traveller := preload("res://story/traveller.gd")
+const Attraction := preload("res://story/places/attraction.gd")
 
 const WALK := 1.4
 const RUN := 3.2
@@ -122,6 +123,9 @@ var ahead := Ahead.new()
 
 var shells := {}
 var extra_shells := {}
+var _town_attractions: Array = []
+var _sat_secs := 0.0
+var _surf_secs := 0.0
 var yaw := PI * 0.5
 var pitch := 0.0
 # The view on foot: over the shoulder if there is somebody to see, else out of their eyes.
@@ -886,6 +890,12 @@ func _remove_extras(ground) -> void:
 		sh.detach_from(ground)
 		sh.unmount()
 	extra_shells.clear()
+	for attr in _town_attractions:
+		if is_instance_valid(attr):
+			if ground != null and ground.get("places") is Array:
+				ground.places = ground.places.filter(func(one): return one.get("id", "") != "attraction:" + attr.attraction_id)
+			attr.queue_free()
+	_town_attractions.clear()
 
 
 ## Tears down the previous scene and activates a pre-verified Road candidate.
@@ -1071,6 +1081,11 @@ func _look_from(at: Vector3) -> void:
 func _road_target() -> Vector3:
 	if road == null or road.here == null:
 		return Vector3.INF
+	var active_stop := str(wayside.tracked().get("id", ""))
+	if _direction > 0 and active_stop != "":
+		var detour := route.detour_goal(_mounted_scene, road.here.id, active_stop)
+		if detour.is_finite():
+			return detour
 	var pin: Dictionary = journey.active_pin()
 	if tracked != "": pin = journey.pin_for_stop(wayside.tracked())
 	if not road is Through.Profile and _direction > 0 and not pin.is_empty() and str(pin.get("stretch", "")) == road.here.id and pin.at.is_finite():
@@ -1173,6 +1188,8 @@ func _mount_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF
 	clock.latitude = float(spec.get("latitude", 34.01))
 
 	for v in journey.scene_venues(scene_id):
+		if str(v.get("shell", "")) == "":
+			continue
 		var sh := Shell.new()
 		var at := _vec3(v.get("at", [0, 0, 0]))
 		if sh.mount(self, str(v.id), str(v.get("shell", "")), at, float(v.get("yaw", 0.0)), str(v.get("outside", ""))):
@@ -1194,6 +1211,14 @@ func _mount_scene(scene_id: String, start_stretch := "", start_at := Vector3.INF
 		if sh.mount(self, str(ex.id), str(ex.get("shell", "")), at, float(ex.get("yaw", 0.0))):
 			sh.attach_to(town.footing)
 			extra_shells[str(ex.id)] = sh
+
+	for apath in spec.get("attractions", []):
+		var acfg := Attraction.load_config(str(apath))
+		if acfg.is_empty(): continue
+		var attr := Attraction.new()
+		if attr.setup_in_town(self, town, acfg):
+			_town_attractions.append(attr)
+			attr.light(1.0 - rig.day)
 
 	_show_places(entry if entry.is_finite() else Vector3.ZERO)
 	_mounted_scene = scene_id
@@ -1294,11 +1319,66 @@ func _setup_car() -> void:
 	_fit_dash()
 
 
+func _attractions() -> Array:
+	if not is_inside_tree():
+		return []
+	var out := []
+	for node in get_tree().get_nodes_in_group("story_attractions"):
+		if not is_instance_valid(node) or node.is_queued_for_deletion() or not node.is_inside_tree():
+			continue
+		if node._part != null and (not is_instance_valid(node._part) or node._part.is_queued_for_deletion()):
+			continue
+		out.append(node)
+	return out
+
+
+func _has_attraction_for(stop_id: String) -> bool:
+	for a in _attractions():
+		if a.stop_id == stop_id:
+			return true
+	return false
+
+
+func _spot_world(spot_name: String) -> Vector3:
+	for a in _attractions():
+		var wp: Vector3 = a.spot_world(spot_name)
+		if wp.is_finite():
+			return wp
+	return Vector3.INF
+
+
+func _npc_world(npc_id: String) -> Vector3:
+	for a in _attractions():
+		var wp: Vector3 = a.npc_world(npc_id)
+		if wp.is_finite():
+			return wp
+	return Vector3.INF
+
+
+func _nearest_attraction_charger_world() -> Vector3:
+	var best := Vector3.INF
+	var best_d := INF
+	for a in _attractions():
+		var ch: Dictionary = a.nearest_charger(walker.body, 180.0)
+		if ch.is_empty(): continue
+		var wp: Vector3 = ch.get("world_at", Vector3.INF)
+		var d := Vector2(walker.body.x - wp.x, walker.body.z - wp.z).length()
+		if d < best_d:
+			best_d = d
+			best = wp
+	return best
+
+
 func venue_anchor(venue_id: String, anchor_name: String) -> Vector3:
 	if shells.has(venue_id):
 		var a: Vector3 = shells[venue_id].anchors.get(anchor_name, Vector3.INF)
 		if a.is_finite():
 			return a
+	for attr in _attractions():
+		if attr.venue_id == venue_id or attr.stop_id == venue_id:
+			var aw: Vector3 = attr.anchor_world(anchor_name)
+			if aw.is_finite():
+				return aw
 	var v: Dictionary = journey.venues.get(venue_id, {})
 	return _vec3(v.get(anchor_name, []))
 
@@ -1330,6 +1410,11 @@ func credit_text() -> String:
 func _seats(venue: String) -> Dictionary:
 	var sh: Shell = shells.get(venue)
 	if sh and sh.drawn() and "seats" in sh.root: return sh.root.seats
+	for attr in _attractions():
+		if attr.venue_id == venue or attr.stop_id == venue:
+			var sw: Dictionary = attr.seats_world()
+			if not sw.is_empty():
+				return sw
 	return {}
 
 
@@ -1352,8 +1437,13 @@ func _nearest_interaction() -> Dictionary:
 	if not hands.chair.is_empty(): return {"kind": "stand", "label": "Stand up"}
 	if journey.trip.is_charging():
 		return {"kind": "service", "stop": {}, "label": "Unplug (%d%%)" % roundi(journey.battery)}
+	var stopped := state() == "foot" or (ride != null and absf(ride.driver.speed()) < 0.8)
+	if stopped:
+		for attr in _attractions():
+			var ch: Dictionary = attr.nearest_charger(walker.body, 8.5)
+			if not ch.is_empty():
+				return {"kind": "service", "stop": ch, "label": journey.service_label(ch)}
 	if road != null and road.here != null:
-		var stopped := state() == "foot" or (ride != null and absf(ride.driver.speed()) < 0.8)
 		if stopped:
 			var sv := journey.nearest_service(road.here.id, walker.body)
 			if not sv.is_empty():
@@ -1368,6 +1458,50 @@ func _nearest_interaction() -> Dictionary:
 	if host.is_finite() and walker.body.distance_to(host) < 2.4:
 		best_d = walker.body.distance_to(host)
 		best = {"kind": "talk", "label": "Talk to your host"}
+	for attr in _attractions():
+		var npc: Dictionary = attr.nearest_npc(walker.body, 3.2)
+		if not npc.is_empty() and float(npc.distance) < best_d + 0.5:
+			best_d = float(npc.distance)
+			best = {"kind": "npc", "attraction": attr, "npc": npc, "label": str(npc.label)}
+		var avid: String = attr.venue_id
+		if avid != "" and journey.venues.has(avid):
+			var av: Dictionary = journey.venues[avid]
+			var akind := str(av.get("kind", ""))
+			if akind == "cafe":
+				for aname in ["counter", "order"]:
+					var ap: Vector3 = attr.anchor_world(aname)
+					if not ap.is_finite(): continue
+					var d := Vector2(walker.body.x - ap.x, walker.body.z - ap.z).length()
+					if d < best_d + 0.4:
+						best_d = d
+						var paid := journey.paid_venues.has(avid)
+						var label := "Already paid"
+						if not paid:
+							var bill := journey.bill(avid)
+							if bill.is_empty(): continue
+							label = "%s · %s" % [Words.line("counter.usual"), journey.money_text(bill.total)]
+						best = {"kind": "order", "venue": avid, "label": label}
+			elif akind == "hotel":
+				var guest := journey.checked_in_venues.has(avid)
+				var ap: Vector3 = attr.anchor_world("bedside" if guest else "checkin")
+				if not ap.is_finite(): ap = attr.anchor_world("checkin")
+				if ap.is_finite():
+					var d := Vector2(walker.body.x - ap.x, walker.body.z - ap.z).length()
+					if d < best_d + 0.6:
+						best_d = d
+						if guest:
+							best = {"kind": "sleep", "venue": avid, "label": "Sleep (%d h)" % int(round(journey.trip.sleep_length()))}
+						else:
+							best = {"kind": "checkin", "venue": avid, "label": str(av.get("action_label", "Check in"))}
+		var seat_owner: String = avid if avid != "" else attr.stop_id
+		var aseats: Dictionary = attr.seats_world()
+		for key in aseats:
+			var delta: Vector3 = walker.body - aseats[key].seat.origin
+			if absf(delta.y) > 1.3: continue
+			var d := Vector2(delta.x, delta.z).length()
+			if d < minf(best_d, 1.9):
+				best_d = d
+				best = {"kind": "sit", "venue": seat_owner, "key": key, "label": "Sit down"}
 	for v in journey.scene_venues():
 		var vid := str(v.id)
 		var sh: Shell = shells.get(vid)
@@ -1523,9 +1657,18 @@ func act(id: String) -> void:
 				return
 			match str(inter.kind):
 				"sit":
+					_sat_secs = 0.0
 					_sit(inter.venue, inter.key)
+					journey.line.set_fact("sat." + str(inter.venue), true)
+					journey.line.look()
 					_save_now()
 				"stand":
+					if _sat_secs >= 1.0:
+						journey.line.set_fact("rested", true)
+						var cur_sid := str(journey.line.current_stop().get("id", ""))
+						if cur_sid != "": journey.line.set_fact("rested." + cur_sid, true)
+						journey.line.look()
+					_sat_secs = 0.0
 					hands.stand()
 					_save_now()
 				"door":
@@ -1536,6 +1679,12 @@ func act(id: String) -> void:
 					if id == "use" and not journey.paid_venues.has(str(inter.venue)): counter.show_menu(str(inter.venue))
 					else: order(str(inter.venue))
 				"talk": _host_talks()
+				"npc":
+					var line_txt: String = inter.attraction.next_npc_line(str(inter.npc.id))
+					if line_txt != "": hud.say(line_txt, 6.5)
+					journey.line.set_fact("talked." + str(inter.npc.id), true)
+					journey.line.look()
+					_save_now()
 				"checkin":
 					var res := journey.check_in(str(inter.venue))
 					hud.say(traveller.with_key(str(inter.venue), str(res.get("message", ""))), 6.0)
@@ -1889,7 +2038,10 @@ func _arrive_by_road(passage: Dictionary) -> void:
 func _cross_scene() -> bool:
 	if not ride or not ride.seated or hud.curtain.busy or _travelling: return false
 	var sid: String = road.here.id if road and road.here else ""
-	var crossing := route.crossing(_mounted_scene, sid, ride.car.transform, ride.driver.speed(), _direction)
+	var active_stop := str(wayside.tracked().get("id", ""))
+	var crossing := route.detour_crossing(_mounted_scene, sid, ride.car.transform, ride.driver.speed(), active_stop) if active_stop != "" else {}
+	if crossing.is_empty():
+		crossing = route.crossing(_mounted_scene, sid, ride.car.transform, ride.driver.speed(), _direction)
 	if crossing.is_empty(): return false
 	var target: Dictionary = crossing.to
 	var passage := crossing.merged({"speed":ride.driver.speed(), "automatic":ride.driver.driving_itself()})
@@ -3641,6 +3793,10 @@ func _photo_stop_ids() -> Array:
 			var id := str(site.photo_at(walker.body - road.here.position))
 			if not id.is_empty() and id not in out and not journey.line.stop_by_id(id).is_empty():
 				out.append(id)
+	for attr in _attractions():
+		var aid := str(attr.photo_at(walker.body))
+		if not aid.is_empty() and aid not in out and not journey.line.stop_by_id(aid).is_empty():
+			out.append(aid)
 	return out
 
 
@@ -3664,6 +3820,21 @@ func _step_line(dt: float) -> void:
 	_line_last_yaw = yaw
 	_line_last_pitch = pitch
 	_line_last_pos = walker.body
+	if not hands.chair.is_empty():
+		_sat_secs += minf(dt, 0.1)
+		if _sat_secs >= 2.0 and not journey.line.has_fact("rested." + str(journey.line.current_stop().get("id", ""))):
+			journey.line.set_fact("rested", true)
+			var cur_sid := str(journey.line.current_stop().get("id", ""))
+			if cur_sid != "": journey.line.set_fact("rested." + cur_sid, true)
+	else:
+		_sat_secs = 0.0
+	var pspot := _spot_world("pismo_surf")
+	if pspot.is_finite() and Vector2(walker.body.x - pspot.x, walker.body.z - pspot.z).length() <= 14.0:
+		_surf_secs += minf(dt, 0.1)
+		if _surf_secs >= 1.5:
+			journey.line.set_fact("sunset_watched", true)
+	else:
+		_surf_secs = 0.0
 	_leave_behind()
 	_come_to_tracked()
 	journey.step_line(minf(dt, 0.1))
@@ -3725,6 +3896,14 @@ func _ask_line(words: PackedStringArray) -> bool:
 				return false
 			var anchor := venue_anchor(words[1], words[2])
 			return anchor.is_finite() and walker.body.distance_to(anchor) <= float(words[3])
+		"near_spot":
+			if words.size() < 2:
+				return false
+			var sp := _spot_world(words[1])
+			var rad := float(words[2]) if words.size() >= 3 else 12.0
+			return sp.is_finite() and Vector2(walker.body.x - sp.x, walker.body.z - sp.z).length() <= rad
+		"at_sunset":
+			return journey.hour >= 16.5 or journey.hour <= 6.5 or journey.line.has_fact("sunset_watched")
 		"near_stop":
 			if words.size() < 2:
 				return false
@@ -3733,12 +3912,18 @@ func _ask_line(words: PackedStringArray) -> bool:
 					continue
 				if str(cp.get("scene", journey.active_scene)) != journey.active_scene:
 					return false
-				if cp.has("stretch") and (road == null or road.here == null or road.here.id != str(cp.stretch)):
+				if cp.has("stretch") and str(cp.stretch) != "" and (road == null or road.here == null or road.here.id != str(cp.stretch)):
 					return false
 				var pt := _vec3(cp.get("at", []))
 				if not pt.is_finite():
+					for attr in _attractions():
+						if attr.stop_id == words[1]:
+							return Vector2(walker.body.x - attr.global_position.x, walker.body.z - attr.global_position.z).length() <= float(cp.get("radius", 65.0))
 					return false
 				return Vector2(walker.body.x - pt.x, walker.body.z - pt.z).length() <= float(cp.get("radius", 60.0))
+			for attr in _attractions():
+				if attr.stop_id == words[1]:
+					return Vector2(walker.body.x - attr.global_position.x, walker.body.z - attr.global_position.z).length() <= 65.0
 			return false
 		"at_stretch":
 			return words.size() >= 2 and road != null and road.here != null and road.here.id == words[1]

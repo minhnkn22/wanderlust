@@ -1,0 +1,71 @@
+{
+  "id": "malibu_pier",
+  "name": "Malibu Pier Coffee Bar & Beach Access",
+  "stop": "cross-creek",
+  "venue": "south/malibu_pier",
+  "stretches": ["south_004"],
+  "anchor_to": "malibu_landing",
+  "photo_stop": "cross-creek",
+  "photo_radius": 240.0,
+  "visual": "res://story/places/attractions/malibu_pier_visual.gd",
+  "about": "Metres of MalibuLanding.frame(): x across the pier, y over its planks (7.3 m above the sea's zero), z out to sea. The kiosk, patio, benches and the way down are invented. The ground they stand on is the measured one.",
+  "note": "The pier's own rail closes the landing's west side from z -7 to 22, so the way down begins on the highway's shoulder and on the forecourt's west edge, both z < -7, and passes outside that rail. Its floor lies on or above the sand all the way and meets it at z 20 (sand -4.3 to -4.4 m). The last deck evens out a 22 cm edge that the parking lot's strip leaves before the planks from x -1 eastward. It counts only if coastal_attractions.gd is listed before pier_parking.gd in the landmarks.",
+  "signs": {
+    "beach": "BEACH ACCESS · SURFRIDER",
+    "kiosk": "MALIBU COLD BREW",
+    "menu": [
+      ["COLD BREW BAR"],
+      ["COLD BREW", "5.50"],
+      ["ICED MATCHA", "6.25"],
+      ["SURF TOAST", "11.50"],
+      ["SEA SALT CHIPS", "3.25"]
+    ]
+  },
+  "decks": [
+    {"x0": -20.5, "z0": -11.4, "x1": -16.0, "z1": -9.0, "y": -0.13, "y1": 0.0, "defer_road": true},
+    {"x0": -20.5, "z0": -9.0, "x1": -16.0, "z1": -1.0, "y": 0.0},
+    {"x0": -20.5, "z0": -1.0, "x1": -15.5, "z1": 20.0, "y": 0.0, "y1": -4.4},
+    {"x0": -1.6, "z0": -8.6, "x1": 16.0, "z1": -6.98, "y": -0.08, "y1": 0.0, "defer_road": true}
+  ],
+  "solids": [
+    [13.4, 1.4, -3.2, 3.9, 2.8, 2.7],
+    [13.4, 0.55, -4.7, 3.3, 1.1, 0.4],
+    [11.05, 1.0, -3.3, 0.35, 2.0, 2.1],
+    [10.35, 0.55, -5.55, 0.75, 1.1, 0.4, -0.28],
+    [9.9, 0.5, -2.5, 0.5, 1.0, 0.5],
+    [9.5, 0.5, -0.6, 0.5, 1.0, 0.5],
+    [8.86, 1.5, -6.6, 0.12, 3.0, 0.12],
+    [8.86, 1.5, -0.1, 0.12, 3.0, 0.12],
+    [-9.0, 0.45, 19.88, 1.8, 0.9, 0.55],
+    [-12.6, 0.45, 19.88, 1.8, 0.9, 0.55],
+    [9.6, 0.45, 19.88, 1.8, 0.9, 0.55],
+    [-20.45, 1.2, -9.0, 0.26, 4.0, 0.26],
+    [-16.15, 1.2, -9.0, 0.26, 4.0, 0.26],
+    [-20.5, -2.0, 3.75, 0.1, 6.0, 25.5]
+  ],
+  "spots": {
+    "malibu_water": [-24.0, -6.4, 38.0],
+    "malibu_pier": [0.0, 0.0, 65.0],
+    "malibu_stairs": [-18.3, 0.0, -5.0]
+  },
+  "snap_spots": {"malibu_water": true},
+  "anchors": {
+    "order": [13.0, 0.0, -5.5],
+    "counter": [13.9, 0.0, -5.5],
+    "yard": [-10.8, 0.0, 18.6],
+    "bay": [0.0, 0.0, -16.0]
+  },
+  "seats": [
+    {"id": "malibu_seat_1", "at": [-9.0, 0.45, 19.8], "yaw": 3.14159, "approach": [-9.0, 0.0, 20.5], "glance": 0.0},
+    {"id": "malibu_seat_2", "at": [-12.6, 0.45, 19.8], "yaw": 3.14159, "approach": [-12.6, 0.0, 20.5], "glance": 0.0},
+    {"id": "malibu_seat_3", "at": [9.6, 0.45, 19.8], "yaw": 3.14159, "approach": [9.6, 0.0, 20.5], "glance": 0.0}
+  ],
+  "lights": [
+    {"at": [13.4, 2.3, -5.3], "range": 7.0, "power": 1.1, "color": "#ffc983"},
+    {"at": [13.4, 1.95, -3.3], "range": 3.6, "power": 1.0, "color": "#ffbe72"},
+    {"at": [9.8, 2.5, -3.2], "range": 7.0, "power": 0.9, "color": "#ffc983"},
+    {"at": [-18.3, 2.4, -9.9], "range": 7.5, "power": 1.1, "color": "#ffc278"},
+    {"at": [-18.3, -0.2, 6.0], "range": 9.0, "power": 1.0, "color": "#ffc278"},
+    {"at": [-18.3, -2.9, 17.5], "range": 9.0, "power": 1.0, "color": "#ffc278"}
+  ]
+}

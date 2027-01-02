@@ -107,12 +107,49 @@ func _for_line(words: PackedStringArray, car: Dictionary) -> Dictionary:
 		"lights_on": return car.merged({"act": "lights"})
 		"photo_at": return {"kind": "here", "act": "photo"} if words[1] in _game._photo_stop_ids() else car
 		"near_stop": return car
+		"at_sunset":
+			var pspot: Vector3 = _game._spot_world("pismo_surf")
+			if pspot.is_finite() and _far(pspot) <= WALKS:
+				return {"kind": "here", "act": "look"} if _far(pspot) < 10.0 else {"kind": "walk", "at": pspot, "act": "", "near": 3.0}
+			return car
+		"charging", "charged":
+			if _game.journey.trip.is_charging(): return {"kind": "here", "act": "charge"}
+			var ch_at: Vector3 = _game._nearest_attraction_charger_world()
+			if ch_at.is_finite() and _far(ch_at) <= WALKS:
+				return {"kind": "walk", "at": ch_at, "act": "use", "near": 3.5}
+			return car
+		"rested":
+			if not _game.hands.chair.is_empty(): return {"kind": "here", "act": "rest"}
+			var rkey := words[1] if words.size() >= 2 else str(tracked().get("venue", tracked().get("id", "")))
+			var rseats: Dictionary = _game._seats(rkey)
+			if rseats.is_empty(): rseats = _game._seats(str(tracked().get("id", "")))
+			if not rseats.is_empty():
+				var k0: String = rseats.keys()[0]
+				return _or_car({"kind": "walk", "at": rseats[k0].seat.origin, "act": "sit", "seat": k0, "venue": rkey, "near": 1.4}, car)
+			return {"kind": "here", "act": "rest"}
 		# Whoever ordered no drink, or nothing to eat, has nothing left to do for that.
-		"ate": return {"kind": "here", "act": "eat"} if _game.journey.trip.serving("eat") else {}
-		"sipped": return {"kind": "here", "act": "sip"} if _game.journey.trip.serving("sip") else {}
+		"ate":
+			if _game.journey.trip.serving("eat"): return {"kind": "here", "act": "eat"}
+			var v_eat := words[1] if words.size() >= 2 else str(tracked().get("venue", ""))
+			if v_eat != "" and not _game.journey.paid_venues.has(v_eat):
+				return _or_car(_spot(v_eat, ["order", "counter"], "order", 1.1), car)
+			return {}
+		"sipped":
+			if _game.journey.trip.serving("sip"): return {"kind": "here", "act": "sip"}
+			var v_sip := words[1] if words.size() >= 2 else str(tracked().get("venue", ""))
+			if v_sip != "" and not _game.journey.paid_venues.has(v_sip):
+				return _or_car(_spot(v_sip, ["order", "counter"], "order", 1.1), car)
+			return {}
 	if words.size() < 2: return {}
 	var venue: String = words[1]
 	match words[0]:
+		"near_spot":
+			var sp_at: Vector3 = _game._spot_world(words[1])
+			var rad := float(words[2]) if words.size() >= 3 else 12.0
+			return car if not sp_at.is_finite() or _far(sp_at) > WALKS else {"kind": "walk", "at": sp_at, "act": "", "near": clampf(rad * 0.4, 1.5, 4.0)}
+		"talked":
+			var npc_at: Vector3 = _game._npc_world(words[1])
+			return car if not npc_at.is_finite() or _far(npc_at) > WALKS else {"kind": "walk", "at": npc_at, "act": "use", "near": 2.0, "npc": words[1]}
 		"outside":
 			# Out of the house is on the way to whatever comes after it.
 			return _spot(venue, ["street", "porch"], "", 1.2) if _game.venue_anchor(venue, "street").is_finite() else car
@@ -120,9 +157,9 @@ func _for_line(words: PackedStringArray, car: Dictionary) -> Dictionary:
 			var found := _spot(venue, [words[2]], "", maxf(0.6, minf(float(words[3]) * 0.5, 1.2)))
 			if words[2] == "window" and not found.is_empty(): found = _before_window(found, float(words[3]))
 			return car if words[2] == "bay" or found.is_empty() or _far(found.at) > WALKS else found
-		"paid", "ordered": return _or_car(_spot(venue, ["order", "counter"], "order", 0.9), car)
-		"checked_in": return _or_car(_spot(venue, ["checkin", "desk"], "use", 0.9), car)
-		"slept": return _or_car(_spot(venue, ["bedside", "bed"], "use", 0.9), car)
+		"paid", "ordered", "serviced": return _or_car(_spot(venue, ["order", "counter"], "order", 1.1), car)
+		"checked_in": return _or_car(_spot(venue, ["checkin", "desk"], "use", 1.1), car)
+		"slept": return _or_car(_spot(venue, ["bedside", "bed", "checkin"], "use", 1.1), car)
 		"sat":
 			var seats: Dictionary = _game._seats(venue)
 			# A seat that was chosen once is kept, or the arrows turn with every step.

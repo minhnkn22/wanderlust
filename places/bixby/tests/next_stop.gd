@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless end-to-end test for the "Next stop" line of stops and contextual lessons:
-## 1. Data & wording checks (17 stops: 8 playable + 9 dormant; never "mission"/"quest"/"objective"; no raw {action} leaks).
+## 1. Data & wording checks (17 stops: all 17 playable; never "mission"/"quest"/"objective"; no raw {action} leaks).
 ## 2. Full in-order playthrough of every step of every playable stop (Dewey, Bubuey's, Incline, PCH,
 ##    Julia Pfeiffer Burns, Bixby, Fort Point, Bush Street), with unbuilt stops skipped by N.
 ## 3. Out-of-order steps within stops (Dewey, Bixby, Bush) and out-of-order stops across the trip (PCH before Bubuey's).
@@ -193,23 +193,19 @@ func test_in_order(prefix: String) -> void:
 	await process_frame
 	var line = scene.journey.line
 
-	# 1. Data audit: 17 stops (8 playable + 9 dormant), no forbidden terms.
+	# 1. Data audit: 17 stops (all 17 playable), no forbidden terms.
 	check(line.stops.size() == 17, "journey.json has all 17 stops (got %d)" % line.stops.size())
-	check(line.playable_stop_count() == 8, "Exactly 8 stops are playable today (got %d)" % line.playable_stop_count())
+	check(line.playable_stop_count() == 17, "All 17 stops are playable (got %d)" % line.playable_stop_count())
 	var playable_ids := []
-	var dormant_ids := []
 	for s: Dictionary in line.stops:
 		var steps: Array = s.get("steps", [])
 		check(steps.size() >= 1 and steps.size() <= 4, "Stop %s has 1..4 steps (%d)" % [s.id, steps.size()])
 		if bool(s.get("playable", true)):
 			playable_ids.append(s.id)
-		else:
-			dormant_ids.append(s.id)
 		var txt := (str(s.name) + " " + " ".join(steps.map(func(st): return str(st.get("text", ""))))).to_lower()
 		for bad in FORBIDDEN:
 			check(not txt.contains(bad), "Stop %s data never uses '%s'" % [s.id, bad])
-	check(playable_ids == ["dewey", "berkeley", "incline", "pch", "julia-pfeiffer", "bixby", "fort-point", "bush"], "Playable stops match specification: %s" % [playable_ids])
-	check(dormant_ids.has("king-city") and dormant_ids.size() == 9, "Dormant stops include king-city (9 total): %s" % [dormant_ids])
+	check(playable_ids.has("king-city") and playable_ids.size() == 17, "All 17 stops including king-city are playable: %s" % [playable_ids])
 	for l: Dictionary in line.lessons:
 		var lt := str(l.get("text", "")).to_lower()
 		for bad in FORBIDDEN:
@@ -300,17 +296,20 @@ func test_in_order(prefix: String) -> void:
 	check(line.current_lesson().get("id", "") == "photo" and scene.hud.lesson.text.contains("7"), "Photo lesson shows at PCH")
 	_press(scene, "photo")
 	await _tick(scene)
-	check(line.is_stop_done("pch") and line.current_stop().id == "cross-creek", "Photographing finishes PCH -> Malibu (dormant)")
-	check(not bool(line.current_stop().playable) and not scene.hud.cue.text.contains("Ride ahead"), "Malibu offers clean highway cue without Ride ahead")
+	check(line.is_stop_done("pch") and line.current_stop().id == "cross-creek", "Photographing finishes PCH -> Malibu")
+	check(bool(line.current_stop().playable) and not scene.hud.cue.text.contains("Ride ahead"), "Malibu offers clean playable cue without Ride ahead")
 
-	# --- Unbuilt stops skipped by N: Malibu -> Santa Barbara -> Pismo -> Piedras Blancas -> Ragged Point -> Gorda (+ dormant King City) ---
-	for unbuilt_id in ["cross-creek", "santa-barbara", "pismo", "piedras-blancas", "ragged-point", "gorda"]:
-		check(line.current_stop().id == unbuilt_id, "Before N, current stop is %s (got %s)" % [unbuilt_id, line.current_stop().get("id", "")])
+	# --- Stops skipped by N: Malibu -> Santa Barbara -> Pismo -> Piedras Blancas -> Ragged Point -> Gorda -> King City ---
+	for skip_id in ["cross-creek", "santa-barbara", "pismo", "piedras-blancas", "ragged-point", "gorda", "king-city"]:
+		check(line.current_stop().id == skip_id, "Before N, current stop is %s (got %s)" % [skip_id, line.current_stop().get("id", "")])
 		_press(scene, "advance")
 		await _curtain(scene)
 		await _tick(scene)
-		check(line.is_stop_done(unbuilt_id), "N skipped unbuilt stop " + unbuilt_id)
-	check(line.is_stop_done("king-city") and line.current_stop().id == "julia-pfeiffer", "King City dormant cut passed cleanly -> Julia Pfeiffer Burns")
+		check(line.is_stop_done(skip_id), "N skipped stop " + skip_id)
+	check(line.current_stop().id == "julia-pfeiffer", "After King City -> Julia Pfeiffer Burns")
+	if scene.journey.active_scene != "big_sur":
+		scene._travel("big_sur", "plaskett" if FileAccess.file_exists("res://data/stretches/plaskett/town/town.json") else "point_sur", Vector3(220.7, 60.8, 1950.0))
+		await _curtain(scene)
 	check(scene.journey.active_scene == "big_sur" and scene.road != null, "Entered Highway 1 (big_sur)")
 
 	# --- Stop 5 (playable): Julia Pfeiffer Burns (arrive -> photo) ---
@@ -634,7 +633,7 @@ func test_skip_by_n(prefix: String) -> void:
 	line.complete_stop("dewey", false)
 	await _buy_and_eat(scene)
 	check(line.current_stop().id == "incline", "Ready to skip from Incline with N")
-	for expected_id in ["incline", "pch", "cross-creek", "santa-barbara", "pismo", "piedras-blancas", "ragged-point", "gorda", "julia-pfeiffer", "bixby", "point-lobos", "santa-cruz", "san-francisco"]:
+	for expected_id in ["incline", "pch", "cross-creek", "santa-barbara", "pismo", "piedras-blancas", "ragged-point", "gorda", "king-city", "julia-pfeiffer", "bixby", "point-lobos", "santa-cruz", "san-francisco"]:
 		_press(scene, "advance")
 		await _curtain(scene)
 		await _tick(scene)

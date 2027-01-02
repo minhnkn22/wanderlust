@@ -449,11 +449,11 @@ func run() -> void:
 	var dup: Dictionary = scene.journey.pay_order("sm/bubueys")
 	check(not dup.ok and dup.get("already_paid", false) and scene.journey.cash_cents == cash_before - 2013, "No duplicate charge via pay_order")
 
-	# 5. Labelled advances through 13 legs, one named stop per action. In Santa Monica two of them can be driven from the café, and N may still skip them.
+	# 5. Labelled advances through 14 legs (including King City Supercharger), one named stop per action.
 	var driven_stops := ["incline", "pch"]
 	var expected_cuts := [
 		"incline", "pch", "cross-creek", "santa-barbara", "pismo", "piedras-blancas",
-		"ragged-point", "gorda", "julia-pfeiffer", "bixby", "point-lobos", "santa-cruz", "san-francisco",
+		"ragged-point", "gorda", "king-city", "julia-pfeiffer", "bixby", "point-lobos", "santa-cruz", "san-francisco",
 	]
 	var driven_before_cuts: float = scene.journey.driven_metres
 	var cash_before_cuts: int = scene.journey.cash_cents
@@ -543,7 +543,7 @@ func run() -> void:
 		await process_frame
 		if not scene.hud.curtain.busy and scene.journey.active_scene == "sf_bush": break
 	check(scene.journey.active_scene == "sf_bush" and scene.town.folder == "res://data/story/sf_bush", "N arrives on Bush Street")
-	check(scene.journey.earned_preview_count() == 16, "Arriving on Bush Street is not yet a stay")
+	check(scene.journey.earned_preview_count() == 17, "Arriving on Bush Street is not yet a stay")
 	var kerb: Vector3 = scene.venue_anchor("sf/golden-gate", "bay")
 	check(kerb.is_finite() and scene.walker.body.distance_to(kerb) < 90.0, "One arrives up the street from the hotel (%.0f m)" % scene.walker.body.distance_to(kerb))
 	check(absf(scene.ride.car.position.y - scene.town.footing.floor_height_at(scene.ride.car.position)) < 0.3, "The car stands on Bush Street")
@@ -570,7 +570,7 @@ func run() -> void:
 		scene._step_line(DT)
 		await process_frame
 	check(scene.journey.preview_stamps.get("bush", false), "The view earned the hotel stamp")
-	check(scene.journey.earned_preview_count() == 17, "All 17 preview flags earned (%d/17)" % scene.journey.earned_preview_count())
+	check(scene.journey.earned_preview_count() == 18, "All 18 preview flags earned (%d/18)" % scene.journey.earned_preview_count())
 	check(scene.journey.stamps.has("bush"), "The final room is stamped")
 	check(scene.journey.end_card_open, "End card opened at the window")
 	check(scene.journey.current_card().body.contains("/ 16 stops"), "End card counts the inlet and PCH together")
@@ -602,7 +602,7 @@ func run() -> void:
 	scene.free()
 	scene = _open_story(save_prefix)
 	await process_frame
-	check(scene.journey.earned_preview_count() == 17 and scene.journey.free_roam, "Reloaded story preserves 17 preview flags and free roam")
+	check(scene.journey.earned_preview_count() == 18 and scene.journey.free_roam, "Reloaded story preserves 18 preview flags and free roam")
 	check(scene.clock.latitude == scene.journey.scene_spec().latitude and scene.rig.sun_direction.distance_to(scene.clock.sun()) < 0.001, "Reload uses the hotel's latitude before the next sun step")
 	check(scene.journey.cash_cents == cash_before_reload and scene.journey.road_pay_cents == road_pay_before_reload, "Reloaded story preserves wallet balance and road pay")
 	var dup_after_reload: Dictionary = scene.journey.pay_order("sm/bubueys")
@@ -617,7 +617,7 @@ func run() -> void:
 	while scene.journey.card_open(): _press(scene, "skip")
 	# Advance to the stop right before Big Sur (gorda -> next cut enters big_sur).
 	scene.journey.preview_stamps["berkeley"] = true
-	for cp_id in ["incline", "pch", "cross-creek", "santa-barbara", "pismo", "piedras-blancas", "ragged-point", "gorda"]:
+	for cp_id in ["incline", "pch", "cross-creek", "santa-barbara", "pismo", "piedras-blancas", "ragged-point", "gorda", "king-city"]:
 		scene.journey.preview_stamps[cp_id] = true
 	check(scene.journey.active_pin().id == "julia-pfeiffer" and scene.journey.active_pin().scene == "big_sur", "Next cut targets big_sur")
 	# Bug (b): simulate offline/missing stretch on cut into big_sur -> old scene stays intact & playable, plain notice shown.
