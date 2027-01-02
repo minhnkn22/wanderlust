@@ -1,5 +1,11 @@
 # Atum World integration
 
+## Sixth round: sound, parking, cruise, corridors and saves · 2 January 2027
+
+The story [pins](../places/bixby/atum.lock.json) Atum World `2dd1484d` ([#155](https://github.com/anka-ventures-labs/atum-world/pull/155) and [#156](https://github.com/anka-ventures-labs/atum-world/pull/156), landed on `main` at `9ee30b25`). California moved cruise control (`streets/driver.gd`), parking approach and progressive bay pull-in (`streets/parking.gd`), charger lookahead (`streets/wayside.gd`), legacy save import (`Keep.import_legacy()`), room and venue acoustics (`audio/acoustics.gd`, `audio/place_sound.gd`) and boundary crossings (`onward/corridor.gd`) onto the shared engine, fixing seven regressions upstream with unit tests in Atum World.
+
+What stays local: the Dewey Street and hotel shells (`story/shell.gd`, matched by eye), single-scene streaming lookahead (`story/through.gd` `ahead()`, for phone browser memory limits), v1-to-v2 story save steps, and moving-origin road cues. See [the sixth-round record](../records/runs/california-sixth-round/README.md).
+
 ## Distance, wear and towns · 1 January 2027
 
 The story [pins](../places/bixby/atum.lock.json) [Atum World #143](https://github.com/anka-ventures-labs/atum-world/pull/143). It adds land drawn coarser in the distance, wear on asphalt by rule for profile roads and network roads, and styles of houses with several tones, tenants and gardens. The engine tests run on an invented shore, invented winding roads and a hillside town. Here they serve two kinds of road, the 206 converted sections and the 18 detailed stretches.

@@ -1,5 +1,9 @@
 # Wanderlust · Project state
 
+## Sixth round of the engine · 2 January 2027
+
+The current playtest is `v-162d4fd6d029`, on the private link, pinned to Atum World `2dd1484d` ([#155](https://github.com/anka-ventures-labs/atum-world/pull/155) and [#156](https://github.com/anka-ventures-labs/atum-world/pull/156), landed at `9ee30b25`). Cruise control, parking bay selection, charger search, legacy save import, room acoustics and corridor crossings now come from Atum World, with seven regressions caught during the swap fixed upstream ([log](DEVELOPMENT_LOG.md), [checks](records/runs/california-sixth-round/README.md)).
+
 ## What the playtest left over · 2 January 2027
 
 The current playtest is `v-9bd7832e079c`, on the private link. The camera stays under doors, R sets the car on a road that leads on, and the café's card in the guide shows the real café from above ([log](DEVELOPMENT_LOG.md), [checks](records/runs/california-last-three/README.md)).
