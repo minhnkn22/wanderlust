@@ -2,7 +2,7 @@
 
 ## What the playtest left over · 2 January 2027
 
-Three faults were named at the last release and left for later. The owner asked for all of them.
+Three faults were named at the last release and left for later. The owner asked for all of them. Released on the private link as `v-9bd7832e079c`.
 
 - **The camera stays under the door.** It went through the wall over the café's door as one walked in. Places now tell the camera what hangs above a head, in the café and in the house on Dewey Street. The engine's half is in Atum World ([#152](https://github.com/anka-ventures-labs/atum-world/pull/152)).
 - **One outfit** of the owner's own build was cut anew. It is private, as its wearer is.
